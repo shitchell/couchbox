@@ -466,7 +466,6 @@ module.exports = {
   'bank {n}': 'bank {n}',
   'Just practice: bots played, so points weren’t kept':
     'Practice lang: may kasaling bots, kaya hindi na-save ang points',
-  'Join in: {url}  code {code}': 'Sali na: {url}  code {code}',
   'How to play': 'Paano laruin',
   'Leave game': 'Umalis sa game',
   'Jump in': 'Sumali',

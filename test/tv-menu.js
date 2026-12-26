@@ -47,8 +47,7 @@ function view({ players = 4, count = 13, hearts = {}, votes = {}, result, wordy,
       ? { id: result === 'random' ? list[count - 1][0] : list[result][0], random: result === 'random' }
       : null,
     voting: !!next,
-    code: 'WMWM',
-    url: '192.168.100.200:8080',
+    foot: { url: 'games.somewhere.example:8080', code: 'WMWM' },
     chips: all.map((p, i) => ({ ...p, name: names ? p.name : p.name + '  12,345', done: i !== 1, off: i === 1 })),
   };
 }
@@ -79,28 +78,54 @@ function look() {
     screen = { l: 0, t: 0, r: innerWidth, b: innerHeight },
     all = [...document.querySelectorAll('.card')],
     cards = all.filter(e => !e.closest('.peek')),
-    join = document.querySelector('.joinbox'),
+    qr = document.querySelector('.scan'),
+    foot = document.getElementById('foot'),
     more = document.querySelector('.more');
-  const parts = [...cards.map(e => [e.querySelector('.name').textContent, rect(e)]), ['the join card', rect(join)]];
+  const parts = [
+    ...cards.map(e => [e.querySelector('.name').textContent, rect(e)]),
+    ['the QR code', rect(qr)],
+    ['the address bar', rect(foot)],
+  ];
   if (more) parts.push(['the fade', rect(more)]);
   document.querySelectorAll('.chip').forEach(e => parts.push([e.textContent, rect(e)]));
   parts.push(['the heading', rect(document.getElementById('top'))]);
   apart('screen', parts);
   parts.forEach(([n, r]) => within(r, screen, 0) || problems.push(n + ' is off the screen'));
+  const drawn = [['the heading', rect(document.getElementById('kicker'))]],
+    badges = [];
   cards.forEach(e => {
     const name = e.querySelector('.name').textContent,
       inside = [['icon', rect(e.querySelector('.icon'))]];
     for (const c of ['name', 'sub'])
       if (seen(e.querySelector('.' + c))) inside.push([c, ink(e.querySelector('.' + c))]);
-    [...e.querySelectorAll('.fans > *')].filter(seen).forEach(x => inside.push(['fans ' + x.className, rect(x)]));
     if (seen(e.querySelector('.votes'))) inside.push(['votes', ink(e.querySelector('.votes'))]);
     apart(name, inside);
     inside.forEach(([n, r]) => within(r, rect(e)) || problems.push(name + ': ' + n + ' sticks out of the card'));
+    drawn.push(...inside.map(([n, r]) => [name + '’s ' + n, r]));
+    // The hearts sit across the top edge.
+    const hearts = e.querySelector('.fans'),
+      card = rect(e);
+    if (!hearts) return;
+    const h = rect(hearts);
+    badges.push([name, h]);
+    if (h.l < card.l || h.r > card.r || h.t > card.t || h.b < card.t)
+      problems.push(name + ': hearts aren’t in their corner');
+    [...hearts.children].forEach(
+      x => within(rect(x), h) || problems.push(name + ': ' + x.className + ' sticks out of the hearts')
+    );
   });
-  const texts = [...join.querySelectorAll('img, .jt, .ju, .jc')].filter(e => e.tagName === 'IMG' || e.textContent);
-  const inks = texts.map(e => [e.className || 'QR', e.tagName === 'IMG' ? rect(e) : ink(e)]);
-  apart('join card', inks);
-  inks.forEach(([n, r]) => within(r, rect(join)) || problems.push(n + ' sticks out of the join card'));
+  // ...and touch nothing, on their own card or the one above.
+  for (const [name, h] of badges) for (const d of drawn) apart('hearts of ' + name, [['they', h], d]);
+  // One line, readable, across the whole bottom edge.
+  const [address, code] = [...foot.children].map(ink),
+    bar = rect(foot);
+  apart('address bar', [
+    ['address', address],
+    ['code', code],
+  ]);
+  for (const r of [address, code]) within(r, bar) || problems.push('the address or code sticks out of its bar');
+  if (bar.l > 0 || bar.r < innerWidth || Math.abs(bar.b - innerHeight) > 1)
+    problems.push('the bar isn’t along the bottom');
   const px = s => parseFloat(getComputedStyle(document.querySelector(s)).fontSize);
   return {
     problems,
@@ -111,11 +136,10 @@ function look() {
     more: more ? more.textContent : '',
     numbers: {
       scale: +parseFloat(document.documentElement.style.fontSize).toFixed(2),
-      qr: Math.round(rect(join.querySelector('img')).r - rect(join.querySelector('img')).l),
+      qr: Math.round(rect(qr).r - rect(qr).l),
       name: px('.card .name').toFixed(1),
       sub: px('.card .sub').toFixed(1),
-      url: px('.ju').toFixed(1),
-      code: px('.jc').toFixed(1),
+      foot: px('#foot').toFixed(1),
       chip: px('.chip').toFixed(1),
     },
   };

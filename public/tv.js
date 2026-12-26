@@ -270,9 +270,9 @@ function table(p, m) {
 
 var spin = null;
 
-// A heart, how many, and the faces of the first few who hearted it, overlapping. They go under the game's icon, where there's
-// always room for them, so they can't cover anything and nothing moves when they come and go.
-var MAX_FANS = 3;
+// A heart, how many, and the faces of the first few who hearted it, overlapping. A badge across the card's top right corner:
+// only as much of it is on the card as the card's own padding, so it can't cover a title.
+var MAX_FANS = 5;
 function fans(list) {
   var faces = el('span', 'fanfaces');
   list.slice(0, MAX_FANS).forEach(function (p) {
@@ -334,8 +334,6 @@ function fitMenu(b) {
 
 function menu(v, m) {
   var grid = el('div', 'tiles'),
-    join = el('div', 'joinbox'),
-    how = el('div', 'how'),
     players = el('div'),
     els = {},
     ids = [],
@@ -362,22 +360,16 @@ function menu(v, m) {
     }
     put(
       c,
-      put(el('div', 'pic'), icon(g.id), g.fans && g.fans.length ? fans(g.fans) : null),
+      g.fans && g.fans.length ? fans(g.fans) : null,
+      icon(g.id),
       put(el('div', 'txt'), el('div', 'name', g.name), put(about, vs))
     );
   });
   if (v.qr) {
-    q = el('img');
+    q = el('img', 'scan');
     q.src = v.qr;
   }
-  put(
-    how,
-    el('div', 'jt', T('Join in')),
-    el('div', 'ju', v.url),
-    el('div', 'jc', v.code),
-    el('div', 'jt', v.result ? '' : v.voting ? T('Last votes!') : T('Vote on your phone'))
-  );
-  put(m, grid, put(el('div', 'bottom'), players, put(join, q, how)));
+  put(m, grid, put(el('div', 'bottom'), players, q));
   function light(id) {
     ids.concat(['random', w]).forEach(function (k) {
       if (els[k]) els[k].className = 'card ' + (k === id ? 'lit' : 'dim');
@@ -439,9 +431,10 @@ function draw(v) {
   clearInterval(replay);
   clearInterval(spin);
   arena = board = null;
-  $('chips').style.display = $('foot').style.display = v.menu ? 'none' : ''; // the menu uses their space
+  $('chips').style.display = v.menu ? 'none' : ''; // the menu has its own place for them
   $('kicker').textContent = v.kicker || '';
-  $('foot').textContent = v.foot || '';
+  clear($('foot'));
+  if (v.foot) put($('foot'), el('span', '', v.foot.url), el('b', '', v.foot.code));
   m.className =
     (v.reveal ? 'reveal ' : '') + (v.drawing || v.lobby ? 'side ' : '') + (n > 6 ? 'many' : n === 2 ? 'duo' : '');
   if (v.choose) {

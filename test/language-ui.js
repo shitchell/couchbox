@@ -351,7 +351,7 @@ browserTest(
     await phone.tap('#ctl >> text=Settings');
     await tvLang('Taglish', 'tl');
     await allEnglish(phone, 'the TV’s language changed the phone');
-    const address = await tv.textContent('.ju');
+    const address = await tv.textContent('#foot span');
     await allTaglish(tv, 'the TV’s menu', [...names, address]);
     await tvLang('Same as mine', 'en');
     await allEnglish(tv, 'same as Mom');
@@ -418,8 +418,7 @@ browserTest(
       }
       await say(phone, { t: 'pause' }); // or somebody could be out before we've looked
       await sleep(400);
-      const foot = await tv.textContent('#foot');
-      await allTaglish(tv, game + ' on the TV', [...names, ...foot.match(/^[^⟦ ]+/)]);
+      await allTaglish(tv, game + ' on the TV', [...names, address]);
       for (const p of [phone, kuya]) {
         assert(await p.isVisible(control), game + ' without ' + control);
         await allTaglish(p, game);
