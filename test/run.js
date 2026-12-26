@@ -53,6 +53,7 @@ const jobs = [
     ? []
     : [
         ...[
+          'tv-menu',
           'horn',
           'stick',
           'maze-stick',

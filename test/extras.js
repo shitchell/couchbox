@@ -151,7 +151,7 @@ const sum = w => w.all.reduce((t, p) => t + p.bank, 0) + (w.S.stakes || []).redu
   w.all[0].wins = 1;
   assert.equal(tv().title, 'N0 wins!');
   assert.deepEqual(tv().lines, ['N0 bet 50 on N1 and lost it']);
-  assert.equal(tv().foot, 'Join in: x  code ABCD');
+  assert.deepEqual(tv().foot, { url: 'x', code: 'ABCD' });
   w.all[1].score = 5;
   w.all[1].wins = 2;
   assert.equal(tv().title, 'N0 & N1 tie!');

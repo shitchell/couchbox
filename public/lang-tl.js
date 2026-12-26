@@ -152,9 +152,7 @@ WORDS.tl = {
   // ---- tv.js
   'D##the dealer': 'D',
   'Needs {n} players': 'Kailangan ng {n} player',
-  'Join in': 'Sali na',
-  'Last votes!': 'Last votes na!',
-  'Vote on your phone': 'Mag-vote sa phone n’yo',
+  '+{n} more on your phone': '+{n} pa sa phone n’yo',
   'Scan, or go to': 'Mag-scan, o pumunta sa',
   'and enter': 'at i-enter ang',
   'Which game is this?': 'Aling game ito?',

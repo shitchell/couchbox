@@ -63,6 +63,7 @@ function honk(h) {
     i;
   p.style.left = x + '%';
   put(fx, p);
+  centerText(fx);
   setTimeout(function () {
     fx.removeChild(p);
   }, 1300);
