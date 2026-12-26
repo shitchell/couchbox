@@ -1,0 +1,24 @@
+const js = require('@eslint/js'),
+  globals = require('globals');
+// Browser files are plain scripts sharing one scope, so each one's top-level names are globals to the others.
+const fs = require('fs'),
+  shared = { played: 'writable' }; // played: set by test/horn.js
+for (const f of fs.readdirSync(__dirname + '/public').filter(f => f.endsWith('.js')))
+  for (const m of fs.readFileSync(__dirname + '/public/' + f, 'utf8').matchAll(/^(?:function|var) ([\w$]+)/gm))
+    shared[m[1]] = 'writable';
+module.exports = [
+  { ignores: ['node_modules/', 'geo-cache/'] },
+  js.configs.recommended,
+  { rules: { 'no-control-regex': 'off', 'no-empty': ['error', { allowEmptyCatch: true }] } },
+  { files: ['**/*.js'], languageOptions: { sourceType: 'commonjs', globals: globals.node } },
+  {
+    files: ['public/*.js'], // the TV browser is Chrome 47: ES5 only
+    languageOptions: { ecmaVersion: 5, sourceType: 'script', globals: { ...globals.browser, ...shared } },
+    rules: { 'no-redeclare': 'off', 'no-unused-vars': ['error', { vars: 'local', caughtErrors: 'none' }] },
+  },
+  {
+    files: ['test/*.js'],
+    languageOptions: { globals: { ...globals.browser, ...shared } },
+    rules: { 'no-unused-vars': 'off' },
+  },
+];

@@ -1,10 +1,9 @@
 // Views are plain objects; public/tv.js and public/play.js draw whichever fields are present.
-const { rows, who } = require('./lib');
+const { who, rows, num } = require('./lib');
 const menu = require('./menu'),
   bets = require('./bets'),
   shop = require('./shop'),
   { LIST } = require('./settings'),
-  num = n => Math.round(n || 0).toLocaleString('en-US'),
   short = c => c.url.replace(/^https?:\/\//, '');
 exports.tv = c => {
   if (c.S.screen === 'lobby')
@@ -25,7 +24,6 @@ exports.tv = c => {
       url: short(c),
       qr: c.qr,
     };
-  if (c.S.screen === 'bets') return bets.tv(c);
   if (c.S.screen === 'final') {
     const r = rows(c),
       w = r.filter(x => x.score === r[0].score);
@@ -47,19 +45,23 @@ exports.tv = c => {
     };
   }
   const g = c.games[c.S.gameId];
-  if (c.g.phase === 'intro') return { kicker: 'How to play', title: g.name, lines: g.rules };
+  if (c.g.phase === 'intro')
+    return { kicker: 'How to play', title: g.name, lines: g.rules, ...(bets.isOpen(c) ? bets.tv(c) : {}) };
   return { ...g.tv(c), foot: short(c) + '  ·  ' + c.S.code };
 };
 exports.phone = (c, p) => {
   const v = view(c, p),
     isHost = c.host === p,
     play = c.S.screen === 'game';
+  const playing = play && c.g.ids.includes(p.id) && !p.sit;
   v.ctl = (v.ctl || []).concat({
-    label: p.sit ? 'Jump back in' : play && c.g.ids.includes(p.id) ? 'Leave game' : 'Sit out',
+    label: playing ? 'Leave game' : play ? 'Jump in' : p.sit ? 'Jump back in' : 'Sit out',
     send: { t: 'sit' },
-    confirm:
-      !p.sit && play && c.g.ids.includes(p.id) ? 'Leave this game? You can still watch, and jump back in.' : null,
+    confirm: playing
+      ? { title: 'Leave this game?', note: 'You can still watch, and jump back in.', yes: 'Leave' }
+      : null,
   });
+  if (!play) v.ctl.push({ label: 'History', send: { t: 'history' } });
   if (isHost) v.settings = LIST.map(x => ({ ...x, on: !!c.settings[x.id] }));
   if (play && c.g.phase !== 'intro' && !c.S.pausedAt) v.shop = shop.list(c, p);
   v.horn = c.settings.horns;
@@ -70,8 +72,6 @@ const view = (c, p) => {
     isHost = c.host === p;
   const kick = isHost ? c.all.filter(x => x !== p).map(x => ({ label: x.name, id: x.id })) : [],
     h = c.host ? c.host.name : 'the host';
-  if (c.S.screen === 'bets')
-    return { ...base, ...bets.phone(c, p), ctl: isHost ? [{ label: 'Start now', send: { t: 'go' } }] : [] };
   if (c.S.screen === 'menu')
     return {
       ...base,
@@ -93,7 +93,10 @@ const view = (c, p) => {
       ...base,
       title: 'You’re in!',
       note: isHost ? 'Tap below once everyone has joined.' : 'Waiting for ' + h + ' to start',
-      buttons: isHost ? [{ label: 'Choose a game', send: { t: 'menu' } }] : [],
+      buttons: [
+        ...(isHost ? [{ label: 'Choose a game', send: { t: 'menu' } }] : []),
+        { label: 'Change my name or icon', open: 'profile', quiet: true },
+      ],
       kick,
     };
   if (c.S.screen === 'final')
@@ -113,19 +116,28 @@ const view = (c, p) => {
     ? [
         { label: c.S.pausedAt ? 'Resume' : 'Pause', send: { t: 'pause' } },
         { label: 'Skip ahead', send: { t: 'skip' } },
-        { label: 'End game', send: { t: 'menu' }, confirm: 'End this game?' },
+        {
+          label: 'End game',
+          send: { t: 'menu' },
+          confirm: { title: 'End this game?', note: 'Any bets are returned.', yes: 'End game' },
+        },
       ]
     : [];
-  if (p.sit)
+  const bet = c.g.phase === 'intro' && bets.isOpen(c) && bets.phone(c, p);
+  if (bet) return { ...base, score: num(p.bank), ...bet, ctl };
+  const jumpIn = { label: 'Jump in', send: { t: 'sit' } };
+  if (c.g.waiting.includes(p.id))
+    return { ...base, title: 'Almost there!', note: 'You’re in as soon as this part is over.', ctl };
+  if (!c.g.ids.includes(p.id))
     return {
       ...base,
-      title: 'You’re watching',
-      note: c.g.ids.includes(p.id) ? 'The game goes on without you.' : 'Sit back and heckle.',
-      buttons: c.g.ids.includes(p.id) ? [{ label: 'Jump back in', send: { t: 'sit' } }] : [],
+      title: 'There’s a game on!',
+      note: 'Jump in with 0 points, or just watch.',
+      buttons: [jumpIn],
       ctl,
     };
-  if (!c.g.ids.includes(p.id))
-    return { ...base, title: 'You’re in next game!', note: 'This one already started. Heckle freely.', ctl };
+  if (p.sit)
+    return { ...base, title: 'You’re watching', note: 'The game goes on without you.', buttons: [jumpIn], ctl };
   const g = c.games[c.S.gameId];
   return {
     ...base,

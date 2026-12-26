@@ -1,69 +1,17 @@
-// Usage: node test/sim.js [game] (one process per game can run in parallel).
-// Bots play every game to the end at high speed, with a slacker and a hot-swap/restart mid-game.
-const { spawn } = require('child_process'),
-  WebSocket = require('ws'),
+// Usage: node test/sim.js [game]. Bots play a whole game at high speed: betting, buying, once with somebody idle.
+// N=3 for three players instead of four; SIT=1 has one of them leave partway instead.
+const { assert, ROOT, run, sleep, startServer, until } = require('./helpers'),
   fs = require('fs'),
   path = require('path'),
-  os = require('os'),
-  assert = require('assert'),
-  acorn = require('acorn');
-if (process.argv[2] && !Object.keys(require('../games').games).includes(process.argv[2])) {
-  console.error('FAIL no such game');
-  process.exit(1);
-}
-const root = path.join(__dirname, '..'),
-  GAMES = [
-    'comeback',
-    'doodle',
-    'fib',
-    'trivia',
-    'brawl',
-    'telephone',
-    'oddone',
-    'pin',
-    'mindreader',
-    'maze',
-    'blast',
-    'poker',
-  ],
-  ONLY = process.argv[2],
-  PORT = 8300 + (process.env.N || 0) * 10 + GAMES.indexOf(ONLY),
-  STATE = path.join(os.tmpdir(), 'couchbox-test-' + process.pid + '.json');
-for (const f of ['common.js', 'tv.js', 'play.js', 'horns.js', 'icons.js'])
-  acorn.parse(fs.readFileSync(path.join(root, 'public', f), 'utf8'), { ecmaVersion: 5 });
-const css = fs.readFileSync(path.join(root, 'public/tv.css'), 'utf8');
-assert(!/\bgap:|clamp\(|inset:|var\(|grid|aspect-ratio|min\(/.test(css), 'TV css too modern');
-const facts = require('../games/fib-facts'),
-  { norm } = require('../games/lib');
-for (const f of facts) {
-  assert(f.q.includes('____'));
-  for (const d of f.decoys) assert(![f.a, ...f.alts].some(x => norm(x) === norm(d)), f.q);
-}
-for (const q of require('../games/trivia-questions'))
-  assert(q.wrong.length === 3 && new Set([q.a, ...q.wrong]).size === 4, q.q);
-for (const x of require('../games/oddone-questions')) assert(x.length === 2 && x[0] !== x[1]);
-for (const q of require('../games/mindreader-questions'))
-  assert(q.q.includes('{P}') && q.opts.length === 4 && new Set(q.opts).size === 4, q.q);
-assert.deepEqual(GAMES.slice().sort(), Object.keys(require('../games').games).sort(), 'every game must be simulated');
-console.log('ok   client is ES5, content sane');
-let out = '',
-  srv;
-const boot = () => {
-  srv = spawn('node', ['server.js'], { cwd: root, env: { ...process.env, PORT, STATE, SPEED: 20 } });
-  srv.stdout.on('data', d => (out += d));
-  srv.stderr.on('data', d => (out += d));
-};
-const wait = async (f, what, ms = 60000) => {
-  const t = Date.now();
-  while (!f()) {
-    if (Date.now() - t > ms) throw Error('timeout: ' + what + '\n' + out);
-    await new Promise(r => setTimeout(r, 20));
-  }
-};
+  WebSocket = require('ws');
+const { games } = require('../games'),
+  ONLY = process.argv[2];
+assert(!ONLY || Object.hasOwn(Object(games), ONLY), 'no such game: ' + ONLY);
+let server;
 function client(o) {
   const c = { ...o, views: [], errs: [] };
   c.open = () => {
-    const ws = (c.ws = new WebSocket('ws://127.0.0.1:' + PORT));
+    const ws = (c.ws = new WebSocket('ws://127.0.0.1:' + server.port));
     ws.on('error', () => {});
     ws.on('close', () => setTimeout(c.open, 100));
     ws.on('open', () =>
@@ -142,122 +90,116 @@ function play(c) {
     c.send({ t: 'act', a: { pick: o[n % o.length].pick, q: o[n++ % o.length].q } });
   }
 }
-(async () => {
-  boot();
-  const tv = client({ tv: true });
-  await wait(() => tv.v && tv.v.qr, 'tv lobby');
-  const code = tv.v.code,
-    ps = ['Ann', 'Bob', 'Cy', 'Dee'].slice(-(process.env.N || 4)).map(name => client({ name, code }));
-  await wait(() => ps.every(p => p.token), 'join');
-  const bad = client({ name: 'Eve', code: 'zzzz' });
-  await wait(() => bad.errs.length, 'bad code');
-  const dup = client({ name: 'dee', code });
-  await wait(() => dup.errs.length, 'dup name');
-  console.log('ok   join, wrong code and duplicate name refused');
-  const host = () => ps.find(p => p.v.buttons && p.v.buttons.some(b => /menu|Choose/.test(b.label)));
-  await wait(() => host(), 'host');
-  for (const game of GAMES.filter(g => !ONLY || g === ONLY))
-    for (const lazy of process.env.SIT ? ['leaves'] : [false, true]) {
-      ps[ps.length - 1].lazy = lazy === true;
-      tv.views = [];
-      await wait(host, 'host menu');
-      host().send({ t: 'start', game });
-      await wait(() => !tv.v.party && !tv.v.menu && !/bets/.test(tv.v.kicker || ''), 'started');
-      if (lazy === 'leaves') {
-        await wait(
-          () => !/How to play|What should|Set up|Points Poker/.test(tv.v.kicker || '') && !tv.v.lines,
-          'under way'
+run(
+  async cleanup => {
+    server = await startServer({ SPEED: 20 });
+    cleanup.push(server.stop);
+    const tv = client({ tv: true });
+    await until(() => tv.v && tv.v.qr, 'tv lobby');
+    const code = tv.v.code,
+      ps = ['Ann', 'Bob', 'Cy', 'Dee'].slice(-(process.env.N || 4)).map(name => client({ name, code }));
+    await until(() => ps.every(p => p.token), 'join');
+    const bad = client({ name: 'Eve', code: 'zzzz' });
+    await until(() => bad.errs.length, 'bad code');
+    const dup = client({ name: 'dee', code });
+    await until(() => dup.errs.length, 'dup name');
+    console.log('ok   join, wrong code and duplicate name refused');
+    const host = () => ps.find(p => p.v.buttons && p.v.buttons.some(b => /menu|Choose/.test(b.label)));
+    await until(() => host(), 'host');
+    for (const game of ONLY ? [ONLY] : Object.keys(games))
+      for (const lazy of process.env.SIT ? ['leaves'] : [false, true]) {
+        ps[ps.length - 1].lazy = lazy === true;
+        tv.views = [];
+        await until(host, 'host menu');
+        host().send({ t: 'start', game });
+        await until(() => !tv.v.party && !tv.v.menu, 'started');
+        if (lazy === 'leaves') {
+          await until(
+            () => !/How to play|What should|Set up|Points Poker/.test(tv.v.kicker || '') && !tv.v.lines,
+            'under way'
+          );
+          await sleep(400);
+          const q = ps[ps.length - 1];
+          q.send({ t: 'sit' });
+          await until(() => /watching/.test(q.v.title), 'spectating');
+          q.t0 = Date.now();
+        }
+        if (game === 'fib' && !lazy) {
+          await until(() => tv.v.options, 'mid game');
+          fs.utimesSync(path.join(ROOT, 'games/fib.js'), new Date(), new Date());
+          await sleep(600);
+          assert(server.log().split('games loaded').length > 2, 'no hot reload');
+          const seen = tv.v.kicker;
+          await server.restart();
+          assert(/resumed \w+ game/.test(server.log()));
+          console.log('ok   hot swap + restart mid-game, at', seen);
+        }
+        await until(() => tv.v.party, game + ' finishes');
+        assert(
+          ['maze', 'blast', 'poker'].includes(game) ||
+            (lazy && game === 'doodle') /* so few guesses that nobody scores 45% of the time */ ||
+            tv.v.rows[0].score > 0,
+          'nobody scored'
+        ); // random bots rarely solve a maze; test/maze.js covers scoring
+        if (game === 'telephone')
+          assert(
+            tv.views.some(v => /^Step 5 of 5/.test(v.kicker)) &&
+              tv.views.filter(v => v.reveal).every(v => v.options.length === 5),
+            'chain length'
+          );
+        if (game === 'brawl')
+          assert(
+            tv.frames > 50 && tv.views.filter(v => /standing|survived/.test(v.title)).length === 5,
+            'brawl rounds/frames'
+          );
+        else if (game === 'maze') {
+          assert(
+            tv.frames > 50 && tv.views.filter(v => /got out first|Nobody made/.test(v.title)).length === 3,
+            'maze rounds'
+          );
+        } else if (game === 'blast') {
+          assert(
+            tv.frames > 50 && tv.views.filter(v => /wins the battle|standoff|survived/.test(v.title)).length === 2,
+            'battles'
+          );
+        } else if (game === 'poker') {
+          assert(
+            tv.views.some(v => v.poker && /wins|split/.test(v.poker.msg)),
+            'poker hands'
+          );
+          const b = server.state().players.map(p => p.bank);
+          assert(b.every(x => x >= 0));
+          console.log('     banks', b.join(' '));
+        } else if (game === 'pin') {
+          const r = tv.views.filter(v => v.reveal);
+          assert(
+            r.length === 8 &&
+              r.every(v => v.rows.length === ps.length && (v.map.pts || v.map.lines)) &&
+              tv.views.some(v => v.photo),
+            'pin rounds'
+          );
+          console.log('     targets:', r.map(v => v.title).join(' | '));
+        } else assert(tv.views.some(v => v.reveal && v.options.some(o => o.voters.length)));
+        console.log(
+          'ok  ',
+          game,
+          lazy === 'leaves'
+            ? '(one left, finished ' + ((Date.now() - ps[ps.length - 1].t0) / 1000).toFixed(0) + 's later)'
+            : lazy
+              ? '(one idle player)'
+              : '',
+          tv.v.rows.map(r => r.name + ' ' + r.score).join(', ')
         );
-        await new Promise(r => setTimeout(r, 400));
-        const q = ps[ps.length - 1];
-        q.send({ t: 'sit' });
-        await wait(() => /watching/.test(q.v.title), 'spectating');
-        q.t0 = Date.now();
       }
-      if (game === 'fib' && !lazy) {
-        await wait(() => tv.v.options, 'mid game');
-        fs.utimesSync(path.join(root, 'games/fib.js'), new Date(), new Date());
-        await new Promise(r => setTimeout(r, 600));
-        assert(out.split('games loaded').length > 2, 'no hot reload');
-        const seen = tv.v.kicker;
-        srv.kill();
-        await new Promise(r => setTimeout(r, 300));
-        boot();
-        await wait(() => /resumed \w+ game/.test(out), 'resume');
-        console.log('ok   hot swap + restart mid-game, at', seen);
-      }
-      await wait(() => tv.v.party, game + ' finishes');
+    {
+      const s = server.state();
       assert(
-        ['maze', 'blast', 'poker'].includes(game) ||
-          (lazy && game === 'doodle') /* so few guesses that nobody scores 45% of the time */ ||
-          tv.v.rows[0].score > 0,
-        'nobody scored'
-      ); // random bots rarely solve a maze; test/maze.js covers scoring
-      if (game === 'telephone')
-        assert(
-          tv.views.some(v => /^Step 5 of 5/.test(v.kicker)) &&
-            tv.views.filter(v => v.reveal).every(v => v.options.length === 5),
-          'chain length'
-        );
-      if (game === 'brawl')
-        assert(
-          tv.frames > 50 && tv.views.filter(v => /standing|survived/.test(v.title)).length === 5,
-          'brawl rounds/frames'
-        );
-      else if (game === 'maze') {
-        assert(
-          tv.frames > 50 && tv.views.filter(v => /got out first|Nobody made/.test(v.title)).length === 3,
-          'maze rounds'
-        );
-      } else if (game === 'blast') {
-        assert(
-          tv.frames > 50 && tv.views.filter(v => /wins the battle|standoff|survived/.test(v.title)).length === 2,
-          'battles'
-        );
-      } else if (game === 'poker') {
-        assert(
-          tv.views.some(v => v.poker && /wins|split/.test(v.poker.msg)),
-          'poker hands'
-        );
-        const b = JSON.parse(fs.readFileSync(STATE)).players.map(p => p.bank);
-        assert(b.every(x => x >= 0));
-        console.log('     banks', b.join(' '));
-      } else if (game === 'pin') {
-        const r = tv.views.filter(v => v.reveal);
-        assert(
-          r.length === 8 &&
-            r.every(v => v.rows.length === ps.length && (v.map.pts || v.map.lines)) &&
-            tv.views.some(v => v.photo),
-          'pin rounds'
-        );
-        console.log('     targets:', r.map(v => v.title).join(' | '));
-      } else assert(tv.views.some(v => v.reveal && v.options.some(o => o.voters.length)));
-      console.log(
-        'ok  ',
-        game,
-        lazy === 'leaves'
-          ? '(one left, finished ' + ((Date.now() - ps[ps.length - 1].t0) / 1000).toFixed(0) + 's later)'
-          : lazy
-            ? '(one idle player)'
-            : '',
-        tv.v.rows.map(r => r.name + ' ' + r.score).join(', ')
+        s.players.every(p => Number.isInteger(p.bank) && p.bank >= 0),
+        'banks ' + s.players.map(p => p.bank)
       );
+      assert(!(s.stakes || []).length, 'unsettled bets');
     }
-  {
-    const s = JSON.parse(fs.readFileSync(STATE));
-    assert(
-      s.players.every(p => Number.isInteger(p.bank) && p.bank >= 0),
-      'banks ' + s.players.map(p => p.bank)
-    );
-    assert(!(s.stakes || []).length, 'unsettled bets');
-  }
-  assert(!out.includes('!!'), out);
-  srv.kill();
-  fs.rmSync(STATE, { force: true });
-  console.log('ALL PASS');
-  process.exit(0);
-})().catch(e => {
-  console.error('FAIL', e.message);
-  srv.kill();
-  process.exit(1);
-});
+    assert(!server.log().includes('!!'), server.log());
+  },
+  ONLY ? 110 : 900
+);

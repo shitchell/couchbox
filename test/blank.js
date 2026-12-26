@@ -1,23 +1,11 @@
 // The blank is one unbroken underline, keeps its period, and no raw underscores are left, on both screens and for every fact.
-const { spawn } = require('child_process'),
-  assert = require('assert'),
-  { chromium } = require('playwright-core'),
-  F = require('../games/fib-facts'),
-  os = require('os');
-const PORT = 8163,
-  srv = spawn('node', ['server.js'], {
-    env: { ...process.env, PORT, STATE: os.tmpdir() + '/couchbox-blank-' + process.pid + '.json' },
-  });
-(async () => {
-  await new Promise(r => setTimeout(r, 700));
-  const b = await chromium.launch({ executablePath: process.env.CHROME, args: ['--no-sandbox'] });
-  for (const [path, w, h, tag, cls] of [
-    ['/tv', 1280, 640, 'div', 'title long'],
-    ['/', 390, 664, 'h1', ''],
+const { assert, browserTest, shot } = require('./helpers'),
+  F = require('../games/fib-facts');
+browserTest(async ({ tv, phone }) => {
+  for (const [path, p, tag, cls] of [
+    ['TV', tv, 'div', 'title long'],
+    ['phone', phone, 'h1', ''],
   ]) {
-    const p = await b.newPage({ viewport: { width: w, height: h } });
-    await p.goto('http://127.0.0.1:' + PORT + path);
-    await p.waitForTimeout(300);
     const r = await p.evaluate(
       ({ qs, tag, cls }) =>
         qs.map(q => {
@@ -58,20 +46,12 @@ const PORT = 8163,
       JSON.stringify(bad.slice(0, 3))
     );
     assert(!bad.length);
-    if (path === '/tv') {
+    if (p === tv) {
       await p.evaluate(
         q => draw({ kicker: 'Fact 1 of 6', title: q, note: 'Make up a fake answer on your phone' }),
         F[0].q
       );
-      await p.screenshot({ path: os.tmpdir() + '/couchbox-blank.png' });
+      await shot(p, 'blank');
     }
   }
-  await b.close();
-  srv.kill();
-  console.log('PASS');
-  process.exit(0);
-})().catch(e => {
-  console.log('FAIL', e.message);
-  srv.kill();
-  process.exit(1);
 });

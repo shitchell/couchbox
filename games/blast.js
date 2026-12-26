@@ -1,5 +1,5 @@
 // Worms-style artillery. Everybody aims at once, then all shots fly together. World is 1600x900, y points down.
-const { enter, late, shuffle, who, rows, chips } = require('./lib');
+const { enter, late, shuffle, chips, who, rows, award, stick, note } = require('./lib');
 const { has } = require('./shop');
 const W = 1600,
   H = 900,
@@ -46,6 +46,7 @@ function battle(c) {
   g.n++;
   g.turn = 0;
   g.gain = {};
+  g.died = null;
   g.water = 868;
   g.shots = [];
   g.ev = [];
@@ -95,20 +96,15 @@ function turn(c) {
   g.turn++;
   g.wind = Math.round((Math.random() * 2 - 1) * 10) * 14;
   if (g.turn > 4) g.water -= 45;
-  for (const p of c.players) Object.assign(g.b[p.id], { fired: false, ax: 0, ay: 0, walk: 0, fuel: 170, by: null });
+  for (const p of alive(c)) Object.assign(g.b[p.id], { fired: false, ax: 0, ay: 0, walk: 0, fuel: 170, by: null });
   enter(c, 'aim', AIM);
 }
-const setAim = (b, x, y) => {
-  x = +x || 0;
-  y = +y || 0;
-  const l = Math.hypot(x, y);
-  if (l > 1) {
-    x /= l;
-    y /= l;
-  }
-  if (l > 0.05) {
-    b.ax = x;
-    b.ay = y;
+// Tiny wobbles around the center are ignored, so letting go doesn't lose your aim.
+const setAim = (b, m) => {
+  const v = stick(m);
+  if (Math.hypot(v.x, v.y) > 0.05) {
+    b.ax = v.x;
+    b.ay = v.y;
   }
 };
 exports.input = (c, p, m) => {
@@ -116,7 +112,7 @@ exports.input = (c, p, m) => {
     b = g.b && g.b[p.id];
   if (g.phase !== 'aim' || !b || b.hp <= 0 || b.fired) return;
   b.walk = m.w === 1 ? 1 : m.w === -1 ? -1 : 0;
-  if (m.x != null) setAim(b, m.x, m.y);
+  if (m.x != null) setAim(b, m);
 };
 exports.action = (c, p, a) => {
   const g = c.g,
@@ -124,16 +120,13 @@ exports.action = (c, p, a) => {
   if (g.phase !== 'aim' || a.k !== g.n + '.' + g.turn || !b || b.hp <= 0 || b.fired) return;
   if (Object.hasOwn(WEAPONS, a.weapon) && b.ammo[a.weapon] !== 0) b.w = a.weapon;
   if (a.fire) {
-    setAim(b, a.x, a.y);
+    setAim(b, a);
     if (Math.hypot(b.ax, b.ay) < 0.08) return 'Pull back on the pad to aim first';
     b.fired = true;
     b.walk = 0;
   }
 };
-function award(c, id, n) {
-  c.g.gain[id] = (c.g.gain[id] || 0) + n;
-  c.byId(id).score += n;
-}
+const points = (c, id, n) => award(c, c.g.gain, id, n);
 function hurt(c, p, n, by) {
   const b = c.g.b[p.id];
   if (b.hp <= 0) return;
@@ -141,7 +134,7 @@ function hurt(c, p, n, by) {
   if (n <= 0) return;
   b.hp -= n;
   if (by) b.by = by;
-  if (by && by !== p.id) award(c, by, n * 10);
+  if (by && by !== p.id) points(c, by, n * 10);
   if (b.hp <= 0) out(c, p, 'x');
 }
 function out(c, p, kind) {
@@ -149,7 +142,10 @@ function out(c, p, kind) {
     b = g.b[p.id];
   b.hp = 0;
   g.ev.push([Math.round(b.x), Math.round(b.y), 40, kind]);
-  if (b.by && b.by !== p.id) award(c, b.by, 250);
+  if (b.by && b.by !== p.id) {
+    points(c, b.by, 250);
+    note(c, 'ko', b.by, p.id);
+  }
   g.died = (g.died || []).concat(p.id);
 }
 function dig(g, x, y, r, add) {
@@ -315,7 +311,7 @@ function step(c, dt) {
   }
   if (g.died) {
     const left = alive(c);
-    for (const id of g.died) left.forEach(q => award(c, q.id, 250));
+    left.forEach(q => points(c, q.id, 250 * g.died.length));
     g.died = null;
   }
   if (g.busy) g.calm = g.t;
@@ -403,7 +399,7 @@ function over(c) {
   const g = c.g,
     a = alive(c);
   if (a.length === 1) {
-    award(c, a[0].id, 500);
+    points(c, a[0].id, 500);
     g.winner = a[0].id;
   }
   enter(c, 'reveal', 8);
@@ -427,7 +423,7 @@ exports.tv = c => {
     count: g.phase === 'ready',
     war: { w: W, h: H, power: POWER, grav: GRAV },
     who: c.players.map(p => ({ id: p.id, ...who(p) })),
-    chips: chips(c, c.players, p => g.b[p.id].hp > 0 && (g.phase !== 'aim' || g.b[p.id].fired)),
+    chips: chips(c, c.players, p => alive(c).includes(p) && (g.phase !== 'aim' || g.b[p.id].fired)),
   };
 };
 exports.phone = (c, p) => {
@@ -438,6 +434,7 @@ exports.phone = (c, p) => {
       title: g.gain[p.id] ? '+' + g.gain[p.id] : 'Ouch. No points.',
       note: g.n < BATTLES ? 'A fresh hill is coming up' : 'Look at the TV!',
     };
+  if (!g.b[p.id]) return { title: 'You’re in!', note: 'You start next round.' };
   if (b.hp <= 0) return { title: 'You’re out!', note: 'Back in for the next battle.' };
   if (g.phase !== 'aim')
     return { title: g.phase === 'ready' ? 'Find yourself on the TV!' : 'Incoming!', note: 'Health: ' + b.hp };

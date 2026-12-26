@@ -10,7 +10,14 @@ function world(n, id, on = {}) {
       score: 0,
       bank: 1000 * (i + 1),
     })),
-    S = { players: all, used: {}, gameId: id, g: { ids: all.map(p => p.id), phase: 'intro', deadline: 0 }, prefs: {} },
+    S = {
+      screen: 'game',
+      players: all,
+      used: {},
+      gameId: id,
+      g: { ids: all.map(p => p.id), phase: 'intro', deadline: 0 },
+      prefs: {},
+    },
     w = { S, all, over: false },
     away = (w.away = new Set());
   w.c = {
@@ -37,6 +44,7 @@ function world(n, id, on = {}) {
     },
     isOn: p => !away.has(p.id) && !p.sit,
     host: all[0],
+    lead: all[0],
     byId: i => all.find(p => p.id === i) || { name: '?' },
     finish: () => {
       w.over = true;
@@ -58,8 +66,8 @@ const sum = w => w.all.reduce((t, p) => t + p.bank, 0) + (w.S.stakes || []).redu
     const w = world(4, 'fib');
     w.all[3].sit = true;
     w.S.g.ids = ['p0', 'p1', 'p2'];
-    assert(bets.worth(w.c, 'fib') && !bets.worth(w.c, 'poker'));
-    bets.open(w.c, 'fib');
+    bets.open(w.c);
+    assert(bets.isOpen(w.c));
     const A = (i, a) => bets.action(w.c, w.all[i], a);
     assert(/Pick/.test(A(0, { place: 1 })));
     A(0, { set: 'who', v: 'p3' });
@@ -71,18 +79,25 @@ const sum = w => w.all.reduce((t, p) => t + p.bank, 0) + (w.S.stakes || []).redu
     A(0, { place: 1 });
     assert.deepEqual(w.S.bet.done.p0, { who: 'p1', amt: 500 });
     A(1, { pass: 1 });
-    assert(!bets.ready(w.c));
+    w.S.g.deadline = w.c.now + 14000;
+    bets.tick(w.c);
+    assert.equal(w.S.g.deadline, w.c.now + 14000, 'hurried while someone was choosing');
     A(3, { set: 'who', v: 'p2' });
     A(3, { place: 1 });
     A(2, { pass: 1 });
-    assert(bets.ready(w.c));
+    bets.tick(w.c);
+    assert.equal(w.S.g.deadline, w.c.now + 3000, 'everyone answered');
+    assert.equal(w.all[0].bank, 1000, 'charged too early');
     const t = sum(w);
-    bets.lock(w.c);
+    w.S.g.phase = 'lie';
+    bets.tick(w.c);
+    bets.tick(w.c);
     assert.equal(sum(w), t);
     assert.equal(w.all[0].bank, 500);
     return [w, t];
   };
-  let [w, t] = mk();
+  let [w] = mk(),
+    t;
   w.all[1].score = 900;
   w.all[2].score = 100;
   bets.settle(w.c);
@@ -92,7 +107,7 @@ const sum = w => w.all.reduce((t, p) => t + p.bank, 0) + (w.S.stakes || []).redu
   assert.equal(w.S.results.length, 2);
   bets.settle(w.c);
   assert.equal(w.all[0].bank, 2000, 'paid twice');
-  [w, t] = mk();
+  [w] = mk();
   w.all[1].score = w.all[2].score = 100;
   bets.settle(w.c);
   assert.equal(w.all[0].bank, 500 + 750, 'tie splits');
@@ -162,9 +177,10 @@ const sum = w => w.all.reduce((t, p) => t + p.bank, 0) + (w.S.stakes || []).redu
     g.choice = 1;
     w.go(0.1);
     assert.equal(g.phase, 'wager');
-    T.action(w.c, w.all[0], { pick: 2 });
-    T.action(w.c, w.all[1], { pick: 3 });
-    T.action(w.c, w.all[2], { pick: 3 });
+    const risk = pick => ({ q: 'wager', pick });
+    T.action(w.c, w.all[0], risk(2));
+    T.action(w.c, w.all[1], risk(3));
+    T.action(w.c, w.all[2], risk(3));
     w.go(0.1);
     assert.equal(g.phase, 'ask');
     assert.deepEqual(g.wager, { p0: 2000, p1: 1000, p2: 1000 });

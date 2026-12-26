@@ -1,11 +1,18 @@
 // Game menu: everybody votes. The first vote starts a countdown; when it ends (or everyone has voted) the top pick plays.
-const { pick } = require('./lib');
+const { pick, votersFor, who } = require('./lib');
 const WAIT = 20,
   SHOW = 3.5;
 const on = c => c.all.filter(c.isOn),
   okay = (c, id) => id === 'random' || (c.games[id] && on(c).length >= c.games[id].min);
+const fansOf = (c, id) => c.all.filter(p => p.favs.includes(id));
+// Most hearts first, then most played, then the order in index.js.
+const ranked = c =>
+  Object.keys(c.games).sort(
+    (a, b) => fansOf(c, b).length - fansOf(c, a).length || (c.S.plays[b] || 0) - (c.S.plays[a] || 0)
+  );
 exports.open = c => {
-  c.S.menu = { votes: {}, deadline: 0, result: null };
+  // Phones keep this order while the menu is up, so cards don't jump under your thumb; the TV re-sorts as hearts come in.
+  c.S.menu = { votes: {}, deadline: 0, result: null, order: ranked(c) };
 };
 exports.vote = (c, p, id) => {
   const m = c.S.menu;
@@ -46,23 +53,20 @@ exports.tick = c => {
   if (m.result) return c.now >= m.deadline ? m.result.id : undefined;
   if (m.deadline && (c.now >= m.deadline || (on(c).length && on(c).every(p => m.votes[p.id])))) exports.decide(c);
 };
-const cards = c => [
-  ...Object.keys(c.games).map(id => ({
-    id,
-    name: c.games[id].name,
-    sub: c.games[id].blurb,
-    min: c.games[id].min,
-    color: c.games[id].color,
-    off: !okay(c, id),
-  })),
+const cards = (c, order) => [
+  ...order.map(id => {
+    const { name, blurb, min, color } = c.games[id];
+    return { id, name, sub: blurb, min, color, off: !okay(c, id) };
+  }),
   { id: 'random', name: 'Surprise me', sub: 'Play a random game', min: 0, color: '#b8860b', off: false },
 ];
 exports.tv = c => {
   const m = c.S.menu || { votes: {} };
   return {
-    menu: cards(c).map(x => ({
+    menu: cards(c, ranked(c)).map(x => ({
       ...x,
-      votes: c.all.filter(p => m.votes[p.id] === x.id).map(p => ({ name: p.name, color: p.color })),
+      votes: votersFor(c, m.votes, x.id),
+      fans: fansOf(c, x.id).map(who),
     })),
     result: m.result || null,
     voting: !!m.deadline,
@@ -70,12 +74,15 @@ exports.tv = c => {
 };
 exports.phone = (c, p) => {
   const m = c.S.menu || { votes: {} },
+    known = (m.order || []).filter(id => c.games[id]),
+    order = known.concat(ranked(c).filter(id => !known.includes(id))), // a game added while the menu is up goes last
     mine = m.votes[p.id];
   if (m.result) return { title: c.games[m.result.id].name + '!', note: 'Here we go…' };
   return {
     title: 'What should we play?',
     note: mine ? 'Tap another to change your vote' : 'Everybody votes. Tap your pick!',
-    cards: cards(c).map(x => ({
+    favs: p.favs,
+    cards: cards(c, order).map(x => ({
       id: x.id,
       name: x.name,
       sub: x.off ? 'Needs ' + x.min + ' players' : x.sub,

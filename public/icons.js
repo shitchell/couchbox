@@ -13,8 +13,7 @@ var ICONS = {
     '<path d="M17 42v-7c-6-3-9-8-9-14a16 16 0 0 1 32 0c0 6-3 11-9 14v7z"/><path d="M24 28c-6-4-8-6-8-9 0-4 6-5 8-1 2-4 8-3 8 1 0 3-2 5-8 9z"/>',
   maze: '<path d="M7 7h34v34H15"/><path d="M7 7v34M16 16h16v16H24M16 16v16"/>',
   blast: '<circle cx="20" cy="29" r="14"/><path d="M30 19l5-5M35 14c2-4 5-4 7-2M42 5v1M45 10v1M37 6v1"/>',
-  poker:
-    '<path d="M24 5C17 14 7 19 7 28a8.500 8.500 0 0 0 15 5.500L19 43h10l-3-9.500A8.500 8.500 0 0 0 41 28c0-9-10-14-17-23z"/>',
+  poker: '<path d="M24 5C17 14 7 19 7 28a8.5 8.5 0 0 0 15 5.5L19 43h10l-3-9.5A8.5 8.5 0 0 0 41 28c0-9-10-14-17-23z"/>',
   random: '<path d="M8 8h32v32H8z"/><path d="M16 16v1M32 16v1M24 24v1M16 32v1M32 32v1" stroke-width="5"/>',
 };
 function icon(id) {
@@ -26,10 +25,10 @@ function icon(id) {
   return s;
 }
 var SUITS = {
-    s: 'M12 2C8 7 3 10 3 15a4.5 4.5 0 0 0 8 2.8L9.500 22h5L13 17.8A4.5 4.5 0 0 0 21 15c0-5-5-8-9-13z',
+    s: 'M12 2C8 7 3 10 3 15a4.5 4.5 0 0 0 8 2.8L9.5 22h5L13 17.8A4.5 4.5 0 0 0 21 15c0-5-5-8-9-13z',
     h: 'M12 21C5 15 2 12 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 4-3 7-10 13z',
     d: 'M12 2l8 10-8 10-8-10z',
-    c: 'M12 2a4.6 4.6 0 0 0-4 7 4.6 4.6 0 1 0 3 7.600L9.500 22h5L13 16.600A4.6 4.6 0 1 0 16 9a4.6 4.6 0 0 0-4-7z',
+    c: 'M12 2a4.6 4.6 0 0 0-4 7 4.6 4.6 0 1 0 3 7.6L9.5 22h5L13 16.6A4.6 4.6 0 1 0 16 9a4.6 4.6 0 0 0-4-7z',
   },
   SUIT_NAME = { s: 'spades', h: 'hearts', d: 'diamonds', c: 'clubs' };
 function playing(c, cls) {
@@ -45,4 +44,10 @@ function playing(c, cls) {
   g.innerHTML =
     '<svg viewBox="0 0 24 24" width="100%" height="100%"><path fill="currentColor" d="' + SUITS[s] + '"/></svg>';
   return put(e, el('b', '', r), g);
+}
+
+function heart(full) {
+  var e = el('span', 'heart' + (full ? ' full' : ''));
+  e.innerHTML = '<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="' + SUITS.h + '"/></svg>';
+  return e;
 }

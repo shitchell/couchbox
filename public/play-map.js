@@ -1,0 +1,130 @@
+// The pinch-and-tap map for Pin Drop.
+function mapForm(m, o) {
+  var cv = el('canvas', 'pad map'),
+    wrap = el('div', 'mapwrap'),
+    go,
+    W,
+    s0,
+    s,
+    ox,
+    oy,
+    map = null,
+    pin = draft('pin', o.n),
+    pts = {},
+    n = 0,
+    moved,
+    last,
+    queued = false,
+    d = Math.min(2, window.devicePixelRatio || 1);
+  put(
+    wrap,
+    cv,
+    put(
+      el('div', 'zoom'),
+      btn('', '+', function () {
+        zoom(1.7, W / 2, W / 2);
+      }),
+      btn('', '\u2212', function () {
+        zoom(1 / 1.7, W / 2, W / 2);
+      })
+    )
+  );
+  go = btn('', 'Tap the map to drop your pin', send);
+  go.disabled = true;
+  put(m, wrap, go, el('p', 'small', '\u00a9 OpenStreetMap contributors'));
+  W = cv.clientWidth * d;
+  cv.width = cv.height = W;
+  s = s0 = W / 20000;
+  ox = oy = W / 2;
+  function ready() {
+    go.disabled = false;
+    go.textContent = 'Lock it in!';
+  }
+  function send() {
+    if (pin) act({ pin: pin, n: o.n });
+  }
+  function paint() {
+    queued = false;
+    if (!map) return;
+    var x = cv.getContext('2d');
+    paintMap(x, map, W, W, s, ox, oy, d * Math.min(2.2, Math.sqrt(s / s0)), o.bare);
+    if (pin) paintPin(x, pin[0] * s + ox, pin[1] * s + oy, d * 1.3, me);
+  }
+  function redraw() {
+    if (!queued) {
+      queued = true;
+      requestAnimationFrame(paint);
+    }
+  }
+  function clamp() {
+    var lim = 10000 * s;
+    ox = Math.max(W - lim, Math.min(lim, ox));
+    oy = Math.max(W - lim, Math.min(lim, oy));
+  }
+  function zoom(k, X, Y) {
+    k = Math.max(s0, Math.min(s0 * 14, s * k)) / s;
+    ox = X - (X - ox) * k;
+    oy = Y - (Y - oy) * k;
+    s *= k;
+    clamp();
+    redraw();
+  }
+  function mid() {
+    var a = [],
+      k;
+    for (k in pts) a.push(pts[k]);
+    return a.length > 1
+      ? [
+          (a[0][0] + a[1][0]) / 2,
+          (a[0][1] + a[1][1]) / 2,
+          Math.sqrt(Math.pow(a[0][0] - a[1][0], 2) + Math.pow(a[0][1] - a[1][1], 2)),
+        ]
+      : [a[0][0], a[0][1], 0];
+  }
+  function at(e) {
+    var r = cv.getBoundingClientRect();
+    return [(e.clientX - r.left) * d, (e.clientY - r.top) * d];
+  }
+  noGestures(cv);
+  cv.onpointerdown = function (e) {
+    holdPointer(cv, e);
+    if (!n) moved = 0;
+    if (!pts[e.pointerId]) n++;
+    pts[e.pointerId] = at(e);
+    if (n > 1) moved = 99;
+    last = mid();
+  };
+  cv.onpointermove = function (e) {
+    if (!pts[e.pointerId]) return;
+    pts[e.pointerId] = at(e);
+    var c = mid();
+    moved += Math.abs(c[0] - last[0]) + Math.abs(c[1] - last[1]);
+    if (moved > 8 * d) {
+      ox += c[0] - last[0];
+      oy += c[1] - last[1];
+      if (c[2] && last[2]) zoom(c[2] / last[2], c[0], c[1]);
+      clamp();
+      redraw();
+    }
+    last = c;
+  };
+  cv.onpointerup = cv.onpointercancel = function (e) {
+    if (!pts[e.pointerId]) return;
+    delete pts[e.pointerId];
+    n--;
+    if (!n && moved <= 8 * d && e.type === 'pointerup') {
+      var p = at(e);
+      pin = [Math.round((p[0] - ox) / s), Math.round((p[1] - oy) / s)];
+      draft('pin', o.n, pin);
+      ready();
+      redraw();
+    }
+    if (n) last = mid();
+  };
+  if (pin) ready();
+  getMap(o.id, function (x) {
+    map = x;
+    redraw();
+  });
+  pad = { sent: false, send: send };
+}

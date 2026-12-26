@@ -94,6 +94,7 @@ function world(n, o, banks) {
     players: ps,
     all: ps,
     host: ps[0],
+    lead: ps[0],
     isOn: () => true,
     byId: id => ps.find(p => p.id === id),
     finish: () => {

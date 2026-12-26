@@ -1,6 +1,6 @@
-const { enter, late, pick, chips, who, rows } = require('./lib');
+const setup = require('./setup');
+const { enter, INTRO, late, chips, who, pick, pastGrace, scoreboard } = require('./lib');
 const ROUNDS = 8,
-  GRACE = 2500,
   PLAN = ['street', 'place', 'photo', 'street', 'photo', 'place', 'photo', 'street'];
 exports.name = 'Pin Drop';
 exports.min = 2;
@@ -10,7 +10,7 @@ exports.rules = [
   'We’ll name a local street or place, or show a local photo.',
   'Drop a pin where you think it is on your phone’s map.',
   'Pinch to zoom, tap to place the pin, then lock it in.',
-  'The closer you are, the more you score: up to 1000.',
+  'Closer is worth more, up to 1000. Too far away is worth nothing!',
 ];
 const FOOD = ['restaurant', 'cafe', 'ice cream shop'],
   FUN = [
@@ -48,14 +48,11 @@ const ABOUT = {
   normal: 'A bit of everything',
   hard: 'Anything goes, no town names, 30 seconds',
 };
-const prefs = c => {
-  const p = (c.S.prefs = c.S.prefs || {});
-  return (p.pin = p.pin || { theme: 'all', level: 'normal' });
-};
+const OPTIONS = { theme: THEMES, level: LEVELS };
 exports.start = c => {
-  c.g.opt = { ...prefs(c) };
   c.g.did = {};
-  enter(c, 'setup', 60);
+  c.g.asked = [];
+  setup.open(c, 'pin', OPTIONS, { theme: 'all', level: 'normal' });
 };
 const ready = c => c.geo.fresh() && c.geo.data.at !== c.g.oldAt;
 function round(c) {
@@ -93,13 +90,13 @@ function round(c) {
   g.map = d.id;
   g.miles = d.miles;
   if (k === 'street') {
-    const s = pick(c, 'pin street ' + d.area, pool.street, x => x.name);
+    const s = pickSpread(c, 'pin street ' + d.area, pool.street, x => x.name);
     g.t = { kind: 'street', name: s.name, lines: s.lines };
   } else if (k === 'place') {
-    const x = pick(c, 'pin place ' + d.area, pool.place, y => y.name);
+    const x = pickSpread(c, 'pin place ' + d.area, pool.place, y => y.name);
     g.t = { kind: x.kind, name: x.name, pts: x.pts };
   } else {
-    const f = pick(c, 'pin photo ' + d.area, pool.photo, x => x.title);
+    const f = pickSpread(c, 'pin photo ' + d.area, pool.photo, x => x.title);
     g.t = {
       photo: '/geo/' + f.f,
       name: f.title,
@@ -129,18 +126,44 @@ function nearest(t, x, y) {
     }
   return best;
 }
+// 1000 when you're practically on it, falling along a curve to nothing about a third of the way from the center to the
+// edge. Chains fall faster: with many locations, any pin is near one of them.
+function pointsFor(meters, miles, locations) {
+  const radius = miles * 1609.34,
+    spotOn = radius * 0.012,
+    reach = (radius * 0.35) / Math.sqrt(locations);
+  if (meters <= spotOn) return 1000;
+  const left = Math.max(0, 1 - (meters - spotOn) / (reach - spotOn));
+  return Math.round(100 * left ** 2) * 10;
+}
+// Places cluster downtown, which would make the middle of the map a good guess. So pick a random square of the map
+// first, then something in it that hasn't been asked yet.
+const SQUARES = 5;
+const middle = t => (t.p || (t.pts ? t.pts[0] : t.lines[t.lines.length >> 1])).slice(0, 2);
+function pickSpread(c, bucket, list, key) {
+  const used = c.S.used[bucket] || [],
+    squares = {};
+  for (const t of list.filter(t => !c.g.asked.includes(key(t)))) {
+    const [x, y] = middle(t).map(v => Math.max(0, Math.min(SQUARES - 1, Math.floor(((v + 10000) / 20000) * SQUARES))));
+    (squares[x + ',' + y] = squares[x + ',' + y] || []).push(t);
+  }
+  const all = Object.values(squares),
+    fresh = all.map(l => l.filter(t => !used.includes(key(t)))).filter(l => l.length),
+    // Once the sparse outskirts run dry, ask about them again rather than drifting back downtown.
+    from = fresh.length > all.length * 0.6 ? fresh : all,
+    choice = pick(c, bucket, from[Math.floor(Math.random() * from.length)], key);
+  c.g.asked.push(key(choice));
+  return choice;
+}
 const dist = m => (m < 160 ? Math.round((m * 3.281) / 10) * 10 + ' ft' : (m / 1609.34).toFixed(1) + ' mi');
 exports.action = (c, p, a) => {
   const g = c.g;
-  if (g.phase === 'setup' && c.host === p) {
-    if (a.set === 'theme' && THEMES[a.v]) g.opt.theme = a.v;
-    if (a.set === 'level' && LEVELS[a.v]) g.opt.level = a.v;
-    c.S.prefs.pin = { ...g.opt };
-    if (a.go) enter(c, 'intro', 14);
-    if (a.move && c.geo.data) {
+  if (g.phase === 'setup') {
+    if (a.move && c.lead === p && c.geo.data) {
       g.oldAt = c.geo.data.at;
-      enter(c, 'locate', 600);
+      return enter(c, 'locate', 600);
     }
+    return setup.action(c, p, a, 'pin', OPTIONS);
   }
   if (g.phase === 'ask' && a.n === g.n && Array.isArray(a.pin) && !g.pins[p.id]) {
     const v = a.pin.slice(0, 2).map(x => Math.max(-10000, Math.min(10000, Math.round(+x) || 0)));
@@ -151,7 +174,7 @@ exports.tick = c => {
   const g = c.g,
     geo = c.geo;
   if (g.phase === 'setup') {
-    if (late(c)) enter(c, 'intro', 14);
+    if (late(c)) enter(c, 'intro', INTRO);
   } else if (g.phase === 'intro') {
     if (late(c)) {
       if (ready(c)) round(c);
@@ -161,37 +184,40 @@ exports.tick = c => {
     geo.guessNow();
     if (geo.state === 'loading') enter(c, 'loading', 240);
     else if (ready(c)) round(c);
-    else if (late(c)) {
-      c.S.screen = 'lobby';
-      c.S.g = null;
-    }
+    else if (late(c)) c.quit(); // nobody ever said where we are
   } else if (g.phase === 'loading') {
     if (ready(c)) round(c);
     else if (geo.state !== 'loading') enter(c, 'locate', 600);
   } else if (g.phase === 'ask') {
-    if (!c.here.every(p => g.pins[p.id]) && c.now < g.deadline + (g.deadline ? GRACE / c.speed : 0)) return;
+    if (!c.here.every(p => g.pins[p.id]) && !pastGrace(c)) return;
     for (const p of c.players) {
       const v = g.pins[p.id];
       if (!v) continue;
       const [d, x, y] = nearest(g.t, v[0], v[1]),
-        m = d * g.unit,
-        R = g.miles * 1609.34,
-        pts = Math.round(100 * Math.exp(-Math.max(0, m - R * 0.012) / (R * 0.35))) * 10;
-      g.res[p.id] = { m, pts, to: [x, y] };
-      p.score += pts;
+        m = d * g.unit;
+      g.res[p.id] = { m, pts: pointsFor(m, g.miles, (g.t.pts || [1]).length), to: [x, y] };
     }
+    if (many(g.t)) shareLocations(g.res);
+    for (const id of Object.keys(g.res)) c.byId(id).score += g.res[id].pts;
     enter(c, 'reveal', 12);
   } else if (g.phase === 'reveal' && late(c)) {
     if (g.n % 3 === 0 && g.n < ROUNDS) enter(c, 'scores', 6);
     else round(c);
   } else if (g.phase === 'scores' && late(c)) round(c);
 };
+// When a chain has several locations, people who found the same one split the credit, so the obscure one pays best.
+// Wild guesses that merely ended up closest to it don't count against anyone.
+function shareLocations(res) {
+  const found = Object.values(res).filter(r => r.pts >= 300);
+  for (const r of found) r.with = found.filter(o => o !== r && o.to.join() === r.to.join()).length;
+  for (const r of found) r.pts = Math.round(r.pts / Math.sqrt(1 + r.with) / 10) * 10;
+}
 const many = t => !t.photo && t.pts && t.pts.length > 1;
 const ask = t =>
   many(t) ? 'Find any ' + t.name : t.photo ? 'Where was this photo taken?' : 'Where is ' + t.name + '?';
 exports.tv = c => {
   const g = c.g,
-    h = c.host ? c.host.name : 'the host';
+    h = c.lead ? c.lead.name : 'the host';
   if (g.phase === 'setup')
     return {
       kicker: 'Pin Drop',
@@ -202,7 +228,7 @@ exports.tv = c => {
   if (g.phase === 'locate')
     return { kicker: 'Pin Drop', title: 'Where in the world are we?', note: h + ' is setting the location' };
   if (g.phase === 'loading') return { kicker: 'Pin Drop', title: 'Exploring the neighborhood…', note: c.geo.msg };
-  if (g.phase === 'scores') return { kicker: 'Pin Drop', title: 'Scores so far', rows: rows(c) };
+  if (g.phase === 'scores') return scoreboard(c, exports.name);
   const k = 'Pin ' + g.n + ' of ' + ROUNDS,
     t = g.t;
   if (g.phase === 'ask')
@@ -213,7 +239,9 @@ exports.tv = c => {
         ? { photo: t.photo }
         : {
             map: { id: g.map, bare: g.opt.level === 'hard' },
-            note: many(t) ? 'There are ' + t.pts.length + ' around here. Any of them counts!' : '(' + t.kind + ')',
+            note: many(t)
+              ? 'There are ' + t.pts.length + ' around here. Find one nobody else will!'
+              : '(' + t.kind + ')',
           }),
       chips: chips(c, c.players, p => g.pins[p.id]),
     };
@@ -233,24 +261,20 @@ exports.tv = c => {
     },
     rows: order.map(p => ({
       ...who(p),
-      score: g.res[p.id] ? dist(g.res[p.id].m) + '  +' + g.res[p.id].pts : 'no pin',
+      score: g.res[p.id]
+        ? dist(g.res[p.id].m) + '  +' + g.res[p.id].pts + (g.res[p.id].with ? ' (shared)' : '')
+        : 'no pin',
     })),
   };
 };
 exports.phone = (c, p) => {
   const g = c.g;
   if (g.phase === 'setup')
-    return c.host !== p
+    return c.lead !== p
       ? { title: 'Pin Drop', note: 'The host is choosing what to play' }
       : {
           title: 'What should we find?',
-          picks: [
-            ['theme', THEMES],
-            ['level', LEVELS],
-          ].map(([key, m]) => ({
-            key,
-            options: Object.keys(m).map(v => ({ v, label: m[v].label, on: g.opt[key] === v })),
-          })),
+          picks: setup.picks(c, OPTIONS),
           note:
             ABOUT[g.opt.level] +
             (c.geo.fresh() && !c.geo.data.photosDone
@@ -270,7 +294,7 @@ exports.phone = (c, p) => {
           ],
         };
   if (g.phase === 'locate')
-    return c.host === p
+    return c.lead === p
       ? {
           title: 'Where are you?',
           note:
@@ -286,10 +310,16 @@ exports.phone = (c, p) => {
     const r = g.res[p.id];
     return {
       title: r ? '+' + r.pts : 'No pin dropped!',
-      note: r ? 'You were ' + dist(r.m) + ' away' : 'Look at the TV!',
+      note: !r
+        ? 'Look at the TV!'
+        : 'You were ' +
+          dist(r.m) +
+          ' away' +
+          (r.with ? ', but ' + (r.with > 1 ? r.with + ' others' : 'someone else') + ' picked that one too' : ''),
     };
   }
   return g.pins[p.id]
     ? { title: 'Pinned!', note: 'Waiting for everyone else…' }
     : { title: ask(g.t), map: { id: g.map, n: g.n, bare: g.opt.level === 'hard' } };
 };
+exports._ = { pointsFor, shareLocations };

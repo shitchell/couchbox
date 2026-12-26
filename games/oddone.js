@@ -1,8 +1,7 @@
-const { enter, late, text, pick, chips, who, rows } = require('./lib');
+const { enter, late, text, chips, pick, pastGrace, award, scoreboard, votersFor, valid, note } = require('./lib');
 const PAIRS = require('./oddone-questions'),
   ROUNDS = 6,
-  MAX = 40,
-  GRACE = 2500;
+  MAX = 40;
 exports.name = 'Odd One Out';
 exports.min = 3;
 exports.color = '#5a6acf';
@@ -43,7 +42,7 @@ exports.action = (c, p, a) => {
     g.ans[p.id] = t;
   }
   if (g.phase === 'vote') {
-    const x = c.players[a.pick];
+    const x = valid(c.players, a.pick) ? c.players[a.pick] : null;
     if (a.q === g.n && x && x !== p && !g.votes[p.id]) g.votes[p.id] = x.id;
   }
 };
@@ -52,14 +51,15 @@ exports.tick = c => {
   if (g.phase === 'intro' || g.phase === 'scores') {
     if (late(c)) round(c);
   } else if (g.phase === 'write') {
-    if (c.here.every(p => g.ans[p.id]) || c.now >= g.deadline + (g.deadline ? GRACE / c.speed : 0))
-      enter(c, 'vote', 75);
+    if (c.here.every(p => g.ans[p.id]) || pastGrace(c)) enter(c, 'vote', 75);
   } else if (g.phase === 'vote' && (late(c) || c.here.every(p => g.votes[p.id]))) {
-    const add = (id, n) => {
-      g.gain[id] = (g.gain[id] || 0) + n;
-      c.byId(id).score += n;
-    };
-    for (const p of c.players) if (p.id !== g.odd) add(g.votes[p.id] === g.odd ? p.id : g.odd, 500);
+    const add = (id, n) => award(c, g.gain, id, n);
+    for (const p of c.players) {
+      if (p.id === g.odd || !g.votes[p.id]) continue;
+      const caught = g.votes[p.id] === g.odd;
+      note(c, 'odd', p.id, g.odd, caught);
+      add(caught ? p.id : g.odd, 500);
+    }
     enter(c, 'reveal', 12);
   } else if (g.phase === 'reveal' && late(c)) {
     if (g.n < ROUNDS) enter(c, 'scores', 6);
@@ -69,7 +69,7 @@ exports.tick = c => {
 exports.tv = c => {
   const g = c.g,
     k = 'Round ' + g.n + ' of ' + ROUNDS;
-  if (g.phase === 'scores') return { kicker: 'Odd One Out', title: 'Scores so far', rows: rows(c) };
+  if (g.phase === 'scores') return scoreboard(c, exports.name);
   if (g.phase === 'write')
     return {
       kicker: k,
@@ -88,9 +88,7 @@ exports.tv = c => {
       ...(rev
         ? {
             truth: p.id === g.odd,
-            voters: Object.keys(g.votes)
-              .filter(v => g.votes[v] === p.id)
-              .map(v => who(c.byId(v))),
+            voters: votersFor(c, g.votes, p.id),
           }
         : {}),
     })),

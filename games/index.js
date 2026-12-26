@@ -19,3 +19,4 @@ exports.menu = require('./menu');
 exports.bets = require('./bets');
 exports.shop = require('./shop');
 exports.settings = require('./settings');
+exports.INTRO = require('./lib').INTRO;

@@ -1,5 +1,5 @@
 const B = require('./bluff'),
-  { enter, late, shuffle, pick, chips, drawing, rows } = require('./lib');
+  { enter, late, shuffle, chips, pick, drawing, pastGrace, scoreboard } = require('./lib');
 const { has } = require('./shop');
 const PROMPTS = require('./doodle-prompts');
 exports.name = 'Doodle Bluff';
@@ -48,9 +48,8 @@ exports.tick = c => {
     return;
   }
   if (g.phase === 'draw') {
-    if (c.here.every(p => g.art[p.id])) g.deadline = Math.min(g.deadline, c.now);
     // Phones auto-send unfinished drawings at zero; the grace period lets them arrive.
-    if (c.here.every(p => g.art[p.id]) || c.now >= g.deadline + (g.deadline ? 2500 / c.speed : 0)) {
+    if (c.here.every(p => g.art[p.id]) || pastGrace(c)) {
       g.queue = shuffle(Object.keys(g.art));
       next(c);
     }
@@ -74,7 +73,7 @@ exports.tv = c =>
         chips: chips(c, c.players, p => c.g.art[p.id]),
       }
     : c.g.phase === 'scores'
-      ? { kicker: 'Doodle Bluff', title: 'Scores so far', rows: rows(c) }
+      ? scoreboard(c, exports.name)
       : B.tv(c);
 exports.phone = (c, p) => {
   if (c.g.phase === 'draw')
@@ -82,4 +81,7 @@ exports.phone = (c, p) => {
       ? { title: 'Beautiful.', note: 'Waiting for the other artists…' }
       : { title: 'Draw: ' + c.g.secret[p.id], draw: { key: 'art' + c.g.secret[p.id], mono: has(c, 'mono', p.id) } };
   return c.g.phase === 'scores' ? { title: 'Next drawing coming up', note: 'Look at the TV!' } : B.phone(c, p);
+};
+exports.join = (c, p) => {
+  if (!c.g.queue) c.g.secret[p.id] = pick(c, 'doodle', PROMPTS);
 };

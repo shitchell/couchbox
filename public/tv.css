@@ -77,6 +77,8 @@ body {
   padding: 0 1.5rem;
 }
 .half canvas {
+  display: block;
+  margin: 0 auto;
   width: 38rem;
   height: 38rem;
   border-radius: 1.2vw;
@@ -371,21 +373,23 @@ body {
   font-size: 1.6rem;
 }
 .tiles {
-  width: 77%;
+  width: 78%;
+  margin-left: -0.5%; /* so the first column lines up with the heading */
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   align-content: center;
 }
 .card {
-  width: 31.5%;
-  margin: 0.5rem 0.6%;
+  position: relative;
+  width: 32.3%;
+  margin: 0.5rem 0.5%;
   border-radius: 1.2rem;
   padding: 0.7rem 1rem;
   display: flex;
   align-items: center;
   text-align: left;
-  min-height: 7.6rem;
+  min-height: 8.2rem;
   border: 0.35rem solid transparent;
 }
 .card .icon {
@@ -409,7 +413,6 @@ body {
   margin-top: 0.3rem;
 }
 .card .votes {
-  min-height: 1.9rem;
   margin-top: 0.3rem;
 }
 .card .v {
@@ -457,41 +460,8 @@ body {
   line-height: 1.1;
 }
 .card:last-child:nth-child(3n + 1) {
-  width: 96.9%;
+  width: 98.9%;
   min-height: 6.4rem;
-}
-.blank {
-  border-bottom: 0.09em solid currentColor;
-  margin: 0 0.06em;
-}
-.pc {
-  display: inline-block;
-  background: #fff;
-  border-radius: 0.14em;
-  width: 1.5em;
-  height: 2.1em;
-  margin: 0 0.07em;
-  text-align: center;
-  vertical-align: top;
-  line-height: 1;
-  box-shadow: 0 0.04em 0.12em rgba(0, 0, 0, 0.45);
-  overflow: hidden;
-}
-.pc b {
-  display: block;
-  font-size: 0.95em;
-  padding-top: 0.1em;
-  letter-spacing: -0.05em;
-}
-.pc .suit {
-  display: block;
-  width: 0.78em;
-  height: 0.78em;
-  margin: 0.05em auto 0;
-}
-.pc.down {
-  background: #b3263e;
-  border: 0.09em solid #fff;
 }
 .table {
   width: 100%;
@@ -544,9 +514,6 @@ body {
   font-size: 1.75rem;
   height: 3.9rem;
   margin-top: 0.3rem;
-}
-.seat .mini {
-  font-size: 1.1rem;
 }
 .seat .bet {
   float: right;
@@ -604,4 +571,34 @@ body {
   100% {
     opacity: 0;
   }
+}
+.fans {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.7rem;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.fans b {
+  margin-left: 0.3rem;
+  vertical-align: middle;
+}
+.fanfaces {
+  margin-right: 0.4rem;
+}
+.fanfaces .face {
+  font-size: 1.35rem;
+  border: 0.15rem solid #fff;
+  margin-left: -0.7rem; /* overlap */
+}
+.chip .face,
+.v .face,
+.row .face,
+.seat .face {
+  margin-right: 0.35em;
+}
+.v .face {
+  width: 1.3em;
+  height: 1.3em;
+  padding: 0.1em;
 }

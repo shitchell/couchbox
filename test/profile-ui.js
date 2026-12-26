@@ -1,0 +1,75 @@
+// By touch: change your name and icon mid-game, heart some games, and see both on the TV.
+const { assert, browserTest, crookedRows, join, shot, sleep, until } = require('./helpers');
+browserTest(async ({ state, tv, phone, bot }) => {
+  await join(phone, 'Mom');
+  const other = bot('Zoe');
+  await until(() => other.view, 'the bot');
+  const me = () => state().players[0];
+  assert.deepEqual(await crookedRows(phone), []);
+  await phone.tap('text=Change my name or icon');
+  assert.equal(await phone.locator('.faces button').count(), 25);
+  await phone.fill('[role=dialog] input', 'zoe');
+  other.say({ t: 'fav', game: 'maze', on: true }); // something changes while we type
+  await sleep(300);
+  assert.equal(await phone.inputValue('[role=dialog] input'), 'zoe', 'a redraw wiped the name');
+  await shot(phone, 'profile');
+  await phone.tap('text=Save');
+  await phone.waitForSelector('text=Somebody already has that name');
+  assert.equal(me().name, 'Mom');
+
+  await phone.tap('text=Choose a game');
+  await phone.waitForSelector('.gcard');
+  await sleep(300);
+  assert.deepEqual(await crookedRows(phone), []);
+  const order = () => phone.locator('.gcard b').allTextContents(),
+    before = await order();
+  assert.equal(before[0], 'Lights Out', 'the hearted game should come first');
+  const heart = phone.locator('[aria-label="Favorite Points Poker"]');
+  await heart.tap();
+  assert(
+    await heart.evaluate(e => e.classList.contains('pop') && e.querySelector('.heart').classList.contains('full'))
+  );
+  await sleep(400);
+  assert(await heart.evaluate(e => e.classList.contains('pop')), 'a redraw cut the animation short');
+  assert.equal(await heart.getAttribute('aria-pressed'), 'true');
+  assert.deepEqual(me().favs, ['poker']);
+  assert.deepEqual(state().menu.votes, {}, 'hearting also voted');
+  assert.deepEqual(await order(), before, 'cards jumped');
+  other.say({ t: 'fav', game: 'poker', on: true });
+  await until(() => state().players[1].favs.length === 2, 'the second heart');
+  await sleep(300);
+  assert.deepEqual((await tv.locator('.card .name').allTextContents()).slice(0, 2), ['Points Poker', 'Lights Out']);
+  const first = tv.locator('.card').first();
+  assert.equal(await first.locator('.fans b').textContent(), '2');
+  assert.equal(await first.locator('.fans .face').count(), 2);
+  const [a, b] = await first.locator('.fans .face').evaluateAll(l => l.map(e => e.getBoundingClientRect().toJSON()));
+  assert(b.left < a.right && b.left > a.left, 'faces should overlap');
+  // the TV's columns line up with its heading
+  const lefts = await tv.evaluate(() => [
+    document.getElementById('kicker').getBoundingClientRect().left,
+    document.querySelector('.card').getBoundingClientRect().left,
+  ]);
+  assert(Math.abs(lefts[0] - lefts[1]) < 2, 'menu starts at ' + lefts[1] + ', heading at ' + lefts[0]);
+  await shot(tv, 'menu-hearts');
+  await shot(phone, 'menu-hearts-phone');
+  await heart.tap();
+  await until(() => !me().favs.length, 'the heart to come off');
+
+  for (const m of [{ game: '__proto__', on: true }, { game: 'nope', on: true }, {}]) other.say({ t: 'fav', ...m });
+  other.say({ t: 'profile', name: 'Zoe', icon: '<img>' });
+  await sleep(300);
+  assert.deepEqual(state().players[1].favs, ['maze', 'poker']);
+  assert.notEqual(state().players[1].icon, '<img>');
+
+  await phone.tap('.gcard:has-text("Bumper Brawl")');
+  await phone.tap('text=go with the votes');
+  await until(() => state().screen === 'game', 'the game');
+  await phone.tap('#me');
+  await phone.fill('[role=dialog] input', 'Mama');
+  await phone.tap('[aria-label="crown"]');
+  await phone.tap('text=Save');
+  await until(() => me().name === 'Mama' && me().icon === 'crown', 'the new name');
+  await sleep(300);
+  assert.equal(await phone.textContent('#me'), 'Mama');
+  assert((await tv.locator('.chip').allTextContents()).some(t => t.includes('Mama')));
+});

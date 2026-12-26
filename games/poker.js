@@ -1,4 +1,5 @@
-const { enter, late, shuffle, who, rows } = require('./lib'),
+const setup = require('./setup');
+const { enter, INTRO, late, shuffle, num, who } = require('./lib'),
   { deck, best } = require('./cards');
 const KINDS = {
   holdem: { label: 'Texas Hold’em', hole: 2, board: true, max: 12, about: '2 cards each, 5 shared' },
@@ -24,8 +25,7 @@ const LENS = {
   last: { label: 'Last one standing', n: Infinity },
 };
 const HOUSE = 500,
-  TURN = 35,
-  num = n => Math.round(n).toLocaleString('en-US');
+  TURN = 35;
 exports.name = 'Points Poker';
 exports.min = 2;
 exports.color = '#1b7f5c';
@@ -37,20 +37,34 @@ exports.rules = [
   'Check, call, raise or fold when it’s your turn. The best five cards win.',
   'Running low? The house will spot you 500.',
 ];
-const opt = c => c.g.opt,
-  kind = c => KINDS[c.g.opt.kind],
+const kind = c => KINDS[c.g.opt.kind],
   fits = (c, k) => c.players.length <= KINDS[k].max;
+const OPTIONS = { kind: KINDS, buy: BUYS, len: LENS };
 exports.start = c => {
-  const p = (c.S.prefs = c.S.prefs || {});
-  p.poker = p.poker || { kind: 'holdem', buy: 'small', len: 'short' };
-  c.g.opt = { ...p.poker };
+  setup.open(c, 'poker', OPTIONS, { kind: 'holdem', buy: 'small', len: 'short' });
   if (!fits(c, c.g.opt.kind)) c.g.opt.kind = 'holdem';
-  enter(c, 'setup', 60);
 };
 const nice = x => {
   const p = 10 ** Math.floor(Math.log10(Math.max(x, 10))),
     m = x / p;
   return Math.max(10, (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p);
+};
+// Bring points to the table. The house tops up anyone who can't bring much.
+function buyIn(c, p) {
+  const g = c.g,
+    real = Math.min(p.bank, BUYS[g.opt.buy].n),
+    bring = Math.max(HOUSE, real);
+  g.stack[p.id] = bring;
+  g.bought[p.id] = real;
+  g.gift[p.id] = bring - real;
+}
+// Newcomers sit down for the next hand, except in a last-one-standing game, where they would be a fresh stack.
+exports.join = (c, p) => {
+  if (!c.g.seats) return;
+  c.g.seats.push(p.id);
+  if (c.g.opt.len !== 'last') return buyIn(c, p);
+  Object.assign(c.g.stack, { [p.id]: 0 });
+  c.g.bought[p.id] = c.g.gift[p.id] = 0;
 };
 function sitDown(c) {
   const g = c.g;
@@ -60,13 +74,7 @@ function sitDown(c) {
   g.gift = {};
   g.n = 0;
   g.btn = -1;
-  for (const p of c.players) {
-    const real = Math.min(p.bank || 0, BUYS[g.opt.buy].n),
-      bring = Math.max(HOUSE, real);
-    g.stack[p.id] = bring;
-    g.bought[p.id] = real;
-    g.gift[p.id] = bring - real;
-  }
+  for (const p of c.players) buyIn(c, p);
   const s = Object.values(g.stack);
   g.bb = nice(s.reduce((a, b) => a + b, 0) / s.length / 20);
 }
@@ -166,7 +174,7 @@ function swap(c, id, idx) {
   const h = c.g.h,
     keep = h.hole[id].filter((_, i) => !idx.includes(i)),
     toss = h.hole[id].filter((_, i) => idx.includes(i));
-  for (const _ of toss) {
+  for (let n = toss.length; n > 0; n--) {
     if (!h.deck.length) {
       h.deck = shuffle(h.discards);
       h.discards = [];
@@ -258,18 +266,10 @@ exports.action = (c, p, a) => {
   const g = c.g,
     h = g.h,
     id = p.id;
-  if (g.phase === 'setup') {
-    if (c.host !== p) return;
-    if (a.set === 'kind' && Object.hasOwn(KINDS, a.v)) {
-      if (!fits(c, a.v)) return 'Too many players for that one';
-      g.opt.kind = a.v;
-    }
-    if (a.set === 'buy' && Object.hasOwn(BUYS, a.v)) g.opt.buy = a.v;
-    if (a.set === 'len' && Object.hasOwn(LENS, a.v)) g.opt.len = a.v;
-    c.S.prefs.poker = { ...g.opt };
-    if (a.go) enter(c, 'intro', 14);
-    return;
-  }
+  if (g.phase === 'setup')
+    return setup.action(c, p, a, 'poker', OPTIONS, (key, v) =>
+      key === 'kind' && !fits(c, v) ? 'Too many players for that one' : null
+    );
   if (a.rebuy && canRebuy(c, p)) {
     g.rebuy[id] = canRebuy(c, p);
     return;
@@ -316,7 +316,7 @@ exports.tick = c => {
   const g = c.g,
     h = g.h;
   if (g.phase === 'setup') {
-    if (late(c)) enter(c, 'intro', 14);
+    if (late(c)) enter(c, 'intro', INTRO);
   } else if (g.phase === 'intro') {
     if (late(c)) {
       sitDown(c);
@@ -352,8 +352,8 @@ exports.tv = c => {
       rows: c.players
         .slice()
         .sort((a, b) => (b.bank || 0) - (a.bank || 0))
-        .map(p => ({ ...who(p), score: num(p.bank || 0) })),
-      note: (c.host ? c.host.name : 'The host') + ' is setting up the table',
+        .map(p => ({ ...who(p), score: num(p.bank) })),
+      note: (c.lead ? c.lead.name : 'The host') + ' is setting up the table',
     };
   const show = g.phase === 'show',
     w = show ? Object.keys(h.won) : [],
@@ -427,24 +427,17 @@ exports.phone = (c, p) => {
     id = p.id,
     k = kind(c);
   if (g.phase === 'setup')
-    return c.host !== p
+    return c.lead !== p
       ? {
           title: 'Points Poker',
-          note: 'You have ' + num(p.bank || 0) + ' points in the bank. The host is setting up the table.',
-          score: num(p.bank || 0),
+          note: 'You have ' + num(p.bank) + ' points in the bank. The host is setting up the table.',
+          score: num(p.bank),
         }
       : {
           title: 'Set up the table',
-          score: num(p.bank || 0),
-          picks: [
-            ['kind', KINDS],
-            ['buy', BUYS],
-            ['len', LENS],
-          ].map(([key, m]) => ({
-            key,
-            options: Object.keys(m).map(v => ({ v, label: m[v].label, on: g.opt[key] === v })),
-          })),
-          note: k.about + '. You have ' + num(p.bank || 0) + ' points.',
+          score: num(p.bank),
+          picks: setup.picks(c, OPTIONS),
+          note: k.about + '. You have ' + num(p.bank) + ' points.',
           buttons: [{ label: 'Deal the cards!', send: { t: 'act', a: { go: 1 } } }],
         };
   const base = { score: num(g.stack[id]) },

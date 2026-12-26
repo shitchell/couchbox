@@ -1,4 +1,18 @@
-const { enter, late, shuffle, norm, text, chips, who, pick, rows } = require('./lib');
+const {
+  enter,
+  late,
+  shuffle,
+  norm,
+  text,
+  chips,
+  pick,
+  award,
+  scoreboard,
+  votersFor,
+  pastGrace,
+  valid,
+  note,
+} = require('./lib');
 const PROMPTS = require('./comeback-prompts'),
   MAX = 80,
   DULL = '(stunned silence)';
@@ -56,7 +70,7 @@ exports.action = (c, p, a) => {
   }
   if (g.phase === 'vote') {
     const m = g.matches[g.i],
-      id = m.ids[a.pick];
+      id = valid(m.ids, a.pick) ? m.ids[a.pick] : null;
     if (id && id !== p.id && m.ans[id] && voters(c, m).includes(p) && !(p.id in m.votes)) m.votes[p.id] = id;
   }
 };
@@ -66,7 +80,7 @@ exports.tick = c => {
   if (g.phase === 'intro') {
     if (late(c)) setup(c);
   } else if (g.phase === 'write') {
-    if (late(c) || c.here.every(p => !todo(c, p))) {
+    if (pastGrace(c) || c.here.every(p => !todo(c, p))) {
       g.matches = g.matches.filter(m => Object.keys(m.ans).length);
       next(c);
     }
@@ -82,6 +96,7 @@ exports.tick = c => {
     const v = Object.values(m.votes),
       duel = g.round < 3;
     m.gain = {};
+    for (const id in m.votes) note(c, 'like', id, m.votes[id]);
     m.jinx = duel && m.ids.every(id => m.ans[id]) && norm(m.ans[m.ids[0]]) === norm(m.ans[m.ids[1]]);
     if (!m.jinx)
       for (const id of m.ids) {
@@ -90,8 +105,7 @@ exports.tick = c => {
         const pts =
           Math.round(((duel ? 1000 * g.round : 3000) * n) / v.length) +
           (duel && n === v.length && n > 1 ? 500 * g.round : 0);
-        m.gain[id] = pts;
-        c.byId(id).score += pts;
+        award(c, m.gain, id, pts);
       }
     enter(c, 'reveal', duel ? 8 : 12);
   } else if (g.phase === 'reveal') {
@@ -111,7 +125,7 @@ exports.tv = c => {
       note: 'Be funny. Or at least be fast.',
       chips: chips(c, c.players, p => !todo(c, p)),
     };
-  if (g.phase === 'scores') return { kicker: k, title: 'Scores so far', rows: rows(c) };
+  if (g.phase === 'scores') return scoreboard(c, k);
   const m = g.matches[g.i],
     rev = g.phase === 'reveal',
     top = rev ? Math.max(0, ...Object.values(m.gain)) : 0;
@@ -125,9 +139,7 @@ exports.tv = c => {
         ? {
             truth: top > 0 && m.gain[id] === top,
             by: c.byId(id).name + (m.gain[id] ? '  +' + m.gain[id] : ''),
-            voters: Object.keys(m.votes)
-              .filter(v => m.votes[v] === id)
-              .map(v => who(c.byId(v))),
+            voters: votersFor(c, m.votes, id),
           }
         : {}),
     })),

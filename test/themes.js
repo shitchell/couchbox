@@ -1,4 +1,5 @@
 // Plays every theme x level through the real game module (no sockets) and checks each target fits the filter.
+process.env.GEO_DIR = process.env.GEO_DIR || require('./helpers').MAP_DIR;
 const g = require('../geo'),
   pin = require('../games/pin'),
   assert = require('assert');
@@ -19,8 +20,10 @@ for (const theme of ['all', 'streets', 'landmarks', 'food', 'fun', 'photos'])
       },
       speed: 1,
       players: ps,
+      here: ps,
       all: ps,
       host: ps[0],
+      lead: ps[0],
       isOn: () => true,
       geo: g,
       byId: id => ps.find(p => p.id === id),

@@ -1,4 +1,5 @@
 // Fills GEO_DIR with real data for a neutral test town, so the other tests run offline.
+process.env.GEO_DIR = process.env.GEO_DIR || require('./helpers').MAP_DIR;
 const g = require('../geo');
 (async () => {
   const t = Date.now();

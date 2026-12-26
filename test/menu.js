@@ -3,8 +3,8 @@ const { games, menu } = require('../games'),
   assert = require('assert');
 function world(n) {
   let now = 1000;
-  const all = Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'P' + i, color: '#000' })),
-    S = { used: {}, players: all, gameId: null },
+  const all = Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'P' + i, color: '#000', favs: [] })),
+    S = { used: {}, plays: {}, players: all, gameId: null },
     off = new Set();
   const c = {
     S,
@@ -72,5 +72,25 @@ for (let i = 0; i < 8; i++) {
   w.S.gameId = id;
 }
 assert(seen.size >= 7, 'random variety ' + seen.size);
+// hearts first, then most played; phones keep their order while the menu is up
+w = world(3);
+const first = v => v.slice(0, 3).map(x => x.id),
+  onTv = () => menu.tv(w.c).menu,
+  onPhone = () => menu.phone(w.c, w.all[0]).cards;
+w.S.plays = { blast: 9, maze: 4 };
+menu.open(w.c);
+assert.deepEqual(first(onTv()).slice(0, 2), ['blast', 'maze']);
+w.all[0].favs = ['poker'];
+w.all[1].favs = ['poker', 'maze'];
+assert.deepEqual(first(onTv()), ['poker', 'maze', 'blast']);
+assert.deepEqual(
+  onTv()[0].fans.map(p => p.name),
+  ['P0', 'P1']
+);
+assert.equal(first(onPhone())[0], 'blast', 'phone order jumped');
+assert.deepEqual(menu.phone(w.c, w.all[0]).favs, ['poker']);
+menu.open(w.c);
+assert.equal(first(onPhone())[0], 'poker');
+assert.equal(onTv().at(-1).id, 'random');
 console.log('PASS');
 process.exit(0);

@@ -1,4 +1,4 @@
-const { enter, late, shuffle, pick, chips, who, rows } = require('./lib');
+const { enter, late, shuffle, chips, who, pick, award, scoreboard, valid, note } = require('./lib');
 const QS = require('./mindreader-questions'),
   CATS = [...new Set(QS.map(q => q.cat))];
 exports.name = 'Mind Reader';
@@ -52,8 +52,8 @@ function ask(c) {
 }
 exports.action = (c, p, a) => {
   const g = c.g;
-  if (g.phase === 'choose' && p.id === g.about && a.q === g.n && g.cats[a.pick]) g.choice = a.pick;
-  if (g.phase === 'ask' && a.q === g.n && g.opts[a.pick] != null && !(p.id in g.votes)) g.votes[p.id] = a.pick;
+  if (g.phase === 'choose' && p.id === g.about && a.q === g.n && valid(g.cats, a.pick)) g.choice = a.pick;
+  if (g.phase === 'ask' && a.q === g.n && valid(g.opts, a.pick) && !(p.id in g.votes)) g.votes[p.id] = a.pick;
 };
 exports.tick = c => {
   const g = c.g;
@@ -63,10 +63,10 @@ exports.tick = c => {
     if (g.choice !== null || late(c) || !c.isOn(subject(c))) ask(c);
   } else if (g.phase === 'ask' && (late(c) || c.here.every(p => p.id in g.votes))) {
     g.truth = g.about in g.votes ? g.votes[g.about] : null;
-    const add = (id, n) => {
-      g.gain[id] = (g.gain[id] || 0) + n;
-      c.byId(id).score += n;
-    };
+    const add = (id, n) => award(c, g.gain, id, n);
+    if (g.truth !== null)
+      for (const p of c.players)
+        if (p.id !== g.about && p.id in g.votes) note(c, 'know', p.id, g.about, g.votes[p.id] === g.truth);
     if (g.truth !== null)
       for (const p of c.players)
         if (p.id !== g.about && g.votes[p.id] === g.truth) {
@@ -81,7 +81,7 @@ exports.tick = c => {
 };
 exports.tv = c => {
   const g = c.g;
-  if (g.phase === 'scores') return { kicker: 'Mind Reader', title: 'Scores so far', rows: rows(c) };
+  if (g.phase === 'scores') return scoreboard(c, exports.name);
   const rev = g.phase === 'reveal',
     s = subject(c),
     k = g.n + ' of ' + g.order.length + '  ·  ';
@@ -139,4 +139,8 @@ exports.phone = (c, p) => {
     note: me ? '⭐ This one’s about YOU. Be honest!' : 'Guess what ' + s.name + ' will pick',
     options: g.opts.map((t, i) => ({ label: t, pick: i, q: g.n })),
   };
+};
+// A newcomer gets a question of their own at the end.
+exports.join = (c, p) => {
+  if (c.g.order) c.g.order.push(p.id);
 };

@@ -1,10 +1,10 @@
 // Power-ups and sabotage: one of each per person per game, priced at 5% of your bank (so it costs the leader most).
 // fx lives in g.fx[effect][playerId]. ok(c, target) says when it can be used.
-const num = n => Math.round(n).toLocaleString('en-US'),
-  fx = (g, k) => {
-    g.fx = g.fx || {};
-    return (g.fx[k] = g.fx[k] || {});
-  };
+const { num, who } = require('./lib');
+const fx = (g, k) => {
+  g.fx = g.fx || {};
+  return (g.fx[k] = g.fx[k] || {});
+};
 const SECS = 6,
   soon = c => c.now + (SECS * 1000) / c.speed,
   until = (c, k, id) => ((c.g.fx || {})[k] || {})[id] > c.now;
@@ -38,12 +38,12 @@ const ITEMS = {
       icon: '⚡',
       label: 'Turbo dash',
       did: 'bought a turbo dash',
-      ok: (c, t) => ['ready', 'fight'].includes(c.g.phase) && !c.g.b[t.id].out,
+      ok: (c, t) => ['ready', 'fight'].includes(c.g.phase) && c.g.b[t.id] && !c.g.b[t.id].out,
       use: (c, t) => {
         fx(c.g, 'turbo')[t.id] = 1;
       },
     },
-    { ...flip, ok: (c, t) => c.g.phase === 'fight' && !c.g.b[t.id].out },
+    { ...flip, ok: (c, t) => c.g.phase === 'fight' && c.g.b[t.id] && !c.g.b[t.id].out },
   ],
   maze: [
     {
@@ -51,12 +51,12 @@ const ITEMS = {
       icon: '👟',
       label: 'Speed boots',
       did: 'bought speed boots',
-      ok: (c, t) => ['ready', 'run'].includes(c.g.phase) && !c.g.b[t.id].out,
+      ok: (c, t) => ['ready', 'run'].includes(c.g.phase) && c.g.b[t.id] && !c.g.b[t.id].out,
       use: (c, t) => {
         fx(c.g, 'boots')[t.id] = 1;
       },
     },
-    { ...flip, ok: (c, t) => c.g.phase === 'run' && !c.g.b[t.id].out },
+    { ...flip, ok: (c, t) => c.g.phase === 'run' && c.g.b[t.id] && !c.g.b[t.id].out },
   ],
   blast: [
     {
@@ -64,7 +64,7 @@ const ITEMS = {
       icon: '📦',
       label: '+1 Big One, +1 Cluster',
       did: 'restocked the big guns',
-      ok: (c, t) => c.g.phase === 'aim' && c.g.b[t.id].hp > 0 && !c.g.b[t.id].fired,
+      ok: (c, t) => c.g.phase === 'aim' && c.g.b[t.id] && c.g.b[t.id].hp > 0 && !c.g.b[t.id].fired,
       use: (c, t) => {
         c.g.b[t.id].ammo.big++;
         c.g.b[t.id].ammo.cluster++;
@@ -77,7 +77,7 @@ const ITEMS = {
       label: 'Wobble their next shot',
       did: 'gave wobbly hands to',
       to: 'Your next shot will wobble!',
-      ok: (c, t) => c.g.phase === 'aim' && c.g.b[t.id].hp > 0,
+      ok: (c, t) => c.g.phase === 'aim' && c.g.b[t.id] && c.g.b[t.id].hp > 0,
       use: (c, t) => {
         fx(c.g, 'wobble')[t.id] = 1;
       },
@@ -136,7 +136,7 @@ exports.list = (c, p) => {
       bad: !!i.bad,
       label: i.icon + ' ' + i.label,
       cost: cost(p) ? num(cost(p)) + ' points' : 'free',
-      who: i.bad ? targets(c, p, i).map(t => ({ id: t.id, name: t.name, color: t.color })) : null,
+      who: i.bad ? targets(c, p, i).map(t => ({ id: t.id, ...who(t) })) : null,
     }));
 };
 exports.buy = (c, p, m) => {

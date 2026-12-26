@@ -1,5 +1,5 @@
 // Real-time like Bumper Brawl: frame() streams positions + which cells are lit; phones send stick vectors to input().
-const { enter, late, shuffle, who, rows } = require('./lib');
+const { enter, late, shuffle, who, award, stick } = require('./lib');
 const { until, has } = require('./shop');
 const LEVELS = [
   { w: 15, h: 9, secs: 75 },
@@ -90,6 +90,7 @@ function make(w, h, players) {
   return m;
 }
 exports._ = { make, distances, neighbors, LEVELS, SPEED };
+const racers = c => c.players.filter(p => c.g.b[p.id]); // not the people who just jumped in
 exports.start = c => {
   c.g.n = 0;
 };
@@ -122,15 +123,9 @@ function round(c) {
 exports.input = (c, p, m) => {
   const b = c.g.b && c.g.b[p.id];
   if (!b || m.d) return;
-  let x = +m.x || 0,
-    y = +m.y || 0;
-  const l = Math.hypot(x, y);
-  if (l > 1) {
-    x /= l;
-    y /= l;
-  }
-  b.ix = x;
-  b.iy = y;
+  const v = stick(m);
+  b.ix = v.x;
+  b.iy = v.y;
 };
 function move(m, b, dt, k) {
   // k: speed, negative when sabotaged
@@ -174,8 +169,7 @@ exports.frame = (c, dt) => {
           b.out = g.t;
           h = 3;
           const n = Math.max(10, Math.round((200 + 800 * (1 - g.t / g.secs)) / 10) * 10);
-          g.gain[p.id] = n;
-          p.score += n;
+          award(c, g.gain, p.id, n);
         }
       }
     }
@@ -203,14 +197,14 @@ exports.tick = c => {
   } else if (g.phase === 'ready') {
     if (late(c)) enter(c, 'run', g.secs);
   } else if (g.phase === 'run') {
-    if (late(c) || c.players.every(p => g.b[p.id].out || !c.isOn(p))) enter(c, 'reveal', 8);
+    if (late(c) || racers(c).every(p => g.b[p.id].out || !c.isOn(p))) enter(c, 'reveal', 8);
   } else if (g.phase === 'reveal' && late(c)) round(c);
 };
 exports.tv = c => {
   const g = c.g,
     k = 'Maze ' + g.n + ' of ' + LEVELS.length;
   if (g.phase === 'reveal') {
-    const order = c.players.slice().sort((a, b) => (g.b[a.id].out || 999) - (g.b[b.id].out || 999)),
+    const order = racers(c).sort((a, b) => (g.b[a.id].out || 999) - (g.b[b.id].out || 999)),
       first = g.b[order[0].id].out ? order[0].name : null;
     return {
       kicker: k,
@@ -237,6 +231,7 @@ exports.phone = (c, p) => {
       title: g.gain[p.id] ? '+' + g.gain[p.id] : 'Lost in the dark!',
       note: g.n < LEVELS.length ? 'A bigger maze is coming up' : 'Look at the TV!',
     };
+  if (!g.b[p.id]) return { title: 'You’re in!', note: 'You start next round.' };
   return b && b.out
     ? { title: 'You’re out! +' + g.gain[p.id], note: 'Feel free to shout directions.' }
     : { stick: { color: p.color, plain: true } };

@@ -18,7 +18,8 @@ No apps, no accounts. It runs on your own wifi from a laptop or even an Android 
 | Blast Radius | 2+ | Slingshot artillery on a hill you can blow up |
 | Points Poker | 2+ | Hold'em, Omaha and draw, played with points won in the other games |
 
-There's also a voting menu, side bets, power-ups, sabotage, spectating, and horns.
+There's also a voting menu with favorites, side bets, power-ups, sabotage, a history of how you do against each other, and horns. Anyone can jump in or
+out of a game at any time.
 
 ## Run it
 

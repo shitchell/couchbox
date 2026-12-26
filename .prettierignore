@@ -3,3 +3,4 @@ geo-cache/
 state.json*
 package-lock.json
 *.md
+history.jsonl

@@ -1,0 +1,58 @@
+/* Used by both the TV and phones: playing cards, and the blank in Fib Factory. Old-browser safe. */
+.blank {
+  border-bottom: 0.09em solid currentColor;
+  margin: 0 0.06em;
+}
+.pc {
+  display: inline-block;
+  background: #fff;
+  border-radius: 0.14em;
+  width: 1.5em;
+  height: 2.1em;
+  margin: 0 0.07em;
+  text-align: center;
+  vertical-align: top;
+  line-height: 1;
+  box-shadow: 0 0.04em 0.12em rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+.pc b {
+  display: block;
+  font-size: 0.95em;
+  padding-top: 0.1em;
+  letter-spacing: -0.05em;
+}
+.pc .suit {
+  display: block;
+  width: 0.78em;
+  height: 0.78em;
+  margin: 0.05em auto 0;
+}
+.pc.down {
+  background: #b3263e;
+  border: 0.09em solid #fff;
+}
+.face {
+  display: inline-block;
+  width: 1.5em;
+  height: 1.5em;
+  padding: 0.2em;
+  border-radius: 50%;
+  vertical-align: middle;
+  box-sizing: border-box;
+  line-height: 0;
+}
+.heart {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: middle;
+}
+.heart path {
+  fill: transparent;
+  stroke: #fff;
+  stroke-width: 2.2;
+}
+.heart.full path {
+  fill: #ff3b5c;
+}

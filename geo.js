@@ -14,7 +14,9 @@ try {
 } catch (e) {
   if (e.code !== 'ENOENT') console.log('geo cache unreadable', e.message);
 }
-G.fresh = () => G.state === 'ready' && G.data.v === V && Date.now() - G.data.at < DAY;
+G.isPublic = name => /^(map|p)-[\w-]+\.(json|jpg)$/.test(name); // files browsers may fetch
+// A failed lookup leaves the last good map usable.
+G.fresh = () => G.state !== 'loading' && !!G.data && G.data.v === V && Date.now() - G.data.at < DAY;
 G.upgrade = () => {
   const d = G.data;
   if (d && d.v !== V && d.lat != null && Date.now() - d.at < DAY) {
@@ -87,7 +89,7 @@ G.guessNow = async () => {
       G.guess = g;
       return;
     }
-  } catch (e) {}
+  } catch {}
   for (const u of ['https://get.geojs.io/v1/ip/geo.json', 'https://ipwho.is/'])
     try {
       const j = await (await get(u, {}, 10)).json(),

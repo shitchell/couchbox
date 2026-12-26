@@ -231,20 +231,58 @@ function paintMap(x, m, w, h, s, ox, oy, u, bare) {
     x.fillText(l.t, X, Y);
   });
 }
-function paintPin(x, X, Y, u, color, letter) {
+function paintPin(x, X, Y, u, who) {
   x.beginPath();
   x.arc(X, Y - 22 * u, 11 * u, Math.PI * 0.85, Math.PI * 2.15);
   x.lineTo(X, Y);
   x.closePath();
-  x.fillStyle = color;
+  x.fillStyle = who.color;
   x.fill();
   x.lineWidth = 2 * u;
   x.strokeStyle = '#fff';
   x.stroke();
-  if (letter) {
-    x.fillStyle = '#fff';
-    x.font = 'bold ' + Math.round(13 * u) + 'px sans-serif';
-    x.textAlign = 'center';
-    x.fillText(letter, X, Y - 17.5 * u);
+  paintFace(x, who, X, Y - 22 * u, 16 * u);
+}
+
+// For joysticks, canvases and hold-buttons: no scrolling, zooming, text selection or long-press menus.
+function noGestures(e) {
+  function block(ev) {
+    ev.preventDefault();
   }
+  e.addEventListener('touchstart', block, { passive: false });
+  e.addEventListener('contextmenu', block);
+}
+// Keep receiving a finger's moves after it slides off the element.
+function holdPointer(e, ev) {
+  try {
+    e.setPointerCapture(ev.pointerId);
+  } catch (err) {}
+}
+
+// A player's icon in their color. who: {name, color, icon}
+function face(who, cls) {
+  var e = el('span', 'face ' + (cls || ''));
+  e.style.backgroundColor = who.color;
+  e.innerHTML = faceSvg(who);
+  return e;
+}
+function faceSvg(who) {
+  return (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="100%" height="100%" fill="#fff">' +
+    (AVATARS[who.icon] || AVATARS.ghost).replace(/class="k"/g, 'fill="' + who.color.replace(/[^#\w]/g, '') + '"') +
+    '</svg>'
+  );
+}
+// The same icon for canvases: draws it centered, or does nothing until it has loaded.
+var faceImages = {};
+function paintFace(x, who, X, Y, size) {
+  var key = who.icon + who.color,
+    img = faceImages[key];
+  if (!img) {
+    img = faceImages[key] = new Image();
+    img.src =
+      'data:image/svg+xml;charset=utf-8,' +
+      encodeURIComponent(faceSvg(who).replace('width="100%" height="100%"', 'width="96" height="96"'));
+  }
+  if (img.complete && img.width) x.drawImage(img, X - size / 2, Y - size / 2, size, size);
 }

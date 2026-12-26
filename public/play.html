@@ -5,21 +5,31 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="format-detection" content="telephone=no" />
     <title>Couchbox</title>
+    <link rel="stylesheet" href="/common.css" />
     <link rel="stylesheet" href="/play.css" />
   </head>
   <body>
     <div id="bar">
-      <b id="me"></b><button id="horn" type="button" aria-label="Honk">&#x1F4E3;</button><span id="timer"></span
-      ><span id="score"></span>
+      <button id="me" type="button" aria-label="Change your name or icon"></button>
+      <button id="horn" type="button" aria-label="Honk">&#x1F4E3;</button>
+      <span id="timer"></span>
+      <span id="score"></span>
     </div>
     <div id="main"></div>
     <div id="shop"></div>
     <div id="ctl"></div>
-    <div id="panel"></div>
+    <div id="modal"></div>
     <div id="toast"></div>
     <div id="over"></div>
     <script src="/common.js"></script>
+    <script src="/avatars.js"></script>
     <script src="/icons.js"></script>
+    <script src="/modal.js"></script>
+    <script src="/play-forms.js"></script>
+    <script src="/play-map.js"></script>
+    <script src="/play-history.js"></script>
+    <script src="/play-poker.js"></script>
+    <script src="/play-controls.js"></script>
     <script src="/play.js"></script>
   </body>
 </html>

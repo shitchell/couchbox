@@ -1,5 +1,5 @@
 // Real-time: server.js calls frame() ~30x/s and streams the result to the TV; phones send stick vectors to input().
-const { enter, late, rows, who } = require('./lib');
+const { enter, late, who, rows, award, stick, note } = require('./lib');
 const { until, has } = require('./shop');
 const ROUNDS = 5,
   ACC = 1700,
@@ -66,20 +66,11 @@ exports.input = (c, p, m) => {
     }
     return;
   }
-  let x = +m.x || 0,
-    y = +m.y || 0;
-  const l = Math.hypot(x, y);
-  if (l > 1) {
-    x /= l;
-    y /= l;
-  }
-  b.ix = x;
-  b.iy = y;
+  const v = stick(m);
+  b.ix = v.x;
+  b.iy = v.y;
 };
-function award(c, id, n) {
-  c.g.gain[id] = (c.g.gain[id] || 0) + n;
-  c.byId(id).score += n;
-}
+const points = (c, id, n) => award(c, c.g.gain, id, n);
 function step(c, dt) {
   const g = c.g,
     R = radius((g.t += dt)),
@@ -132,8 +123,11 @@ function step(c, dt) {
   for (const p of fell) {
     const b = g.b[p.id];
     b.out = g.t;
-    if (b.by && g.t - b.byT < 3) award(c, b.by, 250);
-    left.forEach(q => award(c, q.id, 250));
+    if (b.by && g.t - b.byT < 3) {
+      points(c, b.by, 250);
+      note(c, 'ko', b.by, p.id);
+    }
+    left.forEach(q => points(c, q.id, 250));
     hit = 2;
   }
   return hit;
@@ -182,7 +176,7 @@ exports.tick = c => {
     if (a.length > 1 && !late(c)) return;
     if (!late(c) && g.t - last < 0.8) return; // let the fall play out
     if (a.length === 1) {
-      award(c, a[0].id, 500);
+      points(c, a[0].id, 500);
       g.winner = a[0].id;
     }
     enter(c, 'reveal', 6);
@@ -203,6 +197,7 @@ exports.phone = (c, p) => {
   const g = c.g;
   if (g.phase === 'reveal')
     return { title: g.gain[p.id] ? '+' + g.gain[p.id] : 'No points this round', note: 'Next round coming up' };
+  if (!g.b[p.id]) return { title: 'You’re in!', note: 'You start next round.' };
   return g.b[p.id] && g.b[p.id].out
     ? { title: 'SPLAT!', note: 'You’re out until the next round.' }
     : { stick: { color: p.color } };

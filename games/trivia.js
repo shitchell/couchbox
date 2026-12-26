@@ -1,4 +1,4 @@
-const { enter, late, shuffle, pick, chips, who, rows } = require('./lib');
+const { enter, late, shuffle, chips, who, pick, num, award, scoreboard, valid } = require('./lib');
 const { until, has } = require('./shop');
 const QS = require('./trivia-questions'),
   CATS = [...new Set(QS.map(q => q.cat))],
@@ -19,8 +19,7 @@ exports.start = c => {
 };
 const staked = g => g.n === ROUNDS && !!g.wager,
   mult = g => (g.n === ROUNDS && !g.wager ? 2 : 1),
-  purse = p => Math.max(1000, p.score),
-  num = n => n.toLocaleString('en-US');
+  purse = p => Math.max(1000, p.score);
 function choose(c) {
   const g = c.g;
   if (g.n >= ROUNDS) return c.finish();
@@ -58,10 +57,11 @@ function ask(c) {
 const stake = (p, i) => Math.round((purse(p) * [0, 0.25, 0.5, 1][i]) / 10) * 10; // everyone can risk at least 1000, so last place still has a shot
 exports.action = (c, p, a) => {
   const g = c.g;
-  if (g.phase === 'choose' && p.id === g.picker && g.cats[a.pick]) g.choice = a.pick;
-  if (g.phase === 'wager' && [0, 1, 2, 3].includes(a.pick) && !(p.id in g.wager)) g.wager[p.id] = stake(p, a.pick);
+  if (g.phase === 'choose' && p.id === g.picker && valid(g.cats, a.pick)) g.choice = a.pick;
+  if (g.phase === 'wager' && a.q === 'wager' && [0, 1, 2, 3].includes(a.pick) && !(p.id in g.wager))
+    g.wager[p.id] = stake(p, a.pick);
   if (until(c, 'ice', p.id)) return 'You’re frozen!';
-  if (g.phase === 'ask' && a.q === g.n && g.opts[a.pick] != null && !g.votes[p.id])
+  if (g.phase === 'ask' && a.q === g.n && valid(g.opts, a.pick) && !g.votes[p.id])
     g.votes[p.id] = { i: a.pick, left: Math.max(0, Math.min(1, ((g.deadline - c.now) * c.speed) / 1000 / SECS)) };
 };
 exports.tick = c => {
@@ -80,11 +80,11 @@ exports.tick = c => {
   } else if (g.phase === 'ask' && (late(c) || c.here.every(p => g.votes[p.id]))) {
     for (const p of c.players) {
       const v = g.votes[p.id];
+      const bet = (g.wager || {})[p.id] || 0; // 0 for somebody who joined after the betting
       if (staked(g)) {
-        const n = v && v.i === g.right ? g.wager[p.id] : -Math.min(p.score, g.wager[p.id]);
-        g.gain[p.id] = n;
-        p.score += n;
-      } else if (v && v.i === g.right) p.score += g.gain[p.id] = Math.round((500 + 500 * v.left) / 10) * 10 * mult(g);
+        const n = v && v.i === g.right ? bet : -Math.min(p.score, bet);
+        award(c, g.gain, p.id, n);
+      } else if (v && v.i === g.right) award(c, g.gain, p.id, Math.round((500 + 500 * v.left) / 10) * 10 * mult(g));
     }
     enter(c, 'reveal', 7);
   } else if (g.phase === 'reveal' && late(c)) {
@@ -100,7 +100,7 @@ exports.tv = c => {
           ? 'Last question: place your wagers!'
           : 'Last question: DOUBLE points!'
         : 'Question ' + g.n + ' of ' + ROUNDS;
-  if (g.phase === 'scores') return { kicker: 'Brain Freeze', title: 'Scores so far', rows: rows(c) };
+  if (g.phase === 'scores') return scoreboard(c, exports.name);
   if (g.phase === 'choose') return { kicker: k, title: c.byId(g.picker).name + ' picks the category', lines: g.cats };
   if (g.phase === 'wager')
     return {
@@ -139,6 +139,7 @@ exports.phone = (c, p) => {
           options: [0, 1, 2, 3].map(i => ({
             label: i ? num(stake(p, i)) + (i === 3 ? '  (everything!)' : '') : 'Nothing, I’m good',
             pick: i,
+            q: 'wager',
           })),
         };
   if (g.phase === 'reveal' && staked(g))

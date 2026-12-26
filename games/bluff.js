@@ -1,5 +1,5 @@
 // Shared by Doodle Bluff and Fib Factory: write a fake answer, find the real one, score.
-const { enter, late, shuffle, norm, text, chips, who } = require('./lib');
+const { enter, late, shuffle, norm, text, chips, award, votersFor, pastGrace, valid, note } = require('./lib');
 const MAX = 45;
 const doers = c => c.players.filter(p => p.id !== c.g.r.artist);
 exports.begin = (c, r) => {
@@ -18,7 +18,7 @@ exports.action = (c, p, a) => {
     if (Object.values(r.lies).some(x => norm(x) === n)) return 'Somebody already wrote that. Try another!';
     r.lies[p.id] = t;
   }
-  if (c.g.phase === 'vote' && r.options[a.pick] && !(p.id in r.votes) && r.options[a.pick].by !== p.id)
+  if (c.g.phase === 'vote' && valid(r.options, a.pick) && !(p.id in r.votes) && r.options[a.pick].by !== p.id)
     r.votes[p.id] = a.pick;
 };
 exports.tick = c => {
@@ -29,7 +29,7 @@ exports.tick = c => {
       doers(c)
         .filter(p => !p.sit)
         .every(f);
-  if (g.phase === 'lie' && (late(c) || all(p => r.lies[p.id]))) {
+  if (g.phase === 'lie' && (pastGrace(c) || all(p => r.lies[p.id]))) {
     const o = Object.keys(r.lies).map(id => ({ text: r.lies[id], by: id }));
     o.push({ text: r.truth, truth: true });
     for (const d of shuffle(r.decoys)) if (o.length < 4 && !o.some(x => norm(x.text) === norm(d))) o.push({ text: d });
@@ -37,12 +37,11 @@ exports.tick = c => {
     enter(c, 'vote', 40);
   } else if (g.phase === 'vote' && (late(c) || all(p => p.id in r.votes))) {
     r.gain = {};
-    const add = (id, n) => {
-      r.gain[id] = (r.gain[id] || 0) + n * r.mult;
-      c.byId(id).score += n * r.mult;
-    };
+    const add = (id, n) => award(c, r.gain, id, n * r.mult);
     for (const id in r.votes) {
       const o = r.options[r.votes[id]];
+      if (r.artist) note(c, 'art', id, r.artist, !!o.truth);
+      if (o.by) note(c, 'fool', id, o.by);
       if (o.truth) {
         add(id, 1000);
         if (r.artist) add(r.artist, 1000);
@@ -64,9 +63,7 @@ exports.tv = c => {
       ? {
           truth: !!o.truth,
           by: o.truth ? 'THE TRUTH' : o.by ? c.byId(o.by).name + '’s fake' : 'our fake',
-          voters: Object.keys(r.votes)
-            .filter(id => r.votes[id] === i)
-            .map(id => who(c.byId(id))),
+          voters: votersFor(c, r.votes, i),
         }
       : {}),
   }));

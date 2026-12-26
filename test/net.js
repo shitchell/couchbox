@@ -1,7 +1,6 @@
 // Address rules, then real sockets through a pretend proxy: same network gets the code, others don't.
-const { network: N, pickAddress: P } = require('../net'),
-  assert = require('assert'),
-  { spawn } = require('child_process'),
+const { assert, run, sleep, startServer } = require('./helpers'),
+  { network: N, pickAddress: P } = require('../net'),
   WebSocket = require('ws'),
   fs = require('fs'),
   os = require('os'),
@@ -29,29 +28,9 @@ assert.equal(P(null, I({ lo: '127.0.0.1', wlan0: '192.168.43.1', docker0: '172.1
 assert.equal(P('203.0.113.9', I({ eth0: '203.0.113.9' })), '203.0.113.9');
 assert.equal(P(null, {}), '127.0.0.1'); // offline; server; nothing
 console.log('address rules ok');
-const D = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-net-')),
-  root = path.join(__dirname, '..');
-for (const f of ['server.js', 'geo.js', 'net.js', 'games', 'public', 'node_modules'])
-  fs.symlinkSync(path.join(root, f), path.join(D, f));
-fs.writeFileSync(path.join(D, 'config.json'), '{"url":"https://games.example.com","trustProxy":true}');
-fs.unlinkSync(path.join(D, 'server.js'));
-for (const f of ['server.js', 'geo.js', 'net.js']) {
-  fs.rmSync(path.join(D, f), { force: true });
-  fs.copyFileSync(path.join(root, f), path.join(D, f));
-}
-fs.rmSync(path.join(D, 'games'));
-fs.cpSync(path.join(root, 'games'), path.join(D, 'games'), { recursive: true });
-const run = (dir, port) => {
-    const s = spawn('node', ['server.js'], {
-      cwd: dir,
-      env: { ...process.env, PORT: port, STATE: path.join(D, port + '.json'), GEO_DIR: path.join(D, 'geo' + port) },
-    });
-    s.stderr.on('data', d => process.stderr.write(d));
-    return s;
-  },
-  sleep = ms => new Promise(r => setTimeout(r, ms));
-const visit = (port, ip, hello) => {
-  const w = new WebSocket('ws://127.0.0.1:' + port, { headers: ip ? { 'x-forwarded-for': ip } : {} });
+
+const visit = (server, ip, hello) => {
+  const w = new WebSocket('ws://127.0.0.1:' + server.port, { headers: ip ? { 'x-forwarded-for': ip } : {} });
   w.on('error', () => {});
   w.on('open', () => hello && w.send(JSON.stringify(hello)));
   w.on('message', d => {
@@ -60,39 +39,37 @@ const visit = (port, ip, hello) => {
   });
   return w;
 };
-(async () => {
-  const a = run(D, 8181),
-    b = run(root, 8182);
-  await sleep(1500);
-  const code = p => JSON.parse(fs.readFileSync(path.join(D, p + '.json'))).code;
-  const home = visit(8181, '203.0.113.7'),
-    away = visit(8181, '198.51.100.3');
+const HOME = '203.0.113.7',
+  AWAY = '198.51.100.3';
+run(async cleanup => {
+  const CONFIG = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-config-')), 'config.json');
+  fs.writeFileSync(CONFIG, '{"url":"https://games.example.com","trustProxy":true}');
+  const hosted = await startServer({ CONFIG });
+  cleanup.push(hosted.stop);
+  const { code } = hosted.state(),
+    home = visit(hosted, HOME),
+    away = visit(hosted, AWAY);
   await sleep(400);
   assert.equal(home.v.near, null, 'no TV yet');
-  const tv = visit(8181, '1.1.1.1, 203.0.113.7', { t: 'tv' });
+  const tv = visit(hosted, '1.1.1.1, ' + HOME, { t: 'tv' });
   await sleep(500);
-  assert.equal(home.v.near, code(8181), 'same address: filled in when the TV opens');
+  assert.equal(home.v.near, code, 'same address: filled in when the TV opens');
   assert.equal(away.v.near, null, 'a stranger got the code');
-  const liar = visit(8181, '203.0.113.7, 198.51.100.3');
+  const liar = visit(hosted, HOME + ', ' + AWAY);
   await sleep(400);
   assert.equal(liar.v.near, null, 'faked address accepted');
   assert(tv.v.qr);
   tv.close();
   await sleep(500);
   assert.equal(home.v.near, null, 'TV closed');
-  const p1 = visit(8182, null),
-    t1 = visit(8182, null, { t: 'tv' }),
-    f = visit(8182, '198.51.100.3');
+
+  const local = await startServer();
+  cleanup.push(local.stop);
+  const phone = visit(local),
+    screen = visit(local, null, { t: 'tv' }),
+    faker = visit(local, AWAY);
   await sleep(500);
-  assert.equal(p1.v.near, code(8182), 'at home');
-  assert.equal(f.v.near, code(8182), 'header must be ignored without a proxy');
-  assert.match(t1.v.url, /^\d+\.\d+\.\d+\.\d+:8182$/);
-  a.kill();
-  b.kill();
-  fs.rmSync(D, { recursive: true, force: true });
-  console.log('PASS');
-  process.exit(0);
-})().catch(e => {
-  console.error('FAIL', e.message);
-  process.exit(1);
+  assert.equal(phone.v.near, local.state().code, 'at home');
+  assert.equal(faker.v.near, local.state().code, 'the header must be ignored without a proxy');
+  assert.match(screen.v.url, /^\d+\.\d+\.\d+\.\d+:\d+$/);
 });

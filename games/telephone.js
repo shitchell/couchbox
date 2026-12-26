@@ -1,9 +1,8 @@
-const { enter, late, shuffle, text, pick, chips, drawing, who } = require('./lib');
+const { enter, late, shuffle, text, chips, pick, drawing, pastGrace, award, votersFor, valid, note } = require('./lib');
 const { has } = require('./shop');
 const IDEAS = require('./doodle-prompts'),
   MAX = 60,
-  STEPS = 5,
-  /* odd = ends on a title */ GRACE = 2500;
+  STEPS = 5; // odd = ends on a title
 exports.name = 'Doodle Telephone';
 exports.min = 3;
 exports.color = '#e83e9c';
@@ -48,7 +47,7 @@ exports.action = (c, p, a) => {
     }
   }
   if (g.phase === 'vote') {
-    const e = g.chains[g.i][a.pick];
+    const e = valid(g.chains[g.i], a.pick) ? g.chains[g.i][a.pick] : null;
     if (e && e.by !== p.id && !(p.id in g.votes)) g.votes[p.id] = a.pick;
   }
 };
@@ -70,8 +69,7 @@ exports.tick = c => {
     }
   } else if (g.phase === 'make') {
     // Phones auto-send unfinished work at zero; the grace period lets it arrive.
-    if (!g.ids.every(id => done(g, id) || c.byId(id).sit) && c.now < g.deadline + (g.deadline ? GRACE / c.speed : 0))
-      return;
+    if (!g.ids.every(id => done(g, id) || c.byId(id).sit) && !pastGrace(c)) return;
     for (const id of g.ids)
       if (!done(g, id))
         mine(g, id).push(g.s % 2 ? { by: id, none: true } : { by: id, t: g.s ? 'no idea what that was' : g.idea[id] });
@@ -81,10 +79,10 @@ exports.tick = c => {
     if (late(c)) show(c, g.i, g.j + 1);
   } else if (g.phase === 'vote' && (late(c) || c.here.every(p => p.id in g.votes))) {
     g.gain = {};
-    for (const v of Object.values(g.votes)) {
-      const by = g.chains[g.i][v].by;
-      g.gain[by] = (g.gain[by] || 0) + 500;
-      c.byId(by).score += 500;
+    for (const id in g.votes) {
+      const by = g.chains[g.i][g.votes[id]].by;
+      note(c, 'like', id, by);
+      award(c, g.gain, by, 500);
     }
     enter(c, 'reveal', 6);
   } else if (g.phase === 'reveal' && late(c)) show(c, g.i + 1, 0);
@@ -130,9 +128,7 @@ exports.tv = c => {
         ? {
             truth: top > 0 && n[i] === top,
             by: c.byId(e.by).name + (n[i] ? '  +' + n[i] * 500 : ''),
-            voters: Object.keys(g.votes)
-              .filter(v => g.votes[v] === i)
-              .map(v => who(c.byId(v))),
+            voters: votersFor(c, g.votes, i),
           }
         : {}),
     })),
@@ -164,3 +160,5 @@ exports.phone = (c, p) => {
   if (g.phase === 'reveal' && g.gain[p.id]) return { title: '+' + g.gain[p.id] };
   return { title: 'Look at the TV!' };
 };
+// Chains are passed around a fixed circle, so newcomers wait until the drawing is done. They can still vote.
+exports.busy = c => c.g.phase === 'make';

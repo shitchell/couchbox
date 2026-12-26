@@ -1,5 +1,5 @@
 const B = require('./bluff'),
-  { enter, late, pick, rows } = require('./lib');
+  { enter, late, pick, scoreboard } = require('./lib');
 const FACTS = require('./fib-facts'),
   ROUNDS = 6;
 exports.name = 'Fib Factory';
@@ -17,7 +17,6 @@ exports.start = c => {
 };
 function next(c) {
   const g = c.g;
-  if (g.n >= ROUNDS) return c.finish();
   g.n++;
   const f = pick(c, 'fib', FACTS, x => x.q);
   B.begin(c, {
@@ -39,6 +38,6 @@ exports.tick = c => {
     else enter(c, 'scores', 6);
   }
 };
-exports.tv = c => (c.g.phase === 'scores' ? { kicker: 'Fib Factory', title: 'Scores so far', rows: rows(c) } : B.tv(c));
+exports.tv = c => (c.g.phase === 'scores' ? scoreboard(c, exports.name) : B.tv(c));
 exports.phone = (c, p) =>
   c.g.phase === 'scores' ? { title: 'Next fact coming up', note: 'Look at the TV!' } : B.phone(c, p);
