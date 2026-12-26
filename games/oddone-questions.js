@@ -1,5 +1,7 @@
-// question | sneaky twin: answers should overlap enough to be believable. Either side can be the "real" one.
-module.exports = `How many slices of pizza could you eat in one sitting?|How many cookies could you eat in one sitting?
+const labels = require('./labels');
+// question | sneaky twin [label]: answers should overlap enough to be believable. Either side can be the "real" one.
+module.exports = labels.lines(
+  `How many slices of pizza could you eat in one sitting?|How many cookies could you eat in one sitting?
 What would you grab first if the house was on fire?|What would you take to a desert island?
 What's a great gift for a grandparent?|What's a great gift for a teenager?
 What's the best pizza topping?|What's a good thing to put in a salad?
@@ -36,7 +38,7 @@ How many pairs of shoes should a person own?|How many pillows belong on a bed?
 What's something that's better when it's cold?|What's something that's better the next day?
 What would a ghost do in your house?|What would a raccoon do in your house?
 Name something you'd find in a hotel room.|Name something people steal from hotels.
-What's the best thing about winter?|What's the best thing about being a kid?
+What's the best thing about winter?|What's the best thing about being a kid? [US]
 What's something you'd whisper?|What's something you'd yell?
 Name something you'd find in a kitchen drawer.|Name something you'd find in a toolbox drawer.
 What's the first thing you do when you get home?|What's the first thing you do in a hotel room?
@@ -46,7 +48,7 @@ Name something always found in a car's glovebox.|Name something always found und
 What's a good thing to keep in a junk drawer?|What's a good thing to keep in a school backpack?
 Name a noise a house makes at night.|Name a noise a tent makes at night.
 What's the best spot in the house for a nap?|What's the best spot in a car for a nap?
-What do people store in the attic?|What do people store in the garage?
+What do people store in the attic?|What do people store in the garage? [US]
 Name a thing you'd find on a front porch.|Name a thing you'd find on a picnic table.
 What's a good thing to hang on a wall?|What's a good thing to stick on a fridge?
 What would you grab if the house was flooding?|What would you grab if the dog got out?
@@ -56,7 +58,7 @@ How many beds would your dream house have?|How many beds would a summer cabin ha
 Name a piece of furniture you'd want in a den.|Name a piece of furniture you'd want in a treehouse.
 Name something you'd keep on a bedside table.|Name something you'd keep on a dinner table.
 What's the best room for a sleepover?|What's the best room for a rainy day?
-What's a sound a washing machine makes?|What's a sound a dishwasher makes?
+What's a sound a washing machine makes?|What's a sound a dishwasher makes? [US]
 Name something that squeaks in a house.|Name something that squeaks on a playground.
 What's the first thing you notice at your front door?|What's the first thing you notice in a hotel room?
 Name something you'd find in a laundry room.|Name something you'd find in a bathroom cabinet.
@@ -66,7 +68,7 @@ How many chairs are around your dinner table?|How many chairs are around a picni
 Name a rule your house has.|Name a rule your school has.
 Name a plant you can keep indoors.|Name a plant you can grow in a garden.
 What's a good thing to keep in the car for emergencies?|What's a good thing to keep in a school locker?
-What's your favorite thing to do on a deck?|What's your favorite thing to do on a boat?
+What's your favorite thing to do on a deck?|What's your favorite thing to do on a boat? [US]
 Name a food that's fun to eat with your hands.|Name a food that's fun to eat with a fork.
 What's a good topping for pancakes?|What's a good topping for a baked potato?
 What's the best thing to dip fries in?|What's the best thing to dip chicken nuggets in?
@@ -77,7 +79,7 @@ Name something you'd eat with a spoon.|Name something you'd eat with chopsticks.
 What's a food that tastes great cold?|What's a food that tastes great warm?
 What's the best birthday cake flavor?|What's the best pie flavor?
 Name a cheese that goes on a sandwich.|Name a cheese that goes on a pizza.
-Name a food you'd bring to a picnic.|Name a food you'd bring to a bake sale.
+Name a food you'd bring to a picnic.|Name a food you'd bring to a bake sale. [US]
 What's a good lunchbox treat?|What's a good lunchbox sandwich?
 Name a bread that's good for toast.|Name a bread that's good for soup.
 What's a good thing to add to pancake batter?|What's a good thing to add to chili?
@@ -117,7 +119,7 @@ What's a snack you loved after school?|What's a snack you loved at a birthday pa
 What's something you collected as a kid?|What's something you hid as a kid?
 What's a book you read a hundred times?|What's a toy you played with for hours?
 What's a lullaby you remember?|What's a silly song you sang in the car?
-What's something you did on a rainy day as a kid?|What's something you did on a snow day as a kid?
+What's something you did on a rainy day as a kid?|What's something you did on a snow day as a kid? [US]
 What's a playground toy?|What's a bathtub toy?
 What's a fun thing to do at a sleepover?|What's a fun thing to do at a birthday party?
 What's a candy you traded at school?|What's a sticker you traded at school?
@@ -140,7 +142,7 @@ What's a fun way to spend a Saturday?|What's a fun way to spend a Sunday?
 What's a good thing to say when you lose a game?|What's a good thing to say when you win a game?
 What's something you'd never eat for breakfast?|What's something you'd never eat for lunch?
 What's a color that makes you happy?|What's a color that makes you sleepy?
-What's your favorite thing about autumn?|What's your favorite thing about spring?
+What's your favorite thing about autumn?|What's your favorite thing about spring? [US]
 What's the best gift you ever got as a kid?|What's the best gift you ever gave as a kid?
 What would you do with a free afternoon?|What would you do with a free weekend?
 What would you do if you could fly for a day?|What would you do if you were invisible for a day?
@@ -189,7 +191,7 @@ What's the coziest thing in the world?|What's the softest thing in the world?
 What should be taught in every school?|What's something you had to teach yourself?
 What's the best age to be?|What's the right age to get your own phone?
 What's the best room in a house?|What's the hardest room to keep clean?
-What's a perfect temperature outside?|What's a perfect score on your own cooking, out of 100?
+What's a perfect temperature outside?|What's a perfect score on your own cooking, out of 100? [US]
 What's the hardest instrument to play?|What's the most annoying instrument to live next to?
 What's the best way to eat a potato?|What's the best way to eat an egg?
 What's the most useless thing in your house?|What's the oldest thing in your house?
@@ -216,9 +218,9 @@ What's a little thing you're thankful for?|What's a little thing you'd pack for 
 On a scale of 1 to 10, how messy is your room?|On a scale of 1 to 10, how good is your singing?
 How many times a day do you laugh?|How many times a day do you open the fridge?
 How many minutes can you sit perfectly still?|How many minutes can you keep a secret?
-What Thanksgiving food would you fight for?|What Thanksgiving food could you skip?
-What's the best part of Thanksgiving?|What's the best part of a snow day?
-What Halloween candy do you hope for?|What Halloween candy do you always trade away?
+What Thanksgiving food would you fight for?|What Thanksgiving food could you skip? [US]
+What's the best part of Thanksgiving?|What's the best part of a snow day? [US]
+What Halloween candy do you hope for?|What Halloween candy do you always trade away? [US]
 What's an easy last-minute Halloween costume?|What's a funny Halloween costume for a dog?
 Name something you'd see on Halloween night.|Name something you'd see in an old attic.
 What would you leave out for Santa?|What would you leave out for the reindeer?
@@ -230,10 +232,10 @@ What do the elves do for fun?|What do penguins do for fun?
 When should Christmas decorations go up?|When should you start buying Christmas gifts?
 How many cookies does Santa eat in one night?|How many elves work at the North Pole?
 What would you find in Santa's pockets?|What would you find in Santa's fridge?
-Name something you'd find in a Christmas stocking.|Name something you'd find in an Easter basket.
+Name something you'd find in a Christmas stocking.|Name something you'd find in an Easter basket. [US]
 What New Year's resolution never lasts?|What's a good habit that's hard to start?
 How do you like to spend New Year's Eve?|How do you like to spend your birthday?
-What does everybody bring to a Fourth of July cookout?|What does everybody bring to a potluck?
+What does everybody bring to a Fourth of July cookout?|What does everybody bring to a potluck? [US]
 What's a sweet Valentine's Day gift?|What's a sweet Mother's Day gift?
 What's a good place to hide an Easter egg?|What's a good place to hide during hide-and-seek?
 What's a harmless April Fools' prank?|What's something kids do when nobody is looking?
@@ -273,13 +275,13 @@ Name something that looks better from far away.|Name something that's bigger tha
 What's a good reason to wake somebody up?|What's a good reason to call a friend at midnight?
 What's the best superhero gadget?|What's the best spy gadget?
 What fairy tale character would be a fun neighbor?|What fairy tale character would be a bad roommate?
-What would you order at a diner at midnight?|What would you order for breakfast in bed?
+What would you order at a diner at midnight?|What would you order for breakfast in bed? [US]
 Name a place where you have to be very quiet.|Name a place where you have to wait a long time.
 What country would you most like to visit for the food?|What country would you most like to visit for the views?
 What's the first thing you pack for a trip?|What's the thing you most often forget to pack?
 Name something you'd see at an airport.|Name something you'd see at a train station.
 Name something you'd find in a classroom.|Name something you'd find in an office.
-How many countries would you like to visit?|How many states have you been to?
+How many countries would you like to visit?|How many states have you been to? [US]
 What time should school start in the morning?|What time do you like to get up on Saturday?
 How many hours is too long for a car ride?|How many hours is a perfect workday?
 Name a city with a famous landmark.|Name a city you'd love to live in for a month.
@@ -292,10 +294,10 @@ Name a job where you wear a uniform.|Name a job where you wear a funny hat.
 What's something you'd find on a teacher's desk?|What's something you'd find in a kid's backpack?
 What's the best field trip for a class?|What's the best place to spend a rainy vacation day?
 How many students make a good class size?|How many people make a good dinner party?
-What's a good temperature for a perfect vacation day?|What's a good temperature to set the house at?
+What's a good temperature for a perfect vacation day?|What's a good temperature to set the house at? [US]
 Name something you'd find at a hardware store.|Name something you'd find at a craft store.
 What would you ask a tour guide in Paris?|What would you ask a tour guide in Egypt?
-What's the best vacation spot in the summer?|What's the best vacation spot in the winter?
+What's the best vacation spot in the summer?|What's the best vacation spot in the winter? [US]
 Name something you'd find on a cruise ship.|Name something you'd find at a big resort.
 How many suitcases do you need for a week away?|How many bags of groceries can you carry at once?
 Name something a pilot needs to do their job.|Name something a ship captain needs to do their job.
@@ -304,7 +306,7 @@ Name a landmark you'd like to see in person.|Name a landmark you'd like to have 
 What's the best number?|What number would you put on your sports jersey?
 What's the oldest age you would date?|How old are your grandparents?
 How old would you like to live to be?|How many years would you like to travel back in time?
-How many times a week should a school serve pizza?|How many days a week should school have recess outside?
+How many times a week should a school serve pizza?|How many days a week should school have recess outside? [US]
 What homemade thing would sell best at a roadside stand?|What homemade thing would sell best at a school bake sale?
 Name a place you'd go on a first trip to New York.|Name a place you'd go on a first trip to London.
 What's the most exciting way to get around on vacation?|What's the most relaxing way to get around on vacation?
@@ -322,8 +324,8 @@ What's the best room in a school?|What's the best room in a museum or library?
 Name something washed up or lying around on a beach.|Name something you'd find in the woods.
 What's the longest you'd wait in line for a ride?|What's the longest you'd wait for a restaurant table?
 What would be the coolest thing to see from a plane?|What would be the coolest thing to see from a boat?
-Name a state you'd like to drive through.|Name a state with great food.
-What's something you'd see at a theme park?|What's something you'd see at a county fair?
+Name a state you'd like to drive through.|Name a state with great food. [US]
+What's something you'd see at a theme park?|What's something you'd see at a county fair? [US]
 What's a good job for someone who loves talking?|What's a good job for someone who loves animals?
 What's a fun thing to do in a hotel?|What's a fun thing to do at a grandparent's house?
 Name something you'd keep in your desk drawer.|Name something you'd keep in your car's glove box.
@@ -336,7 +338,7 @@ What's the perfect number of days for a vacation?|What's the perfect number of d
 Name a place where you'd never want to get lost.|Name a place where getting lost would be fun.
 Name something you'd use to find your way somewhere.|Name something you'd use to tell what time it is.
 What's the best thing to do at a rest stop?|What's the best thing to do during a short break?
-How much should a really good souvenir cost, in dollars?|How much should a good birthday card cost, in dollars?
+How much should a really good souvenir cost, in dollars?|How much should a good birthday card cost, in dollars? [US]
 What's a great place to hold a family reunion?|What's a great place to hold a school dance?
 Name something you'd see on a road trip billboard.|Name something you'd see on a school bulletin board.
 What's the best smell in a new city?|What's the best smell in a school cafeteria?
@@ -345,7 +347,7 @@ What language would you like to learn?|What country's food could you eat all wee
 Name something a firefighter carries.|Name something a construction worker carries.
 Name something you'd find in a doctor's waiting room.|Name something you'd find in a barbershop.
 What would be your dream job title?|What would be your superhero name?
-Which season is best for a road trip?|Which season is the hardest for going to school?
+Which season is best for a road trip?|Which season is the hardest for going to school? [US]
 How many floors should a dream hotel have?|How many rooms should a dream house have?
 Name a way to get across a river.|Name a way to get to the top of a mountain.
 What's something you'd buy at a gas station?|What's something you'd buy at an airport?
@@ -357,11 +359,11 @@ How many keys do you carry around?|How many cups or mugs do you use in a day?
 Name something that could make a school day better.|Name something that could make a long flight better.
 What would you give a talk about to a class of kids?|What would you make a museum about?
 Name a job you could do in your pajamas.|Name a job where you'd get very dirty.
-Name something you'd find at a ski lodge.|Name something you'd find at a mountain campsite.
+Name something you'd find at a ski lodge.|Name something you'd find at a mountain campsite. [US]
 Name a school supply you loved getting new.|Name a school supply that always runs out.
 What's a good thing to do while stuck in traffic?|What's a good thing to do while waiting for a bus?
-How many miles would you happily walk on vacation?|How many laps of a pool could you swim?
-Name something a mail carrier sees every day.|Name something a school bus driver sees every day.
+How many miles would you happily walk on vacation?|How many laps of a pool could you swim? [US]
+Name something a mail carrier sees every day.|Name something a school bus driver sees every day. [US]
 What's the best thing to see at an aquarium?|What's the best thing to see while snorkeling?
 What country would you like to live in for a year?|What country do you know the least about?
 Name something a farmer does before breakfast.|Name something a baker does before sunrise.
@@ -381,11 +383,11 @@ Name something you'd find in a lighthouse.|Name something you'd find in an old c
 What's a great thing to do at recess?|What's a great thing to do at a family cookout?
 What would you want your office window to look out on?|What would you want your bedroom window to look out on?
 Name a vehicle you'd love to drive for a day.|Name a vehicle you'd be scared to drive.
-Name a food you'd try in Italy.|Name a food you'd try at a state fair.
+Name a food you'd try in Italy.|Name a food you'd try at a state fair. [US]
 How many times have you moved homes?|How many schools have you gone to?
 What's the funniest thing a boss could ban at work?|What's the funniest thing a school could require?
 Name a place with really long lines.|Name a place with really uncomfortable chairs.
-What's something you'd find in a ranger station?|What's something you'd find in a fire station?
+What's something you'd find in a ranger station?|What's something you'd find in a fire station? [US]
 Name something you'd want in an emergency kit for a trip.|Name something you'd want if stranded on an island.
 What's a good number of friends to travel with?|What's a good number of people for a board game?
 Name something a librarian says a lot.|Name something a coach says a lot.
@@ -397,6 +399,49 @@ Name a fun job at an amusement park.|Name a fun job at a movie studio.
 What's a good thing to shout from a mountaintop?|What's a good thing to shout on the last day of school?
 Name something you'd see in a parade in your town.|Name something you'd see at a school talent show.
 What place in outer space would you like to visit?|What place under the sea would you like to visit?
-What's a place you loved going to as a kid?|What's a place you'd take a visitor from out of town?`
-  .split('\n')
-  .map(l => l.split('|'));
+What's a place you loved going to as a kid?|What's a place you'd take a visitor from out of town?
+What would you put in a balikbayan box?|What pasalubong would you bring home from a beach trip? [PH]
+What do you always haggle over at the palengke?|What do you only buy early in the morning at the palengke? [PH]
+What's the best thing in halo-halo?|What could you leave out of halo-halo? [PH]
+What food must be on the table at noche buena?|What food must be on the table at a barangay fiesta? [PH]
+What do you hope to get in monito-monita?|What do you always end up getting in monito-monita? [PH]
+What's the best sawsawan for fish balls?|What's the best sawsawan for green mango? [PH]
+Which Filipino singer would you invite to your birthday?|Which Filipino singer would you want as a ninong or ninang? [PH]
+Where in the Philippines would you go for a long weekend?|Where in the Philippines would you live when you're old? [PH]
+How many cups of rice can you finish at an unli-rice place?|How many lumpiang shanghai can you sneak before the party starts? [PH]
+How many pesos should a ninong give at Christmas?|How many pesos should you bring to a night market? [PH]
+At what age should you stop getting aguinaldo?|At what age can you ride a jeepney by yourself? [PH]
+What's the best merienda when it's raining hard?|What's the best thing to eat after simbang gabi? [PH]
+Which Filipino street food do you always buy?|Which Filipino street food takes guts to try? [PH]
+What always happens in a teleserye?|What always happens at a family reunion? [PH]
+Which creature from Filipino stories would be great at basketball?|Which creature from Filipino stories would scare you the most? [PH]
+What would you use a tabo for on a desert island?|What would you use a kaldero for on a desert island? [PH]
+What did you always buy at the school canteen?|What was always in your baon? [PH]
+What do you always order at Jollibee?|What do you always look for at a kiddie party? [PH]
+What Filipino food would you cook for a foreign guest?|What Filipino food would you dare a foreign guest to try? [PH]
+What ulam can you cook without any help?|What ulam does nobody cook better than Lola? [PH]
+What fruit tree would you want in your yard?|What fruit tastes best with salt or bagoong? [PH]
+What chichirya would you bring on a long bus ride?|What chichirya makes your fingers the messiest? [PH]
+How many hours could you last on a bus to the province?|How many hours could you last at a videoke party? [PH]
+What tells you that it's Christmas season in the Philippines?|What tells you that there's a fiesta in the barangay? [PH]
+What larong kalye are you best at?|What larong kalye makes you the most tired? [PH]
+What do you see on the wall in many Filipino homes?|What do you see around the driver in many jeepneys? [PH]
+What do you buy at the sari-sari store with 20 pesos?|What do you buy at the sari-sari store when there's no ulam? [PH]
+Where would you take a balikbayan first?|Where would you film the big romantic scene of a teleserye? [PH]
+Which famous Filipino would you want on your basketball team?|Which famous Filipino would you want as your bodyguard? [PH]
+What would you name your own jeepney?|What would you name your own sari-sari store? [PH]
+What kakanin could you finish all by yourself?|What kakanin looks the hardest to make? [PH]
+What's a very Filipino nickname for an uncle?|What's a very Filipino name for a dog? [PH]
+What song do you always sing at karaoke?|What song should be banned from karaoke?
+What do you reach for first when the power goes out?|What do you reach for first when you wake up?
+What do aunts and uncles always ask you at family parties?|What do nosy neighbors always ask you?
+What else is a flip-flop good for, besides wearing it?|What else is an old T-shirt good for, besides wearing it?
+What food runs out first at a family party?|What food do you take home from a family party?
+What did you do as a kid instead of taking a nap?|What did you do as a kid when the grown-ups were out?
+What does a grandma say when you arrive?|What does a grandma say when you're about to leave?
+What tastes best with a big plate of rice?|What tastes best with an ice-cold soda?
+How many minutes does your family take to say goodbye at a party?|How many minutes late does your family show up to a party?
+How many cousins do you have?|How many guests could sleep over at your home?`,
+  l => l.split('|'),
+  x => x[0]
+);

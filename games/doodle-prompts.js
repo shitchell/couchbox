@@ -1,4 +1,6 @@
-module.exports = `santa stuck in a chimney
+const labels = require('./labels');
+// Things to draw, for Doodle Bluff and Doodle Telephone [label].
+module.exports = labels.lines(`santa stuck in a chimney
 reindeer on strike
 a snowman at the beach
 grandma winning a wrestling match
@@ -19,7 +21,7 @@ a pirate with a flat tire
 a giraffe in a tiny car
 a haunted toilet
 a dog walking a human
-a fish out of coffee
+a fish out of coffee [only en]
 an angry cupcake
 a bear working from home
 a snail winning a race
@@ -184,7 +186,7 @@ shakespeare texting romeo
 a caveman discovering the microwave
 king tut in a bouncy castle
 vikings on a pedal boat
-ben franklin flying a sandwich
+ben franklin flying a sandwich [US]
 julius caesar in a food fight
 beethoven with a kazoo
 a roman soldier on an escalator
@@ -195,7 +197,7 @@ a pharaoh riding a camel backward
 queen victoria on a trampoline
 marie antoinette dropping her cake
 the statue of liberty with itchy feet
-mount rushmore with hiccups
+mount rushmore with hiccups [US]
 the sphinx chasing a ball of yarn
 the eiffel tower wearing leg warmers
 the leaning tower of pisa with a cane
@@ -227,7 +229,7 @@ a cloud with a runny nose
 the sun putting on sunscreen
 a rainbow missing one color
 lightning trying to use a light switch
-raining cats, dogs and one cow
+raining cats, dogs and one cow [only en]
 a snowflake at a disco
 a puddle with a shark in it
 an umbrella afraid of rain
@@ -260,7 +262,7 @@ a toaster at the swimming pool
 a piano with real teeth
 a chess knight eating the board
 a sword fight with baguettes
-a jellyfish and a peanut butter fish
+a jellyfish and a peanut butter fish [only en]
 a sock looking for its twin
 a bagpipe that is really an octopus
 a kangaroo with a mail slot
@@ -283,7 +285,7 @@ the easter bunny laying an egg
 an easter egg hiding from children
 a chocolate bunny on a hot day
 a turkey hiding inside a pumpkin
-a pilgrim with a shopping cart
+a pilgrim with a shopping cart [US]
 a turkey carving a tofu loaf
 a jack-o'-lantern with braces
 a black cat scared of a black cat
@@ -292,7 +294,7 @@ cupid with a plunger bow
 a leprechaun at an atm
 a leprechaun riding a corgi
 baby new year with a beard
-a dreidel that got too dizzy
+a dreidel that got too dizzy [US]
 a firefighter afraid of candles
 a dentist with one giant tooth
 a chef chased by a lobster
@@ -397,10 +399,10 @@ a turkey disguised as a mailman
 a pumpkin driving a race car
 a leprechaun guarding one coin
 a reindeer learning to parallel park
-a snowplow buried in snow
+a snowplow buried in snow [US]
 a parking ticket on santa's sleigh
 a beach lifeguard on a snow day
-a leaf pile swallowing a jogger
+a leaf pile swallowing a jogger [US]
 a sunburned lobster at the pool
 a kite flying a kid
 a crossing guard stopping a stampede
@@ -408,4 +410,32 @@ a vet treating a sneezing elephant
 a knight stuck in a revolving door
 a surfer riding a wave of laundry
 an invisible man getting a haircut
-a construction worker afraid of mud`.split('\n');
+a construction worker afraid of mud
+a jeepney with way too many passengers [PH]
+a tabo with superpowers [PH]
+nanay's tsinelas chasing a kid by itself [PH]
+a carabao squeezed into the mrt [PH]
+lola asleep in a balikbayan box [PH]
+a lechon running away from the fiesta [PH]
+jose rizal singing videoke [PH]
+a manananggal looking for her legs [PH]
+walis tingting marrying walis tambo [PH]
+a parol bigger than the house [PH]
+pusong mamon na pinapapak ng mga langgam [only tl]
+lupang may tenga, nakikinig ng tsismis [only tl]
+astronaut na sumusuntok sa buwan [only tl]
+bakang nag-iisip: baka oo, baka hindi [only tl]
+a rooster singing karaoke
+a mango who thinks he's king
+a water buffalo at a mud spa
+a big-eyed tarsier who drank too much coffee
+a coconut getting a haircut
+a whole family and a pig on one motorcycle
+a stinky durian sitting all alone
+a rice cooker hugging a bag of rice
+a lizard watching tv from the ceiling
+a family fighting over one electric fan
+a basketball game in flip-flops
+grandma guarding the last spring roll
+a volcano erupting with purple ice cream
+a crab tangled up in a karaoke microphone cord`);
