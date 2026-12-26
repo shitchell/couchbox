@@ -37,10 +37,13 @@ Open the address it prints, plus `/tv`, on the TV. Phones on the same wifi scan 
 In [Termux](https://termux.dev), on wifi or sharing a hotspot:
 
 ```sh
-pkg update -y && pkg install -y git nodejs-lts
+apt update && apt full-upgrade -y -o Dpkg::Options::=--force-confold   # everything together, or new packages can miss libraries
+pkg install -y git
 git clone https://github.com/shitchell/couchbox && cd couchbox
 bash termux.sh
 ```
+
+The script installs Node.js if you don't have it.
 
 Set Termux's battery use to **Unrestricted** in Android settings, or Android may stop it.
 
