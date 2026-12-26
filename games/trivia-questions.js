@@ -74,4 +74,9 @@ Sports & Games|What is the most expensive property in classic US Monopoly?|Board
 Sports & Games|How many squares are on a chessboard?|64|48|72|100
 Sports & Games|In which sport can you score a birdie?|Golf|Badminton|Tennis|Cricket
 Sports & Games|What is a perfect score in ten-pin bowling?|300|200|250|500
-Sports & Games|In Scrabble, how many points is the letter Q worth?|10|8|5|12`.split('\n').map(l => { const [cat, q, a, ...wrong] = l.split('|'); return { cat, q, a, wrong }; });
+Sports & Games|In Scrabble, how many points is the letter Q worth?|10|8|5|12`
+  .split('\n')
+  .map(l => {
+    const [cat, q, a, ...wrong] = l.split('|');
+    return { cat, q, a, wrong };
+  });

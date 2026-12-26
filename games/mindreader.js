@@ -1,48 +1,142 @@
 const { enter, late, shuffle, pick, chips, who, rows } = require('./lib');
-const QS = require('./mindreader-questions'), CATS = [...new Set(QS.map(q => q.cat))];
-exports.name = 'Mind Reader'; exports.min = 2; exports.color = '#c2571a'; exports.blurb = 'How well do you know each other?';
-exports.rules = ['Every question is about one of you. That person picks the topic…', '…then secretly picks their honest answer.', 'Everyone else guesses what they picked, for 1000 points.', 'The person it’s about gets 500 for every right guess. So no lying!'];
+const QS = require('./mindreader-questions'),
+  CATS = [...new Set(QS.map(q => q.cat))];
+exports.name = 'Mind Reader';
+exports.min = 2;
+exports.color = '#c2571a';
+exports.blurb = 'How well do you know each other?';
+exports.rules = [
+  'Every question is about one of you. That person picks the topic…',
+  '…then secretly picks their honest answer.',
+  'Everyone else guesses what they picked, for 1000 points.',
+  'The person it’s about gets 500 for every right guess. So no lying!',
+];
 // Everybody is the subject equally often, and never twice in a row.
 exports.start = c => {
-  const ids = c.players.map(p => p.id), each = ids.length > 6 ? 1 : Math.ceil(8 / ids.length), o = [];
-  for (let i = 0; i < each; i++) { const s = shuffle(ids); if (s.length > 1 && s[0] === o[o.length - 1]) s.push(s.shift()); o.push(...s); }
-  c.g.order = o; c.g.n = 0;
+  const ids = c.players.map(p => p.id),
+    each = ids.length > 6 ? 1 : Math.ceil(8 / ids.length),
+    o = [];
+  for (let i = 0; i < each; i++) {
+    const s = shuffle(ids);
+    if (s.length > 1 && s[0] === o[o.length - 1]) s.push(s.shift());
+    o.push(...s);
+  }
+  c.g.order = o;
+  c.g.n = 0;
 };
 const subject = c => c.byId(c.g.about);
 function round(c) {
-  const g = c.g; if (g.n >= g.order.length) return c.finish();
-  while (g.n < g.order.length && c.byId(g.order[g.n]).sit) g.order.splice(g.n, 1); if (g.n >= g.order.length) return c.finish(); // skip people who left
-  g.about = g.order[g.n++]; g.cats = shuffle(CATS.filter(x => x !== g.cat)).slice(0, 3); g.choice = null; enter(c, 'choose', 12);
+  const g = c.g;
+  if (g.n >= g.order.length) return c.finish();
+  while (g.n < g.order.length && c.byId(g.order[g.n]).sit) g.order.splice(g.n, 1);
+  if (g.n >= g.order.length) return c.finish(); // skip people who left
+  g.about = g.order[g.n++];
+  g.cats = shuffle(CATS.filter(x => x !== g.cat)).slice(0, 3);
+  g.choice = null;
+  enter(c, 'choose', 12);
 }
 function ask(c) {
-  const g = c.g; g.cat = g.cats[g.choice == null ? 0 : g.choice]; const q = pick(c, 'mindreader', QS.filter(x => x.cat === g.cat), x => x.q);
-  g.q = q.q.replace(/\{P\}/g, subject(c).name); g.opts = shuffle(q.opts).map(t => t.replace(/\{P\}/g, subject(c).name)); g.votes = {}; g.gain = {}; enter(c, 'ask', 35);
+  const g = c.g;
+  g.cat = g.cats[g.choice == null ? 0 : g.choice];
+  const q = pick(
+    c,
+    'mindreader',
+    QS.filter(x => x.cat === g.cat),
+    x => x.q
+  );
+  g.q = q.q.replace(/\{P\}/g, subject(c).name);
+  g.opts = shuffle(q.opts).map(t => t.replace(/\{P\}/g, subject(c).name));
+  g.votes = {};
+  g.gain = {};
+  enter(c, 'ask', 35);
 }
-exports.action = (c, p, a) => { const g = c.g; if (g.phase === 'choose' && p.id === g.about && a.q === g.n && g.cats[a.pick]) g.choice = a.pick; if (g.phase === 'ask' && a.q === g.n && g.opts[a.pick] != null && !(p.id in g.votes)) g.votes[p.id] = a.pick; };
+exports.action = (c, p, a) => {
+  const g = c.g;
+  if (g.phase === 'choose' && p.id === g.about && a.q === g.n && g.cats[a.pick]) g.choice = a.pick;
+  if (g.phase === 'ask' && a.q === g.n && g.opts[a.pick] != null && !(p.id in g.votes)) g.votes[p.id] = a.pick;
+};
 exports.tick = c => {
   const g = c.g;
-  if (g.phase === 'intro' || g.phase === 'scores') { if (late(c)) round(c); }
-  else if (g.phase === 'choose') { if (g.choice !== null || late(c) || !c.isOn(subject(c))) ask(c); }
-  else if (g.phase === 'ask' && (late(c) || c.here.every(p => p.id in g.votes))) {
+  if (g.phase === 'intro' || g.phase === 'scores') {
+    if (late(c)) round(c);
+  } else if (g.phase === 'choose') {
+    if (g.choice !== null || late(c) || !c.isOn(subject(c))) ask(c);
+  } else if (g.phase === 'ask' && (late(c) || c.here.every(p => p.id in g.votes))) {
     g.truth = g.about in g.votes ? g.votes[g.about] : null;
-    const add = (id, n) => { g.gain[id] = (g.gain[id] || 0) + n; c.byId(id).score += n; };
-    if (g.truth !== null) for (const p of c.players) if (p.id !== g.about && g.votes[p.id] === g.truth) { add(p.id, 1000); add(g.about, 500); }
+    const add = (id, n) => {
+      g.gain[id] = (g.gain[id] || 0) + n;
+      c.byId(id).score += n;
+    };
+    if (g.truth !== null)
+      for (const p of c.players)
+        if (p.id !== g.about && g.votes[p.id] === g.truth) {
+          add(p.id, 1000);
+          add(g.about, 500);
+        }
     enter(c, 'reveal', 9);
-  } else if (g.phase === 'reveal' && late(c)) { if (g.n % 3 === 0 && g.n < g.order.length) enter(c, 'scores', 6); else round(c); }
+  } else if (g.phase === 'reveal' && late(c)) {
+    if (g.n % 3 === 0 && g.n < g.order.length) enter(c, 'scores', 6);
+    else round(c);
+  }
 };
 exports.tv = c => {
-  const g = c.g; if (g.phase === 'scores') return { kicker: 'Mind Reader', title: 'Scores so far', rows: rows(c) };
-  const rev = g.phase === 'reveal', s = subject(c), k = g.n + ' of ' + g.order.length + '  ·  ';
-  if (g.phase === 'choose') return { kicker: k + 'All about ' + s.name, title: s.name + ' is picking a topic', lines: g.cats };
-  return { kicker: k + g.cat, title: g.q, reveal: rev,
-    options: g.opts.map((t, i) => ({ text: t, ...(rev ? { truth: i === g.truth, by: i === g.truth ? s.name + '’s answer' : '', voters: c.players.filter(p => p.id !== g.about && g.votes[p.id] === i).map(who) } : {}) })),
-    note: rev ? (g.truth === null ? s.name + ' never answered, so no points!' : '') : 'What will ' + s.name + ' say?', chips: rev ? null : chips(c, c.players, p => p.id in g.votes) };
+  const g = c.g;
+  if (g.phase === 'scores') return { kicker: 'Mind Reader', title: 'Scores so far', rows: rows(c) };
+  const rev = g.phase === 'reveal',
+    s = subject(c),
+    k = g.n + ' of ' + g.order.length + '  ·  ';
+  if (g.phase === 'choose')
+    return { kicker: k + 'All about ' + s.name, title: s.name + ' is picking a topic', lines: g.cats };
+  return {
+    kicker: k + g.cat,
+    title: g.q,
+    reveal: rev,
+    options: g.opts.map((t, i) => ({
+      text: t,
+      ...(rev
+        ? {
+            truth: i === g.truth,
+            by: i === g.truth ? s.name + '’s answer' : '',
+            voters: c.players.filter(p => p.id !== g.about && g.votes[p.id] === i).map(who),
+          }
+        : {}),
+    })),
+    note: rev ? (g.truth === null ? s.name + ' never answered, so no points!' : '') : 'What will ' + s.name + ' say?',
+    chips: rev ? null : chips(c, c.players, p => p.id in g.votes),
+  };
 };
 exports.phone = (c, p) => {
-  const g = c.g, s = subject(c), me = p.id === g.about;
+  const g = c.g,
+    s = subject(c),
+    me = p.id === g.about;
   if (g.phase === 'scores') return { title: 'More questions coming', note: 'Look at the TV!' };
-  if (g.phase === 'choose') return me ? { title: 'This one’s about you!', note: 'Pick a topic', options: g.cats.map((x, i) => ({ label: x, pick: i, q: g.n })) } : { title: 'Get ready…', note: s.name + ' is picking a topic' };
-  if (g.phase === 'reveal') return { title: g.gain[p.id] ? '+' + g.gain[p.id] : me ? 'Nobody knows you!' : g.truth === null ? 'No answer this time' : 'Nope!', note: 'Look at the TV!' };
-  if (p.id in g.votes) return { title: me ? 'Our lips are sealed.' : 'Locked in!', note: me ? 'Poker face! Let’s see who knows you.' : 'Waiting for everyone else…' };
-  return { title: g.q, note: me ? '⭐ This one’s about YOU. Be honest!' : 'Guess what ' + s.name + ' will pick', options: g.opts.map((t, i) => ({ label: t, pick: i, q: g.n })) };
+  if (g.phase === 'choose')
+    return me
+      ? {
+          title: 'This one’s about you!',
+          note: 'Pick a topic',
+          options: g.cats.map((x, i) => ({ label: x, pick: i, q: g.n })),
+        }
+      : { title: 'Get ready…', note: s.name + ' is picking a topic' };
+  if (g.phase === 'reveal')
+    return {
+      title: g.gain[p.id]
+        ? '+' + g.gain[p.id]
+        : me
+          ? 'Nobody knows you!'
+          : g.truth === null
+            ? 'No answer this time'
+            : 'Nope!',
+      note: 'Look at the TV!',
+    };
+  if (p.id in g.votes)
+    return {
+      title: me ? 'Our lips are sealed.' : 'Locked in!',
+      note: me ? 'Poker face! Let’s see who knows you.' : 'Waiting for everyone else…',
+    };
+  return {
+    title: g.q,
+    note: me ? '⭐ This one’s about YOU. Be honest!' : 'Guess what ' + s.name + ' will pick',
+    options: g.opts.map((t, i) => ({ label: t, pick: i, q: g.n })),
+  };
 };

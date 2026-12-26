@@ -1,0 +1,5 @@
+node_modules/
+geo-cache/
+state.json*
+package-lock.json
+*.md

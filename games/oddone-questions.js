@@ -38,4 +38,6 @@ What's something that's better when it's cold?|What's something that's better th
 What would a ghost do in your house?|What would a raccoon do in your house?
 Name something you'd find in a hotel room.|Name something people steal from hotels.
 What's the best thing about winter?|What's the best thing about being a kid?
-What's something you'd whisper?|What's something you'd yell?`.split('\n').map(l => l.split('|'));
+What's something you'd whisper?|What's something you'd yell?`
+  .split('\n')
+  .map(l => l.split('|'));

@@ -1,68 +1,209 @@
 // Real-time: server.js calls frame() ~30x/s and streams the result to the TV; phones send stick vectors to input().
 const { enter, late, rows, who } = require('./lib');
 const { until, has } = require('./shop');
-const ROUNDS = 5, ACC = 1700, DRAG = 1.7, DASH = 950, DASH_CD = 2, BOUNCE = 1.25; // feel: tweak these live
-exports.name = 'Bumper Brawl'; exports.min = 2; exports.color = '#00a5a5'; exports.blurb = 'Shove everyone off the platform';
-exports.rules = ['Your phone is a joystick. Roll around and shove people off!', 'Hit DASH for a burst of speed. It recharges in 2 seconds.', 'The platform shrinks, so don’t get comfortable.', '250 per knockout, 250 per person you outlast, 500 for last one standing.'];
-exports.start = c => { c.g.n = 0; };
-const radius = t => t < 10 ? 1000 : Math.max(140, 1000 - (t - 10) * 21);
-const size = c => c.g.ids.length > 6 ? 78 : 100;
+const ROUNDS = 5,
+  ACC = 1700,
+  DRAG = 1.7,
+  DASH = 950,
+  DASH_CD = 2,
+  BOUNCE = 1.25; // feel: tweak these live
+exports.name = 'Bumper Brawl';
+exports.min = 2;
+exports.color = '#00a5a5';
+exports.blurb = 'Shove everyone off the platform';
+exports.rules = [
+  'Your phone is a joystick. Roll around and shove people off!',
+  'Hit DASH for a burst of speed. It recharges in 2 seconds.',
+  'The platform shrinks, so don’t get comfortable.',
+  '250 per knockout, 250 per person you outlast, 500 for last one standing.',
+];
+exports.start = c => {
+  c.g.n = 0;
+};
+const radius = t => (t < 10 ? 1000 : Math.max(140, 1000 - (t - 10) * 21));
+const size = c => (c.g.ids.length > 6 ? 78 : 100);
 const alive = c => c.players.filter(p => c.g.b[p.id] && !c.g.b[p.id].out);
 function round(c) {
-  const g = c.g; if (g.n >= ROUNDS) return c.finish();
-  g.n++; g.t = 0; g.b = {}; g.gain = {}; g.winner = null; const n = c.players.length, a0 = Math.random() * 6.28;
-  c.players.forEach((p, i) => { const a = a0 + i / n * 2 * Math.PI; g.b[p.id] = { x: Math.cos(a) * 650, y: Math.sin(a) * 650, vx: 0, vy: 0, ix: 0, iy: 0, cd: 0, out: 0, by: null, byT: -9 }; });
-  c.players.forEach(p => { if (p.sit) g.b[p.id].out = 0.01; });
+  const g = c.g;
+  if (g.n >= ROUNDS) return c.finish();
+  g.n++;
+  g.t = 0;
+  g.b = {};
+  g.gain = {};
+  g.winner = null;
+  const n = c.players.length,
+    a0 = Math.random() * 6.28;
+  c.players.forEach((p, i) => {
+    const a = a0 + (i / n) * 2 * Math.PI;
+    g.b[p.id] = {
+      x: Math.cos(a) * 650,
+      y: Math.sin(a) * 650,
+      vx: 0,
+      vy: 0,
+      ix: 0,
+      iy: 0,
+      cd: 0,
+      out: 0,
+      by: null,
+      byT: -9,
+    };
+  });
+  c.players.forEach(p => {
+    if (p.sit) g.b[p.id].out = 0.01;
+  });
   enter(c, 'ready', 4);
 }
 exports.input = (c, p, m) => {
-  const b = c.g.b && c.g.b[p.id]; if (!b || b.out) return;
-  if (m.d) { const l = Math.hypot(b.ix, b.iy); if (c.g.phase === 'fight' && c.g.t >= b.cd && l > 0.2) { b.vx += b.ix / l * DASH; b.vy += b.iy / l * DASH; b.cd = c.g.t + (has(c, 'turbo', p.id) ? DASH_CD * 0.4 : DASH_CD); b.at = c.g.t; } return; }
-  let x = +m.x || 0, y = +m.y || 0; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } b.ix = x; b.iy = y;
-};
-function award(c, id, n) { c.g.gain[id] = (c.g.gain[id] || 0) + n; c.byId(id).score += n; }
-function step(c, dt) {
-  const g = c.g, R = radius(g.t += dt), r = size(c), live = alive(c), f = Math.exp(-DRAG * dt); let hit = 0;
-  for (const p of live) { const b = g.b[p.id], s = until(c, 'flip', p.id) ? -1 : 1; b.vx = (b.vx + s * b.ix * ACC * dt) * f; b.vy = (b.vy + s * b.iy * ACC * dt) * f; b.x += b.vx * dt; b.y += b.vy * dt; }
-  for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
-    const a = g.b[live[i].id], b = g.b[live[j].id]; let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
-    if (d >= 2 * r) continue; if (!d) { dx = 1; d = 1; }
-    dx /= d; dy /= d; const push = (2 * r - d) / 2; a.x -= dx * push; a.y -= dy * push; b.x += dx * push; b.y += dy * push;
-    const v = (a.vx - b.vx) * dx + (a.vy - b.vy) * dy; if (v <= 0) continue;
-    const k = v * (1 + BOUNCE) / 2 + 40; a.vx -= k * dx; a.vy -= k * dy; b.vx += k * dx; b.vy += k * dy;
-    a.by = live[j].id; b.by = live[i].id; a.byT = b.byT = g.t; if (v > 250) hit = 1;
+  const b = c.g.b && c.g.b[p.id];
+  if (!b || b.out) return;
+  if (m.d) {
+    const l = Math.hypot(b.ix, b.iy);
+    if (c.g.phase === 'fight' && c.g.t >= b.cd && l > 0.2) {
+      b.vx += (b.ix / l) * DASH;
+      b.vy += (b.iy / l) * DASH;
+      b.cd = c.g.t + (has(c, 'turbo', p.id) ? DASH_CD * 0.4 : DASH_CD);
+      b.at = c.g.t;
+    }
+    return;
   }
+  let x = +m.x || 0,
+    y = +m.y || 0;
+  const l = Math.hypot(x, y);
+  if (l > 1) {
+    x /= l;
+    y /= l;
+  }
+  b.ix = x;
+  b.iy = y;
+};
+function award(c, id, n) {
+  c.g.gain[id] = (c.g.gain[id] || 0) + n;
+  c.byId(id).score += n;
+}
+function step(c, dt) {
+  const g = c.g,
+    R = radius((g.t += dt)),
+    r = size(c),
+    live = alive(c),
+    f = Math.exp(-DRAG * dt);
+  let hit = 0;
+  for (const p of live) {
+    const b = g.b[p.id],
+      s = until(c, 'flip', p.id) ? -1 : 1;
+    b.vx = (b.vx + s * b.ix * ACC * dt) * f;
+    b.vy = (b.vy + s * b.iy * ACC * dt) * f;
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+  }
+  for (let i = 0; i < live.length; i++)
+    for (let j = i + 1; j < live.length; j++) {
+      const a = g.b[live[i].id],
+        b = g.b[live[j].id];
+      let dx = b.x - a.x,
+        dy = b.y - a.y,
+        d = Math.hypot(dx, dy);
+      if (d >= 2 * r) continue;
+      if (!d) {
+        dx = 1;
+        d = 1;
+      }
+      dx /= d;
+      dy /= d;
+      const push = (2 * r - d) / 2;
+      a.x -= dx * push;
+      a.y -= dy * push;
+      b.x += dx * push;
+      b.y += dy * push;
+      const v = (a.vx - b.vx) * dx + (a.vy - b.vy) * dy;
+      if (v <= 0) continue;
+      const k = (v * (1 + BOUNCE)) / 2 + 40;
+      a.vx -= k * dx;
+      a.vy -= k * dy;
+      b.vx += k * dx;
+      b.vy += k * dy;
+      a.by = live[j].id;
+      b.by = live[i].id;
+      a.byT = b.byT = g.t;
+      if (v > 250) hit = 1;
+    }
   // Everyone falling this instant is out together, so nobody outlasts them by array order.
-  const fell = live.filter(p => Math.hypot(g.b[p.id].x, g.b[p.id].y) > R), left = live.filter(p => !fell.includes(p));
-  for (const p of fell) { const b = g.b[p.id]; b.out = g.t; if (b.by && g.t - b.byT < 3) award(c, b.by, 250); left.forEach(q => award(c, q.id, 250)); hit = 2; }
+  const fell = live.filter(p => Math.hypot(g.b[p.id].x, g.b[p.id].y) > R),
+    left = live.filter(p => !fell.includes(p));
+  for (const p of fell) {
+    const b = g.b[p.id];
+    b.out = g.t;
+    if (b.by && g.t - b.byT < 3) award(c, b.by, 250);
+    left.forEach(q => award(c, q.id, 250));
+    hit = 2;
+  }
   return hit;
 }
 exports.frame = (c, dt) => {
-  const g = c.g; if (g.phase !== 'ready' && g.phase !== 'fight') return null;
-  let h = 0; if (g.phase === 'fight') for (; dt > 0.0005; dt -= 1 / 60) if (alive(c).length > 1) h = Math.max(h, step(c, Math.min(dt, 1 / 60))); else g.t += Math.min(dt, 1 / 60);
-  return { R: Math.round(radius(g.t)), r: size(c), h, b: c.players.filter(p => g.b[p.id]).map(p => { const b = g.b[p.id], gone = b.out ? Math.min(1, (g.t - b.out) / 0.6) : 0; return [p.id, Math.round(b.x), Math.round(b.y), Math.round((1 - gone) * 100), b.at != null && g.t < b.at + 0.3 ? 1 : 0]; }) };
+  const g = c.g;
+  if (g.phase !== 'ready' && g.phase !== 'fight') return null;
+  let h = 0;
+  if (g.phase === 'fight')
+    for (; dt > 0.0005; dt -= 1 / 60)
+      if (alive(c).length > 1) h = Math.max(h, step(c, Math.min(dt, 1 / 60)));
+      else g.t += Math.min(dt, 1 / 60);
+  return {
+    R: Math.round(radius(g.t)),
+    r: size(c),
+    h,
+    b: c.players
+      .filter(p => g.b[p.id])
+      .map(p => {
+        const b = g.b[p.id],
+          gone = b.out ? Math.min(1, (g.t - b.out) / 0.6) : 0;
+        return [
+          p.id,
+          Math.round(b.x),
+          Math.round(b.y),
+          Math.round((1 - gone) * 100),
+          b.at != null && g.t < b.at + 0.3 ? 1 : 0,
+        ];
+      }),
+  };
 };
 exports.action = () => {};
-exports.leave = (c, p) => { const b = c.g.b && c.g.b[p.id]; if (b && !b.out) b.out = Math.max(0.01, c.g.t); };
+exports.leave = (c, p) => {
+  const b = c.g.b && c.g.b[p.id];
+  if (b && !b.out) b.out = Math.max(0.01, c.g.t);
+};
 exports.tick = c => {
   const g = c.g;
-  if (g.phase === 'intro') { if (late(c)) round(c); }
-  else if (g.phase === 'ready') { if (late(c)) enter(c, 'fight', 60); }
-  else if (g.phase === 'fight') {
-    const a = alive(c), last = Math.max(0, ...Object.values(g.b).map(b => b.out));
+  if (g.phase === 'intro') {
+    if (late(c)) round(c);
+  } else if (g.phase === 'ready') {
+    if (late(c)) enter(c, 'fight', 60);
+  } else if (g.phase === 'fight') {
+    const a = alive(c),
+      last = Math.max(0, ...Object.values(g.b).map(b => b.out));
     if (a.length > 1 && !late(c)) return;
     if (!late(c) && g.t - last < 0.8) return; // let the fall play out
-    if (a.length === 1) { award(c, a[0].id, 500); g.winner = a[0].id; }
+    if (a.length === 1) {
+      award(c, a[0].id, 500);
+      g.winner = a[0].id;
+    }
     enter(c, 'reveal', 6);
   } else if (g.phase === 'reveal' && late(c)) round(c);
 };
 exports.tv = c => {
-  const g = c.g, k = 'Round ' + g.n + ' of ' + ROUNDS;
-  if (g.phase === 'reveal') return { kicker: k, title: g.winner ? c.byId(g.winner).name + ' is the last one standing!' : 'Nobody survived that!', rows: rows(c) };
+  const g = c.g,
+    k = 'Round ' + g.n + ' of ' + ROUNDS;
+  if (g.phase === 'reveal')
+    return {
+      kicker: k,
+      title: g.winner ? c.byId(g.winner).name + ' is the last one standing!' : 'Nobody survived that!',
+      rows: rows(c),
+    };
   return { kicker: k, arena: true, count: g.phase === 'ready', who: c.players.map(p => ({ id: p.id, ...who(p) })) };
 };
 exports.phone = (c, p) => {
   const g = c.g;
-  if (g.phase === 'reveal') return { title: g.gain[p.id] ? '+' + g.gain[p.id] : 'No points this round', note: 'Next round coming up' };
-  return g.b[p.id] && g.b[p.id].out ? { title: 'SPLAT!', note: 'You’re out until the next round.' } : { stick: { color: p.color } };
+  if (g.phase === 'reveal')
+    return { title: g.gain[p.id] ? '+' + g.gain[p.id] : 'No points this round', note: 'Next round coming up' };
+  return g.b[p.id] && g.b[p.id].out
+    ? { title: 'SPLAT!', note: 'You’re out until the next round.' }
+    : { stick: { color: p.color } };
 };

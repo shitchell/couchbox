@@ -6,21 +6,43 @@ var ICONS = {
   trivia: '<circle cx="24" cy="24" r="19"/><path d="M18 19c0-8 12-8 12 0 0 5-6 5-6 10M24 34v1"/>',
   brawl: '<circle cx="15" cy="20" r="9"/><circle cx="34" cy="20" r="9"/><path d="M4 40h40"/>',
   telephone: '<path d="M5 14h11v18H5zM32 14h11v18H32z"/><path d="M16 23c4 8 12-8 16 0"/>',
-  oddone: '<circle cx="13" cy="14" r="7"/><circle cx="35" cy="14" r="7"/><circle cx="13" cy="35" r="7"/><path d="M28 28h14v14H28z"/>',
+  oddone:
+    '<circle cx="13" cy="14" r="7"/><circle cx="35" cy="14" r="7"/><circle cx="13" cy="35" r="7"/><path d="M28 28h14v14H28z"/>',
   pin: '<path d="M24 44C13 30 10 25 10 18a14 14 0 0 1 28 0c0 7-3 12-14 26z"/><circle cx="24" cy="18" r="5"/>',
-  mindreader: '<path d="M17 42v-7c-6-3-9-8-9-14a16 16 0 0 1 32 0c0 6-3 11-9 14v7z"/><path d="M24 28c-6-4-8-6-8-9 0-4 6-5 8-1 2-4 8-3 8 1 0 3-2 5-8 9z"/>',
+  mindreader:
+    '<path d="M17 42v-7c-6-3-9-8-9-14a16 16 0 0 1 32 0c0 6-3 11-9 14v7z"/><path d="M24 28c-6-4-8-6-8-9 0-4 6-5 8-1 2-4 8-3 8 1 0 3-2 5-8 9z"/>',
   maze: '<path d="M7 7h34v34H15"/><path d="M7 7v34M16 16h16v16H24M16 16v16"/>',
   blast: '<circle cx="20" cy="29" r="14"/><path d="M30 19l5-5M35 14c2-4 5-4 7-2M42 5v1M45 10v1M37 6v1"/>',
-  poker: '<path d="M24 5C17 14 7 19 7 28a8.500 8.500 0 0 0 15 5.500L19 43h10l-3-9.500A8.500 8.500 0 0 0 41 28c0-9-10-14-17-23z"/>',
-  random: '<path d="M8 8h32v32H8z"/><path d="M16 16v1M32 16v1M24 24v1M16 32v1M32 32v1" stroke-width="5"/>'
+  poker:
+    '<path d="M24 5C17 14 7 19 7 28a8.500 8.500 0 0 0 15 5.500L19 43h10l-3-9.500A8.500 8.500 0 0 0 41 28c0-9-10-14-17-23z"/>',
+  random: '<path d="M8 8h32v32H8z"/><path d="M16 16v1M32 16v1M24 24v1M16 32v1M32 32v1" stroke-width="5"/>',
 };
-function icon(id) { var s = el('span', 'icon'); s.innerHTML = '<svg viewBox="0 0 48 48" width="100%" height="100%" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[id] || ICONS.random) + '</svg>'; return s; }
+function icon(id) {
+  var s = el('span', 'icon');
+  s.innerHTML =
+    '<svg viewBox="0 0 48 48" width="100%" height="100%" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">' +
+    (ICONS[id] || ICONS.random) +
+    '</svg>';
+  return s;
+}
 var SUITS = {
-  s: 'M12 2C8 7 3 10 3 15a4.5 4.5 0 0 0 8 2.8L9.500 22h5L13 17.8A4.5 4.5 0 0 0 21 15c0-5-5-8-9-13z', h: 'M12 21C5 15 2 12 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 4-3 7-10 13z',
-  d: 'M12 2l8 10-8 10-8-10z', c: 'M12 2a4.6 4.6 0 0 0-4 7 4.6 4.6 0 1 0 3 7.600L9.500 22h5L13 16.600A4.6 4.6 0 1 0 16 9a4.6 4.6 0 0 0-4-7z'
-}, SUIT_NAME = { s: 'spades', h: 'hearts', d: 'diamonds', c: 'clubs' };
-function playing(c, cls) { // a playing card; no c = face down
-  var e = el('span', 'pc ' + (cls || '') + (c ? '' : ' down')), s = c && c.charAt(1), r = c && (c.charAt(0) === 'T' ? '10' : c.charAt(0)), g;
-  if (!c) return e; e.style.color = s === 'h' || s === 'd' ? '#d4183d' : '#1b1b2f'; e.setAttribute('aria-label', r + ' of ' + SUIT_NAME[s]); g = el('span', 'suit'); g.innerHTML = '<svg viewBox="0 0 24 24" width="100%" height="100%"><path fill="currentColor" d="' + SUITS[s] + '"/></svg>';
+    s: 'M12 2C8 7 3 10 3 15a4.5 4.5 0 0 0 8 2.8L9.500 22h5L13 17.8A4.5 4.5 0 0 0 21 15c0-5-5-8-9-13z',
+    h: 'M12 21C5 15 2 12 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 4-3 7-10 13z',
+    d: 'M12 2l8 10-8 10-8-10z',
+    c: 'M12 2a4.6 4.6 0 0 0-4 7 4.6 4.6 0 1 0 3 7.600L9.500 22h5L13 16.600A4.6 4.6 0 1 0 16 9a4.6 4.6 0 0 0-4-7z',
+  },
+  SUIT_NAME = { s: 'spades', h: 'hearts', d: 'diamonds', c: 'clubs' };
+function playing(c, cls) {
+  // a playing card; no c = face down
+  var e = el('span', 'pc ' + (cls || '') + (c ? '' : ' down')),
+    s = c && c.charAt(1),
+    r = c && (c.charAt(0) === 'T' ? '10' : c.charAt(0)),
+    g;
+  if (!c) return e;
+  e.style.color = s === 'h' || s === 'd' ? '#d4183d' : '#1b1b2f';
+  e.setAttribute('aria-label', r + ' of ' + SUIT_NAME[s]);
+  g = el('span', 'suit');
+  g.innerHTML =
+    '<svg viewBox="0 0 24 24" width="100%" height="100%"><path fill="currentColor" d="' + SUITS[s] + '"/></svg>';
   return put(e, el('b', '', r), g);
 }

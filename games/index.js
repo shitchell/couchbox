@@ -1,4 +1,21 @@
 // Add a game: drop a file here and list it. Saving any file in games/ goes live immediately.
-exports.games = { __proto__: null, comeback: require('./comeback'), doodle: require('./doodle'), fib: require('./fib'),
-  trivia: require('./trivia'), brawl: require('./brawl'), telephone: require('./telephone'), oddone: require('./oddone'), pin: require('./pin'), mindreader: require('./mindreader'), maze: require('./maze'), blast: require('./blast'), poker: require('./poker') };
-exports.screens = require('./screens'); exports.menu = require('./menu'); exports.bets = require('./bets'); exports.shop = require('./shop'); exports.settings = require('./settings');
+exports.games = {
+  __proto__: null,
+  comeback: require('./comeback'),
+  doodle: require('./doodle'),
+  fib: require('./fib'),
+  trivia: require('./trivia'),
+  brawl: require('./brawl'),
+  telephone: require('./telephone'),
+  oddone: require('./oddone'),
+  pin: require('./pin'),
+  mindreader: require('./mindreader'),
+  maze: require('./maze'),
+  blast: require('./blast'),
+  poker: require('./poker'),
+};
+exports.screens = require('./screens');
+exports.menu = require('./menu');
+exports.bets = require('./bets');
+exports.shop = require('./shop');
+exports.settings = require('./settings');

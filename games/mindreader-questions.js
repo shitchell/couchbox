@@ -1,5 +1,6 @@
 // category | question | four options. {P} is the person it's about. Options should all be believable, and none unkind.
-module.exports = `Fun & Free Time|{P}'s idea of a great night out|Dinner somewhere nice|Live music or a show|Game night with friends|Canceling and staying home
+module.exports =
+  `Fun & Free Time|{P}'s idea of a great night out|Dinner somewhere nice|Live music or a show|Game night with friends|Canceling and staying home
 Travel|{P}'s perfect vacation|Lying on a beach|Exploring a big city|A cabin in the mountains|A road trip with no plan
 What If?|If {P} won a million dollars, the first thing to happen would be|Paying off the bills|Booking a huge trip|Buying a house|Telling absolutely nobody
 Habits & Quirks|{P}'s biggest pet peeve|Loud chewing|People being late|Slow drivers|Dirty dishes in the sink
@@ -84,4 +85,9 @@ Family & Friends|What {P} would be famous for in the family|A legendary story|A 
 Family & Friends|How {P} shows love|Hugs|Food|Teasing|Doing things for people
 Family & Friends|When someone has a secret, {P}|Takes it to the grave|Tells just one person|Accidentally spills it|Already knew
 Family & Friends|In the group chat, {P} is|The one who starts it|The one who sends memes|The silent reader|The one who muted it
-Family & Friends|{P}'s advice is usually|Wise|Funny|Unasked for|Do as I say, not as I do`.split('\n').map(l => { const [cat, q, ...opts] = l.split('|'); return { cat, q, opts }; });
+Family & Friends|{P}'s advice is usually|Wise|Funny|Unasked for|Do as I say, not as I do`
+    .split('\n')
+    .map(l => {
+      const [cat, q, ...opts] = l.split('|');
+      return { cat, q, opts };
+    });

@@ -1,29 +1,159 @@
 // Power-ups and sabotage: one of each per person per game, priced at 5% of your bank (so it costs the leader most).
 // fx lives in g.fx[effect][playerId]. ok(c, target) says when it can be used.
-const num = n => Math.round(n).toLocaleString('en-US'), fx = (g, k) => { g.fx = g.fx || {}; return g.fx[k] = g.fx[k] || {}; };
-const SECS = 6, soon = c => c.now + SECS * 1000 / c.speed, until = (c, k, id) => ((c.g.fx || {})[k] || {})[id] > c.now;
-const flip = { id: 'flip', bad: true, icon: '🔄', label: 'Flip their controls', did: 'flipped the controls on', to: 'Your controls are backwards!', use: (c, t) => { fx(c.g, 'flip')[t.id] = soon(c); } };
-const mono = ok => ({ id: 'mono', bad: true, icon: '🖍️', label: 'Only one color', did: 'took away the crayons from', to: 'You only get one color!', ok, use: (c, t) => { fx(c.g, 'mono')[t.id] = 1 + Math.floor(Math.random() * 5); } });
-const ITEMS = {
-  brawl: [{ id: 'turbo', icon: '⚡', label: 'Turbo dash', did: 'bought a turbo dash', ok: (c, t) => ['ready', 'fight'].includes(c.g.phase) && !c.g.b[t.id].out, use: (c, t) => { fx(c.g, 'turbo')[t.id] = 1; } }, { ...flip, ok: (c, t) => c.g.phase === 'fight' && !c.g.b[t.id].out }],
-  maze: [{ id: 'boots', icon: '👟', label: 'Speed boots', did: 'bought speed boots', ok: (c, t) => ['ready', 'run'].includes(c.g.phase) && !c.g.b[t.id].out, use: (c, t) => { fx(c.g, 'boots')[t.id] = 1; } }, { ...flip, ok: (c, t) => c.g.phase === 'run' && !c.g.b[t.id].out }],
-  blast: [{ id: 'ammo', icon: '📦', label: '+1 Big One, +1 Cluster', did: 'restocked the big guns', ok: (c, t) => c.g.phase === 'aim' && c.g.b[t.id].hp > 0 && !c.g.b[t.id].fired, use: (c, t) => { c.g.b[t.id].ammo.big++; c.g.b[t.id].ammo.cluster++; } },
-    { id: 'wobble', bad: true, icon: '🥴', label: 'Wobble their next shot', did: 'gave wobbly hands to', to: 'Your next shot will wobble!', ok: (c, t) => c.g.phase === 'aim' && c.g.b[t.id].hp > 0, use: (c, t) => { fx(c.g, 'wobble')[t.id] = 1; } }],
-  trivia: [{ id: 'half', icon: '✂️', label: '50/50', did: 'used a 50/50', ok: (c, t) => c.g.phase === 'ask' && !c.g.votes[t.id], use: (c, t) => { const g = c.g, bad = g.opts.map((_, i) => i).filter(i => i !== g.right).sort(() => Math.random() - 0.5).slice(0, 2); fx(g, 'half')[t.id] = { n: g.n, bad }; } },
-    { id: 'ice', bad: true, icon: '❄️', label: 'Freeze their buttons', did: 'froze', to: 'You’re frozen!', ok: (c, t) => c.g.phase === 'ask' && !c.g.votes[t.id], use: (c, t) => { fx(c.g, 'ice')[t.id] = soon(c); } }],
-  doodle: [mono((c, t) => c.g.phase === 'draw' && !c.g.art[t.id])], telephone: [mono(c => c.g.phase === 'make' && c.g.s % 2 === 1)]
+const num = n => Math.round(n).toLocaleString('en-US'),
+  fx = (g, k) => {
+    g.fx = g.fx || {};
+    return (g.fx[k] = g.fx[k] || {});
+  };
+const SECS = 6,
+  soon = c => c.now + (SECS * 1000) / c.speed,
+  until = (c, k, id) => ((c.g.fx || {})[k] || {})[id] > c.now;
+const flip = {
+  id: 'flip',
+  bad: true,
+  icon: '🔄',
+  label: 'Flip their controls',
+  did: 'flipped the controls on',
+  to: 'Your controls are backwards!',
+  use: (c, t) => {
+    fx(c.g, 'flip')[t.id] = soon(c);
+  },
 };
-exports.until = until; exports.has = (c, k, id) => ((c.g.fx || {})[k] || {})[id];
-const cost = p => Math.min(p.bank || 0, Math.max(50, Math.round((p.bank || 0) * 0.05 / 10) * 10)), slot = i => i.bad ? 'bad' : 'good';
+const mono = ok => ({
+  id: 'mono',
+  bad: true,
+  icon: '🖍️',
+  label: 'Only one color',
+  did: 'took away the crayons from',
+  to: 'You only get one color!',
+  ok,
+  use: (c, t) => {
+    fx(c.g, 'mono')[t.id] = 1 + Math.floor(Math.random() * 5);
+  },
+});
+const ITEMS = {
+  brawl: [
+    {
+      id: 'turbo',
+      icon: '⚡',
+      label: 'Turbo dash',
+      did: 'bought a turbo dash',
+      ok: (c, t) => ['ready', 'fight'].includes(c.g.phase) && !c.g.b[t.id].out,
+      use: (c, t) => {
+        fx(c.g, 'turbo')[t.id] = 1;
+      },
+    },
+    { ...flip, ok: (c, t) => c.g.phase === 'fight' && !c.g.b[t.id].out },
+  ],
+  maze: [
+    {
+      id: 'boots',
+      icon: '👟',
+      label: 'Speed boots',
+      did: 'bought speed boots',
+      ok: (c, t) => ['ready', 'run'].includes(c.g.phase) && !c.g.b[t.id].out,
+      use: (c, t) => {
+        fx(c.g, 'boots')[t.id] = 1;
+      },
+    },
+    { ...flip, ok: (c, t) => c.g.phase === 'run' && !c.g.b[t.id].out },
+  ],
+  blast: [
+    {
+      id: 'ammo',
+      icon: '📦',
+      label: '+1 Big One, +1 Cluster',
+      did: 'restocked the big guns',
+      ok: (c, t) => c.g.phase === 'aim' && c.g.b[t.id].hp > 0 && !c.g.b[t.id].fired,
+      use: (c, t) => {
+        c.g.b[t.id].ammo.big++;
+        c.g.b[t.id].ammo.cluster++;
+      },
+    },
+    {
+      id: 'wobble',
+      bad: true,
+      icon: '🥴',
+      label: 'Wobble their next shot',
+      did: 'gave wobbly hands to',
+      to: 'Your next shot will wobble!',
+      ok: (c, t) => c.g.phase === 'aim' && c.g.b[t.id].hp > 0,
+      use: (c, t) => {
+        fx(c.g, 'wobble')[t.id] = 1;
+      },
+    },
+  ],
+  trivia: [
+    {
+      id: 'half',
+      icon: '✂️',
+      label: '50/50',
+      did: 'used a 50/50',
+      ok: (c, t) => c.g.phase === 'ask' && !c.g.votes[t.id],
+      use: (c, t) => {
+        const g = c.g,
+          bad = g.opts
+            .map((_, i) => i)
+            .filter(i => i !== g.right)
+            .sort(() => Math.random() - 0.5)
+            .slice(0, 2);
+        fx(g, 'half')[t.id] = { n: g.n, bad };
+      },
+    },
+    {
+      id: 'ice',
+      bad: true,
+      icon: '❄️',
+      label: 'Freeze their buttons',
+      did: 'froze',
+      to: 'You’re frozen!',
+      ok: (c, t) => c.g.phase === 'ask' && !c.g.votes[t.id],
+      use: (c, t) => {
+        fx(c.g, 'ice')[t.id] = soon(c);
+      },
+    },
+  ],
+  doodle: [mono((c, t) => c.g.phase === 'draw' && !c.g.art[t.id])],
+  telephone: [mono(c => c.g.phase === 'make' && c.g.s % 2 === 1)],
+};
+exports.until = until;
+exports.has = (c, k, id) => ((c.g.fx || {})[k] || {})[id];
+const cost = p => Math.min(p.bank || 0, Math.max(50, Math.round(((p.bank || 0) * 0.05) / 10) * 10)),
+  slot = i => (i.bad ? 'bad' : 'good');
 const targets = (c, p, i) => c.here.filter(t => t !== p && c.isOn(t) && i.ok(c, t));
 exports.list = (c, p) => {
-  const used = ((c.g.shop || {})[p.id]) || {}, playing = c.g.ids.includes(p.id) && !p.sit;
-  return (ITEMS[c.S.gameId] || []).filter(i => c.settings[i.bad ? 'sabotage' : 'powerups'] && !used[slot(i)] && (i.bad ? targets(c, p, i).length : playing && i.ok(c, p)))
-    .map(i => ({ id: i.id, bad: !!i.bad, label: i.icon + ' ' + i.label, cost: cost(p) ? num(cost(p)) + ' points' : 'free', who: i.bad ? targets(c, p, i).map(t => ({ id: t.id, name: t.name, color: t.color })) : null }));
+  const used = (c.g.shop || {})[p.id] || {},
+    playing = c.g.ids.includes(p.id) && !p.sit;
+  return (ITEMS[c.S.gameId] || [])
+    .filter(
+      i =>
+        c.settings[i.bad ? 'sabotage' : 'powerups'] &&
+        !used[slot(i)] &&
+        (i.bad ? targets(c, p, i).length : playing && i.ok(c, p))
+    )
+    .map(i => ({
+      id: i.id,
+      bad: !!i.bad,
+      label: i.icon + ' ' + i.label,
+      cost: cost(p) ? num(cost(p)) + ' points' : 'free',
+      who: i.bad ? targets(c, p, i).map(t => ({ id: t.id, name: t.name, color: t.color })) : null,
+    }));
 };
-exports.buy = (c, p, m) => { // returns an error string, or {tv, to, say}
-  const i = (ITEMS[c.S.gameId] || []).find(x => x.id === m.item), offer = i && exports.list(c, p).find(x => x.id === i.id); if (!offer) return 'Too late for that one';
-  const t = i.bad ? targets(c, p, i).find(x => x.id === m.who) : p; if (!t) return 'You can’t get them right now';
-  p.bank = (p.bank || 0) - cost(p); c.g.shop = c.g.shop || {}; (c.g.shop[p.id] = c.g.shop[p.id] || {})[slot(i)] = i.id; i.use(c, t);
-  return { tv: p.name + ' ' + i.did + (i.bad ? ' ' + t.name : '') + '!', color: p.color, to: i.bad ? t.id : null, say: i.bad ? i.to : null };
+exports.buy = (c, p, m) => {
+  // returns an error string, or {tv, to, say}
+  const i = (ITEMS[c.S.gameId] || []).find(x => x.id === m.item),
+    offer = i && exports.list(c, p).find(x => x.id === i.id);
+  if (!offer) return 'Too late for that one';
+  const t = i.bad ? targets(c, p, i).find(x => x.id === m.who) : p;
+  if (!t) return 'You can’t get them right now';
+  p.bank = (p.bank || 0) - cost(p);
+  c.g.shop = c.g.shop || {};
+  (c.g.shop[p.id] = c.g.shop[p.id] || {})[slot(i)] = i.id;
+  i.use(c, t);
+  return {
+    tv: p.name + ' ' + i.did + (i.bad ? ' ' + t.name : '') + '!',
+    color: p.color,
+    to: i.bad ? t.id : null,
+    say: i.bad ? i.to : null,
+  };
 };

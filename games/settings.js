@@ -5,5 +5,5 @@ exports.LIST = [
   { id: 'bets', label: 'Side bets', sub: 'Bet on who wins before each game' },
   { id: 'wagers', label: 'Wager round', sub: 'Last question in Brain Freeze' },
   { id: 'horns', label: 'Horns', sub: 'The honk button' },
-  { id: 'shake', label: 'Screen shake', sub: 'When someone honks like mad' }
+  { id: 'shake', label: 'Screen shake', sub: 'When someone honks like mad' },
 ];
