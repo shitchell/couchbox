@@ -43,13 +43,37 @@ gone and picks up where it was; unused ones are dropped from memory after 10 min
 Copy a small one, such as `oddone.js`, and list it in `games/index.js`. It needs `name, min, color, blurb, rules`, an icon in `public/icons.js`, and:
 
 - `start(c)`, `tick(c)` (5 times a second), `action(c, player, message)`, `tv(c)`, `phone(c, player)`
-- `frame(c, seconds)` and `input(c, player, stick)` if things move
+- `frame(c, seconds)` and `input(c, player, stick)` if things move: `frame` runs about 30 times a second and returns what the TV should draw, or null for no news
 - `join(c, player)` if a newcomer needs setting up, including a fair starting score if 0 isn't one; `busy(c)` while nobody can join
 - `leave(c, player)` if walking out needs handling; `abort(c)` if ending early does
 
 `c` is described in `ctx()` in `room.js`. Wait for `c.here`, not `c.players`, or people who left hold everyone up. Never use anything from `action` as a key or
 number unchecked: see `valid` and `stick` in `lib.js`. `award` gives points and `note` records how two players did with each other, for their history.
 `npm test` picks the new game up by itself.
+
+### Controls to reuse
+
+Return these from `phone(c, player)`; each is drawn by the matching form in `public/play-*.js`.
+
+| Field | What the player gets |
+|---|---|
+| `input` | A text box. `key` must be unique to the question, so drafts aren't mixed up |
+| `draw` | A drawing pad. Unsent text and drawings are sent automatically at zero: use `pastGrace` to wait for them |
+| `options`, `buttons` | Big buttons. Include something like `q: g.n` and check it, or a double tap can answer the next question |
+| `map` | A map to drop a pin on |
+| `stick` | A joystick. Each game sets its feel with `travel`, `follow`, `full` and `dash` (see `stickForm`): long and graded in Bumper Brawl, short and crisp in the maze |
+| `swipe` | A pad that sends one direction per swipe, as `input(c, player, {x, y})` with one of them 1 or -1 |
+| `sling`, `poker` | The Blast Radius slingshot and the card table |
+
+For options before a game (speed, edges, theme), use `games/setup.js`: `snake.js` is the shortest example. Power-ups and sabotage are lists in `games/shop.js`.
+Anything moving on the TV gets its own `public/tv-*.js`, hooked into `openArena` and `paint` in `tv-arena.js`.
+
+### Things that have bitten us
+
+- **Look at it.** Rule tests passed while the snake's tail floated apart from its body. Tests save pictures in `couchbox-shots` in the temp folder.
+- Everybody's TV page is muted after a reload until it's clicked, so sounds can seem broken after an update. The page says so.
+- Use `c.lead`, not `c.host`, for in-game choices: the host may be sitting out.
+- Phones drop out for a moment all the time, and rooms pause when empty. Never treat a missing player as gone for good.
 
 ## Points
 
