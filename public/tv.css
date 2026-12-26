@@ -417,13 +417,13 @@ body {
    so the QR code always has the same size: more than the 21% of the height it had when it was at the side. */
 #main.menu {
   justify-content: space-between;
+  margin-bottom: 1.4vw; /* here, because fit() doesn't see margins inside #main */
 }
 .bottom {
   display: flex;
   flex: none;
   width: 100%;
-  height: 24vh;
-  margin-bottom: 0.8vw;
+  height: 23vh;
 }
 #players {
   flex: 1 1 0;
@@ -442,8 +442,8 @@ body {
 }
 .scan {
   flex: none;
-  width: 24vh;
-  height: 24vh;
+  width: 23vh;
+  height: 23vh;
   background: #fff;
   border-radius: 1vw;
 }
@@ -684,37 +684,41 @@ body {
     opacity: 0;
   }
 }
+/* Faces, heart and number all look 1.15rem tall, with 0.225rem around them: so the badge's curve follows the first face's. */
 .fans {
   position: absolute;
-  top: -1.25rem; /* from inside the border: half of it above the card */
+  top: -1.35rem; /* from inside the border: most of it above the card */
   right: 0.4rem;
-  height: 1.5rem;
-  padding: 0 0.6rem 0 0.3rem;
-  border-radius: 1rem;
+  height: 1.6rem;
+  padding: 0 0.6rem 0 0.225rem;
+  border-radius: 0.8rem;
   background: #241a4d;
   display: flex;
   align-items: center;
-  font-size: 1.25rem;
+  font-size: 1.67rem; /* capitals are 0.69 of it */
   line-height: 1;
 }
 .fans b {
-  margin-left: 0.2rem;
+  margin-left: 0.25rem;
 }
 .fans .heart {
   flex: none;
-  width: 1.1rem;
-  height: 1.1rem;
+  width: 1.34rem; /* the drawing fills 0.86 of it */
+  height: 1.34rem;
 }
 .fanfaces {
   display: flex;
   margin-right: 0.2rem;
 }
 .fanfaces .face {
-  font-size: 1.05rem;
-  border: 0.12rem solid #fff;
+  font-size: 1rem;
+  width: 1.15rem;
+  height: 1.15rem;
+  padding: 0.08rem;
+  border: 0.1rem solid #fff;
 }
 .fanfaces .face + .face {
-  margin-left: -0.75rem; /* overlap */
+  margin-left: -0.35rem; /* overlap */
 }
 /* Text that tv.js moves to the exact middle: see centerText */
 .mid {

@@ -110,9 +110,13 @@ function look() {
     badges.push([name, h]);
     if (h.l < card.l || h.r > card.r || h.t > card.t || h.b < card.t)
       problems.push(name + ': hearts aren’t in their corner');
-    [...hearts.children].forEach(
-      x => within(rect(x), h) || problems.push(name + ': ' + x.className + ' sticks out of the hearts')
-    );
+    // (a line of text is taller than its digits)
+    for (const x of hearts.children) {
+      const r = rect(x),
+        spare = x.tagName === 'B' ? (r.b - r.t) * 0.15 : 0;
+      within({ ...r, t: r.t + spare, b: r.b - spare }, h, 0) ||
+        problems.push(name + ': ' + x.className + ' sticks out of the hearts');
+    }
   });
   // ...and touch nothing, on their own card or the one above.
   for (const [name, h] of badges) for (const d of drawn) apart('hearts of ' + name, [['they', h], d]);

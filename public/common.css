@@ -52,6 +52,9 @@ html {
   height: 1em;
   vertical-align: middle;
 }
+.heart svg {
+  display: block; /* or it sits on a line of text, a pixel or so off */
+}
 .heart path {
   fill: transparent;
   stroke: #fff;
