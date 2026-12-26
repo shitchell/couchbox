@@ -5,7 +5,7 @@ const { enter, INTRO, late, chips, who, pastGrace, scoreboard } = require('./lib
 const ROUNDS = 8,
   PLAN = ['street', 'place', 'photo', 'street', 'photo', 'place', 'photo', 'street'];
 exports.name = 'Pin Drop';
-exports.min = 2;
+exports.min = 1;
 exports.color = '#14a44d';
 exports.blurb = 'How well do you know this town?';
 exports.rules = [
@@ -253,7 +253,7 @@ exports.tv = c => {
         : {
             map: { id: g.map, bare: g.opt.level === 'hard' },
             note: many(t)
-              ? 'There are ' + t.pts.length + ' around here. Find one nobody else will!'
+              ? 'There are ' + t.pts.length + ' around here' + (c.here.length > 1 ? '. Find one nobody else will!' : '')
               : '(' + t.kind + ')',
           }),
       chips: chips(c, c.players, p => g.pins[p.id]),

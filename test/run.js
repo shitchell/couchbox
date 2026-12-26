@@ -4,7 +4,8 @@ const { spawn, spawnSync } = require('child_process'),
   os = require('os'),
   path = require('path');
 const { ROOT } = require('./helpers'),
-  games = Object.keys(require('../games').games),
+  all = require('../games').games,
+  games = Object.keys(all),
   words = process.argv.slice(2),
   quick = words[0] === 'quick';
 const job = (name, args, env = {}) => ({ name, args, env });
@@ -36,6 +37,7 @@ const jobs = [
     'bots-words',
   ].map(t => job(t, [t])),
   ...games.map(g => job('play ' + g, ['sim', g])),
+  ...games.filter(g => all[g].min === 1).map(g => job('play ' + g + ' alone', ['sim', g], { N: 1 })),
   ...games.map(g => job('play ' + g + ', someone leaves', ['sim', g], { SIT: 1 })),
   ...games.map(g => job('jump into ' + g, ['jumpin', g])),
   ...games.map(g => job('bots play ' + g, ['bots', g])),

@@ -12,7 +12,7 @@ No apps, no accounts. It runs on your own wifi from a laptop or even an Android 
 | Bumper Brawl | 2+ | Shove everyone off a shrinking platform |
 | Doodle Telephone | 3+ | Write, draw, describe, disaster |
 | Odd One Out | 3+ | One of you got a different question |
-| Pin Drop | 2+ | Find local streets, places and photos on a map |
+| Pin Drop | 1+ | Find local streets, places and photos on a map |
 | Mind Reader | 2+ | How well do you know each other? |
 | Lights Out | 1+ | Escape a dark maze |
 | Blast Radius | 2+ | Slingshot artillery on a hill you can blow up |
