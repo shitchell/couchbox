@@ -1,0 +1,16 @@
+const B = require('./bluff'), { enter, late, pick, rows } = require('./lib');
+const FACTS = require('./fib-facts'), ROUNDS = 6;
+exports.name = 'Fib Factory'; exports.min = 2; exports.color = '#9b30d9'; exports.blurb = 'Strange true facts, made-up answers';
+exports.rules = ['You’ll see a strange but true fact with a blank in it.', 'Invent a believable fake answer on your phone.', 'Find the truth for 1000 points.', 'Get 500 for every person who falls for your fib. The last question counts double!'];
+exports.start = c => { c.g.n = 0; };
+function next(c) {
+  const g = c.g; if (g.n >= ROUNDS) return c.finish();
+  g.n++; const f = pick(c, 'fib', FACTS, x => x.q);
+  B.begin(c, { key: f.q, kicker: g.n === ROUNDS ? 'Double points!' : 'Fact ' + g.n + ' of ' + ROUNDS, title: f.q, truth: f.a, alts: f.alts, decoys: f.decoys, mult: g.n === ROUNDS ? 2 : 1 });
+}
+exports.action = (c, p, a) => c.g.r && B.action(c, p, a);
+exports.tick = c => {
+  if (c.g.phase === 'intro' || c.g.phase === 'scores') { if (late(c)) next(c); } else if (B.tick(c)) { if (c.g.n >= ROUNDS) c.finish(); else enter(c, 'scores', 6); }
+};
+exports.tv = c => c.g.phase === 'scores' ? { kicker: 'Fib Factory', title: 'Scores so far', rows: rows(c) } : B.tv(c);
+exports.phone = (c, p) => c.g.phase === 'scores' ? { title: 'Next fact coming up', note: 'Look at the TV!' } : B.phone(c, p);

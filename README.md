@@ -1,0 +1,55 @@
+# Couchbox
+
+Party games for the living room. Open a web page on the TV, everyone joins on their phones, and the phones become the controllers.
+No apps, no accounts. It runs on your own wifi from a laptop or even an Android phone.
+
+| Game | Players | What it is |
+|---|---|---|
+| Comeback | 3+ | Funniest answer to a silly prompt wins the vote |
+| Doodle Bluff | 3+ | Draw something odd, then spot the real title among the fakes |
+| Fib Factory | 2+ | Strange true facts, made-up answers |
+| Brain Freeze | 2+ | Fast trivia with a wager round |
+| Bumper Brawl | 2+ | Shove everyone off a shrinking platform |
+| Doodle Telephone | 3+ | Write, draw, describe, disaster |
+| Odd One Out | 3+ | One of you got a different question |
+| Pin Drop | 2+ | Find local streets, places and photos on a map |
+| Mind Reader | 2+ | How well do you know each other? |
+| Lights Out | 1+ | Escape a dark maze |
+| Blast Radius | 2+ | Slingshot artillery on a hill you can blow up |
+| Points Poker | 2+ | Hold'em, Omaha and draw, played with points won in the other games |
+
+There's also a voting menu, side bets, power-ups, sabotage, spectating, and horns.
+
+## Run it
+
+Needs [Node.js](https://nodejs.org) 20 or newer.
+
+```sh
+git clone https://github.com/shitchell/couchbox && cd couchbox
+npm install --omit=dev
+node server.js
+```
+
+Open the address it prints, plus `/tv`, on the TV. Phones on the same wifi scan the QR code.
+
+### On an Android phone
+
+In [Termux](https://termux.dev), on wifi or sharing a hotspot:
+
+```sh
+pkg update -y && pkg install -y git nodejs-lts
+git clone https://github.com/shitchell/couchbox && cd couchbox
+bash termux.sh
+```
+
+Set Termux's battery use to **Unrestricted** in Android settings, or Android may stop it.
+
+## Good to know
+
+- Meant for a home network. It has a single room and no limit on guessing codes, so read [the notes](docs/NOTES.md#before-putting-it-on-a-public-server) before
+  putting it on the internet.
+- Pin Drop uses OpenStreetMap, Wikimedia Commons and a free IP location lookup. Everything else works offline.
+- Works in TV browsers as old as Chrome 47.
+- How it's put together, tests, and adding a game: [docs/NOTES.md](docs/NOTES.md).
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Photos are credited in the game when shown.

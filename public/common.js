@@ -1,0 +1,69 @@
+// ES5 only, no flex gap / CSS grid / vars: the TV browser may be years old.
+var INK = ['#1b1b2f', '#e6194b', '#2f7fff', '#14a44d', '#f7b500', '#8b5a2b'];
+function $(id) { return document.getElementById(id); }
+function el(tag, cls, text) {
+  var e = document.createElement(tag), b; if (cls) e.className = cls; if (text == null) return e;
+  String(text).split(/_{3,}/).forEach(function (part, i) { // ____ in a question becomes one solid underline
+    if (i) { b = document.createElement('span'); b.className = 'blank'; b.textContent = '\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0'; b.setAttribute('aria-label', 'blank'); e.appendChild(b); }
+    if (part) e.appendChild(document.createTextNode(part));
+  });
+  return e;
+}
+function put(parent) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) parent.appendChild(arguments[i]); return parent; }
+function clear(e) { while (e.firstChild) e.removeChild(e.firstChild); return e; }
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+function strokes(cv, list, upto) { // upto: how many points to draw, for the TV replay
+  var x = cv.getContext('2d'), k = cv.width / 1000, n = 0, i, j, p;
+  x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.lineWidth = 12 * k; x.lineCap = x.lineJoin = 'round';
+  for (i = 0; i < list.length; i++) {
+    p = list[i].p; x.strokeStyle = INK[list[i].c] || INK[0]; x.beginPath(); x.moveTo(p[0] * k, p[1] * k); x.lineTo(p[0] * k + 0.1, p[1] * k);
+    for (j = 2; j < p.length; j += 2) { if (upto != null && n++ > upto) { x.stroke(); return true; } x.lineTo(p[j] * k, p[j + 1] * k); }
+    x.stroke();
+  }
+  return false;
+}
+// Keeps one live connection; silence for 11s means it's dead. A new client version reloads the page.
+function connect(hello, onmsg) {
+  var ws, last = 0, ver = null, api = {}, offset = 0, view = null;
+  function open() {
+    last = Date.now(); ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host);
+    var mine = ws;
+    ws.onopen = function () { hello(api.send); };
+    ws.onmessage = function (e) {
+      if (mine !== ws) return;
+      last = Date.now(); $('over').style.display = 'none';
+      var m = JSON.parse(e.data); if (m.t === 'hb') return;
+      if (m.t === 'view') { if (ver !== null && m.ver !== ver) { location.reload(); return; } ver = m.ver; offset = m.now - Date.now(); view = m; }
+      onmsg(m);
+    };
+    ws.onclose = function () { if (mine === ws) { lost(); ws = null; setTimeout(function () { if (!ws) open(); }, 800); } };
+  }
+  function lost() { $('over').textContent = 'Reconnecting…'; $('over').style.display = 'block'; }
+  api.send = function (o) { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(o)); return true; } lost(); return false; };
+  api.left = function () { if (!view || !view.deadline) return null; if (view.paused) return 'II'; return Math.max(0, Math.ceil((view.deadline - Date.now() - offset) / 1000)); };
+  function check() { if (Date.now() - last > 11000) { lost(); var o = ws; ws = null; try { if (o) o.close(); } catch (e) {} open(); } }
+  setInterval(check, 2000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && (!ws || ws.readyState > 1)) { last = 0; check(); } });
+  open(); return api;
+}
+var maps = {};
+function getMap(id, cb) {
+  if (maps[id]) { cb(maps[id]); return; }
+  var x = new XMLHttpRequest(); x.open('GET', '/geo/map-' + id + '.json'); x.onload = function () { if (x.status === 200) { maps[id] = prep(JSON.parse(x.responseText)); cb(maps[id]); } }; x.onerror = function () { setTimeout(function () { getMap(id, cb); }, 1500); }; x.send();
+}
+function trace(lines) { var p = new Path2D(), i, j, l; for (i = 0; i < lines.length; i++) { l = lines[i]; if (l.length < 4) continue; p.moveTo(l[0], l[1]); for (j = 2; j < l.length; j += 2) p.lineTo(l[j], l[j + 1]); } return p; }
+function prep(m) { return { roads: m.roads.map(trace), water: m.water.map(trace), parks: m.parks.map(trace), rivers: trace(m.rivers), labels: m.labels }; }
+// Map units run -10000..10000. s: pixels per unit; ox, oy: where the center lands; u: pixel size of a 'thin line'.
+function paintMap(x, m, w, h, s, ox, oy, u, bare) {
+  function each(list, color) { x.fillStyle = color; list.forEach(function (p) { x.fill(p, 'evenodd'); }); }
+  function road(p, width, color) { x.lineWidth = width * u / s; x.strokeStyle = color; x.stroke(p); }
+  x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#f4efe3'; x.fillRect(0, 0, w, h); x.setTransform(s, 0, 0, s, ox, oy); x.lineCap = x.lineJoin = 'round';
+  each(m.parks, '#cde6b4'); each(m.water, '#93c4ee'); road(m.rivers, 2.5, '#93c4ee');
+  road(m.roads[3], 1, '#cfc7b4'); road(m.roads[2], 1.8, '#a89f8b'); road(m.roads[1], 2.8, '#7d7463'); road(m.roads[0], 4, '#e08a2e');
+  x.setTransform(1, 0, 0, 1, 0, 0); if (bare) return; x.textAlign = 'center'; x.font = 'bold ' + Math.round(12 * u) + 'px sans-serif'; x.lineWidth = 3 * u; x.strokeStyle = 'rgba(255,255,255,.85)'; x.fillStyle = '#3a2e70';
+  m.labels.forEach(function (l) { var X = l.p[0] * s + ox, Y = l.p[1] * s + oy; x.strokeText(l.t, X, Y); x.fillText(l.t, X, Y); });
+}
+function paintPin(x, X, Y, u, color, letter) {
+  x.beginPath(); x.arc(X, Y - 22 * u, 11 * u, Math.PI * 0.85, Math.PI * 2.15); x.lineTo(X, Y); x.closePath(); x.fillStyle = color; x.fill(); x.lineWidth = 2 * u; x.strokeStyle = '#fff'; x.stroke();
+  if (letter) { x.fillStyle = '#fff'; x.font = 'bold ' + Math.round(13 * u) + 'px sans-serif'; x.textAlign = 'center'; x.fillText(letter, X, Y - 17.5 * u); }
+}
