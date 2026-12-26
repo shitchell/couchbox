@@ -27,4 +27,25 @@ for (const q of require('../games/trivia-questions'))
 for (const x of require('../games/oddone-questions')) assert(x.length === 2 && x[0] !== x[1], x);
 for (const q of require('../games/mindreader-questions'))
   assert(q.q.includes('{P}') && q.opts.length === 4 && new Set(q.opts).size === 4, q.q);
+// No question twice, and enough in each category that a few evenings in a row don't repeat them.
+const banks = {
+  'trivia-questions': x => [x.q],
+  'mindreader-questions': x => [x.q],
+  'comeback-prompts': x => [x],
+  'doodle-prompts': x => [x],
+  'fib-facts': x => [x.q],
+  'oddone-questions': x => x, // either of the two can be the one everybody gets
+};
+for (const [bank, questions] of Object.entries(banks)) {
+  const seen = new Set(),
+    depth = {};
+  for (const x of require('../games/' + bank)) {
+    for (const q of questions(x)) {
+      assert(norm(q) && !seen.has(norm(q)), bank + ' has this twice: ' + q);
+      seen.add(norm(q));
+    }
+    if (x.cat) depth[x.cat] = (depth[x.cat] || 0) + 1;
+  }
+  for (const cat in depth) assert(depth[cat] >= 25, bank + ' has only ' + depth[cat] + ' in ' + cat);
+}
 console.log('PASS');

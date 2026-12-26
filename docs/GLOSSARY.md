@@ -1,0 +1,101 @@
+# Glossary
+
+What we call things, so "round" means the same to everyone, in conversation, on screen, in the docs and in code.
+When a word has a plain everyday meaning and a Couchbox meaning, this is the Couchbox one.
+
+## Playing, from biggest to smallest
+
+| Word | Means | Example |
+|---|---|---|
+| **Session** | Everyone sitting down to play for a while: one or more games, back to back, in one room. It starts when people join and ends when they drift off. Nothing in the code tracks it yet | "Last night's session was nine games" |
+| **Game** | One play-through, from the rules screen to the winner. Playing Brain Freeze twice is two games | "We got the same question twice in one game" |
+| **Round** | The biggest numbered part of a game. Every game has them, though some give them their own name (below) | "Round 2 of 5" |
+| **Turn** | One player's go, while others wait or go at the same time | Poker, Blast Radius |
+| **Phase** | A timed step inside a round: answering, voting, the reveal. For code and bug reports, not for players | "It froze in the voting phase" |
+
+**"Game" can also mean Pin Drop or Snake Pit as such.** Usually it's obvious ("pick a game"). When it isn't, say **game type** for the kind of game
+and keep **game** for one play-through: "13 game types", "we played 9 games".
+
+### What each game type calls its rounds
+
+| Game type | A round is | Good to know |
+|---|---|---|
+| Brain Freeze | a question | 10 of them; the last can have a **wager** |
+| Fib Factory | a fact | 6 |
+| Pin Drop | a pin | 8 |
+| Mind Reader | a question | About one player, the **subject** |
+| Odd One Out | a round | 6 |
+| Bumper Brawl, Snake Pit | a round | 5 and 2 |
+| Lights Out | a maze | 3 |
+| Blast Radius | a battle | 2, each made of turns |
+| Points Poker | a hand | 6 or 12, each made of turns |
+| Doodle Bluff | a drawing | One per player |
+| Comeback | a round | 3. Rounds 1 and 2 are made of **matchups**: two people, one prompt (`matches` in code) |
+| Doodle Telephone | a step | 5 steps build the **chains**, then we look at each chain |
+
+## People
+
+| Word | Means |
+|---|---|
+| **Player** | A person and their phone. The same player in every room and session, as long as it's the same phone and web address |
+| **Host** | The player who runs the room: starts, pauses, skips, removes people, and changes room settings. If they drop out, someone else stands in |
+| **Lead** | Whoever makes a game's choices, such as the map or the speed. The host, unless they're sitting out. Only a code word: screens say "the host" |
+| **Bot** | A computer player, added with `npm run bots`. A game with a bot in it is **practice**: no points, wins or history |
+| **Sitting out** | In the room but not playing. You can still bet, honk and heckle |
+| **Jumping in** | Joining a game that has already started |
+| **Leaving a game** | Going from playing to sitting out. You're still in the room |
+| **Away** | The phone has been disconnected for a bit (15 seconds or so). It may well come back, so nobody is ever "gone" |
+
+## Places
+
+| Word | Means |
+|---|---|
+| **Room** | Where a group plays. Belongs to a TV, and lasts across sessions until unused for 30 days |
+| **Code** | The room's four letters. (For the other kind, say "the source") |
+| **TV** | The shared screen, whatever it really is: a laptop on `/tv` is a TV |
+| **Lobby** | The room's first screen, before the first menu |
+| **Menu** | Where everyone votes for the next game |
+| **Rules** | The "How to play" screen that starts a game (`intro` in code). Side bets happen here |
+| **Results** | The screen with the winner, after a game (`final` in code) |
+
+## Questions
+
+| Word | Means |
+|---|---|
+| **Prompt** | Any one thing a game asks or hands out: a trivia question, a fact with a blank, a doodle idea, a Comeback line. "Question" is fine where it is one |
+| **Pool** | All the prompts a game can draw from. Doodle Bluff and Doodle Telephone share one. Not "bank": that's for points |
+| **Category** | A topic within a pool, such as Animals |
+| **Seen** | A player was in the game when the prompt was shown to them |
+| **Repeat** | A prompt that comes up again for someone who has seen it. Two in one game is a bug; one from an old session is just unlucky |
+| **Lookalike** | Two different prompts that are too similar |
+| **Decoy** | A wrong answer the game adds itself |
+| **Fake** or **fib** | A wrong answer a player made up to fool the others |
+
+## Points
+
+| Word | Means |
+|---|---|
+| **Points** | The unit. Scores, banks, bets and prices are all in points |
+| **Score** | What you've earned in this game. Starts at 0 every game |
+| **Bank** | Everything you have to spend. Each game's score is added at the end. Starts at 2,000 and follows you between rooms |
+| **Win** | Having the top score when a game ends, if it's above 0. A tie is a win for everyone in it |
+| **Side bet** | Points from your bank on who will win, placed while the rules are up |
+| **Wager** | Points from your *score*, risked on the last Brain Freeze question |
+| **Bet** (on its own) | In poker, putting chips in the pot. Anywhere else, a side bet |
+| **Chips** | Poker points on the table. In code, `chips` are also the name tags along the TV |
+
+## Extras
+
+| Word | Means |
+|---|---|
+| **Power-up** | Something you buy to help yourself |
+| **Sabotage** | Something you buy to bother somebody else |
+| **Shop** | Where both are sold, during a game |
+| **Heart** | Marks a game type as one of your favorites. **Vote** is for what to play next, right now |
+| **Horn** | The honk button. Everyone has their own sound |
+| **History** | Your finished games and how you've done against each person, kept on your phone |
+
+## Keeping it useful
+
+New game types: call the parts rounds unless another name is plainly better, and add it to the table above.
+If we catch ourselves explaining a word twice, it belongs here.
