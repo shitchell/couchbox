@@ -1,5 +1,6 @@
 // Game menu: everybody votes. The first vote starts a countdown; when it ends (or everyone has voted) the top pick plays.
-const { pick, votersFor, who } = require('./lib');
+const { votersFor, who } = require('./lib'),
+  { rotate } = require('./items');
 const WAIT = 20,
   SHOW = 3.5;
 const on = c => c.all.filter(c.isOn),
@@ -41,7 +42,7 @@ exports.decide = c => {
       exports.open(c);
       return;
     }
-    id = pick(c, 'random game', can.length > 1 ? can.filter(k => k !== c.S.gameId) : can);
+    id = rotate(c, 'random game', can.length > 1 ? can.filter(k => k !== c.S.gameId) : can);
   }
   m.result = { id, random };
   m.deadline = c.now + (SHOW * 1000) / c.speed;

@@ -1,5 +1,6 @@
-const { enter, late, shuffle, text, chips, pick, drawing, pastGrace, award, votersFor, valid, note } = require('./lib');
-const { has } = require('./shop');
+const { enter, late, shuffle, text, chips, drawing, pastGrace, award, votersFor, valid, note } = require('./lib');
+const { has } = require('./shop'),
+  { pick } = require('./items');
 const IDEAS = require('./doodle-prompts'),
   MAX = 60,
   STEPS = 5; // odd = ends on a title
@@ -20,7 +21,7 @@ exports.start = c => {
   g.steps = STEPS;
   g.idea = {};
   g.ids.forEach(id => {
-    g.idea[id] = pick(c, 'telephone', IDEAS);
+    g.idea[id] = pick(c, IDEAS);
   });
 };
 function step(c, s) {
@@ -88,6 +89,18 @@ exports.tick = c => {
   } else if (g.phase === 'reveal' && late(c)) show(c, g.i + 1, 0);
 };
 const label = (c, e) => (e.t ? quote(e.t) : c.byId(e.by).name + '’s ' + (e.d ? 'drawing' : 'blank page'));
+// Only our own ideas count, never what people typed.
+exports.showing = (c, p) => {
+  const g = c.g,
+    ideas = Object.values(g.idea),
+    ours = list => list.map(e => e && e.t).filter(t => ideas.includes(t));
+  if (g.phase === 'make') {
+    if (done(g, p.id)) return [];
+    return g.s ? ours([mine(g, p.id)[g.s - 1]]) : [g.idea[p.id]];
+  }
+  if (g.phase === 'show') return ours([g.chains[g.i][g.j]]);
+  return g.phase === 'vote' || g.phase === 'reveal' ? ours(g.chains[g.i]) : [];
+};
 exports.tv = c => {
   const g = c.g;
   if (g.phase === 'make')
@@ -159,6 +172,9 @@ exports.phone = (c, p) => {
     };
   if (g.phase === 'reveal' && g.gain[p.id]) return { title: '+' + g.gain[p.id] };
   return { title: 'Look at the TV!' };
+};
+exports.join = (c, p) => {
+  if (c.g.phase === 'intro') c.g.idea[p.id] = pick(c, IDEAS);
 };
 // Chains are passed around a fixed circle, so newcomers wait until the drawing is done. They can still vote.
 exports.busy = c => c.g.phase === 'make';

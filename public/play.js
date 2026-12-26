@@ -312,7 +312,7 @@ function rejoin(send) {
     me = keep.me(),
     oldToken = store('token');
   joining = !!((room && me) || oldToken);
-  if (room && me) send({ t: 'join', auto: true, code: room, me: me, since: keep.since(room) });
+  if (room && me) send({ t: 'join', auto: true, code: room, me: me, seen: keep.seen(), since: keep.since(room) });
   else if (oldToken) send({ t: 'join', auto: true, token: oldToken });
 }
 function leaveRoom() {
@@ -324,6 +324,7 @@ var net = connect(rejoin, function (msg) {
   if (msg.t === 'err') toast(msg.m, 'bad');
   if (msg.t === 'say') toast(msg.m);
   if (msg.t === 'played') keep.addGames(msg.games, msg.room);
+  if (msg.t === 'seen') keep.addSeen(msg.items);
   if (msg.t === 'me') {
     joining = false;
     keep.me(msg.me);

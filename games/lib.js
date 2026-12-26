@@ -27,19 +27,6 @@ exports.text = (s, n) =>
 exports.chips = (c, players, done) => players.map(p => ({ ...exports.who(p), done: !!done(p), off: !c.isOn(p) }));
 // How a player appears on any screen.
 exports.who = p => ({ name: p.name, color: p.color, icon: p.icon });
-// Pick an unused item; reuses only once a list is exhausted.
-exports.pick = (c, bucket, list, key = x => x) => {
-  const used = (c.S.used[bucket] = c.S.used[bucket] || []);
-  let left = list.filter(x => !used.includes(key(x)));
-  if (!left.length) {
-    const keys = list.map(key);
-    c.S.used[bucket] = used.filter(k => !keys.includes(k));
-    left = list;
-  }
-  const x = left[Math.floor(Math.random() * left.length)];
-  c.S.used[bucket].push(key(x));
-  return x;
-};
 exports.rows = c =>
   c.players
     .slice()

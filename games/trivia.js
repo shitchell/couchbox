@@ -1,7 +1,7 @@
-const { enter, late, shuffle, chips, who, pick, num, award, scoreboard, valid } = require('./lib');
-const { until, has } = require('./shop');
+const { enter, late, shuffle, chips, who, num, award, scoreboard, valid } = require('./lib');
+const { until, has } = require('./shop'),
+  { topics, fromTopic } = require('./items');
 const QS = require('./trivia-questions'),
-  CATS = [...new Set(QS.map(q => q.cat))],
   ROUNDS = 10,
   SECS = 20;
 exports.name = 'Brain Freeze';
@@ -27,7 +27,7 @@ function choose(c) {
   const on = c.players.filter(c.isOn),
     low = Math.min(...(on.length ? on : c.players).map(p => p.score));
   g.picker = shuffle((on.length ? on : c.players).filter(p => p.score === low))[0].id;
-  g.cats = shuffle(CATS.filter(x => x !== g.cat)).slice(0, 3);
+  g.cats = topics(c, QS, x => x.q);
   g.choice = null;
   enter(c, 'choose', 12);
 }
@@ -40,14 +40,10 @@ function chosen(c) {
   } else ask(c);
 }
 function ask(c) {
-  const g = c.g;
-  const q = pick(
-    c,
-    'trivia ' + g.cat,
-    QS.filter(x => x.cat === g.cat),
-    x => x.q
-  );
-  g.q = q.q;
+  const g = c.g,
+    q = fromTopic(c, QS, g.cat, x => x.q);
+  g.cat = q.cat;
+  g.q = g.item = q.q;
   g.opts = shuffle([q.a, ...q.wrong]);
   g.right = g.opts.indexOf(q.a);
   g.votes = {};
@@ -92,6 +88,7 @@ exports.tick = c => {
     else choose(c);
   } else if (g.phase === 'scores' && late(c)) choose(c);
 };
+exports.showing = c => (['ask', 'reveal'].includes(c.g.phase) ? [c.g.item] : []);
 exports.tv = c => {
   const g = c.g,
     k =

@@ -35,12 +35,14 @@ exports.tv = c => {
         return {
           ...x,
           wins: 0,
-          tag: (x.wins ? x.wins + (x.wins > 1 ? ' wins  ·  ' : ' win  ·  ') : '') + 'bank ' + num(p.bank),
+          tag: p.bot
+            ? 'bot'
+            : (x.wins ? x.wins + (x.wins > 1 ? ' wins  ·  ' : ' win  ·  ') : '') + 'bank ' + num(p.bank),
           score: c.games[c.S.gameId].ownBank ? (x.score > 0 ? '+' : '') + num(x.score) : x.score,
         };
       }),
       party: true,
-      lines: c.S.results || [],
+      lines: [...(c.g.practice ? ['Just practice: bots played, so points weren’t kept'] : []), ...(c.S.results || [])],
       foot: 'Join in: ' + short(c) + '  code ' + c.S.code,
     };
   }

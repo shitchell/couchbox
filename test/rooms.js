@@ -175,9 +175,11 @@ run(async cleanup => {
   const keepsakes = s.codes().length;
   const proc = s.restart;
   fs.writeFileSync(path.join(s.dir, 'ZZZZ.json'), fs.readFileSync(path.join(s.dir, old + '.json')));
+  fs.writeFileSync(path.join(s.dir, 'ZZZZ.seen.json'), '{}');
   fs.utimesSync(path.join(s.dir, 'ZZZZ.json'), month, month);
   await proc();
   assert(!s.codes().includes('ZZZZ') && s.codes().length === keepsakes);
+  assert(!fs.existsSync(path.join(s.dir, 'ZZZZ.seen.json')));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-adopt-')),
     legacy = {
       code: 'BCDF',

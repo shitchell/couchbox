@@ -1,6 +1,7 @@
 const B = require('./bluff'),
-  { enter, late, shuffle, chips, pick, drawing, pastGrace, scoreboard } = require('./lib');
-const { has } = require('./shop');
+  { enter, late, shuffle, chips, drawing, pastGrace, scoreboard } = require('./lib');
+const { has } = require('./shop'),
+  { pick } = require('./items');
 const PROMPTS = require('./doodle-prompts');
 exports.name = 'Doodle Bluff';
 exports.min = 3;
@@ -16,19 +17,26 @@ exports.start = c => {
   c.g.secret = {};
   c.g.art = {};
   c.players.forEach(p => {
-    c.g.secret[p.id] = pick(c, 'doodle', PROMPTS);
+    c.g.secret[p.id] = pick(c, PROMPTS);
   });
 };
+// Prompts nobody was asked to draw, to fill up the options when there are few players. Picked like the real ones, or the
+// only title nobody had seen before would be the truth.
+function fakes(c) {
+  const secrets = Object.values(c.g.secret),
+    others = PROMPTS.filter(x => !secrets.includes(x));
+  return others.length ? [...new Set([1, 2, 3].map(() => pick(c, others)))] : [];
+}
 function next(c) {
   const g = c.g,
     id = g.queue.shift();
   if (!id) return c.finish();
   B.begin(c, {
-    key: id + c.S.used.doodle.length,
+    key: id + g.uid,
     kicker: 'Drawn by ' + c.byId(id).name,
     title: 'What is this?',
     truth: g.secret[id],
-    decoys: shuffle(PROMPTS.filter(x => !Object.values(g.secret).includes(x))).slice(0, 4),
+    decoys: fakes(c),
     artist: id,
     drawing: g.art[id],
   });
@@ -64,6 +72,13 @@ exports.tick = c => {
     else c.finish();
   }
 };
+exports.showing = (c, p) => {
+  const { phase, secret, r } = c.g;
+  if (phase === 'draw') return [secret[p.id]];
+  if (phase === 'lie') return p.id === r.artist ? [r.truth] : [];
+  if (phase === 'vote' || phase === 'reveal') return r.options.filter(o => !o.by).map(o => o.text);
+  return [];
+};
 exports.tv = c =>
   c.g.phase === 'draw'
     ? {
@@ -83,5 +98,5 @@ exports.phone = (c, p) => {
   return c.g.phase === 'scores' ? { title: 'Next drawing coming up', note: 'Look at the TV!' } : B.phone(c, p);
 };
 exports.join = (c, p) => {
-  if (!c.g.queue) c.g.secret[p.id] = pick(c, 'doodle', PROMPTS);
+  if (!c.g.queue) c.g.secret[p.id] = pick(c, PROMPTS);
 };

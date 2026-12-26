@@ -8,6 +8,8 @@
 | `rooms.js` | All the rooms: finding, creating, offering nearby ones, limits, and clearing out old ones |
 | `room.js` | One room: players, screens, saving, and everything phones can ask for |
 | `games/*.js` | One file per game. `lib.js`, `setup.js` and `cards.js` are shared helpers |
+| `games/items.js` | Which question comes next: never twice in a game, and rarely one that people here have seen |
+| `seen.js` | What each player has seen, in `rooms/CODE.seen.json` |
 | `games/screens.js` | What each TV and phone should see right now, as plain data |
 | `games/menu.js`, `bets.js`, `shop.js`, `settings.js` | Voting and hearts, side bets, power-ups and sabotage, host switches |
 | `geo/` | Pin Drop's maps and photos, cached for 24h in `geo-cache/` and shared by rooms playing the same area |
@@ -26,6 +28,21 @@ gone and picks up where it was; unused ones are dropped from memory after 10 min
   among friends, and the thing accounts would fix. Another address (laptop, phone, public site) is a separate localStorage, so a separate you.
 - **Only the host's phone** (known by its key) can send what's in `forHost` in `room.js`, whatever the page shows.
 - `games/settings.js` lists settings for the room and for each person. Distances become text only in `games/units.js`.
+
+## Not seeing the same question again
+
+- **In a game, never twice.** `S.g.asked` holds the ids of everything asked. If a bank is too small, the one asked longest ago comes back.
+- **After that, by chance.** `weight()` in `games/items.js` makes an item much less likely for each person present who has seen it, and a little less if that was
+  recent. Nothing is ever removed, so once everyone has seen everything the oldest come back by themselves. To tune or reverse it, change that function.
+- An item is known by a hash of its text (`itemId`), so banks can grow and be reordered, but rewording a question makes it new. Doodle Bluff and Doodle
+  Telephone share a bank, and so what's been seen.
+- It travels with the phone like points do, except that copies are merged (the latest time wins) rather than one replacing the other. Only news is sent.
+- Pin Drop's places are remembered by the room instead (`S.used`): there's no end to them, and they only matter in that town.
+
+## Bots
+
+A join with `bot: true` makes a player that's a bot for good. A game with a bot in it is practice: it isn't in anyone's history, and wins and points end up as they
+were before it. Bots don't count for what's been seen, never push a person out of a full room, and only host when nobody else can.
 
 ## Working on it
 
@@ -50,6 +67,10 @@ Copy a small one, such as `oddone.js`, and list it in `games/index.js`. It needs
 `c` is described in `ctx()` in `room.js`. Wait for `c.here`, not `c.players`, or people who left hold everyone up. Never use anything from `action` as a key or
 number unchecked: see `valid` and `stick` in `lib.js`. `award` gives points and `note` records how two players did with each other, for their history.
 `npm test` picks the new game up by itself.
+
+If it has questions, choose them with `pick(c, list, key)` from `items.js` (`key` gives the text that identifies one; `topics` and `fromTopic` if players choose a
+category), and export `showing(c, player)`: the bank texts that player can see right now, on the TV or their phone. The room records who saw what from that, so
+newcomers, people who left and secret prompts work out by themselves. `test/items.js` plays every game that has `showing`.
 
 ### Controls to reuse
 

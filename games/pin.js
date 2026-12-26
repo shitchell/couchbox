@@ -1,6 +1,7 @@
 const setup = require('./setup'),
   { distance, radius } = require('./units');
-const { enter, INTRO, late, chips, who, pick, pastGrace, scoreboard } = require('./lib');
+const { enter, INTRO, late, chips, who, pastGrace, scoreboard } = require('./lib'),
+  { mark, oldest, rotate, unasked } = require('./items');
 const ROUNDS = 8,
   PLAN = ['street', 'place', 'photo', 'street', 'photo', 'place', 'photo', 'street'];
 exports.name = 'Pin Drop';
@@ -51,10 +52,9 @@ const ABOUT = {
 };
 const OPTIONS = { theme: THEMES, level: LEVELS };
 exports.start = c => {
-  c.g.did = {};
-  c.g.asked = [];
   setup.open(c, 'pin', OPTIONS, { theme: 'all', level: 'normal' });
 };
+const nameOf = t => t.title || t.name; // photos have titles
 const ready = c => c.geo.fresh() && c.geo.picks !== c.g.oldPicks;
 function round(c) {
   const g = c.g,
@@ -65,7 +65,7 @@ function round(c) {
     th = THEMES[o.theme],
     some = (l, f, n) => {
       const x = l.filter(f);
-      return x.length >= n ? x : l;
+      return x.length >= n && unasked(c, x, nameOf).length ? x : l;
     },
     chance = Math.random();
   const pool = {
@@ -83,21 +83,23 @@ function round(c) {
   if (o.level === 'easy' || (o.level === 'normal' && o.theme === 'all' && chance < 0.65))
     pool.place = some(pool.place, x => x.big || x.pts.length > 1, 5);
   // Use the planned kind unless this game has already used up everything of that kind.
-  const k = [th.plan[g.n - 1], 'place', 'photo', 'street'].find(x => pool[x].length > (g.did[x] || 0)) || 'street';
-  g.did[k] = (g.did[k] || 0) + 1;
+  const kinds = [th.plan[g.n - 1], 'place', 'photo', 'street'],
+    all = kinds.flatMap(kind => pool[kind].map(t => ({ kind, t })));
+  if (!all.length) return c.finish(); // nothing here to ask about
+  const k = kinds.find(x => unasked(c, pool[x], nameOf).length) || oldest(c, all, x => nameOf(x.t)).kind;
   g.pins = {};
   g.res = {};
   g.unit = d.unit;
   g.map = d.id;
   g.miles = d.miles;
   if (k === 'street') {
-    const s = pickSpread(c, 'pin street ' + d.area, pool.street, x => x.name);
+    const s = pickSpread(c, 'pin street ' + d.area, pool.street);
     g.t = { kind: 'street', name: s.name, lines: s.lines };
   } else if (k === 'place') {
-    const x = pickSpread(c, 'pin place ' + d.area, pool.place, y => y.name);
+    const x = pickSpread(c, 'pin place ' + d.area, pool.place);
     g.t = { kind: x.kind, name: x.name, pts: x.pts };
   } else {
-    const f = pickSpread(c, 'pin photo ' + d.area, pool.photo, x => x.title);
+    const f = pickSpread(c, 'pin photo ' + d.area, pool.photo);
     g.t = {
       photo: '/geo/' + f.f,
       name: f.title,
@@ -143,27 +145,28 @@ const RADII = [2, 4, 8]; // miles; geo/index.js accepts these
 const SQUARES = 5;
 const any = list => list[Math.floor(Math.random() * list.length)];
 const middle = t => (t.p || (t.pts ? t.pts[0] : t.lines[t.lines.length >> 1])).slice(0, 2);
-function pickSpread(c, bucket, list, key) {
+function pickSpread(c, bucket, list) {
   const used = c.S.used[bucket] || [],
+    left = unasked(c, list, nameOf),
     squares = {};
-  for (const t of list.filter(t => !c.g.asked.includes(key(t)))) {
+  for (const t of left.length ? left : [oldest(c, list, nameOf)]) {
     const [x, y] = middle(t).map(v => Math.max(0, Math.min(SQUARES - 1, Math.floor(((v + 10000) / 20000) * SQUARES))));
     (squares[x + ',' + y] = squares[x + ',' + y] || []).push(t);
   }
   const all = Object.values(squares),
-    fresh = all.map(l => l.filter(t => !used.includes(key(t)))).filter(l => l.length),
+    fresh = all.map(l => l.filter(t => !used.includes(nameOf(t)))).filter(l => l.length),
     // Once the sparse outskirts run dry, ask about them again rather than drifting back downtown.
     from = fresh.length > all.length * 0.6 ? fresh : all,
     square = any(from),
     // Then a kind of place, so a town that is mostly schools isn't nothing but schools.
     kind = any([...new Set(square.map(t => t.kind))]),
-    choice = pick(
+    choice = rotate(
       c,
       bucket,
       square.filter(t => t.kind === kind),
-      key
+      nameOf
     );
-  c.g.asked.push(key(choice));
+  mark(c, nameOf(choice));
   return choice;
 }
 exports.action = (c, p, a) => {
