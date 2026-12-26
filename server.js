@@ -180,7 +180,11 @@ wss.on('connection', (ws, req) => {
     messages = now === second ? messages + 1 : 1;
     second = now;
     if (messages > MAX_MESSAGES) return ws.terminate();
-    rooms.message(ws, m);
+    try {
+      rooms.message(ws, m);
+    } catch (e) {
+      log('!! message', e.stack); // anybody can send anything: it mustn't stop the server
+    }
   });
 });
 // Clients treat silence as a dead link; also drop sockets that stop answering (locked phones).
