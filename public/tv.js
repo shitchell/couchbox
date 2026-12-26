@@ -4,14 +4,6 @@ var prevDone = 0;
 var replay = null;
 var lastSec = null;
 
-document.addEventListener('keydown', function () {
-  tone(520, 0.1);
-});
-
-document.addEventListener('click', function () {
-  tone(520, 0.1);
-});
-
 function pill(cls, p) {
   var e = put(el('span', cls), face(p), document.createTextNode(p.name));
   e.style.background = p.color;

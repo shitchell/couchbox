@@ -1,5 +1,5 @@
 // Renders all horns offline (audible? distinct?), then honks from a real phone page while typing.
-const { assert, browserTest, choose, join, sleep } = require('./helpers');
+const { assert, browserTest, choose, join, shot, sleep } = require('./helpers');
 browserTest(
   async ({ tv, phone, bot }) => {
     const r = await tv.evaluate(async () => {
@@ -27,6 +27,14 @@ browserTest(
       'too quiet'
     );
     assert.equal(new Set(r.map(x => x[3])).size, 12, 'two horns alike');
+    // muted by the browser: say so, and wake up on a click
+    await tv.evaluate(() => ac.suspend());
+    await sleep(100);
+    assert(await tv.isVisible('#quiet'), 'silent about being silent');
+    await shot(tv, 'quiet');
+    await tv.mouse.click(300, 300);
+    await sleep(200);
+    assert(!(await tv.isVisible('#quiet')) && (await tv.evaluate(() => ac.state)) === 'running');
     await tv.evaluate(() => {
       window.played = [];
       const f = playHorn;

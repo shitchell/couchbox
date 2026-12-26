@@ -1,6 +1,8 @@
 // Real-time: server.js calls frame() ~30x/s and streams the result to the TV; phones send stick vectors to input().
 const { enter, late, who, rows, award, stick, note } = require('./lib');
 const { until, has } = require('./shop');
+// A long, graded throw suits sliding around. See stickForm in public/play-controls.js.
+const STICK = { travel: 60, dash: true, hint: 'Drag anywhere here to roll' };
 const ROUNDS = 5,
   ACC = 1700,
   DRAG = 1.7,
@@ -200,5 +202,5 @@ exports.phone = (c, p) => {
   if (!g.b[p.id]) return { title: 'You’re in!', note: 'You start next round.' };
   return g.b[p.id] && g.b[p.id].out
     ? { title: 'SPLAT!', note: 'You’re out until the next round.' }
-    : { stick: { color: p.color } };
+    : { stick: { color: p.color, ...STICK } };
 };

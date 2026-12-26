@@ -14,6 +14,31 @@ browserTest(
     await until(() => g().phase === 'run', 'the round');
     const id = state().players[0].id,
       me = () => frames.of(id);
+    // How far a thumb travels to turn around after a full push.
+    const pad = await (await phone.$('.stick')).boundingBox(),
+      from = [pad.x + 180, pad.y + 150];
+    await touch('touchStart', from);
+    for (let i = 10; i <= 110; i += 10) await touch('touchMove', [from[0] + i, from[1]]);
+    await sleep(100);
+    let travel = 0;
+    while (state().g.b[id].ix >= 0 && travel < 200) {
+      travel += 5;
+      await touch('touchMove', [from[0] + 110 - travel, from[1]]);
+      await sleep(60);
+    }
+    await touch('touchEnd');
+    console.log('thumb travel to turn around:', travel + 'px');
+    assert(travel <= 60, 'the wrong joystick feel');
+    // Sweeping around a circle must point where the thumb is, not where it's going.
+    await touch('touchStart', from);
+    for (let a = 0; a <= 90; a += 6) {
+      const t = (a / 180) * Math.PI;
+      await touch('touchMove', [from[0] + 34 * Math.cos(t), from[1] - 34 * Math.sin(t)]);
+    }
+    await sleep(150);
+    const swept = state().g.b[id];
+    await touch('touchEnd');
+    assert(swept.iy < -0.98, 'swept to the top but pointing ' + swept.ix + ', ' + swept.iy);
     // Follow the shortest route by thumb, using only the phone page.
     assert(!(await phone.$('.dash')), 'no dash in the maze');
     const M = require('../games/maze')._,
@@ -24,7 +49,7 @@ browserTest(
       t0 = Date.now();
     await touch('touchStart', o);
     let seen = false;
-    while (Date.now() - t0 < 38000 && !me()[3]) {
+    while (Date.now() - t0 < 30000 && !me()[3]) {
       const [, X, Y] = me(),
         x = X / 100,
         y = Y / 100,
@@ -37,7 +62,7 @@ browserTest(
         off = tx === cx0 ? x - cx0 : y - cy0;
       let vx = Math.sign(tx - cx0) || -off * 3,
         vy = Math.sign(ty - cy0) || -off * 3;
-      await touch('touchMove', [o[0] + vx * 60, o[1] + vy * 60]);
+      await touch('touchMove', [o[0] + vx * 34, o[1] + vy * 34]);
       await sleep(35);
       if (!seen && Date.now() - t0 > 3500) {
         seen = true;

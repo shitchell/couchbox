@@ -1,42 +1,57 @@
 // Live controllers: the joystick, and the slingshot for Blast Radius.
 var stick = null;
 
+// One joystick for every game; each game sets how it feels in its phone view:
+// travel: pixels from the center to full speed
+// follow: the center trails behind the thumb, so turning around takes a flick instead of a trip back across the pad
+// full: any real push is full speed (otherwise a small push is slow)
+// dash, tall, hint: a dash button, a taller pad, and the words on it
+// Wherever the thumb lands is the center.
+var DEAD = 5; // pixels that don't count as a push
 function stickForm(m, s) {
-  // wherever the thumb lands becomes the center
   var padEl = el('div', 'stick pad'),
     base = el('div', 'base'),
     knob = el('div', 'knob'),
     dash = el('button', 'dash', 'DASH!'),
     id = null,
-    o,
-    R = 60;
+    o, // the center, on the page
+    R = s.travel,
+    SHOWN = 60; // how far the knob moves on screen at full push
   stick = { x: 0, y: 0, sent: '' };
   knob.style.background = s.color;
   put(base, knob);
-  put(padEl, base, el('div', 'hint', s.plain ? 'Drag anywhere here to move' : 'Drag anywhere here to roll'));
-  put(m, padEl, s.plain ? null : dash);
-  if (s.plain) padEl.style.height = '56vh';
+  put(padEl, base, el('div', 'hint', s.hint));
+  put(m, padEl, s.dash ? dash : null);
+  if (s.tall) padEl.style.height = '56vh';
   noGestures(padEl);
   noGestures(dash);
+  function showBase() {
+    var r = padEl.getBoundingClientRect();
+    base.style.left = o[0] - r.left + 'px';
+    base.style.top = o[1] - r.top + 'px';
+  }
   function move(e) {
     var x = e.clientX - o[0],
       y = e.clientY - o[1],
-      l = Math.sqrt(x * x + y * y),
-      k = l > R ? R / l : 1;
-    x *= k;
-    y *= k;
-    knob.style.transform = 'translate(' + x + 'px,' + y + 'px)';
-    stick.x = Math.round((x / R) * 100) / 100;
-    stick.y = Math.round((y / R) * 100) / 100;
+      far = Math.sqrt(x * x + y * y),
+      push = far < DEAD ? 0 : s.full ? 1 : Math.min(1, far / R);
+    if (s.follow && far > R) {
+      o = [e.clientX - (x / far) * R, e.clientY - (y / far) * R];
+      showBase();
+    }
+    x = far ? (x / far) * push : 0;
+    y = far ? (y / far) * push : 0;
+    knob.style.transform = 'translate(' + x * SHOWN + 'px,' + y * SHOWN + 'px)';
+    stick.x = Math.round(x * 100) / 100;
+    stick.y = Math.round(y * 100) / 100;
+    sendStick();
   }
   padEl.onpointerdown = function (e) {
     if (id !== null) return;
     id = e.pointerId;
     holdPointer(padEl, e);
-    var r = padEl.getBoundingClientRect();
     o = [e.clientX, e.clientY];
-    base.style.left = e.clientX - r.left + 'px';
-    base.style.top = e.clientY - r.top + 'px';
+    showBase();
     move(e);
   };
   padEl.onpointermove = function (e) {
@@ -50,6 +65,7 @@ function stickForm(m, s) {
         id = null;
         knob.style.transform = '';
         stick.x = stick.y = 0;
+        sendStick();
       };
   dash.onpointerdown = function (e) {
     e.preventDefault();
@@ -215,4 +231,4 @@ function sendStick() {
   if (k !== stick.sent && net.send({ t: 'j', x: stick.x, y: stick.y, w: stick.w })) stick.sent = k;
 }
 
-setInterval(sendStick, 45);
+setInterval(sendStick, 45); // catches anything a dropped connection missed

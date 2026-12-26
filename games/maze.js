@@ -1,6 +1,9 @@
 // Real-time like Bumper Brawl: frame() streams positions + which cells are lit; phones send stick vectors to input().
 const { enter, late, shuffle, who, award, stick } = require('./lib');
 const { until, has } = require('./shop');
+// All-or-nothing, with the center on a short leash behind the thumb: corridors need quick turns. (Much shorter than this
+// and sweeping the thumb around a circle reads as the direction it's moving, not where it's pointing.)
+const STICK = { travel: 36, follow: true, full: true, tall: true, hint: 'Drag anywhere here to move' };
 const LEVELS = [
   { w: 15, h: 9, secs: 75 },
   { w: 19, h: 11, secs: 90 },
@@ -89,7 +92,7 @@ function make(w, h, players) {
   m.far = m.starts.map(i => d[i]);
   return m;
 }
-exports._ = { make, distances, neighbors, LEVELS, SPEED };
+exports._ = { make, distances, neighbors, steer, LEVELS, SPEED };
 const racers = c => c.players.filter(p => c.g.b[p.id]); // not the people who just jumped in
 exports.start = c => {
   c.g.n = 0;
@@ -127,10 +130,33 @@ exports.input = (c, p, m) => {
   b.ix = v.x;
   b.iy = v.y;
 };
+// Turns a push into a direction down a corridor, so a sloppy diagonal is still full speed and corners don't need perfect
+// timing: go the way you're mostly pushing if it's open, otherwise the other way you're pushing, and drift to the middle.
+const TURN = 0.35, // how much sideways push counts as wanting to turn
+  CENTERING = 6; // how briskly to line up, in cells per second for each cell off
+function steer(m, b, sign) {
+  const x = b.ix * sign,
+    y = b.iy * sign,
+    push = Math.hypot(x, y);
+  if (!push) return [0, 0];
+  const cx = Math.floor(b.x),
+    cy = Math.floor(b.y),
+    open = neighbors(m, cy * m.w + cx),
+    ways = [
+      { on: x, dx: Math.sign(x), dy: 0 },
+      { on: y, dx: 0, dy: Math.sign(y) },
+    ].sort((a, c) => Math.abs(c.on) - Math.abs(a.on)),
+    leadsOn = w => open.includes((cy + w.dy) * m.w + cx + w.dx),
+    way = leadsOn(ways[0]) ? ways[0] : Math.abs(ways[1].on) > TURN && leadsOn(ways[1]) ? ways[1] : null;
+  if (!way) return [x, y]; // into a wall, or nudging about in a dead end
+  const line = off => Math.max(-1, Math.min(1, (off * CENTERING) / SPEED)) * push;
+  return way.dx ? [way.dx * push, line(cy + 0.5 - b.y)] : [line(cx + 0.5 - b.x), way.dy * push];
+}
 function move(m, b, dt, k) {
   // k: speed, negative when sabotaged
-  b.x += b.ix * SPEED * k * dt;
-  b.y += b.iy * SPEED * k * dt;
+  const [vx, vy] = steer(m, b, Math.sign(k));
+  b.x += vx * SPEED * Math.abs(k) * dt;
+  b.y += vy * SPEED * Math.abs(k) * dt;
   const cx = Math.max(0, Math.min(m.w - 1, Math.floor(b.cx))),
     cy = Math.max(0, Math.min(m.h - 1, Math.floor(b.cy))),
     i = cy * m.w + cx,
@@ -234,5 +260,5 @@ exports.phone = (c, p) => {
   if (!g.b[p.id]) return { title: 'You’re in!', note: 'You start next round.' };
   return b && b.out
     ? { title: 'You’re out! +' + g.gain[p.id], note: 'Feel free to shout directions.' }
-    : { stick: { color: p.color, plain: true } };
+    : { stick: { color: p.color, ...STICK } };
 };

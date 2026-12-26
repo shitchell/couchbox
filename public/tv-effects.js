@@ -1,14 +1,35 @@
 // Sounds, honks and confetti.
 var ac = null;
 
-function tone(f, d, w) {
-  // silent until the browser allows audio (press any remote button once)
+// Browsers keep a page silent until somebody clicks it or presses a key, again after every reload. Say so on screen.
+function wakeSound() {
   try {
-    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-    if (ac.state === 'suspended') {
-      ac.resume();
-      return;
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      ac.onstatechange = showSound;
     }
+    if (ac.state === 'suspended') ac.resume();
+  } catch (e) {}
+  showSound();
+}
+function showSound() {
+  $('quiet').style.display = ac && ac.state === 'suspended' ? 'block' : 'none';
+}
+['keydown', 'click'].forEach(function (event) {
+  document.addEventListener(event, function () {
+    var was = ac && ac.state;
+    wakeSound();
+    if (was === 'suspended')
+      setTimeout(function () {
+        tone(520, 0.15);
+      }, 150);
+  });
+});
+wakeSound();
+
+function tone(f, d, w) {
+  try {
+    if (!ac || ac.state !== 'running') return;
     var o = ac.createOscillator(),
       g = ac.createGain(),
       t = ac.currentTime + (w || 0);
@@ -27,7 +48,6 @@ var honks = {};
 var squash = null;
 
 function honk(h) {
-  tone(1, 0.01); // makes or wakes the audio context
   if (ac && ac.state === 'running')
     try {
       if (!squash) {

@@ -109,4 +109,14 @@ for (const n of [1, 3, 12])
           .join(' | ')
       );
   }
+// A straight corridor to the right with an opening upwards halfway: cells 3-5 on the bottom row, 1 above the middle.
+const m = { w: 3, h: 2, open: [0, 2, 0, 1, 1, 0] },
+  at = (x, y, ix, iy) => M.steer(m, { x, y, ix, iy }, 1).map(v => +v.toFixed(2));
+assert.deepEqual(at(0.5, 1.5, 1, 0), [1, 0]);
+assert.deepEqual(at(0.5, 1.5, 0.8, -0.6), [1, 0], 'a diagonal push should still be full speed');
+assert(at(0.5, 1.3, 1, 0)[1] > 0, 'should drift to the middle');
+assert.equal(at(1.2, 1.5, 0.3, -0.95)[1], -1, 'should take the opening a little early');
+assert(at(1.2, 1.5, 0.3, -0.95)[0] > 0);
+assert.deepEqual(at(2.5, 1.5, 0.1, -1), [0.1, -1], 'nothing open: just push the wall');
+assert.deepEqual(M.steer(m, { x: 1.5, y: 1.5, ix: 1, iy: 0 }, -1), [-1, 0], 'backwards when sabotaged');
 console.log('closest start seen:', minStart, 'steps from the exit\nPASS');

@@ -626,3 +626,17 @@ body {
   border-color: #ffd23f;
   outline: none;
 }
+#quiet {
+  display: none;
+  position: fixed;
+  top: 2.6vw;
+  left: 30vw;
+  right: 30vw;
+  padding: 0.6vw 1vw;
+  text-align: center;
+  font-size: 1.8vw;
+  color: #241a4d;
+  background: #ffd23f;
+  border-radius: 1vw;
+  cursor: pointer;
+}
