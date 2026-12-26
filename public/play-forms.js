@@ -75,6 +75,7 @@ function joinForm() {
         code: code.value,
         name: name.value,
         me: keep.me() || undefined,
+        seen: keep.seen(),
         since: keep.since(code.value.toUpperCase()),
       });
     }),

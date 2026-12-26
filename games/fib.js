@@ -1,5 +1,6 @@
 const B = require('./bluff'),
-  { enter, late, pick, scoreboard } = require('./lib');
+  { enter, late, scoreboard } = require('./lib'),
+  { pick } = require('./items');
 const FACTS = require('./fib-facts'),
   ROUNDS = 6;
 exports.name = 'Fib Factory';
@@ -18,7 +19,7 @@ exports.start = c => {
 function next(c) {
   const g = c.g;
   g.n++;
-  const f = pick(c, 'fib', FACTS, x => x.q);
+  const f = pick(c, FACTS, x => x.q);
   B.begin(c, {
     key: f.q,
     kicker: g.n === ROUNDS ? 'Double points!' : 'Fact ' + g.n + ' of ' + ROUNDS,
@@ -38,6 +39,7 @@ exports.tick = c => {
     else enter(c, 'scores', 6);
   }
 };
+exports.showing = c => (['lie', 'vote', 'reveal'].includes(c.g.phase) ? [c.g.r.title] : []);
 exports.tv = c => (c.g.phase === 'scores' ? scoreboard(c, exports.name) : B.tv(c));
 exports.phone = (c, p) =>
   c.g.phase === 'scores' ? { title: 'Next fact coming up', note: 'Look at the TV!' } : B.phone(c, p);

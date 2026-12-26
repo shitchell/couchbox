@@ -1,4 +1,5 @@
-const { enter, late, text, chips, pick, pastGrace, award, scoreboard, votersFor, valid, note } = require('./lib');
+const { enter, late, text, chips, pastGrace, award, scoreboard, votersFor, valid, note } = require('./lib'),
+  { pick } = require('./items');
 const PAIRS = require('./oddone-questions'),
   ROUNDS = 6,
   MAX = 40;
@@ -20,8 +21,9 @@ function round(c) {
   const g = c.g;
   if (g.n >= ROUNDS) return c.finish();
   g.n++;
-  const pair = pick(c, 'oddone', PAIRS, x => x[0]),
+  const pair = pick(c, PAIRS, x => x[0]),
     flip = Math.random() < 0.5 ? 1 : 0;
+  g.item = pair[0]; // stands for both of them
   g.real = pair[flip];
   g.fake = pair[1 - flip];
   // Random, but never the same person three times running.
@@ -66,6 +68,7 @@ exports.tick = c => {
     else c.finish();
   }
 };
+exports.showing = c => (['write', 'vote', 'reveal'].includes(c.g.phase) ? [c.g.item] : []);
 exports.tv = c => {
   const g = c.g,
     k = 'Round ' + g.n + ' of ' + ROUNDS;

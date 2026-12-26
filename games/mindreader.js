@@ -1,6 +1,6 @@
-const { enter, late, shuffle, chips, who, pick, award, scoreboard, valid, note } = require('./lib');
-const QS = require('./mindreader-questions'),
-  CATS = [...new Set(QS.map(q => q.cat))];
+const { enter, late, shuffle, chips, who, award, scoreboard, valid, note } = require('./lib');
+const { topics, fromTopic } = require('./items');
+const QS = require('./mindreader-questions');
 exports.name = 'Mind Reader';
 exports.min = 2;
 exports.color = '#c2571a';
@@ -31,19 +31,15 @@ function round(c) {
   while (g.n < g.order.length && c.byId(g.order[g.n]).sit) g.order.splice(g.n, 1);
   if (g.n >= g.order.length) return c.finish(); // skip people who left
   g.about = g.order[g.n++];
-  g.cats = shuffle(CATS.filter(x => x !== g.cat)).slice(0, 3);
+  g.cats = topics(c, QS, x => x.q);
   g.choice = null;
   enter(c, 'choose', 12);
 }
 function ask(c) {
-  const g = c.g;
-  g.cat = g.cats[g.choice == null ? 0 : g.choice];
-  const q = pick(
-    c,
-    'mindreader',
-    QS.filter(x => x.cat === g.cat),
-    x => x.q
-  );
+  const g = c.g,
+    q = fromTopic(c, QS, g.cats[g.choice == null ? 0 : g.choice], x => x.q);
+  g.cat = q.cat;
+  g.item = q.q;
   g.q = q.q.replace(/\{P\}/g, subject(c).name);
   g.opts = shuffle(q.opts).map(t => t.replace(/\{P\}/g, subject(c).name));
   g.votes = {};
@@ -79,6 +75,7 @@ exports.tick = c => {
     else round(c);
   }
 };
+exports.showing = c => (['ask', 'reveal'].includes(c.g.phase) ? [c.g.item] : []);
 exports.tv = c => {
   const g = c.g;
   if (g.phase === 'scores') return scoreboard(c, exports.name);

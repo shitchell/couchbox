@@ -5,7 +5,6 @@ const {
   norm,
   text,
   chips,
-  pick,
   award,
   scoreboard,
   votersFor,
@@ -13,6 +12,7 @@ const {
   valid,
   note,
 } = require('./lib');
+const { pick } = require('./items');
 const PROMPTS = require('./comeback-prompts'),
   MAX = 80,
   DULL = '(stunned silence)';
@@ -31,12 +31,14 @@ function setup(c) {
   const g = c.g,
     o = shuffle((c.here.length > 2 ? c.here : c.players).map(p => p.id));
   const mk = ids => {
-    const others = c.players.filter(p => !ids.includes(p.id));
+    const others = c.players.filter(p => !ids.includes(p.id)),
+      item = pick(c, PROMPTS);
     return {
       ids,
       ans: {},
       votes: {},
-      prompt: pick(c, 'comeback', PROMPTS).replace('{P}', others.length ? shuffle(others)[0].name : 'Santa'),
+      item,
+      prompt: item.replace('{P}', others.length ? shuffle(others)[0].name : 'Santa'),
     };
   };
   g.matches = g.round < 3 ? o.map((id, i) => mk([id, o[(i + 1) % o.length]])) : [mk(o)];
@@ -114,6 +116,13 @@ exports.tick = c => {
     g.round++;
     setup(c);
   }
+};
+exports.showing = (c, p) => {
+  const { phase, round, matches, i } = c.g;
+  if (phase === 'vote' || phase === 'reveal') return [matches[i].item];
+  if (phase !== 'write') return [];
+  const m = round < 3 ? todo(c, p) : matches[0]; // the one for everybody is on the TV
+  return m ? [m.item] : [];
 };
 exports.tv = c => {
   const g = c.g,

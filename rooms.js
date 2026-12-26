@@ -1,5 +1,6 @@
 // All the rooms: one per TV. Finds them by code, makes new ones, offers the ones on your network, and tidies up.
-// Each lives in two small files, CODE.json and CODE.games.json, and is only in memory while somebody is using it.
+// Each lives in a few small files, CODE.json, CODE.games.json and CODE.seen.json, and is only in memory while somebody is
+// using it.
 const fs = require('fs'),
   path = require('path'),
   crypto = require('crypto'),
@@ -30,6 +31,7 @@ module.exports = function openRooms({ dir, log, ...forRooms }) {
       code,
       file: file(code),
       gamesFile: file(code, '.games'),
+      seenFile: file(code, '.seen'),
       log,
       release(ws) {
         leave(ws);
@@ -92,6 +94,7 @@ module.exports = function openRooms({ dir, log, ...forRooms }) {
     if (typeof room === 'string') return send(ws, { t: 'err', m: room });
     ws.choosing = false;
     ws.tv = true;
+    ws.bot = m.bot === true;
     enter(ws, room);
     send(ws, { t: 'room', code: room.code });
   }
@@ -125,7 +128,7 @@ module.exports = function openRooms({ dir, log, ...forRooms }) {
     for (const code of allCodes())
       if (!rooms.has(code) && Date.now() - fs.statSync(file(code)).mtimeMs > EXPIRES) {
         log('room expired', code);
-        for (const f of [file(code), file(code, '.games')]) fs.rmSync(f, { force: true });
+        for (const kind of ['', '.games', '.seen']) fs.rmSync(file(code, kind), { force: true });
       }
   }
   tidy();

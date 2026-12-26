@@ -1,7 +1,9 @@
-// What this phone remembers, in localStorage: who you are (id, name, icon, points, hearts), your finished games, and the
-// room you're in. You bring all of it to any room on the same site. Accounts could sit behind these same functions later.
+// What this phone remembers, in localStorage: who you are (id, name, icon, points, hearts), your finished games, which
+// questions you've seen, and the room you're in. You bring all of it to any room on the same site. Accounts could sit
+// behind these same functions later.
 var keep = (function () {
-  var MAX_GAMES = 500;
+  var MAX_GAMES = 500,
+    MAX_SEEN = 3000;
   function read(key, or) {
     try {
       return JSON.parse(store(key)) || or;
@@ -35,6 +37,26 @@ var keep = (function () {
     // The newest finished game this phone has from a room, so the room only sends later ones.
     since: function (code) {
       return read('since', {})[code] || 0;
+    },
+    // Questions you've seen, in any room: {id: the minute you last saw it}. Another tab may have added some.
+    seen: function () {
+      return read('seen', {});
+    },
+    addSeen: function (items) {
+      var all = keep.seen(),
+        kept = {};
+      Object.keys(items).forEach(function (id) {
+        all[id] = Math.max(all[id] || 0, items[id]);
+      });
+      Object.keys(all)
+        .sort(function (a, b) {
+          return all[b] - all[a];
+        })
+        .slice(0, MAX_SEEN)
+        .forEach(function (id) {
+          kept[id] = all[id];
+        });
+      store('seen', JSON.stringify(kept));
     },
   };
 })();

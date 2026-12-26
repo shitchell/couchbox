@@ -82,6 +82,16 @@ run(async cleanup => {
   assert(Math.abs(left() - before) < 700, 'lost time: ' + before + ' -> ' + left());
   await back.close();
 
+  // Bots look at the board as a TV, but nobody is watching that one, so a new TV isn't asked about their room.
+  const C = '203.0.113.3',
+    first = await tv(C);
+  await first.close();
+  const board = await tv(C, { code: first.code, bot: true });
+  assert.equal(board.code, first.code);
+  const alone = await tv(C);
+  assert(alone.code && alone.code !== first.code, 'offered a room that only bots were looking at');
+  for (const c of [board, alone]) await c.close();
+
   // What's yours comes with you: to another room, and back again.
   const mine = {
       ...ID,
@@ -175,9 +185,11 @@ run(async cleanup => {
   const keepsakes = s.codes().length;
   const proc = s.restart;
   fs.writeFileSync(path.join(s.dir, 'ZZZZ.json'), fs.readFileSync(path.join(s.dir, old + '.json')));
+  fs.writeFileSync(path.join(s.dir, 'ZZZZ.seen.json'), '{}');
   fs.utimesSync(path.join(s.dir, 'ZZZZ.json'), month, month);
   await proc();
   assert(!s.codes().includes('ZZZZ') && s.codes().length === keepsakes);
+  assert(!fs.existsSync(path.join(s.dir, 'ZZZZ.seen.json')));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-adopt-')),
     legacy = {
       code: 'BCDF',
