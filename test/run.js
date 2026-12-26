@@ -12,6 +12,7 @@ const job = (name, args, env = {}) => ({ name, args, env });
 const jobs = [
   ...[
     'content',
+    'labels',
     'menu',
     'items',
     'pin',
