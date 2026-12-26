@@ -35,8 +35,16 @@ set, not an intersection. that said... it might be nice if that is a session lev
 Details below are Claude's, with Claude's reasons, and open to change.
 
 - **Countries:** an optional list of codes on a question, such as `US` or `PH`. None means anywhere, so most questions need no label.
-- **Whose location: where a player is *from*, not where the phone is.** A US childhood doesn't change on a trip to Manila, and on a home network the server can't tell phones apart by address anyway. It's a personal setting, "Where I'm
-  from", that allows several countries (many families have two), travels with the phone, and starts from the region in the browser's language (`en-US`, `fil-PH`). No location is looked up. Unknown means no preference.
+- **Which countries a player counts as**, first one that's known:
+  1. What the host picked for them in this room.
+  2. What they picked themselves: a personal setting, "Where I'm from". It allows several countries (many families have two) and travels with the phone. Claude's addition, because where someone grew up decides what they know: a US
+     childhood doesn't change on a trip to Manila.
+  3. A guess from their IP address. Decided: "I would maybe look at having IP geolocation (with a long-lived cache to avoid lookup limits) to prefills default values for the players' location with that being overrridable in the host
+     menu". Rationale: "to avoid lookup limits" for the cache; otherwise TBD.
+  4. The region in the browser's language (`en-US`, `fil-PH`), then nothing.
+- **The lookup:** country only, reusing Pin Drop's in `geo/`. Phones on the server's own network share one lookup, of the server's public address. The cache is on disk, survives restarts, lasts months, and is keyed by network
+  (/24, or /48 for IPv6) rather than full address, so no list of players' addresses is kept. It never delays joining, and failing is fine. A guess is never saved to the phone as if the player had chosen it.
+- **In the host's settings:** each player with their country, marked when it's a guess, and tappable to change.
 - **The host's setting**, "Questions about a place":
   - *Mix everyone's* (default): fine if at least one player is from there.
   - *Only ones we all know*: fine only if every player is from at least one of its countries.
