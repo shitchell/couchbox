@@ -3,108 +3,40 @@
 const { assert, ROOT, run, sleep, startServer, TOWN, until } = require('./helpers'),
   fs = require('fs'),
   path = require('path'),
-  WebSocket = require('ws');
+  connect = require('../bots/client'),
+  play = require('../bots/random');
 const { games } = require('../games'),
+  SPEED = 20,
   ONLY = process.argv[2];
 assert(!ONLY || Object.hasOwn(Object(games), ONLY), 'no such game: ' + ONLY);
 let server;
 function client(o) {
-  const c = { ...o, views: [], errs: [] };
-  c.open = () => {
-    const ws = (c.ws = new WebSocket('ws://127.0.0.1:' + server.port));
-    ws.on('error', () => {});
-    ws.on('close', () => setTimeout(c.open, 100));
-    ws.on('open', () =>
-      c.send(
-        c.tv
-          ? { t: 'tv' }
-          : c.token
-            ? { t: 'join', auto: true, token: c.token }
-            : { t: 'join', code: c.code, name: c.name }
-      )
-    );
-    ws.on('message', d => {
-      const m = JSON.parse(d);
-      if (m.t === 'f') c.frames = (c.frames || 0) + 1;
-      if (m.t === 'me') c.token = m.me.token;
-      if (m.t === 'err') c.errs.push(m.m);
-      if (m.t === 'view') {
-        c.v = m.v;
+  const url = 'http://127.0.0.1:' + server.port;
+  const c = connect({
+    ...o,
+    url,
+    on: {
+      view(m) {
         c.views.push(m.v);
-        if (!c.lazy && !c.tv) play(c);
-      }
-    });
-  };
-  c.send = m => c.ws.readyState === 1 && c.ws.send(JSON.stringify(m));
-  c.open();
-  return c;
-}
-let n = 0;
-function play(c) {
-  const v = c.v;
-  if (v.stick && !c.roll)
-    c.roll = setInterval(() => {
-      const a = Math.random() * 6.28;
-      c.send({ t: 'j', x: Math.cos(a), y: Math.sin(a) });
-      c.send({ t: 'j', d: 1 });
-    }, 40);
-  if (!v.stick) {
-    clearInterval(c.roll);
-    c.roll = null;
-  }
-  if (v.input) c.send({ t: 'act', a: { text: c.name + ' says ' + n++, key: v.input.key } });
-  if (v.locate) c.send(TOWN);
-  if (v.swipe && !c.swipes)
-    c.swipes = setInterval(() => {
-      const k = Math.floor(Math.random() * 4);
-      c.send({ t: 'j', x: [1, 0, -1, 0][k], y: [0, 1, 0, -1][k] });
-    }, 60);
-  if (v.map) c.send({ t: 'act', a: { n: v.map.n, pin: [((n * 777) % 8000) - 4000, ((n++ * 1333) % 8000) - 4000] } });
-  if (v.picks && /going to win/.test(v.title)) {
-    c.send({ t: 'act', a: { set: 'who', v: v.picks[0].options[n++ % v.picks[0].options.length].v } });
-    c.send({ t: 'act', a: { place: 1 } });
-  }
-  if (v.shop && v.shop.length && Math.random() < 0.3) {
-    const i = v.shop[n++ % v.shop.length];
-    c.send({ t: 'buy', item: i.id, who: i.who && i.who[0].id });
-  }
-  if (v.sling) {
-    const a = -Math.PI * Math.random(),
-      w = v.sling.weapons.filter(x => x.left !== 0);
-    c.send({
-      t: 'act',
-      a: { fire: 1, k: v.sling.k, weapon: w[n++ % w.length].id, x: Math.cos(a) * 0.7, y: Math.sin(a) * 0.7 },
-    });
-  }
-  if (v.poker && v.poker.turn) {
-    const t = v.poker.turn,
-      x = Math.random();
-    c.send({
-      t: 'act',
-      a: { k: t.k, do: x < 0.1 && t.owes ? 'fold' : x < 0.75 || !t.raise ? 'call' : 'raise', to: t.min },
-    });
-  }
-  if (v.poker && v.poker.draw) c.send({ t: 'act', a: { swap: [0, 2] } });
-  if (v.draw) c.send({ t: 'act', a: { key: v.draw.key, drawing: [{ c: 1, p: [10, 10, 500, 900, 990, 20] }] } });
-  if (v.options) {
-    const o = v.options.filter(x => !x.mine);
-    if (/about YOU|Guess what/.test(v.note)) {
-      const x = o[Math.random() < 0.7 ? 0 : 1];
-      c.send({ t: 'act', a: { pick: x.pick, q: x.q } });
-      return;
-    } // bots that agree sometimes
-    c.send({ t: 'act', a: { pick: o[n % o.length].pick, q: o[n++ % o.length].q } });
-  }
+        if (c.lazy || c.tv) return;
+        if (m.v.locate) c.send(TOWN);
+        play(c, SPEED);
+      },
+      frame: () => c.frames++,
+      error: text => c.errs.push(text),
+    },
+  });
+  return Object.assign(c, { tv: o.tv, views: [], errs: [], frames: 0 });
 }
 run(
   async cleanup => {
-    server = await startServer({ SPEED: 20 });
+    server = await startServer({ SPEED });
     cleanup.push(server.stop);
     const tv = client({ tv: true });
     await until(() => tv.v && tv.v.qr, 'tv lobby');
     const code = tv.v.code,
       ps = ['Ann', 'Bob', 'Cy', 'Dee'].slice(-(process.env.N || 4)).map(name => client({ name, code }));
-    await until(() => ps.every(p => p.token), 'join');
+    await until(() => ps.every(p => p.me), 'join');
     const bad = client({ name: 'Eve', code: 'zzzz' });
     await until(() => bad.errs.length, 'bad code');
     const dup = client({ name: 'dee', code });

@@ -1,0 +1,83 @@
+// One socket into a room, as a phone or as a TV screen, that comes back by itself after a restart or a lost connection.
+// c.up says whether it's in the room right now. ready(): when it may go in, asked each time it connects.
+// Used by the bots and by test/sim.js.
+// options: {url, tv} or {url, code, name, bot}, or {url, visit} to only look at what somebody without a room sees
+// on: {visitor(v), view(m), frame(f), error(text), joined(me), gone(reason)}; m is the server's whole message: v, uid, paused, deadline, now
+const WebSocket = require('ws');
+const SILENT = 15000, // the server says something at least every 4 seconds
+  RETRY = 100, // and twice as long after each failure
+  RETRY_MAX = 5000;
+
+module.exports = function connect({ url, code, name, tv, visit, bot, ready = () => true, on = {} }) {
+  const c = { name, code, v: null, m: null, f: null, me: null, up: false, closed: false };
+  let ws,
+    quiet,
+    failures = 0;
+  const hello = () => {
+    if (tv) return { t: 'tv', code: c.code, bot };
+    // No name when coming back: if the host removed us meanwhile, we stay removed.
+    return c.me ? { t: 'join', auto: true, code, token: c.me.token, bot } : { t: 'join', code, name: c.name, bot };
+  };
+  const call = (what, x) => on[what] && !c.closed && on[what](x);
+  function enter() {
+    if (visit || c.closed || ws.readyState !== 1) return;
+    if (ready()) c.send(hello());
+    else setTimeout(enter, 200);
+  }
+  function open() {
+    if (c.closed) return;
+    ws = new WebSocket(url.replace(/^http/, 'ws'));
+    const heard = () => {
+      clearTimeout(quiet);
+      quiet = setTimeout(() => ws.terminate(), SILENT);
+    };
+    heard();
+    ws.on('error', () => {}); // 'close' follows
+    ws.on('open', enter);
+    ws.on('close', () => {
+      clearTimeout(quiet);
+      c.up = false;
+      if (!c.closed) setTimeout(open, Math.min(RETRY_MAX, RETRY * 2 ** failures++));
+    });
+    ws.on('message', data => {
+      heard();
+      const m = JSON.parse(data);
+      if (m.t === 'f') {
+        c.f = m.f;
+        call('frame', m.f);
+      }
+      if (m.t === 'room') c.code = m.code;
+      if (m.t === 'err') call('error', m.m);
+      if (m.t === 'gone') call('gone', m.m || 'The room doesn’t know us any more');
+      if (m.t === 'me') {
+        const first = !c.me;
+        c.me = m.me;
+        if (first) call('joined', m.me);
+      }
+      if (m.t === 'view' && m.v.join) {
+        c.up = !!visit;
+        c.v = visit ? m.v : c.v;
+        call('visitor', m.v);
+      }
+      if (m.t === 'view' && !m.v.join) {
+        failures = 0;
+        c.up = true;
+        c.v = m.v;
+        c.m = m;
+        call('view', m);
+      }
+    });
+  }
+  c.send = m => ws.readyState === 1 && ws.send(JSON.stringify(m));
+  c.join = as => {
+    c.name = as;
+    c.send(hello());
+  };
+  c.close = () => {
+    c.closed = true;
+    clearTimeout(quiet);
+    ws.close();
+  };
+  open();
+  return c;
+};

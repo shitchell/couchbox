@@ -26,10 +26,16 @@ const jobs = [
     'units',
     'rooms',
     'regressions',
+    'bots-room',
+    'bots-guests',
+    'bots-moves',
+    'bots-cards',
+    'bots-words',
   ].map(t => job(t, [t])),
   ...games.map(g => job('play ' + g, ['sim', g])),
   ...games.map(g => job('play ' + g + ', someone leaves', ['sim', g], { SIT: 1 })),
   ...games.map(g => job('jump into ' + g, ['jumpin', g])),
+  ...games.map(g => job('bots play ' + g, ['bots', g])),
   ...(quick
     ? []
     : [

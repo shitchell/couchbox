@@ -6,6 +6,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
+    "bots": "node bots",
     "test": "node test/run.js",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write ."

@@ -75,6 +75,24 @@ Anything moving on the TV gets its own `public/tv-*.js`, hooked into `openArena`
 - Use `c.lead`, not `c.host`, for in-game choices: the host may be sitting out.
 - Phones drop out for a moment all the time, and rooms pause when empty. Never treat a missing player as gone for good.
 
+## Bots
+
+`node bots --help`. They join as ordinary phones (with `bot: true`), so the server needs nothing special.
+
+| Where | What |
+|---|---|
+| `bots/bots.js` | A group of bots, sharing one extra TV socket to see the board. That socket counts as a TV on: a new TV at home is then asked which room to show |
+| `bots/player.js` | One bot: when to answer. **What a brain has to provide is described at the top** |
+| `bots/brains/*.js` | How to play each game, recognized by what the phone shows. `room.js` votes, bets and shops |
+| `bots/claude.js` | Asking Claude through the installed `claude` program: opt-in, no tools, with a limit, and the ordinary brain takes over if it's late |
+| `bots/client.js`, `bots/random.js` | The socket, and pressing things at random; `test/sim.js` uses both |
+
+They wait until a person is in the room, and leave alone a game that several people started without them (`--jump-in` overrides). Run them on the server's
+own machine: Pin Drop's bots look targets up in its map cache, and guess near the middle without it.
+
+A new game works with bots only after it gets a brain: `test/bots.js` fails until then. `node test/bots-bench.js snake easy,easy,hard,hard` shows
+how often each skill wins. On a test server with `SPEED` set, give the bots the same `SPEED`.
+
 ## Points
 
 `finish()` adds each score to `player.bank` (2,000 to start), which side bets, the shop and poker spend. A game with `ownBank` settles the bank itself.

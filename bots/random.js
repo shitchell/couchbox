@@ -1,0 +1,53 @@
+// Presses anything at random, at once: for test/sim.js, and as the opponent any real brain has to beat.
+// c: a client (see client.js). Call play(c) for every view. speed is the server's SPEED, so sticks move at a human rate.
+let n = 0;
+module.exports = function play(c, speed = 1) {
+  const v = c.v,
+    act = a => c.send({ t: 'act', a });
+  const every = (name, on, ms, fn) => {
+    if (on && !c[name]) c[name] = setInterval(fn, ms / speed);
+    if (!on || c.closed) {
+      clearInterval(c[name]);
+      c[name] = null;
+    }
+  };
+  every('roll', v.stick, 800, () => {
+    const a = Math.random() * 6.28;
+    c.send({ t: 'j', x: Math.cos(a), y: Math.sin(a) });
+    c.send({ t: 'j', d: 1 });
+  });
+  every('swipes', v.swipe, 1200, () => {
+    const k = Math.floor(Math.random() * 4);
+    c.send({ t: 'j', x: [1, 0, -1, 0][k], y: [0, 1, 0, -1][k] });
+  });
+  if (v.input) act({ text: c.name + ' says ' + n++, key: v.input.key });
+  if (v.map) act({ n: v.map.n, pin: [((n * 777) % 8000) - 4000, ((n++ * 1333) % 8000) - 4000] });
+  if (v.picks && /going to win/.test(v.title)) {
+    act({ set: 'who', v: v.picks[0].options[n++ % v.picks[0].options.length].v });
+    act({ place: 1 });
+  }
+  if (v.shop && v.shop.length && Math.random() < 0.3) {
+    const i = v.shop[n++ % v.shop.length];
+    c.send({ t: 'buy', item: i.id, who: i.who && i.who[0].id });
+  }
+  if (v.sling) {
+    const a = -Math.PI * Math.random(),
+      w = v.sling.weapons.filter(x => x.left !== 0);
+    act({ fire: 1, k: v.sling.k, weapon: w[n++ % w.length].id, x: Math.cos(a) * 0.7, y: Math.sin(a) * 0.7 });
+  }
+  if (v.poker && v.poker.turn) {
+    const t = v.poker.turn,
+      x = Math.random();
+    act({ k: t.k, do: x < 0.1 && t.owes ? 'fold' : x < 0.75 || !t.raise ? 'call' : 'raise', to: t.min });
+  }
+  if (v.poker && v.poker.draw) act({ swap: [0, 2] });
+  if (v.draw) act({ key: v.draw.key, drawing: [{ c: 1, p: [10, 10, 500, 900, 990, 20] }] });
+  if (v.options) {
+    const o = v.options.filter(x => !x.mine);
+    if (/about YOU|Guess what/.test(v.note)) {
+      const x = o[Math.random() < 0.7 ? 0 : 1]; // so they agree sometimes
+      return act({ pick: x.pick, q: x.q });
+    }
+    act({ pick: o[n % o.length].pick, q: o[n++ % o.length].q });
+  }
+};

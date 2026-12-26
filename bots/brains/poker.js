@@ -1,0 +1,72 @@
+// Points Poker: weighs how often its cards win against the price of staying in, with some bluffs and slow play.
+// Skill means judging both well; a weaker player misreads its cards and calls too much.
+const { KINDS } = require('../../games/poker')._,
+  { strength, swaps } = require('../holdings');
+const points = text => +String(text || 0).replace(/[^\d]/g, ''),
+  clamp = (x, min, max) => Math.max(min, Math.min(max, x));
+
+// turn: what the phone offers. win: our share of the pot against `others` ordinary hands (see strength).
+// pot: what we can really win, so without what others bet beyond our last chip.
+function decide({ turn, win, others, pot }, skill, random = Math.random) {
+  const { owes, high, min, max, bb } = turn,
+    chance = p => random() < p,
+    sees = clamp(win + (random() - 0.5) * 0.6 * (1 - skill), 0, 1),
+    // Whoever bets big rarely has an ordinary hand. Good players know, weak ones pay to find out.
+    pressure = Math.min(1, owes / Math.max(1, pot - owes)),
+    price = owes / (pot + owes),
+    enough = price + 0.18 * skill * pressure - 0.18 * (1 - skill),
+    even = 1 / (others + 1),
+    edge = (sees - even) / (1 - even); // 0: as good as anybody's, 1: can't lose
+  const raise = size => {
+    let to = high + Math.round((size * (0.8 + 0.4 * random())) / (bb / 2)) * (bb / 2);
+    if (to > max * 0.6) to = max; // no point in keeping a few chips back
+    return { do: 'raise', to: clamp(to, min, max) };
+  };
+  const full = pot + owes;
+  if (turn.raise) {
+    if (edge > 0.25 - 0.1 * skill + 0.35 * pressure && !chance(0.2)) return raise(full * (0.35 + 0.6 * edge));
+    // Bluffing more loses chips to people who call too much. It has to be affordable, and is hopeless against a crowd or
+    // somebody who already bet big.
+    const bluff = full * 0.6;
+    if (edge < 0.05 && others < 3 && pressure < 0.4 && bluff < max / 4 && chance(0.05)) return raise(bluff);
+  }
+  return { do: owes && sees < enough ? 'fold' : 'call' };
+}
+
+const button = (v, key) => (v.buttons || []).find(x => x.send && x.send.a && x.send.a[key]),
+  setup = v => v.picks && v.picks[0].key === 'kind' && button(v, 'go'),
+  hand = b => (/Hand \d+/.exec((b.board.v && b.board.v.kicker) || '') || [])[0];
+module.exports = {
+  asks(b) {
+    const { v } = b;
+    if (setup(v)) return 'poker setup';
+    if (button(v, 'rebuy')) return 'poker rebuy';
+    // The seats and which kind of poker it is are on the TV.
+    if (!v.poker || !b.board.v || !b.board.v.poker) return;
+    if (v.poker.draw) return 'poker draw ' + hand(b);
+    if (v.poker.turn) return 'poker ' + v.poker.turn.k;
+  },
+  delay: ({ v }) => (setup(v) ? [4, 8] : [1.5, 5]),
+  answer(b) {
+    const { v, board, me, mem, skill } = b,
+      act = a => ({ t: 'act', a });
+    if (setup(v)) return setup(v).send;
+    if (button(v, 'rebuy')) return button(v, 'rebuy').send;
+    const { hole, board: table, turn } = v.poker,
+      kind = Object.values(KINDS).find(k => board.v.kicker.startsWith(k.label));
+    if (v.poker.draw) {
+      mem.drew = hand(b);
+      const swap = swaps(hole, kind.wild);
+      // Now and then a weak player hangs on to a card for no good reason.
+      return act({ swap: b.chance((1 - skill) * 0.3) ? swap.slice(1) : swap });
+    }
+    if (b.refused) return act({ k: turn.k, do: 'call' });
+    const rivals = board.v.poker.seats.filter(x => !x.out && x.name !== me.name),
+      covered = Math.min(turn.high, turn.max),
+      pot = rivals.reduce((n, x) => n - Math.max(0, points(x.bet) - covered), turn.pot),
+      others = Math.max(1, rivals.length),
+      win = strength(hole, table, kind, others, { drew: !kind.board && mem.drew === hand(b) });
+    return act({ k: turn.k, ...decide({ turn, win, others, pot }, skill) });
+  },
+  _: { decide, points },
+};
