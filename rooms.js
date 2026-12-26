@@ -100,14 +100,16 @@ module.exports = function openRooms({ dir, log, ...forRooms }) {
   }
   function attachPhone(ws, m) {
     if (ws.net !== LAN && wrongCodes.full(ws.net)) return 'Too many wrong codes. Wait a few minutes and try again.';
-    // Phones from before rooms existed only have a token.
+    // Phones from before rooms existed only have a token. Looking for it opens every room, so that's only for people at home.
     const room = m.code
       ? find(m.code)
-      : allCodes()
-          .map(find)
-          .find(r => r.hasToken(m.token));
+      : ws.net === LAN && m.token
+        ? allCodes()
+            .map(find)
+            .find(r => r.hasToken(m.token))
+        : null;
     if (!room) {
-      if (m.code) wrongCodes.hit(ws.net);
+      wrongCodes.hit(ws.net);
       return 'Wrong code. Check the TV!';
     }
     const error = room.join(ws, m);
