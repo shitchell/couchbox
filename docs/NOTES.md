@@ -9,10 +9,12 @@
 | `room.js` | One room: players, screens, saving, and everything phones can ask for |
 | `games/*.js` | One file per game. `lib.js`, `setup.js` and `cards.js` are shared helpers |
 | `games/items.js` | Which question comes next: never twice in a game, and rarely one that people here have seen |
+| `games/say.js`, `games/lang/` | Putting every text in the reader's language, and the translations |
+| `games/people.js`, `labels.js` | Where players are from and what they read, and which questions that rules out |
 | `seen.js` | What each player has seen, in `rooms/CODE.seen.json` |
 | `games/screens.js` | What each TV and phone should see right now, as plain data |
 | `games/menu.js`, `bets.js`, `shop.js`, `settings.js` | Voting and hearts, side bets, power-ups and sabotage, host switches |
-| `geo/` | Pin Drop's maps and photos, cached for 24h in `geo-cache/` and shared by rooms playing the same area |
+| `geo/` | Pin Drop's maps and photos, cached for 24h in `geo-cache/` and shared by rooms playing the same area. `country.js` guesses countries |
 | `net.js` | Picking an address, and spotting phones on the TV's network |
 | `public/tv*.js`, `public/play*.js` | Draw whatever `screens.js` describes. `common.*`, `icons.js` and `avatars.js` are used by both |
 | `public/keep.js`, `public/history.js` | What the phone remembers, and working out how you've done against people |
@@ -27,7 +29,9 @@ gone and picks up where it was; unused ones are dropped from memory after 10 min
   them to any room on the same site. `rev` says which copy is newer. The server only accepts an id with its key, but believes the points a phone brings: fine
   among friends, and the thing accounts would fix. Another address (laptop, phone, public site) is a separate localStorage, so a separate you.
 - **Only the host's phone** (known by its key) can send what's in `forHost` in `room.js`, whatever the page shows.
-- `games/settings.js` lists settings for the room and for each person. Distances become text only in `games/units.js`.
+- `games/settings.js` lists settings for the room and for each person. Distances become text only in `games/units.js`, always in one unit. *Automatic* goes by
+  the first of these that's known: the player's own "Where I'm from" (somebody from the US thinks in miles in Manila too), the place on the map, the country the
+  host picked for them or our guess, then miles.
 
 ## Not seeing the same question again
 
@@ -39,12 +43,55 @@ gone and picks up where it was; unused ones are dropped from memory after 10 min
 - It travels with the phone like points do, except that copies are merged (the latest time wins) rather than one replacing the other. Only news is sent.
 - Pin Drop's places are remembered by the room instead (`S.used`): there's no end to them, and they only matter in that town.
 
+## Languages
+
+Every phone has a language, and so does the TV. The server writes plain English wrapped in `say()`, keeps that in the room's state, and turns it into
+each screen's language when it sends it (`send` and `flush` in `room.js`). So one room speaks several at once, and a switch works mid-question.
+
+- **On the server:** `say('{name} picks the category', { name })`. **In `public/`:** `T('Your name')`. The English is the key; without a translation it's what people see.
+- **Whole sentences, never pieces**, because word order differs. For plurals and "yourself", write two sentences and choose. `say.join('  ·  ', a, b)` is only for
+  separate things side by side.
+- **Plain strings are never touched:** names, whatever people type, names of games, numbers, places on the map. If a word is in the wrong language, it lacks its `say()`.
+- **Questions:** keep the English from the pool in the state, and show it with `say.from('trivia', question, text)`. A question is translated whole, or shown in English whole.
+- One English text that needs two translations gets a note nobody sees: `say('Check##poker')`.
+- **Bots always get English**, on their phones and their extra TV screen, so they and most tests can match on it. Tests that call a game directly use `english(view)`.
+- `frame()` isn't translated: put no text in it.
+
+`node test/say.js` finds texts without a translation, translations nothing uses, and different `{values}`; `node test/say.js list` prints what's missing.
+`npm test -- pretend` plays every game in a made-up language that puts brackets around everything, to find text that isn't wrapped at all.
+
+**Taglish** (`tl`) is how people talk, not textbook Tagalog: "Hinihintay pa ang iba…", "I-lock mo na!". *ka* and *mo* to one person, *kayo* to everybody, *si*, *ni*
+and *kay* with names. Points, score, round, vote, host, category, game, bot and the games' names stay English.
+
+**To add a language:** a line in `LANGUAGES` in both `games/say.js` and `public/common.js`, the browser's codes for it in `public/play-forms.js`, then `games/lang/xx.js`,
+`public/lang-xx.js` with a script tag in both pages, and `games/lang/xx/<pool file>.js` for as many pools as you like. `node test/say.js` checks the rest.
+
+The TV's language is the host's unless they pick one. Pages from before this, and players who never chose, get English.
+
+### Which questions fit the people here
+
+Labels at the end of a line in a pool, read by `games/labels.js`: `[US PH]` for people from those countries, `[only tl]` for wordplay in one language, `[not tl]`.
+Most questions need none. A question's id and translation go by its text without the label. `fitting()` in `games/items.js` applies them each time something is picked:
+
+- **Places:** fine if somebody playing is from one of them, or everybody is, as the host chooses. People whose country we don't know, and bots, don't count.
+- **Languages:** everybody playing has to pass, and the TV.
+- If nothing is left, places give way first, then languages. Before that, a category without anything that fits isn't offered.
+- On top of that, a question that isn't translated for somebody here is 100 times less likely, but still beats one that's been seen.
+
+A player's countries come from the first of these that's known: what the host picked for them in this room, their own "Where I'm from" (it travels with their phone),
+a guess from their internet address, their browser's region (`en-US`). A guess is never saved to the phone. The countries offered are a list in `games/people.js`.
+
+**The guess** (`geo/country.js`) asks get.geojs.io, or ipwho.is when that fails, which country a network is in. They get the player's address with the end cut off
+(`203.0.113.0`, or the first 48 bits of an IPv6 one), and nothing else. For phones on the server's own network they get one question, from the server itself. The answers are kept in
+`countries.json` in `GEO_DIR`: per network, for 180 days (a day for the server's own), 5,000 at most. Nobody waits for it, and after failures it backs off.
+We only ask when a player hasn't said and the host hasn't either. `IP_LOOKUP` set to nothing turns it off, along with Pin Drop's guess at the town; the tests do that.
+
 ## Working on it
 
 - `npm test` runs everything (about 3 minutes); `npm test -- quick` skips the real browsers; `npm test -- sling poker` runs matches.
   Browser tests need a Chromium: Playwright's is found by itself, or set `CHROME`.
 - `npm run lint` and `npm run format`.
-- Saving a file in `games/` swaps the rules in place, and `public/` reloads every screen without losing drafts or scores. Other files need a
+- Saving a file in `games/`, or a folder in it, swaps the rules in place, and `public/` reloads every screen without losing drafts or scores. Other files need a
   restart. If a save doesn't load, the old code keeps running and the log shows `!!`.
 - While people are playing, work in a second copy and move it over between games.
 - **The TV browser may be ancient** (built for a 2017 Samsung: Chrome 47). Everything in `public/*.js`, `tv.css` and `common.css` is ES5 with no CSS grid,
@@ -63,7 +110,9 @@ Copy a small one, such as `oddone.js`, and list it in `games/index.js`. It needs
 number unchecked: see `valid` and `stick` in `lib.js`. `award` gives points and `note` records how two players did with each other, for their history.
 `npm test` picks the new game up by itself.
 
-If it has questions, choose them with `pick(c, list, key)` from `items.js` (`key` gives the text that identifies one; `topics` and `fromTopic` if players choose a
+Wrap every text in `say()` (see Languages), and add its Taglish to `games/lang/tl.js`.
+
+If it has questions, add the pool to `POOLS` in `say.js`, and choose them with `pick(c, list, key)` from `items.js` (`key` gives the text that identifies one; `topics` and `fromTopic` if players choose a
 category), and export `showing(c, player)`: the bank texts that player can see right now, on the TV or their phone. The room records who saw what from that, so
 newcomers, people who left and secret prompts work out by themselves. `test/items.js` plays every game that has `showing`.
 
@@ -121,8 +170,9 @@ how often each skill wins. On a test server with `SPEED` set, give the bots the 
 
 - `config.json`: `url` null means this machine's own address, for hosting at home. Hosted elsewhere, set the public one, e.g. `https://games.example.com`;
   on https, Pin Drop also offers phone GPS.
-- Environment: `PORT` (port 80 needs root or `CAP_NET_BIND_SERVICE`), `ROOMS`, `GEO_DIR`, `CONFIG`; for tests, `SPEED` and `BETS=0`.
+- Environment: `PORT` (port 80 needs root or `CAP_NET_BIND_SERVICE`), `ROOMS`, `GEO_DIR`, `CONFIG`; for tests, `SPEED`, `BETS=0`, `PRETEND=1` and `IP_LOOKUP`.
 - Pin Drop uses OpenStreetMap, Wikimedia Commons and a free IP lookup, with no API keys. Locations are rounded to 0.01 degree first.
+  The country guess uses the same lookup (see Languages).
 - On a phone: `bash termux.sh`, on wifi or as a hotspot.
 
 ## Before putting it on a public server

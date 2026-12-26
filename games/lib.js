@@ -1,4 +1,5 @@
 // Helpers shared by the games. c is the context room.js builds for every call (see ctx() there).
+const say = require('./say');
 exports.enter = (c, phase, secs) => {
   c.g.phase = phase;
   c.g.deadline = c.now + (secs * 1000) / c.speed;
@@ -17,7 +18,7 @@ exports.norm = s =>
   String(s)
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .replace(/^(a|an|the) /, '')
+    .replace(/^(a|an|the|ang mga|ang|mga|isang) /, '')
     .trim();
 exports.text = (s, n) =>
   String(s == null ? '' : s)
@@ -55,7 +56,7 @@ exports.award = (c, gains, id, n) => {
   gains[id] = (gains[id] || 0) + n;
   c.byId(id).score += n;
 };
-exports.scoreboard = (c, kicker) => ({ kicker, title: 'Scores so far', rows: exports.rows(c) });
+exports.scoreboard = (c, kicker) => ({ kicker, title: say('Scores so far'), rows: exports.rows(c) });
 // Who chose this option? votes: {playerId: choice}
 exports.votersFor = (c, votes, choice) =>
   Object.keys(votes)

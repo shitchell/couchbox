@@ -1,9 +1,10 @@
 // Real-time like Bumper Brawl: frame() streams positions + which cells are lit; phones send stick vectors to input().
 const { enter, late, shuffle, who, award, stick } = require('./lib');
-const { until, has } = require('./shop');
+const { until, has } = require('./shop'),
+  say = require('./say');
 // All-or-nothing, with the center on a short leash behind the thumb: corridors need quick turns. (Much shorter than this
 // and sweeping the thumb around a circle reads as the direction it's moving, not where it's pointing.)
-const STICK = { travel: 36, follow: true, full: true, tall: true, hint: 'Drag anywhere here to move' };
+const STICK = { travel: 36, follow: true, full: true, tall: true, hint: say('Drag anywhere here to move') };
 const LEVELS = [
   { w: 15, h: 9, secs: 75 },
   { w: 19, h: 11, secs: 90 },
@@ -17,12 +18,12 @@ const SPEED = 4.6,
 exports.name = 'Lights Out';
 exports.min = 1;
 exports.color = '#455a64';
-exports.blurb = 'Find your way out of a dark maze';
+exports.blurb = say('Find your way out of a dark maze');
 exports.rules = [
-  'You’re all lost in the same dark maze. The exit is glowing green.',
-  'Your phone is a joystick. You can only see what’s right around you…',
-  '…but anything someone lights up stays lit, for everybody.',
-  'The faster you get out, the more you score. Run out of time and you get nothing!',
+  say('You’re all lost in the same dark maze. The exit is glowing green.'),
+  say('Your phone is a joystick. You can only see what’s right around you…'),
+  say('…but anything someone lights up stays lit, for everybody.'),
+  say('The faster you get out, the more you score. Run out of time and you get nothing!'),
 ];
 // open[cell]: bit 1 = way through to the right, bit 2 = way through downwards
 function neighbors(m, i) {
@@ -228,16 +229,16 @@ exports.tick = c => {
 };
 exports.tv = c => {
   const g = c.g,
-    k = 'Maze ' + g.n + ' of ' + LEVELS.length;
+    k = say('Maze {n} of {total}', { n: g.n, total: LEVELS.length });
   if (g.phase === 'reveal') {
     const order = racers(c).sort((a, b) => (g.b[a.id].out || 999) - (g.b[b.id].out || 999)),
       first = g.b[order[0].id].out ? order[0].name : null;
     return {
       kicker: k,
-      title: first ? first + ' got out first!' : 'Nobody made it out!',
+      title: first ? say('{name} got out first!', { name: first }) : say('Nobody made it out!'),
       rows: order.map(p => ({
         ...who(p),
-        score: g.b[p.id].out ? g.b[p.id].out.toFixed(1) + 's  +' + g.gain[p.id] : 'still in there',
+        score: g.b[p.id].out ? g.b[p.id].out.toFixed(1) + 's  +' + g.gain[p.id] : say('still in there'),
       })),
     };
   }
@@ -251,14 +252,19 @@ exports.tv = c => {
 };
 exports.phone = (c, p) => {
   const g = c.g,
-    b = g.b[p.id];
+    b = g.b[p.id],
+    more = g.n < LEVELS.length;
   if (g.phase === 'reveal')
     return {
-      title: g.gain[p.id] ? '+' + g.gain[p.id] : 'Lost in the dark!',
-      note: g.n < LEVELS.length ? 'A bigger maze is coming up' : 'Look at the TV!',
+      title: g.gain[p.id] ? '+' + g.gain[p.id] : say('Lost in the dark!'),
+      note: more ? say('A bigger maze is coming up') : say('Look at the TV!'),
     };
-  if (!g.b[p.id]) return { title: 'You’re in!', note: 'You start next round.' };
-  return b && b.out
-    ? { title: 'You’re out! +' + g.gain[p.id], note: 'Feel free to shout directions.' }
+  if (!b)
+    return {
+      title: say('You’re in!'),
+      note: more ? say('You start next maze.') : say('This is the last maze, so enjoy the show.'),
+    };
+  return b.out
+    ? { title: say('You’re out! +{points}', { points: g.gain[p.id] }), note: say('Feel free to shout directions.') }
     : { stick: { color: p.color, ...STICK } };
 };

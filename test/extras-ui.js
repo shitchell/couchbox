@@ -13,7 +13,7 @@ browserTest(async ({ state, tv, phone, bot }) => {
   await sleep(200);
   assert(state().settings.horns && state().settings.tvUnits === 'host', 'non-host changed a room setting');
   assert.deepEqual(
-    state().players.map(p => p.prefs),
+    state().players.map(p => ({ units: p.prefs.units })),
     [{ units: 'auto' }, { units: 'metric' }, { units: 'auto' }]
   );
   await phone.tap('text=Choose a game');

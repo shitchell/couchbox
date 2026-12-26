@@ -28,42 +28,135 @@ function act(a) {
   return net.send({ t: 'act', a: a });
 }
 
+// A row of choices, each {v, label, on}. pick(choice, its button) is called with a tapped one.
+function choices(o, list, pick) {
+  var row = el('div', 'picks' + (o.many ? ' many' : ''));
+  row.setAttribute('role', 'group');
+  row.setAttribute('aria-label', o.label);
+  list.forEach(function (x) {
+    var b = btn('ghost' + (x.on ? ' on' : ''), x.label, function () {
+      pick(x, b);
+    });
+    b.setAttribute('aria-pressed', x.on ? 'true' : 'false');
+    put(row, b);
+  });
+  return row;
+}
+// Any number of them can be on. send(all that are on now)
+function toggles(label, list, send) {
+  return choices({ label: label, many: true }, list, function (x, b) {
+    x.on = !x.on; // now, so that a quick second tap counts from here
+    b.className = 'ghost' + (x.on ? ' on' : '');
+    b.setAttribute('aria-pressed', x.on ? 'true' : 'false');
+    send(
+      list
+        .filter(function (y) {
+          return y.on;
+        })
+        .map(function (y) {
+          return y.v;
+        })
+    );
+  });
+}
+function mySetting(v, id) {
+  return ((v.settings || {}).mine || []).filter(function (o) {
+    return o.id === id;
+  })[0];
+}
+function myToggles(o) {
+  return toggles(o.label, o.many, function (value) {
+    net.send({ t: 'prefer', id: o.id, value: value });
+  });
+}
+function fromModal(v) {
+  var o = mySetting(v, 'from');
+  return o ? { title: o.label, note: o.sub, buttons: [myToggles(o)] } : null;
+}
+
+// For the host: where one player is from.
+function placeModal(id) {
+  return function (v) {
+    var p = ((v.settings || {}).people || []).filter(function (x) {
+      return x.id === id;
+    })[0];
+    if (!p) return null;
+    return {
+      title: T('Where is {name} from?', { name: p.name }),
+      note: p.where,
+      buttons: [
+        toggles(p.name, p.options, function (from) {
+          net.send({ t: 'place', id: id, from: from });
+        }),
+        p.fixed &&
+          btn('ghost', T('Back to automatic'), function () {
+            net.send({ t: 'place', id: id });
+          }),
+      ],
+    };
+  };
+}
+function personRow(p) {
+  return put(
+    el('div', 'rival'),
+    put(
+      btn('', '', function () {
+        openModal(placeModal(p.id), settingsModal);
+      }),
+      face(p),
+      put(el('span', 'who'), el('b', '', p.name), el('small', '', p.where))
+    )
+  );
+}
+
 // Everyone gets their own settings; the host also gets the room's. The server decides who may change what.
 function settingsModal(v) {
   if (!v.settings) return null;
   function item(o, type) {
     function set(value) {
-      return function () {
-        net.send({ t: type, id: o.id, value: value });
-      };
+      net.send({ t: type, id: o.id, value: value });
     }
-    if (o.options) {
-      var row = el('div', 'picks');
-      row.setAttribute('role', 'group');
-      row.setAttribute('aria-label', o.label);
-      o.options.forEach(function (x) {
-        put(row, btn('ghost' + (x.on ? ' on' : ''), x.label, set(x.v)));
-      });
-      return put(el('div', 'choice'), el('b', '', o.label), row);
-    }
-    var b = btn('switch' + (o.on ? ' on' : ''), o.label, set(!o.on), o.sub);
+    if (o.options || o.many)
+      return put(
+        el('div', 'choice'),
+        el('b', '', o.label),
+        o.sub ? el('small', '', o.sub) : null,
+        o.many
+          ? myToggles(o)
+          : choices(o, o.options, function (x) {
+              set(x.v);
+            })
+      );
+    var b = btn(
+      'switch' + (o.on ? ' on' : ''),
+      o.label,
+      function () {
+        set(!o.on);
+      },
+      o.sub
+    );
     b.setAttribute('role', 'switch');
     b.setAttribute('aria-checked', o.on ? 'true' : 'false');
-    return put(b, el('i', '', o.on ? 'ON' : 'OFF'));
+    return put(b, el('i', '', o.on ? T('ON') : T('OFF')));
   }
-  var parts = v.settings.mine.map(function (o) {
-    return item(o, 'prefer');
+  var parts = [btn('ghost', T('Change my name, icon or color'), openProfile)],
+    people = v.settings.people || [];
+  v.settings.mine.forEach(function (o) {
+    parts.push(item(o, 'prefer'));
   });
-  parts.unshift(btn('ghost', 'Change my name, icon or color', openProfile));
-  if (v.settings.room)
-    parts = [el('h2', '', 'Just for me')].concat(
-      parts,
-      el('h2', '', 'For everyone (host only)'),
-      v.settings.room.map(function (o) {
-        return item(o, 'set');
-      })
-    );
-  return { title: 'Settings', buttons: parts };
+  if (v.settings.room) {
+    parts.unshift(el('h2', '', T('Just for me')));
+    parts.push(el('h2', '', T('For everyone (host only)')));
+    v.settings.room.forEach(function (o) {
+      parts.push(item(o, 'set'));
+      if (o.id !== 'places' || !people.length) return;
+      parts.push(put(el('div', 'choice'), el('b', '', T('Where everyone\u2019s from'))));
+      people.forEach(function (p) {
+        parts.push(personRow(p));
+      });
+    });
+  }
+  return { title: T('Settings'), buttons: parts };
 }
 
 function sabotageModal(itemId) {
@@ -74,7 +167,7 @@ function sabotageModal(itemId) {
     if (!item) return null;
     return {
       title: item.label,
-      note: 'Costs ' + item.cost + '. Who’s getting it?',
+      note: item.ask,
       buttons: item.who.map(function (w) {
         var b = btn('', w.name, function () {
           closeModal();
@@ -88,6 +181,29 @@ function sabotageModal(itemId) {
   };
 }
 
+// What a button from the server does: open something here, or send its message.
+function follow(b) {
+  if (b.open === 'history') openHistory();
+  else if (b.open === 'profile') openProfile();
+  else if (b.open === 'from') openModal(fromModal);
+  else net.send(b.send);
+}
+// "Are you sure?", as the latest view asks it. It closes when that button is gone or no longer asks.
+function confirmFirst(b) {
+  var same = JSON.stringify(b.send);
+  confirmModal(
+    function (v) {
+      var now = (v.ctl || []).filter(function (x) {
+        return x.confirm && JSON.stringify(x.send) === same;
+      })[0];
+      return now && now.confirm;
+    },
+    function () {
+      follow(b);
+    }
+  );
+}
+
 var lastTitle = '';
 
 // Hearts are updated in place, apart from the rest of the page, so the little pop isn't cut short by a redraw.
@@ -96,7 +212,7 @@ function heartButton(g) {
   var b = el('button', 'fav');
   b.type = 'button';
   b.setAttribute('data-game', g.id);
-  b.setAttribute('aria-label', 'Favorite ' + g.name);
+  b.setAttribute('aria-label', T('Favorite {game}', { game: g.name }));
   put(b, heart(false));
   b.onclick = function () {
     var on = favs.indexOf(g.id) < 0;
@@ -138,19 +254,15 @@ function draw(v) {
     put(
       c,
       btn('', b.label, function () {
-        function go() {
-          if (b.open === 'history') openHistory();
-          else net.send(b.send);
-        }
-        if (b.confirm) confirmModal(b.confirm, go);
-        else go();
+        if (b.confirm) confirmFirst(b);
+        else follow(b);
       })
     );
   });
   if (v.settings)
     put(
       c,
-      btn('', '\u2699\uFE0F Settings', function () {
+      btn('', '\u2699\uFE0F ' + T('Settings'), function () {
         openModal(settingsModal);
       })
     );
@@ -264,22 +376,26 @@ function draw(v) {
         o.quiet ? 'ghost' : '',
         o.label,
         function () {
-          if (o.open === 'profile') openProfile();
-          else net.send(o.send);
+          follow(o);
         },
         o.sub
       )
     );
   });
   if (v.kick && v.kick.length) {
-    c = el('div', 'kick', 'Remove someone: ');
+    c = el('div', 'kick', T('Remove someone:') + ' ');
     v.kick.forEach(function (k) {
       put(
         c,
         btn('', k.label, function () {
-          confirmModal({ title: 'Remove ' + k.label + '?', yes: 'Remove' }, function () {
-            net.send({ t: 'kick', id: k.id });
-          });
+          confirmModal(
+            function () {
+              return { title: T('Remove {name}?', { name: k.label }), yes: T('Remove') };
+            },
+            function () {
+              net.send({ t: 'kick', id: k.id });
+            }
+          );
         })
       );
     });
@@ -312,14 +428,33 @@ function rejoin(send) {
     me = keep.me(),
     oldToken = store('token');
   joining = !!((room && me) || oldToken);
-  if (room && me) send({ t: 'join', auto: true, code: room, me: me, seen: keep.seen(), since: keep.since(room) });
-  else if (oldToken) send({ t: 'join', auto: true, token: oldToken });
+  if (room && me)
+    send({
+      t: 'join',
+      auto: true,
+      code: room,
+      region: region(),
+      me: me,
+      seen: keep.seen(),
+      since: keep.since(room),
+    });
+  else if (oldToken) send({ t: 'join', auto: true, region: region(), token: oldToken });
 }
 function leaveRoom() {
   keep.room(null);
   store('token', null);
   location.href = '/'; // drops the socket and any code in the address
 }
+// Everything else is drawn again with the next view, from what draft() and the open sheet remember.
+function relabel() {
+  shown = '';
+  $('toast').style.display = 'none'; // it's in the old language, and nearly over
+  $('over').textContent = T('Reconnecting\u2026');
+  $('me').setAttribute('aria-label', T('Change your name, icon or color'));
+  $('horn').setAttribute('aria-label', T('Honk'));
+}
+setLang(startLang());
+relabel();
 var net = connect(rejoin, function (msg) {
   if (msg.t === 'err') toast(msg.m, 'bad');
   if (msg.t === 'say') toast(msg.m);
@@ -348,11 +483,12 @@ var net = connect(rejoin, function (msg) {
 });
 var nearRooms = [];
 
-setInterval(function () {
+function showTime() {
   var s = net.left();
-  $('timer').textContent = s === null ? '' : s === 'II' ? 'Paused' : s;
+  $('timer').textContent = s === null ? '' : s === 'II' ? T('Paused') : s;
   if (s === 0 && pad && !pad.sent) {
     pad.sent = true;
     pad.send();
   }
-}, 200);
+}
+setInterval(showTime, 200);

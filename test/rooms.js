@@ -177,6 +177,14 @@ run(async cleanup => {
   for (const bad of ['../../etc', '....', '', null, 5, {}, ['A'], 'A'.repeat(9999)])
     await (await phone(null, bad, 'Eve')).close();
   assert(!s.log().includes('!!'), s.log());
+  // Things that can't even be turned into text: logged, and the server goes on. An id has to be text, or the host couldn't
+  // remove its owner.
+  const odd = { toString: 1, valueOf: 1 };
+  for (const [code, more] of [[odd], [tvA.code, { name: odd }], [tvA.code, { me: { id: odd, token: odd } }]])
+    await (await phone(null, code, 'Eve', more)).close();
+  const listed = await phone(null, tvA.code, 'Lister', { me: { id: ['bbbbbbbb'], token: ['b'.repeat(24)] } });
+  assert(listed.me && listed.me.id !== 'bbbbbbbb' && typeof listed.me.id === 'string', 'joined with a list for an id');
+  await listed.close();
 
   // Old rooms are forgotten; the one from before there were many is brought in.
   const old = s.codes()[0];

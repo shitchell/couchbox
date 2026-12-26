@@ -1,5 +1,5 @@
 // Going over the edge: carry on the same way, slower and smaller. The winner glides to a stop and stays on.
-const { assert } = require('./helpers'),
+const { assert, english } = require('./helpers'),
   { games } = require('../games'),
   brawl = games.brawl;
 const players = ['a', 'b'].map(id => ({ id, name: id, color: '#000000', score: 0, prefs: {} })),
@@ -33,4 +33,13 @@ assert.equal(seen.at(-1).size, 0, 'never quite disappeared');
 assert(Math.hypot(seen[1].bx - seen[0].bx, seen[1].by - seen[0].by) > 5, 'the winner froze');
 for (const s of seen) assert(Math.hypot(s.bx, s.by) < s.R, 'the winner rolled off after winning');
 assert.equal(g.winner, 'b');
+// What phones say about the next round, while there is one: won points, fell off, just joined.
+const notes = () => {
+  const late = { id: 'late', color: '#000000' },
+    say = (phase, p) => english(brawl.phone({ ...c, g: { ...g, phase } }, p)).note;
+  return [say('reveal', players[1]), say('fight', players[0]), say('fight', late)];
+};
+assert.deepEqual(notes(), ['Next round coming up', 'You’re out until the next round.', 'You start next round.']);
+g.n = 5;
+assert.deepEqual(notes(), ['Look at the TV!', 'Look at the TV!', 'This is the last round, so enjoy the show.']);
 console.log('PASS');

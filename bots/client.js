@@ -2,7 +2,7 @@
 // c.up says whether it's in the room right now. ready(): when it may go in, asked each time it connects.
 // Used by the bots and by test/sim.js.
 // options: {url, tv} or {url, code, name, bot}, or {url, visit} to only look at what somebody without a room sees
-// on: {visitor(v), view(m), frame(f), error(text), joined(me), gone(reason)}; m is the server's whole message: v, uid, paused, deadline, now
+// on: {message(m), which is everything, or: visitor(v), view(m), frame(f), error(text), joined(me), gone(reason)}; m is the server's whole message: v, uid, paused, deadline, now
 const WebSocket = require('ws');
 const SILENT = 15000, // the server says something at least every 4 seconds
   RETRY = 100, // and twice as long after each failure
@@ -42,6 +42,7 @@ module.exports = function connect({ url, code, name, tv, visit, bot, ready = () 
     ws.on('message', data => {
       heard();
       const m = JSON.parse(data);
+      call('message', m);
       if (m.t === 'f') {
         c.f = m.f;
         call('frame', m.f);

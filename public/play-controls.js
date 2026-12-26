@@ -12,7 +12,7 @@ function stickForm(m, s) {
   var padEl = el('div', 'stick pad'),
     base = el('div', 'base'),
     knob = el('div', 'knob'),
-    dash = el('button', 'dash', 'DASH!'),
+    dash = el('button', 'dash', T('DASH!')),
     id = null,
     o, // the center, on the page
     R = s.travel,
@@ -84,6 +84,7 @@ function slingForm(m, s) {
     o = null,
     id = null,
     fire,
+    aim = draft('aim', s.k),
     bs = [],
     d = Math.min(2, window.devicePixelRatio || 1),
     W,
@@ -106,20 +107,20 @@ function slingForm(m, s) {
         });
         act({ weapon: armed, k: s.k });
       },
-      w.left === null ? 'unlimited' : w.left + ' left'
+      w.left === null ? T('unlimited') : T('{n} left', { n: w.left })
     );
     b.disabled = w.left === 0;
     bs.push(b);
     put(row, b);
   });
-  fire = btn('fire', 'Pull back to aim', function () {
+  fire = btn('fire', T('Pull back to aim'), function () {
     act({ fire: 1, weapon: armed, x: stick.x, y: stick.y, k: s.k });
   });
   fire.disabled = true;
   function walk(label, dir) {
     var b = el('button', 'ghost walk', label);
     b.type = 'button';
-    b.setAttribute('aria-label', dir < 0 ? 'Walk left' : 'Walk right');
+    b.setAttribute('aria-label', dir < 0 ? T('Walk left') : T('Walk right'));
     function go(v) {
       return function (e) {
         e.preventDefault();
@@ -138,7 +139,7 @@ function slingForm(m, s) {
     row,
     cv,
     put(el('div', 'pair guns'), walk('\u25c0', -1), fire, walk('\u25b6', 1)),
-    el('p', 'small', 'Health: ' + s.hp)
+    el('p', 'small', T('Health: {n}', { n: s.hp }))
   );
   W = cv.clientWidth * d;
   H = cv.clientHeight * d;
@@ -146,6 +147,15 @@ function slingForm(m, s) {
   cv.height = H;
   x = cv.getContext('2d');
   stick = { x: 0, y: 0, w: 0, sent: '0,0,0' };
+  if (aim) {
+    stick.x = aim[0];
+    stick.y = aim[1];
+    aimed();
+  }
+  function aimed() {
+    fire.disabled = false;
+    fire.textContent = T('FIRE!');
+  }
   function paint() {
     var cx = W / 2,
       cy = H / 2,
@@ -185,10 +195,10 @@ function slingForm(m, s) {
       x.stroke();
       x.fillStyle = '#fff';
       x.textAlign = 'left';
-      x.fillText('Power ' + Math.round(l * 100) + '%', 12 * d, 24 * d);
+      x.fillText(T('Power {n}%', { n: Math.round(l * 100) }), 12 * d, 24 * d, W - 24 * d);
     } else {
       x.fillStyle = '#a79be0';
-      x.fillText('Drag back like a slingshot', cx, H - 14 * d);
+      x.fillText(T('Drag back like a slingshot'), cx, H - 14 * d, W - 24 * d);
     }
     x.fillStyle = s.color;
     x.beginPath();
@@ -214,12 +224,13 @@ function slingForm(m, s) {
     }
     stick.x = Math.round(X * 100) / 100;
     stick.y = Math.round(Y * 100) / 100;
-    fire.disabled = false;
-    fire.textContent = 'FIRE!';
+    aimed();
     paint();
   };
   cv.onpointerup = cv.onpointercancel = function (e) {
-    if (e.pointerId === id) id = null;
+    if (e.pointerId !== id) return;
+    id = null;
+    if (stick.x || stick.y) draft('aim', s.k, [stick.x, stick.y]);
   }; // the aim stays put when you let go
   paint();
   act({ weapon: armed, k: s.k });
@@ -241,7 +252,7 @@ function swipeForm(m, s) {
     id = null,
     from,
     was = null; // the direction already sent for this stretch
-  put(pad, arrow, el('div', 'hint', 'Swipe to turn'));
+  put(pad, arrow, el('div', 'hint', T('Swipe to turn')));
   put(m, pad);
   arrow.style.color = s.color;
   noGestures(pad);

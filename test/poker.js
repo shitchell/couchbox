@@ -1,9 +1,12 @@
 // Hand ranking against known cases and a brute-force count, side pots, then thousands of random hands checking every chip.
-const { best, score, deck, choose } = require('../games/cards'),
+const { best, called, score, deck, choose } = require('../games/cards'),
+  { english } = require('./helpers'),
+  say = require('../games/say'),
   { games } = require('../games'),
   G = games.poker,
   assert = require('assert'),
-  H = s => s.split(' ');
+  H = s => s.split(' '),
+  name = hand => english(called(hand).name);
 const order = [
   '7h 5d 4s 3c 2h',
   'Ah Kd 9s 5c 3h',
@@ -30,7 +33,7 @@ order.forEach((v, i) => {
   if (i) assert(v > order[i - 1], 'order ' + i);
 });
 assert.equal(score(H('Ah Kd 9s 5c 3h')).v, score(H('As Kc 9d 5h 3d')).v, 'suits never matter');
-assert(/Royal/.test(score(H('Th Jh Qh Kh Ah')).name));
+assert(/Royal/.test(name(score(H('Th Jh Qh Kh Ah')))));
 if (!process.env.FAST) {
   const n = {},
     d = deck();
@@ -63,16 +66,40 @@ if (!process.env.FAST) {
     go(real);
     assert.equal(score([...real, ...['2h', '2s'].slice(0, w)], '2').v, top, 'wild ' + real);
   }
-  assert(/Five Aces/.test(score(H('Ah Ad As 2c 2h'), '2').name));
-  assert(/Five Aces/.test(score(H('Ah 2d 2s 2c 2h'), '2').name));
+  assert(/Five Aces/.test(name(score(H('Ah Ad As 2c 2h'), '2'))));
+  assert(/Five Aces/.test(name(score(H('Ah 2d 2s 2c 2h'), '2'))));
 }
-assert(/^Flush/.test(best(H('Ah 2h'), H('3h 9h Kh 4d 5s')).name));
-assert(!/^Flush/.test(best(H('Ah Kd Qd Js'), H('3h 9h Kh 4h 5s'), { use: 2 }).name), 'Omaha: one heart is not a flush');
-assert(/^Pair of Aces/.test(best(H('As Ad Ah Ac'), H('3h 9s Kd 4c 7s'), { use: 2 }).name), 'Omaha: only two aces play');
+assert(/^Flush/.test(name(best(H('Ah 2h'), H('3h 9h Kh 4d 5s')))));
+assert(
+  !/^Flush/.test(name(best(H('Ah Kd Qd Js'), H('3h 9h Kh 4h 5s'), { use: 2 }))),
+  'Omaha: one heart is not a flush'
+);
+assert(
+  /^Pair of Aces/.test(name(best(H('As Ad Ah Ac'), H('3h 9s Kd 4c 7s'), { use: 2 }))),
+  'Omaha: only two aces play'
+);
 const P = (p, f = {}) => G.pots(p, f).map(x => x.n + ':' + x.who.join(''));
 assert.deepEqual(P({ a: 100, b: 300, c: 300 }), ['300:abc', '400:bc']);
 assert.deepEqual(P({ a: 50, b: 200, c: 500 }), ['150:abc', '300:bc', '300:c']);
 assert.deepEqual(P({ a: 100, b: 100, c: 40 }, { c: 1 }), ['240:ab']);
+// What a hand is called, on its own and in "Ann wins 500 with …".
+for (const [cards, alone, inside = alone] of [
+  ['Ah Kd 9s 5c 3h', 'Ace high'],
+  ['Th Td 9s 5c 3h', 'Pair of 10s', 'a pair of 10s'],
+  ['Kh Kd 3s 3c 2h', 'Two pair, Kings and 3s'],
+  ['Jh Jd Js 5c 3h', 'Three Jacks'],
+  ['Ah 2d 3s 4c 5h', 'Straight, 5 high', 'a straight, 5 high'],
+  ['Ah 3h 4h 5h 7h', 'Flush, Ace high', 'a flush, Ace high'],
+  ['2h 2d 2s Qc Qh', 'Full house, 2s over Queens', 'a full house, 2s over Queens'],
+  ['2h 2d 2s 2c 3h', 'Four 2s'],
+  ['9h Th Jh Qh Kh', 'Straight flush, King high', 'a straight flush, King high'],
+  ['Th Jh Qh Kh Ah', 'Royal flush'],
+])
+  assert.deepEqual(english(called(score(H(cards)))), { name: alone, as: inside });
+assert.deepEqual(english(called(score(H('Ah 2d 9s 5c 3h'), '2'))), {
+  name: 'Pair of Aces (wild)',
+  as: 'a pair of Aces (wild)',
+});
 function world(n, o, banks) {
   let now = 0;
   const ps = Array.from({ length: n }, (_, i) => ({
@@ -210,6 +237,39 @@ for (const kind of ['holdem', 'omaha', 'draw', 'wild'])
     [5000, 5000, 500],
     'ending early must refund bets'
   );
+}
+// Who won, with what and how much: whole sentences in both languages, without looking at the English words.
+{
+  const w = world(2, { kind: 'holdem', buy: 'mid', len: 'short' }),
+    { tl } = say.words,
+    real = tl.ui;
+  w.wait(61);
+  w.wait(15);
+  const { h } = w.g,
+    msg = lang => say.render(lang, G.tv(w.c)).poker.msg;
+  h.board = H('Ah 9d 8c 4s 3h');
+  h.hole = { p0: H('As Kd'), p1: H('Qs Jd') };
+  h.step = 3;
+  tl.ui = {
+    '{name} wins {points} with {hand}!': 'Panalo si {name} ng {points}, may {hand}!',
+    'a pair of {cards}': 'pares na {cards}',
+    Aces: 'Alas',
+  };
+  for (let i = 0; w.g.phase === 'bet' && i < 9; i++)
+    G.action(w.c, w.c.byId(h.cur), { k: w.g.n + '.' + h.seq, do: 'call' });
+  assert.equal(w.g.phase, 'show');
+  assert.equal(msg('en'), `N0 wins ${h.total} with a pair of Aces!`);
+  assert.equal(msg('tl'), `Panalo si N0 ng ${h.total}, may pares na Alas!`);
+  // Saved by older code: the name is plain text, and there's no other form of it.
+  const { as, name } = h;
+  delete h.as;
+  h.name = { p0: 'Pair of Aces', p1: 'Ace high' };
+  assert.equal(msg('en'), `N0 wins ${h.total} with Pair of Aces!`);
+  Object.assign(h, { as, name, show: false });
+  assert.equal(msg('en'), `N0 wins ${h.total}!`);
+  h.won = { p0: 50, p1: 50 };
+  assert.equal(msg('en'), `N0 & N1 split ${h.total}!`);
+  tl.ui = real;
 }
 console.log(
   hands,

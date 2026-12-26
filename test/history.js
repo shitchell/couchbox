@@ -1,4 +1,5 @@
 // Head-to-head records, tracked by id through name changes, and what each game notes about pairs.
+global.T = (text, values) => text.replace(/\{(\w+)\}/g, (_, k) => values[k]); // as in public/common.js, in English
 const { assert } = require('./helpers'),
   summarize = require('../public/history'),
   { note } = require('../games/lib');

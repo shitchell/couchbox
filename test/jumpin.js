@@ -59,12 +59,11 @@ run(async cleanup => {
       if (s.state().screen !== 'game') break;
       assert.equal(c.view.title, 'There’s a game on!');
       c.say({ t: 'sit' });
-      await sleep(60);
+      await until(() => !/game on|watching/.test(c.view.title), 'a way in (' + g.phase + ')', 3000);
       const st = s.state(),
         p = st.players.find(p => p.name === c.name);
       if (st.screen === 'game' && !games[id].ownBank && st.g.waiting.includes(p.id))
         assert(games[id].busy, 'left waiting');
-      assert(!/game on|watching/.test(c.view.title), 'still outside: ' + c.view.title);
       c.phase = g.phase;
     }
     await sleep(15);

@@ -1,6 +1,7 @@
 // Game menu: everybody votes. The first vote starts a countdown; when it ends (or everyone has voted) the top pick plays.
 const { votersFor, who } = require('./lib'),
-  { rotate } = require('./items');
+  { rotate } = require('./items'),
+  say = require('./say');
 const WAIT = 20,
   SHOW = 3.5;
 const on = c => c.all.filter(c.isOn),
@@ -18,7 +19,7 @@ exports.open = c => {
 exports.vote = (c, p, id) => {
   const m = c.S.menu;
   if (m.result) return;
-  if (!okay(c, id)) return c.games[id] ? 'That one needs ' + c.games[id].min + ' players' : undefined;
+  if (!okay(c, id)) return c.games[id] ? say('That one needs {n} players', { n: c.games[id].min }) : undefined;
   m.votes[p.id] = id;
   if (!m.deadline) m.deadline = c.now + (WAIT * 1000) / c.speed;
 };
@@ -59,7 +60,7 @@ const cards = (c, order) => [
     const { name, blurb, min, color } = c.games[id];
     return { id, name, sub: blurb, min, color, off: !okay(c, id) };
   }),
-  { id: 'random', name: 'Surprise me', sub: 'Play a random game', min: 0, color: '#b8860b', off: false },
+  { id: 'random', name: say('Surprise me'), sub: say('Play a random game'), min: 0, color: '#b8860b', off: false },
 ];
 exports.tv = c => {
   const m = c.S.menu || { votes: {} };
@@ -78,15 +79,15 @@ exports.phone = (c, p) => {
     known = (m.order || []).filter(id => c.games[id]),
     order = known.concat(ranked(c).filter(id => !known.includes(id))), // a game added while the menu is up goes last
     mine = m.votes[p.id];
-  if (m.result) return { title: c.games[m.result.id].name + '!', note: 'Here we go…' };
+  if (m.result) return { title: c.games[m.result.id].name + '!', note: say('Here we go…') };
   return {
-    title: 'What should we play?',
-    note: mine ? 'Tap another to change your vote' : 'Everybody votes. Tap your pick!',
+    title: say('What should we play?'),
+    note: mine ? say('Tap another to change your vote') : say('Everybody votes. Tap your pick!'),
     favs: p.favs,
     cards: cards(c, order).map(x => ({
       id: x.id,
       name: x.name,
-      sub: x.off ? 'Needs ' + x.min + ' players' : x.sub,
+      sub: x.off ? say('Needs {n} players', { n: x.min }) : x.sub,
       color: x.color,
       on: x.id === mine,
       off: x.off,

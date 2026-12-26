@@ -1,6 +1,7 @@
 // Pin Drop's scoring: knowing the town has to beat any trick, and obscure chain locations have to pay.
 process.env.GEO_DIR = process.env.GEO_DIR || require('./helpers').MAP_DIR;
-const { assert } = require('./helpers'),
+const { assert, english } = require('./helpers'),
+  fs = require('fs'),
   maps = require('../geo'),
   geo = maps.open({ key: maps.latest() }),
   { games } = require('../games'),
@@ -29,7 +30,8 @@ assert(res.a.with === 1 && !res.c.with);
 
 // Whole games on a real map: somebody who always pins the middle, against somebody half a mile off every time.
 assert(geo.fresh(), 'run geo-fetch.js first');
-const total = { middle: 0, local: 0 },
+const { data } = geo,
+  total = { middle: 0, local: 0 },
   GAMES = 60;
 let rounds = 0;
 const S = { used: {}, prefs: {} };
@@ -72,5 +74,67 @@ for (let i = 0; i < GAMES; i++) {
 const each = id => Math.round(total[id] / rounds);
 console.log('points a round: always the middle', each('middle') + ', half a mile off', each('local'));
 assert(each('middle') < 160 && each('local') > 2.5 * each('middle'), 'pinning the middle pays too well');
-console.log('PASS');
-process.exit(0);
+// Every kind of place has a text for the TV.
+for (const kind of [...require('../geo/map').KINDS, 'street'])
+  assert.equal(english(pin._.KINDS[kind]), '(' + kind + ')', 'no text for ' + kind);
+
+// Whole sentences for sharing a branch of a chain.
+const ann = { id: 'ann', prefs: { units: 'metric' } },
+  told = r =>
+    english(
+      pin.phone({ g: { phase: 'reveal', res: r ? { ann: { m: 100, pts: 500, ...r } } : {} }, geo, settings: {} }, ann)
+    ).note;
+assert.deepEqual(
+  [told({}), told({ with: 0 }), told({ with: 1 }), told({ with: 2 }), told(null)],
+  [
+    'You were 100 m away',
+    'You were 100 m away',
+    'You were 100 m away, but someone else picked that one too',
+    'You were 100 m away, but 2 others picked that one too',
+    'Look at the TV!',
+  ]
+);
+
+// What goes wrong with the map services is for the log. The host's phone only gets sentences.
+(async () => {
+  const BUSY = 'The map service is busy right now. Try again in a minute.',
+    json = x => new Response(JSON.stringify(x)),
+    realFetch = global.fetch,
+    before = fs.readdirSync(maps.dir).length;
+  // place, map: what the services answer.
+  async function search(place, map) {
+    global.fetch = async url => {
+      const answer = String(url).includes('interpreter') ? map : place;
+      if (answer instanceof Error) throw answer;
+      return answer.clone();
+    };
+    const g = maps.open({});
+    await g.search('Somewhere', 4);
+    assert.equal(g.state, 'error');
+    const message = english(pin.phone({ g: { phase: 'locate' }, geo: g, lead: ann, settings: {} }, ann)).note;
+    assert.equal(message, english(g.msg));
+    return message;
+  }
+  const found = json([{ lat: '1.5', lon: '2.5' }]),
+    refused = () => new Response('', { status: 429 });
+  assert.equal(await search(refused()), BUSY);
+  assert.equal(await search(new DOMException('The operation was aborted due to timeout', 'TimeoutError')), BUSY);
+  assert.equal(await search(new Response('<html>')), BUSY);
+  assert.equal(await search(found, refused()), BUSY);
+  assert.equal(await search(found, json({ elements: [], remark: 'runtime error: Query timed out' })), BUSY);
+  assert.equal(
+    await search(found, json({ elements: [] })),
+    'Not enough mapped around there. Try a bigger area.',
+    'the sea'
+  );
+  assert.equal(await search(json([])), 'Couldn’t find that place. Try adding the province, state or country.');
+  assert.equal(await search(json([{ lat: 'x', lon: 'y' }])), 'That location made no sense');
+  global.fetch = realFetch;
+  assert.equal(fs.readdirSync(maps.dir).length, before);
+  assert(geo.data === data && geo.fresh(), 'the good map should still be there');
+  console.log('PASS');
+  process.exit(0);
+})().catch(e => {
+  console.error(e);
+  process.exit(1);
+});

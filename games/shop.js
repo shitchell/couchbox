@@ -1,6 +1,8 @@
 // Power-ups and sabotage: one of each per person per game, priced at 5% of your bank (so it costs the leader most).
+// did({name, who}): what the TV says when it's bought. to: what the victim's phone says.
 // fx lives in g.fx[effect][playerId]. ok(c, target) says when it can be used.
-const { num, who } = require('./lib');
+const { num, who } = require('./lib'),
+  say = require('./say');
 const fx = (g, k) => {
   g.fx = g.fx || {};
   return (g.fx[k] = g.fx[k] || {});
@@ -12,9 +14,9 @@ const flip = {
   id: 'flip',
   bad: true,
   icon: '🔄',
-  label: 'Flip their controls',
-  did: 'flipped the controls on',
-  to: 'Your controls are backwards!',
+  label: say('Flip their controls'),
+  did: names => say('{name} flipped the controls on {who}!', names),
+  to: say('Your controls are backwards!'),
   use: (c, t) => {
     fx(c.g, 'flip')[t.id] = soon(c);
   },
@@ -23,9 +25,9 @@ const mono = ok => ({
   id: 'mono',
   bad: true,
   icon: '🖍️',
-  label: 'Only one color',
-  did: 'took away the crayons from',
-  to: 'You only get one color!',
+  label: say('Only one color'),
+  did: names => say('{name} took away the crayons from {who}!', names),
+  to: say('You only get one color!'),
   ok,
   use: (c, t) => {
     fx(c.g, 'mono')[t.id] = 1 + Math.floor(Math.random() * 5);
@@ -36,8 +38,8 @@ const ITEMS = {
     {
       id: 'turbo',
       icon: '⚡',
-      label: 'Turbo dash',
-      did: 'bought a turbo dash',
+      label: say('Turbo dash'),
+      did: names => say('{name} bought a turbo dash!', names),
       ok: (c, t) => ['ready', 'fight'].includes(c.g.phase) && c.g.b[t.id] && !c.g.b[t.id].out,
       use: (c, t) => {
         fx(c.g, 'turbo')[t.id] = 1;
@@ -49,8 +51,8 @@ const ITEMS = {
     {
       id: 'boots',
       icon: '👟',
-      label: 'Speed boots',
-      did: 'bought speed boots',
+      label: say('Speed boots'),
+      did: names => say('{name} bought speed boots!', names),
       ok: (c, t) => ['ready', 'run'].includes(c.g.phase) && c.g.b[t.id] && !c.g.b[t.id].out,
       use: (c, t) => {
         fx(c.g, 'boots')[t.id] = 1;
@@ -62,8 +64,8 @@ const ITEMS = {
     {
       id: 'ghost',
       icon: '👻',
-      label: 'Ghost mode',
-      did: 'turned into a ghost',
+      label: say('Ghost mode'),
+      did: names => say('{name} turned into a ghost!', names),
       ok: (c, t) => c.g.phase === 'play' && !!c.g.s[t.id] && c.g.s[t.id].body.length > 0,
       use: (c, t) => {
         fx(c.g, 'ghost')[t.id] = soon(c);
@@ -75,8 +77,8 @@ const ITEMS = {
     {
       id: 'ammo',
       icon: '📦',
-      label: '+1 Big One, +1 Cluster',
-      did: 'restocked the big guns',
+      label: say('+1 Big One, +1 Cluster'),
+      did: names => say('{name} restocked the big guns!', names),
       ok: (c, t) => c.g.phase === 'aim' && c.g.b[t.id] && c.g.b[t.id].hp > 0 && !c.g.b[t.id].fired,
       use: (c, t) => {
         c.g.b[t.id].ammo.big++;
@@ -87,9 +89,9 @@ const ITEMS = {
       id: 'wobble',
       bad: true,
       icon: '🥴',
-      label: 'Wobble their next shot',
-      did: 'gave wobbly hands to',
-      to: 'Your next shot will wobble!',
+      label: say('Wobble their next shot'),
+      did: names => say('{name} gave wobbly hands to {who}!', names),
+      to: say('Your next shot will wobble!'),
       ok: (c, t) => c.g.phase === 'aim' && c.g.b[t.id] && c.g.b[t.id].hp > 0,
       use: (c, t) => {
         fx(c.g, 'wobble')[t.id] = 1;
@@ -100,8 +102,8 @@ const ITEMS = {
     {
       id: 'half',
       icon: '✂️',
-      label: '50/50',
-      did: 'used a 50/50',
+      label: say('50/50'),
+      did: names => say('{name} used a 50/50!', names),
       ok: (c, t) => c.g.phase === 'ask' && !c.g.votes[t.id],
       use: (c, t) => {
         const g = c.g,
@@ -117,9 +119,9 @@ const ITEMS = {
       id: 'ice',
       bad: true,
       icon: '❄️',
-      label: 'Freeze their buttons',
-      did: 'froze',
-      to: 'You’re frozen!',
+      label: say('Freeze their buttons'),
+      did: names => say('{name} froze {who}!', names),
+      to: say('You’re frozen!'),
       ok: (c, t) => c.g.phase === 'ask' && !c.g.votes[t.id],
       use: (c, t) => {
         fx(c.g, 'ice')[t.id] = soon(c);
@@ -147,24 +149,29 @@ exports.list = (c, p) => {
     .map(i => ({
       id: i.id,
       bad: !!i.bad,
-      label: i.icon + ' ' + i.label,
-      cost: cost(p) ? num(cost(p)) + ' points' : 'free',
+      label: say.join(' ', i.icon, i.label),
+      cost: cost(p) ? say('{n} points', { n: num(cost(p)) }) : say('free'),
+      ask: !i.bad
+        ? null
+        : cost(p)
+          ? say('Costs {n} points. Who’s getting it?', { n: num(cost(p)) })
+          : say('It’s free. Who’s getting it?'),
       who: i.bad ? targets(c, p, i).map(t => ({ id: t.id, ...who(t) })) : null,
     }));
 };
 exports.buy = (c, p, m) => {
-  // returns an error string, or {tv, to, say}
+  // returns a text (what's wrong), or {tv, to, say}
   const i = (ITEMS[c.S.gameId] || []).find(x => x.id === m.item),
     offer = i && exports.list(c, p).find(x => x.id === i.id);
-  if (!offer) return 'Too late for that one';
+  if (!offer) return say('Too late for that one');
   const t = i.bad ? targets(c, p, i).find(x => x.id === m.who) : p;
-  if (!t) return 'You can’t get them right now';
+  if (!t) return say('You can’t get them right now');
   p.bank = (p.bank || 0) - cost(p);
   c.g.shop = c.g.shop || {};
   (c.g.shop[p.id] = c.g.shop[p.id] || {})[slot(i)] = i.id;
   i.use(c, t);
   return {
-    tv: p.name + ' ' + i.did + (i.bad ? ' ' + t.name : '') + '!',
+    tv: i.did({ name: p.name, who: t.name }),
     color: p.color,
     to: i.bad ? t.id : null,
     say: i.bad ? i.to : null,

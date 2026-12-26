@@ -11,7 +11,7 @@ function draft(kind, key, value) {
   } catch (e) {}
   return old && old[0] === id ? old[1] : null;
 }
-var nearCode = null; // {input, note, touched} while the join form is up
+var nearCode = null; // {input, name, note, choices, touched: it has a code you chose, typed: ...yourself} while the join form is up
 
 function fillNear(rooms) {
   // never overwrite something typed or scanned
@@ -29,51 +29,94 @@ function fillNear(rooms) {
             nearCode.input.value = r.code;
             nearCode.touched = true;
           },
-          r.players + (r.players === 1 ? ' player' : ' players')
+          r.players === 1 ? T('1 player') : T('{n} players', { n: r.players })
         )
       );
     });
-  if (nearCode.touched) return;
-  nearCode.input.value = only;
-  nearCode.note.textContent = only ? 'Found a game on your network!' : rooms.length > 1 ? 'Games on your network:' : '';
+  if (!nearCode.touched) nearCode.input.value = only;
+  if (nearCode.typed) return;
+  nearCode.note.textContent = only
+    ? T('Found a game on your network!')
+    : rooms.length > 1
+      ? T('Games on your network:')
+      : '';
+}
+// Before you're in a room: your saved player's language, or what was tapped here before, or the browser's.
+function startLang() {
+  var mine = keep.me();
+  if (mine) return (mine.prefs || {}).lang;
+  return store('lang') || (/^(fil|tl)\b/i.test(navigator.language) ? 'tl' : 'en');
+}
+// Such as PH, from fil-PH: a hint for where you're from.
+function region() {
+  var found = /^[a-z]{2,3}(-[a-z]{4})?-([a-z]{2})(-|$)/i.exec(navigator.language);
+  return found ? found[2].toUpperCase() : undefined;
+}
+function langButtons() {
+  var row = el('div', 'picks');
+  row.setAttribute('role', 'group');
+  row.setAttribute('aria-label', T('Language'));
+  Object.keys(LANGUAGES).forEach(function (id) {
+    var b = btn('ghost' + (id === lang ? ' on' : ''), LANGUAGES[id], function () {
+      store('lang', id);
+      if (!setLang(id)) return;
+      relabel();
+      draw({ join: true, near: nearRooms });
+      $('main').querySelector('.picks .on').focus();
+    });
+    b.setAttribute('aria-pressed', id === lang ? 'true' : 'false');
+    put(row, b);
+  });
+  return row;
 }
 function joinForm() {
   var m = clear($('main')),
+    old = nearCode, // only the language changed: keep what's filled in
     q = /[?&]c=([A-Za-z]+)/.exec(location.search),
     code = el('input', 'codein'),
     name = el('input'),
-    tv = el('a', '', 'This screen is the TV');
-  code.placeholder = 'CODE';
+    tv = el('a', '', T('This screen is the TV'));
+  code.placeholder = T('CODE');
   code.maxLength = 4;
-  code.value = q ? q[1].toUpperCase() : '';
+  code.value = old ? old.input.value : q ? q[1].toUpperCase() : '';
   code.setAttribute('autocapitalize', 'characters');
   code.autocomplete = 'off';
   code.setAttribute('autocorrect', 'off');
-  code.setAttribute('aria-label', 'Room code');
-  name.placeholder = 'Your name';
+  code.setAttribute('aria-label', T('Room code'));
+  name.placeholder = T('Your name');
   name.maxLength = 12;
-  name.value = (keep.me() || {}).name || store('name') || '';
+  name.value = old ? old.name.value : (keep.me() || {}).name || store('name') || '';
   name.autocomplete = 'off';
-  name.setAttribute('aria-label', 'Your name');
+  name.setAttribute('aria-label', T('Your name'));
   tv.href = '/tv';
-  nearCode = { input: code, note: el('p', 'near'), choices: el('div', 'pair nearby'), touched: !!q };
+  nearCode = {
+    input: code,
+    name: name,
+    note: el('p', 'near'),
+    choices: el('div', 'pair nearby'),
+    touched: old ? old.touched : !!q,
+    typed: old ? old.typed : !!q,
+  };
   code.oninput = function () {
-    nearCode.touched = true;
+    nearCode.touched = nearCode.typed = true;
     nearCode.note.textContent = '';
   };
   put(
     m,
+    langButtons(),
     el('h1', 'logo', 'Couchbox'),
     nearCode.note,
     nearCode.choices,
     code,
     name,
-    btn('', 'Join', function () {
+    btn('', T('Join'), function () {
       store('name', name.value);
       net.send({
         t: 'join',
         code: code.value,
         name: name.value,
+        lang: lang,
+        region: region(),
         me: keep.me() || undefined,
         seen: keep.seen(),
         since: keep.since(code.value.toUpperCase()),
@@ -95,7 +138,7 @@ function textForm(m, i) {
   put(
     m,
     t,
-    btn('', 'Send', function () {
+    btn('', T('Send'), function () {
       act({ text: t.value, key: i.key });
     })
   );
@@ -111,7 +154,7 @@ function drawForm(m, d) {
   var cv = el('canvas', 'pad'),
     inks = el('div', 'inks'),
     list = draft('art', d.key) || [],
-    ink = 0,
+    ink = draft('ink', d.key) || 0,
     cur = null;
   cv.width = cv.height = 800;
   function redraw() {
@@ -151,16 +194,17 @@ function drawForm(m, d) {
   };
   if (d.mono != null) {
     ink = d.mono;
-    put(inks, el('p', '', 'Sabotaged! One color only.'));
+    put(inks, el('p', '', T('Sabotaged! One color only.')));
     inks.style.color = INK[ink];
   } else
     INK.forEach(function (c, i) {
-      var b = btn(i ? '' : 'on', '', function () {
+      var b = btn(i === ink ? 'on' : '', '', function () {
         ink = i;
+        draft('ink', d.key, i);
         for (var j = 0; j < inks.children.length; j++) inks.children[j].className = j === i ? 'on' : '';
       });
       b.style.background = c;
-      b.setAttribute('aria-label', 'Color ' + (i + 1));
+      b.setAttribute('aria-label', T('Color {n}', { n: i + 1 }));
       put(inks, b);
     });
   put(
@@ -169,11 +213,11 @@ function drawForm(m, d) {
     inks,
     put(
       el('div', 'pair'),
-      btn('ghost', 'Undo', function () {
+      btn('ghost', T('Undo'), function () {
         list.pop();
         redraw();
       }),
-      btn('', 'Done!', function () {
+      btn('', T('Done!'), function () {
         act({ drawing: list, key: d.key });
       })
     )
@@ -194,20 +238,26 @@ function gps(r) {
       net.send({ t: 'geo', lat: p.coords.latitude, lon: p.coords.longitude, r: r });
     },
     function (e) {
-      toast('No luck: ' + e.message, 'bad');
+      toast(
+        e.code === 1
+          ? T('Your phone won\u2019t share its location. Type a place instead.')
+          : T('Your phone can\u2019t find where it is. Type a place instead.'),
+        'bad'
+      );
     },
     { timeout: 15000, maximumAge: 600000 }
   );
 }
 
 function locateForm(m, l) {
-  var r = 4,
+  var r = draft('radius', '') || 4,
     row = el('div', 'pair'),
     inp = el('input'),
     all = [];
   l.radii.forEach(function (o) {
     var b = btn('ghost' + (o.miles === r ? ' on' : ''), o.label, function () {
       r = o.miles;
+      draft('radius', '', r);
       all.forEach(function (x) {
         x.className = 'ghost' + (x === b ? ' on' : '');
       });
@@ -215,7 +265,7 @@ function locateForm(m, l) {
     all.push(b);
     put(row, b);
   });
-  inp.placeholder = 'Town, postal code or address';
+  inp.placeholder = T('Town, postal code or address');
   inp.maxLength = 80;
   inp.setAttribute('aria-label', inp.placeholder);
   inp.value = draft('place', '') || '';
@@ -224,33 +274,29 @@ function locateForm(m, l) {
   };
   put(
     m,
-    el('p', '', 'How far out should we go?'),
+    el('p', '', T('How far out should we go?')),
     row,
     l.guess
       ? btn(
           '',
-          'Use ' + l.guess,
+          T('Use {place}', { place: l.guess }),
           function () {
             net.send({ t: 'geo', guess: 1, r: r });
           },
-          'A guess from your internet connection'
+          T('A guess from your internet connection')
         )
       : null,
     window.isSecureContext && navigator.geolocation
-      ? btn('ghost', 'Use my phone\u2019s GPS', function () {
+      ? btn('ghost', T('Use my phone\u2019s GPS'), function () {
           gps(r);
         })
       : null,
-    el('p', '', 'Or, for a better aim:'),
+    el('p', '', T('Or, for a better aim:')),
     inp,
-    btn('ghost', 'Use this place', function () {
+    btn('ghost', T('Use this place'), function () {
       net.send({ t: 'geo', q: inp.value, r: r });
     }),
-    el(
-      'p',
-      'small',
-      'Only an approximate location (about half a mile) is used to fetch the map and photos. A typed place is looked up on OpenStreetMap.'
-    )
+    l.note ? el('p', 'small', l.note) : null // what we do with it
   );
 }
 
@@ -258,53 +304,72 @@ function locateForm(m, l) {
 function openProfile() {
   var chosen = me.icon,
     color = me.color,
-    swatches = el('div', 'swatches'),
-    name = el('input'),
-    grid = el('div', 'faces');
+    name = el('input');
   name.value = me.name;
   name.maxLength = 12;
   name.autocomplete = 'off';
-  name.setAttribute('aria-label', 'Your name');
-  Object.keys(AVATARS).forEach(function (id) {
-    var b = btn(id === chosen ? 'on' : '', '', function () {
-      chosen = id;
-      [].forEach.call(grid.children, function (x) {
+  // What's chosen so far is kept above, because this is drawn again when the language changes.
+  openModal(function profile(v) {
+    var swatches = el('div', 'swatches'),
+      grid = el('div', 'faces'),
+      from = mySetting(v, 'from');
+    name.setAttribute('aria-label', T('Your name'));
+    Object.keys(AVATARS).forEach(function (id) {
+      var b = btn(id === chosen ? 'on' : '', '', function () {
+        chosen = id;
+        only(grid, b);
+      });
+      b.setAttribute('aria-label', id);
+      put(grid, put(b, face({ icon: id, color: color })));
+    });
+    function only(row, b) {
+      [].forEach.call(row.children, function (x) {
         x.className = x === b ? 'on' : '';
       });
-    });
-    b.setAttribute('aria-label', id);
-    put(grid, put(b, face({ icon: id, color: color })));
-  });
-  // Each icon shows in the chosen color.
-  function recolor() {
-    [].forEach.call(grid.children, function (b, i) {
-      b.replaceChild(face({ icon: Object.keys(AVATARS)[i], color: color }), b.firstChild);
-    });
-  }
-  colors.forEach(function (c, i) {
-    var b = btn(c.color === color ? 'on' : '', '', function () {
-      color = c.color;
-      [].forEach.call(swatches.children, function (x) {
-        x.className = x === b ? 'on' : '';
+    }
+    // Each icon shows in the chosen color.
+    function recolor() {
+      [].forEach.call(grid.children, function (b, i) {
+        b.replaceChild(face({ icon: Object.keys(AVATARS)[i], color: color }), b.firstChild);
       });
-      recolor();
+    }
+    colors.forEach(function (c, i) {
+      var b = btn(c.color === color ? 'on' : '', '', function () {
+        color = c.color;
+        only(swatches, b);
+        recolor();
+      });
+      b.style.background = c.color;
+      b.disabled = c.taken;
+      b.setAttribute('aria-label', c.taken ? T('Color {n}, taken', { n: i + 1 }) : T('Color {n}', { n: i + 1 }));
+      put(swatches, b);
     });
-    b.style.background = c.color;
-    b.disabled = c.taken;
-    b.setAttribute('aria-label', 'Color ' + (i + 1) + (c.taken ? ', taken' : ''));
-    put(swatches, b);
-  });
-  var save = btn('', 'Save', function () {
-    net.send({ t: 'profile', name: name.value, icon: chosen, color: color });
-    closeModal();
-  });
-  openModal(function () {
-    var out = btn('ghost', 'Leave this room', function () {
-      confirmModal(
-        { title: 'Leave this room?', note: 'Your points and history stay with you.', yes: 'Leave' },
-        leaveRoom
-      );
-    });
-    return { title: 'You', buttons: [name, swatches, grid, save, out], cancel: 'Cancel', keep: true };
+    return {
+      title: T('You'),
+      buttons: [
+        name,
+        swatches,
+        grid,
+        btn('', T('Save'), function () {
+          net.send({ t: 'profile', name: name.value, icon: chosen, color: color });
+          closeModal();
+        }),
+        from &&
+          btn('ghost', from.label, function () {
+            openModal(fromModal, profile);
+          }),
+        btn('ghost', T('Leave this room'), function () {
+          confirmModal(function () {
+            return {
+              title: T('Leave this room?'),
+              note: T('Your points and history stay with you.'),
+              yes: T('Leave'),
+            };
+          }, leaveRoom);
+        }),
+      ],
+      cancel: T('Cancel'),
+      keep: true,
+    };
   });
 }

@@ -1,17 +1,18 @@
 const B = require('./bluff'),
   { enter, late, scoreboard } = require('./lib'),
-  { pick } = require('./items');
+  { pick } = require('./items'),
+  say = require('./say');
 const FACTS = require('./fib-facts'),
   ROUNDS = 6;
 exports.name = 'Fib Factory';
 exports.min = 2;
 exports.color = '#9b30d9';
-exports.blurb = 'Strange true facts, made-up answers';
+exports.blurb = say('Strange true facts, made-up answers');
 exports.rules = [
-  'You’ll see a strange but true fact with a blank in it.',
-  'Invent a believable fake answer on your phone.',
-  'Find the truth for 1000 points.',
-  'Get 500 for every person who falls for your fib. The last question counts double!',
+  say('You’ll see a strange but true fact with a blank in it.'),
+  say('Invent a believable fake answer on your phone.'),
+  say('Find the truth for 1000 points.'),
+  say('Get 500 for every person who falls for your fib. The last question counts double!'),
 ];
 exports.start = c => {
   c.g.n = 0;
@@ -22,7 +23,9 @@ function next(c) {
   const f = pick(c, FACTS, x => x.q);
   B.begin(c, {
     key: f.q,
-    kicker: g.n === ROUNDS ? 'Double points!' : 'Fact ' + g.n + ' of ' + ROUNDS,
+    kicker: g.n === ROUNDS ? say('Double points!') : say('Fact {n} of {total}', { n: g.n, total: ROUNDS }),
+    pool: 'fib',
+    item: f.q,
     title: f.q,
     truth: f.a,
     alts: f.alts,
@@ -42,4 +45,4 @@ exports.tick = c => {
 exports.showing = c => (['lie', 'vote', 'reveal'].includes(c.g.phase) ? [c.g.r.title] : []);
 exports.tv = c => (c.g.phase === 'scores' ? scoreboard(c, exports.name) : B.tv(c));
 exports.phone = (c, p) =>
-  c.g.phase === 'scores' ? { title: 'Next fact coming up', note: 'Look at the TV!' } : B.phone(c, p);
+  c.g.phase === 'scores' ? { title: say('Next fact coming up'), note: say('Look at the TV!') } : B.phone(c, p);

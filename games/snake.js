@@ -1,6 +1,7 @@
 // Snakes on one shared grid. The server moves everyone a cell at a time and sends each move once; the TV glides between
 // them. Crashing isn't the end: you're back in a few seconds, and what's left of you is food.
 const setup = require('./setup'),
+  say = require('./say'),
   { until } = require('./shop');
 const { award, chips, enter, INTRO, late, note, scoreboard, who } = require('./lib');
 const W = 40,
@@ -15,21 +16,21 @@ const W = 40,
   GOLD_LASTS = 8,
   POINTS = { food: 50, gold: 200, crash: 250, longest: 500 };
 const SPEEDS = {
-    chill: { label: 'Chill', ms: 180 },
-    normal: { label: 'Normal', ms: 125 },
-    fast: { label: 'Fast', ms: 85 },
+    chill: { label: say('Chill'), ms: 180 },
+    normal: { label: say('Normal'), ms: 125 },
+    fast: { label: say('Fast'), ms: 85 },
   },
-  EDGES = { wrap: { label: 'Wrap around' }, walls: { label: 'Walls' } },
+  EDGES = { wrap: { label: say('Wrap around') }, walls: { label: say('Walls') } },
   OPTIONS = { speed: SPEEDS, edges: EDGES };
 exports.name = 'Snake Pit';
 exports.min = 1;
 exports.color = '#4d8b31';
-exports.blurb = 'Eat, grow, and cut each other off';
+exports.blurb = say('Eat, grow, and cut each other off');
 exports.rules = [
-  'Swipe on your phone to turn. You can keep your finger down.',
-  'Eat to grow: 50 points a bite, and 200 for gold.',
-  'If somebody crashes into you, you get 250. They’re back in 3 seconds.',
-  'The longest snake at the end of each round gets 500 more.',
+  say('Swipe on your phone to turn. You can keep your finger down.'),
+  say('Eat to grow: 50 points a bite, and 200 for gold.'),
+  say('If somebody crashes into you, you get 250. They’re back in 3 seconds.'),
+  say('The longest snake at the end of each round gets 500 more.'),
 ];
 exports.start = c => {
   c.g.n = 0;
@@ -212,19 +213,22 @@ exports.tick = c => {
     enter(c, 'reveal', 7);
   }
 };
-const described = opt => SPEEDS[opt.speed].label + '  ·  ' + EDGES[opt.edges].label;
+const described = opt => say.join('  ·  ', SPEEDS[opt.speed].label, EDGES[opt.edges].label);
 exports.tv = c => {
   const g = c.g,
-    kicker = 'Round ' + g.n + ' of ' + ROUNDS;
+    kicker = say('Round {n} of {total}', { n: g.n, total: ROUNDS });
   if (g.phase === 'setup')
     return {
       kicker: exports.name,
       title: described(g.opt),
-      note: (c.lead ? c.lead.name : 'The host') + ' is choosing',
+      note: c.lead ? say('{name} is choosing', { name: c.lead.name }) : say('The host is choosing'),
     };
   if (g.phase === 'reveal') {
     const names = g.best.ids.map(id => c.byId(id).name).join(' & ');
-    return { ...scoreboard(c, kicker), title: names ? names + ', at ' + g.best.size + ' long!' : 'An empty pit!' };
+    return {
+      ...scoreboard(c, kicker),
+      title: names ? say('{names}, at {size} long!', { names, size: g.best.size }) : say('An empty pit!'),
+    };
   }
   return {
     kicker,
@@ -243,19 +247,19 @@ exports.phone = (c, p) => {
     s = g.s && g.s[p.id];
   if (g.phase === 'setup')
     return c.lead !== p
-      ? { title: exports.name, note: 'The host is choosing the speed and the edges' }
+      ? { title: exports.name, note: say('The host is choosing the speed and the edges') }
       : {
-          title: 'How should it play?',
+          title: say('How should it play?'),
           picks: setup.picks(c, OPTIONS),
-          note: 'Wrap around: leave on the right, come back on the left.',
-          buttons: [{ label: 'Let’s go!', send: { t: 'act', a: { go: 1 } } }],
+          note: say('Wrap around: leave on the right, come back on the left.'),
+          buttons: [{ label: say('Let’s go!'), send: { t: 'act', a: { go: 1 } } }],
         };
   if (g.phase === 'reveal')
     return {
-      title: g.gain[p.id] ? '+' + g.gain[p.id] : 'No points this round',
-      note: g.n < ROUNDS ? 'One more round!' : '',
+      title: g.gain[p.id] ? '+' + g.gain[p.id] : say('No points this round'),
+      note: g.n < ROUNDS ? say('One more round!') : '',
     };
-  if (s && !s.body.length) return { title: 'Crunch!', note: 'You’ll be back in a moment.' };
+  if (s && !s.body.length) return { title: say('Crunch!'), note: say('You’ll be back in a moment.') };
   return { swipe: { color: p.color } };
 };
 exports._ = { W, H, move, cell, SPEEDS };

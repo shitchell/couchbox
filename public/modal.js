@@ -2,13 +2,17 @@
 // A modal is a function of the latest view, so it updates live and closes itself (by returning null) when it no longer applies.
 // It returns {title, note, buttons, cancel, keep}; buttons can be any elements.
 var modal = null;
+var modalBack = null; // the sheet this one was opened from, to go back to
+var modalLang = ''; // the language it was drawn in
 var modalView = {};
 var modalFocus = null;
 var modalKeeps = false; // it holds something being typed, so don't redraw it
-function openModal(render) {
-  modalFocus = document.activeElement;
+function openModal(render, back) {
+  if (!modal) modalFocus = document.activeElement;
   modal = render;
+  modalBack = back || null;
   drawModal();
+  $('modal').scrollTop = 0;
   var first = $('modal').querySelector('button');
   if (first) first.focus();
 }
@@ -20,15 +24,17 @@ function closeModal() {
 }
 function updateModal(view) {
   modalView = view;
-  if (modal && !modalKeeps) drawModal();
+  if (modal && (!modalKeeps || modalLang !== lang)) drawModal();
 }
 function drawModal() {
-  var focused = [].indexOf.call($('modal').querySelectorAll('button'), document.activeElement),
+  var can = 'button, input',
+    focused = [].indexOf.call($('modal').querySelectorAll(can), document.activeElement),
     box = clear($('modal')),
     content = modal && modal(modalView),
     sheet;
   if (!content) modal = null;
   modalKeeps = !!content && !!content.keep;
+  modalLang = lang;
   box.style.display = content ? 'block' : 'none';
   if (!content) return;
   sheet = put(el('div', 'sheet'), el('h1', '', content.title), content.note ? el('p', '', content.note) : null);
@@ -38,17 +44,28 @@ function drawModal() {
   content.buttons.forEach(function (b) {
     put(sheet, b);
   });
-  put(box, put(sheet, btn('ghost', content.cancel || 'Close', closeModal)));
-  if (focused >= 0 && box.querySelectorAll('button')[focused]) box.querySelectorAll('button')[focused].focus();
+  put(
+    sheet,
+    modalBack
+      ? btn('ghost', T('Back'), function () {
+          openModal(modalBack);
+        })
+      : btn('ghost', content.cancel || T('Close'), closeModal)
+  );
+  put(box, sheet);
+  if (focused >= 0 && box.querySelectorAll(can)[focused]) box.querySelectorAll(can)[focused].focus();
 }
-// ask: {title, note, yes}
+// ask(view) returns {title, note, yes}, or null to close
 function confirmModal(ask, onYes) {
-  openModal(function () {
-    var yes = btn('danger', ask.yes, function () {
+  openModal(function (v) {
+    var a = ask(v),
+      yes;
+    if (!a) return null;
+    yes = btn('danger', a.yes, function () {
       closeModal();
       onYes();
     });
-    return { title: ask.title, note: ask.note, buttons: [yes], cancel: 'Cancel' };
+    return { title: a.title, note: a.note, buttons: [yes], cancel: T('Cancel') };
   });
 }
 $('modal').addEventListener('click', function (e) {

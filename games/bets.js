@@ -1,6 +1,7 @@
 // "Who's going to win?", taken while the rules are on screen. Anyone connected can bet, playing or not.
 // Stakes leave the bank when the rules end; ending the game early gives them back.
-const { who, num, valid } = require('./lib');
+const { who, num, valid } = require('./lib'),
+  say = require('./say');
 const SHARES = [0.05, 0.1, 0.25, 0.5];
 const amount = (p, i) => {
   const b = p.bank || 0;
@@ -24,9 +25,9 @@ exports.action = (c, p, a) => {
   if (a.set === 'amt' && valid(SHARES, a.v)) d.amt = a.v;
   if (a.pass) b.done[p.id] = null;
   if (a.place) {
-    if (!d.who) return 'Pick who you think will win';
+    if (!d.who) return say('Pick who you think will win');
     const n = amount(p, d.amt);
-    if (n < 1) return 'Your bank is empty';
+    if (n < 1) return say('Your bank is empty');
     b.done[p.id] = { who: d.who, amt: n };
   }
 };
@@ -63,7 +64,7 @@ exports.settle = c => {
     win = c.players.filter(p => p.score === top).map(p => p.id);
   c.S.results = [];
   if (top <= 0) {
-    if (st.length) c.S.results.push('Nobody won, so all bets are returned');
+    if (st.length) c.S.results.push(say('Nobody won, so all bets are returned'));
     return exports.refund(c);
   }
   for (const s of st) {
@@ -71,13 +72,12 @@ exports.settle = c => {
     if (!p) continue;
     const got = win.includes(s.who) ? Math.max(s.amt, Math.round((s.amt * s.odds) / win.length)) : 0;
     p.bank += got;
+    const self = s.who === s.id,
+      values = { name: p.name, n: num(s.amt), who: c.byId(s.who).name, won: num(got - s.amt) };
     c.S.results.push(
-      p.name +
-        ' bet ' +
-        num(s.amt) +
-        ' on ' +
-        (s.who === s.id ? 'themself' : c.byId(s.who).name) +
-        (got ? ' and won ' + num(got - s.amt) + '!' : ' and lost it')
+      got
+        ? say(self ? '{name} bet {n} on themself and won {won}!' : '{name} bet {n} on {who} and won {won}!', values)
+        : say(self ? '{name} bet {n} on themself and lost it' : '{name} bet {n} on {who} and lost it', values)
     );
   }
   c.S.stakes = [];
@@ -85,9 +85,12 @@ exports.settle = c => {
 // Extra fields for the rules screen on the TV.
 exports.tv = c => {
   const { done, odds } = c.S.bet;
-  const label = p => (done[p.id] ? p.name + ': ' + num(done[p.id].amt) + ' on ' + c.byId(done[p.id].who).name : p.name);
+  const label = p => {
+    const bet = done[p.id];
+    return bet ? say('{name}: {n} on {who}', { name: p.name, n: num(bet.amt), who: c.byId(bet.who).name }) : p.name;
+  };
   return {
-    note: 'Who’s going to win? Bet on your phone, and get ' + odds + ' times your bet back',
+    note: say('Who’s going to win? Bet on your phone, and get {odds} times your bet back', { odds }),
     chips: c.near.map(p => ({ ...who(p), name: label(p), done: p.id in done })),
   };
 };
@@ -97,23 +100,27 @@ exports.phone = (c, p) => {
     mine = done[p.id],
     chosen = draft[p.id] || { who: null, amt: 0 };
   if (p.id in done) {
-    const pick = mine && (mine.who === p.id ? 'yourself' : c.byId(mine.who).name);
-    return { title: mine ? num(mine.amt) + ' on ' + pick + '!' : 'No bet this time', note: 'Read the rules on the TV' };
+    const title = !mine
+      ? say('No bet this time')
+      : mine.who === p.id
+        ? say('{n} on yourself!', { n: num(mine.amt) })
+        : say('{n} on {who}!', { n: num(mine.amt), who: c.byId(mine.who).name });
+    return { title, note: say('Read the rules on the TV') };
   }
   if (!canBet(p)) return null;
   return {
-    title: 'Who’s going to win?',
+    title: say('Who’s going to win?'),
     picks: [
       {
         key: 'who',
-        options: runners(c).map(r => ({ v: r.id, label: r === p ? 'Me!' : r.name, on: chosen.who === r.id })),
+        options: runners(c).map(r => ({ v: r.id, label: r === p ? say('Me!') : r.name, on: chosen.who === r.id })),
       },
       { key: 'amt', options: SHARES.map((_, i) => ({ v: i, label: num(amount(p, i)), on: chosen.amt === i })) },
     ],
-    note: 'Pays ' + odds + ' to 1. You have ' + num(p.bank) + '. The rules are on the TV.',
+    note: say('Pays {odds} to 1. You have {n}. The rules are on the TV.', { odds, n: num(p.bank) }),
     buttons: [
-      { label: 'Place bet', send: { t: 'act', a: { place: 1 } } },
-      { label: 'No bet', send: { t: 'act', a: { pass: 1 } } },
+      { label: say('Place bet'), send: { t: 'act', a: { place: 1 } } },
+      { label: say('No bet'), send: { t: 'act', a: { pass: 1 } } },
     ],
   };
 };

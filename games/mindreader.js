@@ -1,15 +1,16 @@
 const { enter, late, shuffle, chips, who, award, scoreboard, valid, note } = require('./lib');
-const { topics, fromTopic } = require('./items');
+const say = require('./say'),
+  { topics, fromTopic } = require('./items');
 const QS = require('./mindreader-questions');
 exports.name = 'Mind Reader';
 exports.min = 2;
 exports.color = '#c2571a';
-exports.blurb = 'How well do you know each other?';
+exports.blurb = say('How well do you know each other?');
 exports.rules = [
-  'Every question is about one of you. That person picks the topic…',
-  '…then secretly picks their honest answer.',
-  'Everyone else guesses what they picked, for 1000 points.',
-  'The person it’s about gets 500 for every right guess. So no lying!',
+  say('Every question is about one of you. That person picks the topic…'),
+  say('…then secretly picks their honest answer.'),
+  say('Everyone else guesses what they picked, for 1000 points.'),
+  say('The person it’s about gets 500 for every right guess. So no lying!'),
 ];
 // Everybody is the subject equally often, and never twice in a row.
 exports.start = c => {
@@ -40,8 +41,9 @@ function ask(c) {
     q = fromTopic(c, QS, g.cats[g.choice == null ? 0 : g.choice], x => x.q);
   g.cat = q.cat;
   g.item = q.q;
-  g.q = q.q.replace(/\{P\}/g, subject(c).name);
-  g.opts = shuffle(q.opts).map(t => t.replace(/\{P\}/g, subject(c).name));
+  g.q = q.q;
+  g.opts = shuffle(q.opts);
+  g.raw = true; // {P} is still in them
   g.votes = {};
   g.gain = {};
   enter(c, 'ask', 35);
@@ -75,30 +77,40 @@ exports.tick = c => {
     else round(c);
   }
 };
+// In a round begun by older code the name is filled in already, so it can't be found in the pool: it stays in English, whole.
+const shown = (c, text) => (c.g.raw ? say.from('mindreader', c.g.item, text, { P: subject(c).name }) : text);
 exports.showing = c => (['ask', 'reveal'].includes(c.g.phase) ? [c.g.item] : []);
 exports.tv = c => {
   const g = c.g;
   if (g.phase === 'scores') return scoreboard(c, exports.name);
   const rev = g.phase === 'reveal',
     s = subject(c),
-    k = g.n + ' of ' + g.order.length + '  ·  ';
+    k = say('{n} of {total}', { n: g.n, total: g.order.length });
   if (g.phase === 'choose')
-    return { kicker: k + 'All about ' + s.name, title: s.name + ' is picking a topic', lines: g.cats };
+    return {
+      kicker: say.join('  ·  ', k, say('All about {name}', { name: s.name })),
+      title: say('{name} is picking a topic', { name: s.name }),
+      lines: g.cats.map(say.category),
+    };
   return {
-    kicker: k + g.cat,
-    title: g.q,
+    kicker: say.join('  ·  ', k, say.category(g.cat)),
+    title: shown(c, g.q),
     reveal: rev,
     options: g.opts.map((t, i) => ({
-      text: t,
+      text: shown(c, t),
       ...(rev
         ? {
             truth: i === g.truth,
-            by: i === g.truth ? s.name + '’s answer' : '',
+            by: i === g.truth ? say('{name}’s answer', { name: s.name }) : '',
             voters: c.players.filter(p => p.id !== g.about && g.votes[p.id] === i).map(who),
           }
         : {}),
     })),
-    note: rev ? (g.truth === null ? s.name + ' never answered, so no points!' : '') : 'What will ' + s.name + ' say?',
+    note: !rev
+      ? say('What will {name} say?', { name: s.name })
+      : g.truth === null
+        ? say('{name} never answered, so no points!', { name: s.name })
+        : '',
     chips: rev ? null : chips(c, c.players, p => p.id in g.votes),
   };
 };
@@ -106,35 +118,31 @@ exports.phone = (c, p) => {
   const g = c.g,
     s = subject(c),
     me = p.id === g.about;
-  if (g.phase === 'scores') return { title: 'More questions coming', note: 'Look at the TV!' };
+  if (g.phase === 'scores') return { title: say('More questions coming'), note: say('Look at the TV!') };
   if (g.phase === 'choose')
     return me
       ? {
-          title: 'This one’s about you!',
-          note: 'Pick a topic',
-          options: g.cats.map((x, i) => ({ label: x, pick: i, q: g.n })),
+          title: say('This one’s about you!'),
+          note: say('Pick a topic'),
+          options: g.cats.map((x, i) => ({ label: say.category(x), pick: i, q: g.n })),
         }
-      : { title: 'Get ready…', note: s.name + ' is picking a topic' };
+      : { title: say('Get ready…'), note: say('{name} is picking a topic', { name: s.name }) };
   if (g.phase === 'reveal')
     return {
       title: g.gain[p.id]
         ? '+' + g.gain[p.id]
-        : me
-          ? 'Nobody knows you!'
-          : g.truth === null
-            ? 'No answer this time'
-            : 'Nope!',
-      note: 'Look at the TV!',
+        : say(me ? 'Nobody knows you!' : g.truth === null ? 'No answer this time' : 'Nope!'),
+      note: say('Look at the TV!'),
     };
   if (p.id in g.votes)
     return {
-      title: me ? 'Our lips are sealed.' : 'Locked in!',
-      note: me ? 'Poker face! Let’s see who knows you.' : 'Waiting for everyone else…',
+      title: say(me ? 'Our lips are sealed.' : 'Locked in!'),
+      note: say(me ? 'Poker face! Let’s see who knows you.' : 'Waiting for everyone else…'),
     };
   return {
-    title: g.q,
-    note: me ? '⭐ This one’s about YOU. Be honest!' : 'Guess what ' + s.name + ' will pick',
-    options: g.opts.map((t, i) => ({ label: t, pick: i, q: g.n })),
+    title: shown(c, g.q),
+    note: me ? say('⭐ This one’s about YOU. Be honest!') : say('Guess what {name} will pick', { name: s.name }),
+    options: g.opts.map((t, i) => ({ label: shown(c, t), pick: i, q: g.n })),
   };
 };
 // A newcomer gets a question of their own at the end.

@@ -3,9 +3,14 @@
 // - Between games: whatever the people here have already seen is very unlikely, but not impossible.
 // An item is known by an id made from its text. key: how to get the text out of an item.
 const { itemId } = require('../seen'),
-  { shuffle } = require('./lib');
+  { shuffle } = require('./lib'),
+  labels = require('./labels'),
+  say = require('./say'),
+  people = require('./people');
+// Labels come first, though: a question that needs another country or language isn't asked at all (fitting).
 const SEEN = 0.001,
-  RECENT = 0.005;
+  RECENT = 0.005,
+  UNTRANSLATED = 0.01; // for each language here that a question isn't in. More than SEEN, so a fresh English one beats a repeat
 // How likely an item is, compared with one nobody here has seen (1).
 // viewers: how many of the people here have seen it. freshness: 0 if that was long ago, up to 1 if it was just now,
 // compared with the other seen items in the list.
@@ -14,12 +19,22 @@ const SEEN = 0.001,
 // above SEEN, so one more person having seen an item always counts for more than when they did.
 const weight = (viewers, freshness) => SEEN ** viewers * RECENT ** freshness;
 exports.weight = weight;
+// The ones that make sense for everybody here (see labels.js). When there are none, the rule about places gives way first and
+// the one about languages after it, so no game ever stalls.
+function fitting(c, list, key) {
+  const knows = people.knows(c),
+    speaks = people.speaks(c),
+    label = x => labels.of(key(x)),
+    spoken = list.filter(x => speaks(label(x))),
+    best = spoken.filter(x => knows(label(x)));
+  return [best, spoken, list].find(l => l.length) || list;
+}
 function weigh(c, list, key) {
-  const people = c.memory ? c.here.filter(p => !p.bot) : [],
+  const players = c.memory ? c.here.filter(p => !p.bot) : [],
     ids = list.map(x => itemId(key(x))),
     viewers = ids.map(() => 0),
     fresh = ids.map(() => 0);
-  for (const p of people) {
+  for (const p of players) {
     const seen = c.memory.of(p.id),
       times = ids.flatMap(id => seen[id] || []).sort((a, b) => a - b),
       older = {}; // time -> how many of them this person saw before then
@@ -30,7 +45,12 @@ function weigh(c, list, key) {
       fresh[i] += older[seen[id]] / times.length;
     });
   }
-  return ids.map((id, i) => weight(viewers[i], viewers[i] && fresh[i] / viewers[i]));
+  const langs = people.everyLang(c);
+  return ids.map((id, i) => {
+    const text = key(list[i]),
+      missing = langs.filter(l => !say.has(l, text) && !labels.of(text).only.includes(l));
+    return weight(viewers[i], viewers[i] && fresh[i] / viewers[i]) * UNTRANSLATED ** missing.length;
+  });
 }
 function draw(list, weights) {
   let r = Math.random() * weights.reduce((a, b) => a + b, 0);
@@ -59,8 +79,8 @@ const oldest = (c, list, key = same) => {
 };
 exports.oldest = oldest;
 exports.pick = (c, list, key = same) => {
-  const left = unasked(c, list, key),
-    x = left.length ? draw(left, weigh(c, left, key)) : oldest(c, list, key);
+  const left = fitting(c, unasked(c, list, key), key),
+    x = left.length ? draw(left, weigh(c, left, key)) : oldest(c, fitting(c, list, key), key);
   mark(c, key(x));
   return x;
 };
@@ -68,7 +88,7 @@ exports.pick = (c, list, key = same) => {
 // Up to 3 categories to choose from, not the previous one (g.cat) if there's another with something left to ask. One where
 // everybody has seen everything is as unlikely as its best question.
 exports.topics = (c, bank, key) => {
-  const free = unasked(c, bank, key),
+  const free = fitting(c, unasked(c, bank, key), key),
     best = {},
     out = [];
   weigh(c, free, key).forEach((w, i) => (best[free[i].cat] = Math.max(best[free[i].cat] || 0, w)));
@@ -88,12 +108,9 @@ exports.topics = (c, bank, key) => {
 };
 // A question from that category, or from any other if it has nothing left (or is gone, after an update). Use the item's cat.
 exports.fromTopic = (c, bank, cat, key) => {
-  const left = unasked(
-    c,
-    bank.filter(x => x.cat === cat),
-    key
-  );
-  return exports.pick(c, left.length ? left : bank, key);
+  const left = fitting(c, unasked(c, bank, key), key),
+    here = left.filter(x => x.cat === cat);
+  return exports.pick(c, here.length ? here : left.length ? left : bank, key);
 };
 
 // For lists that belong to the room, not to people: each item once before any comes around again, however many games it takes.

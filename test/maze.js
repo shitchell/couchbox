@@ -2,7 +2,7 @@
 const { games } = require('../games'),
   G = games.maze,
   M = G._,
-  assert = require('assert');
+  { assert, english } = require('./helpers');
 let minStart = 99;
 for (const n of [1, 3, 12])
   for (let rep = 0; rep < 6; rep++) {
@@ -119,4 +119,10 @@ assert.equal(at(1.2, 1.5, 0.3, -0.95)[1], -1, 'should take the opening a little 
 assert(at(1.2, 1.5, 0.3, -0.95)[0] > 0);
 assert.deepEqual(at(2.5, 1.5, 0.1, -1), [0.1, -1], 'nothing open: just push the wall');
 assert.deepEqual(M.steer(m, { x: 1.5, y: 1.5, ix: 1, iy: 0 }, -1), [-1, 0], 'backwards when sabotaged');
+// Somebody who joins during a maze isn't in it. The next one is only promised when there is one.
+for (const [n, note] of [
+  [1, 'You start next maze.'],
+  [3, 'This is the last maze, so enjoy the show.'],
+])
+  assert.equal(english(G.phone({ g: { n, b: {}, gain: {}, phase: 'run' } }, { id: 'late' })).note, note);
 console.log('closest start seen:', minStart, 'steps from the exit\nPASS');

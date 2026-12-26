@@ -1,4 +1,5 @@
 const setup = require('./setup'),
+  say = require('./say'),
   { distance, radius } = require('./units');
 const { enter, INTRO, late, chips, who, pastGrace, scoreboard } = require('./lib'),
   { mark, oldest, rotate, unasked } = require('./items');
@@ -7,12 +8,12 @@ const ROUNDS = 8,
 exports.name = 'Pin Drop';
 exports.min = 1;
 exports.color = '#14a44d';
-exports.blurb = 'How well do you know this town?';
+exports.blurb = say('How well do you know this town?');
 exports.rules = [
-  'We’ll name a local street or place, or show a local photo.',
-  'Drop a pin where you think it is on your phone’s map.',
-  'Pinch to zoom, tap to place the pin, then lock it in.',
-  'Closer is worth more, up to 1000. Too far away is worth nothing!',
+  say('We’ll name a local street or place, or show a local photo.'),
+  say('Drop a pin where you think it is on your phone’s map.'),
+  say('Pinch to zoom, tap to place the pin, then lock it in.'),
+  say('Closer is worth more, up to 1000. Too far away is worth nothing!'),
 ];
 const FOOD = ['restaurant', 'cafe', 'ice cream shop'],
   FUN = [
@@ -29,26 +30,61 @@ const FOOD = ['restaurant', 'cafe', 'ice cream shop'],
     'attraction',
     'gallery',
   ];
+// What a street or place is, under its name on the TV: every kind in geo/map.js. The words on the left are kept with the maps.
+const KINDS = {
+  street: say('(street)'),
+  university: say('(university)'),
+  college: say('(college)'),
+  school: say('(school)'),
+  library: say('(library)'),
+  hospital: say('(hospital)'),
+  'city hall': say('(city hall)'),
+  'barangay hall': say('(barangay hall)'),
+  'movie theater': say('(movie theater)'),
+  theater: say('(theater)'),
+  'police station': say('(police station)'),
+  'fire station': say('(fire station)'),
+  'post office': say('(post office)'),
+  restaurant: say('(restaurant)'),
+  cafe: say('(cafe)'),
+  'ice cream shop': say('(ice cream shop)'),
+  courthouse: say('(courthouse)'),
+  park: say('(park)'),
+  stadium: say('(stadium)'),
+  'golf course': say('(golf course)'),
+  'nature reserve': say('(nature reserve)'),
+  'water park': say('(water park)'),
+  'sports center': say('(sports center)'),
+  museum: say('(museum)'),
+  attraction: say('(attraction)'),
+  zoo: say('(zoo)'),
+  gallery: say('(gallery)'),
+  mall: say('(mall)'),
+  supermarket: say('(supermarket)'),
+  store: say('(store)'),
+  airport: say('(airport)'),
+  'train station': say('(train station)'),
+};
 // plan: which kinds of question, in order. place / tag: what counts for this theme.
 const MIXED = ['place', 'photo', 'place', 'photo', 'place', 'photo', 'place', 'photo'],
   every = () => true;
 const THEMES = {
-  all: { label: 'Everything', plan: PLAN, place: every, photo: every },
-  streets: { label: 'Streets', plan: PLAN.map(() => 'street'), place: every, photo: every },
-  landmarks: { label: 'Landmarks', plan: MIXED, place: p => p.big, photo: f => f.tags.includes('landmark') },
-  food: { label: 'Food', plan: MIXED, place: p => FOOD.includes(p.kind), photo: f => f.tags.includes('food') },
-  fun: { label: 'Parks & fun', plan: MIXED, place: p => FUN.includes(p.kind), photo: f => f.tags.includes('fun') },
-  photos: { label: 'Photos', plan: PLAN.map(() => 'photo'), place: every, photo: every },
+  all: { label: say('Everything'), plan: PLAN, place: every, photo: every },
+  streets: { label: say('Streets'), plan: PLAN.map(() => 'street'), place: every, photo: every },
+  landmarks: { label: say('Landmarks'), plan: MIXED, place: p => p.big, photo: f => f.tags.includes('landmark') },
+  food: { label: say('Food'), plan: MIXED, place: p => FOOD.includes(p.kind), photo: f => f.tags.includes('food') },
+  fun: { label: say('Parks & fun'), plan: MIXED, place: p => FUN.includes(p.kind), photo: f => f.tags.includes('fun') },
+  photos: { label: say('Photos'), plan: PLAN.map(() => 'photo'), place: every, photo: every },
 };
 const LEVELS = {
-  easy: { label: 'Easy', secs: 60 },
-  normal: { label: 'Normal', secs: 60 },
-  hard: { label: 'Hard', secs: 30 },
+  easy: { label: say('Easy'), secs: 60 },
+  normal: { label: say('Normal'), secs: 60 },
+  hard: { label: say('Hard'), secs: 30 },
 };
 const ABOUT = {
-  easy: 'Big roads and well-known places',
-  normal: 'A bit of everything',
-  hard: 'Anything goes, no town names, 30 seconds',
+  easy: say('Big roads and well-known places'),
+  normal: say('A bit of everything'),
+  hard: say('Anything goes, no town names, 30 seconds'),
 };
 const OPTIONS = { theme: THEMES, level: LEVELS };
 exports.start = c => {
@@ -103,7 +139,12 @@ function round(c) {
     g.t = {
       photo: '/geo/' + f.f,
       name: f.title,
-      credit: 'Photo: ' + f.by + (f.lic ? ', ' + f.lic : '') + ', Wikimedia Commons',
+      credit: say.join(
+        ', ',
+        f.by === 'unknown' ? say('Photo: unknown') : say('Photo: {by}', { by: f.by }),
+        f.lic,
+        'Wikimedia Commons'
+      ),
       pts: [f.p],
     };
   }
@@ -227,22 +268,45 @@ function shareLocations(res) {
 }
 const many = t => !t.photo && t.pts && t.pts.length > 1;
 const ask = t =>
-  many(t) ? 'Find any ' + t.name : t.photo ? 'Where was this photo taken?' : 'Where is ' + t.name + '?';
+  many(t)
+    ? say('Find any {name}', { name: t.name })
+    : t.photo
+      ? say('Where was this photo taken?')
+      : say('Where is {name}?', { name: t.name });
+// What to show for somebody on the TV: r is their g.res, if they dropped a pin.
+function result(c, r) {
+  if (!r) return say('no pin');
+  const text = distance(c, 'tv', r.m) + '  +' + r.pts;
+  return r.with ? say('{result} (shared)', { result: text }) : text;
+}
 exports.tv = c => {
-  const g = c.g,
-    h = c.lead ? c.lead.name : 'the host';
+  const g = c.g;
   if (g.phase === 'setup')
     return {
-      kicker: 'Pin Drop',
-      title: THEMES[g.opt.theme].label + '  ·  ' + LEVELS[g.opt.level].label,
+      kicker: exports.name,
+      title: say.join('  ·  ', THEMES[g.opt.theme].label, LEVELS[g.opt.level].label),
       lines: [ABOUT[g.opt.level]],
-      note: h + ' is choosing' + (c.geo.data ? '. Playing around ' + c.geo.data.name : ''),
+      note: say.join(
+        '. ',
+        c.lead ? say('{name} is choosing', { name: c.lead.name }) : say('The host is choosing'),
+        c.geo.data &&
+          (c.geo.data.name
+            ? say('Playing around {place}', { place: c.geo.data.name })
+            : say('Playing around your area'))
+      ),
     };
   if (g.phase === 'locate')
-    return { kicker: 'Pin Drop', title: 'Where in the world are we?', note: h + ' is setting the location' };
-  if (g.phase === 'loading') return { kicker: 'Pin Drop', title: 'Exploring the neighborhood…', note: c.geo.msg };
+    return {
+      kicker: exports.name,
+      title: say('Where in the world are we?'),
+      note: c.lead
+        ? say('{name} is setting the location', { name: c.lead.name })
+        : say('The host is setting the location'),
+    };
+  if (g.phase === 'loading')
+    return { kicker: exports.name, title: say('Exploring the neighborhood…'), note: c.geo.msg };
   if (g.phase === 'scores') return scoreboard(c, exports.name);
-  const k = 'Pin ' + g.n + ' of ' + ROUNDS,
+  const k = say('Pin {n} of {total}', { n: g.n, total: ROUNDS }),
     t = g.t;
   if (g.phase === 'ask')
     return {
@@ -253,8 +317,12 @@ exports.tv = c => {
         : {
             map: { id: g.map, bare: g.opt.level === 'hard' },
             note: many(t)
-              ? 'There are ' + t.pts.length + ' around here' + (c.here.length > 1 ? '. Find one nobody else will!' : '')
-              : '(' + t.kind + ')',
+              ? say.join(
+                  '. ',
+                  say('There are {n} around here', { n: t.pts.length }),
+                  c.here.length > 1 && say('Find one nobody else will!')
+                )
+              : KINDS[t.kind],
           }),
       chips: chips(c, c.players, p => g.pins[p.id]),
     };
@@ -274,9 +342,7 @@ exports.tv = c => {
     },
     rows: order.map(p => ({
       ...who(p),
-      score: g.res[p.id]
-        ? distance(c, 'tv', g.res[p.id].m) + '  +' + g.res[p.id].pts + (g.res[p.id].with ? ' (shared)' : '')
-        : 'no pin',
+      score: result(c, g.res[p.id]),
     })),
   };
 };
@@ -284,22 +350,26 @@ exports.phone = (c, p) => {
   const g = c.g;
   if (g.phase === 'setup')
     return c.lead !== p
-      ? { title: 'Pin Drop', note: 'The host is choosing what to play' }
+      ? { title: exports.name, note: say('The host is choosing what to play') }
       : {
-          title: 'What should we find?',
+          title: say('What should we find?'),
           picks: setup.picks(c, OPTIONS),
-          note:
-            ABOUT[g.opt.level] +
-            (c.geo.fresh() && !c.geo.data.photosDone
-              ? '. Local photos are still downloading, so places will fill in for now'
-              : ''),
+          note: say.join(
+            '. ',
+            ABOUT[g.opt.level],
+            c.geo.fresh() &&
+              !c.geo.data.photosDone &&
+              say('Local photos are still downloading, so places will fill in for now')
+          ),
           buttons: [
-            { label: 'Let’s go!', send: { t: 'act', a: { go: 1 } } },
+            { label: say('Let’s go!'), send: { t: 'act', a: { go: 1 } } },
             ...(c.geo.fresh()
               ? [
                   {
-                    label: 'Change location',
-                    sub: 'Now: around ' + c.geo.data.name,
+                    label: say('Change location'),
+                    sub: c.geo.data.name
+                      ? say('Now: around {place}', { place: c.geo.data.name })
+                      : say('Now: around your area'),
                     send: { t: 'act', a: { move: 1 } },
                   },
                 ]
@@ -309,33 +379,38 @@ exports.phone = (c, p) => {
   if (g.phase === 'locate')
     return c.lead === p
       ? {
-          title: 'Where are you?',
+          title: say('Where are you?'),
           note:
             c.geo.state === 'error'
               ? c.geo.msg
-              : 'We’ll download a map and photos of the area. They’re kept for 24 hours.',
+              : say('We’ll download a map and photos of the area. They’re kept for 24 hours.'),
           locate: {
             guess: c.geo.guess && c.geo.guess.name,
+            note: say(
+              'Only an approximate location (about {distance}) is used to fetch the map and photos. A typed place is looked up on OpenStreetMap.',
+              { distance: distance(c, p, 800) }
+            ),
             radii: RADII.map(miles => ({ miles, label: radius(c, p, miles) })),
           },
         }
-      : { title: 'Finding the neighborhood…', note: 'The host is setting the location' };
-  if (g.phase === 'loading') return { title: 'Exploring the neighborhood…', note: 'This takes a moment' };
-  if (g.phase === 'scores') return { title: 'More pins coming up', note: 'Look at the TV!' };
+      : { title: say('Finding the neighborhood…'), note: say('The host is setting the location') };
+  if (g.phase === 'loading') return { title: say('Exploring the neighborhood…'), note: say('This takes a moment') };
+  if (g.phase === 'scores') return { title: say('More pins coming up'), note: say('Look at the TV!') };
   if (g.phase === 'reveal') {
     const r = g.res[p.id];
+    if (!r) return { title: say('No pin dropped!'), note: say('Look at the TV!') };
+    const values = { distance: distance(c, p, r.m), n: r.with };
     return {
-      title: r ? '+' + r.pts : 'No pin dropped!',
-      note: !r
-        ? 'Look at the TV!'
-        : 'You were ' +
-          distance(c, p, r.m) +
-          ' away' +
-          (r.with ? ', but ' + (r.with > 1 ? r.with + ' others' : 'someone else') + ' picked that one too' : ''),
+      title: '+' + r.pts,
+      note: !r.with
+        ? say('You were {distance} away', values)
+        : r.with === 1
+          ? say('You were {distance} away, but someone else picked that one too', values)
+          : say('You were {distance} away, but {n} others picked that one too', values),
     };
   }
   return g.pins[p.id]
-    ? { title: 'Pinned!', note: 'Waiting for everyone else…' }
+    ? { title: say('Pinned!'), note: say('Waiting for everyone else…') }
     : { title: ask(g.t), map: { id: g.map, n: g.n, bare: g.opt.level === 'hard' } };
 };
-exports._ = { pointsFor, shareLocations };
+exports._ = { pointsFor, shareLocations, KINDS };

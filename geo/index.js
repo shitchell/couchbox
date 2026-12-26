@@ -4,14 +4,17 @@
 const fs = require('fs'),
   path = require('path'),
   crypto = require('crypto');
-const { get, plain, queue } = require('./web'),
+const { get, plain, problem, queue } = require('./web'),
+  say = require('../games/say'),
+  { usesMiles } = require('../games/units'),
+  lookUp = require('./ip'),
+  countries = require('./country'),
   buildMap = require('./map'),
   findPhotos = require('./photos');
 const DIR = process.env.GEO_DIR || path.join(__dirname, '..', 'geo-cache'),
   DAY = 864e5,
   VERSION = 4, // bump when the cached shape changes
-  RADII = [2, 4, 8],
-  MILES = ['us', 'gb', 'lr', 'mm']; // countries that think in miles
+  RADII = [2, 4, 8];
 fs.mkdirSync(DIR, { recursive: true });
 
 const areas = {}, // "lat lon miles" -> data
@@ -51,15 +54,18 @@ async function describe(lat, lon) {
         a.state || a.province || a.region,
         a.country,
       ];
-    return { name: plain(parts.filter(Boolean).slice(0, 2).join(', '), 60), metric: !MILES.includes(a.country_code) };
+    return {
+      name: plain(parts.filter(Boolean).slice(0, 2).join(', '), 60),
+      metric: !usesMiles((a.country_code || '').toUpperCase()),
+    };
   } catch (e) {
     console.log('geo name:', e.message);
     return { name: '', metric: !(lat > 24 && lat < 49.5 && lon > -125 && lon < -66) };
   }
 }
-async function createArea(key, lat, lon, miles, say) {
+async function createArea(key, lat, lon, miles, tell) {
   const id = crypto.randomBytes(6).toString('hex'),
-    [where, { map, data }] = [await describe(lat, lon), await mapQueue(() => buildMap(id, lat, lon, miles, say))],
+    [where, { map, data }] = [await describe(lat, lon), await mapQueue(() => buildMap(id, lat, lon, miles, tell))],
     middle = map.labels.slice().sort((a, b) => Math.hypot(...a.p) - Math.hypot(...b.p))[0];
   const area = {
     ...data,
@@ -69,7 +75,7 @@ async function createArea(key, lat, lon, miles, say) {
     lat,
     lon,
     at: Date.now(),
-    name: where.name || (middle ? middle.t : 'your area'),
+    name: where.name || (middle ? middle.t : ''),
     metric: where.metric,
     photos: [],
     photosDone: false,
@@ -95,13 +101,13 @@ function addPhotos(area) {
     setTimeout(() => addPhotos(area), 10 * 60000).unref();
   });
 }
-async function getArea(lat, lon, miles, say) {
-  if (!(Math.abs(lat) <= 85 && Math.abs(lon) <= 180)) throw Error('That location made no sense');
+async function getArea(lat, lon, miles, tell) {
+  if (!(Math.abs(lat) <= 85 && Math.abs(lon) <= 180)) throw problem(say('That location made no sense'));
   const near = v => Math.round(v * 100) / 100,
     key = [near(lat), near(lon), miles].join(' ');
   if (isFresh(areas[key])) return areas[key];
   building[key] =
-    building[key] || createArea(key, near(lat), near(lon), miles, say).finally(() => delete building[key]);
+    building[key] || createArea(key, near(lat), near(lon), miles, tell).finally(() => delete building[key]);
   return building[key];
 }
 
@@ -111,22 +117,16 @@ async function guessFrom(ip) {
   const known = (guesses[ip] = guesses[ip] || { at: 0, place: null });
   if (Date.now() - known.at < (known.place ? DAY : 60000)) return known.place;
   known.at = Date.now();
-  for (const url of [
-    'https://get.geojs.io/v1/ip/geo' + (ip ? '/' + ip : '') + '.json',
-    'https://ipwho.is/' + (ip || ''),
-  ])
-    try {
-      const j = await (await get(url, {}, 10)).json(),
-        lat = parseFloat(j.latitude),
-        lon = parseFloat(j.longitude);
-      if (!j.city || isNaN(lat) || isNaN(lon)) continue;
-      known.place = { lat, lon, name: plain([j.city, j.region].filter(Boolean).join(', '), 50) };
-      return known.place;
-    } catch (e) {
-      console.log('geo guess:', e.message);
-    }
-  return null;
+  const place = await lookUp(ip, j => {
+    const lat = parseFloat(j.latitude),
+      lon = parseFloat(j.longitude);
+    if (!j.city || isNaN(lat) || isNaN(lon)) return null;
+    return { lat, lon, name: plain([j.city, j.region].filter(Boolean).join(', '), 50) };
+  }).catch(() => null); // already in the log
+  if (place) known.place = place;
+  return place;
 }
+exports.country = countries(file('countries.json')); // a phone's network -> its country, or null
 
 // One room's view of all this. saved: {key}, kept in the room's state. address(): the internet address of whoever is
 // choosing, or null when they're on this machine's own network.
@@ -145,24 +145,24 @@ exports.open = (saved, address = () => null) => {
     async set(find, miles) {
       if (g.state === 'loading') return;
       g.state = 'loading';
-      const say = text => (g.msg = text);
-      say('Finding you…');
+      const tell = text => (g.msg = text);
+      tell(say('Finding you…'));
       try {
         const [lat, lon] = await find();
-        saved.key = (await getArea(lat, lon, RADII.includes(+miles) ? +miles : 4, say)).key;
+        saved.key = (await getArea(lat, lon, RADII.includes(+miles) ? +miles : 4, tell)).key;
         g.picks++;
         g.state = 'ready';
       } catch (e) {
         console.log('geo failed:', e.message);
         g.state = 'error';
-        say(e.message);
+        tell(e.text || say('The map service is busy right now. Try again in a minute.'));
       }
     },
     search: (q, miles) =>
       g.set(async () => {
         const params = new URLSearchParams({ format: 'json', limit: 1, q }),
           [hit] = await (await get('https://nominatim.openstreetmap.org/search?' + params, {}, 20)).json();
-        if (!hit) throw Error('Couldn’t find that place. Try adding the province, state or country.');
+        if (!hit) throw problem(say('Couldn’t find that place. Try adding the province, state or country.'));
         return [+hit.lat, +hit.lon];
       }, miles),
     async guessNow() {

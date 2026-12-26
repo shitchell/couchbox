@@ -3,7 +3,7 @@
 // behind these same functions later.
 var keep = (function () {
   var MAX_GAMES = 500,
-    MAX_SEEN = 3000;
+    MAX_SEEN = 8000;
   function read(key, or) {
     try {
       return JSON.parse(store(key)) || or;

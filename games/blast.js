@@ -1,6 +1,7 @@
 // Worms-style artillery. Everybody aims at once, then all shots fly together. World is 1600x900, y points down.
 const { enter, late, shuffle, chips, who, rows, award, stick, note } = require('./lib');
-const { has } = require('./shop');
+const { has } = require('./shop'),
+  say = require('./say');
 const W = 1600,
   H = 900,
   COLS = 200,
@@ -12,23 +13,23 @@ const W = 1600,
   TURNS = 14,
   BODY = 14; // feel: tweak these live
 const WEAPONS = {
-    rocket: { name: 'Rocket', icon: '🚀', r: 72, dmg: 45 },
-    grenade: { name: 'Grenade', icon: '💣', r: 88, dmg: 50, fuse: 2.6 },
-    cluster: { name: 'Cluster', icon: '🍇', r: 45, dmg: 20, ammo: 2, split: 5 },
-    big: { name: 'Big One', icon: '💥', r: 140, dmg: 80, ammo: 1, heavy: 0.86 },
-    dirt: { name: 'Dirt', icon: '⛰️', r: 80, dmg: 0, ammo: 2 },
-    warp: { name: 'Teleport', icon: '✨', r: 0, dmg: 0, ammo: 1 },
+    rocket: { name: say('Rocket'), icon: '🚀', r: 72, dmg: 45 },
+    grenade: { name: say('Grenade'), icon: '💣', r: 88, dmg: 50, fuse: 2.6 },
+    cluster: { name: say('Cluster'), icon: '🍇', r: 45, dmg: 20, ammo: 2, split: 5 },
+    big: { name: say('Big One'), icon: '💥', r: 140, dmg: 80, ammo: 1, heavy: 0.86 },
+    dirt: { name: say('Dirt'), icon: '⛰️', r: 80, dmg: 0, ammo: 2 },
+    warp: { name: say('Teleport'), icon: '✨', r: 0, dmg: 0, ammo: 1 },
   },
   KINDS = [...Object.keys(WEAPONS), 'bomblet'];
 exports.name = 'Blast Radius';
 exports.min = 2;
 exports.color = '#7a4b2a';
-exports.blurb = 'Aim, fire, and blow up the hill';
+exports.blurb = say('Aim, fire, and blow up the hill');
 exports.rules = [
-  'Pick a weapon, then pull back like a slingshot to aim.',
-  'Everyone aims together, then every shot flies at once!',
-  'Watch the wind. After a few turns, the water starts rising.',
-  'Score for damage, knockouts, and outlasting everyone else.',
+  say('Pick a weapon, then pull back like a slingshot to aim.'),
+  say('Everyone aims together, then every shot flies at once!'),
+  say('Watch the wind. After a few turns, the water starts rising.'),
+  say('Score for damage, knockouts, and outlasting everyone else.'),
 ];
 exports.start = c => {
   c.g.n = 0;
@@ -121,7 +122,7 @@ exports.action = (c, p, a) => {
   if (Object.hasOwn(WEAPONS, a.weapon) && b.ammo[a.weapon] !== 0) b.w = a.weapon;
   if (a.fire) {
     setAim(b, a);
-    if (Math.hypot(b.ax, b.ay) < 0.08) return 'Pull back on the pad to aim first';
+    if (Math.hypot(b.ax, b.ay) < 0.08) return say('Pull back on the pad to aim first');
     b.fired = true;
     b.walk = 0;
   }
@@ -406,15 +407,15 @@ function over(c) {
 }
 exports.tv = c => {
   const g = c.g,
-    k = 'Battle ' + g.n + ' of ' + BATTLES;
+    k = say('Battle {n} of {total}', { n: g.n, total: BATTLES });
   if (g.phase === 'reveal')
     return {
       kicker: k,
       title: g.winner
-        ? c.byId(g.winner).name + ' wins the battle!'
+        ? say('{name} wins the battle!', { name: c.byId(g.winner).name })
         : alive(c).length
-          ? 'It’s a standoff!'
-          : 'Nobody survived!',
+          ? say('It’s a standoff!')
+          : say('Nobody survived!'),
       rows: rows(c),
     };
   return {
@@ -428,17 +429,26 @@ exports.tv = c => {
 };
 exports.phone = (c, p) => {
   const g = c.g,
-    b = g.b[p.id];
+    b = g.b[p.id],
+    more = g.n < BATTLES;
   if (g.phase === 'reveal')
     return {
-      title: g.gain[p.id] ? '+' + g.gain[p.id] : 'Ouch. No points.',
-      note: g.n < BATTLES ? 'A fresh hill is coming up' : 'Look at the TV!',
+      title: g.gain[p.id] ? '+' + g.gain[p.id] : say('Ouch. No points.'),
+      note: more ? say('A fresh hill is coming up') : say('Look at the TV!'),
     };
-  if (!g.b[p.id]) return { title: 'You’re in!', note: 'You start next round.' };
-  if (b.hp <= 0) return { title: 'You’re out!', note: 'Back in for the next battle.' };
+  if (!b)
+    return {
+      title: say('You’re in!'),
+      note: more ? say('You start next battle.') : say('This is the last battle, so enjoy the show.'),
+    };
+  if (b.hp <= 0)
+    return { title: say('You’re out!'), note: more ? say('Back in for the next battle.') : say('Look at the TV!') };
   if (g.phase !== 'aim')
-    return { title: g.phase === 'ready' ? 'Find yourself on the TV!' : 'Incoming!', note: 'Health: ' + b.hp };
-  if (b.fired) return { title: 'Locked and loaded!', note: 'Firing when everyone’s ready…' };
+    return {
+      title: g.phase === 'ready' ? say('Find yourself on the TV!') : say('Incoming!'),
+      note: say('Health: {n}', { n: b.hp }),
+    };
+  if (b.fired) return { title: say('Locked and loaded!'), note: say('Firing when everyone’s ready…') };
   return {
     sling: {
       k: g.n + '.' + g.turn,
