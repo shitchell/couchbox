@@ -190,6 +190,16 @@ run(async cleanup => {
   await proc();
   assert(!s.codes().includes('ZZZZ') && s.codes().length === keepsakes);
   assert(!fs.existsSync(path.join(s.dir, 'ZZZZ.seen.json')));
+  // Joining without a code can't make a stranger's server open every room, and counts as a wrong guess.
+  const opened = () => s.log().split('resumed').length,
+    openBefore = opened();
+  let nosy;
+  for (let i = 0; i < 16; i++) {
+    if (nosy) await nosy.close();
+    nosy = await visit('192.0.2.9', { t: 'join', name: 'Eve', token: 'b'.repeat(24) });
+  }
+  assert.equal(opened(), openBefore, 'opened rooms for a stranger without a code');
+  assert(/Too many/.test(nosy.errors[0]), 'unlimited tries without a code');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-adopt-')),
     legacy = {
       code: 'BCDF',
