@@ -124,12 +124,13 @@ const ASKED = {
   pin: g => g.phase === 'ask' && { [g.n]: g.t.name },
 };
 // One whole game. halfway(w): called now and then. Returns the texts in the order they were asked.
-function whole(w, id, halfway = () => {}, first) {
+function whole(w, id, halfway = () => {}, first, look = () => {}) {
   const slots = {};
   w.start(id, first);
   for (let i = 0; !w.over; i++) {
     assert(i < 500, id + ' never ends');
     items.remember(w.c());
+    look(w.c());
     Object.assign(slots, ASKED[id](w.S.g));
     play(w);
     halfway(w, i);
@@ -186,18 +187,32 @@ function comeAndGo(w) {
 for (const id of [...BANKED, 'pin']) {
   const m = memory(),
     w = world(5, { memory: m, geo: town(30, 20, 20) }),
-    everything = new Set();
+    everything = new Set(),
+    screens = new Set();
+  // What was really up, on the TV and every phone.
+  const look = c => {
+    if (id !== 'pin' && c.g.phase !== 'intro')
+      for (const v of [games[id].tv(c), ...c.here.map(p => games[id].phone(c, p))]) screens.add(JSON.stringify(v));
+  };
   let n = 0;
   for (let game = 0; game < 60; game++) {
-    const asked = whole(w, id, comeAndGo, game % 2 ? 3 : 5); // two more to come later
+    const asked = whole(w, id, comeAndGo, game % 2 ? 3 : 5, look); // two more to come later
     distinct(asked, id + ' game ' + game);
     n += asked.length;
-    for (const x of asked) everything.add(itemId(x));
+    for (const x of asked) everything.add(x);
   }
   assert(n > 200, id + ' hardly asked anything: ' + n);
   if (id === 'pin') continue;
   const noted = new Set(Object.values(m.seen).flatMap(Object.keys));
-  for (const x of everything) assert(noted.has(x), id + ' showed something nobody is recorded as having seen');
+  // Some are never shown: a prompt for somebody who left before the drawing began.
+  for (const x of [...everything].filter(x => !noted.has(itemId(x)))) {
+    const longest = x.split('{P}').sort((a, b) => b.length - a.length)[0], // names are filled in
+      text = JSON.stringify(longest).slice(1, -1);
+    assert(
+      ![...screens].some(s => s.includes(text)),
+      id + ' showed this, but nobody is recorded as having seen it: ' + x
+    );
+  }
 }
 
 // Banks smaller than a game: go round in order, and never crash, hang, or ask the same thing twice running.
