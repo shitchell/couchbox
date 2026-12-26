@@ -13,6 +13,7 @@ exports.games = {
   maze: require('./maze'),
   blast: require('./blast'),
   poker: require('./poker'),
+  snake: require('./snake'),
 };
 exports.screens = require('./screens');
 exports.menu = require('./menu');

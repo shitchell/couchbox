@@ -18,6 +18,11 @@ function botPlay(v, ws) {
       ws.say({ t: 'j', x: Math.cos(a), y: Math.sin(a) });
       ws.say({ t: 'j', d: 1 });
     }, 200);
+  if (v.swipe && !ws.swiping)
+    ws.swiping = setInterval(() => {
+      const k = Math.floor(Math.random() * 4);
+      ws.say({ t: 'j', x: [1, 0, -1, 0][k], y: [0, 1, 0, -1][k] });
+    }, 200);
   const answer = () => {
     if (v.input) act({ key: v.input.key, text: (n++ + WORDY).slice(0, 80) });
     if (v.draw) act({ key: v.draw.key, drawing: [{ c: 1, p: [10, 10, 500, 900, 990, 20] }] });
@@ -85,6 +90,11 @@ browserTest(
         aboveFold(await (await p.$('.mapwrap + button')).boundingBox(), 'the lock-in button');
         await p.touchscreen.tap(box.x + 60 + ((n++ * 37) % 200), box.y + 60 + ((n * 53) % 200));
         await p.click('text=Lock it in', { timeout: 500 });
+      },
+      '.swipe': async (p, box) => {
+        aboveFold(box, 'the swipe pad');
+        await drag(p, [box.x + 150, box.y + 150], [box.x + 150 + (n++ % 2 ? 60 : -60), box.y + 150]);
+        await p.mouse.up();
       },
       '.stick': async (p, box) => {
         const dash = await p.$('.dash');

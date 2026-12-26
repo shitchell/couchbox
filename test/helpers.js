@@ -20,7 +20,7 @@ const freePort = () =>
       s.close(() => resolve(port));
     });
   });
-async function until(check, what, ms = 60000) {
+async function until(check, what, ms = 20000) {
   const t = Date.now();
   while (!check()) {
     if (Date.now() - t > ms) throw Error('timed out waiting for ' + what);

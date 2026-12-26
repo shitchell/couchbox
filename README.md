@@ -16,6 +16,7 @@ No apps, no accounts. It runs on your own wifi from a laptop or even an Android 
 | Mind Reader | 2+ | How well do you know each other? |
 | Lights Out | 1+ | Escape a dark maze |
 | Blast Radius | 2+ | Slingshot artillery on a hill you can blow up |
+| Snake Pit | 1+ | Swipe to steer, eat to grow, cut each other off |
 | Points Poker | 2+ | Hold'em, Omaha and draw, played with points won in the other games |
 
 There's also a voting menu with favorites, side bets, power-ups, sabotage, a history of how you do against each other, and horns. Anyone can jump in or

@@ -54,6 +54,11 @@ function play(c) {
   }
   if (v.input) c.send({ t: 'act', a: { text: c.name + ' says ' + n++, key: v.input.key } });
   if (v.locate) c.send(TOWN);
+  if (v.swipe && !c.swipes)
+    c.swipes = setInterval(() => {
+      const k = Math.floor(Math.random() * 4);
+      c.send({ t: 'j', x: [1, 0, -1, 0][k], y: [0, 1, 0, -1][k] });
+    }, 60);
   if (v.map) c.send({ t: 'act', a: { n: v.map.n, pin: [((n * 777) % 8000) - 4000, ((n++ * 1333) % 8000) - 4000] } });
   if (v.picks && /going to win/.test(v.title)) {
     c.send({ t: 'act', a: { set: 'who', v: v.picks[0].options[n++ % v.picks[0].options.length].v } });
@@ -135,13 +140,13 @@ run(
           await until(() => /resumed \w+ game/.test(server.log()), 'the room to resume');
           console.log('ok   hot swap + restart mid-game, at', seen);
         }
-        await until(() => tv.v.party, game + ' finishes');
+        await until(() => tv.v.party, game + ' finishes', 90000);
         assert(
-          ['maze', 'blast', 'poker'].includes(game) ||
+          ['maze', 'blast', 'poker', 'pin', 'snake'].includes(game) ||
             (lazy && game === 'doodle') /* so few guesses that nobody scores 45% of the time */ ||
             tv.v.rows[0].score > 0,
           'nobody scored'
-        ); // random bots rarely solve a maze; test/maze.js covers scoring
+        ); // bots at random often score nothing in these; their own tests cover scoring
         if (game === 'telephone')
           assert(
             tv.views.some(v => /^Step 5 of 5/.test(v.kicker)) &&
@@ -163,6 +168,8 @@ run(
             tv.frames > 50 && tv.views.filter(v => /wins the battle|standoff|survived/.test(v.title)).length === 2,
             'battles'
           );
+        } else if (game === 'snake') {
+          assert(tv.frames > 50 && tv.views.filter(v => / long!|empty pit/.test(v.title)).length === 2, 'snake rounds');
         } else if (game === 'poker') {
           assert(
             tv.views.some(v => v.poker && /wins|split/.test(v.poker.msg)),

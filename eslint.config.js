@@ -2,7 +2,7 @@ const js = require('@eslint/js'),
   globals = require('globals');
 // Browser files are plain scripts sharing one scope, so each one's top-level names are globals to the others.
 const fs = require('fs'),
-  shared = { played: 'writable' }; // played: set by test/horn.js
+  shared = { played: 'writable', sent: 'writable' }; // set by test/horn.js and test/swipe.js
 for (const f of fs.readdirSync(__dirname + '/public').filter(f => f.endsWith('.js')))
   for (const m of fs.readFileSync(__dirname + '/public/' + f, 'utf8').matchAll(/^(?:function|var) ([\w$]+)/gm))
     shared[m[1]] = 'writable';

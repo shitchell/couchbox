@@ -1,4 +1,4 @@
-// Live controllers: the joystick, and the slingshot for Blast Radius.
+// Live controllers: the joystick, the slingshot for Blast Radius, and the swipe pad for Snake Pit.
 var stick = null;
 
 // One joystick for every game; each game sets how it feels in its phone view:
@@ -232,3 +232,46 @@ function sendStick() {
 }
 
 setInterval(sendStick, 45); // catches anything a dropped connection missed
+
+// Swipe to turn. Each stretch in a new direction counts, so a finger can stay down and draw the turns: right, up, left.
+function swipeForm(m, s) {
+  var STEP = 16, // pixels that make a swipe
+    pad = el('div', 'stick pad swipe'),
+    arrow = el('div', 'arrow', '\u25b2'),
+    id = null,
+    from,
+    was = null; // the direction already sent for this stretch
+  put(pad, arrow, el('div', 'hint', 'Swipe to turn'));
+  put(m, pad);
+  arrow.style.color = s.color;
+  noGestures(pad);
+  pad.onpointerdown = function (e) {
+    if (id !== null) return;
+    id = e.pointerId;
+    holdPointer(pad, e);
+    from = [e.clientX, e.clientY];
+    was = null;
+  };
+  pad.onpointermove = function (e) {
+    if (e.pointerId !== id) return;
+    var x = e.clientX - from[0],
+      y = e.clientY - from[1],
+      across = Math.abs(x) > Math.abs(y),
+      dx = across ? (x < 0 ? -1 : 1) : 0,
+      dy = across ? 0 : y < 0 ? -1 : 1,
+      way = dx + ',' + dy;
+    if (Math.max(Math.abs(x), Math.abs(y)) < STEP) return;
+    from = [e.clientX, e.clientY]; // measure the next stretch from here
+    if (way === was) return;
+    was = way;
+    net.send({ t: 'j', x: dx, y: dy });
+    arrow.style.transform = 'rotate(' + (dx ? dx * 90 : dy > 0 ? 180 : 0) + 'deg)';
+    arrow.className = 'arrow';
+    void arrow.offsetWidth; // restart the pop
+    arrow.className = 'arrow pop';
+    if (navigator.vibrate) navigator.vibrate(12);
+  };
+  pad.onpointerup = pad.onpointercancel = function (e) {
+    if (e.pointerId === id) id = null;
+  };
+}

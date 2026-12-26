@@ -190,6 +190,7 @@ function draw(v) {
     v.picks,
     v.cards,
     v.sling,
+    v.swipe,
     v.poker,
   ]);
   if (key === shown) return;
@@ -245,6 +246,7 @@ function draw(v) {
   if (v.locate) locateForm(m, v.locate);
   if (v.stick) stickForm(m, v.stick);
   if (v.sling) slingForm(m, v.sling);
+  if (v.swipe) swipeForm(m, v.swipe);
   if (v.poker) pokerForm(m, v.poker);
   if (v.input) textForm(m, v.input);
   if (v.draw) drawForm(m, v.draw);

@@ -1,4 +1,4 @@
-// Moving pictures: Bumper Brawl and Lights Out. Positions arrive ~30 times a second and are smoothed between frames.
+// Moving pictures: Bumper Brawl and Lights Out here; Blast Radius and Snake Pit have their own files. Positions arrive ~30 times a second and are smoothed between frames.
 var arena = null;
 
 function openArena(v, m) {
@@ -18,6 +18,7 @@ function openArena(v, m) {
     count: v.count,
     maze: v.maze ? prepMaze(v.maze) : null,
     war: v.war ? { z: v.war, fx: [], land: '', cv: null } : null,
+    snake: v.snake ? prepSnake(v.snake) : null,
     a: null,
     b: null,
     at: 0,
@@ -35,10 +36,12 @@ function frame(f) {
     tone(110, 0.35);
     tone(55, 0.5, 0.03);
   }
+  if (arena.snake) snakeMoved(arena.snake, arena.b, f);
   arena.a = arena.b || f;
   arena.b = f;
   arena.at = Date.now();
   if (f.h === 1) tone(180, 0.12);
+  if (f.h === 5) tone(720, 0.07);
   if (f.h === 3) {
     tone(660, 0.15);
     tone(880, 0.15, 0.12);
@@ -68,6 +71,10 @@ function paint(A) {
   if (!A.b) return;
   if (A.maze) {
     paintMaze(A);
+    return;
+  }
+  if (A.snake) {
+    paintSnakes(A);
     return;
   }
   if (A.war) {

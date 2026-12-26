@@ -692,3 +692,26 @@ canvas.pad:not(.map):not(.sling) {
 .swatches button:disabled {
   opacity: 0.18;
 }
+.swipe {
+  height: 60vh;
+}
+.arrow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 150px;
+  margin-top: -80px;
+  font-size: 130px;
+  line-height: 150px;
+  text-align: center;
+  opacity: 0.55;
+}
+.arrow.pop {
+  animation: flash 0.35s ease-out;
+}
+@keyframes flash {
+  from {
+    opacity: 1;
+  }
+}

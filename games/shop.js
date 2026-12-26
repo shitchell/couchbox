@@ -58,6 +58,19 @@ const ITEMS = {
     },
     { ...flip, ok: (c, t) => c.g.phase === 'run' && c.g.b[t.id] && !c.g.b[t.id].out },
   ],
+  snake: [
+    {
+      id: 'ghost',
+      icon: '👻',
+      label: 'Ghost mode',
+      did: 'turned into a ghost',
+      ok: (c, t) => c.g.phase === 'play' && !!c.g.s[t.id] && c.g.s[t.id].body.length > 0,
+      use: (c, t) => {
+        fx(c.g, 'ghost')[t.id] = soon(c);
+      },
+    },
+    { ...flip, ok: (c, t) => c.g.phase === 'play' && !!c.g.s[t.id] && c.g.s[t.id].body.length > 0 },
+  ],
   blast: [
     {
       id: 'ammo',

@@ -94,9 +94,9 @@ run(async cleanup => {
   host.say({ t: 'sit' });
   await sleep(200);
   host.say({ t: 'start', game: 'poker' });
-  await until(() => others[0].view.picks, 'someone else to get the options');
+  await until(() => others.some(c => c.view.picks), 'someone else to get the options');
   assert(!host.view.picks);
-  others[0].say({ t: 'act', a: { go: 1 } });
+  others.find(c => c.view.picks).say({ t: 'act', a: { go: 1 } });
   await until(() => g().phase === 'intro', 'their choice to count');
   host.say({ t: 'sit' });
 
