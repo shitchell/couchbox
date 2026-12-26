@@ -1,5 +1,5 @@
 // The web server: pages, sockets, live code reloading, and working out which address to put on the TV.
-// The game itself is in room.js and games/.
+// Rooms are in rooms.js and room.js, and the games in games/.
 const http = require('http'),
   fs = require('fs'),
   path = require('path'),
@@ -9,18 +9,17 @@ const { WebSocketServer } = require('ws'),
   QR = require('qrcode');
 const geo = require('./geo'),
   net = require('./net'),
-  createRoom = require('./room'),
-  openHistory = require('./history');
+  openRooms = require('./rooms');
 
 const CONFIG = JSON.parse(fs.readFileSync(process.env.CONFIG || path.join(__dirname, 'config.json'), 'utf8')),
   PORT = +process.env.PORT || 8080,
-  STATE = process.env.STATE || path.join(__dirname, 'state.json'),
+  ROOMS = process.env.ROOMS || path.join(__dirname, 'rooms'),
   GAMES = path.join(__dirname, 'games'),
   PUBLIC = path.join(__dirname, 'public');
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
 // ---- live reloading: saving a file in games/ swaps the rules in place; public/ reloads every screen
-const code = {};
+const parts = {};
 function loadGames() {
   const old = {};
   for (const k of Object.keys(require.cache))
@@ -29,11 +28,11 @@ function loadGames() {
       delete require.cache[k];
     }
   try {
-    Object.assign(code, require(path.join(GAMES, 'index.js')));
-    log('games loaded:', Object.keys(code.games).join(', '));
+    Object.assign(parts, require(path.join(GAMES, 'index.js')));
+    log('games loaded:', Object.keys(parts.games).join(', '));
   } catch (e) {
     Object.assign(require.cache, old);
-    if (!code.games) throw e;
+    if (!parts.games) throw e;
     log('!! LOAD FAILED, keeping old code:', e.stack);
   }
 }
@@ -45,7 +44,7 @@ function onChange(dir, fn) {
     timer = setTimeout(() => {
       try {
         fn();
-        room.flush();
+        rooms.flush();
       } catch (e) {
         log('!! reload', e.message);
       }
@@ -54,37 +53,47 @@ function onChange(dir, fn) {
 }
 loadGames();
 
-const address = { url: '', qr: '' };
-const room = createRoom({
-  file: STATE,
-  history: openHistory(path.join(path.dirname(STATE), 'history.jsonl'), log),
-  code,
-  address: () => address,
+const qrs = {}; // room code -> QR picture for the current address
+let url = '';
+function qrFor(code) {
+  if (qrs[code] == null) {
+    qrs[code] = ''; // being drawn
+    if (url)
+      QR.toString(url + '/?c=' + code, { type: 'svg', margin: 1 }).then(svg => {
+        qrs[code] = 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64');
+        rooms.flush();
+      });
+  }
+  return qrs[code];
+}
+const rooms = openRooms({
+  dir: ROOMS,
+  parts,
+  address: code => ({ url, qr: qrFor(code) }),
   geo,
   log,
   defaults: process.env.BETS === '0' ? { bets: false } : {},
   speed: +process.env.SPEED || 1,
 });
-room.setClientVersion(newestChange(PUBLIC));
+if (!process.env.ROOMS) rooms.adopt(path.join(__dirname, 'state.json'), path.join(__dirname, 'history.jsonl'));
+rooms.setClientVersion(newestChange(PUBLIC));
 onChange(GAMES, () => {
   loadGames();
-  room.reloaded();
+  rooms.reloaded();
 });
 onChange(PUBLIC, () => {
-  room.setClientVersion(newestChange(PUBLIC));
+  rooms.setClientVersion(newestChange(PUBLIC));
   log('client code changed, reloading screens');
 });
 
 // ---- the address on the TV, checked now and then in case the network changes
 function showAddress(ip) {
-  const url = CONFIG.url || 'http://' + ip + (PORT === 80 ? '' : ':' + PORT);
-  if (url === address.url) return;
-  address.url = url;
+  const now = CONFIG.url || 'http://' + ip + (PORT === 80 ? '' : ':' + PORT);
+  if (now === url) return;
+  url = now;
   log('address', url);
-  QR.toString(url + '/?c=' + room.code, { type: 'svg', margin: 1 }).then(svg => {
-    address.qr = 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64');
-    room.flush();
-  });
+  for (const code of Object.keys(qrs)) delete qrs[code];
+  rooms.flush();
 }
 function findAddress() {
   const s = dgram.createSocket('udp4');
@@ -126,28 +135,39 @@ function serve(res, file, cache) {
   });
 }
 const server = http.createServer((req, res) => {
-  const url = req.url.split('?')[0],
+  const page = req.url.split('?')[0],
     agent = req.headers['user-agent'] || '',
-    name = path.basename(url); // basename: nothing outside these folders can be asked for
-  if (url.startsWith('/geo/') && geo.isPublic(name)) return serve(res, path.join(geo.dir, name), 'max-age=86400');
-  if (url === '/tv' || (url === '/' && IS_TV.test(agent))) {
+    name = path.basename(page); // basename: nothing outside these folders can be asked for
+  if (page.startsWith('/geo/') && geo.isPublic(name)) return serve(res, path.join(geo.dir, name), 'max-age=86400');
+  if (page === '/tv' || (page === '/' && IS_TV.test(agent))) {
     log('TV browser:', agent);
     return serve(res, path.join(PUBLIC, 'tv.html'), 'no-store');
   }
-  serve(res, path.join(PUBLIC, url === '/' ? 'play.html' : name), 'no-store');
+  serve(res, path.join(PUBLIC, page === '/' ? 'play.html' : name), 'no-store');
 });
 
 // ---- sockets
-const wss = new WebSocketServer({ server, maxPayload: 400000 });
+const MAX_SOCKETS = 60, // per network, for strangers
+  MAX_MESSAGES = 300, // per socket per second
+  sockets = {},
+  wss = new WebSocketServer({ server, maxPayload: 400000 });
 wss.on('connection', (ws, req) => {
-  ws.net = net.network(net.clientIp(req, CONFIG.trustProxy));
+  ws.ip = net.clientIp(req, CONFIG.trustProxy);
+  ws.net = net.network(ws.ip);
+  sockets[ws.net] = (sockets[ws.net] || 0) + 1;
+  ws.on('close', () => {
+    if (!--sockets[ws.net]) delete sockets[ws.net];
+  });
+  if (ws.net !== 'lan' && sockets[ws.net] > MAX_SOCKETS) return ws.terminate();
+  let second = 0,
+    messages = 0; // in this second
   ws.missed = 0;
-  room.connect(ws);
+  rooms.connect(ws);
   ws.on('error', () => {});
   ws.on('pong', () => {
     ws.missed = 0;
   });
-  ws.on('close', () => room.disconnect(ws));
+  ws.on('close', () => rooms.disconnect(ws));
   ws.on('message', data => {
     let m;
     try {
@@ -155,7 +175,12 @@ wss.on('connection', (ws, req) => {
     } catch {
       return;
     }
-    if (m && typeof m === 'object') room.message(ws, m);
+    if (!m || typeof m !== 'object') return;
+    const now = Math.floor(Date.now() / 1000);
+    messages = now === second ? messages + 1 : 1;
+    second = now;
+    if (messages > MAX_MESSAGES) return ws.terminate();
+    rooms.message(ws, m);
   });
 });
 // Clients treat silence as a dead link; also drop sockets that stop answering (locked phones).
@@ -171,13 +196,12 @@ setInterval(() => {
   }
 }, 4000);
 
-setInterval(room.tick, 200);
+setInterval(rooms.tick, 200);
 let lastFrame = Date.now();
 setInterval(() => {
   const now = Date.now();
-  room.frame(Math.min(0.1, (now - lastFrame) / 1000)); // after a hiccup, slow down rather than jump
+  rooms.frame(Math.min(0.1, (now - lastFrame) / 1000)); // after a hiccup, slow down rather than jump
   lastFrame = now;
 }, 33);
 
 server.listen(PORT, () => log('listening on', PORT));
-geo.upgrade();

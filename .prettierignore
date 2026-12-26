@@ -1,6 +1,7 @@
 node_modules/
 geo-cache/
 state.json*
+rooms/
 package-lock.json
 *.md
 history.jsonl

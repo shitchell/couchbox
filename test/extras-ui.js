@@ -4,10 +4,18 @@ browserTest(async ({ state, tv, phone, bot }) => {
   await join(phone, 'Mom');
   const bots = ['Zoe', 'Guy'].map(name => bot(name));
   await sleep(400);
-  bots.forEach(w => assert(!w.view.settings, 'only the host gets settings'));
-  bots[0].say({ t: 'set', id: 'horns', on: false });
+  bots.forEach(w => assert(w.view.settings.mine.length && !w.view.settings.room, 'room settings are for the host'));
+  bots[0].say({ t: 'set', id: 'horns', value: false });
+  bots[0].say({ t: 'set', id: 'tvUnits', value: 'metric' });
+  bots[0].say({ t: 'prefer', id: 'units', value: 'metric' });
+  bots[1].say({ t: 'prefer', id: 'units', value: '__proto__' });
+  bots[1].say({ t: 'prefer', id: 'horns', value: false });
   await sleep(200);
-  assert(state().settings.horns, 'non-host changed a setting');
+  assert(state().settings.horns && state().settings.tvUnits === 'host', 'non-host changed a room setting');
+  assert.deepEqual(
+    state().players.map(p => p.prefs),
+    [{ units: 'auto' }, { units: 'metric' }, { units: 'auto' }]
+  );
   await phone.tap('text=Choose a game');
   await phone.tap('.gcard:has-text("Bumper Brawl")');
   await phone.tap('text=go with the votes');

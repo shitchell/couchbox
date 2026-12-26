@@ -1,6 +1,6 @@
 // Usage: node test/sim.js [game]. Bots play a whole game at high speed: betting, buying, once with somebody idle.
 // N=3 for three players instead of four; SIT=1 has one of them leave partway instead.
-const { assert, ROOT, run, sleep, startServer, until } = require('./helpers'),
+const { assert, ROOT, run, sleep, startServer, TOWN, until } = require('./helpers'),
   fs = require('fs'),
   path = require('path'),
   WebSocket = require('ws');
@@ -26,7 +26,7 @@ function client(o) {
     ws.on('message', d => {
       const m = JSON.parse(d);
       if (m.t === 'f') c.frames = (c.frames || 0) + 1;
-      if (m.t === 'token') c.token = m.token;
+      if (m.t === 'me') c.token = m.me.token;
       if (m.t === 'err') c.errs.push(m.m);
       if (m.t === 'view') {
         c.v = m.v;
@@ -53,6 +53,7 @@ function play(c) {
     c.roll = null;
   }
   if (v.input) c.send({ t: 'act', a: { text: c.name + ' says ' + n++, key: v.input.key } });
+  if (v.locate) c.send(TOWN);
   if (v.map) c.send({ t: 'act', a: { n: v.map.n, pin: [((n * 777) % 8000) - 4000, ((n++ * 1333) % 8000) - 4000] } });
   if (v.picks && /going to win/.test(v.title)) {
     c.send({ t: 'act', a: { set: 'who', v: v.picks[0].options[n++ % v.picks[0].options.length].v } });
@@ -131,7 +132,7 @@ run(
           assert(server.log().split('games loaded').length > 2, 'no hot reload');
           const seen = tv.v.kicker;
           await server.restart();
-          assert(/resumed \w+ game/.test(server.log()));
+          await until(() => /resumed \w+ game/.test(server.log()), 'the room to resume');
           console.log('ok   hot swap + restart mid-game, at', seen);
         }
         await until(() => tv.v.party, game + ' finishes');

@@ -1,4 +1,5 @@
-const setup = require('./setup');
+const setup = require('./setup'),
+  { distance, radius } = require('./units');
 const { enter, INTRO, late, chips, who, pick, pastGrace, scoreboard } = require('./lib');
 const ROUNDS = 8,
   PLAN = ['street', 'place', 'photo', 'street', 'photo', 'place', 'photo', 'street'];
@@ -54,7 +55,7 @@ exports.start = c => {
   c.g.asked = [];
   setup.open(c, 'pin', OPTIONS, { theme: 'all', level: 'normal' });
 };
-const ready = c => c.geo.fresh() && c.geo.data.at !== c.g.oldAt;
+const ready = c => c.geo.fresh() && c.geo.picks !== c.g.oldPicks;
 function round(c) {
   const g = c.g,
     d = c.geo.data;
@@ -138,7 +139,9 @@ function pointsFor(meters, miles, locations) {
 }
 // Places cluster downtown, which would make the middle of the map a good guess. So pick a random square of the map
 // first, then something in it that hasn't been asked yet.
+const RADII = [2, 4, 8]; // miles; geo/index.js accepts these
 const SQUARES = 5;
+const any = list => list[Math.floor(Math.random() * list.length)];
 const middle = t => (t.p || (t.pts ? t.pts[0] : t.lines[t.lines.length >> 1])).slice(0, 2);
 function pickSpread(c, bucket, list, key) {
   const used = c.S.used[bucket] || [],
@@ -151,16 +154,23 @@ function pickSpread(c, bucket, list, key) {
     fresh = all.map(l => l.filter(t => !used.includes(key(t)))).filter(l => l.length),
     // Once the sparse outskirts run dry, ask about them again rather than drifting back downtown.
     from = fresh.length > all.length * 0.6 ? fresh : all,
-    choice = pick(c, bucket, from[Math.floor(Math.random() * from.length)], key);
+    square = any(from),
+    // Then a kind of place, so a town that is mostly schools isn't nothing but schools.
+    kind = any([...new Set(square.map(t => t.kind))]),
+    choice = pick(
+      c,
+      bucket,
+      square.filter(t => t.kind === kind),
+      key
+    );
   c.g.asked.push(key(choice));
   return choice;
 }
-const dist = m => (m < 160 ? Math.round((m * 3.281) / 10) * 10 + ' ft' : (m / 1609.34).toFixed(1) + ' mi');
 exports.action = (c, p, a) => {
   const g = c.g;
   if (g.phase === 'setup') {
     if (a.move && c.lead === p && c.geo.data) {
-      g.oldAt = c.geo.data.at;
+      g.oldPicks = c.geo.picks;
       return enter(c, 'locate', 600);
     }
     return setup.action(c, p, a, 'pin', OPTIONS);
@@ -262,7 +272,7 @@ exports.tv = c => {
     rows: order.map(p => ({
       ...who(p),
       score: g.res[p.id]
-        ? dist(g.res[p.id].m) + '  +' + g.res[p.id].pts + (g.res[p.id].with ? ' (shared)' : '')
+        ? distance(c, 'tv', g.res[p.id].m) + '  +' + g.res[p.id].pts + (g.res[p.id].with ? ' (shared)' : '')
         : 'no pin',
     })),
   };
@@ -301,7 +311,10 @@ exports.phone = (c, p) => {
             c.geo.state === 'error'
               ? c.geo.msg
               : 'We’ll download a map and photos of the area. They’re kept for 24 hours.',
-          locate: { guess: c.geo.guess && c.geo.guess.name },
+          locate: {
+            guess: c.geo.guess && c.geo.guess.name,
+            radii: RADII.map(miles => ({ miles, label: radius(c, p, miles) })),
+          },
         }
       : { title: 'Finding the neighborhood…', note: 'The host is setting the location' };
   if (g.phase === 'loading') return { title: 'Exploring the neighborhood…', note: 'This takes a moment' };
@@ -313,7 +326,7 @@ exports.phone = (c, p) => {
       note: !r
         ? 'Look at the TV!'
         : 'You were ' +
-          dist(r.m) +
+          distance(c, p, r.m) +
           ' away' +
           (r.with ? ', but ' + (r.with > 1 ? r.with + ' others' : 'someone else') + ' picked that one too' : ''),
     };

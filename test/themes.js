@@ -1,6 +1,7 @@
 // Plays every theme x level through the real game module (no sockets) and checks each target fits the filter.
 process.env.GEO_DIR = process.env.GEO_DIR || require('./helpers').MAP_DIR;
-const g = require('../geo'),
+const maps = require('../geo'),
+  g = maps.open({ key: maps.latest() }),
   pin = require('../games/pin'),
   assert = require('assert');
 assert(g.fresh(), 'run geo-fetch first');
@@ -8,7 +9,7 @@ const d = g.data;
 for (const theme of ['all', 'streets', 'landmarks', 'food', 'fun', 'photos'])
   for (const level of ['easy', 'normal', 'hard']) {
     const S = { used: {}, prefs: {}, players: [] },
-      ps = ['A', 'B'].map(id => ({ id, name: id, color: '#000', score: 0 })),
+      ps = ['A', 'B'].map(id => ({ id, name: id, color: '#000', score: 0, prefs: { units: 'auto' } })),
       G = { ids: ['A', 'B'] };
     let over = false;
     let now = 0;
@@ -24,6 +25,7 @@ for (const theme of ['all', 'streets', 'landmarks', 'food', 'fun', 'photos'])
       all: ps,
       host: ps[0],
       lead: ps[0],
+      settings: {},
       isOn: () => true,
       geo: g,
       byId: id => ps.find(p => p.id === id),

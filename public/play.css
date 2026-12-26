@@ -30,16 +30,25 @@ body {
   padding: 10px 16px;
   min-height: 46px;
 }
-#bar > span {
-  min-width: 52px;
-  text-align: right;
+/* Equal sides keep the horn in the exact middle, however long the name or score. */
+#me,
+#status {
+  flex: 1 1 0;
+  min-width: 0;
+}
+#status {
+  display: flex;
+  justify-content: flex-end;
   font-weight: bold;
+}
+#score {
+  min-width: 44px;
+  margin-left: 14px;
+  text-align: right;
 }
 #me {
   display: flex;
   align-items: center;
-  flex: 1;
-  min-width: 0;
   width: auto;
   margin: 0;
   padding: 0;
@@ -274,6 +283,7 @@ a {
   font-size: 24px;
   border-radius: 22px;
   touch-action: none;
+  flex: none;
 }
 #horn:active {
   transform: scale(1.25);
@@ -642,4 +652,43 @@ canvas.pad:not(.map):not(.sling) {
 .sheet .fact + .ghost,
 .sheet .rival + .ghost {
   margin-top: 14px;
+}
+.nearby {
+  flex-wrap: wrap;
+}
+.nearby button {
+  flex: 1 1 28%;
+}
+.choice {
+  text-align: left;
+  margin: 4px 0 10px;
+}
+.choice .picks {
+  margin-top: 4px;
+  margin-bottom: 0;
+}
+.choice .picks button {
+  background: #4a3d85;
+  font-size: 15px;
+}
+.choice .picks .on {
+  background: #fff;
+}
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -3px 8px;
+}
+.swatches button {
+  width: calc(100% / 6 - 6px);
+  height: 40px;
+  margin: 3px;
+  padding: 0;
+  border: 3px solid transparent;
+}
+.swatches button.on {
+  border-color: #fff;
+}
+.swatches button:disabled {
+  opacity: 0.18;
 }

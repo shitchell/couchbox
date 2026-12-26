@@ -281,6 +281,10 @@ function draw(v) {
   $('foot').textContent = v.foot || '';
   m.className =
     (v.reveal ? 'reveal ' : '') + (v.drawing || v.lobby ? 'side ' : '') + (n > 6 ? 'many' : n === 2 ? 'duo' : '');
+  if (v.choose) {
+    chooseRoom(v.choose, m);
+    return;
+  }
   if (v.menu) {
     menu(v, m);
     return;
@@ -359,54 +363,93 @@ function draw(v) {
     }
 }
 
-var net = connect(
-  function (send) {
-    send({ t: 'tv' });
-  },
-  function (msg) {
-    if (msg.t === 'say') {
-      var b = el('div', 'say', msg.m);
-      b.style.background = msg.color;
-      put($('fx'), b);
-      setTimeout(function () {
-        $('fx').removeChild(b);
-      }, 3200);
-      tone(330, 0.12);
-      tone(247, 0.25, 0.12);
-      return;
-    }
-    if (msg.t === 'horn') {
-      honk(msg);
-      return;
-    }
-    if (msg.t === 'f') {
-      frame(msg.f);
-      return;
-    }
-    if (msg.t !== 'view') return;
-    var v = msg.v,
-      c = v.chips,
-      key,
-      again = false;
-    delete v.chips;
-    key = JSON.stringify(v);
-    // Chips change constantly; redraw the rest only when it really changed so animations don't restart.
-    if (key !== prev) {
-      prev = key;
-      prevDone = 99;
-      chips(c);
-      draw(v);
-      again = true;
-      if (v.reveal || v.party) {
-        tone(523, 0.3, 1.9);
-        tone(659, 0.3, 2.05);
-        tone(784, 0.5, 2.2);
-      } else tone(440, 0.12);
-    }
-    chips(c);
-    if (again) fit();
+// This TV's room, so a refresh returns to it. /tv?c=CODE shows an existing room; /tv?new starts another.
+function openTv(send) {
+  var code = /[?&]c=([A-Za-z]{4})/.exec(location.search),
+    fresh = /[?&]new\b/.test(location.search);
+  if (fresh) store('tv', null);
+  send({ t: 'tv', code: code ? code[1] : store('tv') || undefined, fresh: fresh || undefined });
+  if (code || fresh) history.replaceState(null, '', '/tv');
+}
+// More than one possibility: let whoever has the remote decide.
+function chooseRoom(rooms, m) {
+  function pick(label, sub, cls, message) {
+    var b = el('button', 'pickroom ' + cls, label);
+    put(b, el('small', '', sub));
+    b.onclick = function () {
+      net.send(message);
+    };
+    return b;
   }
-);
+  put(m, el('div', 'title', 'Which game is this?'));
+  rooms.forEach(function (r) {
+    put(
+      m,
+      pick(
+        'Show ' + r.code,
+        r.players ? r.players + (r.players === 1 ? ' player' : ' players') + ' there now' : 'nobody there now',
+        '',
+        {
+          t: 'tv',
+          code: r.code,
+        }
+      )
+    );
+  });
+  put(m, pick('Start a new game', 'with its own code', 'new', { t: 'tv', fresh: true }));
+  m.querySelector('button').focus(); // so a remote's arrows and OK button work
+}
+var net = connect(openTv, function (msg) {
+  if (msg.t === 'room') {
+    store('tv', msg.code);
+    return;
+  }
+  if (msg.t === 'err') {
+    $('kicker').textContent = msg.m;
+    return;
+  }
+  if (msg.t === 'say') {
+    var b = el('div', 'say', msg.m);
+    b.style.background = msg.color;
+    put($('fx'), b);
+    setTimeout(function () {
+      $('fx').removeChild(b);
+    }, 3200);
+    tone(330, 0.12);
+    tone(247, 0.25, 0.12);
+    return;
+  }
+  if (msg.t === 'horn') {
+    honk(msg);
+    return;
+  }
+  if (msg.t === 'f') {
+    frame(msg.f);
+    return;
+  }
+  if (msg.t !== 'view') return;
+  var v = msg.v,
+    c = v.chips,
+    key,
+    again = false;
+  delete v.chips;
+  key = JSON.stringify(v);
+  // Chips change constantly; redraw the rest only when it really changed so animations don't restart.
+  if (key !== prev) {
+    prev = key;
+    prevDone = 99;
+    chips(c);
+    draw(v);
+    again = true;
+    if (v.reveal || v.party) {
+      tone(523, 0.3, 1.9);
+      tone(659, 0.3, 2.05);
+      tone(784, 0.5, 2.2);
+    } else tone(440, 0.12);
+  }
+  chips(c);
+  if (again) fit();
+});
 
 setInterval(function () {
   var s = net.left(),

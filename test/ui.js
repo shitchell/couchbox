@@ -1,6 +1,6 @@
 // Usage: node test/ui.js <game>. A TV, two real phone pages and ten wordy bots play it through at speed,
 // checking that nothing spills off any screen and that unsent text survives a reload.
-const { assert, browserTest, choose, crookedRows, join, PHONE, shot, sleep } = require('./helpers');
+const { assert, browserTest, choose, crookedRows, join, PHONE, shot, sleep, TOWN } = require('./helpers');
 const { games } = require('../games'),
   id = process.argv[2];
 assert(Object.hasOwn(Object(games), id), 'usage: node test/ui.js ' + Object.keys(games).join('|'));
@@ -60,6 +60,7 @@ browserTest(
         }
         await p.click('text=Send', { timeout: 500 });
       },
+      'input[placeholder^="Town"]': p => p.evaluate(m => net.send(m), TOWN), // where are you?
       '.picks': async p => {
         await p.click('.picks button', { timeout: 500 });
         await p.click('.picks ~ button', { timeout: 500 });

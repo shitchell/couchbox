@@ -6,7 +6,13 @@ browserTest(async ({ state, tv, phone, bot }) => {
   await until(() => other.view, 'the bot');
   const me = () => state().players[0];
   assert.deepEqual(await crookedRows(phone), []);
-  await phone.tap('text=Change my name or icon');
+  await phone.tap('#main >> text=Change my name, icon or color');
+  const center = () =>
+    phone.evaluate(() => {
+      const r = document.getElementById('horn').getBoundingClientRect();
+      return Math.abs(r.left + r.width / 2 - innerWidth / 2);
+    });
+  assert((await center()) < 1, 'the horn is off center');
   assert.equal(await phone.locator('.faces button').count(), 25);
   await phone.fill('[role=dialog] input', 'zoe');
   other.say({ t: 'fav', game: 'maze', on: true }); // something changes while we type
@@ -67,9 +73,24 @@ browserTest(async ({ state, tv, phone, bot }) => {
   await phone.tap('#me');
   await phone.fill('[role=dialog] input', 'Mama');
   await phone.tap('[aria-label="crown"]');
+  assert.equal(await phone.locator('.swatches button:disabled').count(), 1, "Zoe's color is taken");
+  await phone.tap('.swatches button >> nth=6');
+  await shot(phone, 'profile-color');
   await phone.tap('text=Save');
   await until(() => me().name === 'Mama' && me().icon === 'crown', 'the new name');
   await sleep(300);
   assert.equal(await phone.textContent('#me'), 'Mama');
+  assert.equal(me().color, '#e83e9c');
+  assert((await center()) < 1, 'the horn is off center in a game');
+  assert.equal(await phone.evaluate(() => JSON.parse(localStorage.me).color), '#e83e9c');
+  other.say({ t: 'profile', name: 'Zoe', color: '#e83e9c' });
+  other.say({ t: 'profile', name: 'Zoe', color: 'red' });
+  await sleep(200);
+  assert.equal(state().players[1].color, '#2f7fff', 'two people with one color');
+  // and from the settings menu
+  await phone.tap('text=Settings');
+  await phone.tap('[role=dialog] >> text=Change my name, icon or color');
+  assert.equal(await phone.inputValue('[role=dialog] input'), 'Mama');
+  await phone.tap('text=Cancel');
   assert((await tv.locator('.chip').allTextContents()).some(t => t.includes('Mama')));
 });

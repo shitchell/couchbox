@@ -3,7 +3,7 @@ const { who, rows, num } = require('./lib');
 const menu = require('./menu'),
   bets = require('./bets'),
   shop = require('./shop'),
-  { LIST } = require('./settings'),
+  { ROOM, MINE, show } = require('./settings'),
   short = c => c.url.replace(/^https?:\/\//, '');
 exports.tv = c => {
   if (c.S.screen === 'lobby')
@@ -61,9 +61,10 @@ exports.phone = (c, p) => {
       ? { title: 'Leave this game?', note: 'You can still watch, and jump back in.', yes: 'Leave' }
       : null,
   });
-  if (!play) v.ctl.push({ label: 'History', send: { t: 'history' } });
-  if (isHost) v.settings = LIST.map(x => ({ ...x, on: !!c.settings[x.id] }));
+  if (!play) v.ctl.push({ label: 'History', open: 'history' });
+  v.settings = { mine: show(MINE, p.prefs), room: isHost ? show(ROOM, c.settings) : null };
   if (play && c.g.phase !== 'intro' && !c.S.pausedAt) v.shop = shop.list(c, p);
+  v.colors = c.colors.map(color => ({ color, taken: c.all.some(x => x !== p && x.color === color) }));
   v.horn = c.settings.horns;
   return v;
 };
@@ -95,7 +96,7 @@ const view = (c, p) => {
       note: isHost ? 'Tap below once everyone has joined.' : 'Waiting for ' + h + ' to start',
       buttons: [
         ...(isHost ? [{ label: 'Choose a game', send: { t: 'menu' } }] : []),
-        { label: 'Change my name or icon', open: 'profile', quiet: true },
+        { label: 'Change my name, icon or color', open: 'profile', quiet: true },
       ],
       kick,
     };

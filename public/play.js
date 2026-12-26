@@ -1,8 +1,7 @@
 // The phone: draws whatever the server says this player should see (see games/screens.js) and sends back taps.
 var shown = '';
 var pad = null;
-var token = store('token'),
-  toastT;
+var toastT;
 
 function toast(m, kind) {
   $('toast').className = kind || '';
@@ -29,20 +28,42 @@ function act(a) {
   return net.send({ t: 'act', a: a });
 }
 
+// Everyone gets their own settings; the host also gets the room's. The server decides who may change what.
 function settingsModal(v) {
   if (!v.settings) return null;
-  return {
-    title: 'Settings',
-    buttons: v.settings.map(function (o) {
-      var flip = function () {
-        net.send({ t: 'set', id: o.id, on: !o.on });
+  function item(o, type) {
+    function set(value) {
+      return function () {
+        net.send({ t: type, id: o.id, value: value });
       };
-      var b = btn('switch' + (o.on ? ' on' : ''), o.label, flip, o.sub);
-      b.setAttribute('role', 'switch');
-      b.setAttribute('aria-checked', o.on ? 'true' : 'false');
-      return put(b, el('i', '', o.on ? 'ON' : 'OFF'));
-    }),
-  };
+    }
+    if (o.options) {
+      var row = el('div', 'picks');
+      row.setAttribute('role', 'group');
+      row.setAttribute('aria-label', o.label);
+      o.options.forEach(function (x) {
+        put(row, btn('ghost' + (x.on ? ' on' : ''), x.label, set(x.v)));
+      });
+      return put(el('div', 'choice'), el('b', '', o.label), row);
+    }
+    var b = btn('switch' + (o.on ? ' on' : ''), o.label, set(!o.on), o.sub);
+    b.setAttribute('role', 'switch');
+    b.setAttribute('aria-checked', o.on ? 'true' : 'false');
+    return put(b, el('i', '', o.on ? 'ON' : 'OFF'));
+  }
+  var parts = v.settings.mine.map(function (o) {
+    return item(o, 'prefer');
+  });
+  parts.unshift(btn('ghost', 'Change my name, icon or color', openProfile));
+  if (v.settings.room)
+    parts = [el('h2', '', 'Just for me')].concat(
+      parts,
+      el('h2', '', 'For everyone (host only)'),
+      v.settings.room.map(function (o) {
+        return item(o, 'set');
+      })
+    );
+  return { title: 'Settings', buttons: parts };
 }
 
 function sabotageModal(itemId) {
@@ -102,9 +123,11 @@ function showHearts(list) {
   [].forEach.call(document.querySelectorAll('.fav'), paintHeart);
 }
 var me = {};
+var colors = []; // [{color, taken}]
 function draw(v) {
   var m, c;
   me = v.me || {};
+  colors = v.colors || [];
   clear($('me'));
   if (v.me) put($('me'), face(v.me), el('b', '', v.me.name));
   $('bar').style.background = v.me ? v.me.color : '';
@@ -116,7 +139,8 @@ function draw(v) {
       c,
       btn('', b.label, function () {
         function go() {
-          net.send(b.send);
+          if (b.open === 'history') openHistory();
+          else net.send(b.send);
         }
         if (b.confirm) confirmModal(b.confirm, go);
         else go();
@@ -173,10 +197,11 @@ function draw(v) {
   pad = null;
   stick = null;
   if (v.join) {
-    if (!token) {
+    if (joining) shown = '';
+    else {
       joinForm();
       fillNear(v.near);
-    } else shown = '';
+    }
     return;
   }
   m = clear($('main'));
@@ -277,36 +302,48 @@ $('me').onclick = function () {
   };
 })();
 
-var net = connect(
-  function (send) {
-    if (token) send({ t: 'join', auto: true, token: token });
-  },
-  function (msg) {
-    if (msg.t === 'err') toast(msg.m, 'bad');
-    if (msg.t === 'say') toast(msg.m);
-    if (msg.t === 'history') openHistory(msg.history);
-    if (msg.t === 'token') {
-      token = msg.token;
-      store('token', token);
-      shown = '';
-    }
-    if (msg.t === 'gone') {
-      token = null;
-      store('token', null);
-      shown = '';
-      draw({ join: true });
-    }
-    if (msg.t === 'view') {
-      gameUid = msg.uid;
-      if (msg.v.join && token && shown) {
-        token = null;
-        store('token', null);
-        shown = '';
-      }
-      draw(msg.v);
-    }
+// Coming back, or scanning a code, joins by itself when this phone already has a player.
+var joining = false; // waiting to hear whether that worked
+function rejoin(send) {
+  var scanned = /[?&]c=([A-Za-z]{4})/.exec(location.search),
+    room = scanned ? scanned[1].toUpperCase() : keep.room(),
+    me = keep.me(),
+    oldToken = store('token');
+  joining = !!((room && me) || oldToken);
+  if (room && me) send({ t: 'join', auto: true, code: room, me: me, since: keep.since(room) });
+  else if (oldToken) send({ t: 'join', auto: true, token: oldToken });
+}
+function leaveRoom() {
+  keep.room(null);
+  store('token', null);
+  location.href = '/'; // drops the socket and any code in the address
+}
+var net = connect(rejoin, function (msg) {
+  if (msg.t === 'err') toast(msg.m, 'bad');
+  if (msg.t === 'say') toast(msg.m);
+  if (msg.t === 'played') keep.addGames(msg.games, msg.room);
+  if (msg.t === 'me') {
+    joining = false;
+    keep.me(msg.me);
+    keep.room(msg.room);
+    if (location.search) history.replaceState(null, '', '/');
   }
-);
+  if (msg.t === 'gone') {
+    joining = false;
+    keep.room(null);
+    store('token', null);
+    shown = '';
+    if (msg.m) toast(msg.m, 'bad');
+    draw({ join: true, near: nearRooms });
+  }
+  if (msg.t === 'view') {
+    gameUid = msg.uid;
+    if (msg.v.join) nearRooms = msg.v.near;
+    else joining = false;
+    draw(msg.v);
+  }
+});
+var nearRooms = [];
 
 setInterval(function () {
   var s = net.left();

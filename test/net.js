@@ -46,22 +46,20 @@ run(async cleanup => {
   fs.writeFileSync(CONFIG, '{"url":"https://games.example.com","trustProxy":true}');
   const hosted = await startServer({ CONFIG });
   cleanup.push(hosted.stop);
-  const { code } = hosted.state(),
-    home = visit(hosted, HOME),
+  const home = visit(hosted, HOME),
     away = visit(hosted, AWAY);
   await sleep(400);
-  assert.equal(home.v.near, null, 'no TV yet');
+  assert.deepEqual(home.v.near, [], 'no TV yet');
   const tv = visit(hosted, '1.1.1.1, ' + HOME, { t: 'tv' });
   await sleep(500);
-  assert.equal(home.v.near, code, 'same address: filled in when the TV opens');
-  assert.equal(away.v.near, null, 'a stranger got the code');
+  assert.deepEqual(home.v.near, [{ code: tv.v.code, players: 0 }], 'same address: filled in when the TV opens');
+  assert.deepEqual(away.v.near, [], 'a stranger got the code');
   const liar = visit(hosted, HOME + ', ' + AWAY);
   await sleep(400);
-  assert.equal(liar.v.near, null, 'faked address accepted');
-  assert(tv.v.qr);
+  assert.deepEqual(liar.v.near, [], 'faked address accepted');
   tv.close();
   await sleep(500);
-  assert.equal(home.v.near, null, 'TV closed');
+  assert.deepEqual(home.v.near, [], 'TV closed');
 
   const local = await startServer();
   cleanup.push(local.stop);
@@ -69,7 +67,7 @@ run(async cleanup => {
     screen = visit(local, null, { t: 'tv' }),
     faker = visit(local, AWAY);
   await sleep(500);
-  assert.equal(phone.v.near, local.state().code, 'at home');
-  assert.equal(faker.v.near, local.state().code, 'the header must be ignored without a proxy');
+  assert.equal(phone.v.near[0].code, local.state().code, 'at home');
+  assert.equal(faker.v.near[0].code, local.state().code, 'the header must be ignored without a proxy');
   assert.match(screen.v.url, /^\d+\.\d+\.\d+\.\d+:\d+$/);
 });

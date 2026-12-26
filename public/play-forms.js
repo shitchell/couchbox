@@ -13,13 +13,30 @@ function draft(kind, key, value) {
 }
 var nearCode = null; // {input, note, touched} while the join form is up
 
-function fillNear(code) {
+function fillNear(rooms) {
   // never overwrite something typed or scanned
-  if (!nearCode || nearCode.touched || nearCode.input.value === (code || '')) return;
-  nearCode.input.value = code || '';
-  nearCode.note.textContent = code ? 'Found a game on your network!' : '';
+  if (!nearCode) return;
+  var only = rooms.length === 1 ? rooms[0].code : '';
+  clear(nearCode.choices);
+  if (rooms.length > 1)
+    rooms.forEach(function (r) {
+      put(
+        nearCode.choices,
+        btn(
+          'ghost',
+          r.code,
+          function () {
+            nearCode.input.value = r.code;
+            nearCode.touched = true;
+          },
+          r.players + (r.players === 1 ? ' player' : ' players')
+        )
+      );
+    });
+  if (nearCode.touched) return;
+  nearCode.input.value = only;
+  nearCode.note.textContent = only ? 'Found a game on your network!' : rooms.length > 1 ? 'Games on your network:' : '';
 }
-
 function joinForm() {
   var m = clear($('main')),
     q = /[?&]c=([A-Za-z]+)/.exec(location.search),
@@ -35,11 +52,11 @@ function joinForm() {
   code.setAttribute('aria-label', 'Room code');
   name.placeholder = 'Your name';
   name.maxLength = 12;
-  name.value = store('name') || '';
+  name.value = (keep.me() || {}).name || store('name') || '';
   name.autocomplete = 'off';
   name.setAttribute('aria-label', 'Your name');
   tv.href = '/tv';
-  nearCode = { input: code, note: el('p', 'near'), touched: !!q };
+  nearCode = { input: code, note: el('p', 'near'), choices: el('div', 'pair nearby'), touched: !!q };
   code.oninput = function () {
     nearCode.touched = true;
     nearCode.note.textContent = '';
@@ -48,11 +65,18 @@ function joinForm() {
     m,
     el('h1', 'logo', 'Couchbox'),
     nearCode.note,
+    nearCode.choices,
     code,
     name,
     btn('', 'Join', function () {
       store('name', name.value);
-      net.send({ t: 'join', code: code.value, name: name.value });
+      net.send({
+        t: 'join',
+        code: code.value,
+        name: name.value,
+        me: keep.me() || undefined,
+        since: keep.since(code.value.toUpperCase()),
+      });
     }),
     tv
   );
@@ -180,13 +204,9 @@ function locateForm(m, l) {
     row = el('div', 'pair'),
     inp = el('input'),
     all = [];
-  [
-    [2, '2 miles'],
-    [4, '4 miles'],
-    [8, '8 miles'],
-  ].forEach(function (o) {
-    var b = btn('ghost' + (o[0] === r ? ' on' : ''), o[1], function () {
-      r = o[0];
+  l.radii.forEach(function (o) {
+    var b = btn('ghost' + (o.miles === r ? ' on' : ''), o.label, function () {
+      r = o.miles;
       all.forEach(function (x) {
         x.className = 'ghost' + (x === b ? ' on' : '');
       });
@@ -194,7 +214,7 @@ function locateForm(m, l) {
     all.push(b);
     put(row, b);
   });
-  inp.placeholder = 'Town, ZIP or address';
+  inp.placeholder = 'Town, postal code or address';
   inp.maxLength = 80;
   inp.setAttribute('aria-label', inp.placeholder);
   inp.value = draft('place', '') || '';
@@ -233,9 +253,11 @@ function locateForm(m, l) {
   );
 }
 
-// Change your name or icon, any time.
+// Change your name, icon or color, any time.
 function openProfile() {
   var chosen = me.icon,
+    color = me.color,
+    swatches = el('div', 'swatches'),
     name = el('input'),
     grid = el('div', 'faces');
   name.value = me.name;
@@ -250,13 +272,38 @@ function openProfile() {
       });
     });
     b.setAttribute('aria-label', id);
-    put(grid, put(b, face({ icon: id, color: me.color })));
+    put(grid, put(b, face({ icon: id, color: color })));
+  });
+  // Each icon shows in the chosen color.
+  function recolor() {
+    [].forEach.call(grid.children, function (b, i) {
+      b.replaceChild(face({ icon: Object.keys(AVATARS)[i], color: color }), b.firstChild);
+    });
+  }
+  colors.forEach(function (c, i) {
+    var b = btn(c.color === color ? 'on' : '', '', function () {
+      color = c.color;
+      [].forEach.call(swatches.children, function (x) {
+        x.className = x === b ? 'on' : '';
+      });
+      recolor();
+    });
+    b.style.background = c.color;
+    b.disabled = c.taken;
+    b.setAttribute('aria-label', 'Color ' + (i + 1) + (c.taken ? ', taken' : ''));
+    put(swatches, b);
   });
   var save = btn('', 'Save', function () {
-    net.send({ t: 'profile', name: name.value, icon: chosen });
+    net.send({ t: 'profile', name: name.value, icon: chosen, color: color });
     closeModal();
   });
   openModal(function () {
-    return { title: 'You', buttons: [name, grid, save], cancel: 'Cancel', keep: true };
+    var out = btn('ghost', 'Leave this room', function () {
+      confirmModal(
+        { title: 'Leave this room?', note: 'Your points and history stay with you.', yes: 'Leave' },
+        leaveRoom
+      );
+    });
+    return { title: 'You', buttons: [name, swatches, grid, save, out], cancel: 'Cancel', keep: true };
   });
 }

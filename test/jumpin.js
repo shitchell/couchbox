@@ -1,6 +1,6 @@
 // Usage: node test/jumpin.js <game>. Somebody connects partway through every phase of a game and jumps in: they start
 // with 0 points, nothing breaks for anyone, and they get to play.
-const { assert, run, sleep, startServer, until } = require('./helpers'),
+const { assert, run, sleep, startServer, TOWN, until } = require('./helpers'),
   WebSocket = require('ws');
 const { games } = require('../games'),
   id = process.argv[2];
@@ -8,7 +8,7 @@ assert(Object.hasOwn(Object(games), id), 'usage: node test/jumpin.js ' + Object.
 run(async cleanup => {
   const s = await startServer({ SPEED: 12, BETS: '0' });
   cleanup.push(s.stop);
-  const { code } = s.state();
+  const code = await s.openRoom();
   let n = 0;
   const seen = {};
   const player = name => {
@@ -19,12 +19,13 @@ run(async cleanup => {
     ws.on('open', () => c.say({ t: 'join', name, code }));
     ws.on('message', d => {
       const m = JSON.parse(d);
-      if (m.t === 'token') c.token = m.token;
+      if (m.t === 'me') c.token = m.me.token;
       if (m.t !== 'view') return;
       const v = (c.view = m.v);
       for (const k of ['input', 'draw', 'map', 'sling', 'stick', 'poker', 'options']) if (v[k]) c.did.add(k);
       if (v.input) act({ key: v.input.key, text: name + ' says ' + n++ });
       if (v.draw) act({ key: v.draw.key, drawing: [{ c: 1, p: [1, 1, 500, 500] }] });
+      if (v.locate) c.say(TOWN);
       if (v.map) act({ n: v.map.n, pin: [n++ * 100, 0] });
       if (v.sling) act({ fire: 1, k: v.sling.k, weapon: 'rocket', x: Math.random() - 0.5, y: -0.5 });
       if (v.stick) c.say({ t: 'j', x: Math.random() - 0.5, y: Math.random() - 0.5 });
@@ -53,7 +54,7 @@ run(async cleanup => {
       seen[g.phase] = true;
       const c = player('Late' + late.length);
       late.push(c);
-      await until(() => c.view, 'the newcomer', 5000);
+      await until(() => c.view && !c.view.join, 'the newcomer', 5000);
       if (s.state().screen !== 'game') break;
       assert.equal(c.view.title, 'There’s a game on!');
       c.say({ t: 'sit' });

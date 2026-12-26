@@ -67,11 +67,11 @@ browserTest(
       hs();
       await sleep(125);
     }
-    s = await tv.evaluate(() => [document.querySelectorAll('#fx *').length, document.getElementById('main').className]);
+    s = await tv.evaluate(() => [document.querySelectorAll('#fx > *').length, document.getElementById('main').className]);
     console.log('25 fast taps: pieces on screen', s[0], '| shake:', /shake/.test(s[1]));
     assert(s[0] <= 160 && /shake/.test(s[1]));
     await sleep(1500);
-    s = await tv.evaluate(() => [document.querySelectorAll('#fx *').length, [...new Set(played)]]);
+    s = await tv.evaluate(() => [document.querySelectorAll('#fx > *').length, [...new Set(played)]]);
     console.log('left over:', s[0], ' sounds used:', s[1]);
     assert(s[0] === 0 && s[1].length === 2);
   },

@@ -32,6 +32,8 @@ browserTest(
     await phone.tap('.rival button');
     const facts = await phone.locator('.facts .fact').allTextContents();
     console.log(facts.join(' | '));
+    const kept = await phone.evaluate(() => JSON.parse(localStorage.games).length);
+    assert.equal(kept, 1, 'the phone keeps its own history');
     const [, right, of] = facts
       .join('|')
       .match(/You read their mind(\d+) of (\d+)/)

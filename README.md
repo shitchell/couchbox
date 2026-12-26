@@ -50,8 +50,8 @@ Set Termux's battery use to **Unrestricted** in Android settings, or Android may
 
 ## Good to know
 
-- Meant for a home network. It has a single room and no limit on guessing codes, so read [the notes](docs/NOTES.md#before-putting-it-on-a-public-server) before
-  putting it on the internet.
+- Each TV gets its own room and code, so several groups can play at once. Your points, icon and history stay on your phone and come with you.
+- Made for home networks. Read [the notes](docs/NOTES.md#before-putting-it-on-a-public-server) before putting it on the internet.
 - Pin Drop uses OpenStreetMap, Wikimedia Commons and a free IP location lookup. Everything else works offline.
 - Works in TV browsers as old as Chrome 47.
 - How it's put together, tests, and adding a game: [docs/NOTES.md](docs/NOTES.md).

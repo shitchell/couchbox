@@ -1,17 +1,17 @@
 // Fills GEO_DIR with real data for a neutral test town, so the other tests run offline.
 process.env.GEO_DIR = process.env.GEO_DIR || require('./helpers').MAP_DIR;
-const g = require('../geo');
+const maps = require('../geo'),
+  g = maps.open({ key: maps.latest() });
 (async () => {
   const t = Date.now();
   if (!g.fresh()) await g.search(process.argv[2] || 'Athens, GA', +process.argv[3] || 4);
-  g.photos();
   console.log(g.state, g.msg, (Date.now() - t) / 1000 + 's');
   if (g.state !== 'ready') process.exit(1);
   for (let i = 0; i < 240 && !g.data.photosDone; i++) await new Promise(r => setTimeout(r, 1000));
   const d = g.data,
-    f = require('fs').readdirSync(g.dir);
+    f = require('fs').readdirSync(maps.dir);
   console.log(
-    d.name,
+    d.name + (d.metric ? ' (km)' : ' (miles)'),
     d.streets.length,
     'streets;',
     d.pois.length,
@@ -20,7 +20,7 @@ const g = require('../geo');
     'big;',
     d.photos.length,
     'photos; map',
-    Math.round(require('fs').statSync(g.dir + '/map-' + d.id + '.json').size / 1024) + 'KB'
+    Math.round(require('fs').statSync(maps.dir + '/map-' + d.id + '.json').size / 1024) + 'KB'
   );
   console.log(
     'photos:',

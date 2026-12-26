@@ -1,6 +1,5 @@
-// One room: its players, the current screen and game, and everything phones can ask for.
+// One room: its players, the current screen and game, and everything phones can ask for. rooms.js makes one per TV.
 // All state is plain JSON in S and is saved to a file, so new code can be swapped in and a restart resumes mid-round.
-// server.js makes a single room; running several means making more of these and routing sockets by code.
 const fs = require('fs'),
   crypto = require('crypto');
 
@@ -23,9 +22,11 @@ const START_BANK = 2000,
   AWAY_MS = 15000, // a phone may lock or change networks for this long before it counts as gone
   TAP_MS = 110, // fastest honking allowed
   COMBO_MS = 450, // taps closer together than this add up to bigger effects
-  HORNS = 12;
+  HORNS = 12,
+  MAX_BANK = 1e9,
+  KEEP_GAMES = 200, // finished games a phone can still catch up on
+  PAUSE_AFTER = 4000; // with nobody connected
 
-const makeCode = () => Array.from({ length: 4 }, () => 'ABCDEFGHJKMNPRSTUVWXYZ'[crypto.randomInt(22)]).join('');
 const randomHex = bytes => crypto.randomBytes(bytes).toString('hex');
 const clean = (s, max) =>
   String(s == null ? '' : s)
@@ -34,9 +35,9 @@ const clean = (s, max) =>
     .trim()
     .slice(0, max);
 
-function loadState(file, log) {
+function loadState(file, code, log) {
   const fresh = {
-    code: makeCode(),
+    code,
     players: [],
     hostId: null,
     screen: 'lobby', // lobby -> menu -> game -> final -> menu
@@ -45,24 +46,49 @@ function loadState(file, log) {
     used: {}, // questions already asked
     plays: {}, // game id -> times played, for the menu's order
     pausedAt: 0,
+    asleep: false, // paused because everyone was gone, rather than by the host
+    geo: {}, // which map this room is using
   };
   try {
     const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
     log('resumed', saved.code, saved.screen);
-    return { ...fresh, ...saved };
+    const S = { ...fresh, ...saved };
+    if (S.screen === 'game' && !S.pausedAt) {
+      // Pick up where the last save left off, however long ago, once somebody is back.
+      S.pausedAt = Math.round(fs.statSync(file).mtimeMs);
+      S.asleep = true;
+    }
+    return S;
   } catch (e) {
     if (e.code !== 'ENOENT') log('state unreadable', e.message);
     return fresh;
   }
 }
 
-// code: the hot-reloaded modules from games/index.js (its fields are replaced on reload)
-// address: () => ({url, qr}); defaults: starting values for settings; speed: tests shorten the timers
-module.exports = function createRoom({ file, history, code, address, geo, log, defaults = {}, speed = 1 }) {
-  const S = loadState(file, log),
+// parts: the hot-reloaded modules from games/index.js (its fields are replaced on reload)
+// release(ws): send a phone back to the join page; address(code): {url, qr}; geo: the map library; defaults: starting values for settings; speed: tests shorten the timers
+module.exports = function createRoom(options) {
+  const { code, file, gamesFile, parts, address, geo, log, release, defaults = {}, speed = 1 } = options;
+  const S = loadState(file, code, log),
     clients = new Set(), // sockets: {pid} for a phone that joined, {tv: true} for a TV
     seen = Object.fromEntries(S.players.map(p => [p.id, Date.now()])), // last time connected; after a restart, give everyone time to come back
-    taps = {}; // player id -> {at, n}
+    taps = {}, // player id -> {at, n}
+    finished = loadGames(); // [{at, game, title, players, pairs}]
+  let emptySince = Date.now();
+  function loadGames() {
+    try {
+      return JSON.parse(fs.readFileSync(gamesFile, 'utf8'));
+    } catch {
+      return []; // none yet
+    }
+  }
+
+  // Whoever is choosing the location: their own address, unless they're on the server's network.
+  const map = geo.open(S.geo, () => {
+    const p = lead(),
+      ws = p && [...clients].find(ws => ws.pid === p.id);
+    return ws && ws.net !== 'lan' ? ws.ip : null;
+  });
 
   // ---- who's here
   const player = id => S.players.find(p => p.id === id);
@@ -72,7 +98,7 @@ module.exports = function createRoom({ file, history, code, address, geo, log, d
     const h = player(S.hostId);
     return h && online(h) ? h : S.players.find(online) || h;
   };
-  const game = () => (S.screen === 'game' ? code.games[S.gameId] : null);
+  const game = () => (S.screen === 'game' ? parts.games[S.gameId] : null);
   const running = () => (S.pausedAt ? null : game());
   const inGame = p => !!S.g && S.g.ids.includes(p.id) && !p.sit;
   // Makes a game's choices (location, table): the host, or somebody playing if the host is sitting out.
@@ -92,16 +118,17 @@ module.exports = function createRoom({ file, history, code, address, geo, log, d
       speed,
       all: S.players, // everyone in the room
       near: S.players.filter(online), // ...who is connected
+      colors: COLORS,
       players, // everyone who started this game
       here: players.filter(p => !p.sit), // ...and hasn't left it: wait for these
       isOn: p => online(p) && !p.sit,
-      byId: id => player(id) || { id, name: '???', color: '#888888', icon: 'ghost', score: 0 },
+      byId: id => player(id) || { id, name: '???', color: '#888888', icon: 'ghost', score: 0, prefs: {} },
       host: host(),
       lead: lead(),
       settings: S.settings,
-      games: code.games,
-      geo,
-      ...address(),
+      games: parts.games,
+      geo: map,
+      ...address(code),
       finish,
       quit: toMenu,
     };
@@ -125,13 +152,13 @@ module.exports = function createRoom({ file, history, code, address, geo, log, d
     const g = game(),
       c = ctx();
     if (g && g.abort) g.abort(c);
-    code.bets.refund(c);
+    parts.bets.refund(c);
     Object.assign(S, { screen: 'menu', g: null, pausedAt: 0 });
-    code.menu.open(ctx());
+    parts.menu.open(ctx());
   }
   function startGame(id) {
     const on = playing(),
-      { min } = code.games[id];
+      { min } = parts.games[id];
     if (on.length < min) return 'That one needs ' + min + ' players';
     for (const p of S.players) p.score = 0;
     Object.assign(S, { gameId: id, screen: 'game', menu: null, pausedAt: 0 });
@@ -140,12 +167,23 @@ module.exports = function createRoom({ file, history, code, address, geo, log, d
       waiting: [],
       ids: on.map(p => p.id),
       phase: 'intro',
-      deadline: Date.now() + (code.INTRO * 1000) / speed,
+      deadline: Date.now() + (parts.INTRO * 1000) / speed,
     };
-    code.bets.open(ctx());
-    code.games[id].start(ctx());
+    parts.bets.open(ctx());
+    parts.games[id].start(ctx());
     S.plays[id] = (S.plays[id] || 0) + 1;
     log('start', id);
+  }
+  function setPaused(on) {
+    if (!on) S.g.deadline += Date.now() - S.pausedAt;
+    S.pausedAt = on ? Date.now() : 0;
+    S.asleep = false;
+  }
+  function wakeUp() {
+    emptySince = 0;
+    if (!S.asleep || !S.g) return;
+    for (const p of S.players) seen[p.id] = Date.now(); // everyone gets a moment to come back
+    setPaused(false);
   }
   function finish() {
     const c = ctx(),
@@ -154,18 +192,21 @@ module.exports = function createRoom({ file, history, code, address, geo, log, d
       if (top > 0 && p.score === top) p.wins = (p.wins || 0) + 1;
       if (!game().ownBank) p.bank += Math.max(0, p.score); // points carry over, to spend later
     }
-    code.bets.settle(c);
-    if (c.players.length > 1)
-      history.add(
-        S.gameId,
-        c.players.map(p => ({ id: p.id, name: p.name, icon: p.icon, color: p.color, score: p.score })),
-        S.g.pairs
-      );
+    parts.bets.settle(c);
+    if (c.players.length > 1) {
+      const players = c.players.map(({ id, name, icon, color, score }) => ({ id, name, icon, color, score }));
+      const entry = { at: Date.now(), game: S.gameId, title: game().name, players, pairs: S.g.pairs || {} };
+      finished.push(entry);
+      finished.splice(0, finished.length - KEEP_GAMES);
+      fs.writeFileSync(gamesFile, JSON.stringify(finished));
+    }
     S.screen = 'final';
   }
 
   // Everything a player has besides a name and color; also brings older saved players up to date.
   function fillIn(p) {
+    p.rev = p.rev || 1; // goes up whenever anything a phone keeps changes
+
     if (!ICONS.includes(p.icon)) {
       const free = ICONS.filter(i => !S.players.some(x => x.icon === i));
       p.icon = free[crypto.randomInt(free.length)];
@@ -173,57 +214,118 @@ module.exports = function createRoom({ file, history, code, address, geo, log, d
     p.bank = p.bank == null ? START_BANK : p.bank;
     p.wins = p.wins || 0;
     p.favs = p.favs || [];
+    p.prefs = { ...parts.settings.defaults(parts.settings.MINE), ...p.prefs };
+  }
+
+  // ---- what belongs to the person rather than the room. Their phone keeps the copy that counts and brings it to every
+  // room; rev says which copy is newer. (Accounts could replace the phone here later.)
+  const keepsake = p => ({
+    name: p.name,
+    icon: p.icon,
+    color: p.likes || p.color,
+    bank: p.bank,
+    wins: p.wins,
+    favs: p.favs,
+    prefs: p.prefs,
+  });
+  const colorFree = (color, p) => COLORS.includes(color) && !S.players.some(x => x !== p && x.color === color);
+  const lastKept = {}; // player id -> their keepsake, to notice changes
+  function bring(p, me) {
+    if (!me || !(me.rev > p.rev)) return;
+    const whole = (n, or) => (Number.isInteger(n) && n >= 0 && n <= MAX_BANK ? n : or),
+      name = clean(me.name, 12),
+      other = named(name);
+    if (name && (!other || other === p)) p.name = name;
+    if (ICONS.includes(me.icon)) p.icon = me.icon;
+    if (COLORS.includes(me.color)) p.likes = me.color; // remembered even if it's taken in this room
+    if (colorFree(p.likes, p)) p.color = p.likes;
+    p.bank = whole(me.bank, p.bank);
+    p.wins = whole(me.wins, p.wins);
+    if (Array.isArray(me.favs)) p.favs = [...new Set(me.favs)].filter(id => Object.hasOwn(Object(parts.games), id));
+    for (const { id } of parts.settings.MINE) {
+      const v = parts.settings.check(parts.settings.MINE, id, (me.prefs || {})[id]);
+      if (v !== undefined) p.prefs[id] = v;
+    }
+    p.rev = me.rev;
+    lastKept[p.id] = JSON.stringify(keepsake(p));
+  }
+  // Tell a phone about its own changes, and any finished games it hasn't heard about.
+  function syncPhone(ws, p) {
+    const now = JSON.stringify(keepsake(p));
+    if (lastKept[p.id] && lastKept[p.id] !== now) p.rev++;
+    lastKept[p.id] = now;
+    if (ws.kept !== p.rev) {
+      ws.kept = p.rev;
+      send(ws, { t: 'me', room: code, me: { id: p.id, token: p.token, rev: p.rev, ...keepsake(p) } });
+    }
+    const games = finished.filter(g => g.at > ws.heardOf && g.players.some(x => x.id === p.id));
+    if (!games.length) return;
+    ws.heardOf = games.at(-1).at;
+    send(ws, { t: 'played', room: code, games });
   }
 
   // ---- what phones can send. Returning a string shows it to the sender as an error.
   const named = name => S.players.find(p => p.name.toLowerCase() === name.toLowerCase());
+  // m: {name, me: {id, token, ...}} from a phone that has played before, or just {name} from a new one.
   function join(ws, m) {
-    let p = m.token && S.players.find(x => x.token === m.token);
+    const me = m.me && /^[0-9a-f]{8}$/.test(m.me.id) && /^[0-9a-f]{24}$/.test(m.me.token) ? m.me : null;
+    let p = me ? player(me.id) : S.players.find(x => m.token && x.token === m.token);
+    if (p && me && p.token !== me.token) return 'Something’s off with this phone’s saved player';
     if (!p) {
-      if (m.auto) return send(ws, { t: 'gone' });
-      if (clean(m.code, 9).toUpperCase() !== S.code) return 'Wrong code. Check the TV!';
-      const name = clean(m.name, 12);
+      const name = clean(m.name || (me && me.name), 12);
       if (!name) return 'Type your name first';
       p = named(name);
-      if (p && online(p)) return 'Somebody already has that name';
+      if (p && (online(p) || me)) return 'Somebody already has that name';
       if (!p) {
-        if (S.players.length >= COLORS.length) return 'The room is full';
+        // Make room by dropping whoever has been away the longest.
+        if (S.players.length >= COLORS.length) {
+          const gone = S.players.filter(x => !online(x) && !(S.g && S.g.ids.includes(x.id)));
+          if (!gone.length) return 'The room is full';
+          const longest = gone.sort((a, b) => (seen[a.id] || 0) - (seen[b.id] || 0))[0];
+          S.players = S.players.filter(x => x !== longest);
+        }
         const color = COLORS.find(c => !S.players.some(x => x.color === c));
-        p = { id: randomHex(4), token: randomHex(12), name, color, score: 0 };
+        p = { id: me ? me.id : randomHex(4), token: me ? me.token : randomHex(12), name, color, score: 0 };
         fillIn(p);
+        if (me) p.rev = 0; // take everything from the phone
         S.players.push(p);
-        if (!S.hostId) S.hostId = p.id;
-        log('joined', name);
+        if (!player(S.hostId)) S.hostId = p.id;
+        log(code, 'joined', name);
       }
     }
+    bring(p, me);
     ws.pid = p.id;
+    ws.kept = null; // so the phone hears it's in, and which copy of it counts
+    ws.heardOf = Number.isFinite(m.since) ? m.since : 0;
     seen[p.id] = Date.now();
-    send(ws, { t: 'token', token: p.token });
   }
   const forEveryone = {
     act(p, m) {
       const a = m.a || {},
         g = running();
       if (!g) return;
-      if (S.g.phase === 'intro' && code.bets.isOpen(ctx())) return code.bets.action(ctx(), p, a);
+      if (S.g.phase === 'intro' && parts.bets.isOpen(ctx())) return parts.bets.action(ctx(), p, a);
       if (inGame(p)) return g.action(ctx(), p, a);
     },
-    vote: (p, m) => (S.screen === 'menu' ? code.menu.vote(ctx(), p, m.game) : undefined),
+    vote: (p, m) => (S.screen === 'menu' ? parts.menu.vote(ctx(), p, m.game) : undefined),
     profile(p, m) {
       const name = clean(m.name, 12),
         other = named(name);
       if (!name) return 'Type your name first';
       if (other && other !== p) return 'Somebody already has that name';
+      if (m.color !== p.color && COLORS.includes(m.color)) {
+        if (!colorFree(m.color, p)) return 'Somebody already has that color';
+        p.color = p.likes = m.color;
+      }
       p.name = name;
       if (ICONS.includes(m.icon)) p.icon = m.icon;
     },
-    history(p, m, ws) {
-      const h = history.of(p.id);
-      for (const g of h.byGame) g.game = (code.games[g.game] || { name: g.game }).name;
-      send(ws, { t: 'history', history: h });
+    prefer(p, m) {
+      const v = parts.settings.check(parts.settings.MINE, m.id, m.value);
+      if (v !== undefined) p.prefs[m.id] = v;
     },
     fav(p, m) {
-      if (!Object.hasOwn(Object(code.games), m.game)) return;
+      if (!Object.hasOwn(Object(parts.games), m.game)) return;
       p.favs = p.favs.filter(id => id !== m.game);
       if (m.on) p.favs.push(m.game);
     },
@@ -242,7 +344,7 @@ module.exports = function createRoom({ file, history, code, address, geo, log, d
     },
     buy(p, m) {
       if (!running()) return;
-      const sale = code.shop.buy(ctx(), p, m);
+      const sale = parts.shop.buy(ctx(), p, m);
       if (typeof sale === 'string') return sale;
       toTvs({ t: 'say', m: sale.tv, color: sale.color });
       if (sale.to) toPlayer(sale.to, { t: 'say', m: sale.say });
@@ -251,33 +353,35 @@ module.exports = function createRoom({ file, history, code, address, geo, log, d
   const forHost = {
     menu: toMenu,
     start(p, m) {
-      if (S.screen !== 'game' && Object.hasOwn(Object(code.games), m.game)) return startGame(m.game);
+      if (S.screen !== 'game' && Object.hasOwn(Object(parts.games), m.game)) return startGame(m.game);
     },
     go() {
-      if (S.screen === 'menu') code.menu.decide(ctx());
+      if (S.screen === 'menu') parts.menu.decide(ctx());
     },
     set(p, m) {
-      if (Object.hasOwn(S.settings, m.id)) S.settings[m.id] = !!m.on;
+      const v = parts.settings.check(parts.settings.ROOM, m.id, m.value);
+      if (v !== undefined) S.settings[m.id] = v;
     },
     kick(p, m) {
-      if (S.screen !== 'game' && m.id !== p.id) S.players = S.players.filter(x => x.id !== m.id);
+      if (S.screen === 'game' || m.id === p.id) return;
+      S.players = S.players.filter(x => x.id !== m.id);
+      toPlayer(m.id, { t: 'gone', m: 'The host removed you' });
+      for (const ws of [...clients]) if (ws.pid === m.id) release(ws);
     },
     pause() {
-      if (!game()) return;
-      if (S.pausedAt) S.g.deadline += Date.now() - S.pausedAt;
-      S.pausedAt = S.pausedAt ? 0 : Date.now();
+      if (game()) setPaused(!S.pausedAt);
     },
     skip() {
       if (running()) S.g.deadline = 0;
     },
     geo(p, m) {
-      const { guess } = geo;
-      if (typeof m.lat === 'number' && typeof m.lon === 'number') geo.set(async () => [m.lat, m.lon], m.r);
-      else if (m.guess && guess) geo.set(async () => [guess.lat, guess.lon], m.r);
+      const { guess } = map;
+      if (typeof m.lat === 'number' && typeof m.lon === 'number') map.set(async () => [m.lat, m.lon], m.r);
+      else if (m.guess && guess) map.set(async () => [guess.lat, guess.lon], m.r);
       else {
         const q = clean(m.q, 80);
         if (q.length < 2) return 'Type a town, ZIP code or address';
-        geo.search(q, m.r);
+        map.search(q, m.r);
       }
     },
   };
@@ -300,8 +404,6 @@ module.exports = function createRoom({ file, history, code, address, geo, log, d
   const send = (ws, o) => ws.readyState === 1 && ws.send(JSON.stringify(o));
   const toTvs = o => clients.forEach(ws => ws.tv && send(ws, o));
   const toPlayer = (id, o) => clients.forEach(ws => ws.pid === id && send(ws, o));
-  // A game is nearby when its TV is open on the same network as this visitor.
-  const nearby = ws => (ws.net && [...clients].some(t => t.tv && t.net === ws.net) ? S.code : null);
 
   function message(ws, m) {
     const p = player(ws.pid);
@@ -309,11 +411,8 @@ module.exports = function createRoom({ file, history, code, address, geo, log, d
     if (m.t === 'horn') return p && honk(p);
     const run = (table, ...args) => (Object.hasOwn(table, m.t) ? table[m.t](...args) : undefined);
     let error;
-    if (m.t === 'tv') ws.tv = true;
-    else if (m.t === 'join') error = join(ws, m);
-    else if (p && (host() === p || (m.t === 'geo' && lead() === p)))
-      error = run(forEveryone, p, m, ws) || run(forHost, p, m);
-    else if (p) error = run(forEveryone, p, m, ws);
+    if (p && (host() === p || (m.t === 'geo' && lead() === p))) error = run(forEveryone, p, m) || run(forHost, p, m);
+    else if (p) error = run(forEveryone, p, m);
     if (typeof error === 'string') send(ws, { t: 'err', m: error });
     flush();
   }
@@ -347,8 +446,10 @@ module.exports = function createRoom({ file, history, code, address, geo, log, d
     for (const ws of clients)
       attempt('view', () => {
         const p = player(ws.pid),
-          v = ws.tv ? code.screens.tv(c) : p ? code.screens.phone(c, p) : { join: true, near: nearby(ws) },
+          v = ws.tv ? parts.screens.tv(c) : p && parts.screens.phone(c, p),
           json = JSON.stringify({ ...shared, v });
+        if (!v) return;
+        if (p) syncPhone(ws, p);
         if (json === ws.sent) return;
         ws.sent = json;
         send(ws, { ...shared, v, now: c.now });
@@ -365,33 +466,53 @@ module.exports = function createRoom({ file, history, code, address, geo, log, d
 
   // Call after the hot-reloaded code changes.
   function reloaded() {
-    const on = Object.fromEntries(code.settings.LIST.map(x => [x.id, true]));
-    S.settings = { ...on, ...defaults, ...S.settings };
+    const { defaults: standard, ROOM } = parts.settings;
+    S.settings = { ...standard(ROOM), ...defaults, ...S.settings };
+    S.players.forEach(fillIn);
   }
-  S.players.forEach(fillIn);
   reloaded();
+  save();
 
   return {
+    code,
+    join,
     connect(ws) {
       clients.add(ws);
+      wakeUp();
+      flush();
     },
     disconnect(ws) {
       clients.delete(ws);
+      if (!clients.size) emptySince = Date.now();
       const p = player(ws.pid);
       if (p) attempt('close', () => stick(p, { x: 0, y: 0 })); // don't keep rolling
+      ws.pid = null;
+      ws.tv = false;
     },
     message: (ws, m) => attempt('message', () => message(ws, m)),
+    tvNets: () => [...clients].filter(ws => ws.tv).map(ws => ws.net),
+    players: () => S.players.filter(online).length,
+    hasToken: token => !!token && S.players.some(p => p.token === token),
+    emptyFor: () => (clients.size ? 0 : Date.now() - emptySince),
     // About 5 times a second: clocks and phases.
     tick() {
+      if (!clients.size) {
+        if (running() && Date.now() - emptySince > PAUSE_AFTER) {
+          setPaused(true);
+          S.asleep = true;
+          save();
+        }
+        return;
+      }
       for (const ws of clients) if (ws.pid) seen[ws.pid] = Date.now();
       attempt('tick', () => {
         if (running()) {
           running().tick(ctx());
+          if (S.screen === 'game') parts.bets.tick(ctx());
           if (S.screen === 'game') letIn();
-          if (S.screen === 'game') code.bets.tick(ctx());
         } else if (S.screen === 'menu') {
-          const id = code.menu.tick(ctx());
-          if (id && startGame(id)) code.menu.open(ctx());
+          const id = parts.menu.tick(ctx());
+          if (id && startGame(id)) parts.menu.open(ctx());
         }
       });
       flush();
@@ -411,9 +532,6 @@ module.exports = function createRoom({ file, history, code, address, geo, log, d
     reloaded,
     setClientVersion(v) {
       clientVersion = v;
-    },
-    get code() {
-      return S.code;
     },
   };
 };

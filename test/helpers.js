@@ -8,6 +8,7 @@ const { spawn } = require('child_process'),
   WebSocket = require('ws');
 const ROOT = path.join(__dirname, '..'),
   MAP_DIR = path.join(os.tmpdir(), 'couchbox-test-map'), // a real map of a neutral town, fetched once a day by geo-fetch.js
+  TOWN = { t: 'geo', lat: 33.96, lon: -83.38, r: 4 }, // chooses that map without looking anything up
   SHOTS = path.join(os.tmpdir(), 'couchbox-shots');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const freePort = () =>
@@ -27,29 +28,39 @@ async function until(check, what, ms = 60000) {
   }
 }
 
-// env: BETS=0 leaves out side bets, SPEED shortens the timers. The state file survives restart().
+// env: BETS=0 leaves out side bets, SPEED shortens the timers. Rooms survive restart(). state() is the only (or a given) room.
 async function startServer(env = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-run-')),
     port = await freePort(),
-    file = path.join(dir, 'state.json');
+    codes = () => fs.readdirSync(dir).flatMap(f => (/^[A-Z]{4}\.json$/.test(f) ? [f.slice(0, 4)] : []));
   let proc,
     out = '';
   const boot = async () => {
     const before = out.length;
     proc = spawn('node', ['server.js'], {
       cwd: ROOT,
-      env: { ...process.env, GEO_DIR: MAP_DIR, ...env, PORT: port, STATE: file },
+      env: { ...process.env, GEO_DIR: MAP_DIR, ...env, PORT: port, ROOMS: dir },
     });
     proc.stdout.on('data', d => (out += d));
     proc.stderr.on('data', d => (out += d));
     await until(() => out.slice(before).includes('listening'), 'the server to start', 15000);
-    await until(() => fs.existsSync(file), 'the first save', 5000);
   };
   await boot();
   return {
     port,
     url: 'http://127.0.0.1:' + port,
-    state: () => JSON.parse(fs.readFileSync(file, 'utf8')),
+    dir,
+    codes,
+    state: (code = codes()[0]) => JSON.parse(fs.readFileSync(path.join(dir, code + '.json'), 'utf8')),
+    // A pretend TV, which gets a new room.
+    async openRoom() {
+      const before = codes(),
+        ws = new WebSocket('ws://127.0.0.1:' + port);
+      ws.on('error', () => {});
+      ws.on('open', () => ws.send('{"t":"tv","fresh":true}'));
+      await until(() => codes().length > before.length, 'a new room', 5000);
+      return codes().find(c => !before.includes(c));
+    },
     log: () => out,
     async restart() {
       const gone = new Promise(r => proc.once('exit', r));
@@ -117,8 +128,9 @@ function browserTest(fn, { env = {}, args = [], secs } = {}) {
       await page.goto(server.url + where);
       return page;
     };
+    const tv = await open(TV, '/tv');
+    await until(() => server.codes().length, 'the first room', 10000);
     const { code } = server.state(),
-      tv = await open(TV, '/tv'),
       phone = await open(PHONE, '/?c=' + code);
     // A pretend phone: ws.say(message), ws.view (what it sees), ws.heard (pop-up messages)
     const bot = (name, onView) => {
@@ -154,10 +166,10 @@ async function choose(phone, game) {
   await phone.waitForSelector('text=Here we go…', { state: 'detached' });
 }
 // The positions streamed to TVs, for games that move.
-function watchFrames(port) {
+function watchFrames(port, code) {
   const frames = [],
     ws = new WebSocket('ws://127.0.0.1:' + port);
-  ws.on('open', () => ws.send('{"t":"tv"}'));
+  ws.on('open', () => ws.send(JSON.stringify({ t: 'tv', code })));
   ws.on('message', d => {
     const m = JSON.parse(d);
     if (m.t === 'f') frames.push({ at: Date.now(), bytes: d.length, ...m.f });
@@ -181,7 +193,7 @@ const crookedRows = page =>
   page.evaluate(() => {
     const pad = parseFloat(getComputedStyle(document.body).paddingLeft),
       rows = {},
-      skip = '.inks, .mycards, .zoom, .kick, .fav, .faces, #modal, #bar';
+      skip = '.swatches, .inks, .mycards, .zoom, .kick, .fav, .faces, #modal, #bar';
     document
       .querySelectorAll('#main button, #main input, #main textarea, #main .stick, #shop button, #ctl button')
       .forEach(e => {
@@ -213,6 +225,7 @@ module.exports = {
   sleep,
   startServer,
   toucher,
+  TOWN,
   TV,
   until,
   watchFrames,

@@ -1,5 +1,6 @@
 // How you've done, and how you've done against each person. Tap a person for the details.
-function openHistory(h) {
+function openHistory() {
+  var h = summarize(keep.games(), (keep.me() || {}).id);
   function plural(n, word) {
     return n + ' ' + word + (n === 1 ? '' : 's');
   }
@@ -37,7 +38,7 @@ function openHistory(h) {
     if (h.byGame.length) {
       parts.push(el('h2', '', 'Your games'));
       h.byGame.forEach(function (g) {
-        parts.push(line(g.game, plural(g.played, 'game') + ', ' + plural(g.won, 'win')));
+        parts.push(line(g.title, plural(g.played, 'game') + ', ' + plural(g.won, 'win')));
       });
     }
     return {

@@ -241,7 +241,7 @@ function paintPin(x, X, Y, u, who) {
   x.lineWidth = 2 * u;
   x.strokeStyle = '#fff';
   x.stroke();
-  paintFace(x, who, X, Y - 22 * u, 16 * u);
+  paintFace(x, who, X, Y - 22 * u, 16 * u, true);
 }
 
 // For joysticks, canvases and hold-buttons: no scrolling, zooming, text selection or long-press menus.
@@ -273,9 +273,10 @@ function faceSvg(who) {
     '</svg>'
   );
 }
-// The same icon for canvases: draws it centered, or does nothing until it has loaded.
+// The same icon for canvases: draws it centered, or skips it until it has loaded.
 var faceImages = {};
-function paintFace(x, who, X, Y, size) {
+// wait: for pictures drawn only once, draw it when it does load.
+function paintFace(x, who, X, Y, size, wait) {
   var key = who.icon + who.color,
     img = faceImages[key];
   if (!img) {
@@ -284,5 +285,9 @@ function paintFace(x, who, X, Y, size) {
       'data:image/svg+xml;charset=utf-8,' +
       encodeURIComponent(faceSvg(who).replace('width="100%" height="100%"', 'width="96" height="96"'));
   }
-  if (img.complete && img.width) x.drawImage(img, X - size / 2, Y - size / 2, size, size);
+  function draw() {
+    x.drawImage(img, X - size / 2, Y - size / 2, size, size);
+  }
+  if (img.complete && img.width) draw();
+  else if (wait) img.addEventListener('load', draw);
 }

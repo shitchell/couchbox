@@ -1,7 +1,8 @@
 // Pin Drop's scoring: knowing the town has to beat any trick, and obscure chain locations have to pay.
 process.env.GEO_DIR = process.env.GEO_DIR || require('./helpers').MAP_DIR;
 const { assert } = require('./helpers'),
-  geo = require('../geo'),
+  maps = require('../geo'),
+  geo = maps.open({ key: maps.latest() }),
   { games } = require('../games'),
   pin = games.pin,
   { pointsFor, shareLocations } = pin._;
@@ -35,7 +36,7 @@ const S = { used: {}, prefs: {} };
 for (let i = 0; i < GAMES; i++) {
   let now = 0,
     over = false;
-  const players = ['middle', 'local'].map(id => ({ id, name: id, color: '#000', score: 0 })),
+  const players = ['middle', 'local'].map(id => ({ id, name: id, color: '#000', score: 0, prefs: { units: 'auto' } })),
     g = { ids: ['middle', 'local'] },
     c = {
       S,
@@ -46,6 +47,7 @@ for (let i = 0; i < GAMES; i++) {
       host: players[0],
       geo,
       speed: 1,
+      settings: {},
       isOn: () => true,
       byId: id => players.find(p => p.id === id),
       finish: () => (over = true),

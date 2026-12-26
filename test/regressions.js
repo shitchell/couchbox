@@ -5,7 +5,7 @@ const { games, bets } = require('../games');
 run(async cleanup => {
   const s = await startServer({ BETS: '0' });
   cleanup.push(s.stop);
-  const { code } = s.state();
+  const code = await s.openRoom();
   const phone = name => {
     const c = { name, say: m => c.ws.readyState === 1 && c.ws.send(JSON.stringify(m)) };
     (function open() {
@@ -15,7 +15,7 @@ run(async cleanup => {
       c.ws.on('open', () => c.say(c.token ? { t: 'join', auto: true, token: c.token } : { t: 'join', name, code }));
       c.ws.on('message', d => {
         const m = JSON.parse(d);
-        if (m.t === 'token') c.token = m.token;
+        if (m.t === 'me') c.token = m.me.token;
         if (m.t === 'view') c.view = m.v;
       });
     })();
@@ -58,7 +58,7 @@ run(async cleanup => {
   ]) {
     const m = games[game];
     let now = 0;
-    const players = ['a', 'b', 'c'].map(i => ({ id: i, name: i, color: '#000', score: 0 })),
+    const players = ['a', 'b', 'c'].map(i => ({ id: i, name: i, color: '#000', score: 0, prefs: { units: 'auto' } })),
       S = { used: {} },
       state = { ids: ['a', 'b', 'c'], phase: 'intro', deadline: 0 },
       c = {

@@ -1,11 +1,11 @@
 // Real multi-touch on the phone page at normal speed; reads what the TV is told.
 const { assert, browserTest, choose, join, shot, sleep, toucher, until, watchFrames } = require('./helpers');
 browserTest(
-  async ({ server, state, tv, phone, bot }) => {
+  async ({ server, code, state, tv, phone, bot }) => {
     await join(phone, 'Mom');
     const other = bot('Bot'),
       g = () => state().g,
-      frames = watchFrames(server.port),
+      frames = watchFrames(server.port, code),
       touch = await toucher(phone);
     await until(() => other.view, 'the bot');
     await choose(phone, 'Lights Out');
