@@ -34,9 +34,10 @@ run(async cleanup => {
     await until(() => g() && s.state().gameId === game, game);
     for (let i = 0; g().phase !== phase; i++) {
       assert(i < 40, game + ' never got to ' + phase + ', stuck in ' + g().phase);
-      if (g().phase === 'setup') (s.lead || host).say({ t: 'act', a: { go: 1 } });
+      const was = g().phase;
+      if (was === 'setup') host.say({ t: 'act', a: { go: 1 } });
       else host.say({ t: 'skip' });
-      await sleep(260);
+      await until(() => g().phase !== was, 'the skip to land', 5000); // or a second one would skip the next phase too
     }
   };
 

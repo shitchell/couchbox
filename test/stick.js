@@ -11,24 +11,23 @@ browserTest(
     await choose(phone, 'Bumper Brawl');
     await phone.click('text=Skip ahead');
     await phone.waitForSelector('.stick');
-    await until(() => g().phase === 'fight', 'the round');
-    const id = state().players[0].id,
-      me = () => frames.of(id);
     // How far a thumb travels to turn around after a full push.
     const pad = await (await phone.$('.stick')).boundingBox(),
       from = [pad.x + 180, pad.y + 150];
     await touch('touchStart', from);
     for (let i = 10; i <= 110; i += 10) await touch('touchMove', [from[0] + i, from[1]]);
-    await sleep(100);
     let travel = 0;
-    while (state().g.b[id].ix >= 0 && travel < 200) {
+    while ((await phone.evaluate(() => stick.x)) >= 0) {
       travel += 5;
+      assert(travel < 200, 'never turned around');
       await touch('touchMove', [from[0] + 110 - travel, from[1]]);
-      await sleep(60);
     }
     await touch('touchEnd');
     console.log('thumb travel to turn around:', travel + 'px');
     assert(travel > 90, 'the wrong joystick feel');
+    await until(() => g().phase === 'fight', 'the round');
+    const id = state().players[0].id,
+      me = () => frames.of(id);
     const s = await (await phone.$('.stick')).boundingBox(),
       d = await (await phone.$('.dash')).boundingBox();
     // steer toward the center so we stay on the platform

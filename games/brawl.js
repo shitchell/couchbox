@@ -8,7 +8,10 @@ const ROUNDS = 5,
   DRAG = 1.7,
   DASH = 950,
   DASH_CD = 2,
-  BOUNCE = 1.25; // feel: tweak these live
+  BOUNCE = 1.25,
+  FALL = 0.9, // seconds to shrink out of sight after going over the edge
+  FALL_DRAG = 2.2, // ...while drifting on and slowing down
+  BRAKES = 3; // how quickly the winner glides to a stop. feel: tweak these live
 exports.name = 'Bumper Brawl';
 exports.min = 2;
 exports.color = '#00a5a5';
@@ -73,6 +76,36 @@ exports.input = (c, p, m) => {
   b.iy = v.y;
 };
 const points = (c, id, n) => award(c, c.g.gain, id, n);
+// People who went over the edge carry on the way they were going, slowing down as they shrink away.
+function fall(c, dt) {
+  const g = c.g,
+    f = Math.exp(-FALL_DRAG * dt);
+  for (const b of Object.values(g.b)) {
+    if (!b.out || g.t - b.out > FALL) continue;
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    b.vx *= f;
+    b.vy *= f;
+  }
+}
+// The round is decided: the winner glides to a stop, and can't roll off now.
+function coast(c, dt) {
+  const g = c.g,
+    f = Math.exp(-BRAKES * dt),
+    edge = radius((g.t += dt)) * 0.99;
+  for (const p of alive(c)) {
+    const b = g.b[p.id];
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    b.vx *= f;
+    b.vy *= f;
+    const d = Math.hypot(b.x, b.y);
+    if (d > edge) {
+      b.x *= edge / d;
+      b.y *= edge / d;
+    }
+  }
+}
 function step(c, dt) {
   const g = c.g,
     R = radius((g.t += dt)),
@@ -139,9 +172,12 @@ exports.frame = (c, dt) => {
   if (g.phase !== 'ready' && g.phase !== 'fight') return null;
   let h = 0;
   if (g.phase === 'fight')
-    for (; dt > 0.0005; dt -= 1 / 60)
-      if (alive(c).length > 1) h = Math.max(h, step(c, Math.min(dt, 1 / 60)));
-      else g.t += Math.min(dt, 1 / 60);
+    for (; dt > 0.0005; dt -= 1 / 60) {
+      const s = Math.min(dt, 1 / 60);
+      if (alive(c).length > 1) h = Math.max(h, step(c, s));
+      else coast(c, s);
+      fall(c, s);
+    }
   return {
     R: Math.round(radius(g.t)),
     r: size(c),
@@ -150,12 +186,12 @@ exports.frame = (c, dt) => {
       .filter(p => g.b[p.id])
       .map(p => {
         const b = g.b[p.id],
-          gone = b.out ? Math.min(1, (g.t - b.out) / 0.6) : 0;
+          gone = b.out ? Math.min(1, (g.t - b.out) / FALL) : 0;
         return [
           p.id,
           Math.round(b.x),
           Math.round(b.y),
-          Math.round((1 - gone) * 100),
+          Math.round((1 - gone ** 2) * 100), // slowly at first, like something dropping away
           b.at != null && g.t < b.at + 0.3 ? 1 : 0,
         ];
       }),
@@ -176,7 +212,7 @@ exports.tick = c => {
     const a = alive(c),
       last = Math.max(0, ...Object.values(g.b).map(b => b.out));
     if (a.length > 1 && !late(c)) return;
-    if (!late(c) && g.t - last < 0.8) return; // let the fall play out
+    if (!late(c) && g.t - last < FALL + 0.2) return; // let the fall play out
     if (a.length === 1) {
       points(c, a[0].id, 500);
       g.winner = a[0].id;

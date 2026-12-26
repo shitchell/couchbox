@@ -18,6 +18,7 @@ const jobs = [
     'poker',
     'mindreader',
     'maze',
+    'brawl',
     'blast',
     'themes',
     'net',
