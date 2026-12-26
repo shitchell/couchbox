@@ -1,4 +1,8 @@
 /* Used by both the TV and phones: playing cards, and the blank in Fib Factory. Old-browser safe. */
+/* Without this, old browsers paint white around a page in full screen. */
+html {
+  background: #241a4d;
+}
 .blank {
   border-bottom: 0.09em solid currentColor;
   margin: 0 0.06em;

@@ -38,6 +38,26 @@ body {
   min-width: 7vw;
   text-align: right;
 }
+#full {
+  display: none;
+  flex: none;
+  margin: 0 1vw 0 auto;
+  padding: 0.5vw 1.2vw;
+  font: inherit;
+  font-size: 1.6vw;
+  color: #c9bff5;
+  background: #3a2d6e;
+  border: 0.2vw solid transparent;
+  border-radius: 1vw;
+  cursor: pointer;
+}
+#full:focus {
+  border-color: #ffd23f;
+  outline: none;
+}
+#timer.paused {
+  font-size: 2.6vw; /* a word, next to the full screen button */
+}
 #timer.low {
   color: #ff6b6b;
 }
@@ -630,8 +650,8 @@ body {
   display: none;
   position: fixed;
   top: 2.6vw;
-  left: 30vw;
-  right: 30vw;
+  left: 34vw;
+  right: 34vw;
   padding: 0.6vw 1vw;
   text-align: center;
   font-size: 1.8vw;

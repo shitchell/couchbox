@@ -8,6 +8,10 @@ WORDS.tl = {
   Close: 'Isara',
   Cancel: 'Cancel',
 
+  // ---- fullscreen.js
+  'Full screen': 'Full screen',
+  'Full screen doesn’t work here': 'Ayaw mag-full screen dito',
+
   // ---- history.js: you and one other player, each with a number after it
   'You read their mind': 'Nabasa mo ang isip niya',
   'They read yours': 'Nabasa niya ang isip mo',

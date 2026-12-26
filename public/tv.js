@@ -62,16 +62,14 @@ window.addEventListener('resize', fit);
 
 function place(v, m) {
   // map or photo on the left, words on the right
-  var box = m.clientHeight,
-    side = el('div', 'words'),
+  var side = el('div', 'words'),
     cv,
     i;
   m.className = 'side place' + (v.rows && v.rows.length > 6 ? ' tight' : '');
   if (v.map) {
     cv = el('canvas', 'map');
     cv.width = cv.height = 900;
-    cv.style.width = cv.style.height = box + 'px';
-    put(m, cv);
+    fitPicture(put(m, cv));
     getMap(v.map.id, cv, function (map) {
       var x = cv.getContext('2d'),
         s = 0.045,
@@ -115,9 +113,8 @@ function place(v, m) {
     });
   } else {
     i = el('div', 'photo');
-    i.style.height = box + 'px';
     i.style.backgroundImage = 'url("' + v.photo + '")';
-    put(m, i);
+    fitPicture(put(m, i));
   }
   put(
     m,
@@ -324,8 +321,7 @@ function draw(v) {
       put(el('div', 'half'), cv),
       put(el('div', 'half'), t, v.note ? el('div', 'note', v.note) : null, n ? options(v) : null)
     );
-    k = Math.min(cv.clientWidth, m.clientHeight); // never taller than the space there is
-    cv.style.width = cv.style.height = k + 'px';
+    fitPicture(m);
     if (n) strokes(cv, v.drawing);
     else {
       strokes(cv, v.drawing, 0);
@@ -403,6 +399,7 @@ function relabel() {
   kept = arena;
   $('quiet').textContent = T('Sound is off: click, or press OK');
   $('over').textContent = T('Reconnecting…');
+  showFull();
   showTime();
 }
 var net = connect(openTv, function (msg) {
@@ -462,7 +459,7 @@ function showTime() {
   var s = net.left(),
     t = $('timer');
   t.textContent = s === null ? '' : s === 'II' ? T('PAUSED') : s;
-  t.className = s !== null && s <= 10 ? 'low' : '';
+  t.className = s === 'II' ? 'paused' : s !== null && s <= 10 ? 'low' : '';
   if (s !== lastSec && s > 0 && s <= 5) tone(880, 0.08);
   lastSec = s;
 }

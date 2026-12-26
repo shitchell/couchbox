@@ -28,6 +28,7 @@ body {
   align-items: center;
   margin: 0 -16px 16px;
   padding: 10px 16px;
+  padding-top: calc(10px + env(safe-area-inset-top)); /* the camera, in full screen */
   min-height: 46px;
 }
 /* Equal sides keep the horn in the exact middle, however long the name or score. */
