@@ -1,5 +1,5 @@
 // Snake rules one at a time: turning, edges, eating, crashing, coming back, and the longest snake.
-const { assert } = require('./helpers'),
+const { assert, english } = require('./helpers'),
   { games } = require('../games'),
   snake = games.snake,
   { W, H, move, cell, SPEEDS } = snake._;
@@ -133,7 +133,7 @@ assert(
   c.g.food.some(f => f.i === cell(13, 8)),
   'left nothing behind'
 );
-assert.equal(snake.phone(c, c.players[0]).title, 'Crunch!');
+assert.equal(english(snake.phone(c, c.players[0])).title, 'Crunch!');
 c.g.t += 3.1;
 move(c);
 assert.equal(c.g.s.p0.body.length, 4, 'never came back');
@@ -233,6 +233,14 @@ lay(c, 'p0', [1, 0], [10, 10], [9, 10], [8, 10], [7, 10], [6, 10]);
 c.g.deadline = 0;
 snake.tick(c);
 assert.equal(c.players[0].score, 500);
-assert.equal(snake.tv(c).title, 'N0, at 5 long!');
+assert.equal(english(snake.tv(c)).title, 'N0, at 5 long!');
+// Another round is only promised when there is one.
+for (const [n, note] of [
+  [1, 'One more round!'],
+  [2, ''],
+]) {
+  c.g.n = n;
+  assert.equal(english(snake.phone(c, c.players[0])).note, note);
+}
 void p1;
 console.log('PASS');

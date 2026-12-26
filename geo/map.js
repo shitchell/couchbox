@@ -1,5 +1,7 @@
 // Turns OpenStreetMap data into an unlabeled map plus lists of streets and places to ask about.
-const { get } = require('./web');
+const { get, problem } = require('./web'),
+  say = require('../games/say');
+const TOO_LITTLE = say('Not enough mapped around there. Try a bigger area.');
 async function overpass(q, emptyOk) {
   let err;
   for (const h of ['overpass-api.de', 'overpass.kumi.systems', 'overpass.private.coffee'])
@@ -8,7 +10,7 @@ async function overpass(q, emptyOk) {
         await get('https://' + h + '/api/interpreter', { method: 'POST', body: new URLSearchParams({ data: q }) }, 80)
       ).json();
       if (j.elements && (j.elements.length || (emptyOk && !j.remark))) return j.elements;
-      err = Error(j.remark || 'nothing mapped there');
+      err = j.remark ? Error(j.remark) : problem(TOO_LITTLE);
     } catch (e) {
       err = e;
       console.log('geo:', h, e.message);
@@ -69,6 +71,7 @@ const KIND = {
   aerodrome: 'airport',
   station: 'train station',
 };
+const BARANGAY_HALL = 'barangay hall';
 const BIG =
   /university|college|high school|mall|airport|stadium|hospital|museum|library|zoo|courthouse|(city|municipal) hall|cathedral|train station/i;
 // "North Main Street", "Main Street NW" and "Main Street" are one road to a player.
@@ -114,8 +117,8 @@ function foldChains(poi) {
   }
   return poi;
 }
-// say(text) reports progress. Returns {data, map}: what the game needs, and what screens draw.
-module.exports = async function buildMap(id, lat, lon, miles, say) {
+// tell(text) reports progress. Returns {data, map}: what the game needs, and what screens draw.
+module.exports = async function buildMap(id, lat, lon, miles, tell) {
   const R = miles * 1609.34,
     kx = 111320 * Math.cos((lat * Math.PI) / 180),
     ky = 110540,
@@ -136,7 +139,7 @@ module.exports = async function buildMap(id, lat, lon, miles, say) {
     });
     return o;
   };
-  say('Downloading the map…');
+  tell(say('Downloading the map…'));
   const hw =
     'motorway|trunk|primary|secondary|tertiary' + (miles <= 5 ? '|residential|unclassified|living_street' : '');
   const el = await overpass(
@@ -150,7 +153,7 @@ module.exports = async function buildMap(id, lat, lon, miles, say) {
     const names = [...new Set(el.filter(e => e.tags && e.tags.highway && e.tags.name).map(e => base(e.tags.name)))].map(
       n => n.replace(/[\\^$.*+?()[\]{}|"]/g, '.')
     );
-    say('Tracing the roads end to end…');
+    tell(say('Tracing the roads end to end…'));
     for (let i = 0; i < names.length; i += 150)
       el.push(
         ...(await overpass(
@@ -194,7 +197,7 @@ module.exports = async function buildMap(id, lat, lon, miles, say) {
       continue;
     }
     const k =
-        (t.amenity === 'townhall' && /\b(barangay|brgy)\b/i.test(t.name) && 'barangay hall') ||
+        (t.amenity === 'townhall' && /\b(barangay|brgy)\b/i.test(t.name) && BARANGAY_HALL) ||
         KIND[t.amenity] ||
         KIND[t.leisure] ||
         KIND[t.tourism] ||
@@ -223,6 +226,7 @@ module.exports = async function buildMap(id, lat, lon, miles, say) {
     .slice(0, 12);
   const streets = mergeRoads(st).filter(s => s.len > (s.cls < 3 ? 600 : 1300)),
     pois = Object.values(foldChains(poi)).filter(o => o.pts.length <= (o.chain ? 30 : 6));
-  if (streets.length + pois.length < 20) throw Error('Not enough mapped around there. Try a bigger area.');
+  if (streets.length + pois.length < 20) throw problem(TOO_LITTLE);
   return { map, data: { miles, unit: 1 / U, streets, pois } };
 };
+module.exports.KINDS = [...new Set([...Object.values(KIND), BARANGAY_HALL])]; // games/pin.js has a text for each

@@ -1,17 +1,19 @@
 const { enter, late, text, chips, pastGrace, award, scoreboard, votersFor, valid, note } = require('./lib'),
-  { pick } = require('./items');
+  { pick } = require('./items'),
+  { tvLang } = require('./people'),
+  say = require('./say');
 const PAIRS = require('./oddone-questions'),
   ROUNDS = 6,
   MAX = 40;
 exports.name = 'Odd One Out';
 exports.min = 3;
 exports.color = '#5a6acf';
-exports.blurb = 'One of you got a different question';
+exports.blurb = say('One of you got a different question');
 exports.rules = [
-  'Everyone secretly answers the same question… except one person.',
-  'The odd one out gets a slightly different question, and isn’t told!',
-  'See the answers on the TV, argue about it, then vote on your phone.',
-  'Catch them for 500. The odd one scores 500 for everyone they fool.',
+  say('Everyone secretly answers the same question… except one person.'),
+  say('The odd one out gets a slightly different question, and isn’t told!'),
+  say('See the answers on the TV, argue about it, then vote on your phone.'),
+  say('Catch them for 500. The odd one scores 500 for everyone they fool.'),
 ];
 exports.start = c => {
   c.g.n = 0;
@@ -40,7 +42,7 @@ exports.action = (c, p, a) => {
   const g = c.g;
   if (g.phase === 'write' && a.key === 'odd' + g.n + p.id && !g.ans[p.id]) {
     const t = text(a.text, MAX);
-    if (!t) return 'Write something first';
+    if (!t) return say('Write something first');
     g.ans[p.id] = t;
   }
   if (g.phase === 'vote') {
@@ -68,26 +70,30 @@ exports.tick = c => {
     else c.finish();
   }
 };
+const shown = (g, text) => say.from('oddone', g.item, text);
 exports.showing = c => (['write', 'vote', 'reveal'].includes(c.g.phase) ? [c.g.item] : []);
 exports.tv = c => {
   const g = c.g,
-    k = 'Round ' + g.n + ' of ' + ROUNDS;
+    k = say('Round {n} of {total}', { n: g.n, total: ROUNDS });
   if (g.phase === 'scores') return scoreboard(c, exports.name);
   if (g.phase === 'write')
     return {
       kicker: k,
-      title: 'Answer the question on your phone',
-      note: 'Don’t read it out loud. Somebody’s is different!',
+      title: say('Answer the question on your phone'),
+      note: say('Don’t read it out loud. Somebody’s is different!'),
       chips: chips(c, c.players, p => g.ans[p.id]),
     };
   const rev = g.phase === 'reveal';
   return {
-    kicker: rev ? k : k + '  ·  Who got a different question?',
-    title: g.real,
+    kicker: rev ? k : say.join('  ·  ', k, say('Who got a different question?')),
+    title: shown(g, g.real),
     reveal: rev,
     options: c.players.map(p => ({
-      text: g.ans[p.id] || '(no answer)',
-      by: rev && p.id === g.odd ? p.name + ' was asked: ' + g.fake : p.name,
+      text: g.ans[p.id] || say('(no answer)'),
+      by:
+        rev && p.id === g.odd
+          ? say('{name} was asked: {question}', { name: p.name, question: shown(g, g.fake) })
+          : p.name,
       ...(rev
         ? {
             truth: p.id === g.odd,
@@ -99,22 +105,26 @@ exports.tv = c => {
   };
 };
 exports.phone = (c, p) => {
-  const g = c.g;
-  if (g.phase === 'scores') return { title: 'Next question coming up', note: 'Look at the TV!' };
+  const g = c.g,
+    mine = shown(g, g.odd === p.id ? g.fake : g.real);
+  if (g.phase === 'scores') return { title: say('Next question coming up'), note: say('Look at the TV!') };
   if (g.phase === 'write')
     return g.ans[p.id]
-      ? { title: 'Got it!', note: 'Waiting for everyone else…' }
+      ? { title: say('Got it!'), note: say('Waiting for everyone else…') }
       : {
-          title: g.odd === p.id ? g.fake : g.real,
-          input: { key: 'odd' + g.n + p.id, max: MAX, placeholder: 'Your answer' },
+          title: mine,
+          input: { key: 'odd' + g.n + p.id, max: MAX, placeholder: say('Your answer') },
         };
   if (g.phase === 'reveal')
-    return { title: g.gain[p.id] ? '+' + g.gain[p.id] : 'No points this time', note: 'Look at the TV!' };
-  if (g.votes[p.id]) return { title: 'Vote is in!', note: 'Keep arguing.' };
-  // Same layout for everyone, so a glance at a phone gives nothing away.
+    return { title: g.gain[p.id] ? '+' + g.gain[p.id] : say('No points this time'), note: say('Look at the TV!') };
+  if (g.votes[p.id]) return { title: say('Vote is in!'), note: say('Keep arguing.') };
+  // Same layout for everyone, so a glance at a phone gives nothing away. The question is in the TV's language, or it couldn't be
+  // compared. Bots see the TV in English.
   return {
-    title: 'Who’s the odd one out?',
-    note: 'You were asked: ' + (g.odd === p.id ? g.fake : g.real) + ' Compare that with the TV!',
+    title: say('Who’s the odd one out?'),
+    note: say('You were asked: {question} Compare that with the TV!', {
+      question: say.in(p.bot ? 'en' : tvLang(c), mine),
+    }),
     options: c.players.map((x, i) => ({ label: x.name, pick: i, q: g.n, mine: x === p })),
   };
 };

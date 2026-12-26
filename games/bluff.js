@@ -1,7 +1,18 @@
 // Shared by Doodle Bluff and Fib Factory: write a fake answer, find the real one, score.
-const { enter, late, shuffle, norm, text, chips, award, votersFor, pastGrace, valid, note } = require('./lib');
+// The round (c.g.r) holds the pool's English texts. Everyone sees those in their own language, and what people typed as typed.
+// pool: which one. item: the question they belong to, or none if every text is an item of its own.
+const { enter, late, shuffle, norm, text, chips, award, votersFor, pastGrace, valid, note } = require('./lib'),
+  say = require('./say');
 const MAX = 45;
 const doers = c => c.players.filter(p => p.id !== c.g.r.artist);
+const ours = (r, t) => (r.pool ? say.from(r.pool, r.item || t, t) : t); // rounds saved by older code have no pool
+// A person's words stay as they are, but a bot's lie may be one of our decoys.
+const said = (c, r, id, t = r.lies[id]) => (c.byId(id).bot ? ours(r, t) : t);
+const shown = (c, r, o) => (o.by ? said(c, r, o.by, o.text) : ours(r, o.text));
+// Do these look the same in any language?
+const ways = t => Object.keys(say.LANGUAGES).map(lang => norm(say.render(lang, t)));
+const same = (a, b) => ways(a).some(x => ways(b).includes(x));
+const truths = r => [ours(r, r.truth), ...r.alts, ...(r.pool ? say.answers(r.pool, r.item || r.truth) : [])];
 exports.begin = (c, r) => {
   c.g.r = { alts: [], decoys: [], mult: 1, ...r, lies: {}, votes: {}, options: null };
   enter(c, 'lie', 60);
@@ -11,11 +22,11 @@ exports.action = (c, p, a) => {
   if (p.id === r.artist) return;
   if (c.g.phase === 'lie' && a.text != null && !r.lies[p.id]) {
     const t = text(a.text, MAX),
-      n = norm(t);
-    if (!n) return 'Write something first';
-    if ([r.truth, ...r.alts].some(x => norm(x) === n))
-      return 'That’s too close to the REAL answer! Make up a fake one.';
-    if (Object.values(r.lies).some(x => norm(x) === n)) return 'Somebody already wrote that. Try another!';
+      lie = said(c, r, p.id, t);
+    if (!norm(t)) return say('Write something first');
+    if (truths(r).some(x => same(x, lie))) return say('That’s too close to the REAL answer! Make up a fake one.');
+    if (Object.keys(r.lies).some(id => same(said(c, r, id), lie)))
+      return say('Somebody already wrote that. Try another!');
     r.lies[p.id] = t;
   }
   if (c.g.phase === 'vote' && valid(r.options, a.pick) && !(p.id in r.votes) && r.options[a.pick].by !== p.id)
@@ -32,7 +43,12 @@ exports.tick = c => {
   if (g.phase === 'lie' && (pastGrace(c) || all(p => r.lies[p.id]))) {
     const o = Object.keys(r.lies).map(id => ({ text: r.lies[id], by: id }));
     o.push({ text: r.truth, truth: true });
-    for (const d of shuffle(r.decoys)) if (o.length < 4 && !o.some(x => norm(x.text) === norm(d))) o.push({ text: d });
+    const taken = [...truths(r), ...Object.keys(r.lies).map(id => said(c, r, id))];
+    for (const d of shuffle(r.decoys))
+      if (o.length < 4 && !taken.some(x => same(x, ours(r, d)))) {
+        o.push({ text: d });
+        taken.push(ours(r, d));
+      }
     r.options = shuffle(o);
     enter(c, 'vote', 40);
   } else if (g.phase === 'vote' && (late(c) || all(p => p.id in r.votes))) {
@@ -51,18 +67,19 @@ exports.tick = c => {
   } else if (g.phase === 'reveal' && late(c)) return true;
   return false;
 };
+const title = r => (r.item ? ours(r, r.item) : r.title);
 exports.tv = c => {
   const g = c.g,
     r = g.r,
-    base = { kicker: r.kicker, title: r.title, drawing: r.drawing };
+    base = { kicker: r.kicker, title: title(r), drawing: r.drawing };
   if (g.phase === 'lie')
-    return { ...base, note: 'Make up a fake answer on your phone', chips: chips(c, doers(c), p => r.lies[p.id]) };
+    return { ...base, note: say('Make up a fake answer on your phone'), chips: chips(c, doers(c), p => r.lies[p.id]) };
   const opts = r.options.map((o, i) => ({
-    text: o.text.toUpperCase(),
+    text: say.upper(shown(c, r, o)),
     ...(g.phase === 'reveal'
       ? {
           truth: !!o.truth,
-          by: o.truth ? 'THE TRUTH' : o.by ? c.byId(o.by).name + '’s fake' : 'our fake',
+          by: o.truth ? say('THE TRUTH') : o.by ? say('{name}’s fake', { name: c.byId(o.by).name }) : say('our fake'),
           voters: votersFor(c, r.votes, i),
         }
       : {}),
@@ -71,26 +88,27 @@ exports.tv = c => {
     ...base,
     options: opts,
     reveal: g.phase === 'reveal',
-    ...(g.phase === 'vote' ? { note: 'Which one is real?', chips: chips(c, doers(c), p => p.id in r.votes) } : {}),
+    ...(g.phase === 'vote' ? { note: say('Which one is real?'), chips: chips(c, doers(c), p => p.id in r.votes) } : {}),
   };
 };
 exports.phone = (c, p) => {
   const g = c.g,
     r = g.r;
   if (g.phase === 'reveal')
-    return { title: r.gain[p.id] ? '+' + r.gain[p.id] : 'No points this time', note: 'Look at the TV!' };
-  if (p.id === r.artist) return { title: 'This is your masterpiece', note: 'Keep a straight face while they guess.' };
+    return { title: r.gain[p.id] ? '+' + r.gain[p.id] : say('No points this time'), note: say('Look at the TV!') };
+  if (p.id === r.artist)
+    return { title: say('This is your masterpiece'), note: say('Keep a straight face while they guess.') };
   if (g.phase === 'lie')
     return r.lies[p.id]
-      ? { title: 'Sneaky.', note: 'Waiting for everyone else…' }
+      ? { title: say('Sneaky.'), note: say('Waiting for everyone else…') }
       : {
-          title: r.title,
+          title: title(r),
           drawing: r.drawing,
-          input: { key: 'lie' + r.key, max: MAX, placeholder: 'Your fake answer' },
+          input: { key: 'lie' + r.key, max: MAX, placeholder: say('Your fake answer') },
         };
-  if (p.id in r.votes) return { title: 'Locked in!', note: 'Waiting for everyone else…' };
+  if (p.id in r.votes) return { title: say('Locked in!'), note: say('Waiting for everyone else…') };
   return {
-    title: 'Which one is real?',
-    options: r.options.map((o, i) => ({ label: o.text.toUpperCase(), pick: i, mine: o.by === p.id })),
+    title: say('Which one is real?'),
+    options: r.options.map((o, i) => ({ label: say.upper(shown(c, r, o)), pick: i, mine: o.by === p.id })),
   };
 };

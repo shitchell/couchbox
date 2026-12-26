@@ -4,16 +4,19 @@
 
 // What games record about pairs of players, through note() in games/lib.js.
 // from: about something I did to them. to: about something they did to me.
-var KINDS = {
-  know: { from: 'You read their mind', to: 'They read yours' },
-  art: { from: 'You guessed their drawings', to: 'They guessed yours' },
-  odd: { from: 'You caught them as the odd one out', to: 'They caught you' },
-  fool: { from: 'You fell for their fakes', to: 'They fell for yours', plain: true },
-  like: { from: 'Your votes for them', to: 'Their votes for you', plain: true },
-  ko: { from: 'You knocked them out', to: 'They knocked you out', plain: true },
-};
+function kinds() {
+  return {
+    know: { from: T('You read their mind'), to: T('They read yours') },
+    art: { from: T('You guessed their drawings'), to: T('They guessed yours') },
+    odd: { from: T('You caught them as the odd one out'), to: T('They caught you') },
+    fool: { from: T('You fell for their fakes'), to: T('They fell for yours'), plain: true },
+    like: { from: T('Your votes for them'), to: T('Their votes for you'), plain: true },
+    ko: { from: T('You knocked them out'), to: T('They knocked you out'), plain: true },
+  };
+}
 function summarize(games, myId) {
-  var rivals = {},
+  var KINDS = kinds(),
+    rivals = {},
     titles = {},
     wins = 0;
   function add(into, pair) {
@@ -63,7 +66,10 @@ function summarize(games, myId) {
         var yes = r.sums[kind][way][0],
           tries = yes + r.sums[kind][way][1];
         if (tries)
-          list.push({ label: KINDS[kind][way], value: KINDS[kind].plain ? yes + '\u00d7' : yes + ' of ' + tries });
+          list.push({
+            label: KINDS[kind][way],
+            value: KINDS[kind].plain ? yes + '\u00d7' : T('{n} of {total}', { n: yes, total: tries }),
+          });
       });
     });
     return list;
@@ -81,6 +87,7 @@ function summarize(games, myId) {
     rivals: Object.keys(rivals)
       .map(function (id) {
         var r = rivals[id];
+        r.id = id;
         r.facts = facts(r);
         return r;
       })

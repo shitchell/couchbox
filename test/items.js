@@ -1,5 +1,5 @@
 // Picking questions: never the same one twice in a game, and hardly ever one that people here have seen before.
-const assert = require('assert'),
+const { assert, english } = require('./helpers'),
   path = require('path');
 const NAMES = ['Ann', 'Bob', 'Cy', 'Dee', 'Eve'],
   JUMP = 200000, // ms, past any phase's clock
@@ -285,7 +285,8 @@ function tally(size, seenBy, picks = 1000, here = people) {
   some.forEach((x, i) => {
     for (const [p, minute] of Object.entries(seenBy(i))) (seen['p' + p] = seen['p' + p] || {})[itemId(x)] = minute;
   });
-  for (let i = 0; i < picks; i++) count[some.indexOf(items.pick({ g: {}, here, memory: memory(seen) }, some))]++;
+  for (let i = 0; i < picks; i++)
+    count[some.indexOf(items.pick({ g: {}, here, settings: {}, memory: memory(seen) }, some))]++;
   return count;
 }
 const sum = list => list.reduce((a, b) => a + b, 0),
@@ -348,7 +349,7 @@ for (const [name, minute] of [
   const QS = range(40, i => ({ cat: 'cat ' + (i % 8), q: 'question ' + i })),
     q = x => x.q,
     seen = { p0: Object.fromEntries(QS.filter(x => x.cat > 'cat 2').map(x => [itemId(x.q), 100])) },
-    c = { g: { cat: 'cat 0' }, here: people, memory: memory(seen) };
+    c = { g: { cat: 'cat 0' }, here: people, settings: {}, memory: memory(seen) };
   let fresh = 0;
   for (let i = 0; i < 1000; i++) {
     const cats = items.topics(c, QS, q);
@@ -466,7 +467,10 @@ for (const [id, first, phases, item] of [
   const fifth = w.S.g.ids.pop(); // turns up after the prompts are handed out
   w.until('write');
   w.S.g.ids.push(fifth);
-  const mine = p => comeback.phone(w.c(), p).input && item(comeback.phone(w.c(), p).title);
+  const mine = p => {
+    const v = english(comeback.phone(w.c(), p));
+    return v.input && item(v.title);
+  };
   w.sees(p => mine(p) || [], 'your own prompt, not the next one');
   assert(!mine(w.all[4]) && mine(w.all[0]));
   const answer = p => comeback.action(w.c(), p, { text: p.name + ' ' + Math.random() });
@@ -495,6 +499,7 @@ for (const [id, first, phases, item] of [
       now: 1,
       speed: 1,
       memory: { of: () => known },
+      settings: {},
       byId: id => all.find(p => p.id === id),
     };
   let old = 0;
@@ -513,9 +518,9 @@ for (const [id, first, phases, item] of [
   const m = memory();
   items.remember({ ...w.c(), memory: m });
   const [id] = Object.keys(m.of('Ann')),
-    again = range(1000, () => items.pick({ g: {}, here: [w.all[0]], memory: m }, bank('doodle-prompts'))).filter(
-      x => itemId(x) === id
-    );
+    again = range(1000, () =>
+      items.pick({ g: {}, here: [w.all[0]], settings: {}, memory: m }, bank('doodle-prompts'))
+    ).filter(x => itemId(x) === id);
   assert(again.length < 5, 'as likely as ever: ' + again.length); // 20 if it didn't count
 }
 console.log('PASS');

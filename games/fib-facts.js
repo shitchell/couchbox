@@ -1,10 +1,14 @@
-// q: question, a: truth, alts: other wordings refused as fakes, decoys: filler for small groups
-const f = (q, a, alts, decoys) => ({ q, a, alts: alts ? alts.split('|') : [], decoys: decoys.split('|') });
+const labels = require('./labels');
+// q: question, a: truth, alts: other wordings refused as fakes, decoys: filler for small groups, label: see labels.js
+const f = (q, a, alts, decoys, label) => {
+  labels.mark(q, label);
+  return { q, a, alts: alts ? alts.split('|') : [], decoys: decoys.split('|') };
+};
 module.exports = [
   f('The national animal of Scotland is the ____.', 'unicorn', 'unicorns', 'badger|red squirrel|highland cow'),
-  f('A group of flamingos is called a ____.', 'flamboyance', '', 'blush|parade|wobble'),
-  f('A group of porcupines is called a ____.', 'prickle', '', 'cactus|poke|ouch'),
-  f('A group of pugs is called a ____.', 'grumble', '', 'snort|wrinkle|wheeze'),
+  f('A group of flamingos is called a ____.', 'flamboyance', '', 'blush|parade|wobble', 'only en'),
+  f('A group of porcupines is called a ____.', 'prickle', '', 'cactus|poke|ouch', 'only en'),
+  f('A group of pugs is called a ____.', 'grumble', '', 'snort|wrinkle|wheeze', 'only en'),
   f(
     'In Switzerland, animal welfare rules forbid keeping just one ____.',
     'guinea pig',
@@ -23,7 +27,7 @@ module.exports = [
     'pringles|pringles tube|pringle can',
     'thermos|cookie jar|soup can'
   ),
-  f('The dot over a lowercase "i" is called a ____.', 'tittle', '', 'speckle|jot top|dinkus'),
+  f('The dot over a lowercase "i" is called a ____.', 'tittle', '', 'speckle|jot top|dinkus', 'only en'),
   f(
     'Wombats are famous for producing poop in the shape of ____.',
     'cubes',
@@ -79,7 +83,7 @@ module.exports = [
     'sandwich',
     'harmonica|hamster|bottle of whiskey'
   ),
-  f('Cap’n Crunch’s full name is Horatio ____ Crunch.', 'Magellan', '', 'Barnacle|Percival|Nelson'),
+  f('Cap’n Crunch’s full name is Horatio ____ Crunch.', 'Magellan', '', 'Barnacle|Percival|Nelson', 'US'),
   f(
     'In 1386, the French town of Falaise put a ____ on trial for murder.',
     'pig',
@@ -171,8 +175,8 @@ module.exports = [
   f('Male seahorses are the ones who give ____.', 'birth', '', 'lectures|milk|haircuts'),
   f('Only ____ mosquitoes bite people.', 'female', '', 'male|sleepy|golden'),
   f('Owls cannot move their ____ in their sockets.', 'eyes', 'eyeballs', 'knees|elbows|eyebrows'),
-  f('A group of owls is called a ____.', 'parliament', '', 'gaggle|pod|pride'),
-  f('A group of ravens is called an ____.', 'unkindness', '', 'parade|knot|wisdom'),
+  f('A group of owls is called a ____.', 'parliament', '', 'gaggle|pod|pride', 'only en'),
+  f('A group of ravens is called an ____.', 'unkindness', '', 'parade|knot|wisdom', 'only en'),
   f("A sloth's fur can grow ____ that makes it look green.", 'algae', '', 'moss|mold|ferns'),
   f('Crickets hear through ears on their ____.', 'front legs', 'forelegs', 'antennae|wings|tails'),
   f('Some turtles can breathe through their ____.', 'bottoms', 'butts', 'ears|tails|knees'),
@@ -375,7 +379,8 @@ module.exports = [
     'Many Filipinos welcome the new year by wearing ____ for good luck.',
     'polka dots',
     'polka dot|dots|polka dot clothes|round shapes|circles',
-    'two hats|mismatched shoes|pajamas'
+    'two hats|mismatched shoes|pajamas',
+    'US'
   ),
   f(
     "On New Year's Eve in Brazil, people make wishes while jumping over seven ____.",
@@ -742,7 +747,8 @@ module.exports = [
     'In the Philippines, the Christmas season starts in ____.',
     'September',
     'early september|sept',
-    'July|April|the last week of May'
+    'July|April|the last week of May',
+    'US'
   ),
   f(
     'To greet someone respectfully in Tibet, people traditionally stick out their ____.',
@@ -862,15 +868,23 @@ module.exports = [
     'Hundreds of years ago, calling somebody "nice" meant they were ____.',
     'foolish',
     'stupid|silly|ignorant|dumb|a fool|simple',
-    'left-handed|very tall|damp'
+    'left-handed|very tall|damp',
+    'only en'
   ),
   f('The word "muscle" comes from Latin for "little ____".', 'mouse', 'mice', 'mountain|pillow|melon'),
-  f('The word "daisy" comes from an Old English name meaning "day\'s ____".', 'eye', 'eyes', 'hat|breakfast|button'),
+  f(
+    'The word "daisy" comes from an Old English name meaning "day\'s ____".',
+    'eye',
+    'eyes',
+    'hat|breakfast|button',
+    'only en'
+  ),
   f(
     'Long before detectives used it, the word "clue" meant a ball of ____.',
     'yarn',
     'thread|string|wool',
-    'wax|dough|mud'
+    'wax|dough|mud',
+    'only en'
   ),
   f('The word "vaccine" comes from the Latin word for ____.', 'cow', 'cows|a cow', 'needle|brave|ouch'),
   f(
@@ -1231,7 +1245,13 @@ module.exports = [
     'pie',
     'cookies|sardines|popcorn'
   ),
-  f('In 1903, a box of eight Crayola crayons cost just a ____.', 'nickel', '5 cents|five cents', 'penny|dime|quarter'),
+  f(
+    'In 1903, a box of eight Crayola crayons cost just a ____.',
+    'nickel',
+    '5 cents|five cents',
+    'penny|dime|quarter',
+    'US'
+  ),
   f('The "cray" in Crayola comes from the French word for ____.', 'chalk', '', 'color|wax|rainbow'),
   f('A Magic 8 Ball has exactly ____ possible answers inside.', '20', 'twenty', '8|12|64'),
   f(
@@ -1244,7 +1264,8 @@ module.exports = [
     'The game Twister took off after Johnny Carson played it on TV with actress ____.',
     'Eva Gabor',
     'gabor|eva',
-    'Lucille Ball|Betty White|Doris Day'
+    'Lucille Ball|Betty White|Doris Day',
+    'US'
   ),
   f(
     'The board game Candy Land was designed by a woman who was recovering from ____.',
@@ -1256,7 +1277,8 @@ module.exports = [
     'The inventor of Lincoln Logs was the son of a famous ____.',
     'architect',
     'frank lloyd wright|architecture designer',
-    'lumberjack|president|magician'
+    'lumberjack|president|magician',
+    'US'
   ),
   f(
     'Before it was named Scrabble, the word game was called ____.',
@@ -1375,9 +1397,10 @@ module.exports = [
     "The Pillsbury Doughboy's official name is ____.",
     "Poppin' Fresh",
     'poppin fresh|popping fresh|poppie fresh',
-    'Doughy Joe|Biscuit Bill|Sir Rise-a-Lot'
+    'Doughy Joe|Biscuit Bill|Sir Rise-a-Lot',
+    'US'
   ),
-  f("Mr. Peanut's full name is Bartholomew Richard Fitzgerald-____.", 'Smythe', 'smith', 'Nutley|Shelby|Crunch'),
+  f("Mr. Peanut's full name is Bartholomew Richard Fitzgerald-____.", 'Smythe', 'smith', 'Nutley|Shelby|Crunch', 'US'),
   f(
     'Kleenex tissues were first marketed for wiping off ____.',
     'makeup',
@@ -1428,7 +1451,7 @@ module.exports = [
     'melt in the heat',
     'stick|sink|crumble'
   ),
-  f("On Cracker Jack boxes, the sailor boy's dog is named ____.", 'Bingo', '', 'Popper|Skipper|Peanut'),
+  f("On Cracker Jack boxes, the sailor boy's dog is named ____.", 'Bingo', '', 'Popper|Skipper|Peanut', 'US'),
   f(
     'The man who founded Avon started out selling ____ door to door.',
     'books',
@@ -1439,7 +1462,8 @@ module.exports = [
     'Gatorade was invented to help the football team at the University of ____.',
     'Florida',
     'florida gators',
-    'Texas|Alabama|Alaska'
+    'Texas|Alabama|Alaska',
+    'US'
   ),
   f(
     "In the 1800s, Colgate's toothpaste didn't come in a tube. It came in a ____.",
@@ -1608,7 +1632,7 @@ module.exports = [
     'kids|babies|child|baby',
     'pianos|false teeth|grandfathers'
   ),
-  f('The famous Pony Express lasted only about ____ months.', '18', 'eighteen', '3|60|120'),
+  f('The famous Pony Express lasted only about ____ months.', '18', 'eighteen', '3|60|120', 'US'),
   f(
     'As a young man, Julius Caesar was kidnapped by ____ and joked that their ransom was too low.',
     'pirates',
@@ -1660,7 +1684,8 @@ module.exports = [
     'Footballs are nicknamed "pigskins," but NFL balls are actually made from ____ leather.',
     'cow',
     'cowhide|cows|cattle',
-    'goat|buffalo|alligator'
+    'goat|buffalo|alligator',
+    'US'
   ),
   f(
     'Before a big league game, every new baseball gets rubbed with special ____.',
@@ -1897,5 +1922,345 @@ module.exports = [
     'bicycles',
     'bikes|bicycle|bike',
     'clocks|sewing machines|kites'
+  ),
+  f(
+    'Galing sa Spanish ang salitang "kubeta". Sa kanila, ____ ang ibig sabihin ng "cubeta".',
+    'timba',
+    'balde|bucket|pail|mga timba|mga balde',
+    'trono|bintana|bahay ng lamok',
+    'only tl'
+  ),
+  f(
+    'Galing sa Spanish na "siempre" ang "siyempre". Pero sa Spanish, ____ ang ibig sabihin nito.',
+    'lagi',
+    'palagi|always|parati|laging|palaging|lagi na lang|palagi na lang',
+    'bukas|bahala na|busog',
+    'only tl'
+  ),
+  f(
+    'Galing ang "palengke" sa Spanish na "palenque". ____ ang isang ibig sabihin nito noon.',
+    'bakod',
+    'fence|fences|mga bakod|bakod na kahoy|kahoy na bakod|palisade|wooden fence',
+    'tawad|maingay|sariwang isda',
+    'only tl'
+  ),
+  f(
+    'Hindi purong Tagalog ang "ate" at "kuya". Galing ang dalawang \'yan sa wikang ____.',
+    'Chinese',
+    'hokkien|intsik|tsino|chinese hokkien|hokkien chinese|fookien|fukien|instik',
+    'Spanish|Japanese|Arabic',
+    'only tl'
+  ),
+  f(
+    'Galing sa Latin ang "lababo". Ang ibig sabihin ng "lavabo" sa Latin: "____ ako."',
+    'maghuhugas',
+    'hugas|maghugas|naghuhugas|maghuhugas ng kamay|maghugas ng kamay|wash|i will wash',
+    'matutulog|nagugutom|madulas',
+    'only tl'
+  ),
+  f(
+    'May malalim na Tagalog na salita para sa subject na ____: "sipnayan".',
+    'math',
+    'mathematics|maths|matematika|matimatika|mathematika|matematiks',
+    'recess|music|P.E.',
+    'only tl'
+  ),
+  f(
+    'May nag-imbento ng Tagalog na salita para sa ____: "hatinig", galing sa "hatid" at "tinig".',
+    'telepono',
+    'telephone|phone|cellphone|cell phone|mga telepono|telefono|selpon',
+    'videoke|tilaok ng manok|tsismosa',
+    'only tl'
+  ),
+  f(
+    '\'Wag magtaka kung may lumilipad na langgam sa Cebu. Sa Bisaya, ____ ang "langgam".',
+    'ibon',
+    'bird|birds|mga ibon',
+    'eroplano|saranggola|paniki',
+    'only tl'
+  ),
+  f(
+    'Sa Bisaya, hindi lang hayop sa gubat ang "usa". ____ din ang ibig sabihin nito.',
+    'isa',
+    'one|1|number one|numero uno|uno|number 1',
+    'Amerika|inaantok|kapitbahay',
+    'only tl'
+  ),
+  f(
+    'Kapag may "aso" sa kusina ng Bisaya, hindi \'yon tumatahol. ____ ang ibig sabihin niyan.',
+    'usok',
+    'smoke|may usok|mausok|mga usok',
+    'sunog na kanin|biyenan|kaldero',
+    'only tl'
+  ),
+  f(
+    'Sa Ilokano, "init" ang tawag sa ____.',
+    'araw',
+    'sun|the sun|ang araw|haring araw|sikat ng araw|sunshine',
+    'sili|kape|galit na nanay',
+    'only tl'
+  ),
+  f(
+    'Bugtong: "Nagbibigay na, sinasakal pa." Ang sagot: ____.',
+    'bote',
+    'bottle|mga bote|bottles|botelya|bote ng tubig|bote ng softdrinks',
+    'ninong tuwing Pasko|kurbata|ATM',
+    'only tl'
+  ),
+  f(
+    'Bugtong: "Kung kailan mo pinatay, saka pa humaba ang buhay." Ang sagot: ____.',
+    'kandila',
+    'candle|candles|mga kandila|kandela',
+    'zombie|ipis|teleserye',
+    'only tl'
+  ),
+  f(
+    'Before Chickenjoy, Jollibee started in 1975 as a shop selling ____.',
+    'ice cream',
+    'icecream|ice cream cones|sorbetes|an ice cream parlor',
+    'school shoes|umbrellas|live chicks',
+    'PH'
+  ),
+  f(
+    "Before Mars Ravelo's superheroine was called Darna, an earlier version of her was named ____.",
+    'Varga',
+    'vargas|barga',
+    'Lastika|Super Inday|Agimata',
+    'PH'
+  ),
+  f(
+    'In 2012, "Eat Bulaga!" got its own version in another country: ____.',
+    'Indonesia',
+    'indonesian|jakarta',
+    'Mexico|Japan|Italy',
+    'PH'
+  ),
+  f(
+    'Richard Kissling made the Rizal Monument in Luneta, but in the design contest he only came in ____.',
+    'second',
+    'second place|2nd|2nd place|runner up|silver',
+    'last|ninth|late',
+    'PH'
+  ),
+  f(
+    'While he was exiled in Dapitan in 1892, José Rizal won the ____.',
+    'lottery',
+    'lotto|a lottery|the lottery|manila lottery|sweepstakes|jackpot',
+    'town singing contest|cockfight|arm wrestling title',
+    'PH'
+  ),
+  f(
+    'Draco rizali, an animal named after José Rizal, is a kind of flying ____.',
+    'lizard',
+    'lizards|reptile|dragon|flying dragon|flying lizard',
+    'squirrel|cockroach|fish',
+    'PH'
+  ),
+  f(
+    "In the 1990s, the PBA's Purefoods team was once called the Corned Beef ____.",
+    'Cowboys',
+    'cowboy|cow boys',
+    'Crushers|Can Openers|Carabaos',
+    'PH'
+  ),
+  f('If you count every plant in the song "Bahay Kubo," you get ____.', '18', 'eighteen|18 plants', '9|12|31', 'PH'),
+  f(
+    "The two-peso coin first made in 1983, with a coconut tree on it, wasn't round. It had ____ sides.",
+    '10',
+    'ten',
+    '6|7|13',
+    'PH'
+  ),
+  f(
+    'Oops! Some 50-sentimo coins from 1983 misspelled the scientific name of the ____.',
+    'Philippine eagle',
+    'eagle|eagles|monkey eating eagle|haribon|agila',
+    'carabao|tamaraw|milkfish',
+    'PH'
+  ),
+  f(
+    'Before "Batibot," Filipino kids in 1983 watched the Philippine version of ____.',
+    'Sesame Street',
+    'sesame|sesame st',
+    'The Muppet Show|Barney|Doraemon',
+    'PH'
+  ),
+  f(
+    'Traffic on Session Road, explained: in the early 1900s, Baguio was planned for only about ____ people.',
+    '25,000',
+    '25000|25k|25 thousand|twenty five thousand|twenty-five thousand',
+    '500|3,000|1 million',
+    'PH'
+  ),
+  f(
+    "Manila's Luneta gets its name from an old fort shaped like a ____.",
+    'half moon',
+    'moon|crescent|crescent moon|little moon|small moon|half-moon|lunette',
+    'star|turtle|slipper',
+    'PH'
+  ),
+  f(
+    'The moat that once protected Intramuros from invaders was later turned into a ____.',
+    'golf course',
+    'golf club|golf|golf range|golfcourse|golf field',
+    'fish pond|bus terminal|flea market',
+    'PH'
+  ),
+  f(
+    "Before it was called EDSA, Metro Manila's most famous road was Highway ____.",
+    '54',
+    'fifty four|fifty-four|54th',
+    '1|88|101',
+    'PH'
+  ),
+  f(
+    'The Taal volcano in the Philippines became famous for a tiny island in a lake on an island in a lake on ____.',
+    'an island',
+    'island|a bigger island|another island|luzon|a big island',
+    'a boat|a mountain|a giant turtle'
+  ),
+  f(
+    "The Philippine tarsier can scream, but its voice is so high that people can't ____ it.",
+    'hear',
+    'hear it',
+    'stand|record|forgive'
+  ),
+  f(
+    'The binturong, a furry animal found in Palawan, Philippines, smells like ____.',
+    'popcorn',
+    'buttered popcorn|butter popcorn|pop corn|movie popcorn',
+    'old socks|bananas|fried fish'
+  ),
+  f(
+    'In the Philippines, one very expensive coffee is made with beans picked out of the ____ of the civet, a catlike animal.',
+    'poop',
+    'poo|droppings|dung|feces|waste|poops',
+    'nests|pockets|whiskers'
+  ),
+  f(
+    'A fisherman in Palawan, Philippines, kept a giant 75-pound pearl for about 10 years under his ____.',
+    'bed',
+    'beds|mattress|wooden bed',
+    'hat|boat|rice cooker'
+  ),
+  f(
+    'Every May, homes in Lucban, Philippines, are decorated with colorful leaf shapes made of ____.',
+    'rice',
+    'rice wafers|rice paste|kiping|rice flour|rice dough|ground rice|wafers',
+    'soap|candle wax|old jeans'
+  ),
+  f(
+    'Every June 24, the stars of a parade in Balayan, Philippines, wear costumes. The stars are ____.',
+    'roast pigs',
+    'roasted pigs|pigs|lechon|roast pig|pig|roasted pig|lechons',
+    'street dogs|giant squid|grandmas on skates'
+  ),
+  f(
+    'Every June 24, people in the village of Bibiclat, Philippines, honor Saint John by smearing themselves with ____.',
+    'mud',
+    'muds|mud and leaves|wet mud|dirt|mud and banana leaves',
+    'glitter|honey|toothpaste'
+  ),
+  f(
+    'At a festival in Pulilan, Philippines, water buffaloes stop in front of the church and ____.',
+    'kneel',
+    'kneel down|bow|bow down|go down on their knees|genuflect',
+    'sneeze|dance|trade hats'
+  ),
+  f(
+    'The dark Filipino pork stew dinuguan has a funny English nickname: "____ meat."',
+    'chocolate',
+    'choco|chocolates|choc',
+    'midnight|dragon|shadow'
+  ),
+  f(
+    "In the Philippines, grilled pig's ears on a stick were named after a 1980s gadget: the ____.",
+    'Walkman',
+    'walkmans|sony walkman|walk man',
+    'Game Boy|pager|camcorder'
+  ),
+  f(
+    'The antibiotic erythromycin was discovered in a sample of ____ from the Philippines.',
+    'soil',
+    'dirt|earth|ground|soils|garden soil',
+    'fish sauce|coconut milk|bat hair'
+  ),
+  f(
+    'Hundreds of years ago, Filipino sailors taught people in Mexico to make a drink from the sap of the ____.',
+    'coconut tree',
+    'coconut|coconut palm|coconuts|coconut trees|palm tree|palm|coco tree',
+    'cactus|rubber tree|banana plant'
+  ),
+  f(
+    'One of the most popular kinds of mango in Mexico is named after a faraway city: ____.',
+    'Manila',
+    'manila philippines|manilla|maynila',
+    'Tokyo|Paris|Cairo'
+  ),
+  f(
+    'Spain\'s famous silk "Manila shawls" were first made not in Manila but in ____.',
+    'China',
+    'canton|guangzhou|south china',
+    'Portugal|a prison|Peru'
+  ),
+  f(
+    'Manila envelopes were first made from abaca, a Philippine plant that is a close relative of the ____.',
+    'banana',
+    'bananas|banana plant|banana tree',
+    'pineapple|onion|sunflower'
+  ),
+  f(
+    'The Philippine eagle used to be known by a scarier name: the ____-eating eagle.',
+    'monkey',
+    'monkeys|ape',
+    'snake|child|ghost'
+  ),
+  f(
+    'At the 1988 Olympics, a Filipina won gold in a sport that was only there as a demonstration: ____.',
+    'bowling',
+    'ten pin bowling|tenpin bowling|ten-pin bowling|bowl',
+    'darts|jump rope|roller skating'
+  ),
+  f(
+    'The giant Christmas lanterns of San Fernando, Philippines, flash to music with the help of a barrel, tape and ____.',
+    'hairpins',
+    'hair pins|hairpin|hair pin|bobby pins|bobby pin|hair clips',
+    'forks|fishing rods|chopsticks'
+  ),
+  f(
+    'The small Philippine island of Camiguin has more ____ than towns.',
+    'volcanoes',
+    'volcano|volcanos',
+    'airports|elephants|shopping malls'
+  ),
+  f(
+    'In 2010, scientists announced a new giant lizard from the Philippines, as long as a man is tall. It mostly eats ____.',
+    'fruit',
+    'fruits|fresh fruit|pandan fruit',
+    'pigs|eggs|other lizards'
+  ),
+  f(
+    'A famous little coffee shop in Batanes, Philippines, trusts its customers so much that it has no ____.',
+    'cashier',
+    'cashiers|staff|workers|employees|seller|shopkeeper|barista|waiters|waiter|clerk|people working',
+    'roof|prices|coffee'
+  ),
+  f(
+    'A beach on Great Santa Cruz Island in the Philippines is pink because of tiny bits of red ____.',
+    'coral',
+    'corals|crushed coral|organ pipe coral|coral pieces',
+    'brick|crab|candy'
+  ),
+  f(
+    'When Mount Pinatubo in the Philippines erupted in 1991, it made the whole Earth a little ____ for a while.',
+    'cooler',
+    'colder|cool|cold|chillier|less hot',
+    'louder|rounder|slower'
+  ),
+  f(
+    'Until 1962, the Philippines celebrated its Independence Day on the same date as ____.',
+    'the United States',
+    'united states|usa|america|us|the us|the usa|united states of america|american independence day',
+    'France|Mexico|Christmas'
   ),
 ];

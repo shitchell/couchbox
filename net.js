@@ -27,6 +27,18 @@ exports.network = ip => {
       .join(':') + '::/64'
   );
 };
+// The larger block of addresses around a network, for looking up a country without telling anyone who's asking: its name,
+// and the address to ask about (none for our own network). Takes what network() returns. null: can't be looked up.
+exports.area = network => {
+  if (network === 'lan') return { net: 'lan', ip: '' };
+  if (!network || /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(network)) return null; // 100.64 to 100.127: private too, as in Tailscale
+  if (!network.includes(':')) {
+    const ip = network.replace(/\d+$/, '0');
+    return { net: ip + '/24', ip };
+  }
+  const ip = network.split(':').slice(0, 3).join(':') + '::';
+  return { net: ip + '/48', ip };
+};
 // Behind a proxy every visitor seems to come from the proxy, so read the address it recorded. Only when told to: anyone can fake that header.
 exports.clientIp = (req, trustProxy) => {
   const f = trustProxy && req.headers['x-forwarded-for'];

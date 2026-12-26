@@ -1,17 +1,18 @@
 const B = require('./bluff'),
   { enter, late, shuffle, chips, drawing, pastGrace, scoreboard } = require('./lib');
 const { has } = require('./shop'),
-  { pick } = require('./items');
+  { pick } = require('./items'),
+  say = require('./say');
 const PROMPTS = require('./doodle-prompts');
 exports.name = 'Doodle Bluff';
 exports.min = 3;
 exports.color = '#f58231';
-exports.blurb = 'Draw badly, then fool everyone';
+exports.blurb = say('Draw badly, then fool everyone');
 exports.rules = [
-  'Everyone gets a weird secret thing to draw on their phone.',
-  'For each drawing, everyone else invents a fake title.',
-  'Spot the real title for 1000. Fool someone with yours for 500.',
-  'Artists score 1000 for everyone who guesses right.',
+  say('Everyone gets a weird secret thing to draw on their phone.'),
+  say('For each drawing, everyone else invents a fake title.'),
+  say('Spot the real title for 1000. Fool someone with yours for 500.'),
+  say('Artists score 1000 for everyone who guesses right.'),
 ];
 exports.start = c => {
   c.g.secret = {};
@@ -33,8 +34,9 @@ function next(c) {
   if (!id) return c.finish();
   B.begin(c, {
     key: id + g.uid,
-    kicker: 'Drawn by ' + c.byId(id).name,
-    title: 'What is this?',
+    kicker: say('Drawn by {name}', { name: c.byId(id).name }),
+    title: say('What is this?'),
+    pool: 'doodle',
     truth: g.secret[id],
     decoys: fakes(c),
     artist: id,
@@ -45,7 +47,7 @@ exports.action = (c, p, a) => {
   if (c.g.phase !== 'draw') return c.g.r && B.action(c, p, a);
   if (a.drawing && !c.g.art[p.id]) {
     const d = drawing(a.drawing);
-    if (!d) return 'Draw something first!';
+    if (!d) return say('Draw something first!');
     c.g.art[p.id] = d;
   }
 };
@@ -82,9 +84,9 @@ exports.showing = (c, p) => {
 exports.tv = c =>
   c.g.phase === 'draw'
     ? {
-        kicker: 'Doodle Bluff',
-        title: 'Draw what’s on your phone!',
-        note: 'Keep it secret',
+        kicker: exports.name,
+        title: say('Draw what’s on your phone!'),
+        note: say('Keep it secret'),
         chips: chips(c, c.players, p => c.g.art[p.id]),
       }
     : c.g.phase === 'scores'
@@ -93,9 +95,14 @@ exports.tv = c =>
 exports.phone = (c, p) => {
   if (c.g.phase === 'draw')
     return c.g.art[p.id]
-      ? { title: 'Beautiful.', note: 'Waiting for the other artists…' }
-      : { title: 'Draw: ' + c.g.secret[p.id], draw: { key: 'art' + c.g.secret[p.id], mono: has(c, 'mono', p.id) } };
-  return c.g.phase === 'scores' ? { title: 'Next drawing coming up', note: 'Look at the TV!' } : B.phone(c, p);
+      ? { title: say('Beautiful.'), note: say('Waiting for the other artists…') }
+      : {
+          title: say('Draw: {thing}', { thing: say.from('doodle', c.g.secret[p.id]) }),
+          draw: { key: 'art' + c.g.secret[p.id], mono: has(c, 'mono', p.id) },
+        };
+  return c.g.phase === 'scores'
+    ? { title: say('Next drawing coming up'), note: say('Look at the TV!') }
+    : B.phone(c, p);
 };
 exports.join = (c, p) => {
   if (!c.g.queue) c.g.secret[p.id] = pick(c, PROMPTS);

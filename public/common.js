@@ -1,5 +1,24 @@
 // ES5 only, no flex gap / CSS grid / vars: the TV browser may be years old.
 var INK = ['#1b1b2f', '#e6194b', '#2f7fff', '#14a44d', '#f7b500', '#8b5a2b'];
+// Everything written in these pages goes through T, in plain English: T('{n} players', { n: 3 }). It comes out in this
+// screen's language, or in English when there's no translation (lang-tl.js). See games/say.js for the rules, such as '##'.
+// What the server sends is in the right language already.
+var LANGUAGES = { en: 'English', tl: 'Taglish' }; // as in games/say.js
+var WORDS = {}; // language -> {English: translation}, filled by the lang- files
+var lang = 'en';
+function T(text, values) {
+  var theirs = WORDS[lang] && WORDS[lang][text];
+  return (theirs || text.replace(/##.*$/, '')).replace(/\{(\w+)\}/g, function (all, k) {
+    return values && values[k] != null ? values[k] : all;
+  });
+}
+// Returns true if that's a change.
+function setLang(to) {
+  var before = lang;
+  lang = LANGUAGES[to] ? to : 'en';
+  document.documentElement.lang = lang;
+  return lang !== before;
+}
 function $(id) {
   return document.getElementById(id);
 }
@@ -16,7 +35,7 @@ function el(tag, cls, text) {
         b = document.createElement('span');
         b.className = 'blank';
         b.textContent = '\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0';
-        b.setAttribute('aria-label', 'blank');
+        b.setAttribute('aria-label', T('blank'));
         e.appendChild(b);
       }
       if (part) e.appendChild(document.createTextNode(part));
@@ -69,6 +88,7 @@ function strokes(cv, list, upto) {
   }
   return false;
 }
+// relabel(), which each page has, puts what's already on it in the new language.
 // Keeps one live connection; silence for 11s means it's dead. A new client version reloads the page.
 function connect(hello, onmsg) {
   var ws,
@@ -98,6 +118,7 @@ function connect(hello, onmsg) {
         ver = m.ver;
         offset = m.now - Date.now();
         view = m;
+        if (m.lang && setLang(m.lang)) relabel();
       }
       onmsg(m);
     };
@@ -112,7 +133,7 @@ function connect(hello, onmsg) {
     };
   }
   function lost() {
-    $('over').textContent = 'Reconnecting…';
+    $('over').textContent = T('Reconnecting…');
     $('over').style.display = 'block';
   }
   api.send = function (o) {
@@ -150,24 +171,36 @@ function connect(hello, onmsg) {
   return api;
 }
 var maps = {};
-function getMap(id, cb) {
+// Draws on cv once the map is here. Until it is, cv says so, and we keep trying while cv is on the page.
+function getMap(id, cv, cb) {
   if (maps[id]) {
     cb(maps[id]);
     return;
   }
   var x = new XMLHttpRequest();
+  function failed() {
+    if (!document.body.contains(cv)) return;
+    var c = cv.getContext('2d'),
+      w = cv.width;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.fillStyle = '#f4efe3';
+    c.fillRect(0, 0, w, cv.height);
+    c.fillStyle = '#3a2e70';
+    c.textAlign = 'center';
+    c.font = 'bold ' + Math.round(w / 22) + 'px sans-serif';
+    c.fillText(T('The map won\u2019t load. Trying again\u2026'), w / 2, cv.height / 2, w * 0.94);
+    setTimeout(function () {
+      if (document.body.contains(cv)) getMap(id, cv, cb);
+    }, 1500);
+  }
   x.open('GET', '/geo/map-' + id + '.json');
   x.onload = function () {
     if (x.status === 200) {
       maps[id] = prep(JSON.parse(x.responseText));
       cb(maps[id]);
-    }
+    } else failed();
   };
-  x.onerror = function () {
-    setTimeout(function () {
-      getMap(id, cb);
-    }, 1500);
-  };
+  x.onerror = failed;
   x.send();
 }
 function trace(lines) {

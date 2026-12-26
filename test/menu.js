@@ -1,6 +1,6 @@
 // Menu rules without sockets: countdown, ties, player minimums, random, and people leaving.
 const { games, menu } = require('../games'),
-  assert = require('assert');
+  { assert, english } = require('./helpers');
 function world(n) {
   let now = 1000;
   const all = Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'P' + i, color: '#000', favs: [] })),
@@ -51,7 +51,8 @@ for (let i = 0; i < 20; i++) {
   assert.equal(w.S.menu.result.id, 'fib', 'host breaks ties');
 }
 w = world(2);
-assert(/needs 3/.test(menu.vote(w.c, w.all[0], 'telephone')));
+assert.equal(english(menu.vote(w.c, w.all[0], 'telephone')), 'That one needs 3 players');
+assert.equal(english(menu.phone(w.c, w.all[0])).cards.find(x => x.id === 'telephone').sub, 'Needs 3 players');
 assert(!w.S.menu.deadline);
 assert.equal(menu.vote(w.c, w.all[0], '__proto__'), undefined);
 assert(!w.S.menu.votes.p0);

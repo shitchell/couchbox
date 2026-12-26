@@ -1,5 +1,6 @@
 const { enter, late, shuffle, chips, who, num, award, scoreboard, valid } = require('./lib');
-const { until, has } = require('./shop'),
+const say = require('./say'),
+  { until, has } = require('./shop'),
   { topics, fromTopic } = require('./items');
 const QS = require('./trivia-questions'),
   ROUNDS = 10,
@@ -7,12 +8,12 @@ const QS = require('./trivia-questions'),
 exports.name = 'Brain Freeze';
 exports.min = 2;
 exports.color = '#2f7fff';
-exports.blurb = 'Fast trivia, loser picks the topic';
+exports.blurb = say('Fast trivia, loser picks the topic');
 exports.rules = [
-  'Whoever is in last place picks the category.',
-  'Answer on your phone. Faster answers score more!',
-  'Right answers are worth 500 to 1000 points.',
-  'Ten questions, and the last one is worth the most.',
+  say('Whoever is in last place picks the category.'),
+  say('Answer on your phone. Faster answers score more!'),
+  say('Right answers are worth 500 to 1000 points.'),
+  say('Ten questions, and the last one is worth the most.'),
 ];
 exports.start = c => {
   c.g.n = 0;
@@ -56,7 +57,7 @@ exports.action = (c, p, a) => {
   if (g.phase === 'choose' && p.id === g.picker && valid(g.cats, a.pick)) g.choice = a.pick;
   if (g.phase === 'wager' && a.q === 'wager' && [0, 1, 2, 3].includes(a.pick) && !(p.id in g.wager))
     g.wager[p.id] = stake(p, a.pick);
-  if (until(c, 'ice', p.id)) return 'You’re frozen!';
+  if (until(c, 'ice', p.id)) return say('You’re frozen!');
   if (g.phase === 'ask' && a.q === g.n && valid(g.opts, a.pick) && !g.votes[p.id])
     g.votes[p.id] = { i: a.pick, left: Math.max(0, Math.min(1, ((g.deadline - c.now) * c.speed) / 1000 / SECS)) };
 };
@@ -88,31 +89,37 @@ exports.tick = c => {
     else choose(c);
   } else if (g.phase === 'scores' && late(c)) choose(c);
 };
+const shown = (g, text) => say.from('trivia', g.item, text);
 exports.showing = c => (['ask', 'reveal'].includes(c.g.phase) ? [c.g.item] : []);
 exports.tv = c => {
   const g = c.g,
     k =
       g.n === ROUNDS
         ? c.settings.wagers
-          ? 'Last question: place your wagers!'
-          : 'Last question: DOUBLE points!'
-        : 'Question ' + g.n + ' of ' + ROUNDS;
+          ? say('Last question: place your wagers!')
+          : say('Last question: DOUBLE points!')
+        : say('Question {n} of {total}', { n: g.n, total: ROUNDS });
   if (g.phase === 'scores') return scoreboard(c, exports.name);
-  if (g.phase === 'choose') return { kicker: k, title: c.byId(g.picker).name + ' picks the category', lines: g.cats };
+  if (g.phase === 'choose')
+    return {
+      kicker: k,
+      title: say('{name} picks the category', { name: c.byId(g.picker).name }),
+      lines: g.cats.map(say.category),
+    };
   if (g.phase === 'wager')
     return {
       kicker: k,
-      title: 'The category is ' + g.cat,
-      note: 'How much will you risk?',
+      title: say('The category is {category}', { category: say.category(g.cat) }),
+      note: say('How much will you risk?'),
       chips: chips(c, c.players, p => p.id in g.wager),
     };
   const rev = g.phase === 'reveal';
   return {
-    kicker: k + '  ·  ' + g.cat,
-    title: g.q,
+    kicker: say.join('  ·  ', k, say.category(g.cat)),
+    title: shown(g, g.q),
     reveal: rev,
     options: g.opts.map((t, i) => ({
-      text: t,
+      text: shown(g, t),
       ...(rev
         ? { truth: i === g.right, voters: c.players.filter(p => g.votes[p.id] && g.votes[p.id].i === i).map(who) }
         : {}),
@@ -121,20 +128,25 @@ exports.tv = c => {
   };
 };
 exports.phone = (c, p) => {
-  const g = c.g;
-  if (g.phase === 'scores') return { title: 'More questions coming', note: 'Look at the TV!' };
+  const g = c.g,
+    answer = () => say('Answer: {answer}', { answer: shown(g, g.opts[g.right]) });
+  if (g.phase === 'scores') return { title: say('More questions coming'), note: say('Look at the TV!') };
   if (g.phase === 'choose')
     return p.id === g.picker
-      ? { title: 'You pick the category!', options: g.cats.map((x, i) => ({ label: x, pick: i })) }
-      : { title: 'Get ready…', note: c.byId(g.picker).name + ' is picking the category' };
+      ? { title: say('You pick the category!'), options: g.cats.map((x, i) => ({ label: say.category(x), pick: i })) }
+      : { title: say('Get ready…'), note: say('{name} is picking the category', { name: c.byId(g.picker).name }) };
   if (g.phase === 'wager')
     return p.id in g.wager
-      ? { title: 'Risking ' + num(g.wager[p.id]), note: 'Good luck!' }
+      ? { title: say('Risking {points}', { points: num(g.wager[p.id]) }), note: say('Good luck!') }
       : {
-          title: 'Last question: ' + g.cat,
-          note: 'Get it right to win your wager. Get it wrong and you lose it.',
+          title: say('Last question: {category}', { category: say.category(g.cat) }),
+          note: say('Get it right to win your wager. Get it wrong and you lose it.'),
           options: [0, 1, 2, 3].map(i => ({
-            label: i ? num(stake(p, i)) + (i === 3 ? '  (everything!)' : '') : 'Nothing, I’m good',
+            label: !i
+              ? say('Nothing, I’m good')
+              : i === 3
+                ? say('{points}  (everything!)', { points: num(stake(p, i)) })
+                : num(stake(p, i)),
             pick: i,
             q: 'wager',
           })),
@@ -143,27 +155,29 @@ exports.phone = (c, p) => {
     return {
       title:
         g.gain[p.id] > 0
-          ? 'Yes! +' + num(g.gain[p.id])
+          ? say('Yes! +{points}', { points: num(g.gain[p.id]) })
           : g.gain[p.id] < 0
-            ? 'Ouch. ' + num(g.gain[p.id])
+            ? say('Ouch. {points}', { points: num(g.gain[p.id]) })
             : g.votes[p.id] && g.votes[p.id].i === g.right
-              ? 'Right! Should’ve wagered…'
-              : 'Nope, but it cost you nothing',
-      note: 'Answer: ' + g.opts[g.right],
+              ? say('Right! Should’ve wagered…')
+              : say('Nope, but it cost you nothing'),
+      note: answer(),
     };
-  if (until(c, 'ice', p.id) && g.phase === 'ask') return { title: '❄️ You’re frozen!', note: 'Thawing out…' };
+  if (until(c, 'ice', p.id) && g.phase === 'ask') return { title: say('❄️ You’re frozen!'), note: say('Thawing out…') };
   if (g.phase === 'reveal')
     return {
-      title: g.gain[p.id] ? 'Correct! +' + g.gain[p.id] : g.votes[p.id] ? 'Nope!' : 'Too slow!',
-      note: 'Answer: ' + g.opts[g.right],
+      title: g.gain[p.id]
+        ? say('Correct! +{points}', { points: g.gain[p.id] })
+        : say(g.votes[p.id] ? 'Nope!' : 'Too slow!'),
+      note: answer(),
     };
   const half = has(c, 'half', p.id);
   return g.votes[p.id]
-    ? { title: 'Locked in!', note: 'Waiting for everyone else…' }
+    ? { title: say('Locked in!'), note: say('Waiting for everyone else…') }
     : {
-        title: g.q,
+        title: shown(g, g.q),
         options: g.opts.map((x, i) => ({
-          label: x,
+          label: shown(g, x),
           pick: i,
           q: g.n,
           mine: !!(half && half.n === g.n && half.bad.includes(i)),

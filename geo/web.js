@@ -1,5 +1,7 @@
 // Fetching politely, and turning what comes back into plain text.
 const HEAD = { 'User-Agent': 'local-party-game/1.0' };
+// Something the person choosing a location should read. Any other error is only for the log.
+const problem = text => Object.assign(Error(text.$say), { text });
 const nap = ms => new Promise(r => setTimeout(r, ms));
 const get = async (url, opt = {}, secs = 60) => {
   const r = await fetch(url, { headers: HEAD, signal: AbortSignal.timeout(secs * 1000), ...opt });
@@ -25,4 +27,4 @@ function queue() {
     return mine;
   };
 }
-module.exports = { get, HEAD, nap, plain, queue };
+module.exports = { get, HEAD, nap, plain, problem, queue };

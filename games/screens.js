@@ -3,6 +3,8 @@ const { who, rows, num } = require('./lib');
 const menu = require('./menu'),
   bets = require('./bets'),
   shop = require('./shop'),
+  say = require('./say'),
+  people = require('./people'),
   { ROOM, MINE, show } = require('./settings'),
   short = c => c.url.replace(/^https?:\/\//, '');
 exports.tv = c => {
@@ -13,11 +15,15 @@ exports.tv = c => {
       url: short(c),
       qr: c.qr,
       chips: c.all.map(p => ({ ...who(p), done: c.isOn(p), off: !c.isOn(p) })),
-      note: c.all.length ? (c.host ? c.host.name + ' starts when everyone’s in' : '') : 'Waiting for players…',
+      note: c.all.length
+        ? c.host
+          ? say('{name} starts when everyone’s in', { name: c.host.name })
+          : ''
+        : say('Waiting for players…'),
     };
   if (c.S.screen === 'menu')
     return {
-      kicker: 'Pick a game!',
+      kicker: say('Pick a game!'),
       ...menu.tv(c),
       chips: c.all.map(p => ({ ...who(p), name: p.name + '  ' + num(p.bank), done: c.isOn(p), off: !c.isOn(p) })),
       code: c.S.code,
@@ -26,29 +32,37 @@ exports.tv = c => {
     };
   if (c.S.screen === 'final') {
     const r = rows(c),
-      w = r.filter(x => x.score === r[0].score);
+      w = r.filter(x => x.score === r[0].score),
+      names = w.map(x => x.name).join(' & ');
     return {
       kicker: c.games[c.S.gameId].name,
-      title: w.map(x => x.name).join(' & ') + (w.length > 1 ? ' tie!' : ' wins!'),
+      title: w.length > 1 ? say('{names} tie!', { names }) : say('{name} wins!', { name: names }),
       rows: r.map(x => {
         const p = c.players.find(q => q.color === x.color);
         return {
           ...x,
           wins: 0,
           tag: p.bot
-            ? 'bot'
-            : (x.wins ? x.wins + (x.wins > 1 ? ' wins  ·  ' : ' win  ·  ') : '') + 'bank ' + num(p.bank),
+            ? say('bot')
+            : say.join(
+                '  ·  ',
+                x.wins > 1 ? say('{n} wins', { n: x.wins }) : x.wins ? say('1 win') : '',
+                say('bank {n}', { n: num(p.bank) })
+              ),
           score: c.games[c.S.gameId].ownBank ? (x.score > 0 ? '+' : '') + num(x.score) : x.score,
         };
       }),
       party: true,
-      lines: [...(c.g.practice ? ['Just practice: bots played, so points weren’t kept'] : []), ...(c.S.results || [])],
-      foot: 'Join in: ' + short(c) + '  code ' + c.S.code,
+      lines: [
+        ...(c.g.practice ? [say('Just practice: bots played, so points weren’t kept')] : []),
+        ...(c.S.results || []),
+      ],
+      foot: say('Join in: {url}  code {code}', { url: short(c), code: c.S.code }),
     };
   }
   const g = c.games[c.S.gameId];
   if (c.g.phase === 'intro')
-    return { kicker: 'How to play', title: g.name, lines: g.rules, ...(bets.isOpen(c) ? bets.tv(c) : {}) };
+    return { kicker: say('How to play'), title: g.name, lines: g.rules, ...(bets.isOpen(c) ? bets.tv(c) : {}) };
   return { ...g.tv(c), foot: short(c) + '  ·  ' + c.S.code };
 };
 exports.phone = (c, p) => {
@@ -57,14 +71,22 @@ exports.phone = (c, p) => {
     play = c.S.screen === 'game';
   const playing = play && c.g.ids.includes(p.id) && !p.sit;
   v.ctl = (v.ctl || []).concat({
-    label: playing ? 'Leave game' : play ? 'Jump in' : p.sit ? 'Jump back in' : 'Sit out',
+    label: playing ? say('Leave game') : play ? say('Jump in') : p.sit ? say('Jump back in') : say('Sit out'),
     send: { t: 'sit' },
     confirm: playing
-      ? { title: 'Leave this game?', note: 'You can still watch, and jump back in.', yes: 'Leave' }
+      ? {
+          title: say('Leave this game?'),
+          note: say('You can still watch, and jump back in.'),
+          yes: say('Leave'),
+        }
       : null,
   });
-  if (!play) v.ctl.push({ label: 'History', open: 'history' });
-  v.settings = { mine: show(MINE, p.prefs), room: isHost ? show(ROOM, c.settings) : null };
+  if (!play) v.ctl.push({ label: say('History'), open: 'history' });
+  v.settings = {
+    mine: show(MINE, p.prefs),
+    room: isHost ? show(ROOM, c.settings) : null,
+    people: isHost ? people.list(c) : null,
+  };
   if (play && c.g.phase !== 'intro' && !c.S.pausedAt) v.shop = shop.list(c, p);
   v.colors = c.colors.map(color => ({ color, taken: c.all.some(x => x !== p && x.color === color) }));
   v.horn = c.settings.horns;
@@ -73,78 +95,91 @@ exports.phone = (c, p) => {
 const view = (c, p) => {
   const base = { me: who(p), score: c.S.screen === 'game' ? p.score : num(p.bank) },
     isHost = c.host === p;
-  const kick = isHost ? c.all.filter(x => x !== p).map(x => ({ label: x.name, id: x.id })) : [],
-    h = c.host ? c.host.name : 'the host';
+  const kick = isHost ? c.all.filter(x => x !== p).map(x => ({ label: x.name, id: x.id })) : [];
   if (c.S.screen === 'menu')
     return {
       ...base,
       ...(p.sit
         ? {
-            title: 'You’re sitting out',
-            note: 'You can still bet, honk and heckle.',
-            buttons: [{ label: 'Jump back in', send: { t: 'sit' } }],
+            title: say('You’re sitting out'),
+            note: say('You can still bet, honk and heckle.'),
+            buttons: [{ label: say('Jump back in'), send: { t: 'sit' } }],
           }
         : menu.phone(c, p)),
       kick,
       ctl:
         isHost && c.S.menu && !c.S.menu.result
-          ? [{ label: 'Skip the wait: go with the votes', send: { t: 'go' } }]
+          ? [{ label: say('Skip the wait: go with the votes'), send: { t: 'go' } }]
           : [],
     };
   if (c.S.screen === 'lobby')
     return {
       ...base,
-      title: 'You’re in!',
-      note: isHost ? 'Tap below once everyone has joined.' : 'Waiting for ' + h + ' to start',
+      title: say('You’re in!'),
+      note: isHost
+        ? say('Tap below once everyone has joined.')
+        : c.host
+          ? say('Waiting for {name} to start', { name: c.host.name })
+          : say('Waiting for the host to start'),
       buttons: [
-        ...(isHost ? [{ label: 'Choose a game', send: { t: 'menu' } }] : []),
-        { label: 'Change my name, icon or color', open: 'profile', quiet: true },
+        ...(isHost ? [{ label: say('Choose a game'), send: { t: 'menu' } }] : []),
+        { label: say('Change my name, icon or color'), open: 'profile', quiet: true },
+        { label: say('Where I’m from'), sub: people.where(p), open: 'from', quiet: true },
       ],
       kick,
     };
   if (c.S.screen === 'final')
     return {
       ...base,
-      title: 'Good game!',
-      note: isHost ? '' : 'Waiting for ' + h,
+      title: say('Good game!'),
+      note: isHost ? '' : c.host ? say('Waiting for {name}', { name: c.host.name }) : say('Waiting for the host'),
       buttons: isHost
         ? [
-            { label: 'Back to menu', send: { t: 'menu' } },
-            { label: 'Play ' + c.games[c.S.gameId].name + ' again', send: { t: 'start', game: c.S.gameId } },
+            { label: say('Back to menu'), send: { t: 'menu' } },
+            {
+              label: say('Play {game} again', { game: c.games[c.S.gameId].name }),
+              send: { t: 'start', game: c.S.gameId },
+            },
           ]
         : [],
       kick,
     };
   const ctl = isHost
     ? [
-        { label: c.S.pausedAt ? 'Resume' : 'Pause', send: { t: 'pause' } },
-        { label: 'Skip ahead', send: { t: 'skip' } },
+        { label: c.S.pausedAt ? say('Resume') : say('Pause'), send: { t: 'pause' } },
+        { label: say('Skip ahead'), send: { t: 'skip' } },
         {
-          label: 'End game',
+          label: say('End game'),
           send: { t: 'menu' },
-          confirm: { title: 'End this game?', note: 'Any bets are returned.', yes: 'End game' },
+          confirm: { title: say('End this game?'), note: say('Any bets are returned.'), yes: say('End game') },
         },
       ]
     : [];
   const bet = c.g.phase === 'intro' && bets.isOpen(c) && bets.phone(c, p);
   if (bet) return { ...base, score: num(p.bank), ...bet, ctl };
-  const jumpIn = { label: 'Jump in', send: { t: 'sit' } };
+  const jumpIn = { label: say('Jump in'), send: { t: 'sit' } };
   if (c.g.waiting.includes(p.id))
-    return { ...base, title: 'Almost there!', note: 'You’re in as soon as this part is over.', ctl };
+    return { ...base, title: say('Almost there!'), note: say('You’re in as soon as this part is over.'), ctl };
   if (!c.g.ids.includes(p.id))
     return {
       ...base,
-      title: 'There’s a game on!',
-      note: 'Jump in with 0 points, or just watch.',
+      title: say('There’s a game on!'),
+      note: say('Jump in with 0 points, or just watch.'),
       buttons: [jumpIn],
       ctl,
     };
   if (p.sit)
-    return { ...base, title: 'You’re watching', note: 'The game goes on without you.', buttons: [jumpIn], ctl };
+    return {
+      ...base,
+      title: say('You’re watching'),
+      note: say('The game goes on without you.'),
+      buttons: [jumpIn],
+      ctl,
+    };
   const g = c.games[c.S.gameId];
   return {
     ...base,
-    ...(c.g.phase === 'intro' ? { title: g.name, note: 'Read the rules on the TV' } : g.phone(c, p)),
+    ...(c.g.phase === 'intro' ? { title: g.name, note: say('Read the rules on the TV') } : g.phone(c, p)),
     ctl,
   };
 };

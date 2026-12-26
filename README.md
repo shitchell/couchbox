@@ -19,6 +19,8 @@ No apps, no accounts. It runs on your own wifi from a laptop or even an Android 
 | Snake Pit | 1+ | Swipe to steer, eat to grow, cut each other off |
 | Points Poker | 2+ | Hold'em, Omaha and draw, played with points won in the other games |
 
+In English or Taglish: everyone picks for their own phone, and the host for the TV.
+
 There's also a voting menu with favorites, side bets, power-ups, sabotage, a history of how you do against each other, and horns. Anyone can jump in or
 out of a game at any time.
 
@@ -67,7 +69,7 @@ They play every game, go along with your vote, and leave on Ctrl-C or after 10 m
 
 - Each TV gets its own room and code, so several groups can play at once. Your points, icon and history stay on your phone and come with you.
 - Made for home networks. Read [the notes](docs/NOTES.md#before-putting-it-on-a-public-server) before putting it on the internet.
-- Pin Drop uses OpenStreetMap, Wikimedia Commons and a free IP location lookup. Everything else works offline.
+- Pin Drop uses OpenStreetMap, Wikimedia Commons and a free IP location lookup, which also guesses players' countries for better questions. Everything else works offline.
 - Works in TV browsers as old as Chrome 47.
 - How it's put together, tests, and adding a game: [docs/NOTES.md](docs/NOTES.md).
 

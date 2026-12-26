@@ -1,68 +1,8 @@
 // Bots: a game with one in it is practice (no points, wins or history), and people come first for seats, names and hosting.
-const { assert } = require('./helpers'),
-  createRoom = require('../room'),
+const { assert, english } = require('./helpers'),
+  { dir, logs, open, parts } = require('./pretend-room'),
   fs = require('fs'),
-  os = require('os'),
   path = require('path');
-const parts = require('../games'),
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-practice-')),
-  logs = [];
-let clock = Date.now();
-Date.now = () => clock;
-
-// A room without a server or real time. state() is what it saved.
-function open(code) {
-  const file = kind => path.join(dir, code + kind + '.json'),
-    room = createRoom({
-      code,
-      file: file(''),
-      gamesFile: file('.games'),
-      seenFile: file('.seen'),
-      parts,
-      address: () => ({ url: 'http://x', qr: '' }),
-      geo: { open: () => ({}) },
-      log: (...a) => logs.push(a.join(' ')),
-      release() {},
-    }),
-    read = kind => JSON.parse(fs.readFileSync(file(kind), 'utf8')),
-    r = {
-      state: () => read(''),
-      g: () => read('').g,
-      games: () => (fs.existsSync(file('.games')) ? read('.games') : []),
-      p: name => read('').players.find(p => p.name === name),
-      wait(ms = 200) {
-        clock += ms;
-        room.tick();
-      },
-      join(name, more = {}) {
-        const c = { say: m => room.message(ws, m), act: a => c.say({ t: 'act', a }) },
-          ws = {
-            readyState: 1,
-            send(data) {
-              const m = JSON.parse(data);
-              if (m.t === 'view') c.view = m.v;
-              if (m.t === 'me') c.me = m.me;
-              if (m.t === 'err') c.error = m.m;
-            },
-          };
-        c.leave = () => room.disconnect(ws);
-        c.error = room.join(ws, { name, ...more });
-        if (!c.error) room.connect(ws);
-        return c;
-      },
-      bot: (name, more) => r.join(name, { bot: true, ...more }),
-      skipTo(host, done) {
-        for (let i = 0; !done(r.state()); i++) {
-          assert(i < 400, 'never got there: ' + r.state().screen + ' ' + (r.g() || {}).phase);
-          const { phase } = r.g();
-          if (phase === 'setup') host.act({ go: 1 });
-          host.say({ t: 'skip' });
-          r.wait();
-        }
-      },
-    };
-  return r;
-}
 const hosts = c => c.view.settings.room !== null;
 
 // ---- who is a bot
@@ -199,7 +139,7 @@ function winTrivia(code, bot, change = () => {}) {
   assert.deepEqual([r.p('Ann').wins, r.games().length, r.state().plays.trivia], [4, 0, 0]);
   const c = { S: r.state(), g: r.g(), games: parts.games, all: r.state().players, url: 'http://x' };
   c.players = c.all.filter(p => c.g.ids.includes(p.id));
-  const tv = parts.screens.tv(c);
+  const tv = english(parts.screens.tv(c));
   assert(/^Just practice/.test(tv.lines[0]), tv.lines[0]);
   assert.deepEqual(tv.rows.map(x => x.tag).sort(), ['4 wins  ·  bank 9,000', 'bot']);
   // The next real game counts again.
@@ -311,6 +251,5 @@ assert.deepEqual(
   logs.filter(l => l.startsWith('!!')),
   []
 );
-fs.rmSync(dir, { recursive: true });
 console.log('PASS');
 process.exit();

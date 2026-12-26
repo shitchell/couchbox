@@ -1,6 +1,7 @@
 // Points Poker: weighs how often its cards win against the price of staying in, with some bluffs and slow play.
 // Skill means judging both well; a weaker player misreads its cards and calls too much.
 const { KINDS } = require('../../games/poker')._,
+  say = require('../../games/say'),
   { strength, swaps } = require('../holdings');
 const points = text => +String(text || 0).replace(/[^\d]/g, ''),
   clamp = (x, min, max) => Math.max(min, Math.min(max, x));
@@ -53,7 +54,7 @@ module.exports = {
     if (setup(v)) return setup(v).send;
     if (button(v, 'rebuy')) return button(v, 'rebuy').send;
     const { hole, board: table, turn } = v.poker,
-      kind = Object.values(KINDS).find(k => board.v.kicker.startsWith(k.label));
+      kind = Object.values(KINDS).find(k => board.v.kicker.startsWith(say.render('en', k.label)));
     if (v.poker.draw) {
       mem.drew = hand(b);
       const swap = swaps(hole, kind.wild);

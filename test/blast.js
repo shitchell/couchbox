@@ -2,7 +2,7 @@
 const { games } = require('../games'),
   G = games.blast,
   { W, WEAPONS, ground, alive } = G._,
-  assert = require('assert');
+  { assert, english } = require('./helpers');
 function world(n) {
   let now = 0;
   const ps = Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'N' + i, color: '#000', score: 0 })),
@@ -91,6 +91,13 @@ const x1 = w.g.b.p0.x;
 for (let i = 0; i < 200; i++) w.go();
 const far = Math.abs(w.g.b.p0.x - x1);
 assert(far > 20 && far < 180, 'walked ' + far);
+// "Next battle" is only promised when there is one: to somebody who's out, and somebody who just joined.
+w = stage(2);
+w.g.b.p0.hp = 0;
+const notes = () => [w.ps[0], { id: 'late' }].map(p => english(G.phone(w.c, p)).note);
+assert.deepEqual(notes(), ['Back in for the next battle.', 'You start next battle.']);
+w.g.n = 2;
+assert.deepEqual(notes(), ['Look at the TV!', 'This is the last battle, so enjoy the show.']);
 // whole games with random shooters, some who never fire
 const turns = [],
   secs = [];

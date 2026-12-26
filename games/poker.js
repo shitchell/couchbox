@@ -1,41 +1,48 @@
-const setup = require('./setup');
+const say = require('./say'),
+  setup = require('./setup');
 const { enter, INTRO, late, shuffle, num, who } = require('./lib'),
-  { deck, best } = require('./cards');
+  { deck, best, called } = require('./cards');
 const KINDS = {
-  holdem: { label: 'Texas Hold’em', hole: 2, board: true, max: 12, about: '2 cards each, 5 shared' },
+  holdem: { label: say('Texas Hold’em'), hole: 2, board: true, max: 12, about: say('2 cards each, 5 shared') },
   omaha: {
-    label: 'Omaha',
+    label: say('Omaha'),
     hole: 4,
     board: true,
     use: 2,
     max: 11,
-    about: '4 cards each, and you must use exactly 2 of them',
+    about: say('4 cards each, and you must use exactly 2 of them'),
   },
-  draw: { label: 'Five-Card Draw', hole: 5, max: 8, about: '5 cards each, swap up to 3' },
-  wild: { label: 'Draw, 2s Wild', hole: 5, max: 8, wild: '2', about: 'Five-card draw where every 2 can be any card' },
+  draw: { label: say('Five-Card Draw'), hole: 5, max: 8, about: say('5 cards each, swap up to 3') },
+  wild: {
+    label: say('Draw, 2s Wild'),
+    hole: 5,
+    max: 8,
+    wild: '2',
+    about: say('Five-card draw where every 2 can be any card'),
+  },
 };
 const BUYS = {
-  small: { label: 'Bring 1,000', n: 1000 },
-  mid: { label: 'Bring 3,000', n: 3000 },
-  all: { label: 'Bring it all', n: Infinity },
+  small: { label: say('Bring 1,000'), n: 1000 },
+  mid: { label: say('Bring 3,000'), n: 3000 },
+  all: { label: say('Bring it all'), n: Infinity },
 };
 const LENS = {
-  short: { label: '6 hands', n: 6 },
-  long: { label: '12 hands', n: 12 },
-  last: { label: 'Last one standing', n: Infinity },
+  short: { label: say('6 hands'), n: 6 },
+  long: { label: say('12 hands'), n: 12 },
+  last: { label: say('Last one standing'), n: Infinity },
 };
 const HOUSE = 500,
   TURN = 35;
 exports.name = 'Points Poker';
 exports.min = 2;
 exports.color = '#1b7f5c';
-exports.blurb = 'Bet the points you’ve won';
+exports.blurb = say('Bet the points you’ve won');
 exports.ownBank = true; // settles the bank itself
 exports.rules = [
-  'You’re betting real points: whatever you’ve won in the other games.',
-  'Your cards are on your phone. Keep them hidden!',
-  'Check, call, raise or fold when it’s your turn. The best five cards win.',
-  'Running low? The house will spot you 500.',
+  say('You’re betting real points: whatever you’ve won in the other games.'),
+  say('Your cards are on your phone. Keep them hidden!'),
+  say('Check, call, raise or fold when it’s your turn. The best five cards win.'),
+  say('Running low? The house will spot you 500.'),
 ];
 const kind = c => KINDS[c.g.opt.kind],
   fits = (c, k) => c.players.length <= KINDS[k].max;
@@ -121,8 +128,8 @@ function hand(c) {
   const [sb, bb] = order.length === 2 ? [order[1], order[0]] : order; // heads-up: the dealer posts the small blind
   pay(g, sb, g.bb / 2);
   pay(g, bb, g.bb);
-  h.said[sb] = 'small blind';
-  h.said[bb] = 'big blind';
+  h.said[sb] = say('small blind');
+  h.said[bb] = say('big blind');
   h.high = g.bb;
   h.raise = g.bb;
   advance(c, bb);
@@ -157,7 +164,7 @@ function street(c) {
   h.high = 0;
   h.raise = g.bb;
   h.step++;
-  for (const id of h.order) if (!h.folded[id]) h.said[id] = g.stack[id] ? '' : 'all in';
+  for (const id of h.order) if (!h.folded[id]) h.said[id] = g.stack[id] ? '' : say('all in');
   if (k.board) {
     if (h.step > 3) return payout(c);
     for (let i = h.step === 1 ? 3 : 1; i--;) h.board.push(h.deck.pop());
@@ -184,7 +191,7 @@ function swap(c, id, idx) {
   h.discards.push(...toss);
   h.hole[id] = keep;
   h.drew[id] = toss.length;
-  h.said[id] = toss.length ? 'swapped ' + toss.length : 'kept them all';
+  h.said[id] = toss.length ? say('swapped {n}', { n: toss.length }) : say('kept them all');
 }
 exports.pots = (put, folded) => {
   // side pots: [{n, who}], from what everyone put in
@@ -213,12 +220,13 @@ function payout(c) {
   h.won = {};
   h.show = left.length > 1;
   h.name = {};
+  h.as = {}; // the same, inside a sentence
   const val = {};
   if (h.show)
     for (const id of left) {
       const b = best(h.hole[id], h.board, { use: k.use == null ? null : k.use, wild: k.wild || null });
       val[id] = b.v;
-      h.name[id] = b.name;
+      ({ name: h.name[id], as: h.as[id] } = called(b));
     }
   for (const pot of exports.pots(h.put, h.folded)) {
     const who = pot.who.length ? pot.who : left,
@@ -268,7 +276,7 @@ exports.action = (c, p, a) => {
     id = p.id;
   if (g.phase === 'setup')
     return setup.action(c, p, a, 'poker', OPTIONS, (key, v) =>
-      key === 'kind' && !fits(c, v) ? 'Too many players for that one' : null
+      key === 'kind' && !fits(c, v) ? say('Too many players for that one') : null
     );
   if (a.rebuy && canRebuy(c, p)) {
     g.rebuy[id] = canRebuy(c, p);
@@ -276,7 +284,7 @@ exports.action = (c, p, a) => {
   }
   if (g.phase === 'draw' && Array.isArray(a.swap) && h.hole[id] && !h.folded[id] && !(id in h.drew)) {
     const i = [...new Set(a.swap)].filter(x => Number.isInteger(x) && x >= 0 && x < 5);
-    if (i.length > 3) return 'You can swap up to 3 cards';
+    if (i.length > 3) return say('You can swap up to 3 cards');
     swap(c, id, i);
   }
   if (g.phase !== 'bet' || h.cur !== id || a.k !== g.n + '.' + h.seq) return;
@@ -284,21 +292,23 @@ exports.action = (c, p, a) => {
     owes = h.high - bet;
   if (a.do === 'fold') {
     h.folded[id] = true;
-    h.said[id] = 'folded';
+    h.said[id] = say('folded##poker');
   } else if (a.do === 'call') {
     pay(g, id, owes);
-    h.said[id] = !g.stack[id] ? 'all in' : owes ? 'called' : 'checked';
+    h.said[id] = say(!g.stack[id] ? 'all in' : owes ? 'called##poker' : 'checked##poker');
   } else if (a.do === 'raise') {
     const max = bet + g.stack[id],
       to = Math.min(max, Math.round(+a.to) || 0);
     if (to <= h.high || (to < h.high + h.raise && to < max))
-      return 'Raise to at least ' + num(Math.min(max, h.high + h.raise));
+      return say('Raise to at least {points}##poker', { points: num(Math.min(max, h.high + h.raise)) });
     const was = h.high;
     pay(g, id, to - bet);
     h.raise = Math.max(h.raise, to - was);
     h.high = to;
     h.acted = {};
-    h.said[id] = !g.stack[id] ? 'all in!' : (was ? 'raised to ' : 'bet ') + num(to);
+    h.said[id] = !g.stack[id]
+      ? say('all in!')
+      : say(was ? 'raised to {points}##poker' : 'bet {points}##poker', { points: num(to) });
   } else return;
   h.acted[id] = true;
   advance(c, id);
@@ -340,6 +350,17 @@ exports.tick = c => {
     if (late(c)) street(c);
   } else if (g.phase === 'show' && late(c)) hand(c);
 };
+// Who won how much, and with what.
+function result(c) {
+  const { h } = c.g,
+    ids = Object.keys(h.won),
+    names = ids.map(id => c.byId(id).name).join(' & '),
+    points = num(h.total);
+  if (ids.length > 1) return say('{names} split {points}!', { names, points });
+  if (!h.show) return say('{name} wins {points}!', { name: names, points });
+  // A showdown saved by older code has only the name.
+  return say('{name} wins {points} with {hand}!', { name: names, points, hand: (h.as || h.name)[ids[0]] });
+}
 exports.tv = c => {
   const g = c.g,
     h = g.h,
@@ -348,39 +369,33 @@ exports.tv = c => {
     return {
       kicker: 'Points Poker',
       title: k.label,
-      lines: [k.about, BUYS[g.opt.buy].label + '  ·  ' + LENS[g.opt.len].label],
+      lines: [k.about, say.join('  ·  ', BUYS[g.opt.buy].label, LENS[g.opt.len].label)],
       rows: c.players
         .slice()
         .sort((a, b) => (b.bank || 0) - (a.bank || 0))
         .map(p => ({ ...who(p), score: num(p.bank) })),
-      note: (c.lead ? c.lead.name : 'The host') + ' is setting up the table',
+      note: c.lead
+        ? say('{name} is setting up the table', { name: c.lead.name })
+        : say('The host is setting up the table'),
     };
   const show = g.phase === 'show',
-    w = show ? Object.keys(h.won) : [],
     pot = show ? h.total : Object.values(h.put).reduce((a, b) => a + b, 0);
   const msg = show
-    ? w.map(id => c.byId(id).name).join(' & ') +
-      (w.length > 1 ? ' split ' : ' wins ') +
-      num(h.total) +
-      (h.show && w.length === 1
-        ? ' with ' + h.name[w[0]].replace(/^(Pair|Straight|Flush|Full)/, x => 'a ' + x.toLowerCase())
-        : '') +
-      '!'
+    ? result(c)
     : g.phase === 'draw'
-      ? 'Swap up to 3 cards on your phone'
+      ? say('Swap up to 3 cards on your phone')
       : g.phase === 'runout'
-        ? 'All in! Here come the cards…'
-        : c.byId(h.cur).name + '’s turn';
+        ? say('All in! Here come the cards…')
+        : say('{name}’s turn', { name: c.byId(h.cur).name });
   return {
-    kicker:
-      k.label +
-      '  ·  Hand ' +
-      g.n +
-      (g.opt.len === 'last' ? '' : ' of ' + LENS[g.opt.len].n) +
-      '  ·  Blinds ' +
-      num(g.bb / 2) +
-      '/' +
-      num(g.bb),
+    kicker: say.join(
+      '  ·  ',
+      k.label,
+      g.opt.len === 'last'
+        ? say('Hand {n}', { n: g.n })
+        : say('Hand {n} of {total}', { n: g.n, total: LENS[g.opt.len].n }),
+      say('Blinds {small}/{big}', { small: num(g.bb / 2), big: num(g.bb) })
+    ),
     poker: {
       board: k.board ? h.board : null,
       pot: num(pot),
@@ -396,9 +411,7 @@ exports.tv = c => {
               ? h.name[id]
               : h.hole[id]
                 ? h.said[id] || ''
-                : g.stack[id]
-                  ? 'sitting out'
-                  : 'out of chips',
+                : say(g.stack[id] ? 'sitting out' : 'out of chips'),
         turn: h.cur === id,
         dealer: g.seats[g.btn] === id,
         out: !h.hole[id] || !!h.folded[id],
@@ -414,12 +427,12 @@ function hint(c, id) {
     k = kind(c),
     my = h.hole[id];
   if (my.length + h.board.length >= 5)
-    return best(my, h.board, { use: k.use == null ? null : k.use, wild: k.wild || null }).name;
+    return called(best(my, h.board, { use: k.use == null ? null : k.use, wild: k.wild || null })).name;
   const n = {};
   my.forEach(x => {
     n[x[0]] = (n[x[0]] || 0) + 1;
   });
-  return Object.values(n).some(x => x > 1) ? 'You have a pair' : '';
+  return Object.values(n).some(x => x > 1) ? say('You have a pair') : '';
 }
 exports.phone = (c, p) => {
   const g = c.g,
@@ -430,15 +443,15 @@ exports.phone = (c, p) => {
     return c.lead !== p
       ? {
           title: 'Points Poker',
-          note: 'You have ' + num(p.bank) + ' points in the bank. The host is setting up the table.',
+          note: say('You have {points} points in the bank. The host is setting up the table.', { points: num(p.bank) }),
           score: num(p.bank),
         }
       : {
-          title: 'Set up the table',
+          title: say('Set up the table'),
           score: num(p.bank),
           picks: setup.picks(c, OPTIONS),
-          note: k.about + '. You have ' + num(p.bank) + ' points.',
-          buttons: [{ label: 'Deal the cards!', send: { t: 'act', a: { go: 1 } } }],
+          note: say('{about}. You have {points} points.', { about: k.about, points: num(p.bank) }),
+          buttons: [{ label: say('Deal the cards!'), send: { t: 'act', a: { go: 1 } } }],
         };
   const base = { score: num(g.stack[id]) },
     re = canRebuy(c, p),
@@ -446,23 +459,39 @@ exports.phone = (c, p) => {
   if (!mine || (!g.stack[id] && g.phase === 'show' && !h.won[id]))
     return {
       ...base,
-      title: g.rebuy[id] ? 'You’re back in next hand!' : g.stack[id] ? 'Sit tight' : 'Out of chips!',
-      note: re ? 'You still have points in the bank.' : g.rebuy[id] ? 'Dealing you in shortly' : 'Watch and heckle.',
-      buttons: re ? [{ label: 'Buy back in for ' + num(re), send: { t: 'act', a: { rebuy: 1 } } }] : [],
+      title: say(g.rebuy[id] ? 'You’re back in next hand!' : g.stack[id] ? 'Sit tight' : 'Out of chips!'),
+      note: say(
+        re ? 'You still have points in the bank.' : g.rebuy[id] ? 'Dealing you in shortly' : 'Watch and heckle.'
+      ),
+      buttons: re
+        ? [{ label: say('Buy back in for {points}', { points: num(re) }), send: { t: 'act', a: { rebuy: 1 } } }]
+        : [],
     };
   const cards = { hole: mine, board: h.board, hint: h.folded[id] ? '' : hint(c, id), folded: !!h.folded[id] };
   if (g.phase === 'show')
     return {
       ...base,
-      title: h.won[id] ? 'You won ' + num(h.won[id]) + '!' : h.folded[id] ? 'Hand over' : 'Not this time',
+      title: h.won[id]
+        ? say('You won {points}!', { points: num(h.won[id]) })
+        : say(h.folded[id] ? 'Hand over##poker' : 'Not this time'),
       poker: cards,
     };
-  if (h.folded[id]) return { ...base, title: 'You folded', note: 'Next hand soon', poker: cards };
+  if (h.folded[id]) return { ...base, title: say('You folded##poker'), note: say('Next hand soon'), poker: cards };
   if (g.phase === 'draw')
     return id in h.drew
-      ? { ...base, title: h.drew[id] ? 'Here’s your new hand' : 'Sticking with it', poker: cards }
-      : { ...base, title: 'Tap the cards to swap', note: 'Up to 3, or keep them all', poker: { ...cards, draw: true } };
-  if (h.cur !== id) return { ...base, title: h.cur ? c.byId(h.cur).name + '’s turn' : 'All in!', poker: cards };
+      ? { ...base, title: say(h.drew[id] ? 'Here’s your new hand' : 'Sticking with it'), poker: cards }
+      : {
+          ...base,
+          title: say('Tap the cards to swap'),
+          note: say('Up to 3, or keep them all'),
+          poker: { ...cards, draw: true },
+        };
+  if (h.cur !== id)
+    return {
+      ...base,
+      title: h.cur ? say('{name}’s turn', { name: c.byId(h.cur).name }) : say('All in!'),
+      poker: cards,
+    };
   const bet = h.bet[id] || 0,
     max = bet + g.stack[id],
     owes = Math.min(h.high - bet, g.stack[id]),
@@ -470,7 +499,7 @@ exports.phone = (c, p) => {
     min = Math.min(max, h.high + h.raise);
   return {
     ...base,
-    title: 'Your turn!',
+    title: say('Your turn!'),
     poker: {
       ...cards,
       turn: {

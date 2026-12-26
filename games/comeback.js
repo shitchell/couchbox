@@ -12,19 +12,20 @@ const {
   valid,
   note,
 } = require('./lib');
-const { pick } = require('./items');
+const { pick } = require('./items'),
+  say = require('./say');
 const PROMPTS = require('./comeback-prompts'),
   MAX = 80,
-  DULL = '(stunned silence)';
+  DULL = say('(stunned silence)');
 exports.name = 'Comeback';
 exports.min = 3;
 exports.color = '#e6194b';
-exports.blurb = 'Funniest answer wins the vote';
+exports.blurb = say('Funniest answer wins the vote');
 exports.rules = [
-  'You’ll get two silly prompts on your phone.',
-  'Someone else is secretly answering the same ones.',
-  'Everyone else votes for the funniest answer.',
-  'Round 2 is worth double, then one prompt for everybody!',
+  say('You’ll get two silly prompts on your phone.'),
+  say('Someone else is secretly answering the same ones.'),
+  say('Everyone else votes for the funniest answer.'),
+  say('Round 2 is worth double, then one prompt for everybody!'),
 ];
 // A match is a prompt answered by ids: two players in a duel, everybody in round 3.
 function setup(c) {
@@ -32,19 +33,22 @@ function setup(c) {
     o = shuffle((c.here.length > 2 ? c.here : c.players).map(p => p.id));
   const mk = ids => {
     const others = c.players.filter(p => !ids.includes(p.id)),
-      item = pick(c, PROMPTS);
+      item = pick(c, PROMPTS),
+      who = others.length ? shuffle(others)[0].name : 'Santa';
     return {
       ids,
       ans: {},
       votes: {},
       item,
-      prompt: item.replace('{P}', others.length ? shuffle(others)[0].name : 'Santa'),
+      who,
+      prompt: item.replace('{P}', () => who), // in English, for the key
     };
   };
   g.matches = g.round < 3 ? o.map((id, i) => mk([id, o[(i + 1) % o.length]])) : [mk(o)];
   g.i = -1;
   enter(c, 'write', g.round < 3 ? 100 : 60);
 }
+const prompt = m => (m.who ? say.from('comeback', m.item, m.item, { P: m.who }) : m.prompt); // older rooms have no who
 const todo = (c, p) => c.g.matches.find(m => m.ids.includes(p.id) && !m.ans[p.id]);
 const voters = (c, m) => (c.g.round < 3 ? c.players.filter(p => !m.ids.includes(p.id)) : c.players);
 function next(c) {
@@ -67,7 +71,7 @@ exports.action = (c, p, a) => {
     const m = todo(c, p),
       t = text(a.text, MAX);
     if (!m || (a.key && a.key !== key(c, m))) return;
-    if (!t) return 'Write something first';
+    if (!t) return say('Write something first');
     m.ans[p.id] = t;
   }
   if (g.phase === 'vote') {
@@ -126,12 +130,12 @@ exports.showing = (c, p) => {
 };
 exports.tv = c => {
   const g = c.g,
-    k = g.round < 3 ? 'Round ' + g.round : 'Everybody round';
+    k = g.round < 3 ? say('Round {n}', { n: g.round }) : say('Everybody round');
   if (g.phase === 'write')
     return {
       kicker: k,
-      title: g.round < 3 ? 'Answer the prompts on your phone!' : g.matches[0].prompt,
-      note: 'Be funny. Or at least be fast.',
+      title: g.round < 3 ? say('Answer the prompts on your phone!') : prompt(g.matches[0]),
+      note: say('Be funny. Or at least be fast.'),
       chips: chips(c, c.players, p => !todo(c, p)),
     };
   if (g.phase === 'scores') return scoreboard(c, k);
@@ -140,7 +144,7 @@ exports.tv = c => {
     top = rev ? Math.max(0, ...Object.values(m.gain)) : 0;
   return {
     kicker: k,
-    title: m.prompt,
+    title: prompt(m),
     reveal: rev,
     options: m.ids.map(id => ({
       text: m.ans[id] || DULL,
@@ -152,7 +156,7 @@ exports.tv = c => {
           }
         : {}),
     })),
-    note: rev ? (m.jinx ? 'JINX! Same answer, no points' : '') : 'Vote for your favorite',
+    note: rev ? (m.jinx ? say('JINX! Same answer, no points') : '') : say('Vote for your favorite'),
     chips: rev ? null : chips(c, voters(c, m), p => p.id in m.votes),
   };
 };
@@ -161,16 +165,16 @@ exports.phone = (c, p) => {
   if (g.phase === 'write') {
     const m = todo(c, p);
     return m
-      ? { title: m.prompt, input: { key: key(c, m), max: MAX, placeholder: 'Your funniest answer' } }
-      : { title: 'Nice.', note: 'Waiting for the slowpokes…' };
+      ? { title: prompt(m), input: { key: key(c, m), max: MAX, placeholder: say('Your funniest answer') } }
+      : { title: say('Nice.'), note: say('Waiting for the slowpokes…') };
   }
-  if (g.phase === 'scores') return { title: 'Next round coming up', note: 'Look at the TV!' };
+  if (g.phase === 'scores') return { title: say('Next round coming up'), note: say('Look at the TV!') };
   const m = g.matches[g.i];
-  if (g.phase === 'reveal') return { title: m.gain[p.id] ? '+' + m.gain[p.id] : 'Look at the TV!' };
-  if (!voters(c, m).includes(p)) return { title: 'Your answer is up!', note: 'Act natural.' };
-  if (p.id in m.votes) return { title: 'Vote is in!', note: 'Look at the TV!' };
+  if (g.phase === 'reveal') return { title: m.gain[p.id] ? '+' + m.gain[p.id] : say('Look at the TV!') };
+  if (!voters(c, m).includes(p)) return { title: say('Your answer is up!'), note: say('Act natural.') };
+  if (p.id in m.votes) return { title: say('Vote is in!'), note: say('Look at the TV!') };
   return {
-    title: m.prompt,
+    title: prompt(m),
     options: m.ids.map((id, i) => ({ label: m.ans[id] || DULL, pick: i, mine: id === p.id || !m.ans[id] })),
   };
 };

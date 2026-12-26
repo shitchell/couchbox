@@ -173,7 +173,7 @@ function place(v, m) {
     cv.width = cv.height = 900;
     cv.style.width = cv.style.height = box + 'px';
     put(m, cv);
-    getMap(v.map.id, function (map) {
+    getMap(v.map.id, cv, function (map) {
       var x = cv.getContext('2d'),
         s = 0.045,
         u = 1.6,
@@ -212,7 +212,7 @@ function place(v, m) {
       x.font = '15px sans-serif';
       x.textAlign = 'right';
       x.fillStyle = '#555';
-      x.fillText('\u00a9 OpenStreetMap contributors', 890, 890);
+      x.fillText(T('\u00a9 OpenStreetMap contributors'), 890, 890);
     });
   } else {
     i = el('div', 'photo');
@@ -242,7 +242,7 @@ function table(p, m) {
     for (i = 0; i < 5; i++) put(b, p.board[i] ? playing(p.board[i]) : playing('', 'ghosted'));
     put(t, b);
   }
-  put(t, el('div', 'pot', 'Pot ' + p.pot), el('div', 'msg', p.msg));
+  put(t, el('div', 'pot', T('Pot {n}', { n: p.pot })), el('div', 'msg', p.msg));
   p.seats.forEach(function (q) {
     var e = el('div', 'seat' + (q.turn ? ' turn' : '') + (q.win ? ' win' : '') + (q.out ? ' gone' : '')),
       top = el('div', 'top'),
@@ -250,7 +250,10 @@ function table(p, m) {
       h = el('div', 'hand');
     e.style.background = q.color;
     top.appendChild(
-      put(put(el('span'), face(q), document.createTextNode(q.name)), q.dealer ? el('span', 'btnd', 'D') : null)
+      put(
+        put(el('span'), face(q), document.createTextNode(q.name)),
+        q.dealer ? el('span', 'btnd', T('D##the dealer')) : null
+      )
     );
     put(top, el('b', '', q.stack));
     if (q.bet) said.insertBefore(el('span', 'bet', q.bet), said.firstChild);
@@ -303,7 +306,7 @@ function deal(b, rows) {
     rest.slice(0, COLUMNS).forEach(function (e) {
       put(peek, e);
     });
-    more = '+' + rest.length + ' more on your phone';
+    more = T('+{n} more on your phone', { n: rest.length });
     put(b.grid, put(peek, put(el('div', 'more'), el('span', '', more))));
   }
   return true;
@@ -344,7 +347,7 @@ function menu(v, m) {
   board = { grid: grid, cards: [] };
   v.menu.forEach(function (g) {
     var c = el('div', 'card' + (g.off ? ' off' : '')),
-      about = put(el('div', 'about'), el('div', 'sub', g.off ? 'Needs ' + g.min + ' players' : g.sub)),
+      about = put(el('div', 'about'), el('div', 'sub', g.off ? T('Needs {n} players', { n: g.min }) : g.sub)),
       vs = g.votes.length && !g.off ? el('div', 'votes') : null;
     c.style.background = g.color;
     els[g.id] = c;
@@ -369,10 +372,10 @@ function menu(v, m) {
   }
   put(
     how,
-    el('div', 'jt', 'Join in'),
+    el('div', 'jt', T('Join in')),
     el('div', 'ju', v.url),
     el('div', 'jc', v.code),
-    el('div', 'jt', v.result ? '' : v.voting ? 'Last votes!' : 'Vote on your phone')
+    el('div', 'jt', v.result ? '' : v.voting ? T('Last votes!') : T('Vote on your phone'))
   );
   put(m, grid, put(el('div', 'bottom'), players, put(join, q, how)));
   function light(id) {
@@ -411,7 +414,11 @@ function rowList(rows) {
     b = put(
       el('div', 'row'),
       put(el('span', 'who'), bareIcon(r, true), nameText(r)),
-      r.wins ? el('i', 'mid', r.wins + (r.wins > 1 ? ' wins' : ' win')) : r.tag ? el('i', 'mid', r.tag) : null,
+      r.wins
+        ? el('i', 'mid', r.wins > 1 ? T('{n} wins', { n: r.wins }) : T('1 win'))
+        : r.tag
+          ? el('i', 'mid', r.tag)
+          : null,
       el('b', 'mid', r.score)
     );
     b.style.background = r.color;
@@ -461,9 +468,9 @@ function draw(v) {
     a = put(
       el('div', 'half'),
       el('div', 'logo', 'Couchbox'),
-      el('div', 'join', 'Scan, or go to'),
+      el('div', 'join', T('Scan, or go to')),
       el('div', 'url', v.url),
-      el('div', 'join', 'and enter'),
+      el('div', 'join', T('and enter')),
       el('div', 'code', v.code),
       el('div', 'note', v.note)
     );
@@ -537,13 +544,17 @@ function chooseRoom(rooms, m) {
     };
     return b;
   }
-  put(m, el('div', 'title', 'Which game is this?'));
+  put(m, el('div', 'title', T('Which game is this?')));
   rooms.forEach(function (r) {
     put(
       m,
       pick(
-        'Show ' + r.code,
-        r.players ? r.players + (r.players === 1 ? ' player' : ' players') + ' there now' : 'nobody there now',
+        T('Show {code}', { code: r.code }),
+        r.players
+          ? r.players === 1
+            ? T('1 player there now')
+            : T('{n} players there now', { n: r.players })
+          : T('nobody there now'),
         '',
         {
           t: 'tv',
@@ -552,8 +563,15 @@ function chooseRoom(rooms, m) {
       )
     );
   });
-  put(m, pick('Start a new game', 'with its own code', 'new', { t: 'tv', fresh: true }));
+  put(m, pick(T('Start a new game'), T('with its own code'), 'new', { t: 'tv', fresh: true }));
   m.querySelector('button').focus(); // so a remote's arrows and OK button work
+}
+function relabel() {
+  prev = '';
+  kept = arena;
+  $('quiet').textContent = T('Sound is off: click, or press OK');
+  $('over').textContent = T('Reconnecting…');
+  showTime();
 }
 var net = connect(openTv, function (msg) {
   if (msg.t === 'room') {
@@ -596,6 +614,7 @@ var net = connect(openTv, function (msg) {
     prevDone = 99;
     chips(c, v.menu);
     draw(v);
+    kept = null;
     again = true;
     if (v.reveal || v.party) {
       tone(523, 0.3, 1.9);
@@ -607,11 +626,12 @@ var net = connect(openTv, function (msg) {
   if (again) fit();
 });
 
-setInterval(function () {
+function showTime() {
   var s = net.left(),
     t = $('timer');
-  t.textContent = s === null ? '' : s === 'II' ? 'PAUSED' : s;
+  t.textContent = s === null ? '' : s === 'II' ? T('PAUSED') : s;
   t.className = s !== null && s <= 10 ? 'low' : '';
   if (s !== lastSec && s > 0 && s <= 5) tone(880, 0.08);
   lastSec = s;
-}, 200);
+}
+setInterval(showTime, 200);

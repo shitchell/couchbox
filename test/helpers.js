@@ -2,6 +2,7 @@
 const { spawn } = require('child_process'),
   assert = require('assert'),
   fs = require('fs'),
+  http = require('http'),
   net = require('net'),
   os = require('os'),
   path = require('path'),
@@ -39,7 +40,7 @@ async function startServer(env = {}) {
     const before = out.length;
     proc = spawn('node', ['server.js'], {
       cwd: ROOT,
-      env: { ...process.env, GEO_DIR: MAP_DIR, ...env, PORT: port, ROOMS: dir },
+      env: { ...process.env, GEO_DIR: MAP_DIR, IP_LOOKUP: '', ...env, PORT: port, ROOMS: dir },
     });
     proc.stdout.on('data', d => (out += d));
     proc.stderr.on('data', d => (out += d));
@@ -73,6 +74,17 @@ async function startServer(env = {}) {
       fs.rmSync(dir, { recursive: true, force: true });
     },
   };
+}
+
+// Stands in for the services in geo/ip.js: startServer({ IP_LOOKUP: service.url }). asked: the paths it was asked for.
+async function ipService(answer, ms = 0) {
+  const asked = [],
+    web = http.createServer((req, res) => {
+      asked.push(req.url);
+      setTimeout(() => res.end(JSON.stringify(answer)), ms);
+    });
+  await new Promise(r => web.listen(0, '127.0.0.1', r));
+  return { url: 'http://127.0.0.1:' + web.address().port, asked, stop: () => web.close() };
 }
 
 function findChrome() {
@@ -109,7 +121,7 @@ async function run(fn, secs = 55) {
   }
 }
 
-// A server, a TV page and a phone page. Fails on any page error, server error, or browser pop-up.
+// A server, a TV page and a phone page. PRETEND=1 in env: whoever uses Taglish reads English in brackets. Fails on any page error, server error, or browser pop-up.
 function browserTest(fn, { env = {}, args = [], secs } = {}) {
   run(async cleanup => {
     const { chromium } = require('playwright-core'),
@@ -125,6 +137,7 @@ function browserTest(fn, { env = {}, args = [], secs } = {}) {
         errors.push('browser pop-up: ' + d.message());
         d.dismiss();
       });
+      if (env.PRETEND === '1') await pretend(page);
       await page.goto(server.url + where);
       return page;
     };
@@ -183,6 +196,52 @@ async function toucher(phone) {
   return (type, ...fingers) =>
     cdp.send('Input.dispatchTouchEvent', { type, touchPoints: fingers.map(([x, y], id) => ({ x, y, id })) });
 }
+// For tests that call a game directly: what it returns, as somebody using English would see it.
+const english = v => require('../games/say').render('en', v);
+// Pretend Taglish for what's written in the pages (the server's needs PRETEND=1), from now on and after a reload. Browser
+// tests with PRETEND=1 in env do it by themselves.
+async function pretend(page) {
+  const words = "WORDS.tl = new Proxy({}, { get: (_, text) => '⟦' + String(text).replace(/##.*$/, '') + '⟧' });";
+  // Also remembers what's written on canvases, for bare().
+  const watch = () => {
+    window.painted = {};
+    const real = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (text, ...where) {
+      window.painted[text] = 1;
+      return real.call(this, text, ...where);
+    };
+  };
+  await page.route('**/lang-tl.js', route => route.fulfill({ contentType: 'application/javascript', body: words }));
+  await page.addInitScript(watch);
+  await page.evaluate(watch);
+  await page.evaluate("typeof WORDS === 'undefined' || eval(" + JSON.stringify(words) + ')');
+}
+// With PRETEND=1: every text on a page that uses Taglish but isn't in brackets, so somebody forgot say() or T(). Looks at labels
+// for screen readers, placeholders, hidden parts and canvases (since the previous call) too.
+// plain: texts that are fine, such as names of players. Names of games, languages and faces always are.
+async function bare(page, plain = []) {
+  const found = await page.evaluate(() => {
+    const out = [],
+      walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) if (!walk.currentNode.parentNode.closest('script')) out.push(walk.currentNode.nodeValue);
+    for (const a of ['aria-label', 'placeholder', 'title', 'alt'])
+      document.querySelectorAll('[' + a + ']').forEach(e => out.push(e.getAttribute(a)));
+    out.push(...Object.keys(window.painted));
+    window.painted = {};
+    return out.join('\n');
+  });
+  const { games } = require('../games'),
+    { LANGUAGES } = require('../games/say'),
+    whole = [...Object.keys(require('../public/avatars')), 'A', 'K', 'Q', 'J'],
+    names = ['Couchbox', ...Object.values(LANGUAGES), ...Object.values(games).map(g => g.name), ...plain];
+  let s = found;
+  for (let before; before !== s;) s = (before = s).replace(/⟦[^⟦⟧]*⟧/g, ' '); // one inside another, too
+  for (const name of names) s = s.split(name).join(' ');
+  return s
+    .split('\n')
+    .map(x => x.trim())
+    .filter(x => /[\p{L}⟦⟧]/u.test(x) && !whole.includes(x));
+}
 const shot = (page, name) => {
   fs.mkdirSync(SHOTS, { recursive: true });
   return page.screenshot({ path: path.join(SHOTS, name + '.png') });
@@ -209,12 +268,33 @@ const crookedRows = page =>
       .filter(r => Math.abs(r.left - pad) > 1 || Math.abs(r.right - (width - pad)) > 1)
       .map(r => Math.round(r.left) + '-' + Math.round(r.right) + ' of ' + width + ': ' + r.what.join(', '));
   });
+// What sticks out of a phone's page or of its own button, as text.
+const spills = page =>
+  page.evaluate(() => {
+    const out = [],
+      wide = document.documentElement.clientWidth;
+    if (document.documentElement.scrollWidth > wide) out.push('the page scrolls sideways');
+    document.querySelectorAll('#main *, #ctl *, #shop *, #modal *, #bar *').forEach(e => {
+      const r = e.getBoundingClientRect(),
+        what = (e.className || e.tagName) + ': ' + e.textContent.slice(0, 40);
+      if (!r.width || e.closest('svg')) return;
+      if (r.left < -1 || r.right > wide + 1) out.push('off the page: ' + what);
+      if (e.matches('button, .sheet, a, h1, p, .fact, .hint') && e.scrollWidth > e.clientWidth + 1)
+        out.push('too wide for its box: ' + what);
+    });
+    return out;
+  });
 module.exports = {
+  bare,
+  pretend,
+  spills,
   crookedRows,
+  english,
   assert,
   browserTest,
   choose,
   findChrome,
+  ipService,
   join,
   MAP_DIR,
   PHONE,

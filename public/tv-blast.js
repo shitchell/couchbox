@@ -90,7 +90,7 @@ function paintWar(A) {
         x.fillStyle = '#555';
         x.font = 'bold 9px sans-serif';
         x.textAlign = 'center';
-        x.fillText('RIP', X, Y - 5);
+        x.fillText(T('RIP'), X, Y - 5);
       }
       continue;
     }
@@ -210,7 +210,12 @@ function paintWar(A) {
   x.fillStyle = 'rgba(20,10,40,.55)';
   x.fillRect(395, 8, 170, 38);
   x.fillStyle = '#fff';
-  x.fillText(B.turn ? 'Turn ' + B.turn + (B.wind ? '' : '  \u00b7  no wind') : 'Get ready', 480, B.wind ? 23 : 32);
+  x.fillText(
+    B.turn ? T('Turn {n}', { n: B.turn }) + (B.wind ? '' : '  \u00b7  ' + T('no wind')) : T('Get ready'),
+    480,
+    B.wind ? 23 : 32,
+    160
+  );
   if (B.wind) {
     d = (B.wind / 140) * 65;
     x.strokeStyle = '#ffd23f';

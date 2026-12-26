@@ -24,6 +24,13 @@ run(async cleanup => {
   assert.equal(itemId('What’s  the CAPITAL of Peru?'), itemId('what s the capital of peru'));
   assert.notEqual(itemId('Año nuevo'), itemId('Ao nuevo'));
 
+  // ---- somebody who has seen everything still has room for half as much again. If not, raise MAX here and in public/keep.js
+  const pools = Object.values(require('../games/say').POOLS).reduce(
+    (n, { file }) => n + require('../games/' + file).length,
+    0
+  );
+  assert(MAX >= 1.5 * pools, MAX + ' is too few for ' + pools + ' questions');
+
   // ---- one room's memory
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-seen-')),
     file = path.join(dir, 'BBBB.seen.json');

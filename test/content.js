@@ -27,25 +27,91 @@ for (const q of require('../games/trivia-questions'))
 for (const x of require('../games/oddone-questions')) assert(x.length === 2 && x[0] !== x[1], x);
 for (const q of require('../games/mindreader-questions'))
   assert(q.q.includes('{P}') && q.opts.length === 4 && new Set(q.opts).size === 4, q.q);
-// No question twice, and enough in each category that a few evenings in a row don't repeat them.
-const banks = {
-  'trivia-questions': x => [x.q],
-  'mindreader-questions': x => [x.q],
-  'comeback-prompts': x => [x],
-  'doodle-prompts': x => [x],
-  'fib-facts': x => [x.q],
-  'oddone-questions': x => x, // either of the two can be the one everybody gets
+// No question twice, in any language, and enough in each category that a few evenings in a row don't repeat them.
+const labels = require('../games/labels'),
+  LANGS = fs.readdirSync(path.join(ROOT, 'games/lang')).filter(l => /^[a-z]{2}$/.test(l));
+const blanks = s => (s.match(/____/g) || []).length,
+  names = s => (s.match(/\{\w+\}/g) || []).join();
+// key: the text that identifies a question. texts: what may be asked, none of it twice. options: the same number in every
+// language, all different, and short enough for a phone's button. long: the most letters in a question.
+const pools = {
+  'trivia-questions': { key: x => x.q, texts: x => [x.q], options: x => [x.a, ...x.wrong], long: 120, button: 32 },
+  'mindreader-questions': { key: x => x.q, texts: x => [x.q], options: x => x.opts, long: 90, button: 44 },
+  'fib-facts': { key: x => x.q, texts: x => [x.q], options: x => [x.a, ...x.decoys], long: 160, button: 30 },
+  'oddone-questions': { key: x => x[0], texts: x => x, long: 90 }, // either of the two can be the one everybody gets
+  'comeback-prompts': { key: x => x, texts: x => [x], long: 100 },
+  'doodle-prompts': { key: x => x, texts: x => [x], options: x => [x], long: 55, button: 55 },
 };
-for (const [bank, questions] of Object.entries(banks)) {
-  const seen = new Set(),
-    depth = {};
-  for (const x of require('../games/' + bank)) {
-    for (const q of questions(x)) {
-      assert(norm(q) && !seen.has(norm(q)), bank + ' has this twice: ' + q);
-      seen.add(norm(q));
+const local = (where, country) => !where.length || where.includes(country),
+  spoken = ({ only, not }, lang) => (!only.length || only.includes(lang)) && !not.includes(lang);
+for (const [pool, { key, texts, options = () => [], long, button }] of Object.entries(pools)) {
+  const items = require('../games/' + pool),
+    byKey = new Map(items.map(x => [key(x), x]));
+  const fits = (x, q) => {
+    for (const t of texts(x)) assert(t === t.trim() && t.length <= long, pool + ' has one too long: ' + t);
+    for (const o of options(x)) assert(o && o === o.trim() && o.length <= button, pool + ' has a long answer: ' + o);
+    assert(new Set(options(x).map(norm)).size === options(x).length, pool + ' has the same answer twice in ' + q);
+  };
+  const once = list => {
+    const seen = new Set();
+    for (const t of list.flatMap(texts)) {
+      assert(norm(t) && !seen.has(norm(t)), pool + ' has this twice: ' + t);
+      seen.add(norm(t));
     }
-    if (x.cat) depth[x.cat] = (depth[x.cat] || 0) + 1;
+  };
+  items.forEach(x => fits(x, key(x)));
+  once(items);
+  for (const lang of LANGS) {
+    const theirs = require('../games/lang/' + lang + '/' + pool),
+      written = items.filter(x => labels.of(key(x)).only.includes(lang));
+    for (const q in theirs) assert(byKey.has(q), pool + ' in ' + lang + ' translates a question that is gone: ' + q);
+    for (const [q, x] of byKey) {
+      const mine = theirs[q],
+        { only } = labels.of(q);
+      if (only.length) {
+        assert(!mine || only.includes(lang), pool + ' translates a question for one language: ' + q);
+        continue;
+      }
+      assert(mine, pool + ' has no ' + lang + ' for: ' + q);
+      assert(texts(mine).length === texts(x).length && options(mine).length === options(x).length, lang + ': ' + q);
+      texts(x).forEach((t, i) => {
+        assert(blanks(t) === blanks(texts(mine)[i]), 'A blank got lost in ' + lang + ': ' + q);
+        assert(
+          names(t).includes('{P}') === names(texts(mine)[i]).includes('{P}'),
+          '{P} got lost in ' + lang + ': ' + q
+        );
+      });
+      for (const t of [...texts(mine), ...options(mine)]) assert(/^(\{P\},?)*$/.test(names(t)), 'What is this? ' + t);
+      fits(mine, q);
+      // One phone can show the truth in one language while another shows a decoy in the other.
+      if (x.decoys) {
+        const truths = [x, mine].flatMap(f => [f.a, ...f.alts].map(norm));
+        for (const d of [...x.decoys, ...mine.decoys])
+          assert(!truths.includes(norm(d)), 'A true decoy: ' + d + ', ' + q);
+      }
+    }
+    once([...Object.values(theirs), ...written]);
   }
-  for (const cat in depth) assert(depth[cat] >= 25, bank + ' has only ' + depth[cat] + ' in ' + cat);
+  // A family from either country has plenty to play in every category, and about as much as the other.
+  const depth = (country, lang) => {
+    const n = {};
+    for (const x of items) {
+      const l = labels.of(key(x));
+      n[x.cat || 'all'] = (n[x.cat || 'all'] || 0) + (local(l.where, country) && spoken(l, lang) ? 1 : 0);
+    }
+    return n;
+  };
+  const us = depth('US', 'en'),
+    ph = depth('PH', 'tl');
+  for (const cat in us) {
+    assert(
+      Math.min(us[cat], ph[cat]) >= 25,
+      pool + ' has only ' + us[cat] + ' (US) and ' + ph[cat] + ' (PH) in ' + cat
+    );
+    assert(
+      ph[cat] >= us[cat] * 0.9 && us[cat] >= ph[cat] * 0.8,
+      pool + ' is lopsided: ' + us[cat] + ' (US), ' + ph[cat] + ' (PH) in ' + cat
+    );
+  }
 }
 console.log('PASS');

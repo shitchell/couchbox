@@ -15,7 +15,8 @@ function mapForm(m, o) {
     moved,
     last,
     queued = false,
-    d = Math.min(2, window.devicePixelRatio || 1);
+    d = Math.min(2, window.devicePixelRatio || 1),
+    view = draft('view', o.n); // [how far zoomed in, and where the center is]
   put(
     wrap,
     cv,
@@ -23,22 +24,32 @@ function mapForm(m, o) {
       el('div', 'zoom'),
       btn('', '+', function () {
         zoom(1.7, W / 2, W / 2);
+        keepView();
       }),
       btn('', '\u2212', function () {
         zoom(1 / 1.7, W / 2, W / 2);
+        keepView();
       })
     )
   );
-  go = btn('', 'Tap the map to drop your pin', send);
+  go = btn('', T('Tap the map to drop your pin'), send);
   go.disabled = true;
-  put(m, wrap, go, el('p', 'small', '\u00a9 OpenStreetMap contributors'));
+  put(m, wrap, go, el('p', 'small', T('\u00a9 OpenStreetMap contributors')));
   W = cv.clientWidth * d;
   cv.width = cv.height = W;
   s = s0 = W / 20000;
   ox = oy = W / 2;
+  if (view) {
+    s = s0 * view[0];
+    ox = W * view[1];
+    oy = W * view[2];
+  }
+  function keepView() {
+    draft('view', o.n, [s / s0, ox / W, oy / W]);
+  }
   function ready() {
     go.disabled = false;
-    go.textContent = 'Lock it in!';
+    go.textContent = T('Lock it in!');
   }
   function send() {
     if (pin) act({ pin: pin, n: o.n });
@@ -120,9 +131,10 @@ function mapForm(m, o) {
       redraw();
     }
     if (n) last = mid();
+    else keepView();
   };
   if (pin) ready();
-  getMap(o.id, function (x) {
+  getMap(o.id, cv, function (x) {
     map = x;
     redraw();
   });

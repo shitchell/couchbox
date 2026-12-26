@@ -2,7 +2,8 @@
 // All state is plain JSON in S and is saved to a file, so new code can be swapped in and a restart resumes mid-round.
 const fs = require('fs'),
   crypto = require('crypto');
-const { createMemory, itemId } = require('./seen');
+const { createMemory, itemId } = require('./seen'),
+  say = require('./games/say'); // only to make texts: parts.say, the reloaded one, turns them into somebody's language
 
 const COLORS = [
   '#e6194b',
@@ -67,7 +68,7 @@ function loadState(file, code, log) {
 }
 
 // parts: the hot-reloaded modules from games/index.js (its fields are replaced on reload)
-// release(ws): send a phone back to the join page; address(code): {url, qr}; geo: the map library; defaults: starting values for settings; speed: tests shorten the timers
+// release(ws): send a phone back to the join page; address(code): {url, qr}; geo: the map library, which also guesses countries; defaults: starting values for settings; speed: tests shorten the timers
 module.exports = function createRoom(options) {
   const { code, file, gamesFile, seenFile, parts, address, geo, log, release, defaults = {}, speed = 1 } = options;
   const S = loadState(file, code, log),
@@ -220,7 +221,7 @@ module.exports = function createRoom(options) {
   function startGame(id) {
     const on = playing(),
       { min } = parts.games[id];
-    if (on.length < min) return 'That one needs ' + min + ' players';
+    if (on.length < min) return say('That one needs {n} players', { n: min });
     for (const p of S.players) p.score = 0;
     Object.assign(S, { gameId: id, screen: 'game', menu: null, pausedAt: 0 });
     S.g = {
@@ -232,6 +233,7 @@ module.exports = function createRoom(options) {
       began: Date.now(),
       banks: {},
     };
+    for (const ws of clients) guessPlace(ws);
     S.players.forEach(noteBank); // before anybody bets
     parts.bets.open(ctx());
     parts.games[id].start(ctx());
@@ -321,6 +323,15 @@ module.exports = function createRoom(options) {
     p.rev = me.rev;
     lastKept[p.id] = JSON.stringify(keepsake(p));
   }
+  // Where people seem to be, for those who haven't said (see games/people.js). It never holds anybody up, and it stays in
+  // this room: the phone isn't told, or it would become their own choice.
+  function guessPlace(ws) {
+    const p = player(ws.pid);
+    if (!p || p.bot || p.place || p.prefs.from.length || !geo.country) return;
+    geo.country(ws.net).then(country => {
+      if (country) p.guess = country;
+    });
+  }
   // Tell a phone about its own changes, what it has seen, and any finished games it hasn't heard about.
   function syncPhone(ws, p) {
     const now = JSON.stringify(keepsake(p));
@@ -340,25 +351,26 @@ module.exports = function createRoom(options) {
     send(ws, { t: 'played', room: code, games });
   }
 
-  // ---- what phones can send. Returning a string shows it to the sender as an error.
+  // ---- what phones can send. Returning a text shows it to the sender as an error.
   const named = name => S.players.find(p => p.name.toLowerCase() === name.toLowerCase());
   // m: {name, me: {id, token, ...}, seen} from a phone that has played before, or just {name} from a new one.
   // bot: true makes a new player a bot. Nobody ever changes from one to the other.
   function join(ws, m) {
-    const me = m.me && /^[0-9a-f]{8}$/.test(m.me.id) && /^[0-9a-f]{24}$/.test(m.me.token) ? m.me : null;
+    const isId = (id, digits) => typeof id === 'string' && id.length === digits && /^[0-9a-f]+$/.test(id),
+      me = m.me && isId(m.me.id, 8) && isId(m.me.token, 24) ? m.me : null;
     const bot = m.bot === true;
     let p = me ? player(me.id) : S.players.find(x => m.token && x.token === m.token);
-    if (p && me && p.token !== me.token) return 'Something’s off with this phone’s saved player';
+    if (p && me && p.token !== me.token) return say('Something’s off with this phone’s saved player');
     if (!p) {
       const name = clean(m.name || (me && me.name), 12);
-      if (!name) return 'Type your name first';
+      if (!name) return say('Type your name first');
       p = named(name);
-      if (p && (online(p) || me || !!p.bot !== bot)) return 'Somebody already has that name';
+      if (p && (online(p) || me || !!p.bot !== bot)) return say('Somebody already has that name');
       if (!p) {
         // Make room by dropping whoever has been away the longest, bots first. A bot can't push out a person.
         if (S.players.length >= COLORS.length) {
           const gone = S.players.filter(x => !online(x) && !(S.g && S.g.ids.includes(x.id)) && (x.bot || !bot));
-          if (!gone.length) return 'The room is full';
+          if (!gone.length) return say('The room is full');
           const longest = gone.sort((a, b) => !!b.bot - !!a.bot || (seen[a.id] || 0) - (seen[b.id] || 0))[0];
           S.players = S.players.filter(x => x !== longest);
         }
@@ -375,11 +387,17 @@ module.exports = function createRoom(options) {
       }
     }
     bring(p, me);
+    if (!bot) {
+      // Chosen on the join form just now, so it's newer than the phone's copy.
+      forEveryone.prefer(p, { id: 'lang', value: m.lang });
+      if (parts.people.isCountry(m.region)) p.region = m.region; // of the browser's language
+    }
     ws.pid = p.id;
     ws.kept = null; // so the phone hears it's in, and which copy of it counts
     ws.owed = m.seen === undefined || p.bot ? {} : memory.bring(p.id, m.seen); // older pages don't send it
     ws.heardOf = Number.isFinite(m.since) ? m.since : 0;
     seen[p.id] = Date.now();
+    guessPlace(ws);
   }
   const forEveryone = {
     act(p, m) {
@@ -393,10 +411,10 @@ module.exports = function createRoom(options) {
     profile(p, m) {
       const name = clean(m.name, 12),
         other = named(name);
-      if (!name) return 'Type your name first';
-      if (other && other !== p) return 'Somebody already has that name';
+      if (!name) return say('Type your name first');
+      if (other && other !== p) return say('Somebody already has that name');
       if (m.color !== p.color && COLORS.includes(m.color)) {
-        if (!colorFree(m.color, p)) return 'Somebody already has that color';
+        if (!colorFree(m.color, p)) return say('Somebody already has that color');
         p.color = p.likes = m.color;
       }
       p.name = name;
@@ -427,7 +445,7 @@ module.exports = function createRoom(options) {
     buy(p, m) {
       if (!running()) return;
       const sale = parts.shop.buy(ctx(), p, m);
-      if (typeof sale === 'string') return sale;
+      if (say.isText(sale)) return sale;
       toTvs({ t: 'say', m: sale.tv, color: sale.color });
       if (sale.to) toPlayer(sale.to, { t: 'say', m: sale.say });
     },
@@ -444,10 +462,18 @@ module.exports = function createRoom(options) {
       const v = parts.settings.check(parts.settings.ROOM, m.id, m.value);
       if (v !== undefined) S.settings[m.id] = v;
     },
+    // Where a player is from, in this room. No list: forget that, and go back to what they said or our guess.
+    place(p, m) {
+      const who = player(m.id),
+        { only, COUNTRIES } = { ...parts.settings, ...parts.people };
+      if (!who || who.bot) return;
+      if (Array.isArray(m.from)) who.place = only(m.from, COUNTRIES);
+      else if (m.from == null) delete who.place;
+    },
     kick(p, m) {
       if (S.screen === 'game' || m.id === p.id) return;
+      toPlayer(m.id, { t: 'gone', m: say('The host removed you') }); // while we still know their language
       S.players = S.players.filter(x => x.id !== m.id);
-      toPlayer(m.id, { t: 'gone', m: 'The host removed you' });
       for (const ws of [...clients]) if (ws.pid === m.id) release(ws);
     },
     pause() {
@@ -462,7 +488,7 @@ module.exports = function createRoom(options) {
       else if (m.guess && guess) map.set(async () => [guess.lat, guess.lon], m.r);
       else {
         const q = clean(m.q, 80);
-        if (q.length < 2) return 'Type a town, ZIP code or address';
+        if (q.length < 2) return say('Type a town, ZIP code or address');
         map.search(q, m.r);
       }
     },
@@ -483,7 +509,14 @@ module.exports = function createRoom(options) {
   }
 
   // ---- sockets
-  const send = (ws, o) => ws.readyState === 1 && ws.send(JSON.stringify(o));
+  // Bots, and the extra screen they look at, always get English.
+  const langOf = ws => {
+    const { langOf, tvLang } = parts.people;
+    if (ws.bot) return 'en';
+    return ws.tv ? tvLang({ settings: S.settings, host: host() }) : langOf(player(ws.pid));
+  };
+  // Everything goes through here, so nothing leaves without being put in the reader's language.
+  const send = (ws, o) => ws.readyState === 1 && ws.send(JSON.stringify(parts.say.render(langOf(ws), o)));
   const toTvs = o => clients.forEach(ws => ws.tv && send(ws, o));
   const toPlayer = (id, o) => clients.forEach(ws => ws.pid === id && send(ws, o));
 
@@ -495,7 +528,7 @@ module.exports = function createRoom(options) {
     let error;
     if (p && (host() === p || (m.t === 'geo' && lead() === p))) error = run(forEveryone, p, m) || run(forHost, p, m);
     else if (p) error = run(forEveryone, p, m);
-    if (typeof error === 'string') send(ws, { t: 'err', m: error });
+    if (say.isText(error)) send(ws, { t: 'err', m: error });
     flush();
   }
   const attempt = (what, fn) => {
@@ -528,13 +561,15 @@ module.exports = function createRoom(options) {
     for (const ws of clients)
       attempt('view', () => {
         const p = player(ws.pid),
-          v = ws.tv ? parts.screens.tv(c) : p && parts.screens.phone(c, p),
-          json = JSON.stringify({ ...shared, v });
-        if (!v) return;
+          view = ws.tv ? parts.screens.tv(c) : p && parts.screens.phone(c, p);
+        if (!view) return;
+        const lang = langOf(ws), // for what's written in the page itself
+          v = parts.say.render(lang, view),
+          json = JSON.stringify({ ...shared, lang, v });
         if (p) syncPhone(ws, p);
         if (json === ws.sent) return;
         ws.sent = json;
-        send(ws, { ...shared, v, now: c.now });
+        if (ws.readyState === 1) ws.send(JSON.stringify({ ...shared, lang, v, now: c.now }));
       });
   }
   let saved = '';

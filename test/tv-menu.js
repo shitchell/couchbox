@@ -4,7 +4,7 @@ const { assert, browserTest, shot } = require('./helpers'),
   QR = require('qrcode'),
   fs = require('fs'),
   path = require('path');
-const { games } = require('../games'),
+const { games, say } = require('../games'),
   ICONS = Object.keys(
     new Function(fs.readFileSync(path.join(__dirname, '../public/avatars.js')) + ';return AVATARS')()
   );
@@ -27,7 +27,7 @@ function view({ players = 4, count = 13, hearts = {}, votes = {}, result, wordy,
       color: 'hsl(' + i * 30 + ',60%,40%)',
       icon: ICONS[i],
     })),
-    real = Object.entries(games).map(([id, g]) => [id, g.name, g.blurb]),
+    real = Object.entries(games).map(([id, g]) => [id, g.name, say.render('en', g.blurb)]),
     list = range(count).map(i => real[i] || ['made-up-' + i, ...LONG[i % 2]]);
   let next = 0; // each player votes once
   const card = ([id, name, sub], key) => ({

@@ -1,6 +1,6 @@
 // Address rules, then real sockets through a pretend proxy: same network gets the code, others don't.
 const { assert, run, sleep, startServer } = require('./helpers'),
-  { network: N, pickAddress: P } = require('../net'),
+  { area, network: N, pickAddress: P } = require('../net'),
   WebSocket = require('ws'),
   fs = require('fs'),
   os = require('os'),
@@ -17,6 +17,17 @@ assert.equal(N('2001:db8:1:6a0:1::2'), N('2001:0db8:0001:06a0:ffff:1:2:3'));
 assert.notEqual(N('2001:db8:1:6a0::1'), N('2001:db8:1:6a1::1'));
 assert.equal(N('2001::1'), '2001:0:0:0::/64');
 for (const x of ['', null, undefined, 'junk', 'unknown']) assert.equal(N(x), null);
+// What a country gets looked up for: never a whole address.
+const A = ip => area(N(ip));
+assert.deepEqual(A('::ffff:203.0.113.77'), { net: '203.0.113.0/24', ip: '203.0.113.0' });
+assert.deepEqual(A('203.0.113.8'), A('203.0.113.250'));
+assert.notDeepEqual(A('203.0.113.8'), A('203.0.114.8'));
+assert.deepEqual(A('2001:db8:1:6a0:1:2:3:4'), { net: '2001:db8:1::/48', ip: '2001:db8:1::' });
+assert.deepEqual(A('2001:db8:1:ffff::9'), A('2001:db8:1:6a0::1'));
+assert.notDeepEqual(A('2001:db8:2::1'), A('2001:db8:1::1'));
+for (const x of ['192.168.1.5', '::1', 'fd7a::1']) assert.deepEqual(A(x), { net: 'lan', ip: '' });
+for (const x of ['100.64.0.1', '100.127.9.9', 'junk', '']) assert.equal(A(x), null); // Tailscale; nothing
+for (const x of ['100.63.0.1', '100.128.0.1']) assert(A(x).ip.endsWith('.0'));
 const I = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, [{ family: 'IPv4', address: v }]]));
 assert.equal(
   P('192.168.1.20', I({ lo: '127.0.0.1', wlan0: '192.168.1.20', docker0: '172.17.0.1', tailscale0: '100.64.0.1' })),

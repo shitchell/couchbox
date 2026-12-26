@@ -1,8 +1,9 @@
 // Real-time: server.js calls frame() ~30x/s and streams the result to the TV; phones send stick vectors to input().
 const { enter, late, who, rows, award, stick, note } = require('./lib');
-const { until, has } = require('./shop');
+const { until, has } = require('./shop'),
+  say = require('./say');
 // A long, graded throw suits sliding around. See stickForm in public/play-controls.js.
-const STICK = { travel: 60, dash: true, hint: 'Drag anywhere here to roll' };
+const STICK = { travel: 60, dash: true, hint: say('Drag anywhere here to roll') };
 const ROUNDS = 5,
   ACC = 1700,
   DRAG = 1.7,
@@ -15,12 +16,12 @@ const ROUNDS = 5,
 exports.name = 'Bumper Brawl';
 exports.min = 2;
 exports.color = '#00a5a5';
-exports.blurb = 'Shove everyone off the platform';
+exports.blurb = say('Shove everyone off the platform');
 exports.rules = [
-  'Your phone is a joystick. Roll around and shove people off!',
-  'Hit DASH for a burst of speed. It recharges in 2 seconds.',
-  'The platform shrinks, so don’t get comfortable.',
-  '250 per knockout, 250 per person you outlast, 500 for last one standing.',
+  say('Your phone is a joystick. Roll around and shove people off!'),
+  say('Hit DASH for a burst of speed. It recharges in 2 seconds.'),
+  say('The platform shrinks, so don’t get comfortable.'),
+  say('250 per knockout, 250 per person you outlast, 500 for last one standing.'),
 ];
 exports.start = c => {
   c.g.n = 0;
@@ -222,21 +223,31 @@ exports.tick = c => {
 };
 exports.tv = c => {
   const g = c.g,
-    k = 'Round ' + g.n + ' of ' + ROUNDS;
+    k = say('Round {n} of {total}', { n: g.n, total: ROUNDS });
   if (g.phase === 'reveal')
     return {
       kicker: k,
-      title: g.winner ? c.byId(g.winner).name + ' is the last one standing!' : 'Nobody survived that!',
+      title: g.winner
+        ? say('{name} is the last one standing!', { name: c.byId(g.winner).name })
+        : say('Nobody survived that!'),
       rows: rows(c),
     };
   return { kicker: k, arena: true, count: g.phase === 'ready', who: c.players.map(p => ({ id: p.id, ...who(p) })) };
 };
 exports.phone = (c, p) => {
-  const g = c.g;
+  const g = c.g,
+    more = g.n < ROUNDS;
   if (g.phase === 'reveal')
-    return { title: g.gain[p.id] ? '+' + g.gain[p.id] : 'No points this round', note: 'Next round coming up' };
-  if (!g.b[p.id]) return { title: 'You’re in!', note: 'You start next round.' };
-  return g.b[p.id] && g.b[p.id].out
-    ? { title: 'SPLAT!', note: 'You’re out until the next round.' }
+    return {
+      title: g.gain[p.id] ? '+' + g.gain[p.id] : say('No points this round'),
+      note: more ? say('Next round coming up') : say('Look at the TV!'),
+    };
+  if (!g.b[p.id])
+    return {
+      title: say('You’re in!'),
+      note: more ? say('You start next round.') : say('This is the last round, so enjoy the show.'),
+    };
+  return g.b[p.id].out
+    ? { title: say('SPLAT!'), note: more ? say('You’re out until the next round.') : say('Look at the TV!') }
     : { stick: { color: p.color, ...STICK } };
 };

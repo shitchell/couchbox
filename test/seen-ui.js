@@ -1,5 +1,6 @@
 // A real phone page keeps what its player has seen, and brings it to the next room.
 const { assert, browserTest, choose, join, sleep, until } = require('./helpers'),
+  { MAX } = require('../seen'),
   fs = require('fs'),
   path = require('path');
 browserTest(
@@ -32,6 +33,22 @@ browserTest(
     await sleep(300);
     assert.deepEqual([memory(), await kept()], [[before], before]);
     assert(others.length && code !== two);
+    // As many as are ever remembered: the phone can store them, and the server accepts them in one message.
+    const full = await phone.evaluate(max => {
+      const now = Math.floor(Date.now() / 60000);
+      keep.addSeen(
+        Object.fromEntries(
+          Array.from({ length: max + 50 }, (_, i) => [(i + 1e9).toString(16).padStart(8, '0'), now - i])
+        )
+      );
+      return Object.keys(JSON.parse(localStorage.getItem('seen'))).length;
+    }, MAX);
+    assert.equal(full, MAX, 'keep.js and seen.js should remember equally many');
+    fs.rmSync(path.join(server.dir, two + '.seen.json'));
+    await server.restart();
+    await until(() => memory().length, 'the full list to arrive');
+    assert.equal(Object.keys(memory()[0]).length, MAX);
+    await phone.waitForSelector('#me:not(:empty)');
   },
   { env: { BETS: '0' } }
 );

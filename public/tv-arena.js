@@ -1,5 +1,6 @@
 // Moving pictures: Bumper Brawl and Lights Out here; Blast Radius and Snake Pit have their own files. Positions arrive ~30 times a second and are smoothed between frames.
 var arena = null;
+var kept = null; // the arena from before a change of language: while paused, no new positions come
 
 function openArena(v, m) {
   var cv = el('canvas', 'arena'),
@@ -19,8 +20,8 @@ function openArena(v, m) {
     maze: v.maze ? prepMaze(v.maze) : null,
     war: v.war ? { z: v.war, fx: [], land: '', cv: null } : null,
     snake: v.snake ? prepSnake(v.snake) : null,
-    a: null,
-    b: null,
+    a: kept && kept.b,
+    b: kept && kept.b,
     at: 0,
   };
   paint(arena);
@@ -223,7 +224,7 @@ function paintMaze(A) {
   x.fillStyle = '#fff';
   x.textAlign = 'center';
   x.font = 'bold ' + Math.round(s * 0.32) + 'px sans-serif';
-  x.fillText('EXIT', ex, ey + s * 0.11);
+  x.fillText(T('EXIT'), ex, ey + s * 0.11, s * 0.95);
   for (i = 0; i < A.b.b.length; i++) {
     q = A.b.b[i];
     w = A.who[q[0]];

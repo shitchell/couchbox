@@ -1,18 +1,19 @@
 const { enter, late, shuffle, text, chips, drawing, pastGrace, award, votersFor, valid, note } = require('./lib');
 const { has } = require('./shop'),
-  { pick } = require('./items');
+  { pick } = require('./items'),
+  say = require('./say');
 const IDEAS = require('./doodle-prompts'),
   MAX = 60,
   STEPS = 5; // odd = ends on a title
 exports.name = 'Doodle Telephone';
 exports.min = 3;
 exports.color = '#e83e9c';
-exports.blurb = 'Write, draw, describe, disaster';
+exports.blurb = say('Write, draw, describe, disaster');
 exports.rules = [
-  'Write a silly sentence. The next person has to draw it.',
-  'The person after that describes the drawing, and so on.',
-  'Then we watch how badly it all went wrong.',
-  'Vote for the best moment in each chain: 500 points a vote.',
+  say('Write a silly sentence. The next person has to draw it.'),
+  say('The person after that describes the drawing, and so on.'),
+  say('Then we watch how badly it all went wrong.'),
+  say('Vote for the best moment in each chain: 500 points a vote.'),
 ];
 // chain i is handled at step s by ids[(i + s) % n], so nobody ever gets their own previous step (small groups do come back around to a chain). Even steps write, odd steps draw.
 exports.start = c => {
@@ -32,18 +33,20 @@ function step(c, s) {
 const mine = (g, id) => g.chains[(g.ids.indexOf(id) - g.s + g.ids.length * 5) % g.ids.length];
 const done = (g, id) => mine(g, id).length > g.s;
 const key = (g, id) => 'tel' + g.s + g.idea[g.ids[0]] + id;
-const quote = s => '“' + s + '”';
+// What a step says. Our own ideas are in everyone's language, also when a bot picked one; what people typed stays as typed.
+const words = (c, e) => (e.ours || (c.byId(e.by).bot && typeof e.t === 'string') ? say.from('doodle', e.t) : e.t);
+const quote = (c, e) => say.join('', '“', words(c, e), '”');
 exports.action = (c, p, a) => {
   const g = c.g;
   if (g.phase === 'make') {
     if (a.key !== key(g, p.id) || done(g, p.id)) return;
     if (g.s % 2) {
       const d = drawing(a.drawing);
-      if (!d) return 'Draw something first!';
+      if (!d) return say('Draw something first!');
       mine(g, p.id).push({ by: p.id, d });
     } else {
       const t = text(a.text, MAX);
-      if (!t) return 'Write something first';
+      if (!t) return say('Write something first');
       mine(g, p.id).push({ by: p.id, t });
     }
   }
@@ -73,7 +76,13 @@ exports.tick = c => {
     if (!g.ids.every(id => done(g, id) || c.byId(id).sit) && !pastGrace(c)) return;
     for (const id of g.ids)
       if (!done(g, id))
-        mine(g, id).push(g.s % 2 ? { by: id, none: true } : { by: id, t: g.s ? 'no idea what that was' : g.idea[id] });
+        mine(g, id).push(
+          g.s % 2
+            ? { by: id, none: true }
+            : g.s
+              ? { by: id, t: say('no idea what that was') }
+              : { by: id, t: g.idea[id], ours: true }
+        );
     if (g.s + 1 < g.steps) step(c, g.s + 1);
     else show(c, 0, 0);
   } else if (g.phase === 'show') {
@@ -88,7 +97,10 @@ exports.tick = c => {
     enter(c, 'reveal', 6);
   } else if (g.phase === 'reveal' && late(c)) show(c, g.i + 1, 0);
 };
-const label = (c, e) => (e.t ? quote(e.t) : c.byId(e.by).name + '’s ' + (e.d ? 'drawing' : 'blank page'));
+const label = (c, e) => {
+  const { name } = c.byId(e.by);
+  return e.t ? quote(c, e) : e.d ? say('{name}’s drawing', { name }) : say('{name}’s blank page', { name });
+};
 // Only our own ideas count, never what people typed.
 exports.showing = (c, p) => {
   const g = c.g,
@@ -105,27 +117,35 @@ exports.tv = c => {
   const g = c.g;
   if (g.phase === 'make')
     return {
-      kicker: 'Step ' + (g.s + 1) + ' of ' + g.steps,
+      kicker: say('Step {n} of {total}', { n: g.s + 1, total: g.steps }),
       title:
         g.s % 2
-          ? 'Draw what you’ve been given!'
+          ? say('Draw what you’ve been given!')
           : g.s
-            ? 'What on earth is that a drawing of?'
-            : 'Write something silly to draw!',
-      note: 'Look at your phone, and no peeking',
+            ? say('What on earth is that a drawing of?')
+            : say('Write something silly to draw!'),
+      note: say('Look at your phone, and no peeking'),
       chips: chips(c, c.players, p => done(g, p.id)),
     };
   const ch = g.chains[g.i],
-    k = 'Chain ' + (g.i + 1) + ' of ' + g.chains.length + ', started by ' + c.byId(ch[0].by).name;
+    k = say('Chain {n} of {total}, started by {name}', {
+      n: g.i + 1,
+      total: g.chains.length,
+      name: c.byId(ch[0].by).name,
+    });
   if (g.phase === 'show') {
     const e = ch[g.j],
-      n = c.byId(e.by).name;
+      { name } = c.byId(e.by);
     return e.d
-      ? { kicker: k, title: n + ' drew', drawing: e.d }
+      ? { kicker: k, title: say('{name} drew', { name }), drawing: e.d }
       : {
           kicker: k,
-          title: e.t ? quote(e.t) : '(a completely blank page)',
-          note: g.j ? (e.t ? n + ' thought it was this' : n + ' drew this') : n + ' wrote this',
+          title: e.t ? quote(c, e) : say('(a completely blank page)'),
+          note: !g.j
+            ? say('{name} wrote this', { name })
+            : e.t
+              ? say('{name} thought it was this', { name })
+              : say('{name} drew this', { name }),
         };
   }
   const rev = g.phase === 'reveal',
@@ -133,7 +153,7 @@ exports.tv = c => {
     top = Math.max(...n);
   return {
     kicker: k,
-    title: 'Best moment in this chain?',
+    title: say('Best moment in this chain?'),
     reveal: rev,
     options: ch.map((e, i) => ({
       text: label(c, e),
@@ -151,27 +171,35 @@ exports.tv = c => {
 exports.phone = (c, p) => {
   const g = c.g;
   if (g.phase === 'make') {
-    if (done(g, p.id)) return { title: 'Done!', note: 'Waiting for everyone else…' };
+    if (done(g, p.id)) return { title: say('Done!'), note: say('Waiting for everyone else…') };
     const prev = mine(g, p.id)[g.s - 1];
-    if (g.s % 2) return { title: 'Draw: ' + prev.t, draw: { key: key(g, p.id), mono: has(c, 'mono', p.id) } };
+    if (g.s % 2)
+      return {
+        title: say('Draw: {thing}', { thing: words(c, prev) }),
+        draw: { key: key(g, p.id), mono: has(c, 'mono', p.id) },
+      };
     if (!g.s)
       return {
-        title: 'Write something silly for someone to draw',
-        input: { key: key(g, p.id), max: MAX, placeholder: 'Like: ' + g.idea[p.id] },
+        title: say('Write something silly for someone to draw'),
+        input: {
+          key: key(g, p.id),
+          max: MAX,
+          placeholder: say('Like: {idea}', { idea: say.from('doodle', g.idea[p.id]) }),
+        },
       };
     return {
-      title: prev.d ? 'Describe this drawing' : 'The artist fell asleep. Guess what it was meant to be!',
+      title: prev.d ? say('Describe this drawing') : say('The artist fell asleep. Guess what it was meant to be!'),
       drawing: prev.d,
-      input: { key: key(g, p.id), max: MAX, placeholder: 'What is it?' },
+      input: { key: key(g, p.id), max: MAX, placeholder: say('What is it?') },
     };
   }
   if (g.phase === 'vote' && !(p.id in g.votes))
     return {
-      title: 'Best moment in this chain?',
+      title: say('Best moment in this chain?'),
       options: g.chains[g.i].map((e, i) => ({ label: label(c, e), pick: i, mine: e.by === p.id })),
     };
   if (g.phase === 'reveal' && g.gain[p.id]) return { title: '+' + g.gain[p.id] };
-  return { title: 'Look at the TV!' };
+  return { title: say('Look at the TV!') };
 };
 exports.join = (c, p) => {
   if (c.g.phase === 'intro') c.g.idea[p.id] = pick(c, IDEAS);

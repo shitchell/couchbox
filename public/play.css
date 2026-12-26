@@ -330,6 +330,10 @@ a {
   margin: 4px;
   padding: 13px 6px;
 }
+/* Long names, such as countries */
+.picks.many button {
+  flex-basis: 40%;
+}
 .cards {
   display: flex;
   flex-wrap: wrap;
@@ -379,7 +383,6 @@ a {
   margin: 4px;
   padding: 8px 2px;
   font-size: 14.5px;
-  white-space: nowrap;
 }
 .arms small {
   font-size: 11.5px;
@@ -662,6 +665,11 @@ canvas.pad:not(.map):not(.sling) {
 .choice {
   text-align: left;
   margin: 4px 0 10px;
+}
+.choice small {
+  display: block;
+  color: #d5ccfa;
+  font-size: 14px;
 }
 .choice .picks {
   margin-top: 4px;

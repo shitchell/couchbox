@@ -36,20 +36,35 @@ function loadGames() {
     log('!! LOAD FAILED, keeping old code:', e.stack);
   }
 }
+// games/ and the folders in it, such as games/lang/tl
+const folders = dir => [
+  dir,
+  ...fs
+    .readdirSync(dir, { withFileTypes: true })
+    .filter(f => f.isDirectory())
+    .flatMap(f => folders(path.join(dir, f.name))),
+];
 const newestChange = dir => Math.max(...fs.readdirSync(dir).map(f => fs.statSync(path.join(dir, f)).mtimeMs));
 function onChange(dir, fn) {
   let timer;
-  fs.watch(dir, () => {
+  let watchers = [];
+  function watch() {
+    for (const w of watchers) w.close();
+    watchers = folders(dir).map(d => fs.watch(d, changed).on('error', () => {})); // it's gone
+  }
+  watch();
+  function changed() {
     clearTimeout(timer);
     timer = setTimeout(() => {
       try {
+        watch(); // afresh: folders come and go
         fn();
         rooms.flush();
       } catch (e) {
         log('!! reload', e.message);
       }
     }, 300);
-  });
+  }
 }
 loadGames();
 
@@ -180,7 +195,11 @@ wss.on('connection', (ws, req) => {
     messages = now === second ? messages + 1 : 1;
     second = now;
     if (messages > MAX_MESSAGES) return ws.terminate();
-    rooms.message(ws, m);
+    try {
+      rooms.message(ws, m);
+    } catch (e) {
+      log('!! message', e.stack); // anybody can send anything: it mustn't stop the server
+    }
   });
 });
 // Clients treat silence as a dead link; also drop sockets that stop answering (locked phones).

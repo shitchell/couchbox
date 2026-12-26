@@ -2,7 +2,7 @@
 // their own copy from room to room, like their points (see public/keep.js). games/items.js uses it to pick fresh ones.
 const crypto = require('crypto'),
   fs = require('fs');
-const MAX = 3000; // items remembered per person, about 20 bytes each
+const MAX = 8000; // items remembered per person, about 20 bytes each. Also in public/keep.js; test/seen.js says when it's too few
 const toMinute = ms => Math.floor(ms / 60000);
 
 // Short and always the same for the same words, so banks can be reordered and punctuation fixed.

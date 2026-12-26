@@ -12,6 +12,12 @@ const job = (name, args, env = {}) => ({ name, args, env });
 const jobs = [
   ...[
     'content',
+    'labels',
+    'say',
+    'country',
+    'bluff',
+    'places',
+    'reload',
     'menu',
     'items',
     'pin',
@@ -19,6 +25,7 @@ const jobs = [
     'extras',
     'poker',
     'mindreader',
+    'questions',
     'maze',
     'brawl',
     'snake',
@@ -40,6 +47,7 @@ const jobs = [
   ...games.filter(g => all[g].min === 1).map(g => job('play ' + g + ' alone', ['sim', g], { N: 1 })),
   ...games.map(g => job('play ' + g + ', someone leaves', ['sim', g], { SIT: 1 })),
   ...games.map(g => job('jump into ' + g, ['jumpin', g])),
+  ...games.map(g => job('pretend language ' + g, ['pretend', g])),
   ...games.map(g => job('bots play ' + g, ['bots', g])),
   ...(quick
     ? []
@@ -60,6 +68,9 @@ const jobs = [
           'history-ui',
           'blank',
           'locate',
+          'language-ui',
+          'mixed',
+          'longer',
         ].map(t => job('touch ' + t, [t])),
         ...games.map(g => job('screens ' + g, ['ui', g])),
       ]),

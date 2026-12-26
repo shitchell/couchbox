@@ -5,6 +5,7 @@ const fs = require('fs'),
   path = require('path'),
   crypto = require('crypto'),
   createRoom = require('./room'),
+  say = require('./games/say'),
   limiter = require('./limits');
 const HOUR = 36e5,
   IDLE = 10 * 60000, // out of memory after this long empty
@@ -51,9 +52,9 @@ module.exports = function openRooms({ dir, log, ...forRooms }) {
     return rooms.get(code) || (fs.existsSync(file(code)) ? open(code) : null);
   }
   function create(ws) {
-    if (ws.net !== LAN && newRooms.full(ws.net)) return 'That’s a lot of new rooms! Try again in an hour.';
+    if (ws.net !== LAN && newRooms.full(ws.net)) return say('That’s a lot of new rooms! Try again in an hour.');
     const codes = allCodes();
-    if (codes.length >= MAX_ROOMS) return 'The server is full right now. Try again later.';
+    if (codes.length >= MAX_ROOMS) return say('The server is full right now. Try again later.');
     newRooms.hit(ws.net);
     let code;
     do code = randomCode();
@@ -74,7 +75,10 @@ module.exports = function openRooms({ dir, log, ...forRooms }) {
     ws.room = null;
     ws.sent = null;
   }
-  const send = (ws, o) => ws.readyState === 1 && ws.send(JSON.stringify(o));
+  // Whoever isn't in a room yet gets the language of their join form (m.lang), or English.
+  const langOf = m => (typeof m.lang === 'string' && Object.hasOwn(say.LANGUAGES, m.lang) ? m.lang : 'en');
+  const send = (ws, o, m = {}) =>
+    ws.readyState === 1 && ws.send(JSON.stringify(forRooms.parts.say.render(langOf(m), o)));
 
   // A TV comes back to the room it had, shows one it was given the code for, or gets a new one.
   function attachTv(ws, m) {
@@ -91,7 +95,7 @@ module.exports = function openRooms({ dir, log, ...forRooms }) {
       }
     }
     room = room || create(ws);
-    if (typeof room === 'string') return send(ws, { t: 'err', m: room });
+    if (say.isText(room)) return send(ws, { t: 'err', m: room });
     ws.choosing = false;
     ws.tv = true;
     ws.bot = m.bot === true;
@@ -99,7 +103,8 @@ module.exports = function openRooms({ dir, log, ...forRooms }) {
     send(ws, { t: 'room', code: room.code });
   }
   function attachPhone(ws, m) {
-    if (ws.net !== LAN && wrongCodes.full(ws.net)) return 'Too many wrong codes. Wait a few minutes and try again.';
+    if (ws.net !== LAN && wrongCodes.full(ws.net))
+      return say('Too many wrong codes. Wait a few minutes and try again.');
     // Phones from before rooms existed only have a token. Looking for it opens every room, so that's only for people at home.
     const room = m.code
       ? find(m.code)
@@ -110,7 +115,7 @@ module.exports = function openRooms({ dir, log, ...forRooms }) {
         : null;
     if (!room) {
       wrongCodes.hit(ws.net);
-      return 'Wrong code. Check the TV!';
+      return say('Wrong code. Check the TV!');
     }
     const error = room.join(ws, m);
     if (error) return error;
@@ -156,7 +161,7 @@ module.exports = function openRooms({ dir, log, ...forRooms }) {
       if (m.t === 'tv') attachTv(ws, m);
       if (m.t === 'join') {
         const error = attachPhone(ws, m);
-        if (error) send(ws, m.auto ? { t: 'gone' } : { t: 'err', m: error });
+        if (error) send(ws, m.auto ? { t: 'gone' } : { t: 'err', m: error }, m);
       }
     },
     tick() {

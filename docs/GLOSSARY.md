@@ -44,6 +44,7 @@ and keep **game** for one play-through: "13 game types", "we played 9 games".
 | **Sitting out** | In the room but not playing. You can still bet, honk and heckle |
 | **Jumping in** | Joining a game that has already started |
 | **Leaving a game** | Going from playing to sitting out. You're still in the room |
+| **Where I'm from** | The countries someone picked for themselves, so questions suit them. Several are fine. Until they do, we **guess** one from their internet address. Where they grew up, not where they are |
 | **Away** | The phone has been disconnected for a bit (15 seconds or so). It may well come back, so nobody is ever "gone" |
 
 ## Places
@@ -69,7 +70,16 @@ and keep **game** for one play-through: "13 game types", "we played 9 games".
 | **Repeat** | A prompt that comes up again for someone who has seen it. Two in one game is a bug; one from an old session is just unlucky |
 | **Lookalike** | Two different prompts that are too similar |
 | **Decoy** | A wrong answer the game adds itself |
+| **Label** | Where a question makes sense: countries, or languages. Most have none |
 | **Fake** or **fib** | A wrong answer a player made up to fool the others |
+
+## Languages
+
+| Word | Means |
+|---|---|
+| **Taglish** | Tagalog the way people speak it, with plenty of English words. What the menus call our Tagalog, code `tl` |
+| **Text** | Something people read. In code it goes through `say()` or `T()` |
+| **Pretend language** | English in brackets, for finding text nobody can translate |
 
 ## Points
 

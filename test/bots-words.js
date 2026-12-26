@@ -110,6 +110,7 @@ run(async cleanup => {
   // A whole game: what Claude says reaches it, and with replies that are no use it goes on without
   const server = await startServer({ SPEED, BETS: '0' });
   cleanup.push(server.stop);
+  const voted = () => got().some(x => /its number/.test(x.prompt));
   const game = async how => {
     c = open(how);
     const code = await server.openRoom(),
@@ -121,7 +122,8 @@ run(async cleanup => {
     await until(() => bots.board.v && [...bots.players].every(p => p.client.me), 'the bots');
     host.send({ t: 'start', game: 'comeback' });
     await until(() => server.state(code).screen === 'game', 'the start');
-    while (seen.size < 4) {
+    // The first matchup may have only the person to vote in it.
+    while (seen.size < 4 || (how === 'good' && !voted())) {
       for (const o of bots.board.v.options || []) seen.add(o.text);
       await new Promise(r => setTimeout(r, 20));
     }
@@ -133,10 +135,7 @@ run(async cleanup => {
   const good = await game('good'),
     long = await game('long');
   assert(good.filter(x => /^Claude joke/.test(x)).length >= 2, good.join(' / '));
-  assert(
-    got().some(x => /its number/.test(x.prompt)),
-    'it votes too'
-  );
+  assert(voted(), 'it votes too');
   assert(!long.some(x => /haha/.test(x)), long.join(' / '));
   assert(long.length >= 4);
   await until(() => !got().some(x => alive(x.pid)), 'all of them to be gone', 2000);

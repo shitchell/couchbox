@@ -1,6 +1,7 @@
 // Bets, shop, wagers and leaving, against the real modules.
-const { games, bets, shop } = require('../games'),
-  assert = require('assert');
+const { games, bets, shop, screens } = require('../games'),
+  { assert, english } = require('./helpers'),
+  { isText } = require('../games/say');
 function world(n, id, on = {}) {
   let now = 1000;
   const all = Array.from({ length: n }, (_, i) => ({
@@ -59,6 +60,7 @@ function world(n, id, on = {}) {
   };
   return w;
 }
+const offers = (c, p) => english(shop.list(c, p)); // as somebody using English sees them
 const sum = w => w.all.reduce((t, p) => t + p.bank, 0) + (w.S.stakes || []).reduce((t, s) => t + s.amt, 0);
 {
   // bets: a spectator and players; payouts, ties, refunds, no double dipping
@@ -69,7 +71,7 @@ const sum = w => w.all.reduce((t, p) => t + p.bank, 0) + (w.S.stakes || []).redu
     bets.open(w.c);
     assert(bets.isOpen(w.c));
     const A = (i, a) => bets.action(w.c, w.all[i], a);
-    assert(/Pick/.test(A(0, { place: 1 })));
+    assert.equal(english(A(0, { place: 1 })), 'Pick who you think will win');
     A(0, { set: 'who', v: 'p3' });
     assert.equal(w.S.bet.draft.p0.who, null, 'cannot back a spectator');
     A(0, { set: 'who', v: 'p1' });
@@ -104,7 +106,7 @@ const sum = w => w.all.reduce((t, p) => t + p.bank, 0) + (w.S.stakes || []).redu
   assert.equal(w.all[0].bank, 500 + 1500, 'pays 3x');
   assert.equal(w.all[3].bank, 3800);
   assert.equal(w.S.stakes.length, 0);
-  assert.equal(w.S.results.length, 2);
+  assert.deepEqual(english(w.S.results), ['N0 bet 500 on N1 and won 1,000!', 'N3 bet 200 on N2 and lost it']);
   bets.settle(w.c);
   assert.equal(w.all[0].bank, 2000, 'paid twice');
   [w] = mk();
@@ -114,10 +116,49 @@ const sum = w => w.all.reduce((t, p) => t + p.bank, 0) + (w.S.stakes || []).redu
   [w, t] = mk();
   bets.settle(w.c);
   assert.equal(sum(w), t, 'nobody scored: refund');
+  assert.deepEqual(english(w.S.results), ['Nobody won, so all bets are returned']);
   [w, t] = mk();
   bets.refund(w.c);
   bets.refund(w.c);
   assert.equal(sum(w), t, 'ended early: refund once');
+}
+{
+  // what a bet says, about somebody else and about yourself
+  const w = world(3, 'fib'),
+    bet = (i, who) => [{ set: 'who', v: who }, { place: 1 }].forEach(a => bets.action(w.c, w.all[i], a)),
+    title = i => english(bets.phone(w.c, w.all[i])).title;
+  bets.open(w.c);
+  bet(0, 'p0');
+  bet(1, 'p1');
+  bets.action(w.c, w.all[2], { pass: 1 });
+  assert.deepEqual([title(0), title(2)], ['50 on yourself!', 'No bet this time']);
+  assert.deepEqual(
+    english(bets.tv(w.c)).chips.map(x => x.name),
+    ['N0: 50 on N0', 'N1: 100 on N1', 'N2']
+  );
+  w.S.g.phase = 'lie';
+  bets.tick(w.c);
+  w.all[0].score = 10;
+  bets.settle(w.c);
+  assert.deepEqual(english(w.S.results), ['N0 bet 50 on themself and won 100!', 'N1 bet 100 on themself and lost it']);
+}
+{
+  // the results screen, with bet results from a room saved before texts could be translated
+  const w = world(3, 'fib'),
+    tv = () => english(screens.tv({ ...w.c, g: w.S.g, players: w.c.players, url: 'http://x' }));
+  Object.assign(w.S, { screen: 'final', code: 'ABCD', results: ['N0 bet 50 on N1 and lost it'] });
+  w.all[0].score = 5;
+  w.all[0].wins = 1;
+  assert.equal(tv().title, 'N0 wins!');
+  assert.deepEqual(tv().lines, ['N0 bet 50 on N1 and lost it']);
+  assert.equal(tv().foot, 'Join in: x  code ABCD');
+  w.all[1].score = 5;
+  w.all[1].wins = 2;
+  assert.equal(tv().title, 'N0 & N1 tie!');
+  assert.deepEqual(
+    tv().rows.map(x => x.tag),
+    ['1 win  ·  bank 1,000', '2 wins  ·  bank 2,000', 'bank 3,000']
+  );
 }
 {
   // shop: price, one each, switches, effects
@@ -132,13 +173,15 @@ const sum = w => w.all.reduce((t, p) => t + p.bank, 0) + (w.S.stakes || []).redu
   assert.equal(shop.list(w.c, a).length, 2);
   w.c.settings.sabotage = false;
   assert(shop.list(w.c, a).every(i => !i.bad));
-  assert.equal(typeof shop.buy(w.c, a, { item: 'flip', who: 'p1' }), 'string', 'disabled sabotage still sold');
+  assert(isText(shop.buy(w.c, a, { item: 'flip', who: 'p1' })), 'disabled sabotage still sold');
   w.c.settings.sabotage = true;
-  assert.equal(typeof shop.buy(w.c, a, { item: 'flip', who: 'p0' }), 'string', 'sabotaged self');
-  const r = shop.buy(w.c, a, { item: 'flip', who: 'p1' });
-  assert(/N0 flipped.*N1/.test(r.tv) && r.to === 'p1');
+  assert(isText(shop.buy(w.c, a, { item: 'flip', who: 'p0' })), 'sabotaged self');
+  assert.equal(offers(w.c, a).find(i => i.bad).ask, 'Costs 50 points. Who’s getting it?');
+  assert.equal(offers(w.c, a).find(i => !i.bad).ask, null);
+  const r = english(shop.buy(w.c, a, { item: 'flip', who: 'p1' }));
+  assert.deepEqual([r.tv, r.to, r.say], ['N0 flipped the controls on N1!', 'p1', 'Your controls are backwards!']);
   assert.equal(a.bank, 950);
-  assert.equal(typeof shop.buy(w.c, a, { item: 'flip', who: 'p2' }), 'string', 'second sabotage');
+  assert(isText(shop.buy(w.c, a, { item: 'flip', who: 'p2' })), 'second sabotage');
   assert.equal(a.bank, 950);
   games.brawl.input(w.c, b, { x: 0, y: 1 });
   const y0 = B.p1.y;
@@ -155,7 +198,8 @@ const sum = w => w.all.reduce((t, p) => t + p.bank, 0) + (w.S.stakes || []).redu
   assert(shop.list(w.c, b).some(i => i.bad) && !shop.list(w.c, b).some(i => !i.bad), 'spectators sabotage only');
   const poor = w.all[2];
   poor.bank = 0;
-  assert.equal(shop.list(w.c, poor)[0].cost, 'free');
+  assert.equal(offers(w.c, poor)[0].cost, 'free');
+  assert.equal(offers(w.c, poor).find(i => i.bad).ask, 'It’s free. Who’s getting it?');
   shop.buy(w.c, poor, { item: 'turbo' });
   assert.equal(poor.bank, 0);
 }
@@ -188,7 +232,7 @@ const sum = w => w.all.reduce((t, p) => t + p.bank, 0) + (w.S.stakes || []).redu
     const o = T.phone(w.c, w.all[2]).options.filter(x => !x.mine);
     assert(o.length === 2 && o.some(x => x.pick === g.right));
     shop.buy(w.c, w.all[0], { item: 'ice', who: 'p1' });
-    assert(/frozen/.test(T.action(w.c, w.all[1], { q: 10, pick: 0 })));
+    assert(/frozen/.test(english(T.action(w.c, w.all[1], { q: 10, pick: 0 }))));
     const bad = (g.right + 1) % 4;
     T.action(w.c, w.all[0], { q: 10, pick: bad });
     T.action(w.c, w.all[2], { q: 10, pick: g.right });
@@ -214,7 +258,7 @@ const sum = w => w.all.reduce((t, p) => t + p.bank, 0) + (w.S.stakes || []).redu
   g.choice = 0;
   w.go(0.1);
   assert.equal(g.phase, 'ask', 'wagers off');
-  assert(/DOUBLE/.test(games.trivia.tv(w.c).kicker));
+  assert(/DOUBLE/.test(english(games.trivia.tv(w.c)).kicker));
 }
 console.log('PASS');
 process.exit(0);

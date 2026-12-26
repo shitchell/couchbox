@@ -1,11 +1,12 @@
-// category | question | four options. {P} is the person it's about. Options should all be believable, and none unkind.
-module.exports =
+const labels = require('./labels');
+// category | question | four options [label]. {P} is the person it's about. Options should all be believable, and none unkind.
+module.exports = labels.lines(
   `Fun & Free Time|{P}'s idea of a great night out|Dinner somewhere nice|Live music or a show|Game night with friends|Canceling and staying home
 Fun & Free Time|{P}'s go-to karaoke style|A power ballad|A classic rock anthem|A rap nobody expected|Refusing to sing
 Fun & Free Time|The movie type {P} would choose tonight|Comedy|Action|Something scary|A good cry
 Fun & Free Time|What {P} would do with a free day alone|Sleep|Clean and organize|Work on a project|Watch an entire series
 Fun & Free Time|{P}'s reaction to a surprise party|Pure joy|Happy tears|Secretly knew all along|Planning revenge
-Fun & Free Time|How {P} would spend a snow day|Building a snowman|Under a blanket|Baking something|Working anyway
+Fun & Free Time|How {P} would spend a snow day|Building a snowman|Under a blanket|Baking something|Working anyway [US]
 Fun & Free Time|{P}'s ideal seat at the movies|Dead center|Back row|On the aisle|At home on the couch
 Fun & Free Time|On a game show, {P} would|Win it all|Panic at the easy one|Argue with the host|Be a fan favorite
 Fun & Free Time|{P}'s favorite kind of game|Trivia|Cards or board games|Video games|Anything with cheating
@@ -54,6 +55,10 @@ Fun & Free Time|{P}'s bowling technique|Smooth and serious|Granny style|Full spe
 Fun & Free Time|In a video game, {P} spends the most time|Beating the levels|Designing their character|Wandering off exploring|Asking which button jumps
 Fun & Free Time|Family movie night: {P}'s most important job|Picking the movie|Making the popcorn|Claiming the best blanket|Explaining the whole plot
 Fun & Free Time|When {P} hears their favorite song in a store|Sings along out loud|Does a small secret dance|Stays until it ends|Pretends not to know it
+Fun & Free Time|{P} gets the videoke songbook. Then|Punches in a number from memory|Turns pages for half an hour|Reserves ten songs in a row|Picks a song for someone shy [PH]
+Fun & Free Time|The street game {P} would win|Patintero, nobody gets past|Tumbang preso, perfect aim|Luksong baka, no fear|Chinese garter, up to the head [PH]
+Fun & Free Time|In a teleserye, {P} would be|The long-lost twin|The rich lola with the big secret|The best friend with all the jokes|The one who wakes up with amnesia [PH]
+Fun & Free Time|The music is on, but the dance floor is empty. {P}|Goes first, alone, no shame|Drags three people along|Waits for exactly one brave person|Dances sitting down
 Travel|{P}'s perfect vacation|Lying on a beach|Exploring a big city|A cabin in the mountains|A road trip with no plan
 Travel|On a long flight, {P} would be|Asleep before takeoff|Watching movies|Reading|Nervously watching the wing
 Travel|{P}'s style of packing for a trip|Weeks ahead, with a list|The night before|An hour before leaving|Way too much of everything
@@ -66,7 +71,7 @@ Travel|The souvenir {P} always brings home|A magnet or mug|A T-shirt|Snacks|Just
 Travel|The place {P} would visit tomorrow for free|Europe|Asia|Somewhere tropical|Somewhere cold and wild
 Travel|{P} on a hike is|Way out in front|Taking photos of everything|Asking how much farther|Waiting in the car
 Travel|{P}'s airport style|Three hours early|Right on time|Running to the gate|Living in the food court
-Travel|{P}'s favorite road trip snack|Beef jerky|Trail mix|Gas station candy|A giant bag of chips to share
+Travel|{P}'s favorite road trip snack|Beef jerky|Trail mix|Gas station candy|A giant bag of chips to share [US]
 Travel|{P}'s first night in a hotel room|Tries every button in the room|Unpacks everything right away|Sleeps diagonally across the bed|Calls home to say it's nice
 Travel|{P}'s favorite seat on an airplane|By the window, always|On the aisle, for the stretching|Wherever the snack cart stops|Anywhere, as long as it's quiet
 Travel|The city {P} most wants to visit|Paris|Tokyo|New York|Sydney
@@ -105,6 +110,11 @@ Travel|{P}'s favorite part of camping|The campfire|Looking at the stars|Sleeping
 Travel|The tour guide asks for questions. {P}|Has about twelve|Asks where lunch is|Stays politely quiet|Wandered off ten minutes ago
 Travel|On a cruise, you'd find {P}|At the pool|At the buffet|Spotting dolphins|Lost, looking for the cabin
 Travel|{P} wins a free trip but must pick right now|Somewhere with palm trees|A castle tour|A giant water park|Wherever the food is best
+Travel|{P}'s favorite seat in a jeepney|Up front beside the driver|Right behind the driver, passing fares|By the door, for the breeze|Anywhere with room for a nap [PH]
+Travel|Everyone is waiting for {P}'s pasalubong. It's|A box of sweets for each house|Keychains, one for every cousin|Dried mangoes, already half eaten|"Me! I'm the pasalubong!" [PH]
+Travel|{P} packs a balikbayan box. It's mostly|Chocolate, layer after layer|Soap, shampoo and lotion|Canned meat, enough for a year|Shoes stuffed with more gifts [PH]
+Travel|{P} needs to get off the jeepney|A loud, clear "Para po!"|A whisper nobody hears|Knocks on the roof like a pro|Rides along to the next corner, too shy [PH]
+Travel|The trip starts at 5 a.m. At 4:55, {P} is|In the car, seat belt on|Still in the shower|Looking for one shoe|Packing sandwiches for everybody
 What If?|If {P} won a million dollars, the first thing to happen would be|Paying off the bills|Booking a huge trip|Buying a house|Telling absolutely nobody
 What If?|{P}'s dream superpower|Flying|Being invisible|Reading minds|Stopping time
 What If?|In a zombie apocalypse, {P} would be|The leader|The one with all the snacks|The first one bitten|Hiding until it's over
@@ -147,6 +157,9 @@ What If?|{P} finds a treasure map in the attic. They will|Start digging today|Pl
 What If?|In a world with no screens, {P} would|Read piles of books|Spend all day outdoors|Invent new games|Stare hopefully at the wall
 What If?|If {P} opened a shop, it would sell|Candy|Books|Plants|Very fancy socks
 What If?|{P} gets to be in any movie. They choose to be|The hero|The funny friend|The villain with a cool cape|An extra eating popcorn
+What If?|If {P} were a fantaserye hero, the power would come from|Swallowing a magic stone|A glowing pair of tsinelas|Lola's secret adobo|Shouting their own name very loudly [PH]
+What If?|If {P} ran a sari-sari store|The sign says "Credit tomorrow"|{P} would eat half the snacks|Every kid would get a free candy|It'd be the news center of the street [PH]
+What If?|If {P}'s slippers could talk, they'd say|"Where is my other half?"|"We never go anywhere fancy."|"Please, wash us."|"Best feet in town!"
 Habits & Quirks|{P}'s biggest pet peeve|Loud chewing|People being late|Slow drivers|Dirty dishes in the sink
 Habits & Quirks|The chore {P} hates most|Dishes|Laundry|Cleaning the bathroom|Taking out the trash
 Habits & Quirks|How {P} handles a spider in the house|Squash it|Carry it outside|Call for help|Move out
@@ -164,7 +177,7 @@ Habits & Quirks|{P}'s most-used phrase|Are we there yet?|Good enough|I'll do it 
 Habits & Quirks|{P}'s way of making the bed|Smooth, with tight corners|Pulled up, lumpy, and proud|Ignored, it's just a bed|Hopes nobody checks
 Habits & Quirks|{P} at the grocery store|Reads every label|Sprints with the cart|Loses the list instantly|Wanders off to the cereal aisle
 Habits & Quirks|{P}'s sleeping position|Starfish, arms and legs out|Curled up tight like a shrimp|Feet hanging off the bed|Sitting up like a meerkat
-Habits & Quirks|{P} and coats|Zips up before stepping outside|Forgets it's cold until the car|Wears one, but never zipped|Asks someone else to zip it
+Habits & Quirks|{P} and coats|Zips up before stepping outside|Forgets it's cold until the car|Wears one, but never zipped|Asks someone else to zip it [US]
 Habits & Quirks|{P} and the morning alarm|Up on the first beep|Snoozes at least three times|Turns it off without waking up|Sleeps through the whole thing
 Habits & Quirks|When {P} is nervous, {P} usually|Hums a song|Cracks knuckles|Talks very fast|Makes jokes nobody asked for
 Habits & Quirks|{P} and socks|Matching pairs, always|Mismatched on purpose|Who needs socks?|Ten go in the wash, one comes out
@@ -194,12 +207,17 @@ Habits & Quirks|When assembling something from a box, {P}|Lays out every part fi
 Habits & Quirks|{P} waves back at a stranger by mistake. Then they|Laugh it off|Pretend to fix their hair|Keep waving with confidence|Think about it all week
 Habits & Quirks|{P}'s photo collection is mostly|Family and friends|Pets|Sunsets and flowers|Blurry accidents
 Habits & Quirks|When someone else is driving, {P}|Enjoys the view|Offers helpful tips|Controls the radio|Is asleep in two minutes
-Habits & Quirks|Self-checkout says "unexpected item." {P}|Calmly waits for help|Argues with the machine|Lifts everything and restarts|Switches to another lane
+Habits & Quirks|Self-checkout says "unexpected item." {P}|Calmly waits for help|Argues with the machine|Lifts everything and restarts|Switches to another lane [US]
 Habits & Quirks|The video call won't unmute. {P} will|Calmly fix it|Talk anyway|Wave their arms|Hang up and try again
 Habits & Quirks|{P} hums or sings the most while|In the shower|Cooking|Riding in the car|Never, they whistle
 Habits & Quirks|Asked where to eat, {P} usually says|I don't care, you pick|The usual place|Let's try something new|Anywhere with fries
+Habits & Quirks|{P} texts "On the way na!" That means|Really on the way|Just getting in the shower|Still picking an outfit|Still in bed, but thinking about it [PH]
+Habits & Quirks|There's an ice cream tub in the freezer. {P}|Knows it's fish and doesn't fall for it|Gets fooled every single time|Is the one who put the fish there|Shakes it first, to be sure [PH]
+Habits & Quirks|Asked where something is, {P}|Points with the lips|Says "There, beside the ano"|Gets up and finds it for you|Says "Use your eyes, not your mouth" [PH]
+Habits & Quirks|A mountain of tsinelas at the door after a party. {P}|Finds the right pair right away|Goes home in two different ones|Lines them all up neatly|Leaves with a nicer pair, "by mistake" [PH]
+Habits & Quirks|{P} sees a sign that says "Wet paint"|Walks far around it|Touches it, just to check|Leans on it before reading|Warns everyone who comes by
 Food|The snack {P} can't resist|Chips|Chocolate|Cheese|Something sour or gummy
-Food|If {P} could only eat one cuisine forever|Italian|Mexican|Chinese or Thai|Good old American
+Food|If {P} could only eat one cuisine forever|Italian|Mexican|Chinese or Thai|Good old American [US]
 Food|At a buffet, {P} goes straight for|The main dishes|The bread|Dessert first|A careful lap to plan it out
 Food|How {P} feels about pineapple on pizza|Love it|It's fine|Absolutely not|Will argue about it for an hour
 Food|A restaurant gets {P}'s order wrong. {P} will|Politely send it back|Eat it anyway|Complain only at home|End up liking it better
@@ -207,7 +225,7 @@ Food|{P}'s favorite kind of dessert|Cake|Ice cream|Pie|Cookies or brownies
 Food|{P}'s most likely midnight snack|Cereal|Cold leftovers|Something sweet|Asleep by then
 Food|{P}'s pizza order|Plain cheese|Pepperoni|Loaded with everything|Something weird
 Food|How {P} takes coffee|Black|Cream and sugar|Basically a milkshake|No coffee, thanks
-Food|The holiday food {P} waits for all year|The turkey or main dish|The sides|The pie|The leftovers
+Food|The holiday food {P} waits for all year|The turkey or main dish|The sides|The pie|The leftovers [US]
 Food|How spicy does {P} like it?|No spice at all|A little kick|Pretty hot|Bring the pain
 Food|{P}'s favorite taco topping|Cheese|Sour cream|Hot sauce|Everything at once
 Food|{P}'s pancake style|Plain, with butter and syrup|Chocolate chips folded inside|Piled high with fresh fruit|Bacon on the side, no question
@@ -248,7 +266,14 @@ Food|The drink {P} reaches for on a hot day|Ice water|Lemonade|Iced tea|A giant 
 Food|There's one clean plate and it's tiny. {P}|Makes several trips|Stacks food very high|Washes a bigger one|Eats over the sink
 Food|{P} at a bake sale will|Buy one brownie|Buy the whole tray|Ask for the recipe|Volunteer as taste tester
 Food|Ordering at a drive-through, {P}|Knows exactly what they want|Stares at the board|Changes it three times|Forgets everyone else's order
-Favorites|{P}'s favorite season|Spring|Summer|Fall|Winter
+Food|How {P} eats halo-halo|Mixes it all until it's purple soup|Eats the ube and leche flan first|Digs carefully, layer by layer|Hands the beans to someone else [PH]
+Food|{P}'s sawsawan of choice|Toyo and calamansi|Vinegar with lots of garlic and chili|Bagoong, on almost anything|Banana ketchup, always [PH]
+Food|{P}'s perfect silog breakfast|Tapsilog|Longsilog|Tocilog|Extra sinangag, never mind the rest [PH]
+Food|At the street food cart, {P} goes for|Fishball, sweet and spicy sauce|Kwek-kwek, bright and orange|Isaw, straight off the grill|Banana cue, dessert first [PH]
+Food|"Tahooo!" The taho vendor is outside. {P}|Runs out in pajamas with a cup|Asks for extra sago|Asks for extra syrup|Shouts "Tahooo!" right back [PH]
+Food|How {P} eats a mango|Neat little cubes with a spoon|Right down to the seed, juice everywhere|Still green, with something salty|Only if somebody else peels it
+Food|There's plenty of rice left. {P}|Goes back for seconds|Goes back for thirds, "just a little"|Saves it for fried rice tomorrow|Is full, but won't leave the table
+Favorites|{P}'s favorite season|Spring|Summer|Fall|Winter [US]
 Favorites|{P}'s favorite thing about Christmas|The food|Giving gifts|Getting gifts|Everyone being together
 Favorites|{P}'s ideal pet|A dog|A cat|Something unusual|A plant, at most
 Favorites|{P}'s ideal weather|Hot and sunny|Cool and crisp|A cozy thunderstorm|Snow
@@ -288,7 +313,7 @@ Favorites|The instrument {P} would love to play|Piano|Drums|Guitar|Kazoo
 Favorites|The word {P} loves to hear|Dinner!|Congratulations|Vacation|Canceled
 Favorites|{P}'s favorite kind of movie ending|Happily ever after|A shocking twist|A big funny finale|Any ending, finally
 Favorites|The gadget {P} would hate to lose|Phone|Headphones|TV remote|The electric can opener
-Favorites|{P}'s favorite kind of weekend outing|The zoo|A farmers market|The library|A yard sale treasure hunt
+Favorites|{P}'s favorite kind of weekend outing|The zoo|A farmers market|The library|A yard sale treasure hunt [US]
 Favorites|The movie character {P} would want as a buddy|A wise wizard|A talking animal|A brave superhero|A goofy robot
 Favorites|The blanket {P} would choose|A giant fluffy one|A handmade quilt|One with sleeves|Whichever one you're using
 Favorites|The smell {P} loves most|Fresh cookies|Rain|Cut grass|A brand new box of crayons
@@ -297,6 +322,11 @@ Favorites|{P}'s favorite ride at the fair|The Ferris wheel|Bumper cars|The merry
 Favorites|{P}'s favorite kind of mail|A handwritten card|A surprise package|A postcard from far away|A catalog to circle things in
 Favorites|The school subject {P} enjoys most|Math|Art|Science|Lunch
 Favorites|On a rainy day, {P}'s first choice is|A movie marathon|A good book|A puzzle or game|Splashing in puddles
+Favorites|The creature from Lola's stories {P} would like to meet|The kapre, up in his tree|The tikbalang, for a ride|A diwata, for a wish|A duwende, small but bossy [PH]
+Favorites|The ulam that makes {P} run to the table|Sinigang, extra sour|Adobo, even better the next day|Kare-kare with bagoong|Crispy fried chicken [PH]
+Favorites|The kind of OPM {P} turns up loud|Love songs that hurt a little|Pinoy rock from the '90s|P-pop, with all the steps|Novelty songs from Lolo's radio [PH]
+Favorites|{P}'s favorite part of a Filipino school day|Flag ceremony, hand on heart|Recess, and the baon|Being the teacher's helper|The bell when it's time to go home [PH]
+Favorites|{P}'s favorite button on the remote|Volume up|Mute|Next episode|Off, it's bedtime
 Family & Friends|{P}'s role in the family|The planner|The comedian|The peacemaker|The troublemaker
 Family & Friends|What {P} does at family gatherings|Cooks or helps in the kitchen|Tells the old stories|Plays with kids or pets|Falls asleep on the couch
 Family & Friends|How {P} answers a phone call|Picks up right away|Lets it ring, then texts|Voicemail forever|Puts it on speaker for everyone
@@ -343,56 +373,91 @@ Family & Friends|{P}'s birthday present wrapping skills|Crisp corners and ribbon
 Family & Friends|With little kids around, {P} becomes|The storyteller|The horsey ride|The rule keeper|The biggest kid of all
 Family & Friends|When plans get canceled, {P} tells friends|Aww, let's reschedule|No worries!|Secretly, hooray|Come over here instead
 Family & Friends|{P} gets a gift they don't like. Their face says|Wow, I love it!|Interesting...|A very brave smile|Do you have the receipt?
+Family & Friends|The titas are asking nosy questions again. {P}|Answers all of them cheerfully|Changes the subject to food|Runs to help in the kitchen|Is the one asking the questions [PH]
+Family & Friends|The party is over and it's time to pack leftovers. {P}|Brought their own containers|Says "No, thanks" three times, then yes|Packs a bag for every guest|Checks first if there's lechon left [PH]
+Family & Friends|{P} in the family group chat at 6 a.m.|Sends a "Good morning" with roses|Sends breakfast photos|Asks who's up for lunch today|Is asleep, 87 messages unread [PH]
+Family & Friends|{P} gets a new Filipino nickname. It's|A doubled one, like Ting-Ting|A mix of Lolo's and Lola's names|A food, like Siopao or Tocino|Just "Bunso," at any age [PH]
+Family & Friends|The whole family gets matching T-shirts. {P}|Designed them|Wears it all week|Wears it under a jacket|Asks for a bigger one, to sleep in
 Holidays|{P}'s Halloween costume style|Last-minute bedsheet ghost|Something homemade and elaborate|Store-bought and proud of it|Refuses to dress up, hands out candy
-Holidays|The Thanksgiving dish {P} volunteers to bring|Rolls from the bakery|A pie nobody asked for|Green bean casserole|The cooler full of drinks
+Holidays|The Thanksgiving dish {P} volunteers to bring|Rolls from the bakery|A pie nobody asked for|Green bean casserole|The cooler full of drinks [US]
 Holidays|{P}'s New Year's Eve plan|Asleep by 9:30|A big party downtown|Fireworks on the porch|Counting down in pajamas
-Holidays|{P}'s favorite part of the Fourth of July|The fireworks|The hot dogs|The parade|The first swim of the year
+Holidays|{P}'s favorite part of the Fourth of July|The fireworks|The hot dogs|The parade|The first swim of the year [US]
 Holidays|{P}'s Valentine's Day tradition|Chocolates for everyone|Cards for the whole class|Pizza and a movie|Quietly eating the leftover candy
-Holidays|The Easter basket {P} would fill|Chocolate eggs|Jelly beans|Something with a big bow|Whatever is left in the pantry
-Holidays|{P}'s favorite Halloween candy|Chocolate bars|Gummy worms|Peanut butter cups|Those tiny boxes of raisins
-Holidays|{P}'s Thanksgiving nap spot|The recliner|The couch|Under the dining table|Anywhere near the pie
+Holidays|The Easter basket {P} would fill|Chocolate eggs|Jelly beans|Something with a big bow|Whatever is left in the pantry [US]
+Holidays|{P}'s favorite Halloween candy|Chocolate bars|Gummy worms|Peanut butter cups|Those tiny boxes of raisins [US]
+Holidays|{P}'s Thanksgiving nap spot|The recliner|The couch|Under the dining table|Anywhere near the pie [US]
 Holidays|On Halloween night, {P} would most likely be|Handing out candy|Trick-or-treating in a big group|Watching scary movies|In bed by eight
 Holidays|{P}'s Christmas morning style|Up before anyone else|Sleeping in, then coffee|One gift at a time, very slowly|Breakfast in pajamas, no hurry
-Holidays|On the day after Thanksgiving, {P} is|Shopping before sunrise|Eating leftovers for breakfast|Watching a parade replay|Still asleep at noon
-Holidays|{P}'s most likely holiday disaster|Burning the rolls|Losing track of the gifts|Forgetting the cranberry sauce|Hiding in the pantry
+Holidays|On the day after Thanksgiving, {P} is|Shopping before sunrise|Eating leftovers for breakfast|Watching a parade replay|Still asleep at noon [US]
+Holidays|{P}'s most likely holiday disaster|Burning the rolls|Losing track of the gifts|Forgetting the cranberry sauce|Hiding in the pantry [US]
 Holidays|The holiday lights {P} would put up|Plain white and twinkly|Every color at once|Blinking, wild and loud|A single string, sadly
 Holidays|The holiday movie {P} watches every year|A cartoon classic|A cozy romance|An action movie with explosions|One with a talking snowman
-Holidays|The holiday {P} would celebrate on the moon|Halloween|Thanksgiving|Somebody's birthday|All of them at once
-Holidays|{P}'s favorite holiday cookie|Gingerbread people|Sugar cookies with sprinkles|Peanut butter blossoms|Burnt on the bottom, eaten anyway
+Holidays|The holiday {P} would celebrate on the moon|Halloween|Thanksgiving|Somebody's birthday|All of them at once [US]
+Holidays|{P}'s favorite holiday cookie|Gingerbread people|Sugar cookies with sprinkles|Peanut butter blossoms|Burnt on the bottom, eaten anyway [US]
 Holidays|In Santa's workshop, {P} would be|Building toys|Wrapping|Feeding the reindeer|Testing the cookies
 Holidays|{P} finds a present with their name on it, a week early|Waits like an angel|Shakes it gently|Peeks and rewraps it|Practices a surprised face
 Holidays|{P} on Christmas Eve|Too excited to sleep|Still wrapping|Listening for hooves|Asleep by eight
-Holidays|Which Halloween candy {P} trades away|Anything sour|Anything with coconut|Licorice|None. Hands off
-Holidays|{P}'s job at Thanksgiving|Cooking|Setting the table|Taste testing|Starting the nap
+Holidays|Which Halloween candy {P} trades away|Anything sour|Anything with coconut|Licorice|None. Hands off [US]
+Holidays|{P}'s job at Thanksgiving|Cooking|Setting the table|Taste testing|Starting the nap [US]
 Holidays|{P}'s New Year's resolution lasts|All year|Until February|About three days|{P} doesn't make them
 Holidays|At midnight on New Year's Eve, {P} is|Counting down loudly|Hugging everyone|Banging pots and pans|Snoring
 Holidays|When the fireworks start, {P}|Oohs and aahs|Waves a sparkler|Keeps the dog calm|Covers both ears
 Holidays|{P} on April Fools' Day|Master prankster|Falls for everything|Trusts nobody|Forgets what day it is
 Holidays|{P} on an egg hunt|Fast and fierce|Helps the little ones|Finds last year's egg|Eats while hunting
-Holidays|How early {P} is ready for holiday music|All year round|The day after Halloween|After Thanksgiving|December 24, at most
+Holidays|How early {P} is ready for holiday music|All year round|The day after Halloween|After Thanksgiving|December 24, at most [US]
 Holidays|The ornament {P} loves most is|The oldest one|The sparkliest one|One a child made|The one the cat broke
 Holidays|If {P} got a gift they already have|Acts delighted|Says so, kindly|Now there are two. Great!|Gives it back next year
 Holidays|{P} building a gingerbread house|Follows the plan|Too much frosting|Uses it all for the roof|Eats the front door
 Holidays|What {P} would leave out for Santa|Cookies and milk|A thank-you note|Carrots for the reindeer|A list of corrections
 Holidays|A holiday invented by {P} would be all about|Pajamas|Pancakes|Pets|Peace and quiet
-Holidays|{P} and an ugly holiday sweater|Has several|Wears it for the photo|Only if it lights up|What do you mean, ugly?
+Holidays|{P} and an ugly holiday sweater|Has several|Wears it for the photo|Only if it lights up|What do you mean, ugly? [US]
 Holidays|{P}'s holiday decorating style|Tasteful and simple|Every light in the store|Homemade crafts|Still up from last year
 Holidays|When does {P} start holiday shopping?|Summer|Early November|The week of|The gas station, last minute
-Holidays|Stockings are stuffed! What does {P} dig for first?|Candy|Tiny toys|The orange in the toe|Whatever is in yours
+Holidays|Stockings are stuffed! What does {P} dig for first?|Candy|Tiny toys|The orange in the toe|Whatever is in yours [US]
 Holidays|{P} has a secret present hidden. Where?|Back of the closet|Under the bed|Somewhere so good it's lost|In plain sight with a blanket
 Holidays|After the big holiday meal, {P} will|Take a nap|Go for a walk|Help with dishes|Go back for seconds
 Holidays|Someone hands {P} a lit sparkler. {P}|Writes their name in the air|Holds it at arm's length|Hands them out to everyone|Prefers to clap from the porch
-Holidays|{P} finds a rock-hard jelly bean from last spring|Eats it anyway|Tosses it|Saves it as a relic|Offers it to a friend
+Holidays|{P} finds a rock-hard jelly bean from last spring|Eats it anyway|Tosses it|Saves it as a relic|Offers it to a friend [US]
 Holidays|When carols start playing, {P}|Belts out every word|Hums along|Makes up new lyrics|Asks if it's too early
-Holidays|Carving pumpkins, {P} makes|A classic toothy grin|A detailed masterpiece|A lopsided surprise|A big mess, then gives up
-Holidays|The turkey is running two hours late. {P}|Puts out appetizers|Keeps peeking in the oven|Starts a card game|Eats pie first
-Holidays|Trick-or-treat candy rules: {P} will|Ration it for months|Trade for favorites|Eat it all in one night|Collect a parent tax
-Holidays|The gift exchange has one great prize. {P}|Steals it without mercy|Lets someone else enjoy it|Plots a clever trade|Ends up with a candle
+Holidays|Carving pumpkins, {P} makes|A classic toothy grin|A detailed masterpiece|A lopsided surprise|A big mess, then gives up [US]
+Holidays|The turkey is running two hours late. {P}|Puts out appetizers|Keeps peeking in the oven|Starts a card game|Eats pie first [US]
+Holidays|Trick-or-treat candy rules: {P} will|Ration it for months|Trade for favorites|Eat it all in one night|Collect a parent tax [US]
+Holidays|The gift exchange has one great prize. {P}|Steals it without mercy|Lets someone else enjoy it|Plots a clever trade|Ends up with a candle [US]
 Holidays|Hanging the outdoor lights, {P}|Plans it like an engineer|Wings it|Untangles for an hour|Holds the ladder and watches
-Holidays|The holiday {P} would make twice a year|Christmas|Halloween|Thanksgiving|Their own birthday
+Holidays|The holiday {P} would make twice a year|Christmas|Halloween|Thanksgiving|Their own birthday [US]
 Holidays|A fruitcake arrives at the door. {P} will|Happily have a slice|Regift it|Use it as a doorstop|Ask what exactly it is
 Holidays|Guessing what's in a wrapped box, {P} is|Always right|Way off|A sneaky peeker|Determined to be surprised
-Holidays|The first snow arrives. {P} will|Rush outside|Make hot cocoa|Take photos from the window|Start counting days to spring
+Holidays|The first snow arrives. {P} will|Rush outside|Make hot cocoa|Take photos from the window|Start counting days to spring [US]
+Holidays|It's September 1. {P}|Is already playing Christmas songs|Has the tree up by dinner|Says it's too early, then hums along|Starts listing who owes them a gift [PH]
+Holidays|Nine mornings of simbang gabi. {P}|Completes all nine|Makes it to three, tops|Goes on the last one and looks proud|Is really there for the bibingka [PH]
+Holidays|{P}'s order at the stall after simbang gabi|Bibingka with extra salted egg|Puto bumbong with lots of coconut|Hot salabat for the cold morning|One of everything, to go [PH]
+Holidays|At noche buena, {P}'s plate fills up first with|Hamon and queso de bola|Sweet spaghetti with hotdogs|Lumpiang shanghai, a whole tower|Fruit salad, before any real food [PH]
+Holidays|Monito-monita theme: "something soft." {P} brings|A fluffy pillow|A good morning towel|A bag of marshmallows|Fresh pandesal, still warm [PH]
+Holidays|{P} gets a mug at monito-monita, again|Loves it anyway|Adds it to the mug collection|Wraps it up for next year|Gave a mug too, so it's fair [PH]
+Holidays|In a caroling group, {P} is the one who|Shakes the bottle cap tambourine|Sings loudest and knows half the words|Holds the money can very seriously|Runs first when the dog barks [PH]
+Holidays|Christmas Day, and the inaanaks are at the gate. {P}|Has crisp new bills ready|Hands out candy and big hugs|Asks each one to sing first|Is suddenly "not home" [PH]
+Holidays|The parol {P} makes for the school contest|Capiz, fancy enough for a museum|Bamboo and papel de hapon, a classic|All recycled straws and bottles|Secretly made by the whole family [PH]
+Holidays|{P}'s noisemaker on New Year's Eve|The longest torotot on the street|Lola's best kaldero and a ladle|Cans tied behind a bike|Just screaming, it's free [PH]
+Holidays|There must be 12 round fruits for New Year. {P}|Finds all 12 at the palengke|Counts one bunch of grapes as 12|Adds a basketball to the table|Eats number 7 before midnight [PH]
+Holidays|{P}'s lucky outfit for media noche|Polka dots from head to toe|Pajamas, but round buttons count|Red, with pockets full of coins|Whatever is clean on December 31 [PH]
+Holidays|On the day of the town fiesta, {P}|Eats at five different houses|Cooks for a hundred visitors|Follows the marching band around|Naps between lunch and more lunch [PH]
+Holidays|In the Santacruzan parade, {P} would be|Reyna Elena, waving like a star|The escort sweating in a barong|Holding up the flower arch|Taking 400 photos from the side [PH]
+Holidays|When the family spends Undas at the cemetery, {P}|Brings enough food for three families|Makes a ball out of candle wax|Tells the ghost stories|Gets lost looking for the right row [PH]
+Holidays|Everyone must dance at the Christmas party. {P}|Is the choreographer|Is front and center, big smile|Hides in the back row|Learned the steps five minutes ago [PH]
+Holidays|Jose Mari Chan starts playing at the mall. {P}|Sings along, every single word|Gets goosebumps, it's Christmas!|Suddenly remembers the gift list|Checks the calendar: it's still August [PH]
+Holidays|The fiesta game {P} would win|Palosebo, right to the top|Sack race, by a mile|Hitting the palayok blindfolded|Pabitin, thanks to long arms [PH]
+Holidays|At Sinulog or Ati-Atihan, you'd find {P}|Dancing in the street all day|Covered in face paint|Hunting for lechon|Watching from a window with a fan [PH]
+Holidays|It's the Holy Week long weekend. {P} is|At the beach with everybody else|Home in the quiet, empty city|In the province with the lolas|Still stuck in the traffic going out [PH]
+Holidays|It's January and there's still queso de bola. {P}|Puts it in the pandesal|Bakes it into ensaymada|Rolls it across the floor|Eats it plain, slice by slice [PH]
+Holidays|{P}'s part in the Buwan ng Wika program|Reciting a very dramatic poem|Dancing tinikling without a scratch|Modeling the barong or baro't saya|Bringing the kakanin [PH]
+Holidays|Waiting for noche buena at midnight, {P}|Is wide awake and playing cards|Falls asleep at ten on the sofa|Keeps "tasting" the hamon|Asks what time it is every five minutes [PH]
+Holidays|Christmas Day means film festival movies. {P} picks|The silly comedy|The horror one, on Christmas!|The family drama, tissues ready|Whichever has the shortest line [PH]
+Holidays|In the Philippines, kids jump at midnight on New Year to grow taller. {P} would|Jump the highest of all|Jump from the sofa for extra inches|Jump while holding a snack|Say "I'm tall enough" and sit
+Holidays|On the holiday video call with faraway family, {P}|Shows only a forehead|Passes the phone to everyone|Talks loud enough to skip the phone|Gives a tour of all the food
+Holidays|The camera timer is set for the holiday photo. {P}|Sets it, then sprints|Blinks every time|Asks for "one more, wacky!"|Is still chewing
+Holidays|Time to open gifts. {P} and the wrapping paper|Folds it to use again|Makes a giant paper ball|Wears the ribbons|Still hasn't torn theirs, too pretty
+Holidays|In a secret gift swap, {P}|Never gets found out|Tells someone within an hour|Leaves way too many clues|Forgets whose name they picked
+Holidays|{P} hosts the holiday party. The guests remember|The mountain of food|The games with silly prizes|The music, very loud|Being sent home with leftovers
 Brave or Chicken?|{P} would rather|Ride the roller coaster twice|Eat a worm on a dare|Sing a solo in front of everyone|Stay home with a good book
 Brave or Chicken?|When the lights go out, {P}|Grabs a flashlight and goes looking|Yells for help from the couch|Starts telling ghost stories|Keeps doing their thing
 Brave or Chicken?|{P}'s bravest move on the playground|Going down the tallest slide|Hanging upside down from the bars|Jumping off the highest platform|Sitting on the swings all day
@@ -401,7 +466,7 @@ Brave or Chicken?|{P} spots a snake on the trail|Takes a photo from far away|Wal
 Brave or Chicken?|{P} walks onstage in front of a crowd|Waves to everyone right away|Forgets all the words, then laughs|Does a silly dance instead|Gets shaky, but finishes strong
 Brave or Chicken?|A mouse runs across the kitchen floor, and {P}|Hops up onto a chair|Grabs a broom|Stays calm and tracks where it went|Screams and shuts the door
 Brave or Chicken?|The scariest movie {P} will watch|Anything with zombies|Something with friendly ghosts|A mystery with a twist|Only cartoons, thank you
-Brave or Chicken?|Facing a big pile of leaves, {P}|Dives in headfirst|Jumps in with a big yell|Tests the depth with one foot|Stands at the edge and admires it
+Brave or Chicken?|Facing a big pile of leaves, {P}|Dives in headfirst|Jumps in with a big yell|Tests the depth with one foot|Stands at the edge and admires it [US]
 Brave or Chicken?|Asked to climb the tall tree, {P}|Climbs to the very top|Climbs halfway, then waves|Asks for a ladder|Happily supervises from the ground
 Brave or Chicken?|A weird noise in the night. {P}|Goes to look|Sends somebody else|Hides under the blanket|Snores right through it
 Brave or Chicken?|One night in a haunted house. {P} would|Go ghost hunting|Stay awake all night|Leave after ten minutes|Ask the ghost to keep it down
@@ -432,6 +497,10 @@ Brave or Chicken?|{P} has to ask a stranger for directions|Easy, they love chatt
 Brave or Chicken?|Riding a horse for the first time, {P}|Yells giddy up|Sits very still|Talks sweetly to the horse|Stays with the pony rides
 Brave or Chicken?|A glass floor at the top of a tower? {P} will|Jump on it|Step out slowly|Look only at the ceiling|Hug the nearest wall
 Brave or Chicken?|Who checks under the bed? {P} says|I've got this|Let's go together|Send in the cat|What bed? I sleep on top
+Brave or Chicken?|The ipis can fly! {P}|Takes aim with one tsinelas|Leaves the house to the ipis|Stands on a chair and screams|Catches it calmly with a tabo [PH]
+Brave or Chicken?|Someone hands {P} a warm balut|Slurps, salts and finishes it|Eats it with both eyes shut|Only drinks the soup|Passes it on, very politely [PH]
+Brave or Chicken?|Walking past a big old balete tree at night, {P}|Whispers "Tabi-tabi po"|Runs and doesn't look back|Tells everyone who lives in it|Stops for a selfie [PH]
+Brave or Chicken?|The neighbor's rooster is staring at {P}. {P}|Stares right back|Crosses the street|Offers it some rice|Crows first
 If They Were a...|If {P} were a kind of sandwich|Peanut butter and jelly|Grilled cheese|Turkey on rye|An ice cream sandwich
 If They Were a...|If {P} were a kind of dinosaur|A T. rex|A Triceratops|A friendly brontosaurus|A stegosaurus with a big plate
 If They Were a...|If {P} were a kind of hat|A baseball cap|A cowboy hat|A party hat|A woolly beanie
@@ -476,9 +545,15 @@ If They Were a...|If {P} were a snack food|A crunchy pretzel|A soft warm cookie|
 If They Were a...|If {P} were a room in a house|The warm kitchen|The comfy den|The busy playroom|The mysterious attic
 If They Were a...|If {P} were a kind of boat|A speedy jet ski|A peaceful canoe|A pirate ship|A giant inflatable duck
 If They Were a...|If {P} were a sea creature|A playful dolphin|A slow wise turtle|A shy hermit crab|An octopus doing eight things
-If They Were a...|If {P} were a month of the year|Cozy December|Fresh April|Sizzling July|Spooky October`
-    .split('\n')
-    .map(l => {
-      const [cat, q, ...opts] = l.split('|');
-      return { cat, q, opts };
-    });
+If They Were a...|If {P} were a month of the year|Cozy December|Fresh April|Sizzling July|Spooky October [US]
+If They Were a...|If {P} were a jeepney decoration|The shiny horse on the hood|The sign with all the family names|The colorful lights inside|The horn that plays a whole song [PH]
+If They Were a...|If {P} were a merienda|Turon, crunchy outside, sweet inside|Pancit, long and good for sharing|Champorado with tuyo, a surprise|Ginataan, warm and full of everything [PH]
+If They Were a...|If {P} were something sold at a sari-sari store|A sachet of 3-in-1 coffee|Candy, given as your change|Ice, ready for any party|A mosquito coil, quiet but useful [PH]
+If They Were a...|If {P} were a Filipino fruit|Mango, everybody's favorite|Durian, unforgettable|Calamansi, small but powerful|Rambutan, wild hair and very sweet [PH]
+If They Were a...|If {P} were an umbrella|Huge, with room for everyone|Tiny, but always in the bag|Flips inside out in the wind|The one always left on the bus`,
+  l => {
+    const [cat, q, ...opts] = l.split('|');
+    return { cat, q, opts };
+  },
+  x => x.q
+);
