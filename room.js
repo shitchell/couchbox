@@ -421,6 +421,12 @@ module.exports = function createRoom(options) {
 
   // ---- what phones can send. Returning a text shows it to the sender as an error.
   const named = name => S.players.find(p => !p.out && p.name.toLowerCase() === name.toLowerCase());
+  // Mom -> Mom 2
+  function freeName(name) {
+    let n = 2;
+    while (named(name.slice(0, 10) + ' ' + n)) n++;
+    return name.slice(0, 10) + ' ' + n;
+  }
   const isFull = () => S.players.filter(p => !p.out).length >= COLORS.length;
   // Drops a bot, even in the middle of a game, but rather one that has left. Without bots, whoever has been away the longest. A bot
   // can't push out anybody except a bot that has left.
@@ -465,6 +471,13 @@ module.exports = function createRoom(options) {
       if (!name) return say('Type your name first');
       p = named(name);
       if (p && (online(p) || me || p.run || !!p.bot !== bot)) return say('Somebody already has that name');
+      // At home, typing your name again is enough to be yourself, on a new phone for instance. A stranger could be anybody, so they
+      // never get somebody else's seat and key: only the name, once its owner has been away for long enough.
+      if (p && ws.net !== 'lan') {
+        if (around(p)) return say('Somebody already has that name');
+        p.name = freeName(p.name);
+        p = null;
+      }
       if (!p) {
         if (isFull() && !makeRoom(name, bot)) return say('The room is full');
         p = seat({ id: me ? me.id : randomHex(4), token: me ? me.token : randomHex(12), name, ...(bot && { bot }) });

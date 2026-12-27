@@ -65,7 +65,7 @@ const hosts = c => c.view.settings.room !== null;
   r.wait(20000);
   const { id } = r.p('Bob');
   assert.equal(r.bot('bob').error, 'Somebody already has that name');
-  const again = [r.join('bob'), r.bot('Robo')];
+  const again = [r.join('bob', { net: 'lan' }), r.bot('Robo')];
   assert(!again[0].error && !again[1].error);
   assert.equal(r.p('Bob').id, id);
   assert.equal(r.p('Bob').bot, undefined);

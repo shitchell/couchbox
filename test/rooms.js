@@ -186,6 +186,31 @@ run(async cleanup => {
   assert(listed.me && listed.me.id !== 'bbbbbbbb' && typeof listed.me.id === 'string', 'joined with a list for an id');
   await listed.close();
 
+  // Codes can't be tried as a TV either, and the limit counts a whole block of IPv6 networks.
+  const tries = async (ip, hello) => {
+    const c = await visit(ip, hello('QQQQ'));
+    for (let i = 0; i < 20; i++) c.say(hello('QQQQ'));
+    await sleep(300);
+    c.say(hello(tvB.code));
+    await sleep(300);
+    return c;
+  };
+  const asTv = await tries('192.0.2.20', code => ({ t: 'tv', code }));
+  assert(
+    asTv.errors.some(e => /Too many/.test(e)),
+    'a TV can try as many codes as it likes'
+  );
+  assert(!asTv.view.lobby && asTv.code !== tvB.code, 'a TV got in by guessing');
+  const watcher = await tries('192.0.2.21', code => ({ t: 'tv', code, bot: true }));
+  assert(watcher.code !== tvB.code, 'got in by calling itself a bot');
+  for (let i = 0; i < 16; i++) await (await phone('2001:db8:7:' + i.toString(16) + '::1', 'QQQQ', 'Eve')).close();
+  const hopper = await phone('2001:db8:7:ff::1', tvB.code, 'Eve');
+  assert(/Too many/.test(hopper.errors[0]), 'changing IPv6 networks got around the limit');
+  assert(
+    !(await phone('2001:db8:8:1::1', 'QQQQ', 'Eve')).errors.some(e => /Too many/.test(e)),
+    'other people are limited too'
+  );
+
   // Old rooms are forgotten; the one from before there were many is brought in.
   const old = s.codes()[0];
   await sleep(100);

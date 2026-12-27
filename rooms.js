@@ -6,6 +6,7 @@ const fs = require('fs'),
   crypto = require('crypto'),
   createRoom = require('./room'),
   say = require('./games/say'),
+  { area } = require('./net'),
   limiter = require('./limits');
 const HOUR = 36e5,
   IDLE = 10 * 60000, // out of memory after this long empty
@@ -83,6 +84,10 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
       return bots.length ? [{ code: r.code, bots }] : [];
     });
   }
+  // Who a limit counts. One customer can have a whole /48 of IPv6 networks, so changing to another of those doesn't help.
+  const whose = ws => (String(ws.net).includes(':') ? area(ws.net).net : ws.net),
+    tooManyCodes = ws => ws.net !== LAN && wrongCodes.full(whose(ws)),
+    TOO_MANY = say('Too many wrong codes. Wait a few minutes and try again.');
   function find(text) {
     const code = String(text || '')
       .toUpperCase()
@@ -91,10 +96,10 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
     return rooms.get(code) || (fs.existsSync(file(code)) ? open(code) : null);
   }
   function create(ws) {
-    if (ws.net !== LAN && newRooms.full(ws.net)) return say('That’s a lot of new rooms! Try again in an hour.');
+    if (ws.net !== LAN && newRooms.full(whose(ws))) return say('That’s a lot of new rooms! Try again in an hour.');
     const codes = allCodes();
     if (codes.length >= MAX_ROOMS) return say('The server is full right now. Try again later.');
-    newRooms.hit(ws.net);
+    newRooms.hit(whose(ws));
     let code;
     do code = randomCode();
     while (codes.includes(code) || rooms.has(code));
@@ -121,7 +126,9 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
 
   // A TV comes back to the room it had, shows one it was given the code for, or gets a new one.
   function attachTv(ws, m) {
+    if (m.code && tooManyCodes(ws)) return send(ws, { t: 'err', m: TOO_MANY }, m);
     const known = find(m.code);
+    if (m.code && !known) wrongCodes.hit(whose(ws));
     let room = known;
     if (!room && !m.fresh) {
       const near = ws.net === LAN ? allCodes().map(find) : withTvOn(ws.net),
@@ -142,8 +149,7 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
     send(ws, { t: 'room', code: room.code });
   }
   function attachPhone(ws, m) {
-    if (ws.net !== LAN && wrongCodes.full(ws.net))
-      return say('Too many wrong codes. Wait a few minutes and try again.');
+    if (tooManyCodes(ws)) return TOO_MANY;
     // Phones from before rooms existed only have a token. Looking for it opens every room, so that's only for people at home.
     const room = m.code
       ? find(m.code)
@@ -153,7 +159,7 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
             .find(r => r.hasToken(m.token))
         : null;
     if (!room) {
-      wrongCodes.hit(ws.net);
+      wrongCodes.hit(whose(ws));
       return say('Wrong code. Check the TV!');
     }
     const error = room.join(ws, m);
