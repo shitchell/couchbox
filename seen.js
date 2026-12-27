@@ -23,17 +23,25 @@ function clean(raw) {
   const out = {},
     now = toMinute(Date.now());
   if (raw && typeof raw === 'object' && !Array.isArray(raw))
-    for (const [id, minute] of Object.entries(raw))
+    for (const id of Object.keys(raw)) {
+      const minute = raw[id];
       if (/^[0-9a-f]{8}$/.test(id) && Number.isInteger(minute) && minute > 0) out[id] = Math.min(minute, now);
+    }
   return out;
 }
 function newest(items) {
-  const all = Object.entries(items);
+  const all = Object.keys(items);
   if (all.length <= MAX) return items;
-  return Object.fromEntries(all.sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, MAX));
+  const out = {};
+  for (const id of all.sort((a, b) => items[b] - items[a] || (a < b ? -1 : 1)).slice(0, MAX)) out[id] = items[id];
+  return out;
 }
 // What's in a that b doesn't have, or has an older minute for.
-const newer = (a, b) => Object.fromEntries(Object.entries(a).filter(([id, minute]) => !(b[id] >= minute)));
+function newer(a, b) {
+  const out = {};
+  for (const id of Object.keys(a)) if (!(b[id] >= a[id])) out[id] = a[id];
+  return out;
+}
 
 function createMemory(file) {
   const people = {}; // player id -> {item id: minute they last saw it}
@@ -58,8 +66,8 @@ function createMemory(file) {
     bring(id, raw) {
       const theirs = clean(raw),
         had = of(id),
-        both = newest({ ...had, ...newer(theirs, had) });
-      if (Object.keys(newer(both, had)).length) set(id, both);
+        news = newer(theirs, had);
+      if (Object.keys(news).length) set(id, { ...had, ...news });
       return newer(of(id), theirs);
     },
     // Forget everybody else.
