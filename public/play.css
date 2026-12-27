@@ -57,6 +57,9 @@ body {
 #status #timer {
   margin-right: var(--phone-space-2);
 }
+#timer.gone {
+  display: none; /* or it could still push the points to a second row */
+}
 #score {
   position: relative;
   width: auto;

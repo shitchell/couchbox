@@ -52,6 +52,21 @@ browserTest(async ({ server, browser, open, phone, tv, state }) => {
     return p;
   };
 
+  // The clock comes and goes slowly, and leaves nothing behind.
+  async function fades(p, on, what) {
+    const look = () =>
+      p.evaluate(() => {
+        showTime();
+        const { opacity, visibility, display, transitionProperty } = getComputedStyle($('timer'));
+        return { opacity: +opacity, seen: visibility === 'visible' && display !== 'none', transitionProperty };
+      });
+    const first = await look();
+    assert(first.transitionProperty.includes('opacity'), what + ': no transition');
+    await sleep(500);
+    const { opacity, seen } = await look();
+    assert.deepEqual([opacity, seen], on ? [1, true] : [0, false], what);
+    return first;
+  }
   // ---- the bar: the horn exactly in the middle, and nothing cut off or on top of something else
   for (const options of [SMALL, { ...PHONE, viewport: { width: 375, height: 600 } }, PHONE]) {
     const p = await fake(options),
@@ -110,11 +125,11 @@ browserTest(async ({ server, browser, open, phone, tv, state }) => {
           }
         }
     // A breather has no clock, but does say it's paused.
-    const timer = () => p.evaluate(() => (showTime(), [getComputedStyle($('timer')).display, $('timer').textContent]));
     await p.show({ me: ME, score: 5, title: 'x' }, { breather: true });
-    assert.equal((await timer())[0], 'none');
+    await fades(p, false, 'a breather');
     await p.show({ me: ME, score: 5, title: 'x' }, { breather: true, paused: true });
-    assert.deepEqual((await timer()).slice(1), ['Paused']);
+    await fades(p, true, 'paused');
+    assert.equal(await p.textContent('#timer'), 'Paused');
     await p.context().close();
   }
 
@@ -314,7 +329,10 @@ browserTest(async ({ server, browser, open, phone, tv, state }) => {
   const top = () =>
     t.evaluate(() => {
       showTime();
-      const shown = id => getComputedStyle($(id)).display !== 'none' && $(id).textContent;
+      const shown = id =>
+        getComputedStyle($(id)).display !== 'none' &&
+        (id !== 'timer' || $(id).classList.contains('on')) &&
+        $(id).textContent;
       return {
         time: shown('timer'),
         icon: !!document.querySelector('#timer svg'),
@@ -323,6 +341,14 @@ browserTest(async ({ server, browser, open, phone, tv, state }) => {
         drawn: window.drawn,
       };
     });
+  await t.show({ ...round, bets: 0 }, { breather: true });
+  await fades(t, false, 'a TV that opens without a countdown');
+  await t.show({ ...round, bets: 0 });
+  const half = await fades(t, true, 'a countdown on the TV');
+  assert(half.opacity < 1, 'it appeared at once');
+  await t.show({ ...round, bets: 0 }, { breather: true });
+  assert((await fades(t, false, 'the end of a countdown')).opacity > 0, 'it was gone at once');
+  assert.equal(await t.textContent('#timer'), '88', 'the time changed while it faded');
   await t.show({ ...round, bets: 0 });
   assert.deepEqual(await top(), { time: '88', icon: true, bets: false, jump: false, drawn: undefined });
   await t.evaluate(() => {

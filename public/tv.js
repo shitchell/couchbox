@@ -659,7 +659,11 @@ function showTime() {
   var s = net.left(),
     t = $('timer');
   showClock(s, T('PAUSED'));
-  t.className = 'tag' + (s === 'II' ? ' paused' : s !== null && s <= 10 ? ' low' : '');
+  if (s !== null) {
+    // Not while it fades out: it would change its looks on the way.
+    t.classList.toggle('paused', s === 'II');
+    t.classList.toggle('low', s <= 10);
+  }
   if (s !== lastSec && s > 0 && s <= 5) tone(880, 0.08);
   lastSec = s;
 }

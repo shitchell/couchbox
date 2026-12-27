@@ -45,6 +45,18 @@ html {
   padding: 0.1em 0.4em;
   white-space: nowrap;
 }
+#timer {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s,
+    visibility 0s 0.3s;
+}
+#timer.on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.3s;
+}
 .tag .icon {
   flex: none;
   width: 0.95em;

@@ -172,14 +172,28 @@ function connect(hello, onmsg) {
   open();
   return api;
 }
-// What's left on the clock (net.left()), next to its icon. paused: the word for that.
+// What's left on the clock (net.left()), next to its icon. paused: the word for that. It fades in, and fades out with the last time
+// still on it; after that it takes no space ("gone", which each page can use).
+var clockGoes = null;
 function showClock(s, paused) {
   var t = $('timer'),
     text = s === null ? '' : s === 'II' ? paused : String(s);
   if (!t.firstChild) put(t, icon('clock'), document.createTextNode(''));
-  if (t.lastChild.nodeValue === text) return;
-  t.lastChild.nodeValue = text;
-  t.style.display = text ? '' : 'none';
+  if (text) {
+    if (t.lastChild.nodeValue !== text) t.lastChild.nodeValue = text;
+    clearTimeout(clockGoes);
+    clockGoes = null;
+    if (t.classList.contains('gone')) {
+      t.classList.remove('gone');
+      t.offsetWidth; // or it would appear at once
+    }
+    t.classList.add('on');
+  } else if (!clockGoes) {
+    t.classList.remove('on');
+    clockGoes = setTimeout(function () {
+      t.classList.add('gone');
+    }, 300);
+  }
 }
 var maps = {};
 // Draws on cv once the map is here. Until it is, cv says so, and we keep trying while cv is on the page.
