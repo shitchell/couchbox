@@ -86,7 +86,8 @@ run(async cleanup => {
     await ann.ready(2);
   }
   assert.deepEqual(bots(), before, 'the bots lost their seats');
-  assert.equal(server.log().match(/!! the bots stopped/g).length, 2);
+  const stops = () => server.log().match(/!! the bots stopped/g).length;
+  await until(() => stops() === 2, 'the log'); // it comes through a pipe, so maybe a moment later
 
   // Strangers: 5 for a network, and not too many for all of them together.
   const stranger = async ip => {
