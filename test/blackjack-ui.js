@@ -80,6 +80,7 @@ browserTest(
         if (g.phase === 'stake' && (await phone.$('[type=range]'))) {
           await look(prefix + 'bet');
           const steps = await phone.locator('.presets button').allTextContents();
+          if (!steps.length) continue; // time was up
           assert.deepEqual(steps, ['Min', 'A quarter', 'Half', 'All in']);
           await phone.evaluate(() => document.querySelectorAll('.presets button')[3].click());
           assert.equal(

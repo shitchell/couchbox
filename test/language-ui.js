@@ -20,9 +20,11 @@ const PH = { ...PHONE, locale: 'fil-PH' },
 async function forms(page, { allTaglish, allEnglish, fits }) {
   await page.evaluate(() => {
     net.send = () => true;
+    const real = draw;
+    window.draw = () => {}; // or the server's next word about the rooms nearby puts the join page in place of what we show
     window.show = v => {
       relabel();
-      draw((window.view = { me: { name: 'Ate', color: '#e6194b', icon: 'cat' }, score: 0, ...v }));
+      real((window.view = { me: { name: 'Ate', color: '#e6194b', icon: 'cat' }, score: 0, ...v }));
     };
   });
   // look: what has to stay the same

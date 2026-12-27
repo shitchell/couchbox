@@ -60,7 +60,7 @@ async function server(cleanup) {
   }
 
   const tv = await visit(HOST, { t: 'tv' });
-  await until(() => tv.code, 'the room'); // on a busy machine that takes longer than visit() waits
+  await until(() => tv.code, 'a room');
   const join = (ip, name) => visit(ip, { t: 'join', code: tv.code, name }),
     ann = await join(HOST, 'Annabel'),
     bob = await join(HOST, 'Bob');
