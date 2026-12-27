@@ -152,6 +152,8 @@ function textForm(m, i) {
 
 function drawForm(m, d) {
   var cv = el('canvas', 'pad'),
+    box = el('div', 'drawing'),
+    tools = el('div', 'tools'),
     inks = el('div', 'inks'),
     list = draft('art', d.key) || [],
     ink = draft('ink', d.key) || 0,
@@ -208,8 +210,7 @@ function drawForm(m, d) {
       put(inks, b);
     });
   put(
-    m,
-    cv,
+    tools,
     inks,
     put(
       el('div', 'pair'),
@@ -222,6 +223,10 @@ function drawForm(m, d) {
       })
     )
   );
+  put(m, put(box, cv, tools));
+  fitted(function () {
+    fitDrawing(box, cv, tools);
+  });
   redraw();
   pad = {
     sent: false,
@@ -309,10 +314,9 @@ function openProfile() {
   name.maxLength = 12;
   name.autocomplete = 'off';
   // What's chosen so far is kept above, because this is drawn again when the language changes.
-  openModal(function profile(v) {
+  openModal(function () {
     var swatches = el('div', 'swatches'),
-      grid = el('div', 'faces'),
-      from = mySetting(v, 'from');
+      grid = el('div', 'faces');
     name.setAttribute('aria-label', T('Your name'));
     Object.keys(AVATARS).forEach(function (id) {
       var b = btn(id === chosen ? 'on' : '', '', function () {
@@ -353,19 +357,6 @@ function openProfile() {
         btn('', T('Save'), function () {
           net.send({ t: 'profile', name: name.value, icon: chosen, color: color });
           closeModal();
-        }),
-        from &&
-          btn('ghost', from.label, function () {
-            openModal(fromModal, profile);
-          }),
-        btn('ghost', T('Leave this room'), function () {
-          confirmModal(function () {
-            return {
-              title: T('Leave this room?'),
-              note: T('Your points and history stay with you.'),
-              yes: T('Leave'),
-            };
-          }, leaveRoom);
         }),
       ],
       cancel: T('Cancel'),

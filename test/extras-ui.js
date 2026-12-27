@@ -1,5 +1,5 @@
 // By touch: place a bet, sabotage someone, flip a setting mid-game, leave, watch, and jump back in.
-const { assert, browserTest, join, shot, sleep, until } = require('./helpers');
+const { assert, browserTest, join, menu, shot, sleep, until } = require('./helpers');
 browserTest(async ({ state, tv, phone, bot }) => {
   await join(phone, 'Mom');
   const bots = ['Zoe', 'Guy'].map(name => bot(name));
@@ -45,8 +45,8 @@ browserTest(async ({ state, tv, phone, bot }) => {
   while (state().g.phase !== 'fight') await sleep(80);
   await phone.waitForSelector('#shop .bad');
   const low = await phone.evaluate(() => document.querySelector('#shop').getBoundingClientRect().bottom);
-  console.log('shop bottom edge at', Math.round(low), 'of 664');
-  assert(low <= 664);
+  console.log('shop bottom edge at', Math.round(low), 'of 604');
+  assert(low <= 604); // above the bar
   await shot(phone, 'extras-ui-shop');
   await phone.tap('#shop .bad');
   await shot(phone, 'extras-ui-victim');
@@ -58,7 +58,7 @@ browserTest(async ({ state, tv, phone, bot }) => {
   assert(bots[1].heard.some(x => /backwards/.test(x)));
   assert.equal(await phone.locator('#shop .bad').count(), 0);
   console.log('sabotage by touch: ok, bank', s.players[0].bank);
-  await phone.tap('text=Settings');
+  await menu(phone, 'Settings');
   await phone.tap('.switch:has-text("Sabotage")');
   await sleep(300);
   assert.equal(state().settings.sabotage, false);
@@ -68,11 +68,11 @@ browserTest(async ({ state, tv, phone, bot }) => {
   await phone.tap('text=Close');
   assert(!(await phone.isVisible('#panel')));
   console.log('sabotage switched off mid-game: ok');
-  await phone.tap('#ctl >> text=Leave game');
+  await menu(phone, 'Leave game');
   await shot(phone, 'extras-ui-leave');
   await phone.tap('text=Cancel');
   assert(!state().players[0].sit, 'left after cancelling');
-  await phone.tap('#ctl >> text=Leave game');
+  await menu(phone, 'Leave game');
   await phone.tap('[role=dialog] button:has-text("Leave")');
   await phone.waitForSelector('text=You’re watching');
   assert(state().g.b[state().players[0].id].out);

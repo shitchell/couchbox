@@ -33,7 +33,7 @@ WORDS.tl = {
   '{rank} of diamonds': '{rank} of diamonds',
   '{rank} of clubs': '{rank} of clubs',
 
-  // ---- play-bets.js: your points in the top bar, and the sheet for betting them
+  // ---- play-bets.js: your points in the bar, and the sheet for betting them
   '{n} points. Place a bet': '{n} points. Mag-bet',
   '{n} points': '{n} points',
   'Could win {n}': 'Pag nanalo: +{n}',
@@ -84,10 +84,6 @@ WORDS.tl = {
   'Color {n}, taken': 'Kulay {n}, may gumagamit na',
   You: 'Ikaw',
   Save: 'I-save',
-  'Leave this room': 'Umalis sa room na ’to',
-  'Leave this room?': 'Aalis ka sa room na ’to?',
-  'Your points and history stay with you.': 'Hindi mawawala ang points at history mo.',
-  Leave: 'Umalis',
 
   // ---- play-history.js
   '1 game': '1 game',
@@ -104,6 +100,16 @@ WORDS.tl = {
   History: 'History',
   '{games} and {wins} so far. Tap someone for details.': '{games} at {wins} so far. Mag-tap ng player para sa details.',
   'Nothing yet. Finish a game and it will show up here.': 'Wala pa. Pag may natapos kang game, lalabas ’yon dito.',
+
+  // ---- play-menu.js: the menu under your name
+  '{name}: your menu': '{name}: menu mo',
+  'Change my name, icon or color': 'Palitan ang name, icon o color ko',
+  'Where I’m from': 'Taga-saan ako',
+  Settings: 'Settings',
+  'Leave this room': 'Umalis sa room na ’to',
+  'Leave this room?': 'Aalis ka sa room na ’to?',
+  'Your points and history stay with you.': 'Hindi mawawala ang points at history mo.',
+  Leave: 'Umalis',
 
   // ---- play-map.js: Pin Drop
   'Tap the map to drop your pin': 'I-tap ang mapa para ilagay ang pin mo',
@@ -134,16 +140,14 @@ WORDS.tl = {
   'Show my cards': 'Ipakita ang cards ko',
   'Hide my cards': 'Itago ang cards ko',
 
-  // ---- play.js: settings, removing somebody, the top bar
+  // ---- play.js: settings, removing somebody, the bar
   'Where is {name} from?': 'Taga-saan si {name}?',
   'Back to automatic': 'Balik sa automatic',
   ON: 'ON',
   OFF: 'OFF',
-  'Change my name, icon or color': 'Palitan ang name, icon o color ko',
   'Just for me': 'Para sa akin lang',
   'For everyone (host only)': 'Para sa lahat (host lang)',
   'Where everyone’s from': 'Taga-saan ang bawat isa',
-  Settings: 'Settings',
   Bots: 'Mga bot',
   'For practice: games with a bot give no points or wins, and aren’t in your history.':
     'Pang-practice lang: pag may bot sa game, walang points o panalo, at wala ’yon sa history mo.',
@@ -152,7 +156,9 @@ WORDS.tl = {
   'Remove someone:': 'Magtanggal ng player:',
   'Remove {name}?': 'Tanggalin si {name}?',
   Remove: 'Tanggalin',
-  'Change your name, icon or color': 'Palitan ang name, icon o color mo',
+  'This phone': 'Phone na ’to',
+  'TV on top': 'TV sa itaas',
+  'See the TV above your controls': 'Makikita ang TV sa itaas ng controls mo',
   Honk: 'Bumusina',
   Paused: 'Naka-pause',
 

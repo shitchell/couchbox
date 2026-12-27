@@ -106,7 +106,7 @@ module.exports = function createRoom(options) {
   } = options;
   const S = loadState(file, code, log),
     removed = new Map(), // key or network of somebody the host removed -> until when. Never saved: no addresses
-    clients = new Set(), // sockets: {pid} for a phone that joined, {tv: true} for a TV
+    clients = new Set(), // sockets: {pid} for a phone that joined, {tv: true} for a TV, {tv: true, peek: true} for one on top of a phone's page
     seen = Object.fromEntries(S.players.map(p => [p.id, Date.now()])), // last time connected; after a restart, give everyone time to come back
     taps = {}, // player id -> {at, n}
     again = {}, // id of one of the host's bots -> how often we've asked for it again
@@ -136,8 +136,9 @@ module.exports = function createRoom(options) {
   // Is this a pause with nothing to do?
   const breather = () => !!(S.screen === 'menu' ? S.menu && S.menu.result : game() && S.g.breather);
   const running = () => (S.pausedAt ? null : game());
-  const someone = () => [...clients].some(ws => !ws.bot); // a person's phone, or a TV
-  const somePhone = () => [...clients].some(ws => ws.pid && !ws.bot); // a person's
+  const counts = ws => !ws.bot && !ws.peek, // bots look at the board as a TV too, and a peek is part of somebody's phone
+    someone = () => [...clients].some(counts), // a person's phone, or a TV
+    somePhone = () => [...clients].some(ws => ws.pid && !ws.bot); // a person's
   const inGame = p => !!S.g && S.g.ids.includes(p.id) && !p.sit;
   // Makes a game's choices (location, table): the host, or somebody playing if the host is sitting out.
   const lead = () => {
@@ -656,7 +657,7 @@ module.exports = function createRoom(options) {
       // Somebody at home, or on the network of the host or the TV, can come straight back, as removing them may be a mistake. So can a
       // phone that wasn't there to begin with. (The first TV: anybody with the code can open another.)
       const theirs = netOf(who),
-        tv = [...clients].find(x => x.tv && !x.bot);
+        tv = [...clients].find(x => x.tv && counts(x));
       if (theirs && theirs !== 'lan' && theirs !== ws.net && !(tv && theirs === tv.net))
         for (const key of [who.token, whose(theirs)]) removed.set(key, Date.now() + REMOVED);
       sendHome(who, say('The host removed you'), 'the host removed it');
@@ -818,24 +819,26 @@ module.exports = function createRoom(options) {
     join,
     connect(ws) {
       clients.add(ws);
-      if (!ws.bot) wakeUp();
+      if (counts(ws)) wakeUp();
       flushSoon();
     },
     disconnect(ws) {
       clients.delete(ws);
-      if (!ws.bot && !someone()) emptySince = Date.now();
+      if (counts(ws) && !someone()) emptySince = Date.now();
       const p = player(ws.pid);
       if (p) attempt('close', () => stick(p, { x: 0, y: 0 })); // don't keep rolling
       if (p && ![...clients].some(x => x.pid === p.id)) p.left = Date.now();
       ws.pid = null;
-      ws.tv = ws.bot = false;
+      ws.tv = ws.bot = ws.peek = false;
     },
     message: (ws, m) => attempt('message', () => message(ws, m)),
-    tvNets: () => [...clients].filter(ws => ws.tv && !ws.bot).map(ws => ws.net), // bots look at the board as a TV
+    tvNets: () => [...clients].filter(ws => ws.tv && counts(ws)).map(ws => ws.net),
     players: () => S.players.filter(online).length,
     hasToken: token => !!token && S.players.some(p => p.token === token),
     saved: save, // tries once more if something isn't
-    emptyFor: () => (clients.size ? 0 : Date.now() - emptySince),
+    emptyFor: () => ([...clients].some(ws => !ws.peek) ? 0 : Date.now() - emptySince),
+    // It's going out of memory. A peek that's still here has lost its phone, and would keep looking at a room that isn't there.
+    close: () => clients.forEach(ws => ws.terminate()),
     // The bots that should be playing: none while the room is asleep. They keep their seats.
     bots: () =>
       someone() || Date.now() - emptySince < PAUSE_AFTER

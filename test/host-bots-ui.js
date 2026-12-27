@@ -1,5 +1,5 @@
 // By touch: somebody alone adds two bots in the settings, plays a whole game for three, and removes them. Nothing they had changes.
-const { assert, browserTest, join, PHONE, shot, sleep, spills, until } = require('./helpers');
+const { assert, browserTest, join, menu, PHONE, shot, sleep, spills, until } = require('./helpers');
 const fs = require('fs'),
   path = require('path');
 browserTest(
@@ -8,17 +8,17 @@ browserTest(
     // Somebody else sees no bots in their settings.
     const other = await open(PHONE, '/?c=' + code);
     await join(other, 'Zoe');
-    await other.tap('text=Settings');
+    await menu(other, 'Settings');
     await other.waitForSelector('[role=dialog]');
     assert.equal(await other.locator('text=Add a bot').count(), 0);
     await other.tap('text=Close');
-    await other.tap('#ctl >> text=Sit out'); // from here on, Mom is alone
+    await menu(other, 'Sit out'); // from here on, Mom is alone
 
     const saved = () => phone.evaluate(() => [JSON.parse(localStorage.me).bank, JSON.parse(localStorage.me).wins]),
       before = await saved(),
       rows = phone.locator('.botrow'),
       notes = () => rows.locator('small').allTextContents();
-    await phone.tap('text=Settings');
+    await menu(phone, 'Settings');
     await phone.waitForSelector('text=For practice: games with a bot give no points or wins');
     assert.equal(await rows.count(), 0);
     await phone.tap('text=Add a bot');
@@ -74,7 +74,7 @@ browserTest(
     );
     await tv.waitForSelector('text=/Just practice/');
 
-    await phone.tap('text=Settings');
+    await menu(phone, 'Settings');
     for (const left of [1, 0]) {
       await rows.first().locator('text=Remove').tap();
       await until(() => state().players.filter(p => p.bot).length === left, 'a bot to go');

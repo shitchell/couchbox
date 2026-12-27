@@ -20,6 +20,7 @@ BET.who = ['Zoe', 'Bob'].map(name => ({ id: name, name }));
 // Everything that's drawn outside the main area, with something new in it.
 const APART = {
   me: { ...ME, name: 'Mama', icon: 'crown' },
+  you: { from: 'Canada', sit: { label: 'Leave game', send: { t: 'sit' } } },
   score: '1,234',
   colors: [{ color: '#e6194b', taken: true }],
   ctl: [{ label: 'Pause', send: { t: 'pause' } }],

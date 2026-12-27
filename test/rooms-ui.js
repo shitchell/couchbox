@@ -1,5 +1,5 @@
 // Real pages: a refresh keeps your place, a second TV can choose, and your phone takes you and your points elsewhere.
-const { assert, browserTest, join, PHONE, shot, sleep, TV, until } = require('./helpers');
+const { assert, browserTest, join, menu, PHONE, shot, sleep, TV, until } = require('./helpers');
 browserTest(
   async ({ server, open, browser, tv, phone, code }) => {
     await join(phone, 'Mom');
@@ -48,8 +48,7 @@ browserTest(
     assert.equal(await phone.evaluate(() => localStorage.room), code2);
 
     // and leaves
-    await phone.tap('#me');
-    await phone.tap('text=Leave this room');
+    await menu(phone, 'Leave this room');
     await phone.tap('[role=dialog] button:has-text("Leave")');
     await phone.waitForSelector('.codein');
     await sleep(300);

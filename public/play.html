@@ -9,16 +9,18 @@
     <link rel="stylesheet" href="/play.css" />
   </head>
   <body>
+    <div id="tvtop"></div>
+    <div id="main"></div>
+    <div id="shop"></div>
+    <div id="ctl"></div>
     <div id="bar">
-      <button id="me" type="button" aria-label="Change your name, icon or color"></button>
+      <button id="me" type="button" aria-haspopup="menu" aria-expanded="false"></button>
+      <div id="menu"></div>
       <button id="horn" type="button" aria-label="Honk">&#x1F4E3;</button>
       <span id="status"
         ><span id="timer" class="tag"></span><button id="score" class="tag" type="button"><b id="points"></b></button
       ></span>
     </div>
-    <div id="main"></div>
-    <div id="shop"></div>
-    <div id="ctl"></div>
     <div id="modal"></div>
     <div id="toast"></div>
     <div id="over"></div>
@@ -29,6 +31,7 @@
     <script src="/icons.js"></script>
     <script src="/modal.js"></script>
     <script src="/fullscreen.js"></script>
+    <script src="/play-fit.js"></script>
     <script src="/play-forms.js"></script>
     <script src="/play-map.js"></script>
     <script src="/history.js"></script>
@@ -36,6 +39,8 @@
     <script src="/play-poker.js"></script>
     <script src="/play-controls.js"></script>
     <script src="/play-bets.js"></script>
+    <script src="/play-menu.js"></script>
+    <script src="/play-tv.js"></script>
     <script src="/play.js"></script>
   </body>
 </html>
