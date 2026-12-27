@@ -1,5 +1,5 @@
 // Address rules, then real sockets through a pretend proxy: same network gets the code, others don't.
-const { assert, run, sleep, startServer } = require('./helpers'),
+const { assert, run, sleep, startServer, until } = require('./helpers'),
   { area, network: N, pickAddress: P } = require('../net'),
   WebSocket = require('ws'),
   fs = require('fs'),
@@ -59,25 +59,25 @@ run(async cleanup => {
   cleanup.push(hosted.stop);
   const home = visit(hosted, HOME),
     away = visit(hosted, AWAY);
-  await sleep(400);
+  await until(() => home.v && away.v, 'the join pages');
   assert.deepEqual(home.v.near, [], 'no TV yet');
   const tv = visit(hosted, '1.1.1.1, ' + HOME, { t: 'tv' });
-  await sleep(500);
+  await until(() => tv.v && home.v.near.length, 'the TV to be noticed');
+  await sleep(100); // so that the stranger would have heard too
   assert.deepEqual(home.v.near, [{ code: tv.v.code, players: 0 }], 'same address: filled in when the TV opens');
   assert.deepEqual(away.v.near, [], 'a stranger got the code');
   const liar = visit(hosted, HOME + ', ' + AWAY);
-  await sleep(400);
+  await until(() => liar.v, 'the liar’s page');
   assert.deepEqual(liar.v.near, [], 'faked address accepted');
   tv.close();
-  await sleep(500);
-  assert.deepEqual(home.v.near, [], 'TV closed');
+  await until(() => !home.v.near.length, 'the closed TV to be noticed');
 
   const local = await startServer();
   cleanup.push(local.stop);
   const phone = visit(local),
     screen = visit(local, null, { t: 'tv' }),
     faker = visit(local, AWAY);
-  await sleep(500);
+  await until(() => screen.v && [phone, faker].every(w => w.v && w.v.near.length), 'the TV at home');
   assert.equal(phone.v.near[0].code, local.state().code, 'at home');
   assert.equal(faker.v.near[0].code, local.state().code, 'the header must be ignored without a proxy');
   assert.match(screen.v.url, /^\d+\.\d+\.\d+\.\d+:\d+$/);
