@@ -95,7 +95,11 @@ const ready = c => c.geo.fresh() && c.geo.picks !== c.g.oldPicks;
 function round(c) {
   const g = c.g,
     d = c.geo.data;
-  if (!d) return enter(c, 'locate', 600); // picked up again days later, and the map is gone
+  if (!d) {
+    // Picked up again days later, and the map is gone. Any choice is a new one then: the count of them has started over.
+    delete g.oldPicks;
+    return enter(c, 'locate', 600);
+  }
   g.n = (g.n || 0) + 1;
   if (g.n > ROUNDS) return c.finish();
   const o = g.opt,

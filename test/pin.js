@@ -74,6 +74,25 @@ for (let i = 0; i < GAMES; i++) {
 const each = id => Math.round(total[id] / rounds);
 console.log('points a round: always the middle', each('middle') + ', half a mile off', each('local'));
 assert(each('middle') < 160 && each('local') > 2.5 * each('middle'), 'pinning the middle pays too well');
+// Days later the map can be gone, in the middle of a game: then the first new choice counts, also if they had chosen before.
+{
+  const g = { ids: [], phase: 'reveal', deadline: 0, n: 2, opt: { theme: 'all', level: 'normal' }, oldPicks: 1 },
+    c = {
+      S,
+      g,
+      players: [],
+      here: [],
+      now: 1,
+      speed: 1,
+      geo: { data: null, picks: 0, fresh: () => false, guessNow() {} },
+    };
+  pin.tick(c);
+  assert.equal(g.phase, 'locate');
+  c.geo = { data, picks: 1, fresh: () => true, guessNow() {} };
+  c.settings = {};
+  pin.tick(c);
+  assert(g.phase === 'ask' && g.n === 3, 'ignored the choice');
+}
 // Every kind of place has a text for the TV.
 for (const kind of [...require('../geo/map').KINDS, 'street'])
   assert.equal(english(pin._.KINDS[kind]), '(' + kind + ')', 'no text for ' + kind);

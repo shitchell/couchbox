@@ -68,8 +68,8 @@ function open(code, options = {}) {
       return c;
     },
     bot: (name, more) => r.join(name, { bot: true, ...more }),
-    tv() {
-      const c = screen({ tv: true });
+    tv(net) {
+      const c = screen({ tv: true, net });
       room.connect(c.ws);
       return c;
     },

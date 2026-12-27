@@ -8,6 +8,7 @@ const { assert, english, run, sleep, startServer, until } = require('./helpers')
   tell = require('../tell'),
   crypto = require('crypto'),
   fs = require('fs'),
+  net = require('net'),
   os = require('os'),
   path = require('path'),
   WebSocket = require('ws');
@@ -88,12 +89,15 @@ async function server(cleanup) {
   for (let i = 0; i < 150; i++) ann.say({ t: 'j', x: i / 150, y: 0 });
   await sleep(300);
   assert(!ann.closed, 'let go for using the joystick');
+  for (let i = 0; i < 100; i++) ann.say({ t: 'horn' }); // held up by bad wifi
+  await sleep(300);
+  assert(!ann.closed, 'let go after a hiccup');
   const mad = await join(HOST, 'Mad');
-  for (let i = 0; i < 450; i++) mad.say({ t: 'j', x: i / 450, y: 0 });
+  for (let i = 0; i < 2100; i++) mad.say({ t: 'j', x: i / 2100, y: 0 });
   await until(() => mad.closed, 'an end to a mad joystick', 3000);
   for (const junk of ['{"t":"prefer","id":"units","value":"metric"}', '{"t":"zz"}', 'not json', '[]']) {
     const c = await join(HOST, 'Eve');
-    for (let i = 0; i < 90; i++) c.say(junk); // a second may end halfway
+    for (let i = 0; i < 420; i++) c.say(junk);
     await until(() => c.closed, 'an end to ' + junk, 3000);
   }
   // Coming in over and over, or sending a lot: one network, whichever socket. At home there's no such limit.
@@ -103,9 +107,32 @@ async function server(cleanup) {
     await sleep(30);
   }
   assert(many.closed, 'joined all day');
-  const heavy = await visit('203.0.113.20');
-  for (let i = 0; i < 9; i++) heavy.say(JSON.stringify({ t: 'zz', a: 'x'.repeat(390000) }));
+  const heavy = await visit('2001:db8:7:1::1'),
+    neighbor = await visit('2001:db8:7:2::1');
+  for (let i = 0; i < 14; i++) heavy.say(JSON.stringify({ t: 'zz', a: 'x'.repeat(390000) }));
   await until(() => heavy.closed, 'an end to that much', 3000);
+  neighbor.say('{"t":"zz"}');
+  await until(() => neighbor.closed, 'the same block of networks to be counted together', 3000);
+
+  // One connection too many, with nonsense right behind it.
+  const crowd = [];
+  for (let i = 0; i < 60; i++) crowd.push(await visit('203.0.113.60'));
+  for (let i = 0; i < 5; i++) {
+    const raw = net.connect(s.port, '127.0.0.1');
+    raw.on('error', () => {});
+    raw.write(
+      Buffer.concat([
+        Buffer.from(
+          'GET / HTTP/1.1\r\nHost: x\r\nConnection: Upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Version: 13\r\n' +
+            'Sec-WebSocket-Key: Y291Y2hib3gtaGVhbHRoIQ==\r\nX-Forwarded-For: 203.0.113.60\r\n\r\n'
+        ),
+        Buffer.from([0xff, 0xff, 0xff, 0xff]),
+      ])
+    );
+  }
+  await sleep(500);
+  assert(!ann.closed, 'one bad message stopped the server');
+  for (const c of crowd) c.ws.terminate();
   const home = await visit(null);
   for (let i = 0; i < 70; i++) {
     home.say({ t: 'join', code: tv.code, name: 'Hal' });
@@ -175,6 +202,7 @@ function drawings() {
 function folder(hosted, files = {}) {
   const dir = fs.mkdtempSync(path.join(temp, 'rooms-')),
     timers = [],
+    opened = [],
     real = global.setInterval;
   for (const [name, { size, text = '', age = 0 }] of Object.entries(files)) {
     const f = path.join(dir, name);
@@ -186,7 +214,7 @@ function folder(hosted, files = {}) {
   const rooms = openRooms({
     dir,
     parts,
-    log() {},
+    log: (...a) => a[0] === 'resumed' && opened.push(a[1]),
     address: () => ({}),
     geo: { open: () => ({}) },
     config: { trustProxy: hosted },
@@ -198,11 +226,14 @@ function folder(hosted, files = {}) {
     ws.say = m => rooms.message(ws, m);
     ws.find = t => ws.got.findLast(m => m.t === t);
     rooms.connect(ws);
+    ws.leave = () => rooms.disconnect(ws);
     ws.say(hello);
     return ws;
   };
   return {
     visit,
+    opened,
+    tick: rooms.tick,
     names: () => fs.readdirSync(dir).sort(),
     read: code => JSON.parse(fs.readFileSync(path.join(dir, code + '.json'), 'utf8')),
     anHourLater: () => timers.filter(([, ms]) => ms === HOUR).forEach(([fn]) => fn()),
@@ -266,6 +297,15 @@ function disk() {
   assert(!f.read(mine).played);
   ann.say({ t: 'start', game: 'maze' });
   assert.equal(f.read(mine).played, true);
+
+  // Empty rooms leave memory after a minute, but not while their bots count for the limits.
+  ann.leave();
+  const { now } = Date;
+  Date.now = () => now() + 5 * 60000;
+  f.tick();
+  assert.equal(f.visit(AWAY, { t: 'join', code: mine, name: 'Bo' }).find('view').v.me.name, 'Bo');
+  assert.equal(f.opened.filter(c => c === mine).length, 0, 'it had left');
+  Date.now = now;
 }
 
 // ---- in a room. Time is pretend.
@@ -327,11 +367,26 @@ function removing() {
     assert(!back.error, back.error);
     kick(back);
   }
+  // Dad on the TV's wifi while the host is on mobile data. A TV that somebody opens later doesn't count.
+  r.tv('192.0.2.7');
+  r.tv('192.0.2.8');
+  for (const [net, back] of [
+    ['192.0.2.7', undefined],
+    ['192.0.2.8', NO],
+  ]) {
+    const dad = r.join('Dad', { net });
+    kick(dad);
+    const again = r.join('Dad', { net, me: dad.me });
+    assert.equal(again.error || undefined, back);
+    if (!back) kick(again);
+  }
+  assert(r.room.needed(), 'it would be forgotten');
   const pat = r.join('Pat', { net: '192.0.2.5' });
   pat.leave();
   kick(pat);
   assert(!r.join('Pat', { net: '192.0.2.5', me: pat.me }).error);
   r.wait(31 * 60000);
+  assert(!r.room.needed());
   assert(!r.join('Eve', { net: AWAY, me: eve.me }).error, 'for ever');
 }
 function bots() {

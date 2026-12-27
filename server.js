@@ -185,12 +185,14 @@ const server = http.createServer((req, res) => {
 
 // ---- sockets
 // The joystick is the busiest: 60 messages a second (EVERY in play-controls.js). Of everything else, the most is one per tap.
-const MAX_MESSAGES = 200, // per socket per second
-  MAX_OTHERS = 40, // ...of those, anything but the joystick
+// Counted over a few seconds, as what a phone sent while its wifi was gone for a moment comes in all at once.
+const SECS = 5,
+  MAX_MESSAGES = 200 * SECS, // per socket
+  MAX_OTHERS = 40 * SECS, // ...of those, anything but the joystick
   // The rest is for each network of strangers. A phone's biggest messages are the questions it has seen (up to 160 KB) and a
   // drawing (up to about 140 KB), and a whole party may send those at once.
   MAX_SOCKETS = 60,
-  MAX_BYTES = 3e6, // per...
+  MAX_BYTES = 5e6, // per...
   WINDOW = 10000, // ...this many ms
   sockets = {}, // network -> how many
   bytes = {}, // network -> how much it sent in this window
@@ -200,30 +202,32 @@ const MAX_MESSAGES = 200, // per socket per second
     verifyClient: ({ origin, req }, answer) => answer(net.isOurs(origin, req.headers.host, CONFIG.url), 403),
   });
 wss.on('connection', (ws, req) => {
+  ws.on('error', () => {}); // before anything else: without this, one bad message stops the server
   ws.net = net.network(net.clientIp(req, CONFIG.trustProxy));
-  sockets[ws.net] = (sockets[ws.net] || 0) + 1;
+  const who = net.whose(ws.net);
+  sockets[who] = (sockets[who] || 0) + 1;
   ws.on('close', () => {
-    if (!--sockets[ws.net]) delete sockets[ws.net];
+    if (!--sockets[who]) delete sockets[who];
   });
-  if (ws.net !== 'lan' && sockets[ws.net] > MAX_SOCKETS) return ws.terminate();
-  let second = 0,
-    messages = 0, // in this second
+  if (ws.net !== 'lan' && sockets[who] > MAX_SOCKETS) return ws.terminate();
+  let since = 0,
+    messages = 0, // since then
     others = 0;
   ws.missed = 0;
   ws.pings = []; // the latest ones, which only somebody who still reads can answer
   rooms.connect(ws);
-  ws.on('error', () => {});
   ws.on('pong', word => {
     if (ws.pings.includes(word.toString())) ws.missed = 0;
   });
   ws.on('close', () => rooms.disconnect(ws));
   ws.on('message', data => {
     if (ws.readyState !== 1) return; // what was still coming in when we let them go
-    const now = Math.floor(Date.now() / 1000);
-    if (now !== second) messages = others = 0;
-    second = now;
-    if (ws.net !== 'lan') bytes[ws.net] = (bytes[ws.net] || 0) + data.length;
-    if (++messages > MAX_MESSAGES || bytes[ws.net] > MAX_BYTES) return ws.terminate();
+    if (performance.now() - since > SECS * 1000) {
+      since = performance.now();
+      messages = others = 0;
+    }
+    if (ws.net !== 'lan') bytes[who] = (bytes[who] || 0) + data.length;
+    if (++messages > MAX_MESSAGES || bytes[who] > MAX_BYTES) return ws.terminate();
     let m = null;
     try {
       m = JSON.parse(data);

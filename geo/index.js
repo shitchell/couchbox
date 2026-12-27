@@ -164,7 +164,12 @@ async function getArea(lat, lon, miles, tell, net) {
   if (isFresh(areas[key])) return areas[key];
   if (!building[key]) {
     allow(newMaps, net);
-    building[key] = createArea(key, near(lat), near(lon), miles, tell).finally(() => delete building[key]);
+    building[key] = createArea(key, near(lat), near(lon), miles, tell)
+      .catch(e => {
+        if (!e.text && net !== 'lan') newMaps.undo(whose(net)); // the service failed, rather than the place being no good
+        throw e;
+      })
+      .finally(() => delete building[key]);
   }
   return building[key];
 }

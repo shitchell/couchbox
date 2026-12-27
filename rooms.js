@@ -43,11 +43,15 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
     size = { at: -Infinity, bytes: 0 }; // of the folder
   function folderSize() {
     if (performance.now() - size.at > 60000) {
-      const bytes = fs.readdirSync(dir).reduce((n, f) => {
-        const stat = fs.statSync(path.join(dir, f), { throwIfNoEntry: false });
-        return n + (stat ? stat.size : 0);
-      }, 0);
-      size = { at: performance.now(), bytes };
+      size.at = performance.now();
+      try {
+        size.bytes = fs.readdirSync(dir).reduce((n, f) => {
+          const stat = fs.statSync(path.join(dir, f), { throwIfNoEntry: false });
+          return n + (stat ? stat.size : 0);
+        }, 0);
+      } catch (e) {
+        log('!! rooms folder', e.message); // what it was a minute ago will do
+      }
     }
     return size.bytes;
   }
@@ -253,7 +257,8 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
       for (const [code, room] of rooms) {
         room.tick();
         // One that couldn't be saved stays a little longer, in case that gets better.
-        if (room.emptyFor() > IDLE && (room.saved() || room.emptyFor() > 10 * IDLE)) rooms.delete(code);
+        if (room.emptyFor() > IDLE && !room.needed() && (room.saved() || room.emptyFor() > 10 * IDLE))
+          rooms.delete(code);
       }
       if (keeper) keeper.want(wantedBots());
       visitors.forEach(flushVisitor);

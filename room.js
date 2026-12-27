@@ -594,10 +594,11 @@ module.exports = function createRoom(options) {
       const who = player(m.id);
       // people only between games
       if (!who || who === p || who.out || (!who.bot && S.screen === 'game')) return;
-      // Somebody at home or with the host can come straight back, as removing them may be a mistake. So can a phone that wasn't there
-      // to begin with.
-      const theirs = netOf(who);
-      if (theirs && theirs !== 'lan' && theirs !== ws.net)
+      // Somebody at home, or on the network of the host or the TV, can come straight back, as removing them may be a mistake. So can a
+      // phone that wasn't there to begin with. (The first TV: anybody with the code can open another.)
+      const theirs = netOf(who),
+        tv = [...clients].find(x => x.tv && !x.bot);
+      if (theirs && theirs !== 'lan' && theirs !== ws.net && !(tv && theirs === tv.net))
         for (const key of [who.token, whose(theirs)]) removed.set(key, Date.now() + REMOVED);
       sendHome(who, say('The host removed you'));
     },
@@ -684,26 +685,27 @@ module.exports = function createRoom(options) {
 
   // Send each screen its view, if it changed since last time.
   let clientVersion = 0,
-    flushed = 0, // when we last did, and how long that took, in ms
-    took = 0,
+    flushed = 0, // when we last did
+    work = [0, 0], // processor time of the last two, in ms. The least of them counts: one slow moment doesn't make a room slow
     later = null; // the next one, when it has to wait
   // At once if the last time was a while ago, so a tap shows right away. When a lot comes in, it's shown together: at most once
   // every gap ms, and a room that's a lot of work (big drawings) gets no more than a fifth of the processor.
   function flushSoon() {
     if (later) return;
-    const wait = gap && flushed + Math.min(1000, Math.max(gap, took * 4)) - performance.now();
+    const wait = gap && flushed + Math.min(250, Math.max(gap, Math.min(...work) * 4)) - performance.now();
     if (wait <= 0) flush();
     else later = setTimeout(() => attempt('flush', flush), wait);
   }
   function flush() {
-    const began = performance.now();
+    const before = process.cpuUsage();
     clearTimeout(later);
     later = null;
     try {
       update();
     } finally {
       flushed = performance.now();
-      took = flushed - began;
+      const { user, system } = process.cpuUsage(before);
+      work = [work[1], (user + system) / 1000];
     }
   }
   function update() {
@@ -780,6 +782,8 @@ module.exports = function createRoom(options) {
       someone() || Date.now() - emptySince < PAUSE_AFTER
         ? hostsBots().map(({ id, token, name, run }) => ({ id, token, name, skill: run }))
         : [],
+    // Is there something it should stay in memory for? Its bots count for the limits until they go home, and who was removed isn't saved.
+    needed: () => hostsBots().length > 0 || [...removed.values()].some(until => Date.now() < until),
     botOwners: () => hostsBots().map(p => p.by),
     // About 5 times a second: clocks and phases.
     tick() {

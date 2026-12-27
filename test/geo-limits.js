@@ -111,6 +111,11 @@ run(async cleanup => {
     await g.set(async () => [lat, 0], 4, net);
     return g.state === 'ready' ? 'ready' : english(g.msg);
   };
+  // A service that's down isn't their fault.
+  const works = answer;
+  answer = () => ({ remark: 'too busy' });
+  for (let i = 0; i < 6; i++) assert.equal(await go(20 + i, '203.0.113.9'), BUSY);
+  answer = works;
   const got = [];
   for (let i = 0; i < 6; i++) got.push(await go(20 + i, '203.0.113.9'));
   assert.deepEqual(got, [...Array(5).fill('ready'), LOTS]);

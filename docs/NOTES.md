@@ -26,7 +26,7 @@ What's next: [TODO.md](TODO.md). What words mean: [GLOSSARY.md](GLOSSARY.md). Wh
 | `public/keep.js`, `public/history.js` | What the phone remembers, and working out how you've done against people |
 
 A room's state is plain JSON in `rooms/CODE.json`, so code can be swapped and the server restarted mid-round. A room pauses itself when everyone has
-gone and picks up where it was; unused ones are dropped from memory after a minute and deleted after 30 days.
+gone and picks up where it was; unused ones are dropped from memory after a minute (later if they have bots) and deleted after 30 days.
 
 - **Every state file goes through `writeSafely` in `files.js`:** to `.tmp` first, then renamed. If that fails (a full disk), it's logged, the game goes on, and it's tried
   again every 5 seconds. Read them with `readJson`: a file that's there but can't be used is kept beside it as `.damaged`, with a `!!` in the log.
@@ -40,8 +40,8 @@ gone and picks up where it was; unused ones are dropped from memory after a minu
   them to any room on the same site. `rev` says which copy is newer. Points are different: only what changed since that room last told the phone is added (`told` in `keep.js`), as a bet or a win may have changed them there meanwhile. The server only accepts an id with its key, but believes the points a phone brings: fine
   among friends, and the thing accounts would fix. Another address (laptop, phone, public site) is a separate localStorage, so a separate you.
 - **An id follows from its key** (`idOf` in `room.js`), so nobody can use somebody else's. Players from before that have a shorter one, which is only checked against the key the room knows.
-- **Whoever the host removes** can't come back to that room for half an hour, by key and by network. Unless they're at home, on the host's own network, or weren't
-  connected: then it's family, or tidying up. People can only be removed between games.
+- **Whoever the host removes** can't come back to that room for half an hour, by key and by network. Unless they're at home, on the network of the host or the TV, or weren't
+  connected: then it's family, or tidying up. A restart of the server forgets it. People can only be removed between games.
 - **Only the host's phone** (known by its key) can send what's in `forHost` in `room.js`, whatever the page shows.
 - **People who leave** are dimmed for 5 minutes (`SHOWN` in `room.js`), then no longer listed between games: use `c.around` for lists of people, `c.near` for who's connected, and
   `c.all` for everybody with a seat. They keep the seat, and stay in the scores of a game they were in. The room remembers when they left (`p.left`), so reopening one days later starts empty.
@@ -262,7 +262,7 @@ and `crew.js` makes that so: nothing else starts or stops one. So a restart, an 
 ## Before putting it on a public server
 
 - Behind nginx etc. set `trustProxy: true` in config.json (the proxy must append `X-Forwarded-For` and pass WebSocket upgrades), and `url` to the https address.
-- Strangers are limited, per network: 15 wrong codes, 10 searches for a place and 5 new maps per 10 minutes, 10 new rooms an hour, going into a room 60 times a minute, 3 MB sent per
+- Strangers are limited, per network: 15 wrong codes, 10 searches for a place and 5 new maps per 10 minutes, 10 new rooms an hour, going into a room 60 times a minute, 5 MB sent per
   10 seconds, and 60 connections. In all: 2,000 rooms, and no new ones once the rooms folder is over 500 MB. Over 1 GB their rooms aren't saved any more. People on the server's
   own network have none of these.
 - Everybody: 40 messages a second per connection, or 200 with the joystick, which sends 60. More, and the connection ends; the page comes back by itself.

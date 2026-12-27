@@ -10,5 +10,9 @@ module.exports = function limiter(max, windowMs) {
     hit(key) {
       hits.set(key, [...recent(key), Date.now()]);
     },
+    // The latest one doesn't count after all.
+    undo(key) {
+      if (hits.has(key)) hits.set(key, [0, ...hits.get(key).slice(0, -1)]);
+    },
   };
 };
