@@ -1,4 +1,4 @@
-// Usage: node test/pretend.js <game>. Plays it with the TV and the phones in a pretend language that puts brackets around
+// Usage: [KIND=blackjack] node test/pretend.js <game>. Plays it with the TV and the phones in a pretend language that puts brackets around
 // everything that would have been translated. Letters outside them are text somebody forgot, unless they're names, places or
 // what people typed. A bot plays along, and never sees a bracket. ("node test/say.js" checks the translations themselves.)
 const { assert, MAP_DIR, run, startServer, TOWN, until } = require('./helpers'),
@@ -104,6 +104,10 @@ run(async cleanup => {
   await until(() => server.state().screen === 'menu', 'votes');
   host.send({ t: 'start', game: id });
   await until(() => server.state().screen === 'game', 'the game');
+  if (process.env.KIND) {
+    host.send({ t: 'act', a: { set: 'kind', v: process.env.KIND } }); // of Points Poker
+    await until(() => server.state().g.opt.kind === process.env.KIND, 'the kind');
+  }
   await until(() => server.state().screen === 'final', 'the end', 90000);
   await until(() => tv.v.party, 'the results');
   assert(seen.marked > 50 && seen.bot > 50, 'too little to look at: ' + JSON.stringify(seen));

@@ -402,18 +402,26 @@ browserTest(
 
     // ---- the pages of games that move or have their own controls
     for (const p of [phone, kuya]) await speak(p, 'tl');
-    for (const [game, phase, control] of [
+    for (const [game, phase, control, kind] of [
       ['blast', 'aim', '.sling'],
       ['maze', 'run', '.stick'],
       ['snake', 'play', '.swipe'],
       ['poker', 'bet', '.mycards'],
+      ['poker', 'stake', '[type=range]', 'blackjack'],
+      ['poker', 'play', '.mycards', 'blackjack'],
     ]) {
       await say(phone, { t: 'start', game });
       await until(() => server.state(code).gameId === game && server.state(code).g, game);
       for (let i = 0; server.state(code).g.phase !== phase; i++) {
         assert(i < 60, game + ' never got to ' + phase + ' but ' + server.state(code).g.phase);
-        if (server.state(code).g.phase === 'setup') await say(phone, { t: 'act', a: { go: 1 } });
-        else await say(phone, { t: 'skip' });
+        const g = server.state(code).g;
+        if (g.phase === 'setup') {
+          if (kind) await say(phone, { t: 'act', a: { set: 'kind', v: kind } });
+          await say(phone, { t: 'act', a: { go: 1 } });
+        } else {
+          if (g.phase === 'stake') for (const p of [phone, kuya]) await say(p, { t: 'act', a: { k: g.n, bet: 50 } });
+          await say(phone, { t: 'skip' });
+        }
         await sleep(150);
       }
       await say(phone, { t: 'pause' }); // or somebody could be out before we've looked

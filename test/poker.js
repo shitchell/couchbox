@@ -28,11 +28,11 @@ const order = [
   'Ah 2h 3h 4h 5h',
   '9h Th Jh Qh Kh',
   'Th Jh Qh Kh Ah',
-].map(x => score(H(x)).v);
+].map(x => score(H(x)));
 order.forEach((v, i) => {
   if (i) assert(v > order[i - 1], 'order ' + i);
 });
-assert.equal(score(H('Ah Kd 9s 5c 3h')).v, score(H('As Kc 9d 5h 3d')).v, 'suits never matter');
+assert.equal(score(H('Ah Kd 9s 5c 3h')), score(H('As Kc 9d 5h 3d')), 'suits never matter');
 assert(/Royal/.test(name(score(H('Th Jh Qh Kh Ah')))));
 if (!process.env.FAST) {
   const n = {},
@@ -42,42 +42,13 @@ if (!process.env.FAST) {
       for (let c = b + 1; c < 50; c++)
         for (let e = c + 1; e < 51; e++)
           for (let f = e + 1; f < 52; f++) {
-            const k = Math.floor(score([d[a], d[b], d[c], d[e], d[f]]).v / 13 ** 5);
+            const k = Math.floor(score([d[a], d[b], d[c], d[e], d[f]]) / 13 ** 5);
             n[k] = (n[k] || 0) + 1;
           }
   assert.deepEqual(Object.values(n), [1302540, 1098240, 123552, 54912, 10200, 5108, 3744, 624, 40]);
   console.log('all 2,598,960 hands ranked: counts match the textbook exactly');
 }
-{
-  const d = deck().filter(x => x[0] !== '2');
-  for (let t = 0; t < 60; t++) {
-    const r = d.slice().sort(() => Math.random() - 0.5),
-      w = 1 + (t % 2),
-      real = r.slice(0, 5 - w),
-      all = deck();
-    let top = 0;
-    const go = h => {
-      if (h.length === 5) {
-        top = Math.max(top, score(h).v);
-        return;
-      }
-      all.forEach(x => go(h.concat(x)));
-    };
-    go(real);
-    assert.equal(score([...real, ...['2h', '2s'].slice(0, w)], '2').v, top, 'wild ' + real);
-  }
-  assert(/Five Aces/.test(name(score(H('Ah Ad As 2c 2h'), '2'))));
-  assert(/Five Aces/.test(name(score(H('Ah 2d 2s 2c 2h'), '2'))));
-}
 assert(/^Flush/.test(name(best(H('Ah 2h'), H('3h 9h Kh 4d 5s')))));
-assert(
-  !/^Flush/.test(name(best(H('Ah Kd Qd Js'), H('3h 9h Kh 4h 5s'), { use: 2 }))),
-  'Omaha: one heart is not a flush'
-);
-assert(
-  /^Pair of Aces/.test(name(best(H('As Ad Ah Ac'), H('3h 9s Kd 4c 7s'), { use: 2 }))),
-  'Omaha: only two aces play'
-);
 const P = (p, f = {}) => G.pots(p, f).map(x => x.n + ':' + x.who.join(''));
 assert.deepEqual(P({ a: 100, b: 300, c: 300 }), ['300:abc', '400:bc']);
 assert.deepEqual(P({ a: 50, b: 200, c: 500 }), ['150:abc', '300:bc', '300:c']);
@@ -96,10 +67,6 @@ for (const [cards, alone, inside = alone] of [
   ['Th Jh Qh Kh Ah', 'Royal flush'],
 ])
   assert.deepEqual(english(called(score(H(cards)))), { name: alone, as: inside });
-assert.deepEqual(english(called(score(H('Ah 2d 9s 5c 3h'), '2'))), {
-  name: 'Pair of Aces (wild)',
-  as: 'a pair of Aces (wild)',
-});
 function world(n, o, banks) {
   let now = 0;
   const ps = Array.from({ length: n }, (_, i) => ({
@@ -119,6 +86,7 @@ function world(n, o, banks) {
     },
     speed: 1,
     players: ps,
+    here: ps,
     all: ps,
     host: ps[0],
     lead: ps[0],
@@ -142,11 +110,13 @@ let hands = 0,
 const total = w =>
   Object.values(w.g.stack).reduce((a, b) => a + b, 0) + Object.values(w.g.h.put).reduce((a, b) => a + b, 0);
 const t0 = Date.now();
-for (const kind of ['holdem', 'omaha', 'draw', 'wild'])
+for (const kind of ['holdem', 'draw'])
   for (const n of [2, 3, 4, 8])
     for (const len of ['short', 'last'])
       for (let r = 0; r < (+process.env.R || 6); r++) {
-        const banks = Array.from({ length: n }, () => (r % 3 ? Math.floor(Math.random() * 6000) : 0)),
+        const banks = Array.from({ length: n }, (_, i) =>
+            r % 3 ? Math.floor(Math.random() * 6000) * (r % 2 && !i ? 20 : 1) : 0
+          ), // now and then one of them is rich
           w = world(n, { kind, buy: ['small', 'mid', 'all'][r % 3], len }, banks),
           g = w.g,
           before = banks.reduce((a, b) => a + b, 0);
@@ -237,6 +207,104 @@ for (const kind of ['holdem', 'omaha', 'draw', 'wild'])
     [5000, 5000, 500],
     'ending early must refund bets'
   );
+}
+// Very unequal stacks, which "Bring it all" makes ordinary: the blinds leave the small ones some hands to play, nobody can win more
+// from anybody than they had, and what nobody could match goes back.
+{
+  const { opt } = world(2).g;
+  assert.deepEqual([opt.kind, opt.buy], ['holdem', 'all'], 'the defaults');
+  for (const buy of ['small', 'mid']) assert.equal(world(2, { buy }).g.opt.buy, buy, 'the room’s own choice');
+  const start = banks => {
+    const w = world(banks.length, { len: 'last' }, banks);
+    w.wait(61);
+    w.wait(15);
+    return w;
+  };
+  for (const [banks, bb] of [
+    [[2000, 2000, 2000], 100],
+    [[50000, 2000], 200],
+    [[50000, 50000, 2000, 2000], 200],
+    [[50000, 50000, 0], 50],
+    [[0, 0], 20],
+  ])
+    assert.equal(start(banks).g.bb, bb, 'blinds for ' + banks);
+  for (let i = 0; i < 40; i++) {
+    const w = start([50000, 2000, 7000]),
+      { h } = w.g;
+    for (let k = 0; w.g.phase !== 'show'; k++) {
+      assert(k < 50);
+      const p = w.c.byId(h.cur);
+      if (w.g.phase !== 'bet') w.wait(12);
+      else {
+        const { turn } = G.phone(w.c, p).poker;
+        G.action(w.c, p, { k: turn.k, do: turn.raise ? 'raise' : 'call', to: turn.max });
+      }
+    }
+    const { p0, p1, p2 } = w.g.stack;
+    assert.equal(p0 + p1 + p2, 59000);
+    assert(p0 >= 41000 && p1 <= 6000 && p2 <= 16000, [p0, p1, p2].join());
+    assert(h.total <= 16000, 'chips nobody could match were won: ' + h.total);
+    // Once the small ones are out, the blinds fit whoever is left.
+    if (p1 || p0 < 52000) continue;
+    w.g.stack = { p0: 30000, p1: 0, p2: 29000 };
+    w.g.n = 4;
+    w.wait(12);
+    assert.equal(w.g.bb, 1000);
+  }
+  // Somebody with little joins: the blinds come down for the next hand, not in the middle of this one.
+  const w = world(2, {}, [50000, 50000]);
+  w.wait(61);
+  w.wait(15);
+  assert.equal(w.g.bb, 2000);
+  w.ps.push({ id: 'p9', name: 'N9', score: 0, bank: 2000 });
+  G.join(w.c, w.ps[2]);
+  assert.equal(w.g.bb, 2000);
+  G.action(w.c, w.c.byId(w.g.h.cur), { k: '1.' + w.g.h.seq, do: 'fold' });
+  w.wait(12);
+  assert.equal(w.g.bb, 200);
+}
+// Kinds we no longer have, from a room's memory and from a game saved in the middle.
+for (const kind of ['omaha', 'wild']) {
+  assert.equal(world(3, { kind, buy: 'mid', len: 'long' }).g.opt.kind, 'holdem');
+  for (const phase of ['setup', 'intro', 'bet', 'draw', 'runout', 'show'])
+    for (const left of [3, 1]) {
+      const w = world(3, { kind: 'draw', buy: 'all', len: 'short' }, [9000, 2000, 0]),
+        { g } = w;
+      if (phase !== 'setup') w.wait(61);
+      if (!['setup', 'intro'].includes(phase)) {
+        w.wait(15);
+        if (phase === 'show') {
+          for (let i = 0; g.phase !== 'show'; i++) {
+            assert(i < 99);
+            G.action(w.c, w.c.byId(g.h.cur), { k: g.n + '.' + g.h.seq, do: 'fold' });
+          }
+        } else {
+          g.phase = phase;
+          g.h.hole = Object.fromEntries(g.h.order.map((id, i) => [id, deck().slice(i * 5, i * 5 + 4)]));
+          g.h.board = phase === 'draw' ? [] : H('Ah 9d 8c');
+        }
+      }
+      g.opt.kind = kind;
+      const chips = g.stack && total(w);
+      if (left === 1) w.c.here = w.ps.slice(0, 1);
+      for (const p of w.ps) p.sit = !w.c.here.includes(p);
+      if (phase !== 'intro')
+        for (const v of [G.tv(w.c), ...w.ps.map(p => G.phone(w.c, p))]) assert(v, 'a screen before the first tick');
+      w.wait(0.1);
+      assert(G._.KINDS[g.opt.kind], phase);
+      if (g.stack && !w.over) {
+        assert.equal(g.opt.kind, 'holdem');
+        assert.equal(total(w), chips, 'chips lost in ' + phase);
+        assert(g.phase === 'bet' && g.h.order.every(id => g.h.hole[id].length === 2), 'a new hand of Hold’em');
+      }
+      for (let i = 0; !w.over && i < 999; i++) w.wait(61);
+      assert(w.over, 'never ends');
+      if (g.n)
+        assert.equal(
+          w.ps.reduce((t, p) => t + p.bank, 0),
+          g.opt.kind === 'holdem' ? 11500 : 11000 // blackjack only lends
+        );
+    }
 }
 // Who won, with what and how much: whole sentences in both languages, without looking at the English words.
 {

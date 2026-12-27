@@ -1,4 +1,4 @@
-// Usage: node test/bots.js <game>. One person (who presses things at random) and three bots play a whole game.
+// Usage: [KIND=blackjack] node test/bots.js <game>. One person (who presses things at random) and three bots play a whole game.
 // Checks that the bots answer every kind of question the game asks, with nothing refused over and over and no errors.
 const { assert, run, startServer, TOWN, until } = require('./helpers'),
   connect = require('../bots/client'),
@@ -22,7 +22,7 @@ run(async cleanup => {
         view(m) {
           if (m.v.locate) me.send(TOWN);
           const button = (m.v.buttons || []).find(x => x.send && x.send.a && x.send.a.go);
-          if (button) me.send(button.send);
+          if (button && (!process.env.KIND || server.state().g.opt.kind === process.env.KIND)) me.send(button.send);
           else play(me, SPEED);
         },
       },
@@ -48,12 +48,20 @@ run(async cleanup => {
   me.send({ t: 'vote', game: id }); // the bots should agree right away, not after the 20 second countdown
   await until(() => server.state().screen === 'game', 'the bots to go along with the vote', 5000);
   assert.equal(server.state().gameId, id);
+  if (process.env.KIND) me.send({ t: 'act', a: { set: 'kind', v: process.env.KIND } });
   while (server.state().screen === 'game') {
     for (const { client } of list) for (const k of ASKS) if (client.v[k]) shown[k] = true;
     await new Promise(r => setTimeout(r, 10));
   }
   for (const k of Object.keys(shown)) assert(sent[k], 'the bots never answered: ' + k);
   assert(id === 'poker' || Object.keys(shown).length, 'the bots were never asked anything');
+  if (process.env.KIND === 'blackjack') {
+    const { usual } = server.state().g;
+    assert(
+      list.every(p => usual[p.client.me.id]),
+      'a bot never bet'
+    );
+  }
   assert(!server.log().includes('!!'), server.log());
   const { players } = server.state();
   console.log(id, players.map(p => p.name + ' ' + p.score).join(', '), JSON.stringify(sent));
