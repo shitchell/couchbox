@@ -1,5 +1,7 @@
 # Developer notes
 
+What's next: [TODO.md](TODO.md). What words mean: [GLOSSARY.md](GLOSSARY.md). Why things are the way they are: [plans/](plans/).
+
 ## How it fits together
 
 | Where | What |
