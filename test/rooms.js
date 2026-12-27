@@ -136,6 +136,7 @@ run(async cleanup => {
     JSON.stringify([g, { ...g, at: 60 }, { ...g, at: 70, players: [] }])
   );
   const caught = await phone(B, tvB.code, '', { me: { ...mine, rev: 99 }, since: 50 });
+  await until(() => caught.games.length, 'the game it missed', 5000); // that's a message of its own, after the first
   assert.deepEqual(
     caught.games.map(g => g.at),
     [60]
