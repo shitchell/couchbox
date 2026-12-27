@@ -8,6 +8,7 @@ const { assert } = require('./helpers'),
 const STANDARD = {
   url: null,
   trustProxy: false,
+  webapp: true,
   heartCount: false,
   breatherClock: false,
   lastBreather: 5,
