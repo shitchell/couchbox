@@ -186,8 +186,7 @@ const MAX_SOCKETS = 60, // per network, for strangers
   sockets = {},
   wss = new WebSocketServer({ server, maxPayload: 400000 });
 wss.on('connection', (ws, req) => {
-  ws.ip = net.clientIp(req, CONFIG.trustProxy);
-  ws.net = net.network(ws.ip);
+  ws.net = net.network(net.clientIp(req, CONFIG.trustProxy));
   sockets[ws.net] = (sockets[ws.net] || 0) + 1;
   ws.on('close', () => {
     if (!--sockets[ws.net]) delete sockets[ws.net];

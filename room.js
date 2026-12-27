@@ -5,6 +5,7 @@ const fs = require('fs'),
 const { createMemory, itemId } = require('./seen'),
   { NAMES } = require('./bots/names'),
   { read: readConfig } = require('./config'),
+  { isObject, readJson, writeSafely } = require('./files'),
   say = require('./games/say'); // only to make texts: parts.say, the reloaded one, turns them into somebody's language
 
 const COLORS = [
@@ -55,22 +56,18 @@ function loadState(file, code, log) {
     asleep: false, // paused because everyone was gone, rather than by the host
     geo: {}, // which map this room is using
   };
-  try {
-    const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
-    log('resumed', saved.code, saved.screen);
-    const S = { ...fresh, ...saved };
-    const closed = Math.round(fs.statSync(file).mtimeMs);
-    for (const p of S.players) p.left = p.left || closed; // whoever was still there when the server stopped
-    if (S.screen === 'game' && !S.pausedAt) {
-      // Pick up where the last save left off, however long ago, once somebody is back.
-      S.pausedAt = Math.round(fs.statSync(file).mtimeMs);
-      S.asleep = true;
-    }
-    return S;
-  } catch (e) {
-    if (e.code !== 'ENOENT') log('state unreadable', e.message);
-    return fresh;
+  const saved = readJson(file, s => isObject(s) && Array.isArray(s.players) && s.players.every(isObject));
+  if (!saved) return fresh;
+  log('resumed', saved.code, saved.screen);
+  const S = { ...fresh, ...saved },
+    closed = Math.round(fs.statSync(file).mtimeMs);
+  for (const p of S.players) p.left = p.left || closed; // whoever was still there when the server stopped
+  if (S.screen === 'game' && !S.pausedAt) {
+    // Pick up where the last save left off, however long ago, once somebody is back.
+    S.pausedAt = closed;
+    S.asleep = true;
   }
+  return S;
 }
 
 // parts: the hot-reloaded modules from games/index.js (its fields are replaced on reload)
@@ -95,23 +92,13 @@ module.exports = function createRoom(options) {
     clients = new Set(), // sockets: {pid} for a phone that joined, {tv: true} for a TV
     seen = Object.fromEntries(S.players.map(p => [p.id, Date.now()])), // last time connected; after a restart, give everyone time to come back
     taps = {}, // player id -> {at, n}
-    finished = loadGames(), // [{at, game, title, players, pairs}]
+    finished = readJson(gamesFile, Array.isArray) || [], // [{at, game, title, players, pairs}]
     memory = createMemory(seenFile); // which questions each person has seen
-  let emptySince = Date.now();
-  function loadGames() {
-    try {
-      return JSON.parse(fs.readFileSync(gamesFile, 'utf8'));
-    } catch {
-      return []; // none yet
-    }
-  }
+  let emptySince = Date.now(),
+    newGames = false; // finished ones that aren't on disk yet
 
-  // Whoever is choosing the location: their own address, unless they're on the server's network.
-  const map = geo.open(S.geo, () => {
-    const p = lead(),
-      ws = p && [...clients].find(ws => ws.pid === p.id);
-    return ws && ws.net !== 'lan' ? ws.ip : null;
-  });
+  const netOf = p => ([...clients].find(ws => p && ws.pid === p.id) || {}).net; // none if they aren't connected
+  const map = geo.open(S.geo, () => netOf(lead()) || 'lan');
 
   // ---- who's here
   const player = id => S.players.find(p => p.id === id);
@@ -325,7 +312,7 @@ module.exports = function createRoom(options) {
       const entry = { at: Date.now(), game: S.gameId, title: game().name, players, pairs: S.g.pairs || {} };
       finished.push(entry);
       finished.splice(0, finished.length - KEEP_GAMES);
-      fs.writeFileSync(gamesFile, JSON.stringify(finished));
+      newGames = true;
     }
     S.screen = 'final';
   }
@@ -584,11 +571,11 @@ module.exports = function createRoom(options) {
       // people only between games
       if (who && who !== p && !who.out && (who.bot || S.screen !== 'game')) sendHome(who, say('The host removed you'));
     },
-    addBot(p) {
+    addBot(p, m, ws) {
       if (p.bot) return;
       const name = NAMES.find(n => !named(n));
       if (isFull() || !name) return say('The room is full');
-      const { refused, by } = admitBot([...clients].find(ws => ws.pid === p.id).net, hostsBots().length);
+      const { refused, by } = admitBot(ws.net, hostsBots().length);
       if (refused) return refused;
       if (!hostsBots().length) S.peopleAt = Date.now();
       delete S.botNews;
@@ -600,14 +587,14 @@ module.exports = function createRoom(options) {
     skip() {
       if (running()) S.g.deadline = 0;
     },
-    geo(p, m) {
+    geo(p, m, { net }) {
       const { guess } = map;
-      if (typeof m.lat === 'number' && typeof m.lon === 'number') map.set(async () => [m.lat, m.lon], m.r);
-      else if (m.guess && guess) map.set(async () => [guess.lat, guess.lon], m.r);
+      if (typeof m.lat === 'number' && typeof m.lon === 'number') map.set(async () => [m.lat, m.lon], m.r, net);
+      else if (m.guess && guess) map.set(async () => [guess.lat, guess.lon], m.r, net);
       else {
         const q = clean(m.q, 80);
         if (q.length < 2) return say('Type a town, ZIP code or address');
-        map.search(q, m.r);
+        map.search(q, m.r, net);
       }
     },
   };
@@ -645,7 +632,7 @@ module.exports = function createRoom(options) {
     const run = (table, ...args) => (Object.hasOwn(table, m.t) ? table[m.t](...args) : undefined);
     let error;
     if (p && (host() === p || (m.t === 'geo' && lead() === p)))
-      error = run(forEveryone, p, m, ws) || run(forHost, p, m);
+      error = run(forEveryone, p, m, ws) || run(forHost, p, m, ws);
     else if (p) error = run(forEveryone, p, m, ws);
     if (say.isText(error)) send(ws, { t: 'err', m: error });
     flush();
@@ -692,13 +679,13 @@ module.exports = function createRoom(options) {
         if (ws.readyState === 1) ws.send(JSON.stringify({ ...shared, lang, v, now: c.now }));
       });
   }
+  // Returns whether everything is on disk. If not, the game goes on, and the next call tries again.
   let saved = '';
   function save() {
     const json = JSON.stringify(S);
-    if (json === saved) return;
-    saved = json;
-    fs.writeFileSync(file + '.tmp', json);
-    fs.renameSync(file + '.tmp', file);
+    if (newGames) newGames = !writeSafely(gamesFile, JSON.stringify(finished));
+    if (json !== saved && writeSafely(file, json)) saved = json;
+    return json === saved && !newGames;
   }
 
   // Call after the hot-reloaded code changes.
@@ -732,6 +719,7 @@ module.exports = function createRoom(options) {
     tvNets: () => [...clients].filter(ws => ws.tv && !ws.bot).map(ws => ws.net), // bots look at the board as a TV
     players: () => S.players.filter(online).length,
     hasToken: token => !!token && S.players.some(p => p.token === token),
+    saved: save, // tries once more if something isn't
     emptyFor: () => (clients.size ? 0 : Date.now() - emptySince),
     // The bots that should be playing: none while the room is asleep. They keep their seats.
     bots: () =>

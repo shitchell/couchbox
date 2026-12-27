@@ -1,8 +1,8 @@
 // Which country a phone seems to be in: a starting point for "Where I'm from", never saved as somebody's choice.
 // We ask about its whole network (the address with its end cut off: see area() in net.js), and remember only that and a
 // country, for months. Phones on the server's own network share one answer, for the server's own public address.
-const fs = require('fs');
 const lookUp = require('./ip'),
+  { isObject, readJson, writeSafely } = require('../files'),
   { area } = require('../net'),
   { queue } = require('./web');
 const DAY = 864e5,
@@ -20,19 +20,16 @@ module.exports = function countries(file, ask = ip => lookUp(ip, j => j.country_
     failed = new Map(), // network -> {times, until}
     inTurn = queue();
   let quietUntil = 0;
-  try {
-    for (const [net, [code, at]] of Object.entries(JSON.parse(fs.readFileSync(file, 'utf8'))))
-      if (/^[A-Z]{2}$/.test(code) && Number.isFinite(at)) known.set(net, [code, at]);
-  } catch {
-    // none yet, or damaged: start over
+  for (const [net, answer] of Object.entries(readJson(file, isObject) || {})) {
+    const [code, at] = Array.isArray(answer) ? answer : [];
+    if (/^[A-Z]{2}$/.test(code) && Number.isFinite(at)) known.set(net, [code, at]);
   }
   function learn(net, code) {
     known.delete(net);
     known.set(net, [code, Date.now()]);
     while (known.size > MAX) known.delete(known.keys().next().value);
     failed.delete(net);
-    fs.writeFileSync(file + '.tmp', JSON.stringify(Object.fromEntries(known)));
-    fs.renameSync(file + '.tmp', file);
+    writeSafely(file, JSON.stringify(Object.fromEntries(known))); // if that fails, the next answer brings this one along
   }
   function giveUp(net) {
     const times = (failed.get(net) || { times: 0 }).times + 1;

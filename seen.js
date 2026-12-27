@@ -1,7 +1,7 @@
 // Which questions, prompts and facts each person has seen, and when. One small file per room, CODE.seen.json; phones carry
 // their own copy from room to room, like their points (see public/keep.js). games/items.js uses it to pick fresh ones.
 const crypto = require('crypto'),
-  fs = require('fs');
+  { isObject, readJson, writeSafely } = require('./files');
 const MAX = 8000; // items remembered per person, about 20 bytes each. Also in public/keep.js; test/seen.js says when it's too few
 const toMinute = ms => Math.floor(ms / 60000);
 
@@ -38,11 +38,8 @@ const newer = (a, b) => Object.fromEntries(Object.entries(a).filter(([id, minute
 function createMemory(file) {
   const people = {}; // player id -> {item id: minute they last saw it}
   let changed = false;
-  try {
-    for (const [id, items] of Object.entries(JSON.parse(fs.readFileSync(file, 'utf8')))) people[id] = clean(items);
-  } catch {
-    // none yet, or unreadable: the phones bring theirs again
-  }
+  // None yet, or damaged: the phones bring theirs again.
+  for (const [id, items] of Object.entries(readJson(file, isObject) || {})) people[id] = clean(items);
   const of = id => people[id] || {};
   function set(id, items) {
     people[id] = newest(items);
@@ -73,11 +70,10 @@ function createMemory(file) {
           changed = true;
         }
     },
+    // Returns whether everything is on disk. If not, the next call tries again.
     save() {
-      if (!changed) return;
-      fs.writeFileSync(file + '.tmp', JSON.stringify(people));
-      fs.renameSync(file + '.tmp', file);
-      changed = false;
+      if (changed) changed = !writeSafely(file, JSON.stringify(people));
+      return !changed;
     },
   };
 }

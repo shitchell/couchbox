@@ -39,6 +39,9 @@ exports.area = network => {
   const ip = network.split(':').slice(0, 3).join(':') + '::';
   return { net: ip + '/48', ip };
 };
+// Who a limit counts, from what network() returns. One customer can have a whole /48 of IPv6 networks, so changing to another of
+// those doesn't help.
+exports.whose = network => (String(network).includes(':') ? exports.area(network).net : network);
 // Behind a proxy every visitor seems to come from the proxy, so read the address it recorded. Only when told to: anyone can fake that header.
 exports.clientIp = (req, trustProxy) => {
   const f = trustProxy && req.headers['x-forwarded-for'];

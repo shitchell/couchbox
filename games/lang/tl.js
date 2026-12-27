@@ -23,6 +23,8 @@ module.exports = {
     'Ayaw gumana ng mga bot ngayon. Maghintay ng ilang minuto, tapos subukan ulit.',
   'You can have {n} bots here': 'Hanggang {n} bot lang dito',
   'All bots are busy in other rooms. Try again later.': 'Nasa ibang room ang lahat ng bot. Subukan ulit mamaya.',
+  'That’s a lot of places! Wait a few minutes and try again.':
+    'Ang dami nang lugar! Maghintay ng ilang minuto, tapos subukan ulit.',
   'That’s a lot of new bots! Wait a few minutes and try again.':
     'Ang dami nang bagong bot! Maghintay ng ilang minuto, tapos subukan ulit.',
 

@@ -6,7 +6,8 @@ const fs = require('fs'),
   crypto = require('crypto'),
   createRoom = require('./room'),
   say = require('./games/say'),
-  { area } = require('./net'),
+  { writeSafely } = require('./files'),
+  net = require('./net'),
   limiter = require('./limits');
 const HOUR = 36e5,
   IDLE = 10 * 60000, // out of memory after this long empty
@@ -84,8 +85,7 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
       return bots.length ? [{ code: r.code, bots }] : [];
     });
   }
-  // Who a limit counts. One customer can have a whole /48 of IPv6 networks, so changing to another of those doesn't help.
-  const whose = ws => (String(ws.net).includes(':') ? area(ws.net).net : ws.net),
+  const whose = ws => net.whose(ws.net),
     tooManyCodes = ws => ws.net !== LAN && wrongCodes.full(whose(ws)),
     TOO_MANY = say('Too many wrong codes. Wait a few minutes and try again.');
   function find(text) {
@@ -232,7 +232,7 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
         fs.copyFileSync(stateFile, file(code));
         if (fs.existsSync(historyFile)) {
           const games = fs.readFileSync(historyFile, 'utf8').split('\n').filter(Boolean);
-          fs.writeFileSync(file(code, '.games'), '[' + games.join(',') + ']');
+          writeSafely(file(code, '.games'), '[' + games.join(',') + ']');
         }
         log('brought in room', code);
       }

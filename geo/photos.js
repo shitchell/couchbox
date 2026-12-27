@@ -12,7 +12,7 @@ const TAGS = {
   fun: /\bparks?\b|trail|garden|\blakes?\b|river|creek|falls|mountain|beach|greenway|forest|stadium|arena|coliseum|ballpark|sports venue|theat(er|re)|zoo|aquarium|golf|playground|amusement|performing arts|fountain/i,
   town: /building|street|avenue|\broad\b|bridge|hotel|\bmall\b|shopping|\bstores?\b|station|hospital|airport|plaza|skyline|downtown|\bhouse\b|fire (station|department)|post office|bank\b/i,
 };
-// save(name, bytes) stores one file. wanted() turns false when nobody needs these any more.
+// save(name, bytes) stores one file, and returns whether that worked. wanted() turns false when nobody needs these any more.
 module.exports = async function findPhotos({ id, lat, lon, miles }, save, wanted) {
   const R = miles * 1609.34,
     kx = 111320 * Math.cos((lat * Math.PI) / 180),
@@ -161,7 +161,7 @@ module.exports = async function findPhotos({ id, lat, lon, miles }, save, wanted
         b = Buffer.from(await r.arrayBuffer()),
         m = x.i[0].extmetadata || {};
       if (b[0] !== 0xff || b[1] !== 0xd8 || b.length > 3e6) continue;
-      save(f, b);
+      if (!save(f, b)) continue;
       out.push({
         f,
         p: x.p,
