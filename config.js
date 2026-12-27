@@ -4,6 +4,7 @@ const yesNo = v => typeof v === 'boolean',
 const SETTINGS = {
   url: [null, v => v === null || (typeof v === 'string' && v !== '')], // null: this machine's own address
   trustProxy: [false, yesNo],
+  webapp: [true, yesNo], // false takes our service worker off the phones that have it (public/sw-off.js)
   heartCount: [false, yesNo], // how many hearts a game has, on the TV's menu
   breatherClock: [false, yesNo], // show the clock during breathers too
   lastBreather: [5, secs(60)], // seconds, at most, between the last round and the winner. 0 skips it

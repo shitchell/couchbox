@@ -260,6 +260,30 @@ html.tvtop.typing #bar {
 .stake span {
   color: var(--muted);
 }
+/* On the sheet for moving a player, and how to install */
+.steps {
+  margin: 0 0 var(--phone-space-5);
+  padding-left: var(--phone-space-6); /* the numbers */
+  text-align: left;
+}
+.steps li {
+  margin-bottom: var(--phone-space-3);
+}
+.movecode {
+  margin-bottom: var(--phone-space-4);
+  color: var(--accent);
+  font-size: var(--phone-text-6);
+  font-weight: bold;
+  letter-spacing: 0.04em;
+  -webkit-user-select: text;
+  user-select: text;
+}
+@media (max-width: 389px) {
+  .movecode {
+    font-size: 26px; /* nine wide letters just fit */
+  }
+}
+.sheet .news,
 #main .news {
   color: var(--accent);
   font-weight: bold;
@@ -403,6 +427,18 @@ canvas {
   background: var(--raised);
   color: var(--text);
   font-size: var(--phone-text-3);
+}
+/* Looks like the link above it, and is as easy to hit as any button. On the join page it's the end of the page. */
+.quiet {
+  width: auto;
+  min-height: var(--phone-touch);
+  margin: var(--phone-space-3) auto calc(var(--phone-space-3) + env(safe-area-inset-bottom));
+  padding: var(--phone-space-3) var(--phone-space-5);
+  background: none;
+  color: var(--faint);
+  font-size: var(--phone-text-2);
+  font-weight: normal;
+  text-decoration: underline;
 }
 #ctl {
   display: flex;

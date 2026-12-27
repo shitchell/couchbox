@@ -1,6 +1,7 @@
 {
   "url": null,
   "trustProxy": false,
+  "webapp": true,
   "heartCount": false,
   "breatherClock": false,
   "lastBreather": 5,

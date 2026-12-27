@@ -3,7 +3,30 @@
 // behind these same functions later.
 var keep = (function () {
   var MAX_GAMES = 500,
-    MAX_SEEN = 8000;
+    MAX_SEEN = 8000,
+    MOST = 2.5e6; // bytes for moving to another phone, as in moves.js. 500 games with four people are about 0.5e6
+  // {id: minute}, with only the newest
+  function newest(all) {
+    var kept = {};
+    Object.keys(all)
+      .sort(function (a, b) {
+        return all[b] - all[a];
+      })
+      .slice(0, MAX_SEEN)
+      .forEach(function (id) {
+        kept[id] = all[id];
+      });
+    return kept;
+  }
+  function latest(a, b) {
+    var all = {};
+    [a, b].forEach(function (x) {
+      Object.keys(x).forEach(function (k) {
+        all[k] = Math.max(all[k] || 0, x[k]);
+      });
+    });
+    return all;
+  }
   function read(key, or) {
     try {
       return JSON.parse(store(key)) || or;
@@ -55,20 +78,66 @@ var keep = (function () {
       return read('seen', {});
     },
     addSeen: function (items) {
-      var all = keep.seen(),
-        kept = {};
-      Object.keys(items).forEach(function (id) {
-        all[id] = Math.max(all[id] || 0, items[id]);
-      });
-      Object.keys(all)
-        .sort(function (a, b) {
-          return all[b] - all[a];
-        })
-        .slice(0, MAX_SEEN)
-        .forEach(function (id) {
-          kept[id] = all[id];
+      store('seen', JSON.stringify(newest(latest(keep.seen(), items))));
+    },
+    // Everything that makes somebody this player, as text, for another phone or browser (play-move.js). What's only about this phone
+    // stays: the TV on top, and drafts.
+    pack: function () {
+      var me = keep.me(),
+        games = keep.games(),
+        text;
+      if (!me) return null;
+      if (!me.ledger) {
+        // From before 2026-12-27. Both phones need the same one, or their points could count twice (ledger.js).
+        me.ledger = { id: ((Math.random() + 1).toString(16) + '0000000').slice(2, 10), base: me.bank, made: {} };
+        keep.me(me);
+      }
+      do {
+        text = JSON.stringify({
+          me: me,
+          told: read('told', {}),
+          games: games,
+          since: read('since', {}),
+          seen: keep.seen(),
+          room: keep.room(),
         });
-      store('seen', JSON.stringify(kept));
+        games = games.slice(Math.ceil(games.length / 10)); // if that's too much, without the oldest
+      } while (new Blob([text]).size > MOST && games.length);
+      return text;
+    },
+    // Become the player from another phone. If it's who we are already, history and questions from both are kept. Returns whether that
+    // worked: some browsers don't let us keep anything.
+    unpack: function (all) {
+      var had = keep.me(),
+        games = all.games,
+        since = all.since,
+        seen = all.seen,
+        known = {};
+      if (had && had.id === all.me.id) {
+        games.forEach(function (g) {
+          known[g.at + g.game] = 1;
+        });
+        games = keep
+          .games()
+          .filter(function (g) {
+            return !known[g.at + g.game];
+          })
+          .concat(games)
+          .sort(function (a, b) {
+            return a.at - b.at;
+          })
+          .slice(-MAX_GAMES);
+        since = latest(read('since', {}), since);
+        seen = newest(latest(keep.seen(), seen));
+      }
+      store('games', JSON.stringify(games));
+      store('since', JSON.stringify(since));
+      store('seen', JSON.stringify(seen));
+      store('told', JSON.stringify(all.told));
+      store('name', all.me.name);
+      keep.me(all.me);
+      if (!keep.room() && all.room) keep.room(all.room); // or stay where we are
+      return (keep.me() || {}).id === all.me.id;
     },
   };
 })();

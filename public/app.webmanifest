@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "Couchbox",
+  "short_name": "Couchbox",
+  "description": "Party games on the TV, with your phone as the controller",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "var(--page)",
+  "theme_color": "var(--page)",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

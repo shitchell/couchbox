@@ -85,4 +85,4 @@ function createMemory(file) {
     },
   };
 }
-module.exports = { itemId, createMemory, MAX };
+module.exports = { itemId, createMemory, clean, MAX };

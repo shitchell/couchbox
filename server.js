@@ -110,14 +110,16 @@ const readCssVars = () => {
   cssVars = css.read(text, name => log('!! vars.css uses ' + name + ', which isn’t above it'));
 };
 readCssVars();
-rooms.setClientVersion(newestChange(PUBLIC));
+let clientVersion;
+const readVersion = () => rooms.setClientVersion((clientVersion = newestChange(PUBLIC)));
+readVersion();
 onChange(GAMES, () => {
   if (loadGames()) keeper.restart(); // the host's bots use the questions and rules too
   rooms.reloaded();
 });
 onChange(PUBLIC, () => {
   readCssVars();
-  rooms.setClientVersion(newestChange(PUBLIC));
+  readVersion();
   log('client code changed, reloading screens');
 });
 
@@ -160,13 +162,18 @@ const TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json',
   '.jpg': 'image/jpeg',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.webmanifest': 'application/manifest+json',
 };
 const IS_TV = /SMART-TV|SmartTV|Tizen.*TV|Web0S/i;
 function serve(res, file, cache) {
   fs.readFile(file, (e, data) => {
     const type = TYPES[path.extname(file)] || 'text/plain';
-    if (!e && /\.(css|js)$/.test(file))
+    if (!e && /\.(css|js|html|webmanifest)$/.test(file))
       data = css.fill(data.toString(), cssVars, name => log('!! ' + path.basename(file) + ': no variable ' + name));
+    // A browser looks for a new service worker by comparing the file. So each update has to change it, or it would keep old copies.
+    if (!e && path.basename(file).startsWith('sw')) data = '// ' + clientVersion + '\n' + data;
     res.writeHead(e ? 404 : 200, { 'Content-Type': e ? 'text/plain' : type, 'Cache-Control': cache });
     res.end(e ? 'not found' : data);
   });
@@ -180,6 +187,8 @@ const server = http.createServer((req, res) => {
     log('TV browser:', agent);
     return serve(res, path.join(PUBLIC, 'tv.html'), 'no-store');
   }
+  // "webapp": false in config.json takes the service worker off the phones that have it, the next time they come by.
+  if (name === 'sw.js' && !CONFIG.webapp) return serve(res, path.join(PUBLIC, 'sw-off.js'), 'no-store');
   serve(res, path.join(PUBLIC, page === '/' ? 'play.html' : name), 'no-store');
 });
 

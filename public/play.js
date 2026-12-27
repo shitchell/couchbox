@@ -180,6 +180,17 @@ function settingsModal(v) {
   parts.push(el('h2', '', T('This phone')));
   if (full.can()) parts.push(item({ label: T('Full screen'), on: full.on() }, 'full'));
   parts.push(item({ label: T('TV on top'), sub: T('See the TV above your controls'), on: tvOnTop() }, 'tvtop'));
+  parts.push(
+    btn(
+      'ghost',
+      T('Move my player'),
+      function () {
+        openMove(settingsModal);
+      },
+      T('To another phone or browser, or from there')
+    )
+  );
+  if (webapp.can()) parts.push(webapp.button());
   if (v.settings.room) {
     parts.unshift(el('h2', '', T('Just for me')));
     parts.push(el('h2', '', T('For everyone (host only)')));
@@ -487,6 +498,7 @@ setLang(startLang());
 relabel();
 watchScreen();
 var net = connect(rejoin, function (msg) {
+  if (moved || moveNews(msg)) return; // the old player's news mustn't end up in the new one
   if (msg.t === 'err') toast(msg.m, 'bad');
   if (msg.t === 'say') toast(msg.m);
   if (msg.t === 'late') betWasLate();
@@ -526,3 +538,4 @@ function showTime() {
   }
 }
 setInterval(showTime, 200);
+offerMove();

@@ -17,6 +17,10 @@ module.exports = [
     rules: { 'no-redeclare': 'off', 'no-unused-vars': ['error', { vars: 'local', caughtErrors: 'none' }] },
   },
   {
+    files: ['public/sw*.js'], // runs beside the pages, and only in browsers that have promises
+    languageOptions: { globals: { ...globals.serviceworker, Promise: 'readonly' } },
+  },
+  {
     files: ['test/*.js'],
     languageOptions: { globals: { ...globals.browser, ...shared } },
     rules: { 'no-unused-vars': 'off' },

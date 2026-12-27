@@ -162,6 +162,72 @@ WORDS.tl = {
   Honk: 'Bumusina',
   Paused: 'Naka-pause',
 
+  // ---- play-move.js: "Move my player"
+  'Move my player': 'Ilipat ang player ko',
+  'To another phone or browser, or from there': 'Papunta sa ibang phone o browser, o galing doon',
+  'To bring your player to another phone': 'Para madala ang player mo sa ibang phone',
+  'Too many tries. Wait a few minutes and try again.':
+    'Ang dami nang subok. Maghintay ng ilang minuto, tapos subukan ulit.',
+  'Lots of people are doing this right now. Try again in a few minutes.':
+    'Marami pang gumagawa nito ngayon. Subukan ulit pagkalipas ng ilang minuto.',
+  'That code doesn’t work. Check the letters. It may also be used already, or too old. Then make a new one on the other phone: nothing is lost.':
+    'Ayaw gumana ng code. I-check ang mga letter. Baka nagamit na rin ’yan, o luma na. Kung gano’n, gumawa ng bago sa kabilang phone: walang nawala.',
+  'A code has 9 letters.': '9 letters ang code.',
+  'That didn’t work. Try again.': 'Hindi gumana. Subukan ulit.',
+  'Your player is on the other phone now too': 'Nasa kabilang phone na rin ang player mo',
+  Copy: 'I-copy',
+  Copied: 'Na-copy na',
+  'On the other phone, open {site} and type this in the same place.':
+    'Sa kabilang phone, buksan ang {site} at i-type ito sa parehong lugar.',
+  'It works once, for 10 minutes. Don’t show it to anybody else: whoever types it becomes you.':
+    'Isang beses lang gagana, sa loob ng 10 minutes. Huwag ipakita sa iba: magiging ikaw ang mag-type nito.',
+  'Code from the other phone': 'Code galing sa kabilang phone',
+  'One moment…': 'Sandali lang…',
+  'Bring my player here': 'Dalhin dito ang player ko',
+  'You’re {name} here already': 'Ikaw na si {name} dito',
+  'Take over the points and history from the other phone?': 'Kunin ang points at history galing sa kabilang phone?',
+  'Yes, take them': 'Oo, kunin',
+  'Put {name} here instead of {old}?': 'Ilagay si {name} dito kapalit ni {old}?',
+  '{old} disappears from this phone, with {n} points and their history.':
+    'Mawawala si {old} sa phone na ’to, pati ang {n} points at history niya.',
+  'Replace {old}': 'Palitan si {old}',
+  'This browser doesn’t remember anything, so your player can’t stay here.':
+    'Walang natatandaan ang browser na ’to, kaya hindi puwedeng manatili dito ang player mo.',
+  'Done! Your player is on the other phone now too.': 'Tapos na! Nasa kabilang phone na rin ang player mo.',
+  'Both phones are the same player, with the same points. In one room you’re still one player, whichever phone you use.':
+    'Iisang player ang dalawang phone, at pareho ang points. Sa isang room, isang player ka pa rin, kahit aling phone ang gamit mo.',
+  'Show a code': 'Magpakita ng code',
+  'Make a new code': 'Gumawa ng bagong code',
+  'Or type a code from another phone': 'O mag-type ng code galing sa ibang phone',
+  'Your name, points and history can go to another phone or browser too.':
+    'Puwede ring dalhin ang pangalan, points at history mo sa ibang phone o browser.',
+  'On the phone where you play already, tap your name, Settings, and Move my player. It shows a code.':
+    'Sa phone kung saan ka naglalaro na, i-tap ang pangalan mo, Settings, at Ilipat ang player ko. Magpapakita ito ng code.',
+  'Open Couchbox in Safari': 'Buksan ang Couchbox sa Safari',
+  'Tap your name, then Settings': 'I-tap ang pangalan mo, tapos ang Settings',
+  'Tap Move my player, then Show a code': 'I-tap ang Ilipat ang player ko, tapos ang Magpakita ng code',
+  'Come back here and type it': 'Bumalik dito at i-type ’yon',
+  'Played Couchbox before?': 'Nakapaglaro ka na ba ng Couchbox?',
+  'This app starts empty. You can bring your name, points and history from Safari.':
+    'Walang laman ang app na ’to sa simula. Puwede mong dalhin ang pangalan, points at history mo galing sa Safari.',
+  'Start fresh': 'Magsimula nang bago',
+
+  // ---- webapp.js, offline.js: on the home screen, and without a server
+  'Install Couchbox': 'I-install ang Couchbox',
+  'Open it like an app, from your home screen': 'Buksan na parang app, mula sa home screen mo',
+  'Tap your browser’s Share button': 'I-tap ang Share button ng browser mo',
+  'Tap Add to Home Screen': 'I-tap ang Add to Home Screen',
+  'Open Couchbox from there': 'Buksan ang Couchbox mula doon',
+  'Then it opens like any other app.': 'Tapos, bubukas na ito na parang ibang app.',
+  'The app starts empty, and asks if you want to bring your player.':
+    'Walang laman ang app sa simula, at tatanungin ka kung gusto mong dalhin ang player mo.',
+  'Can’t reach Couchbox right now': 'Hindi maabot ang Couchbox ngayon',
+  'Check your wifi or mobile data. If that’s fine, Couchbox may be taking a short break.':
+    'I-check ang wifi o mobile data mo. Kung okay naman, baka nagpapahinga lang sandali ang Couchbox.',
+  'Your points and history are safe. This page tries again by itself.':
+    'Ligtas ang points at history mo. Kusang susubok ulit ang page na ’to.',
+  'Try again': 'Subukan ulit',
+
   // ---- tv-arena.js, tv-blast.js
   EXIT: 'EXIT',
   RIP: 'RIP',

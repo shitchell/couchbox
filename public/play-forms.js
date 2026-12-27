@@ -122,7 +122,10 @@ function joinForm() {
         since: keep.since(code.value.toUpperCase()),
       });
     }),
-    tv
+    webapp.on() ? null : tv, // the app has no way back from there
+    btn('ghost quiet', T('Move my player'), function () {
+      openMove();
+    })
   );
 }
 

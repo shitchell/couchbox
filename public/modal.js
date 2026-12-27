@@ -1,6 +1,6 @@
 // One sheet over the page, used for settings, choosing who to sabotage, and "are you sure?".
 // A modal is a function of the latest view, so it updates live and closes itself (by returning null) when it no longer applies.
-// It returns {title, note, buttons, cancel, keep, live}; buttons can be any elements.
+// It returns {title, note, buttons, cancel, onCancel, keep, live}; buttons can be any elements, or null.
 // live(view) is for sheets that keep up by themselves: called instead of redrawing, unless it returns false.
 var modal = null;
 var modalBack = null; // the sheet this one was opened from, to go back to
@@ -55,7 +55,10 @@ function drawModal() {
       ? btn('ghost', T('Back'), function () {
           openModal(modalBack);
         })
-      : btn('ghost', content.cancel || T('Close'), closeModal)
+      : btn('ghost', content.cancel || T('Close'), function () {
+          closeModal();
+          if (content.onCancel) content.onCancel();
+        })
   );
   put(box, sheet);
   if (focused >= 0 && box.querySelectorAll(can)[focused]) box.querySelectorAll(can)[focused].focus();
