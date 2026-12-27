@@ -1,5 +1,5 @@
 // Real-time like Bumper Brawl: frame() streams positions + which cells are lit; phones send stick vectors to input().
-const { enter, late, shuffle, who, award, stick } = require('./lib');
+const { enter, breathe, betRound, late, shuffle, who, award, stick } = require('./lib');
 const { until, has } = require('./shop'),
   say = require('./say');
 // All-or-nothing, with the center on a short leash behind the thumb: corridors need quick turns. (Much shorter than this
@@ -224,9 +224,10 @@ exports.tick = c => {
   } else if (g.phase === 'ready') {
     if (late(c)) enter(c, 'run', g.secs);
   } else if (g.phase === 'run') {
-    if (late(c) || racers(c).every(p => g.b[p.id].out || !c.isOn(p))) enter(c, 'reveal', 8);
+    if (late(c) || racers(c).every(p => g.b[p.id].out || !c.isOn(p))) breathe(c, 'reveal', 8, c.g.n >= LEVELS.length);
   } else if (g.phase === 'reveal' && late(c)) round(c);
 };
+exports.round = c => betRound(c.g.n, LEVELS.length, c.g.phase === 'reveal', false);
 exports.tv = c => {
   const g = c.g,
     k = say('Maze {n} of {total}', { n: g.n, total: LEVELS.length });

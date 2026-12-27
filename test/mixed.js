@@ -61,7 +61,7 @@ browserTest(
         assert(i < 150, game + ' never got to ' + phase);
         await answer(phone, 'Ann');
         await answer(bea, 'Bea');
-        if (['intro', 'choose'].includes(state().g.phase)) await send(phone, { t: 'skip' });
+        if (['setup', 'intro'].includes(state().g.phase)) await send(phone, { t: 'skip' });
         await sleep(100);
       }
       await send(phone, { t: 'pause' });

@@ -7,18 +7,22 @@ const http = require('http'),
   os = require('os');
 const { WebSocketServer } = require('ws'),
   QR = require('qrcode');
-const css = require('./css'),
+const config = require('./config'),
+  css = require('./css'),
   geo = require('./geo'),
   net = require('./net'),
   openKeeper = require('./bots/keeper'),
   openRooms = require('./rooms');
 
-const CONFIG = JSON.parse(fs.readFileSync(process.env.CONFIG || path.join(__dirname, 'config.json'), 'utf8')),
-  PORT = +process.env.PORT || 8080,
+const PORT = +process.env.PORT || 8080,
   ROOMS = process.env.ROOMS || path.join(__dirname, 'rooms'),
   GAMES = path.join(__dirname, 'games'),
   PUBLIC = path.join(__dirname, 'public');
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
+const CONFIG = config.read(
+  JSON.parse(fs.readFileSync(process.env.CONFIG || path.join(__dirname, 'config.json'), 'utf8')),
+  name => log('config.json: ' + name + ' makes no sense, using the default')
+);
 
 // ---- live reloading: saving a file in games/ swaps the rules in place; public/ reloads every screen
 const parts = {};
@@ -92,7 +96,7 @@ const rooms = openRooms({
   geo,
   log,
   keeper,
-  defaults: process.env.BETS === '0' ? { bets: false } : {},
+  defaults: process.env.BETS === '0' ? { bets: false, roundBets: false } : {},
   speed: +process.env.SPEED || 1,
   config: CONFIG,
 });

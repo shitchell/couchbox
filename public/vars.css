@@ -18,6 +18,7 @@
   --danger: #d4183d;
   --hostile: #a3264f; /* against somebody, or giving up */
   --shade: rgba(0, 0, 0, 0.4);
+  --lighter: rgba(255, 255, 255, 0.18); /* lifts the clock and points off any color */
   --faded: 0.35; /* opacity of what can't be chosen now */
   --radius-pill: 999px; /* round ends, whatever the height */
 

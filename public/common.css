@@ -36,6 +36,26 @@ html {
   background: #b3263e; /* the back of a card */
   border: 0.09em solid var(--paper);
 }
+/* The clock and points: an icon and a number on a patch a bit lighter than what's below */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  background: var(--lighter);
+  border-radius: 0.5em;
+  padding: 0.1em 0.4em;
+  white-space: nowrap;
+}
+.tag .icon {
+  flex: none;
+  width: 0.95em;
+  height: 0.95em;
+  margin-right: 0.25em;
+  line-height: 0;
+}
+.tag .icon svg {
+  stroke: currentColor;
+  stroke-width: 5; /* they're small */
+}
 .face {
   display: inline-block;
   width: 1.5em;

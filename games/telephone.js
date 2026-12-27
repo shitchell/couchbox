@@ -1,4 +1,17 @@
-const { enter, late, shuffle, text, chips, drawing, pastGrace, award, votersFor, valid, note } = require('./lib');
+const {
+  enter,
+  breathe,
+  late,
+  shuffle,
+  text,
+  chips,
+  drawing,
+  pastGrace,
+  award,
+  votersFor,
+  valid,
+  note,
+} = require('./lib');
 const { has } = require('./shop'),
   { pick } = require('./items'),
   say = require('./say');
@@ -60,7 +73,7 @@ function show(c, i, j) {
   g.i = i;
   g.j = j;
   if (i >= g.chains.length) return c.finish();
-  if (j < g.steps) return enter(c, 'show', g.chains[i][j].d ? 7 : 5);
+  if (j < g.steps) return breathe(c, 'show', g.chains[i][j].d ? 7 : 5);
   g.votes = {};
   enter(c, 'vote', 20);
 }
@@ -94,7 +107,7 @@ exports.tick = c => {
       note(c, 'like', id, by);
       award(c, g.gain, by, 500);
     }
-    enter(c, 'reveal', 6);
+    breathe(c, 'reveal', 6, g.i + 1 >= g.chains.length);
   } else if (g.phase === 'reveal' && late(c)) show(c, g.i + 1, 0);
 };
 const label = (c, e) => {

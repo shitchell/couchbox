@@ -111,7 +111,7 @@ module.exports = function createPlayer({
   // Called for every change on our phone or the TV.
   function look() {
     if (!b.v || client.closed) return;
-    if (!client.m.paused && skill !== 'random') safely(() => room.shop(b));
+    if (!client.m.paused && skill !== 'random') safely(() => room.extras(b));
     const q = asking();
     if ((q && q.key) === key) return;
     key = q && q.key;

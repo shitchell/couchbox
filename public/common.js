@@ -144,9 +144,11 @@ function connect(hello, onmsg) {
     lost();
     return false;
   };
+  // Seconds, 'II' when paused, or null for nothing to show: no clock, or one we hide because there's nothing to do (a breather).
   api.left = function () {
     if (!view || !view.deadline) return null;
     if (view.paused) return 'II';
+    if (view.breather) return null;
     return Math.max(0, Math.ceil((view.deadline - Date.now() - offset) / 1000));
   };
   function check() {
@@ -169,6 +171,15 @@ function connect(hello, onmsg) {
   });
   open();
   return api;
+}
+// What's left on the clock (net.left()), next to its icon. paused: the word for that.
+function showClock(s, paused) {
+  var t = $('timer'),
+    text = s === null ? '' : s === 'II' ? paused : String(s);
+  if (!t.firstChild) put(t, icon('clock'), document.createTextNode(''));
+  if (t.lastChild.nodeValue === text) return;
+  t.lastChild.nodeValue = text;
+  t.style.display = text ? '' : 'none';
 }
 var maps = {};
 // Draws on cv once the map is here. Until it is, cv says so, and we keep trying while cv is on the page.

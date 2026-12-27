@@ -22,9 +22,9 @@ module.exports = function play(c, speed = 1) {
   });
   if (v.input) act({ text: c.name + ' says ' + n++, key: v.input.key });
   if (v.map) act({ n: v.map.n, pin: [((n * 777) % 8000) - 4000, ((n++ * 1333) % 8000) - 4000] });
-  if (v.picks && /going to win/.test(v.title)) {
-    act({ set: 'who', v: v.picks[0].options[n++ % v.picks[0].options.length].v });
-    act({ place: 1 });
+  if (v.bet && !v.bet.mine) {
+    const { id, who, min, max } = v.bet;
+    c.send({ t: 'bet', id, who: who[n++ % who.length].id, amt: n % 2 ? min : max });
   }
   if (v.shop && v.shop.length && Math.random() < 0.3) {
     const i = v.shop[n++ % v.shop.length];
@@ -44,6 +44,7 @@ module.exports = function play(c, speed = 1) {
   if (v.draw) act({ key: v.draw.key, drawing: [{ c: 1, p: [10, 10, 500, 900, 990, 20] }] });
   if (v.options) {
     const o = v.options.filter(x => !x.mine);
+    if (!o.length) return; // the only answer is our own
     if (/about YOU|Guess what/.test(v.note)) {
       const x = o[Math.random() < 0.7 ? 0 : 1]; // so they agree sometimes
       return act({ pick: x.pick, q: x.q });

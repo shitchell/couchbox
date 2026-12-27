@@ -386,13 +386,13 @@ function watch(id, count = 4) {
       w.tick();
     }
   };
-  w.sees(() => [], 'the rules');
+  w.sees(() => [], 'the rules, or the setup');
   return w;
 }
 const everyone = f => () => f;
 for (const [id, first, phases, item] of [
   ['trivia', 'choose', ['ask', 'reveal'], g => g.q],
-  ['mindreader', 'choose', ['ask', 'reveal'], g => raw('mindreader-questions', g.q).q],
+  ['mindreader', 'intro', ['ask', 'reveal'], g => raw('mindreader-questions', g.q).q],
   ['fib', 'intro', ['lie', 'vote', 'reveal'], g => g.r.title],
   ['oddone', 'intro', ['write', 'vote', 'reveal'], g => bank('oddone-questions').find(x => x.includes(g.real))[0]],
 ]) {

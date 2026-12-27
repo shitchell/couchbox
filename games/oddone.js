@@ -1,4 +1,18 @@
-const { enter, late, text, chips, pastGrace, award, scoreboard, votersFor, valid, note } = require('./lib'),
+const {
+    enter,
+    breathe,
+    late,
+    waiting,
+    betRound,
+    text,
+    chips,
+    pastGrace,
+    award,
+    scoreboard,
+    votersFor,
+    valid,
+    note,
+  } = require('./lib'),
   { pick } = require('./items'),
   { tvLang } = require('./people'),
   say = require('./say');
@@ -64,12 +78,20 @@ exports.tick = c => {
       note(c, 'odd', p.id, g.odd, caught);
       add(caught ? p.id : g.odd, 500);
     }
-    enter(c, 'reveal', 12);
+    breathe(c, 'reveal', 12, g.n >= ROUNDS);
   } else if (g.phase === 'reveal' && late(c)) {
-    if (g.n < ROUNDS) enter(c, 'scores', 6);
+    if (g.n < ROUNDS) breathe(c, 'scores', 6);
     else c.finish();
   }
 };
+// Closed as soon as the answers go up: that's when the odd one out can work out who they are.
+exports.round = c =>
+  betRound(
+    c.g.n,
+    ROUNDS,
+    ['reveal', 'scores'].includes(c.g.phase),
+    c.g.phase === 'write' && waiting(c, p => c.g.ans[p.id])
+  );
 const shown = (g, text) => say.from('oddone', g.item, text);
 exports.showing = c => (['write', 'vote', 'reveal'].includes(c.g.phase) ? [c.g.item] : []);
 exports.tv = c => {

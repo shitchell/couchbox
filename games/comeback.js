@@ -1,6 +1,8 @@
 const {
   enter,
+  breathe,
   late,
+  waiting,
   shuffle,
   norm,
   text,
@@ -11,6 +13,7 @@ const {
   pastGrace,
   valid,
   note,
+  betRound,
 } = require('./lib');
 const { pick } = require('./items'),
   say = require('./say');
@@ -60,7 +63,7 @@ function next(c) {
     return enter(c, 'vote', g.round < 3 ? 25 : 40);
   }
   if (g.round >= 3) return c.finish();
-  enter(c, 'scores', 8);
+  breathe(c, 'scores', 8);
 }
 exports.start = c => {
   c.g.round = 1;
@@ -113,13 +116,22 @@ exports.tick = c => {
           (duel && n === v.length && n > 1 ? 500 * g.round : 0);
         award(c, m.gain, id, pts);
       }
-    enter(c, 'reveal', duel ? 8 : 12);
+    breathe(c, 'reveal', duel ? 8 : 12, g.round >= 3);
   } else if (g.phase === 'reveal') {
     if (late(c)) next(c);
   } else if (g.phase === 'scores' && late(c)) {
     g.round++;
     setup(c);
   }
+};
+// Open until everybody has written, also in round 1, as it's a long wait for whoever is done first. Not while voting: then
+// people know which answers are theirs, and decide who wins.
+exports.round = c => {
+  const { round, phase, matches, i } = c.g,
+    over = phase === 'scores' || (phase === 'reveal' && i + 1 >= matches.length),
+    open = phase === 'write' && waiting(c, p => !todo(c, p));
+  if (phase === 'intro') return null;
+  return round === 1 && !over ? { n: 1, open } : betRound(round, 3, over, open);
 };
 exports.showing = (c, p) => {
   const { phase, round, matches, i } = c.g;

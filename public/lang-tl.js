@@ -33,6 +33,14 @@ WORDS.tl = {
   '{rank} of diamonds': '{rank} of diamonds',
   '{rank} of clubs': '{rank} of clubs',
 
+  // ---- play-bets.js: your points in the top bar, and the sheet for betting them
+  '{n} points. Place a bet': '{n} points. Mag-bet',
+  '{n} points': '{n} points',
+  'Could win {n}': 'Pag nanalo: +{n}',
+  'Change bet': 'Palitan ang bet',
+  'Sorry, betting is closed': 'Sorry, sarado na ang betting',
+  'Place bet': 'Mag-bet',
+
   // ---- play-controls.js
   'DASH!': 'DASH!',
   unlimited: 'unlimited',

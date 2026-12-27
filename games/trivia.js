@@ -1,4 +1,17 @@
-const { enter, late, shuffle, chips, who, num, award, scoreboard, valid } = require('./lib');
+const {
+  enter,
+  breathe,
+  late,
+  waiting,
+  betRound,
+  shuffle,
+  chips,
+  who,
+  num,
+  award,
+  scoreboard,
+  valid,
+} = require('./lib');
 const say = require('./say'),
   { until, has } = require('./shop'),
   { topics, fromTopic } = require('./items');
@@ -83,12 +96,18 @@ exports.tick = c => {
         award(c, g.gain, p.id, n);
       } else if (v && v.i === g.right) award(c, g.gain, p.id, Math.round((500 + 500 * v.left) / 10) * 10 * mult(g));
     }
-    enter(c, 'reveal', 7);
+    breathe(c, 'reveal', 7, g.n >= ROUNDS);
   } else if (g.phase === 'reveal' && late(c)) {
-    if (g.n % 3 === 0 && g.n < ROUNDS) enter(c, 'scores', 6);
+    if (g.n % 3 === 0 && g.n < ROUNDS) breathe(c, 'scores', 6);
     else choose(c);
   } else if (g.phase === 'scores' && late(c)) choose(c);
 };
+exports.round = c => {
+  const { n, phase, votes } = c.g;
+  return betRound(n, ROUNDS, ['reveal', 'scores'].includes(phase), phase !== 'ask' || waiting(c, p => votes[p.id]));
+};
+// Not on yourself once you've answered: being first with the right answer is all but a sure win.
+exports.mayBet = (c, p, who) => !(who === p && c.g.phase === 'ask' && c.g.votes[p.id]);
 const shown = (g, text) => say.from('trivia', g.item, text);
 exports.showing = c => (['ask', 'reveal'].includes(c.g.phase) ? [c.g.item] : []);
 exports.tv = c => {

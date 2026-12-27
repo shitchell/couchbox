@@ -1,7 +1,7 @@
 const setup = require('./setup'),
   say = require('./say'),
   { distance, radius } = require('./units');
-const { enter, INTRO, late, chips, who, pastGrace, scoreboard } = require('./lib'),
+const { enter, breathe, INTRO, late, waiting, betRound, chips, who, pastGrace, scoreboard } = require('./lib'),
   { mark, oldest, rotate, unasked } = require('./items');
 const ROUNDS = 8,
   PLAN = ['street', 'place', 'photo', 'street', 'photo', 'place', 'photo', 'street'];
@@ -232,11 +232,12 @@ exports.tick = c => {
   } else if (g.phase === 'intro') {
     if (late(c)) {
       if (ready(c)) round(c);
-      else enter(c, geo.state === 'loading' ? 'loading' : 'locate', geo.state === 'loading' ? 240 : 600);
+      else if (geo.state === 'loading') breathe(c, 'loading', 240);
+      else enter(c, 'locate', 600);
     }
   } else if (g.phase === 'locate') {
     geo.guessNow();
-    if (geo.state === 'loading') enter(c, 'loading', 240);
+    if (geo.state === 'loading') breathe(c, 'loading', 240);
     else if (ready(c)) round(c);
     else if (late(c)) c.quit(); // nobody ever said where we are
   } else if (g.phase === 'loading') {
@@ -253,12 +254,19 @@ exports.tick = c => {
     }
     if (many(g.t)) shareLocations(g.res);
     for (const id of Object.keys(g.res)) c.byId(id).score += g.res[id].pts;
-    enter(c, 'reveal', 12);
+    breathe(c, 'reveal', 12, g.n >= ROUNDS);
   } else if (g.phase === 'reveal' && late(c)) {
-    if (g.n % 3 === 0 && g.n < ROUNDS) enter(c, 'scores', 6);
+    if (g.n % 3 === 0 && g.n < ROUNDS) breathe(c, 'scores', 6);
     else round(c);
   } else if (g.phase === 'scores' && late(c)) round(c);
 };
+exports.round = c =>
+  betRound(
+    c.g.n,
+    ROUNDS,
+    ['reveal', 'scores'].includes(c.g.phase),
+    c.g.phase === 'ask' && waiting(c, p => c.g.pins[p.id])
+  );
 // When a chain has several locations, people who found the same one split the credit, so the obscure one pays best.
 // Wild guesses that merely ended up closest to it don't count against anyone.
 function shareLocations(res) {

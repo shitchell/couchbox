@@ -9,9 +9,6 @@ function pokerForm(m, p) {
     t = p.turn,
     shared,
     peek;
-  function num(n) {
-    return String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ',');
-  }
   function swapLabel() {
     if (!picked.length) return T('Keep them all');
     return picked.length > 1 ? T('Swap {n} cards', { n: picked.length }) : T('Swap 1 card');
@@ -67,7 +64,7 @@ function pokerForm(m, p) {
               return { title: T('Fold anyway?'), note: T('You can check for free.'), yes: T('Fold') };
             }, fold);
         }),
-        btn('call', t.owes ? T('Call {n}', { n: num(t.owes) }) : T('Check##poker'), function () {
+        btn('call', t.owes ? T('Call {n}', { n: commas(t.owes) }) : T('Check##poker'), function () {
           act({ k: t.k, do: 'call' });
         })
       )
@@ -86,10 +83,10 @@ function pokerForm(m, p) {
         r.value = to;
         b.textContent =
           to === t.max
-            ? T('All in! {n}', { n: num(to) })
+            ? T('All in! {n}', { n: commas(to) })
             : t.high
-              ? T('Raise to {n}', { n: num(to) })
-              : T('Bet {n}', { n: num(to) });
+              ? T('Raise to {n}', { n: commas(to) })
+              : T('Bet {n}', { n: commas(to) });
       };
       function choose(v) {
         set(v);
@@ -120,7 +117,7 @@ function pokerForm(m, p) {
       if (t.max > t.min) put(m, pre, r);
       put(m, b);
     }
-    put(m, el('p', 'small', T('Pot {n}', { n: num(t.pot) })));
+    put(m, el('p', 'small', T('Pot {n}', { n: commas(t.pot) })));
   }
   peek = btn('ghost', hidden ? T('Show my cards') : T('Hide my cards'), function () {
     hidden = !hidden;

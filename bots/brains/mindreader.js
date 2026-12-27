@@ -25,24 +25,25 @@ function guess(me, about, options, skill, random = Math.random) {
   return random() < 0.5 ? favorite(me + ' about ' + about, options) : options[Math.floor(random() * options.length)];
 }
 
-const topic = v => v.title === 'This one’s about you!',
+const setup = v => (v.picks || []).some(x => x.key === 'cats') && (v.buttons || []).find(x => x.send.a && x.send.a.go),
   aboutMe = v => /about YOU/.test(v.note),
   subject = v => (/^Guess what (.+) will pick$/.exec(v.note) || [])[1];
 const act = x => ({ t: 'act', a: { pick: x.pick, q: x.q } });
 module.exports = {
   asks({ v }) {
+    if (setup(v)) return 'mind setup'; // only when there's no person to choose
     if (!v.options || !v.options.length) return;
-    if (topic(v)) return 'mind topic ' + v.options[0].q;
     if (aboutMe(v) || subject(v)) return 'mind ' + v.options[0].q;
   },
-  delay: ({ v }) => (topic(v) ? [1.5, 4] : [3, 10]),
+  delay: [3, 10],
   answer({ v, me, skill }) {
-    if (topic(v) || aboutMe(v)) return act(favorite(me.name, v.options));
+    if (setup(v)) return setup(v).send;
+    if (aboutMe(v)) return act(favorite(me.name, v.options));
     return act(guess(me.name, subject(v), v.options, skill));
   },
   claude(b) {
     const { v, me } = b;
-    if (topic(v)) return null;
+    if (setup(v)) return null;
     const who = aboutMe(v) ? me.name : subject(v),
       // Only bots have a made-up character; who a person is, we don't know.
       character = isBot(who) ? `${ask(who)} is ${persona(who)}. ` : '';

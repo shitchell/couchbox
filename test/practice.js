@@ -109,10 +109,8 @@ function winTrivia(code, bot, change = () => {}) {
     zed = r.join('Zed'); // bets, but doesn't play
   zed.say({ t: 'sit' });
   ann.say({ t: 'start', game: 'trivia' });
-  ann.act({ set: 'who', v: RICH.id });
-  ann.act({ place: 1 });
-  zed.act({ set: 'who', v: r.p('Robo').id });
-  zed.act({ place: 1 });
+  ann.say({ t: 'bet', id: ann.view.bet.id, who: RICH.id, amt: 400 });
+  zed.say({ t: 'bet', id: zed.view.bet.id, who: r.p('Robo').id, amt: 100 });
   r.skipTo(ann, S => S.g.phase === 'ask');
   assert(r.p('Ann').bank < 9000 && r.p('Zed').bank < 2000, 'stakes are paid');
   const staked = r.p('Ann').bank;
@@ -140,6 +138,7 @@ function winTrivia(code, bot, change = () => {}) {
   assert.deepEqual(banks(r), [9000, 2000, 2000]);
   assert.deepEqual([r.p('Ann').wins, r.games().length, r.state().plays.trivia], [4, 0, 0]);
   const c = { S: r.state(), g: r.g(), games: parts.games, all: r.state().players, url: 'http://x' };
+  c.byId = id => c.all.find(p => p.id === id);
   c.players = c.all.filter(p => c.g.ids.includes(p.id));
   const tv = english(parts.screens.tv(c));
   assert(/^Just practice/.test(tv.lines[0]), tv.lines[0]);

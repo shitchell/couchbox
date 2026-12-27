@@ -92,5 +92,6 @@ browserTest(async ({ state, tv, phone, bot }) => {
   await phone.tap('[role=dialog] >> text=Change my name, icon or color');
   assert.equal(await phone.inputValue('[role=dialog] input'), 'Mama');
   await phone.tap('text=Cancel');
-  assert((await tv.locator('.chip').allTextContents()).some(t => t.includes('Mama')));
+  await phone.evaluate(() => net.send({ t: 'menu' }));
+  await tv.waitForSelector('.chip:has-text("Mama")');
 });

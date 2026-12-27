@@ -1,11 +1,13 @@
 // One sheet over the page, used for settings, choosing who to sabotage, and "are you sure?".
 // A modal is a function of the latest view, so it updates live and closes itself (by returning null) when it no longer applies.
-// It returns {title, note, buttons, cancel, keep}; buttons can be any elements.
+// It returns {title, note, buttons, cancel, keep, live}; buttons can be any elements.
+// live(view) is for sheets that keep up by themselves: called instead of redrawing, unless it returns false.
 var modal = null;
 var modalBack = null; // the sheet this one was opened from, to go back to
 var modalLang = ''; // the language it was drawn in
 var modalView = {};
 var modalFocus = null;
+var modalLive = null; // the open sheet's live()
 var modalKeeps = false; // it holds something being typed, so don't redraw it
 function openModal(render, back) {
   if (!modal) modalFocus = document.activeElement;
@@ -24,7 +26,8 @@ function closeModal() {
 }
 function updateModal(view) {
   modalView = view;
-  if (modal && (!modalKeeps || modalLang !== lang)) drawModal();
+  if (!modal) return;
+  if (modalLang !== lang || !(modalLive ? modalLive(view) : modalKeeps)) drawModal();
 }
 function drawModal() {
   var can = 'button, input',
@@ -34,6 +37,7 @@ function drawModal() {
     sheet;
   if (!content) modal = null;
   modalKeeps = !!content && !!content.keep;
+  modalLive = content && content.live;
   modalLang = lang;
   box.style.display = content ? 'block' : 'none';
   document.documentElement.classList.toggle('covered', !!content);
@@ -56,6 +60,22 @@ function drawModal() {
   put(box, sheet);
   if (focused >= 0 && box.querySelectorAll(can)[focused]) box.querySelectorAll(can)[focused].focus();
 }
+// After a sheet closed by itself: a tap that was meant for it mustn't land on what's below.
+var tapsFrom = 0;
+function ignoreTaps() {
+  tapsFrom = Date.now() + 400;
+}
+['pointerdown', 'touchstart', 'mousedown', 'click'].forEach(function (type) {
+  document.addEventListener(
+    type,
+    function (e) {
+      if (Date.now() >= tapsFrom) return;
+      e.stopPropagation();
+      if (e.cancelable) e.preventDefault();
+    },
+    { capture: true, passive: false }
+  );
+});
 // ask(view) returns {title, note, yes}, or null to close
 function confirmModal(ask, onYes) {
   openModal(function (v) {

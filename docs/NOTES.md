@@ -13,8 +13,9 @@
 | `games/people.js`, `labels.js` | Where players are from and what they read, and which questions that rules out |
 | `seen.js` | What each player has seen, in `rooms/CODE.seen.json` |
 | `games/screens.js` | What each TV and phone should see right now, as plain data |
-| `games/menu.js`, `bets.js`, `shop.js`, `settings.js` | Voting and hearts, side bets, power-ups and sabotage, host switches |
+| `games/menu.js`, `bets.js`, `shop.js`, `settings.js` | Voting and hearts, bets, power-ups and sabotage, host switches |
 | `geo/` | Pin Drop's maps and photos, cached for 24h in `geo-cache/` and shared by rooms playing the same area. `country.js` guesses countries |
+| `config.js` | What `config.json` can set, and the defaults |
 | `net.js` | Picking an address, and spotting phones on the TV's network |
 | `public/tv*.js`, `public/play*.js` | Draw whatever `screens.js` describes. `common.*`, `icons.js` and `avatars.js` are used by both |
 | `public/vars.css`, `css.js` | Shared colors and sizes, and filling them in (see Styles) |
@@ -28,7 +29,7 @@ gone and picks up where it was; unused ones are dropped from memory after 10 min
 
 - **A TV has a room.** It remembers the code in localStorage. `/tv?c=CODE` shows an existing room on another screen, and `/tv?new` starts another.
 - **A person belongs to their phone.** localStorage holds an id, a private key, name, icon, points, hearts, settings and finished games (`keep.js`), and brings
-  them to any room on the same site. `rev` says which copy is newer. The server only accepts an id with its key, but believes the points a phone brings: fine
+  them to any room on the same site. `rev` says which copy is newer. Points are different: only what changed since that room last told the phone is added (`told` in `keep.js`), as a bet or a win may have changed them there meanwhile. The server only accepts an id with its key, but believes the points a phone brings: fine
   among friends, and the thing accounts would fix. Another address (laptop, phone, public site) is a separate localStorage, so a separate you.
 - **Only the host's phone** (known by its key) can send what's in `forHost` in `room.js`, whatever the page shows.
 - `games/settings.js` lists settings for the room and for each person. Distances become text only in `games/units.js`, always in one unit. *Automatic* goes by
@@ -132,9 +133,22 @@ number unchecked: see `valid` and `stick` in `lib.js`. `award` gives points and 
 
 Wrap every text in `say()` (see Languages), and add its Taglish to `games/lang/tl.js`.
 
-If it has questions, add the pool to `POOLS` in `say.js`, and choose them with `pick(c, list, key)` from `items.js` (`key` gives the text that identifies one; `topics` and `fromTopic` if players choose a
-category), and export `showing(c, player)`: the bank texts that player can see right now, on the TV or their phone. The room records who saw what from that, so
-newcomers, people who left and secret prompts work out by themselves. `test/items.js` plays every game that has `showing`.
+If it has questions, add the pool to `POOLS` in `say.js`, and choose them with `pick(c, list, key)` from `items.js` (`key` gives the text that identifies one;
+`topics` and `fromTopic` if players choose a category each round, `fromTopics` if they tick some before the game), and export `showing(c, player)`: the bank
+texts that player can see right now, on the TV or their phone. The room records who saw what from that, so newcomers, people who left and secret prompts work
+out by themselves. `test/items.js` plays every game that has `showing`.
+
+### Breathers and bets in a new game
+
+- **A phase starts with `enter(c, phase, secs)` when somebody has something to do, or with `breathe(c, phase, secs, last)` when there's only something to
+  look at,** such as a reveal or the scores. Screens hide the clock then. `last` is true when no round follows: that one takes `lastBreather` seconds at
+  most, so say it wherever the winner comes next. Add the phases to `test/breathers.js`.
+- **Bets on rounds are opt-in:** export `round(c)`, which returns `{n, open}` (which round can be bet on, and whether it can be now) or null. `betRound` in
+  `lib.js` does that for most games. A round is open from the breather before it until everybody has locked in, or until it starts if things move. The points
+  have to be given when the breather begins, because that's when `bets.js` pays out.
+- **Not everybody may bet on everything:** export `mayBet(c, player, target)` too. Ask of every phase: can this player decide who wins the round, or do they know
+  something others don't? If refusing would give a secret away (the odd one out isn't told they are), close that phase for everybody instead.
+- Add the answer to `ROUNDS` in `test/bets.js`, which plays every game and checks when bets are open and for whom.
 
 ### Controls to reuse
 
@@ -150,7 +164,8 @@ Return these from `phone(c, player)`; each is drawn by the matching form in `pub
 | `swipe` | A pad that sends one direction per swipe, as `input(c, player, {x, y})` with one of them 1 or -1 |
 | `sling`, `poker` | The Blast Radius slingshot and the card table |
 
-For options before a game (speed, edges, theme), use `games/setup.js`: `snake.js` is the shortest example. Power-ups and sabotage are lists in `games/shop.js`.
+For options before a game (speed, edges, theme), use `games/setup.js`: `snake.js` is the shortest example, and
+`mindreader.js` has a list where any number can be on. Power-ups and sabotage are lists in `games/shop.js`.
 Anything moving on the TV gets its own `public/tv-*.js`, hooked into `openArena` and `paint` in `tv-arena.js`.
 
 ### Things that have bitten us
@@ -201,12 +216,24 @@ and `crew.js` makes that so: nothing else starts or stops one. So a restart, an 
 
 ## Points
 
-`finish()` adds each score to `player.bank` (2,000 to start), which side bets, the shop and poker spend. A game with `ownBank` settles the bank itself.
+`finish()` adds each score to `player.bank` (2,000 to start), which bets, the shop and poker spend. A game with `ownBank` settles the bank itself.
+
+**Bets** (`games/bets.js`, `public/play-bets.js`) are on who wins the game, open while the rules are up, or on who gets the most points in a round.
+
+- They go from the bank and back to it, never through the score. A stake is only taken when betting closes, so before that there's nothing to give back. After that it's
+  in the room's state (`S.stakes`, `S.g.side.stakes`) until it's paid out, or returned when nobody scored or the game was ended.
+- The draft is only on the phone. It sends `{t: 'bet', id, who, amt}`, and `id` says which bet it's for, so one that's too late can't end up in the next round.
+- The open sheet isn't redrawn when views arrive: its `live()` (see `modal.js`) changes only what has to. It closes by itself when something to do turns up.
+- **Secret bets** (a host's setting, on by default): until a round is over the TV gets only the number of bets, and a phone only its own. Keep it that way in what's
+  *sent*, not just in what's drawn. `test/bets.js` checks.
 
 ## Settings
 
 - `config.json`: `url` null means this machine's own address, for hosting at home. Hosted elsewhere, set the public one, e.g. `https://games.example.com`;
-  on https, Pin Drop also offers phone GPS. `heartCount: true` shows how many hearts a game has next to the faces on the TV. Changes need a restart.
+  on https, Pin Drop also offers phone GPS. `heartCount: true` shows how many hearts a game has next to the faces on the TV.
+- Also in `config.json`: `breatherClock: true` shows the clock during breathers too, `lastBreather` (5) is how many seconds at most between the last round and the
+  winner, with 0 for none, and `betsClosedSecs` (1.5) is how long an open sheet says that betting is closed. What's missing or makes no sense gets its default from
+  `config.js`, and the log says so. **Changes need a restart.**
 - Environment: `PORT` (port 80 needs root or `CAP_NET_BIND_SERVICE`), `ROOMS`, `GEO_DIR`, `CONFIG`; for tests, `SPEED`, `BETS=0`, `PRETEND=1` and `IP_LOOKUP`.
 - Pin Drop uses OpenStreetMap, Wikimedia Commons and a free IP lookup, with no API keys. Locations are rounded to 0.01 degree first.
   The country guess uses the same lookup (see Languages).

@@ -9,6 +9,7 @@ const { english } = require('./helpers'),
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-pretend-')),
   logs = [];
 process.on('exit', () => fs.rmSync(dir, { recursive: true, force: true }));
+const told = {}; // room code + player id -> what that room told their phone, as in public/keep.js
 let clock = Date.now();
 Date.now = () => clock;
 
@@ -38,7 +39,10 @@ function open(code, options = {}) {
         const m = JSON.parse(data);
         c.got.push(m);
         if (m.t === 'view') c.view = m.v;
-        if (m.t === 'me') c.me = m.me;
+        if (m.t === 'me') {
+          c.me = m.me;
+          told[code + m.me.id] = { rev: m.me.rev, bank: m.me.bank };
+        }
         if (m.t === 'err') c.error = m.m;
       },
     });
@@ -57,6 +61,7 @@ function open(code, options = {}) {
     room,
     // net: the network it's on
     join(name, { net, ...more } = {}) {
+      if (more.me) more.me = { told: told[code + more.me.id], ...more.me };
       const c = screen({ net });
       c.error = english(room.join(c.ws, { name, ...more }));
       if (!c.error) room.connect(c.ws);

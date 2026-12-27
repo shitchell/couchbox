@@ -1,14 +1,31 @@
-const { enter, late, shuffle, chips, who, award, scoreboard, valid, note } = require('./lib');
+const {
+  enter,
+  breathe,
+  INTRO,
+  late,
+  waiting,
+  betRound,
+  shuffle,
+  chips,
+  who,
+  award,
+  scoreboard,
+  valid,
+  note,
+} = require('./lib');
 const say = require('./say'),
-  { topics, fromTopic } = require('./items');
-const QS = require('./mindreader-questions');
+  setup = require('./setup'),
+  { fromTopics } = require('./items');
+const QS = require('./mindreader-questions'),
+  CATS = [...new Set(QS.map(x => x.cat))],
+  OPTIONS = { cats: Object.fromEntries(CATS.map(cat => [cat, { label: say.category(cat) }])) };
 exports.name = 'Mind Reader';
 exports.min = 2;
 exports.color = '#c2571a';
 exports.blurb = say('How well do you know each other?');
 exports.rules = [
-  say('Every question is about one of you. That person picks the topic…'),
-  say('…then secretly picks their honest answer.'),
+  say('Every question is about one of you.'),
+  say('That person secretly picks their honest answer.'),
   say('Everyone else guesses what they picked, for 1000 points.'),
   say('The person it’s about gets 500 for every right guess. So no lying!'),
 ];
@@ -24,21 +41,22 @@ exports.start = c => {
   }
   c.g.order = o;
   c.g.n = 0;
+  setup.open(c, 'mindreader', OPTIONS, { cats: CATS });
 };
 const subject = c => c.byId(c.g.about);
+// Who the next question is about, if there is one. People who left are skipped.
+const next = c => c.g.order.slice(c.g.n).find(id => !c.byId(id).sit);
 function round(c) {
   const g = c.g;
   if (g.n >= g.order.length) return c.finish();
   while (g.n < g.order.length && c.byId(g.order[g.n]).sit) g.order.splice(g.n, 1);
   if (g.n >= g.order.length) return c.finish(); // skip people who left
   g.about = g.order[g.n++];
-  g.cats = topics(c, QS, x => x.q);
-  g.choice = null;
-  enter(c, 'choose', 12);
+  ask(c);
 }
 function ask(c) {
   const g = c.g,
-    q = fromTopic(c, QS, g.cats[g.choice == null ? 0 : g.choice], x => x.q);
+    q = fromTopics(c, QS, g.opt ? g.opt.cats : CATS, x => x.q); // a game begun by older code has no opt
   g.cat = q.cat;
   g.item = q.q;
   g.q = q.q;
@@ -50,15 +68,17 @@ function ask(c) {
 }
 exports.action = (c, p, a) => {
   const g = c.g;
-  if (g.phase === 'choose' && p.id === g.about && a.q === g.n && valid(g.cats, a.pick)) g.choice = a.pick;
+  if (g.phase === 'setup') return setup.action(c, p, a, 'mindreader', OPTIONS);
   if (g.phase === 'ask' && a.q === g.n && valid(g.opts, a.pick) && !(p.id in g.votes)) g.votes[p.id] = a.pick;
 };
 exports.tick = c => {
   const g = c.g;
-  if (g.phase === 'intro' || g.phase === 'scores') {
+  if (g.phase === 'setup') {
+    if (late(c)) enter(c, 'intro', INTRO);
+  } else if (g.phase === 'intro' || g.phase === 'scores') {
     if (late(c)) round(c);
   } else if (g.phase === 'choose') {
-    if (g.choice !== null || late(c) || !c.isOn(subject(c))) ask(c);
+    ask(c); // older code had the subject pick a category here
   } else if (g.phase === 'ask' && (late(c) || c.here.every(p => p.id in g.votes))) {
     g.truth = g.about in g.votes ? g.votes[g.about] : null;
     const add = (id, n) => award(c, g.gain, id, n);
@@ -71,27 +91,39 @@ exports.tick = c => {
           add(p.id, 1000);
           add(g.about, 500);
         }
-    enter(c, 'reveal', 9);
+    breathe(c, 'reveal', 9, !next(c));
   } else if (g.phase === 'reveal' && late(c)) {
-    if (g.n % 3 === 0 && g.n < g.order.length) enter(c, 'scores', 6);
+    if (g.n % 3 === 0 && next(c)) breathe(c, 'scores', 6);
     else round(c);
   }
 };
+const over = c => ['reveal', 'scores'].includes(c.g.phase);
+// With two players there's a single guesser: they'd win, or nobody would score and they'd get their bet back.
+exports.round = c => {
+  const { n, phase, votes } = c.g;
+  if (c.here.length < 3) return null;
+  return betRound(n, next(c) ? Infinity : n, over(c), phase !== 'ask' || waiting(c, p => p.id in votes));
+};
+// The subject can't bet on their own question: their answer decides who's right.
+exports.mayBet = (c, p) => p.id !== (over(c) ? next(c) : c.g.about);
 // In a round begun by older code the name is filled in already, so it can't be found in the pool: it stays in English, whole.
 const shown = (c, text) => (c.g.raw ? say.from('mindreader', c.g.item, text, { P: subject(c).name }) : text);
 exports.showing = c => (['ask', 'reveal'].includes(c.g.phase) ? [c.g.item] : []);
 exports.tv = c => {
   const g = c.g;
+  if (g.phase === 'setup') {
+    const n = g.opt.cats.length;
+    return {
+      kicker: exports.name,
+      title: n < CATS.length ? say('{n} of {total} categories', { n, total: CATS.length }) : say('All categories'),
+      note: c.lead ? say('{name} is choosing', { name: c.lead.name }) : say('The host is choosing'),
+    };
+  }
   if (g.phase === 'scores') return scoreboard(c, exports.name);
   const rev = g.phase === 'reveal',
     s = subject(c),
     k = say('{n} of {total}', { n: g.n, total: g.order.length });
-  if (g.phase === 'choose')
-    return {
-      kicker: say.join('  ·  ', k, say('All about {name}', { name: s.name })),
-      title: say('{name} is picking a topic', { name: s.name }),
-      lines: g.cats.map(say.category),
-    };
+  if (g.phase === 'choose') return { kicker: k, title: say('Get ready…') };
   return {
     kicker: say.join('  ·  ', k, say.category(g.cat)),
     title: shown(c, g.q),
@@ -115,18 +147,19 @@ exports.tv = c => {
   };
 };
 exports.phone = (c, p) => {
+  if (c.g.phase === 'setup')
+    return c.lead !== p
+      ? { title: exports.name, note: say('The host is choosing the categories') }
+      : {
+          title: say('What should we ask about?'),
+          picks: setup.picks(c, OPTIONS),
+          buttons: [{ label: say('Let’s go!'), send: { t: 'act', a: { go: 1 } } }],
+        };
   const g = c.g,
     s = subject(c),
     me = p.id === g.about;
   if (g.phase === 'scores') return { title: say('More questions coming'), note: say('Look at the TV!') };
-  if (g.phase === 'choose')
-    return me
-      ? {
-          title: say('This one’s about you!'),
-          note: say('Pick a topic'),
-          options: g.cats.map((x, i) => ({ label: say.category(x), pick: i, q: g.n })),
-        }
-      : { title: say('Get ready…'), note: say('{name} is picking a topic', { name: s.name }) };
+  if (g.phase === 'choose') return { title: say('Get ready…') };
   if (g.phase === 'reveal')
     return {
       title: g.gain[p.id]

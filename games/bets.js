@@ -1,126 +1,246 @@
-// "Who's going to win?", taken while the rules are on screen. Anyone connected can bet, playing or not.
-// Stakes leave the bank when the rules end; ending the game early gives them back.
-const { who, num, valid } = require('./lib'),
+// Bets from the bank, for anyone connected, playing or not:
+// - on the game: who's going to win? Open until the rules are over.
+// - on a round: who gets the most points in it? A game says which round is open with round(c); see betRound in lib.js.
+// Both are a "book": {odds, placed: {player id: {who, amt}}}. A placed bet can be changed until the book closes. Only then do the
+// stakes leave the bank (take), and later they're paid out (pay) or go back (giveBack), whichever way the game ends.
+// The game's book is S.bet while it's open and S.stakes after that. A round's is g.side: {n, base: scores before it, stakes once closed}.
+const { who, num } = require('./lib'),
+  { STANDARD } = require('../config'),
   say = require('./say');
-const SHARES = [0.05, 0.1, 0.25, 0.5];
-const amount = (p, i) => {
-  const b = p.bank || 0;
-  return Math.min(b, Math.max(50, Math.round((b * SHARES[i]) / 10) * 10));
-};
-const HURRY = 3; // seconds left on the rules once everybody has answered
+const LEAST = 50, // or the whole bank, if that's less
+  ON_GAME = { most: 0.5, start: 0.05 }, // parts of the bank
+  ON_ROUND = { most: 0.1, start: 0.02 }; // less, as there are many rounds
 const runners = c => c.here.filter(c.isOn);
+const oddsNow = c => Math.min(6, runners(c).length);
+const book = c => ({ odds: oddsNow(c), placed: {} });
+
+// ---- which book somebody can bet in right now
 exports.isOpen = c => !!c.S.bet && c.S.screen === 'game' && ['setup', 'intro'].includes(c.g.phase);
+const roundNow = c => {
+  const { round } = c.games[c.S.gameId];
+  return (round && round(c)) || null;
+};
+// Rooms saved by older code have {draft, done}, with null for "no bet".
+const placedIn = b => {
+  if (!b.placed) {
+    b.placed = Object.fromEntries(Object.entries(b.done || {}).filter(([, bet]) => bet));
+    delete b.draft;
+    delete b.done;
+  }
+  return b.placed;
+};
+// Who a game lets this player bet on in this round, going by its mayBet(c, p, who).
+const allowed = (c, p, list) => {
+  const { mayBet } = c.games[c.S.gameId];
+  return mayBet ? list.filter(who => mayBet(c, p, who)) : list;
+};
+// {id, book, size, list: who can be bet on, n: the round} or null.
+function offer(c, p) {
+  const guest = p.sit || !c.g.ids.includes(p.id),
+    list = runners(c);
+  if (!(p.bank > 0) || list.length < 2 || (p.bot && guest)) return null; // a bot that waits mustn't meddle
+  if (exports.isOpen(c)) return { id: c.g.uid + ' game', book: c.S.bet, size: ON_GAME, list };
+  const r = roundNow(c),
+    side = c.g.side;
+  if (!c.settings.roundBets || !r || !r.open || !side || side.n !== r.n || side.stakes) return null;
+  const mine = allowed(c, p, list);
+  return mine.length ? { id: c.g.uid + ' ' + r.n, book: side, size: ON_ROUND, list: mine, n: r.n } : null;
+}
+// The slider: round numbers, and at least LEAST.
+function sizes(p, size) {
+  const bank = p.bank,
+    limit = Math.min(bank, Math.max(LEAST, bank * size.most)),
+    step = Math.max(10, 10 ** (Math.floor(Math.log10(limit)) - 1)),
+    round = n => Math.floor(n / step) * step,
+    max = round(limit) || limit,
+    min = Math.min(max, Math.max(LEAST, step));
+  return { min, max, step, start: Math.max(min, Math.min(max, round(bank * size.start))) };
+}
+
+const line = (c, id, { who, amt }) =>
+  say('{name}: {n} on {who}', { name: c.byId(id).name, n: num(amt), who: c.byId(who).name });
+
+// ---- a phone's bet: {id: the offer's, who, amt}. Returns 'late' when that one is closed, a text
+// (what's wrong), or {tv: for everybody to see} if bets aren't secret.
+exports.place = (c, p, m) => {
+  const o = offer(c, p);
+  if (!o || m.id !== o.id) return 'late';
+  if (!Number.isInteger(m.amt)) return;
+  if (!o.list.some(x => x.id === m.who)) return say('You can’t bet on them now');
+  const { min, max } = sizes(p, o.size);
+  const placed = placedIn(o.book),
+    before = placed[p.id],
+    bet = (placed[p.id] = { who: m.who, amt: Math.max(min, Math.min(max, m.amt)) });
+  if (!c.settings.secretBets && !(before && before.who === bet.who && before.amt === bet.amt))
+    return { tv: line(c, p.id, bet) };
+};
+
+// ---- the money
+// Takes the stakes, and returns them as a list.
+function take(c, b) {
+  const stakes = [],
+    placed = placedIn(b);
+  if (c.here.length < 2) return stakes; // nobody left to lose to
+  for (const p of c.all) {
+    const x = placed[p.id];
+    if (!x || !c.here.some(r => r.id === x.who)) continue;
+    const amt = Math.min(x.amt, p.bank);
+    if (amt <= 0) continue;
+    p.bank -= amt;
+    stakes.push({ id: p.id, who: x.who, amt, odds: b.odds });
+  }
+  return stakes;
+}
+const owner = (c, s) => c.all.find(p => p.id === s.id);
+const giveBack = (c, stakes) => {
+  for (const s of stakes) if (owner(c, s)) owner(c, s).bank += s.amt;
+};
+// points: what each player's are, by id. The most wins, and a tie splits it. Returns what there is to say:
+// {mine: {player id: text}, all: [{id, who, amt, net}]}, best first. net: won or lost, 0 if it was returned.
+function pay(c, stakes, points) {
+  const out = { mine: {}, all: [] };
+  if (!stakes.length) return out;
+  const top = Math.max(0, ...c.players.map(p => points(p))),
+    win = c.players.filter(p => points(p) === top).map(p => p.id);
+  if (top <= 0) {
+    giveBack(c, stakes);
+    for (const s of stakes) {
+      out.mine[s.id] = say('Nobody scored, so you get your bet back');
+      out.all.push({ ...s, net: 0 });
+    }
+    return out;
+  }
+  for (const s of stakes) {
+    const p = owner(c, s);
+    if (!p) continue;
+    const right = win.includes(s.who),
+      got = right ? Math.max(s.amt, Math.round((s.amt * s.odds) / win.length)) : 0,
+      self = s.who === s.id,
+      values = { who: c.byId(s.who).name, n: num(right ? got - s.amt : s.amt) };
+    p.bank += got;
+    out.mine[s.id] = right
+      ? got === s.amt
+        ? say('A tie, so you get your bet back')
+        : say(self ? 'Your bet on yourself won {n}!' : 'Your bet on {who} won {n}!', values)
+      : say(self ? 'Your bet on yourself lost {n}' : 'Your bet on {who} lost {n}', values);
+    out.all.push({ ...s, net: got - s.amt });
+  }
+  out.all.sort((a, b) => b.net - a.net);
+  return out;
+}
+
+// ---- from start to end
 exports.open = c => {
   c.S.stakes = [];
   c.S.results = null;
   const worth =
     c.settings.bets && !c.games[c.S.gameId].ownBank && runners(c).length > 1 && c.near.some(p => p.bank > 0);
-  c.S.bet = worth ? { draft: {}, done: {}, odds: Math.min(6, runners(c).length) } : null;
+  c.S.bet = worth ? book(c) : null;
 };
-exports.action = (c, p, a) => {
-  const b = c.S.bet;
-  if (!b || p.id in b.done) return;
-  const d = (b.draft[p.id] = b.draft[p.id] || { who: null, amt: 0 });
-  if (a.set === 'who' && runners(c).some(x => x.id === a.v)) d.who = a.v;
-  if (a.set === 'amt' && valid(SHARES, a.v)) d.amt = a.v;
-  if (a.pass) b.done[p.id] = null;
-  if (a.place) {
-    if (!d.who) return say('Pick who you think will win');
-    const n = amount(p, d.amt);
-    if (n < 1) return say('Your bank is empty');
-    b.done[p.id] = { who: d.who, amt: n };
-  }
+const closeRound = c => {
+  c.g.side.stakes = c.g.side.stakes || take(c, c.g.side);
 };
-const canBet = p => p.bank > 0;
-exports.tick = c => {
-  if (!c.S.bet) return;
-  if (!exports.isOpen(c)) return lock(c);
-  const waiting = c.near.filter(p => canBet(p) && !(p.id in c.S.bet.done));
-  if (c.g.phase === 'intro' && !waiting.length) c.g.deadline = Math.min(c.g.deadline, c.now + (HURRY * 1000) / c.speed);
-};
-function lock(c) {
-  // take the stakes
-  const b = c.S.bet;
-  for (const p of c.all) {
-    const x = b.done[p.id];
-    if (!x || !c.S.g.ids.includes(x.who)) continue;
-    const amt = Math.min(x.amt, p.bank);
-    p.bank -= amt;
-    c.S.stakes.push({ id: p.id, who: x.who, amt, odds: b.odds });
-  }
-  c.S.bet = null;
+// Bets that can't stand any more: on somebody who left, or by somebody who turns out to know too much, such as when the next question
+// is about them because somebody left.
+const stands = (c, id, bet, side) =>
+  c.here.some(p => p.id === bet.who) &&
+  (!side || !c.here.some(p => p.id === id) || allowed(c, c.byId(id), c.here).length > 0);
+function cancel(c, b, side) {
+  const placed = placedIn(b);
+  for (const id of Object.keys(placed)) if (!stands(c, id, placed[id], side)) delete placed[id];
 }
-exports.refund = c => {
-  c.S.bet = null;
-  for (const s of c.S.stakes || []) {
-    const p = c.all.find(x => x.id === s.id);
-    if (p) p.bank += s.amt;
+function endRound(c) {
+  const { side } = c.g;
+  closeRound(c);
+  c.g.betNews = { phase: c.g.phase, ...pay(c, side.stakes, p => p.score - (side.base[p.id] || 0)) };
+  c.g.side = null;
+}
+// Straight after the game's own tick, so before anything else can change the scores.
+exports.tick = c => {
+  const g = c.g;
+  if (c.S.bet) cancel(c, c.S.bet);
+  if (c.S.bet && !exports.isOpen(c)) {
+    c.S.stakes = take(c, c.S.bet);
+    c.S.bet = null;
   }
+  const r = roundNow(c);
+  if (g.betNews && g.betNews.phase !== g.phase) g.betNews = null;
+  if (g.side && !c.settings.roundBets && !g.side.stakes) g.side = null; // the host switched them off
+  if (g.side && r && r.n === g.side.n) cancel(c, g.side, true);
+  if (g.side && (!r || r.n !== g.side.n)) endRound(c);
+  if (g.side && r && !r.open) closeRound(c);
+  if (c.settings.roundBets && !g.side && r && r.open && runners(c).length > 1)
+    g.side = { ...book(c), n: r.n, base: Object.fromEntries(c.players.map(p => [p.id, p.score])) };
+};
+// Somebody jumped in: whatever they start with isn't won in this round.
+exports.joined = (c, p) => {
+  if (c.g.side) c.g.side.base[p.id] = p.score;
+};
+exports.refund = c => {
+  giveBack(c, c.S.stakes || []);
+  if (c.g && c.g.side) giveBack(c, c.g.side.stakes || []);
+  if (c.g) c.g.side = null;
+  c.S.bet = null;
   c.S.stakes = [];
 };
 exports.settle = c => {
-  const st = c.S.stakes || [],
-    top = Math.max(0, ...c.players.map(p => p.score)),
-    win = c.players.filter(p => p.score === top).map(p => p.id);
-  c.S.results = [];
-  if (top <= 0) {
-    if (st.length) c.S.results.push(say('Nobody won, so all bets are returned'));
-    return exports.refund(c);
-  }
-  for (const s of st) {
-    const p = c.all.find(x => x.id === s.id);
-    if (!p) continue;
-    const got = win.includes(s.who) ? Math.max(s.amt, Math.round((s.amt * s.odds) / win.length)) : 0;
-    p.bank += got;
-    const self = s.who === s.id,
-      values = { name: p.name, n: num(s.amt), who: c.byId(s.who).name, won: num(got - s.amt) };
-    c.S.results.push(
-      got
-        ? say(self ? '{name} bet {n} on themself and won {won}!' : '{name} bet {n} on {who} and won {won}!', values)
-        : say(self ? '{name} bet {n} on themself and lost it' : '{name} bet {n} on {who} and lost it', values)
-    );
-  }
+  if (c.g.side && c.g.side.stakes) endRound(c);
+  c.g.side = null; // or a round that never came: nobody has paid for that
+  const all = pay(c, c.S.stakes || [], p => p.score),
+    last = (c.config || STANDARD).lastBreather ? null : c.g.betNews; // of the round nobody saw the end of
+  c.S.results = last ? { mine: { ...last.mine, ...all.mine }, all: [...all.all, ...last.all] } : all;
   c.S.stakes = [];
 };
-// Extra fields for the rules screen on the TV.
+// Does this player have points in a bet that isn't settled yet?
+exports.staked = (S, id) =>
+  [...(S.stakes || []), ...((S.g && S.g.side && S.g.side.stakes) || [])].some(s => s.id === id);
+
+// ---- what screens show
+// What the TV gets: how many bets there are now, and once they're settled, who bet what and how it went. Never who has bet, or
+// what, before that: with secretBets nobody should find it in the page either.
 exports.tv = c => {
-  const { done, odds } = c.S.bet;
-  const label = p => {
-    const bet = done[p.id];
-    return bet ? say('{name}: {n} on {who}', { name: p.name, n: num(bet.amt), who: c.byId(bet.who).name }) : p.name;
-  };
+  const open = c.S.bet || c.g.side,
+    { results } = c.S,
+    done = c.S.screen === 'final' ? results && results.all : c.g.betNews && c.g.betNews.all;
   return {
-    note: say('Who’s going to win? Bet on your phone, and get {odds} times your bet back', { odds }),
-    chips: c.near.map(p => ({ ...who(p), name: label(p), done: p.id in done })),
+    bets: c.S.screen === 'game' && open ? Object.keys(placedIn(open)).length : 0,
+    chips: (done || []).map(s => ({
+      ...who(c.byId(s.id)),
+      name: line(c, s.id, s),
+      points: !s.net ? say('returned') : (s.net > 0 ? '+' : '−') + num(Math.abs(s.net)),
+      won: s.net > 0,
+      done: true,
+    })),
   };
 };
-// What a phone shows during the rules, or null when there's nothing to ask.
+// What the bet sheet needs (public/play-bets.js), or null when this player can't bet now.
 exports.phone = (c, p) => {
-  const { draft, done, odds } = c.S.bet,
-    mine = done[p.id],
-    chosen = draft[p.id] || { who: null, amt: 0 };
-  if (p.id in done) {
-    const title = !mine
-      ? say('No bet this time')
-      : mine.who === p.id
-        ? say('{n} on yourself!', { n: num(mine.amt) })
-        : say('{n} on {who}!', { n: num(mine.amt), who: c.byId(mine.who).name });
-    return { title, note: say('Read the rules on the TV') };
-  }
-  if (!canBet(p)) return null;
+  const o = offer(c, p);
+  if (!o) return null;
+  const placed = placedIn(o.book)[p.id],
+    bet = placed && stands(c, p.id, placed) ? placed : null;
   return {
-    title: say('Who’s going to win?'),
-    picks: [
-      {
-        key: 'who',
-        options: runners(c).map(r => ({ v: r.id, label: r === p ? say('Me!') : r.name, on: chosen.who === r.id })),
-      },
-      { key: 'amt', options: SHARES.map((_, i) => ({ v: i, label: num(amount(p, i)), on: chosen.amt === i })) },
-    ],
-    note: say('Pays {odds} to 1. You have {n}. The rules are on the TV.', { odds, n: num(p.bank) }),
-    buttons: [
-      { label: say('Place bet'), send: { t: 'act', a: { place: 1 } } },
-      { label: say('No bet'), send: { t: 'act', a: { pass: 1 } } },
-    ],
+    id: o.id,
+    title: o.n ? say('Who’ll get the most points in round {n}?', { n: o.n }) : say('Who’s going to win?'),
+    note: o.n ? say('From your bank of {n}', { n: num(p.bank) }) : null, // the bar shows the score then
+    who: o.list.map(r => ({ id: r.id, name: r === p ? say('Me!') : r.name })),
+    odds: o.book.odds,
+    ...sizes(p, o.size),
+    mine: bet
+      ? {
+          ...bet,
+          text:
+            bet.who === p.id
+              ? say('{n} on yourself!', { n: num(bet.amt) })
+              : say('{n} on {who}!', { n: num(bet.amt), who: c.byId(bet.who).name }),
+        }
+      : null,
+    closedSecs: (c.config || STANDARD).betsClosedSecs,
   };
+};
+// How this player's own bet went: on the round, for as long as the TV shows it, or on the game, on the results screen.
+exports.news = (c, p) => {
+  const { results } = c.S;
+  if (c.S.screen === 'final') return (results && results.mine && results.mine[p.id]) || null;
+  return (c.g.betNews && c.g.betNews.mine[p.id]) || null;
 };

@@ -117,7 +117,7 @@ function joinForm() {
         name: name.value,
         lang: lang,
         region: region(),
-        me: keep.me() || undefined,
+        me: keep.bring(code.value.toUpperCase()) || undefined,
         seen: keep.seen(),
         since: keep.since(code.value.toUpperCase()),
       });

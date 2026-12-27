@@ -21,7 +21,7 @@ No apps, no accounts. It runs on your own wifi from a laptop or even an Android 
 
 In English or Taglish: everyone picks for their own phone, and the host for the TV.
 
-There's also a voting menu with favorites, side bets, power-ups, sabotage, a history of how you do against each other, and horns. Anyone can jump in or
+There's also a voting menu with favorites, bets on the game and on each round, power-ups, sabotage, a history of how you do against each other, and horns. Anyone can jump in or
 out of a game at any time.
 
 ## Run it

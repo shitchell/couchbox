@@ -3,7 +3,7 @@
 const setup = require('./setup'),
   say = require('./say'),
   { until } = require('./shop');
-const { award, chips, enter, INTRO, late, note, scoreboard, who } = require('./lib');
+const { award, chips, enter, breathe, betRound, INTRO, late, note, scoreboard, who } = require('./lib');
 const W = 40,
   H = 22,
   ROUNDS = 2,
@@ -210,10 +210,11 @@ exports.tick = c => {
       longest = alive(c).filter(({ s }) => s.body.length === size);
     for (const { p } of longest) award(c, g.gain, p.id, POINTS.longest);
     g.best = { size, ids: longest.map(({ p }) => p.id) };
-    enter(c, 'reveal', 7);
+    breathe(c, 'reveal', 7, c.g.n >= ROUNDS);
   }
 };
 const described = opt => say.join('  ·  ', SPEEDS[opt.speed].label, EDGES[opt.edges].label);
+exports.round = c => betRound(c.g.n, ROUNDS, c.g.phase === 'reveal', false);
 exports.tv = c => {
   const g = c.g,
     kicker = say('Round {n} of {total}', { n: g.n, total: ROUNDS });
@@ -238,7 +239,7 @@ exports.tv = c => {
     who: c.players.map(p => ({ id: p.id, ...who(p) })),
     chips: chips(c, c.players, p => g.s[p.id] && g.s[p.id].body.length).map((chip, i) => ({
       ...chip,
-      name: chip.name + '  ' + c.players[i].score,
+      points: c.players[i].score,
     })),
   };
 };

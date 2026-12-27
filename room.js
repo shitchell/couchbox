@@ -4,6 +4,7 @@ const fs = require('fs'),
   crypto = require('crypto');
 const { createMemory, itemId } = require('./seen'),
   { NAMES } = require('./bots/names'),
+  { read: readConfig } = require('./config'),
   say = require('./games/say'); // only to make texts: parts.say, the reloaded one, turns them into somebody's language
 
 const COLORS = [
@@ -75,6 +76,7 @@ function loadState(file, code, log) {
 // parts: the hot-reloaded modules from games/index.js (its fields are replaced on reload)
 // release(ws): send a phone back to the join page; admitBot(net, how many are here): {refused: why the host can't add one now} or {by: whose it is, for the limits}; address(code): {url, qr}; geo: the map library, which also guesses countries; defaults: starting values for settings; speed: tests shorten the timers; config: config.json
 module.exports = function createRoom(options) {
+  const config = readConfig(options.config);
   const {
     code,
     file,
@@ -88,7 +90,6 @@ module.exports = function createRoom(options) {
     admitBot = () => ({}),
     defaults = {},
     speed = 1,
-    config = {},
   } = options;
   const S = loadState(file, code, log),
     clients = new Set(), // sockets: {pid} for a phone that joined, {tv: true} for a TV
@@ -123,6 +124,8 @@ module.exports = function createRoom(options) {
     return humanFirst([h, ...S.players].filter(p => p && online(p))) || h;
   };
   const game = () => (S.screen === 'game' ? parts.games[S.gameId] : null);
+  // Is this a pause with nothing to do?
+  const breather = () => !!(S.screen === 'menu' ? S.menu && S.menu.result : game() && S.g.breather);
   const running = () => (S.pausedAt ? null : game());
   const someone = () => [...clients].some(ws => !ws.bot); // a person's phone, or a TV
   const inGame = p => !!S.g && S.g.ids.includes(p.id) && !p.sit;
@@ -261,6 +264,7 @@ module.exports = function createRoom(options) {
       p.score = 0;
       S.g.ids.push(id);
       if (g.join) g.join(ctx(), p);
+      parts.bets.joined(ctx(), p);
     }
   }
   function toMenu() {
@@ -352,30 +356,39 @@ module.exports = function createRoom(options) {
     prefs: p.prefs,
   });
   const colorFree = (color, p) => COLORS.includes(color) && !S.players.some(x => x !== p && x.color === color);
+  const whole = (n, or) => (Number.isInteger(n) && n >= 0 && n <= MAX_BANK ? n : or);
+  // Only what changed elsewhere is news: meanwhile a stake may have left their bank here, or a win come in. So we compare with the last
+  // bank that both sides knew: what we told their phone (it remembers: me.told, {rev, bank}), or what it brought last time.
+  function bringBank(p, me, newer) {
+    const bank = whole(me.bank, null),
+      known = [me.told, p.brought].filter(x => x && Number.isInteger(x.rev) && whole(x.bank, null) !== null),
+      { bank: before } = known.sort((a, b) => b.rev - a.rev)[0] || { bank: newer ? realBank(p) : bank }; // an older page doesn't say
+    if (bank === null || !Number.isInteger(me.rev)) return;
+    const add = n => Math.min(MAX_BANK, Math.max(0, n + bank - before));
+    if (game() && S.g.banks) S.g.banks[p.id] = add(S.g.banks[p.id]);
+    p.bank = add(p.bank);
+    p.brought = { rev: me.rev, bank };
+    if (realBank(p) !== bank) p.rev = Math.max(p.rev, me.rev + 1); // then ours is news to their phone
+  }
   const lastKept = {}; // player id -> their keepsake, to notice changes
   function bring(p, me) {
-    if (!me || !(me.rev > p.rev)) return;
-    const whole = (n, or) => (Number.isInteger(n) && n >= 0 && n <= MAX_BANK ? n : or),
-      name = clean(me.name, 12),
+    if (!me) return;
+    const newer = me.rev > p.rev;
+    bringBank(p, me, newer);
+    if (!newer) return;
+    const name = clean(me.name, 12),
       other = named(name);
     if (name && (!other || other === p)) p.name = name;
     if (ICONS.includes(me.icon)) p.icon = me.icon;
     if (COLORS.includes(me.color)) p.likes = me.color; // remembered even if it's taken in this room
     if (colorFree(p.likes, p)) p.color = p.likes;
-    const bank = whole(me.bank, null);
-    if (bank !== null) {
-      // Only what changed elsewhere is news: this game may still be holding a stake of theirs.
-      const told = lastKept[p.id] ? JSON.parse(lastKept[p.id]).bank : realBank(p);
-      if (game() && S.g.banks) S.g.banks[p.id] = Math.max(0, S.g.banks[p.id] + bank - told);
-      p.bank = bank;
-    }
     p.wins = whole(me.wins, p.wins);
     if (Array.isArray(me.favs)) p.favs = [...new Set(me.favs)].filter(id => Object.hasOwn(Object(parts.games), id));
     for (const { id } of parts.settings.MINE) {
       const v = parts.settings.check(parts.settings.MINE, id, (me.prefs || {})[id]);
       if (v !== undefined) p.prefs[id] = v;
     }
-    p.rev = me.rev;
+    p.rev = Math.max(p.rev, me.rev);
     lastKept[p.id] = JSON.stringify(keepsake(p));
   }
   // Where people seem to be, for those who haven't said (see games/people.js). It never holds anybody up, and it stays in
@@ -412,7 +425,7 @@ module.exports = function createRoom(options) {
   // Drops a bot, even in the middle of a game, but rather one that has left. Without bots, whoever has been away the longest. A bot
   // can't push out anybody except a bot that has left.
   function makeRoom(name, forBot) {
-    const busy = p => !!S.g && S.g.ids.includes(p.id),
+    const busy = p => !!S.g && (S.g.ids.includes(p.id) || parts.bets.staked(S, p.id)),
       canGo = p => !p.out && ((p.bot && !forBot) || (!online(p) && !busy(p) && (p.bot || !forBot))),
       [first] = S.players
         .filter(canGo)
@@ -482,8 +495,14 @@ module.exports = function createRoom(options) {
       const a = m.a || {},
         g = running();
       if (!g) return;
-      if (S.g.phase === 'intro' && parts.bets.isOpen(ctx())) return parts.bets.action(ctx(), p, a);
       if (inGame(p)) return g.action(ctx(), p, a);
+    },
+    // Fine while paused too: the clock isn't running. Too late gets its own answer, for the sheet that's open on that phone.
+    bet(p, m, ws) {
+      const said = game() ? parts.bets.place(ctx(), p, m) : 'late';
+      if (said === 'late') send(ws, { t: 'late' });
+      else if (said && said.tv) toTvs({ t: 'say', m: said.tv, color: p.color });
+      else return said;
     },
     vote: (p, m) => (S.screen === 'menu' ? parts.menu.vote(ctx(), p, m.game) : undefined),
     profile(p, m) {
@@ -612,8 +631,9 @@ module.exports = function createRoom(options) {
     if (m.t === 'horn') return p && honk(p);
     const run = (table, ...args) => (Object.hasOwn(table, m.t) ? table[m.t](...args) : undefined);
     let error;
-    if (p && (host() === p || (m.t === 'geo' && lead() === p))) error = run(forEveryone, p, m) || run(forHost, p, m);
-    else if (p) error = run(forEveryone, p, m);
+    if (p && (host() === p || (m.t === 'geo' && lead() === p)))
+      error = run(forEveryone, p, m, ws) || run(forHost, p, m);
+    else if (p) error = run(forEveryone, p, m, ws);
     if (say.isText(error)) send(ws, { t: 'err', m: error });
     flush();
   }
@@ -634,7 +654,8 @@ module.exports = function createRoom(options) {
   // Send each screen its view, if it changed since last time.
   let clientVersion = 0;
   function flush() {
-    save();
+    for (const ws of clients) if (player(ws.pid)) attempt('sync', () => syncPhone(ws, player(ws.pid)));
+    save(); // what phones have been told is part of it, and it's there before anybody sees the next screen
     const c = ctx(),
       timed = S.screen === 'game' ? S.g : S.screen === 'menu' ? S.menu : null,
       shared = {
@@ -643,6 +664,7 @@ module.exports = function createRoom(options) {
         uid: S.g ? S.g.uid : null,
         paused: !!S.pausedAt,
         deadline: timed ? timed.deadline : 0,
+        breather: !config.breatherClock && breather(), // hide the clock
       };
     for (const ws of clients)
       attempt('view', () => {
@@ -652,7 +674,6 @@ module.exports = function createRoom(options) {
         const lang = langOf(ws), // for what's written in the page itself
           v = parts.say.render(lang, view),
           json = JSON.stringify({ ...shared, lang, v });
-        if (p) syncPhone(ws, p);
         if (json === ws.sent) return;
         ws.sent = json;
         if (ws.readyState === 1) ws.send(JSON.stringify({ ...shared, lang, v, now: c.now }));
@@ -721,8 +742,13 @@ module.exports = function createRoom(options) {
       dropOldBots();
       attempt('tick', () => {
         if (running()) {
-          running().tick(ctx());
-          if (S.screen === 'game') parts.bets.tick(ctx());
+          const step = () => {
+            running().tick(ctx());
+            if (S.screen === 'game') parts.bets.tick(ctx());
+          };
+          step();
+          // A breather of 0 seconds is over before anybody sees it.
+          if (S.screen === 'game' && S.g.breather && S.g.deadline <= Date.now()) step();
           if (S.screen === 'game') letIn();
           if (S.screen === 'game') parts.items.remember(ctx());
         } else if (S.screen === 'menu') {

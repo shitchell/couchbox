@@ -21,39 +21,47 @@ function agreed(b) {
   if (mine && mine.id === voters[0].id) return;
   if (people && voters.reduce((n, x) => n + x.n, 0) >= people && voters[0].n > voters[1].n) return voters[0].id;
 }
-const betting = v => v.picks && v.picks[0].key === 'who';
 module.exports = {
   delay: b => (b.v.cards ? [0.3, 1.5] : [1.5, 6]),
   asks(b) {
     if (seat(b)) return 'sit ' + b.v.title;
-    if (betting(b.v)) return 'bet';
     const id = agreed(b);
     return id && 'vote ' + id;
   },
   answer(b) {
     if (seat(b)) return seat(b).send;
-    if (!betting(b.v)) return { t: 'vote', game: agreed(b) };
-    const act = a => ({ t: 'act', a }),
-      runners = b.v.picks[0].options;
-    if (b.chance(0.5)) return act({ pass: 1 });
-    const who = b.chance(0.5) ? runners.find(x => x.label === 'Me!') : null;
-    return [act({ set: 'who', v: (who || b.pick(runners)).v }), act({ place: 1 })];
+    return { t: 'vote', game: agreed(b) };
   },
-  // Now and then, buy what's offered: called for every screen, decides once per item and game.
-  shop(b) {
-    for (const item of b.v.shop || []) {
-      const id = 'shop ' + item.id;
-      if (id in b.mem) continue;
-      const mem = b.mem;
-      mem[id] = b.chance(0.2);
-      if (!mem[id]) continue;
-      const who = item.who && b.pick(item.who).id;
-      setTimeout(
-        () => {
-          if (b.mem === mem && (b.v.shop || []).some(x => x.id === item.id)) b.send({ t: 'buy', item: item.id, who });
-        },
-        ((1 + Math.random() * 6) * 1000) / b.speed
-      );
+  // Things to do on the side, which never hold up an answer: bet and buy, now and then. Called for every screen; each is decided once.
+  extras(b) {
+    const later = (key, odds, still, message) => {
+      const { mem } = b;
+      if (key in mem) return;
+      mem[key] = b.chance(odds);
+      if (mem[key])
+        setTimeout(
+          () => {
+            if (b.mem === mem && still()) b.send(message);
+          },
+          ((1 + Math.random() * 6) * 1000) / b.speed
+        );
+    };
+    const { bet, shop } = b.v;
+    if (bet && !bet.mine) {
+      const me = b.chance(0.5) && bet.who.find(x => x.name === 'Me!'),
+        now = () => b.v.bet && b.v.bet.id === bet.id;
+      later('bet ' + bet.id, / game$/.test(bet.id) ? 0.5 : 0.15, now, {
+        t: 'bet',
+        id: bet.id,
+        who: (me || b.pick(bet.who)).id,
+        amt: bet.start,
+      });
     }
+    for (const item of shop || [])
+      later('shop ' + item.id, 0.2, () => (b.v.shop || []).some(x => x.id === item.id), {
+        t: 'buy',
+        item: item.id,
+        who: item.who && b.pick(item.who).id,
+      });
   },
 };

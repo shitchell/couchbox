@@ -30,23 +30,15 @@ for (const n of [2, 3, 4, 5, 6, 9])
     G.start(c);
     const turns = {};
     let last,
+      cat,
       done = 0;
     while (!over) {
       now += 100000;
       G.tick(c);
-      if (g.phase === 'choose') {
-        const by = ps.find(p => p.id !== g.about),
-          want = g.cats[1];
-        G.action(c, by, { q: g.n, pick: 2 });
-        assert.equal(g.choice, null, 'only the subject picks');
-        G.action(c, c.byId(g.about), { q: g.n, pick: 1 });
-        assert(g.cats.length === 3 && !g.cats.includes(g.cat));
-        G.tick(c);
-        assert.equal(g.cat, want);
-        assert(QS.find(q => q.q === g.q).cat === want);
-      }
       if (g.phase !== 'ask' || g.n === done) continue;
       done = g.n;
+      assert.notEqual(g.cat, cat, 'the same category twice in a row');
+      ({ cat } = g);
       assert.notEqual(g.about, last, 'twice in a row');
       last = g.about;
       turns[g.about] = (turns[g.about] || 0) + 1;
@@ -68,6 +60,96 @@ for (const n of [2, 3, 4, 5, 6, 9])
     assert.equal(Object.keys(turns).length, n);
     if (!rep) console.log(n + ' players: ' + done + ' questions');
   }
+// ---- choosing the categories before the game
+{
+  const all = [...new Set(QS.map(q => q.cat))];
+  const start = (S, more = {}) => {
+    let now = 0;
+    const ps = ['a', 'b', 'c'].map(id => ({ id, name: id, color: '#000', score: 0 })),
+      c = {
+        S,
+        g: { ids: ['a', 'b', 'c'], phase: 'intro', deadline: 0 },
+        get now() {
+          return now;
+        },
+        speed: 1,
+        players: ps,
+        here: ps,
+        lead: ps[0],
+        settings: {},
+        isOn: () => true,
+        byId: id => ps.find(p => p.id === id),
+        finish: () => (c.over = true),
+        ...more,
+      };
+    G.start(c);
+    c.tap = (i, a) => english(G.action(c, ps[i], a));
+    c.next = () => {
+      now += 1e6;
+      G.tick(c);
+    };
+    return c;
+  };
+  const S = { used: {} },
+    one = start(S);
+  assert.equal(one.g.phase, 'setup');
+  const [pick] = english(G.phone(one, one.players[0])).picks;
+  assert(pick.many && pick.options.length === all.length && pick.options.every(o => o.on), 'everything is on at first');
+  assert(!G.phone(one, one.players[1]).picks, 'only the lead chooses');
+  one.tap(1, { set: 'cats', v: 'Food' });
+  one.tap(0, { set: 'cats', v: 'Nonsense' });
+  one.tap(0, { set: 'cats', v: ['Food'] });
+  assert.deepEqual(one.g.opt.cats, all);
+  for (const cat of all.slice(0, -1)) assert.equal(one.tap(0, { set: 'cats', v: cat }), undefined);
+  assert.equal(one.tap(0, { set: 'cats', v: all.at(-1) }), 'Keep at least one');
+  one.tap(0, { go: 1 });
+  assert.equal(one.g.phase, 'intro');
+  // One category, with too few questions for the game: it repeats the oldest rather than stalling or going elsewhere.
+  const few = QS.filter(q => q.cat === all.at(-1)).map(q => q.q);
+  one.g.asked = few.slice(2).map(q => require('../seen').itemId(q));
+  let asked = 0;
+  while (!one.over) {
+    one.next();
+    if (one.g.phase !== 'ask') continue;
+    asked++;
+    assert(few.includes(one.g.q), 'a category nobody chose: ' + one.g.cat);
+  }
+  assert(asked >= 8);
+  // The room remembers, and a category from an update is on.
+  assert.deepEqual(start(S).g.opt.cats, [all.at(-1)]);
+  S.prefs.mindreader.not.cats = ['Food', 'Gone'];
+  assert.deepEqual(
+    start(S).g.opt.cats,
+    all.filter(c => c !== 'Food')
+  );
+  S.prefs.mindreader.not.cats = all;
+  assert.deepEqual(start(S).g.opt.cats, all, 'nothing left');
+  // Two take turns.
+  S.prefs.mindreader.not.cats = all.slice(2);
+  const two = start(S);
+  let before;
+  while (!two.over) {
+    two.next();
+    if (two.g.phase !== 'ask') continue;
+    assert(all.slice(0, 2).includes(two.g.cat) && two.g.cat !== before);
+    before = two.g.cat;
+  }
+  // Saved by older code while somebody was choosing: it asks something and goes on.
+  const old = start({ used: {} });
+  Object.assign(old.g, {
+    phase: 'choose',
+    n: 1,
+    about: old.g.order[0],
+    cats: all.slice(0, 3),
+    choice: null,
+    deadline: 9e9,
+  });
+  delete old.g.opt;
+  english([G.tv(old), G.phone(old, old.players[0]), G.phone(old, old.players[1])]);
+  G.tick(old);
+  assert(old.g.phase === 'ask' && old.g.q && old.g.n === 1);
+  while (!old.over) old.next();
+}
 // ---- the same round in English and in Taglish, with a made-up translation
 {
   const { tl } = say.words,

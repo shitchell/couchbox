@@ -1,5 +1,5 @@
 const B = require('./bluff'),
-  { enter, late, shuffle, chips, drawing, pastGrace, scoreboard } = require('./lib');
+  { enter, breathe, late, betRound, shuffle, chips, drawing, pastGrace, scoreboard } = require('./lib');
 const { has } = require('./shop'),
   { pick } = require('./items'),
   say = require('./say');
@@ -69,11 +69,19 @@ exports.tick = c => {
     if (late(c)) next(c);
     return;
   }
-  if (B.tick(c)) {
-    if (g.queue.length) enter(c, 'scores', 6);
+  if (B.tick(c, !g.queue.length)) {
+    if (g.queue.length) breathe(c, 'scores', 6);
     else c.finish();
   }
 };
+exports.round = c => {
+  const { phase, art, queue } = c.g;
+  if (!queue) return null;
+  const total = Object.keys(art).length;
+  return betRound(total - queue.length, total, ['reveal', 'scores'].includes(phase), B.open(c));
+};
+// The artist can't bet on their own drawing: only they know the title.
+exports.mayBet = (c, p) => p.id !== (['reveal', 'scores'].includes(c.g.phase) ? c.g.queue[0] : c.g.r.artist);
 exports.showing = (c, p) => {
   const { phase, secret, r } = c.g;
   if (phase === 'draw') return [secret[p.id]];

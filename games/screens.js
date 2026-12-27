@@ -10,6 +10,12 @@ const menu = require('./menu'),
   short = c => c.url.replace(/^https?:\/\//, ''),
   bar = c => ({ url: short(c), code: c.S.code }); // the strip along the bottom of the TV
 exports.tv = c => {
+  const v = board(c);
+  if (!['game', 'final'].includes(c.S.screen)) return v;
+  const { bets: n, chips } = bets.tv(c);
+  return { ...v, bets: n, chips: v.chips || (chips.length ? chips : null) };
+};
+const board = c => {
   if (c.S.screen === 'lobby')
     return {
       lobby: true,
@@ -27,7 +33,7 @@ exports.tv = c => {
     return {
       kicker: say('Pick a game!'),
       ...menu.tv(c),
-      chips: c.around.map(p => ({ ...who(p), name: p.name + '  ' + num(p.bank), done: c.isOn(p), off: !c.isOn(p) })),
+      chips: c.around.map(p => ({ ...who(p), points: num(p.bank), done: c.isOn(p), off: !c.isOn(p) })),
       qr: c.qr,
       foot: bar(c),
     };
@@ -56,7 +62,7 @@ exports.tv = c => {
       party: true,
       lines: [
         ...(c.g.practice ? [say('Just practice: bots played, so points weren’t kept')] : []),
-        ...(c.S.results || []),
+        ...(Array.isArray(c.S.results) ? c.S.results : []),
       ],
       foot: bar(c),
     };
@@ -67,8 +73,8 @@ exports.tv = c => {
       kicker: say('How to play'),
       title: g.name,
       lines: g.rules,
+      note: bets.isOpen(c) ? say('Who’s going to win? Tap the points on your phone to bet') : null,
       foot: bar(c),
-      ...(bets.isOpen(c) ? bets.tv(c) : {}),
     };
   return { ...g.tv(c), foot: bar(c) };
 };
@@ -98,10 +104,13 @@ exports.phone = (c, p) => {
   if (play && c.g.phase !== 'intro' && !c.S.pausedAt) v.shop = shop.list(c, p);
   v.colors = c.colors.map(color => ({ color, taken: c.all.some(x => x !== p && x.color === color) }));
   v.horn = c.settings.horns;
+  v.bet = play ? bets.phone(c, p) : null;
+  v.news = play || c.S.screen === 'final' ? bets.news(c, p) : null;
   return v;
 };
 const view = (c, p) => {
-  const base = { me: who(p), score: c.S.screen === 'game' ? p.score : num(p.bank) },
+  const early = c.S.screen === 'game' && bets.isOpen(c), // nobody has a score yet, and the bank is what you can bet
+    base = { me: who(p), score: c.S.screen === 'game' && !early ? p.score : num(p.bank) },
     isHost = c.host === p;
   const kick = isHost ? c.around.filter(x => x !== p).map(x => ({ label: x.name, id: x.id })) : [];
   if (c.S.screen === 'menu')
@@ -160,8 +169,6 @@ const view = (c, p) => {
         },
       ]
     : [];
-  const bet = c.g.phase === 'intro' && bets.isOpen(c) && bets.phone(c, p);
-  if (bet) return { ...base, score: num(p.bank), ...bet, ctl };
   const jumpIn = { label: say('Jump in'), send: { t: 'sit' } };
   if (c.g.waiting.includes(p.id))
     return { ...base, title: say('Almost there!'), note: say('You’re in as soon as this part is over.'), ctl };
@@ -184,7 +191,14 @@ const view = (c, p) => {
   const g = c.games[c.S.gameId];
   return {
     ...base,
-    ...(c.g.phase === 'intro' ? { title: g.name, note: say('Read the rules on the TV') } : g.phone(c, p)),
+    ...(c.g.phase === 'intro'
+      ? {
+          title: g.name,
+          note: bets.phone(c, p)
+            ? say('Read the rules on the TV. Tap your points to bet on who wins.')
+            : say('Read the rules on the TV'),
+        }
+      : g.phone(c, p)),
     ctl,
   };
 };

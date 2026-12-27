@@ -1,5 +1,5 @@
 const B = require('./bluff'),
-  { enter, late, scoreboard } = require('./lib'),
+  { breathe, late, betRound, scoreboard } = require('./lib'),
   { pick } = require('./items'),
   say = require('./say');
 const FACTS = require('./fib-facts'),
@@ -37,11 +37,13 @@ exports.action = (c, p, a) => c.g.r && B.action(c, p, a);
 exports.tick = c => {
   if (c.g.phase === 'intro' || c.g.phase === 'scores') {
     if (late(c)) next(c);
-  } else if (B.tick(c)) {
+  } else if (B.tick(c, c.g.n >= ROUNDS)) {
     if (c.g.n >= ROUNDS) c.finish();
-    else enter(c, 'scores', 6);
+    else breathe(c, 'scores', 6);
   }
 };
+exports.round = c =>
+  betRound(c.g.n, ROUNDS, ['reveal', 'scores'].includes(c.g.phase), c.g.phase !== 'intro' && B.open(c));
 exports.showing = c => (['lie', 'vote', 'reveal'].includes(c.g.phase) ? [c.g.r.title] : []);
 exports.tv = c => (c.g.phase === 'scores' ? scoreboard(c, exports.name) : B.tv(c));
 exports.phone = (c, p) =>

@@ -155,10 +155,9 @@ run(async cleanup => {
   assert.deepEqual(c.g.wager, { p0: 500 });
   c = mini({ phase: 'intro', deadline: 9e9 });
   bets.open(c);
-  bets.action(c, c.players[0], { set: 'who', v: 'p1' });
-  bets.action(c, c.players[0], { set: 'amt', v: 'length' });
-  bets.action(c, c.players[0], { place: 1 });
-  assert.deepEqual(c.S.bet.done.p0, { who: 'p1', amt: 50 });
+  const offer = bets.phone(c, c.players[0]);
+  for (const amt of ['length', NaN, 60.5, null]) bets.place(c, c.players[0], { id: offer.id, who: 'p1', amt });
+  assert.deepEqual(c.S.bet.placed, {});
 
   // The odd one out was paid for "fooling" people who had left.
   c = mini({ phase: 'vote', n: 1, odd: 'p0', votes: { p1: 'p0', p2: 'p0' }, gain: {}, deadline: 0, past: [] }, 4);

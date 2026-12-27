@@ -280,7 +280,7 @@ function draw(v) {
   clear($('me'));
   if (v.me) put($('me'), face(v.me), el('b', '', v.me.name));
   $('bar').style.background = v.me ? v.me.color : '';
-  $('score').textContent = v.me ? v.score : '';
+  drawPoints(v);
   $('horn').style.display = v.me && v.horn ? 'block' : 'none';
   c = clear($('ctl'));
   (v.ctl || []).forEach(function (b) {
@@ -332,6 +332,7 @@ function draw(v) {
     v.map,
     v.locate,
     v.picks,
+    v.news,
     v.cards,
     v.sling,
     v.swipe,
@@ -354,6 +355,7 @@ function draw(v) {
   lastTitle = v.title; // voting shouldn't jump the page
   if (v.title) put(m, el('h1', '', v.title));
   if (v.note && !v.picks) put(m, el('p', '', v.note));
+  if (v.news) put(m, el('p', 'news', v.news));
   if (v.drawing) {
     c = el('canvas', 'thumb');
     c.width = c.height = 600;
@@ -361,18 +363,14 @@ function draw(v) {
     strokes(c, v.drawing);
   }
   (v.picks || []).forEach(function (g) {
-    var row = el('div', 'picks');
-    g.options.forEach(function (o) {
-      put(
-        row,
-        btn('ghost' + (o.on ? ' on' : ''), o.label, function () {
-          act({ set: g.key, v: o.v });
-        })
-      );
-    });
-    put(m, row);
+    put(
+      m,
+      choices({ label: v.title, many: g.many }, g.options, function (o) {
+        act({ set: g.key, v: o.v });
+      })
+    );
   });
-  if (v.picks) put(m, el('p', '', v.note));
+  if (v.picks && v.note) put(m, el('p', '', v.note));
   if (v.cards) {
     c = el('div', 'cards');
     v.cards.forEach(function (g) {
@@ -457,7 +455,7 @@ var joining = false; // waiting to hear whether that worked
 function rejoin(send) {
   var scanned = /[?&]c=([A-Za-z]{4})/.exec(location.search),
     room = scanned ? scanned[1].toUpperCase() : keep.room(),
-    me = keep.me(),
+    me = room && keep.bring(room),
     oldToken = store('token');
   joining = !!((room && me) || oldToken);
   if (room && me)
@@ -490,11 +488,13 @@ relabel();
 var net = connect(rejoin, function (msg) {
   if (msg.t === 'err') toast(msg.m, 'bad');
   if (msg.t === 'say') toast(msg.m);
+  if (msg.t === 'late') betWasLate();
   if (msg.t === 'played') keep.addGames(msg.games, msg.room);
   if (msg.t === 'seen') keep.addSeen(msg.items);
   if (msg.t === 'me') {
     joining = false;
     keep.me(msg.me);
+    keep.told(msg.room, msg.me);
     keep.room(msg.room);
     if (location.search) history.replaceState(null, '', '/');
   }
@@ -517,7 +517,7 @@ var nearRooms = [];
 
 function showTime() {
   var s = net.left();
-  $('timer').textContent = s === null ? '' : s === 'II' ? T('Paused') : s;
+  showClock(s, T('Paused'));
   if (s === 0 && pad && !pad.sent) {
     pad.sent = true;
     pad.send();

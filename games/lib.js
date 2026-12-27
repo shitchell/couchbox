@@ -1,8 +1,17 @@
 // Helpers shared by the games. c is the context room.js builds for every call (see ctx() there).
-const say = require('./say');
+const say = require('./say'),
+  { STANDARD } = require('../config');
+// Starts a phase with a countdown: time somebody has to use.
 exports.enter = (c, phase, secs) => {
   c.g.phase = phase;
   c.g.deadline = c.now + (secs * 1000) / c.speed;
+  c.g.breather = false;
+};
+// Starts a phase with nothing to do but look, such as a reveal or the scores. Screens hide its clock.
+// last: there's no round after it, so it's kept short (lastBreather in config.json).
+exports.breathe = (c, phase, secs, last) => {
+  exports.enter(c, phase, last ? Math.min(secs, (c.config || STANDARD).lastBreather) : secs);
+  c.g.breather = true;
 };
 exports.INTRO = 14; // seconds the rules stay up
 exports.late = c => c.now >= c.g.deadline;
@@ -32,7 +41,7 @@ exports.rows = c =>
   c.players
     .slice()
     .sort((a, b) => b.score - a.score)
-    .map(p => ({ ...exports.who(p), score: p.score, wins: p.wins || 0 }));
+    .map(p => ({ ...exports.who(p), score: p.score, points: true, wins: p.wins || 0 }));
 // Drawings are lists of strokes {c: colour index, p: [x,y,x,y...]} on a 0-1000 square.
 exports.drawing = d => {
   if (!Array.isArray(d)) return null;
@@ -71,6 +80,14 @@ exports.stick = m => {
 };
 // Is i a real position in this list? (Phones can send anything.)
 exports.valid = (list, i) => Number.isInteger(i) && i >= 0 && i < list.length;
+// Has the clock not run out, and is somebody here still to do this?
+exports.waiting = (c, done) => !exports.late(c) && c.here.some(p => !done(p));
+// What a game's round(c) returns, for bets on rounds (see bets.js): which round people can bet on, and whether they can now.
+// over: round n is over and its points are given, so it's about the next. Before round 1 there's the bet on the whole game.
+exports.betRound = (n, total, over, open) => {
+  if (over) return n < total ? { n: n + 1, open: true } : null;
+  return n > 1 ? { n, open } : null;
+};
 // Remember how one player did with another, for their history. kinds are listed in history.js.
 exports.note = (c, kind, from, to, yes = true) => {
   if (from === to) return;

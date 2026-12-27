@@ -1,5 +1,5 @@
-// Bets, shop, wagers and leaving, against the real modules.
-const { games, bets, shop, screens } = require('../games'),
+// Shop, wagers and leaving, against the real modules. (Bets: bets.js)
+const { games, shop, screens } = require('../games'),
   { assert, english } = require('./helpers'),
   { isText } = require('../games/say');
 function world(n, id, on = {}) {
@@ -61,87 +61,6 @@ function world(n, id, on = {}) {
   return w;
 }
 const offers = (c, p) => english(shop.list(c, p)); // as somebody using English sees them
-const sum = w => w.all.reduce((t, p) => t + p.bank, 0) + (w.S.stakes || []).reduce((t, s) => t + s.amt, 0);
-{
-  // bets: a spectator and players; payouts, ties, refunds, no double dipping
-  const mk = () => {
-    const w = world(4, 'fib');
-    w.all[3].sit = true;
-    w.S.g.ids = ['p0', 'p1', 'p2'];
-    bets.open(w.c);
-    assert(bets.isOpen(w.c));
-    const A = (i, a) => bets.action(w.c, w.all[i], a);
-    assert.equal(english(A(0, { place: 1 })), 'Pick who you think will win');
-    A(0, { set: 'who', v: 'p3' });
-    assert.equal(w.S.bet.draft.p0.who, null, 'cannot back a spectator');
-    A(0, { set: 'who', v: 'p1' });
-    A(0, { set: 'amt', v: 3 });
-    A(0, { place: 1 });
-    A(0, { set: 'who', v: 'p2' });
-    A(0, { place: 1 });
-    assert.deepEqual(w.S.bet.done.p0, { who: 'p1', amt: 500 });
-    A(1, { pass: 1 });
-    w.S.g.deadline = w.c.now + 14000;
-    bets.tick(w.c);
-    assert.equal(w.S.g.deadline, w.c.now + 14000, 'hurried while someone was choosing');
-    A(3, { set: 'who', v: 'p2' });
-    A(3, { place: 1 });
-    A(2, { pass: 1 });
-    bets.tick(w.c);
-    assert.equal(w.S.g.deadline, w.c.now + 3000, 'everyone answered');
-    assert.equal(w.all[0].bank, 1000, 'charged too early');
-    const t = sum(w);
-    w.S.g.phase = 'lie';
-    bets.tick(w.c);
-    bets.tick(w.c);
-    assert.equal(sum(w), t);
-    assert.equal(w.all[0].bank, 500);
-    return [w, t];
-  };
-  let [w] = mk(),
-    t;
-  w.all[1].score = 900;
-  w.all[2].score = 100;
-  bets.settle(w.c);
-  assert.equal(w.all[0].bank, 500 + 1500, 'pays 3x');
-  assert.equal(w.all[3].bank, 3800);
-  assert.equal(w.S.stakes.length, 0);
-  assert.deepEqual(english(w.S.results), ['N0 bet 500 on N1 and won 1,000!', 'N3 bet 200 on N2 and lost it']);
-  bets.settle(w.c);
-  assert.equal(w.all[0].bank, 2000, 'paid twice');
-  [w] = mk();
-  w.all[1].score = w.all[2].score = 100;
-  bets.settle(w.c);
-  assert.equal(w.all[0].bank, 500 + 750, 'tie splits');
-  [w, t] = mk();
-  bets.settle(w.c);
-  assert.equal(sum(w), t, 'nobody scored: refund');
-  assert.deepEqual(english(w.S.results), ['Nobody won, so all bets are returned']);
-  [w, t] = mk();
-  bets.refund(w.c);
-  bets.refund(w.c);
-  assert.equal(sum(w), t, 'ended early: refund once');
-}
-{
-  // what a bet says, about somebody else and about yourself
-  const w = world(3, 'fib'),
-    bet = (i, who) => [{ set: 'who', v: who }, { place: 1 }].forEach(a => bets.action(w.c, w.all[i], a)),
-    title = i => english(bets.phone(w.c, w.all[i])).title;
-  bets.open(w.c);
-  bet(0, 'p0');
-  bet(1, 'p1');
-  bets.action(w.c, w.all[2], { pass: 1 });
-  assert.deepEqual([title(0), title(2)], ['50 on yourself!', 'No bet this time']);
-  assert.deepEqual(
-    english(bets.tv(w.c)).chips.map(x => x.name),
-    ['N0: 50 on N0', 'N1: 100 on N1', 'N2']
-  );
-  w.S.g.phase = 'lie';
-  bets.tick(w.c);
-  w.all[0].score = 10;
-  bets.settle(w.c);
-  assert.deepEqual(english(w.S.results), ['N0 bet 50 on themself and won 100!', 'N1 bet 100 on themself and lost it']);
-}
 {
   // the results screen, with bet results from a room saved before texts could be translated
   const w = world(3, 'fib'),

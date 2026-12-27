@@ -1,6 +1,7 @@
 // The TV: draws whatever the server says is on screen (see games/screens.js).
 var prev = '';
 var prevDone = 0;
+var prevChips = '';
 var chipsHeight = 0; // when everything was last made to fit
 var replay = null;
 var lastSec = null;
@@ -84,10 +85,33 @@ function nameText(p) {
   return put(el('span', 'mid'), document.createTextNode(p.name)); // el() would make a blank of ___
 }
 
+// Points, with their chip
+function points(n) {
+  return put(el('span', 'tag'), icon('chip'), el('b', 'mid', n));
+}
 function pill(cls, p) {
-  var e = put(el('span', 'pill ' + cls), bareIcon(p), nameText(p));
+  var e = put(
+    el('span', 'pill ' + cls),
+    bareIcon(p),
+    p.name ? nameText(p) : null,
+    p.points != null ? points(p.points) : null
+  );
   e.style.background = p.color;
   return e;
+}
+
+// How many bets there are now. The chip jumps for each new one.
+function showBets(n) {
+  var b = $('bets'),
+    before = +b.getAttribute('data-n') || 0;
+  if (n === before && b.firstChild) return;
+  b.setAttribute('data-n', n);
+  b.style.display = n ? '' : 'none';
+  put(clear(b), icon('chip'), el('b', '', n));
+  if (n > before) {
+    b.firstChild.className = 'icon jump';
+    tone(660, 0.15);
+  }
 }
 
 // Who's here: along the bottom, or next to the join card on the menu.
@@ -97,7 +121,7 @@ function chips(list, onMenu) {
   if (onMenu && $('players')) c = clear($('players'));
   (list || []).forEach(function (p) {
     if (p.done) n++;
-    put(c, pill('chip' + (p.done ? ' done' : '') + (p.off ? ' off' : ''), p));
+    put(c, pill('chip' + (p.done ? ' done' : '') + (p.off ? ' off' : '') + (p.won ? ' won' : ''), p));
   });
   if (c.id === 'players') fitPlayers(c);
   centerText(c);
@@ -412,7 +436,7 @@ function rowList(rows) {
         : r.tag
           ? el('i', 'mid', r.tag)
           : null,
-      el('b', 'mid', r.score)
+      r.points ? points(r.score) : el('b', 'mid', r.score)
     );
     b.style.background = r.color;
     put(a, b);
@@ -598,14 +622,18 @@ var net = connect(openTv, function (msg) {
   if (msg.t !== 'view') return;
   var v = msg.v,
     c = v.chips,
+    chipsKey = JSON.stringify(c),
     key,
     again = false;
   delete v.chips;
+  showBets(v.bets || 0);
+  delete v.bets;
   key = JSON.stringify(v);
   // Chips change constantly; redraw the rest only when it really changed so animations don't restart.
   if (key !== prev) {
     prev = key;
     prevDone = 99;
+    $('chips').className = v.reveal ? 'reveal' : ''; // who bet what waits for the answer
     chips(c, v.menu);
     draw(v);
     kept = null;
@@ -616,8 +644,9 @@ var net = connect(openTv, function (msg) {
       tone(784, 0.5, 2.2);
     } else tone(440, 0.12);
   }
-  chips(c, v.menu);
-  // A bet makes a name longer, and somebody new can start another row: then there's less room for the rest.
+  if (again || chipsKey !== prevChips) chips(c, v.menu);
+  prevChips = chipsKey;
+  // Somebody new can start another row: then there's less room for the rest.
   if (!again && $('chips').offsetHeight !== chipsHeight) {
     fitPicture($('main'));
     again = true;
@@ -629,8 +658,8 @@ var net = connect(openTv, function (msg) {
 function showTime() {
   var s = net.left(),
     t = $('timer');
-  t.textContent = s === null ? '' : s === 'II' ? T('PAUSED') : s;
-  t.className = s === 'II' ? 'paused' : s !== null && s <= 10 ? 'low' : '';
+  showClock(s, T('PAUSED'));
+  t.className = 'tag' + (s === 'II' ? ' paused' : s !== null && s <= 10 ? ' low' : '');
   if (s !== lastSec && s > 0 && s <= 5) tone(880, 0.08);
   lastSec = s;
 }

@@ -1,6 +1,6 @@
 const say = require('./say'),
   setup = require('./setup');
-const { enter, INTRO, late, shuffle, num, who } = require('./lib'),
+const { enter, breathe, INTRO, late, shuffle, num, who } = require('./lib'),
   { deck, best, called } = require('./cards');
 const KINDS = {
   holdem: { label: say('Texas Hold’em'), hole: 2, board: true, max: 12, about: say('2 cards each, 5 shared') },
@@ -173,7 +173,7 @@ function street(c) {
     h.discards = [];
     return enter(c, 'draw', 40);
   }
-  if (canBet(g).length < 2) return enter(c, 'runout', 2.2);
+  if (canBet(g).length < 2) return breathe(c, 'runout', 2.2);
   enter(c, 'bet', TURN);
   advance(c, h.order[h.order.length - 1]);
 }
@@ -250,7 +250,12 @@ function payout(c) {
   h.total = Object.values(h.won).reduce((a, b) => a + b, 0);
   h.bet = {};
   h.put = {};
-  enter(c, 'show', h.show ? 11 : 5);
+  const secs = h.show ? 11 : 5,
+    over = g.n >= LENS[g.opt.len].n,
+    goOn = g.seats.filter(id => (g.stack[id] > 0 || g.rebuy[id]) && !c.byId(id).sit);
+  enter(c, 'show', secs); // canRebuy goes by the phase
+  // Time to buy back in is a countdown, for whoever is out of chips.
+  if (over || !c.players.some(p => !p.sit && canRebuy(c, p))) breathe(c, 'show', secs, over || goOn.length < 2);
 }
 function settle(c) {
   const g = c.g;
@@ -340,7 +345,7 @@ exports.tick = c => {
   } else if (g.phase === 'draw') {
     if (late(c) || inHand(g).every(id => id in h.drew || !c.isOn(c.byId(id)))) {
       for (const id of inHand(g)) if (!(id in h.drew)) swap(c, id, []);
-      if (canBet(g).length < 2) enter(c, 'runout', 2.5);
+      if (canBet(g).length < 2) breathe(c, 'runout', 2.5);
       else {
         enter(c, 'bet', TURN);
         advance(c, h.order[h.order.length - 1]);

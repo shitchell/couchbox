@@ -12,6 +12,8 @@ When a word has a plain everyday meaning and a Couchbox meaning, this is the Cou
 | **Round** | The biggest numbered part of a game. Every game has them, though some give them their own name (below) | "Round 2 of 5" |
 | **Turn** | One player's go, while others wait or go at the same time | Poker, Blast Radius |
 | **Phase** | A timed step inside a round: answering, voting, the reveal. For code and bug reports, not for players | "It froze in the voting phase" |
+| **Countdown** | A phase with time you have to use. The clock shows | Answering, voting, the 3-2-1 before a round |
+| **Breather** | A phase with nothing to do but look. The clock is hidden | The answer after a round, the scores in between |
 
 **"Game" can also mean Pin Drop or Snake Pit as such.** Usually it's obvious ("pick a game"). When it isn't, say **game type** for the kind of game
 and keep **game** for one play-through: "13 game types", "we played 9 games".
@@ -56,7 +58,7 @@ and keep **game** for one play-through: "13 game types", "we played 9 games".
 | **TV** | The shared screen, whatever it really is: a laptop on `/tv` is a TV |
 | **Lobby** | The room's first screen, before the first menu |
 | **Menu** | Where everyone votes for the next game |
-| **Rules** | The "How to play" screen that starts a game (`intro` in code). Side bets happen here |
+| **Rules** | The "How to play" screen that starts a game (`intro` in code). The bet on the whole game happens here |
 | **Results** | The screen with the winner, after a game (`final` in code) |
 
 ## Questions
@@ -65,7 +67,7 @@ and keep **game** for one play-through: "13 game types", "we played 9 games".
 |---|---|
 | **Prompt** | Any one thing a game asks or hands out: a trivia question, a fact with a blank, a doodle idea, a Comeback line. "Question" is fine where it is one |
 | **Pool** | All the prompts a game can draw from. Doodle Bluff and Doodle Telephone share one. Not "bank": that's for points |
-| **Category** | A topic within a pool, such as Animals |
+| **Category** | A topic within a pool, such as Animals. In Brain Freeze whoever is in last place picks one each round, in Mind Reader the host ticks them before the game |
 | **Seen** | A player was in the game when the prompt was shown to them |
 | **Repeat** | A prompt that comes up again for someone who has seen it. Two in one game is a bug; one from an old session is just unlucky |
 | **Lookalike** | Two different prompts that are too similar |
@@ -89,9 +91,12 @@ and keep **game** for one play-through: "13 game types", "we played 9 games".
 | **Score** | What you've earned in this game. Starts at 0 every game |
 | **Bank** | Everything you have to spend. Each game's score is added at the end. Starts at 2,000 and follows you between rooms |
 | **Win** | Having the top score when a game ends, if it's above 0. A tie is a win for everyone in it |
-| **Side bet** | Points from your bank on who will win, placed while the rules are up |
+| **Side bet** | Points from your bank on who will win the game, placed while the rules are up |
+| **Round bet** | Points from your bank on who gets the most points in one round |
+| **Stake** | The points in a bet. They leave your bank when betting closes |
+| **Secret bets** | Who bet what only shows once it's over. Until then the TV just counts them |
 | **Wager** | Points from your *score*, risked on the last Brain Freeze question |
-| **Bet** (on its own) | In poker, putting chips in the pot. Anywhere else, a side bet |
+| **Bet** (on its own) | In poker, putting chips in the pot. Anywhere else, a side bet or a round bet |
 | **Chips** | Poker points on the table. In code, `chips` are also the name tags along the TV |
 
 ## Extras

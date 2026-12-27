@@ -113,6 +113,13 @@ exports.fromTopic = (c, bank, cat, key) => {
   return exports.pick(c, here.length ? here : left.length ? left : bank, key);
 };
 
+// A question from any of these categories, but not the previous one's (g.cat) if there's another with something left to ask.
+exports.fromTopics = (c, bank, cats, key) => {
+  const these = bank.filter(x => cats.includes(x.cat)),
+    list = these.length ? these : bank; // they're gone, after an update
+  return exports.fromTopic(c, list, exports.topics(c, list, key)[0], key);
+};
+
 // For lists that belong to the room, not to people: each item once before any comes around again, however many games it takes.
 exports.rotate = (c, bucket, list, key = same) => {
   const used = c.S.used[bucket] || [];

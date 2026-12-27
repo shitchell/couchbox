@@ -15,6 +15,8 @@ exports.ROOM = [
   { id: 'sabotage', label: say('Sabotage'), sub: say('Pay to mess with somebody') },
   { id: 'powerups', label: say('Power-ups'), sub: say('Pay for a little edge') },
   { id: 'bets', label: say('Side bets'), sub: say('Bet on who wins while the rules are up') },
+  { id: 'roundBets', label: say('Round bets'), sub: say('Bet on who gets the most points in a round') },
+  { id: 'secretBets', label: say('Secret bets'), sub: say('Only show who bet what once it’s over') },
   { id: 'wagers', label: say('Wager round'), sub: say('Last question in Brain Freeze') },
   { id: 'horns', label: say('Horns'), sub: say('The honk button') },
   { id: 'shake', label: say('Screen shake'), sub: say('When someone honks like mad') },

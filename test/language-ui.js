@@ -334,7 +334,7 @@ browserTest(
     assert.deepEqual(await screens(), before, 'somebody else’s screen changed');
     assert.equal(await phone.inputValue('textarea'), 'mine');
     await phone.tap('#ctl >> text=Pause');
-    await ate.waitForSelector('#timer:text("⟦Paused⟧")');
+    await ate.waitForSelector('#timer:has-text("⟦Paused⟧")');
     await phone.tap('#ctl >> text=Resume');
     await phone.tap('#ctl >> text=End game');
     await phone.tap('[role=dialog] >> text=End game');
@@ -391,7 +391,7 @@ browserTest(
     await phone.tap('#ctl >> text=Skip ahead');
     await until(() => server.state(code).g && server.state(code).g.phase === 'fight', 'the round');
     await phone.tap('#ctl >> text=Pause');
-    await tv.waitForSelector('#timer:text("⟦PAUSED⟧")');
+    await tv.waitForSelector('#timer:has-text("⟦PAUSED⟧")');
     await sleep(300);
     await speak(phone, 'en');
     await tv.waitForSelector('#timer:text-is("PAUSED")');

@@ -1,5 +1,5 @@
 // Real-time: server.js calls frame() ~30x/s and streams the result to the TV; phones send stick vectors to input().
-const { enter, late, who, rows, award, stick, note } = require('./lib');
+const { enter, breathe, betRound, late, who, rows, award, stick, note } = require('./lib');
 const { until, has } = require('./shop'),
   say = require('./say');
 // A long, graded throw suits sliding around. See stickForm in public/play-controls.js.
@@ -218,9 +218,10 @@ exports.tick = c => {
       points(c, a[0].id, 500);
       g.winner = a[0].id;
     }
-    enter(c, 'reveal', 6);
+    breathe(c, 'reveal', 6, c.g.n >= ROUNDS);
   } else if (g.phase === 'reveal' && late(c)) round(c);
 };
+exports.round = c => betRound(c.g.n, ROUNDS, c.g.phase === 'reveal', false);
 exports.tv = c => {
   const g = c.g,
     k = say('Round {n} of {total}', { n: g.n, total: ROUNDS });

@@ -17,6 +17,18 @@ var keep = (function () {
       store('me', JSON.stringify(value));
       store('token', null); // from before there were rooms
     },
+    // A room said how many points we have. It hears that back when we return, to tell what changed elsewhere from what changed there.
+    told: function (code, me) {
+      var all = read('told', {});
+      all[code] = { rev: me.rev, bank: me.bank };
+      store('told', JSON.stringify(all));
+    },
+    // What to bring to a room: a copy of me, with that.
+    bring: function (code) {
+      var me = keep.me();
+      if (me) me.told = read('told', {})[code];
+      return me;
+    },
     room: function (code) {
       if (code === undefined) return store('room');
       store('room', code);

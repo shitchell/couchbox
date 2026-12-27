@@ -1,5 +1,5 @@
 // Worms-style artillery. Everybody aims at once, then all shots fly together. World is 1600x900, y points down.
-const { enter, late, shuffle, chips, who, rows, award, stick, note } = require('./lib');
+const { enter, breathe, betRound, late, shuffle, chips, who, rows, award, stick, note } = require('./lib');
 const { has } = require('./shop'),
   say = require('./say');
 const W = 1600,
@@ -345,7 +345,7 @@ function launch(c) {
       t: 0,
     });
   }
-  enter(c, 'fly', 16);
+  breathe(c, 'fly', 16);
 }
 exports.frame = (c, dt) => {
   const g = c.g;
@@ -403,8 +403,9 @@ function over(c) {
     points(c, a[0].id, 500);
     g.winner = a[0].id;
   }
-  enter(c, 'reveal', 8);
+  breathe(c, 'reveal', 8, c.g.n >= BATTLES);
 }
+exports.round = c => betRound(c.g.n, BATTLES, c.g.phase === 'reveal', false);
 exports.tv = c => {
   const g = c.g,
     k = say('Battle {n} of {total}', { n: g.n, total: BATTLES });

@@ -17,7 +17,11 @@ function client(o) {
     url,
     on: {
       view(m) {
-        c.views.push(m.v);
+        // The same screen again, with another number of bets, doesn't count as a new one.
+        const { bets, ...v } = m.v,
+          json = JSON.stringify(v);
+        if (json !== c.last) c.views.push(m.v);
+        c.last = json;
         if (c.lazy || c.tv) return;
         if (m.v.locate) c.send(TOWN);
         play(c, SPEED);
@@ -137,7 +141,7 @@ run(
         s.players.every(p => Number.isInteger(p.bank) && p.bank >= 0),
         'banks ' + s.players.map(p => p.bank)
       );
-      assert(!(s.stakes || []).length, 'unsettled bets');
+      assert(!(s.stakes || []).length && !(s.g && s.g.side), 'unsettled bets');
     }
     assert(!server.log().includes('!!'), server.log());
   },

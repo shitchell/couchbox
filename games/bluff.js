@@ -1,7 +1,21 @@
 // Shared by Doodle Bluff and Fib Factory: write a fake answer, find the real one, score.
 // The round (c.g.r) holds the pool's English texts. Everyone sees those in their own language, and what people typed as typed.
 // pool: which one. item: the question they belong to, or none if every text is an item of its own.
-const { enter, late, shuffle, norm, text, chips, award, votersFor, pastGrace, valid, note } = require('./lib'),
+const {
+    enter,
+    breathe,
+    late,
+    waiting,
+    shuffle,
+    norm,
+    text,
+    chips,
+    award,
+    votersFor,
+    pastGrace,
+    valid,
+    note,
+  } = require('./lib'),
   say = require('./say');
 const MAX = 45;
 const doers = c => c.players.filter(p => p.id !== c.g.r.artist);
@@ -32,8 +46,10 @@ exports.action = (c, p, a) => {
   if (c.g.phase === 'vote' && valid(r.options, a.pick) && !(p.id in r.votes) && r.options[a.pick].by !== p.id)
     r.votes[p.id] = a.pick;
 };
-exports.tick = c => {
-  // returns true when the round is over
+// Can people still bet on this round?
+exports.open = c => c.g.phase !== 'vote' || waiting(c, p => p.id === c.g.r.artist || p.id in c.g.r.votes);
+exports.tick = (c, last) => {
+  // returns true when the round is over. last: it's the last one
   const g = c.g,
     r = g.r,
     all = f =>
@@ -63,7 +79,7 @@ exports.tick = c => {
         if (r.artist) add(r.artist, 1000);
       } else if (o.by) add(o.by, 500);
     }
-    enter(c, 'reveal', 9 + r.options.length);
+    breathe(c, 'reveal', 9 + r.options.length, last);
   } else if (g.phase === 'reveal' && late(c)) return true;
   return false;
 };

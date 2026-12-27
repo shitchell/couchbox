@@ -35,8 +35,23 @@ body {
 }
 #timer {
   font-size: var(--frame-text-6);
-  min-width: 7vw;
-  text-align: right;
+}
+#bets {
+  margin: 0 var(--frame-space-4) 0 auto; /* next to the clock */
+  font-size: var(--frame-text-6);
+}
+.jump {
+  animation: jump 0.6s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .jump {
+    animation: none;
+  }
+}
+@keyframes jump {
+  30% {
+    transform: translateY(-1vw) rotate(120deg);
+  }
 }
 /* An icon at the right end of the bottom bar, or a few words when it didn't work */
 #full {
@@ -227,6 +242,16 @@ body {
 }
 .chip.off {
   opacity: 0.2;
+}
+.chip .tag {
+  margin-left: 0.5em;
+}
+.chip.won .tag {
+  background: var(--accent);
+  color: var(--page);
+}
+#chips.reveal .chip {
+  animation: show 0.4s 2s both;
 }
 /* The address and room code, along the whole bottom edge: it reaches over the body's padding. */
 #foot {

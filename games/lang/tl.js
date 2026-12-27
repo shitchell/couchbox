@@ -26,26 +26,22 @@ module.exports = {
   'That’s a lot of new bots! Wait a few minutes and try again.':
     'Ang dami nang bagong bot! Maghintay ng ilang minuto, tapos subukan ulit.',
 
-  // ---- games/bets.js: bets on who wins, while the rules are up
-  'Pick who you think will win': 'Piliin mo muna kung sino’ng mananalo',
-  'Your bank is empty': 'Walang laman ang bank mo',
-  'Nobody won, so all bets are returned': 'Walang nanalo, kaya ibabalik lahat ng bet',
-  '{name} bet {n} on themself and won {won}!': 'Nag-bet si {name} ng {n} sa sarili niya at nanalo ng {won}!',
-  '{name} bet {n} on {who} and won {won}!': 'Nag-bet si {name} ng {n} kay {who} at nanalo ng {won}!',
-  '{name} bet {n} on themself and lost it': 'Nag-bet si {name} ng {n} sa sarili niya, pero natalo',
-  '{name} bet {n} on {who} and lost it': 'Nag-bet si {name} ng {n} kay {who}, pero natalo',
+  // ---- games/bets.js: bets on who wins the game, or gets the most points in a round
   '{name}: {n} on {who}': '{name}: {n} kay {who}',
-  'Who’s going to win? Bet on your phone, and get {odds} times your bet back':
-    'Sino’ng mananalo? Mag-bet sa phone n’yo, at {odds} times ng bet n’yo ang balik',
-  'No bet this time': 'Walang bet ngayon',
+  'You can’t bet on them now': 'Hindi puwedeng mag-bet sa kanya ngayon',
+  'Nobody scored, so you get your bet back': 'Walang naka-score, kaya balik sa ’yo ang bet mo',
+  'A tie, so you get your bet back': 'Tabla, kaya balik sa ’yo ang bet mo',
+  'Your bet on yourself won {n}!': 'Nanalo ka ng {n} sa bet mo sa sarili mo!',
+  'Your bet on {who} won {n}!': 'Nanalo ka ng {n} sa bet mo kay {who}!',
+  'Your bet on yourself lost {n}': 'Natalo ka ng {n} sa bet mo sa sarili mo',
+  'Your bet on {who} lost {n}': 'Natalo ka ng {n} sa bet mo kay {who}',
+  returned: 'binalik',
+  'Who’ll get the most points in round {n}?': 'Sino’ng magiging top scorer sa round {n}?',
+  'Who’s going to win?': 'Sino’ng mananalo?',
+  'From your bank of {n}': 'Galing sa bank mo na may {n}',
+  'Me!': 'Ako!',
   '{n} on yourself!': '{n} sa sarili mo!',
   '{n} on {who}!': '{n} kay {who}!',
-  'Read the rules on the TV': 'Basahin ang rules sa TV',
-  'Who’s going to win?': 'Sino’ng mananalo?',
-  'Me!': 'Ako!',
-  'Pays {odds} to 1. You have {n}. The rules are on the TV.': '{odds} to 1 ang balik. May {n} ka. Nasa TV ang rules.',
-  'Place bet': 'Mag-bet',
-  'No bet': 'Walang bet',
 
   // ---- games/blast.js: Blast Radius
   Rocket: 'Rocket',
@@ -239,21 +235,20 @@ module.exports = {
 
   // ---- games/mindreader.js: Mind Reader
   'How well do you know each other?': 'Gaano n’yo kakilala ang isa’t isa?',
-  'Every question is about one of you. That person picks the topic…':
-    'Bawat tanong, tungkol sa isa sa inyo. Siya ang pipili ng topic…',
-  '…then secretly picks their honest answer.': '…tapos palihim niyang pipiliin ang totoong sagot niya.',
+  'Every question is about one of you.': 'Bawat tanong, tungkol sa isa sa inyo.',
+  'That person secretly picks their honest answer.': 'Palihim niyang pipiliin ang totoong sagot niya.',
   'Everyone else guesses what they picked, for 1000 points.': 'Huhulaan ng iba ang pinili niya, para sa 1000 points.',
   'The person it’s about gets 500 for every right guess. So no lying!':
     'May 500 siya sa bawat tamang hula. Kaya bawal magsinungaling!',
+  '{n} of {total} categories': '{n} sa {total} na category',
+  'All categories': 'Lahat ng category',
   '{n} of {total}': '{n} of {total}',
-  'All about {name}': 'Tungkol kay {name}',
-  '{name} is picking a topic': 'Pumipili si {name} ng topic',
   '{name}’s answer': 'Sagot ni {name}',
   'What will {name} say?': 'Ano’ng isasagot ni {name}?',
   '{name} never answered, so no points!': 'Hindi sumagot si {name}, kaya walang points!',
+  'The host is choosing the categories': 'Pumipili ang host ng mga category',
+  'What should we ask about?': 'Tungkol saan ang mga tanong?',
   'More questions coming': 'May mga tanong pa',
-  'This one’s about you!': 'Tungkol sa ’yo ’to!',
-  'Pick a topic': 'Pumili ng topic',
   'Get ready…': 'Maghanda na…',
   'Nobody knows you!': 'Walang nakakakilala sa ’yo!',
   'No answer this time': 'Walang sagot ngayon',
@@ -483,6 +478,8 @@ module.exports = {
   'Just practice: bots played, so points weren’t kept':
     'Practice lang: may kasaling bots, kaya hindi na-save ang points',
   'How to play': 'Paano laruin',
+  'Who’s going to win? Tap the points on your phone to bet':
+    'Sino’ng mananalo? I-tap ang points sa phone n’yo para mag-bet',
   'Leave game': 'Umalis sa game',
   'Jump in': 'Sumali',
   'Jump back in': 'Sumali ulit',
@@ -516,6 +513,9 @@ module.exports = {
   'Jump in with 0 points, or just watch.': 'Sumali nang may 0 points, o manood na lang.',
   'You’re watching': 'Nanonood ka',
   'The game goes on without you.': 'Tuloy ang game kahit wala ka.',
+  'Read the rules on the TV. Tap your points to bet on who wins.':
+    'Nasa TV ang rules. I-tap ang points mo para mag-bet kung sino’ng mananalo.',
+  'Read the rules on the TV': 'Basahin ang rules sa TV',
 
   // ---- games/settings.js
   'How good the next bot is': 'Gaano kagaling ang susunod na bot',
@@ -525,6 +525,10 @@ module.exports = {
   'Pay for a little edge': 'Magbayad para makalamang nang konti',
   'Side bets': 'Side bets',
   'Bet on who wins while the rules are up': 'Mag-bet kung sino’ng mananalo habang nasa TV ang rules',
+  'Round bets': 'Round bets',
+  'Bet on who gets the most points in a round': 'Mag-bet kung sino’ng top scorer sa bawat round',
+  'Secret bets': 'Secret bets',
+  'Only show who bet what once it’s over': 'Ipapakita lang ang bet ng bawat isa pag tapos na',
   'Wager round': 'Wager round',
   'Last question in Brain Freeze': 'Last question sa Brain Freeze',
   Horns: 'Mga busina',
@@ -544,6 +548,9 @@ module.exports = {
   'For better questions. Pick all that fit': 'Para mas bagay ang mga tanong. Puwedeng higit sa isa',
   'Distances on my phone': 'Distansya sa phone ko',
   Automatic: 'Automatic',
+
+  // ---- games/setup.js: the options before a game
+  'Keep at least one': 'Mag-iwan ng kahit isa',
 
   // ---- games/shop.js: power-ups and sabotage. {who} is one player
   'Flip their controls': 'I-flip ang controls niya',
