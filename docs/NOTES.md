@@ -17,6 +17,7 @@ What's next: [TODO.md](TODO.md). What words mean: [GLOSSARY.md](GLOSSARY.md). Wh
 | `games/screens.js` | What each TV and phone should see right now, as plain data |
 | `games/menu.js`, `bets.js`, `shop.js`, `settings.js` | Voting and hearts, bets, power-ups and sabotage, host switches |
 | `geo/` | Pin Drop's maps and photos, cached for 24h in `geo-cache/` and shared by rooms playing the same area. `country.js` guesses countries |
+| `files.js`, `tell.js`, `limits.js` | Writing state files safely, sending to a socket, and "at most n of these per window" |
 | `config.js` | What `config.json` can set, and the defaults |
 | `net.js` | Picking an address, and spotting phones on the TV's network |
 | `public/tv*.js`, `public/play*.js` | Draw whatever `screens.js` describes. `common.*`, `icons.js` and `avatars.js` are used by both |
@@ -25,7 +26,12 @@ What's next: [TODO.md](TODO.md). What words mean: [GLOSSARY.md](GLOSSARY.md). Wh
 | `public/keep.js`, `public/history.js` | What the phone remembers, and working out how you've done against people |
 
 A room's state is plain JSON in `rooms/CODE.json`, so code can be swapped and the server restarted mid-round. A room pauses itself when everyone has
-gone and picks up where it was; unused ones are dropped from memory after 10 minutes and deleted after 30 days.
+gone and picks up where it was; unused ones are dropped from memory after a minute and deleted after 30 days.
+
+- **Every state file goes through `writeSafely` in `files.js`:** to `.tmp` first, then renamed. If that fails (a full disk), it's logged, the game goes on, and it's tried
+  again every 5 seconds. Read them with `readJson`: a file that's there but can't be used is kept beside it as `.damaged`, with a `!!` in the log.
+- **Screens are updated at once after a tap, but not for every tap** when many come in: `flushSoon` in `room.js` leaves 16 ms between two updates, and more for a room that's a
+  lot of work. A message type we don't know does nothing. Send through `tell.js`, which lets go of a screen that has stopped reading.
 
 ## Rooms and people
 
@@ -33,6 +39,9 @@ gone and picks up where it was; unused ones are dropped from memory after 10 min
 - **A person belongs to their phone.** localStorage holds an id, a private key, name, icon, points, hearts, settings and finished games (`keep.js`), and brings
   them to any room on the same site. `rev` says which copy is newer. Points are different: only what changed since that room last told the phone is added (`told` in `keep.js`), as a bet or a win may have changed them there meanwhile. The server only accepts an id with its key, but believes the points a phone brings: fine
   among friends, and the thing accounts would fix. Another address (laptop, phone, public site) is a separate localStorage, so a separate you.
+- **An id follows from its key** (`idOf` in `room.js`), so nobody can use somebody else's. Players from before that have a shorter one, which is only checked against the key the room knows.
+- **Whoever the host removes** can't come back to that room for half an hour, by key and by network. Unless they're at home, on the host's own network, or weren't
+  connected: then it's family, or tidying up. People can only be removed between games.
 - **Only the host's phone** (known by its key) can send what's in `forHost` in `room.js`, whatever the page shows.
 - **People who leave** are dimmed for 5 minutes (`SHOWN` in `room.js`), then no longer listed between games: use `c.around` for lists of people, `c.near` for who's connected, and
   `c.all` for everybody with a seat. They keep the seat, and stay in the scores of a game they were in. The room remembers when they left (`p.left`), so reopening one days later starts empty.
@@ -203,7 +212,7 @@ seats are cleared as soon as no game is on. A person who joins a full room gets 
 | `bots/claude.js` | Asking Claude through the installed `claude` program: opt-in, no tools, with a limit, and the ordinary brain takes over if it's late |
 | `bots/client.js`, `bots/random.js` | The socket, and pressing things at random; `test/sim.js` uses both |
 
-The command line's wait until a person is in the room, and leave alone a game that several people started without them (`--jump-in` overrides). Run them on the server's
+The command line's wait until a person is in the room, and leave alone a game that several people started without them (`--jump-in` overrides). The server only lets a bot into a game that counts if it's from its own network or the host's. Run them on the server's
 own machine: Pin Drop's bots look targets up in its map cache, and guess near the middle without it.
 
 A new game works with bots only after it gets a brain: `test/bots.js` fails until then. `node test/bots-bench.js snake easy,easy,hard,hard` shows
@@ -245,14 +254,21 @@ and `crew.js` makes that so: nothing else starts or stops one. So a restart, an 
   `config.js`, and the log says so. **Changes need a restart.**
 - Environment: `PORT` (port 80 needs root or `CAP_NET_BIND_SERVICE`), `ROOMS`, `GEO_DIR`, `CONFIG`; for tests, `SPEED`, `BETS=0`, `PRETEND=1` and `IP_LOOKUP`.
 - Pin Drop uses OpenStreetMap, Wikimedia Commons and a free IP lookup, with no API keys. Locations are rounded to 0.01 degree first.
-  The country guess uses the same lookup (see Languages).
+  The country guess uses the same lookup (see Languages), and both send the address with its end cut off.
+- **Nominatim** (searching a place, and naming one) allows one request a second, so everything for it goes through `nominatim()` in `geo/index.js`: one line for the whole server, and
+  no more than 20 waiting. Maps in memory: a few lines each, and the long lists of the ones used lately, up to 15 MB; the rest is read from `geo-cache/` when needed.
 - On a phone: `bash termux.sh`, on wifi or as a hotspot.
 
 ## Before putting it on a public server
 
 - Behind nginx etc. set `trustProxy: true` in config.json (the proxy must append `X-Forwarded-For` and pass WebSocket upgrades), and `url` to the https address.
-- Strangers are limited: 15 wrong codes per 10 minutes, 10 new rooms an hour and 60 connections per network, and 2,000 rooms in all. People on the server's own
-  network aren't.
+- Strangers are limited, per network: 15 wrong codes, 10 searches for a place and 5 new maps per 10 minutes, 10 new rooms an hour, going into a room 60 times a minute, 3 MB sent per
+  10 seconds, and 60 connections. In all: 2,000 rooms, and no new ones once the rooms folder is over 500 MB. Over 1 GB their rooms aren't saved any more. People on the server's
+  own network have none of these.
+- Everybody: 40 messages a second per connection, or 200 with the joystick, which sends 60. More, and the connection ends; the page comes back by itself.
+- With `trustProxy`, a stranger's room where no game was ever started is deleted after a day. At home that never happens.
+- Only pages from the server itself (by whatever address, on any port) or from `url` can connect. Programs, such as the bots, always can.
+- The log has room codes but no names.
 - Publish an IPv4 address only, or a TV on IPv4 and a phone on IPv6 won't look nearby. Mobile data, VPNs and iCloud Private Relay also hide it. Offices, dorms
   and some ISPs share one address between strangers, who would then see each other's room codes and player counts (nothing else).
 - Pin Drop's sources are free public services meant for light use. With many rooms in many towns, host the map data or pay for it.

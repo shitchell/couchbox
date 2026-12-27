@@ -37,7 +37,6 @@ From a code review on 2026-12-26, best value first.
   the phase changes, so one too many can end the next phase: wait for each to land, in one shared helper (`regressions` and `seen` already do, `language-ui` doesn't).
 - **Faster tests:** they mostly wait for game clocks. 20 at once, at most 7 of them in a browser, took 173 seconds instead of 314.
 - **Holes in the checks:** a new pool isn't looked at by `test/content.js`, and a new game without a bot brain can pass because another game's brain answers for it.
-- **Saving:** one safe way to write every state file. A damaged list of finished games is taken for an empty one, and then overwritten.
 - **Restarts:** a new language or player icon needs one, and nothing says so.
 - **Phone redraws:** `play.js` lists which fields need one, so a new control can be forgotten. List what to ignore instead.
 - When next touched: the setup screens of four games share most of their code; tests build a game's context by hand in 16 places; code for rooms from before 2026-12-26 can go; rooms at home never expire.

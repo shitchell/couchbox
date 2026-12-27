@@ -98,7 +98,7 @@ const rooms = openRooms({
   geo,
   log,
   keeper,
-  gap: 16,
+  gap: 16, // too short to notice, and it grows with how much work a room is
   defaults: process.env.BETS === '0' ? { bets: false, roundBets: false } : {},
   speed: +process.env.SPEED || 1,
   config: CONFIG,
@@ -194,7 +194,11 @@ const MAX_MESSAGES = 200, // per socket per second
   WINDOW = 10000, // ...this many ms
   sockets = {}, // network -> how many
   bytes = {}, // network -> how much it sent in this window
-  wss = new WebSocketServer({ server, maxPayload: 400000 });
+  wss = new WebSocketServer({
+    server,
+    maxPayload: 400000,
+    verifyClient: ({ origin, req }, answer) => answer(net.isOurs(origin, req.headers.host, CONFIG.url), 403),
+  });
 wss.on('connection', (ws, req) => {
   ws.net = net.network(net.clientIp(req, CONFIG.trustProxy));
   sockets[ws.net] = (sockets[ws.net] || 0) + 1;

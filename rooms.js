@@ -13,7 +13,10 @@ const fs = require('fs'),
 const HOUR = 36e5,
   IDLE = 60000, // out of memory after this long empty
   EXPIRES = 30 * 24 * HOUR, // and forgotten after this long unused
+  UNPLAYED = 24 * HOUR, // ...or this long, if it's a stranger's and nobody ever started a game there
   MAX_ROOMS = 2000,
+  FULL = 500e6, // bytes in the rooms folder, and then strangers can't add rooms. The largest possible room is about 4 MB, most are 20 KB
+  TOO_FULL = 1e9, // and then theirs aren't saved any more. They play on, but wouldn't survive a restart
   MAX_BOTS = 33, // that hosts added, in all rooms
   STRANGER_BOTS = 12, // ...of those, for strangers
   NETWORK_BOTS = 5, // ...and for the rooms of one network of strangers
@@ -31,11 +34,26 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
     newRooms = limiter(10, HOUR),
     joins = limiter(60, 60000), // going into a room is the most work somebody can ask for. A whole party comes back at once after a restart
     newBots = limiter(40, 10 * 60000);
+  // Whether to mind the difference between strangers and people at home. At home nobody is a stranger, even over a VPN.
+  const hosted = !!(forRooms.config && forRooms.config.trustProxy),
+    secret = crypto.randomBytes(32); // for owners of bots, new at each start
   const file = (code, kind = '') => path.join(dir, code + kind + '.json');
   const allCodes = () => fs.readdirSync(dir).flatMap(f => (/^[A-Z]{4}\.json$/.test(f) ? [f.slice(0, 4)] : []));
-  let clientVersion = 0;
+  let clientVersion = 0,
+    size = { at: -Infinity, bytes: 0 }; // of the folder
+  function folderSize() {
+    if (performance.now() - size.at > 60000) {
+      const bytes = fs.readdirSync(dir).reduce((n, f) => {
+        const stat = fs.statSync(path.join(dir, f), { throwIfNoEntry: false });
+        return n + (stat ? stat.size : 0);
+      }, 0);
+      size = { at: performance.now(), bytes };
+    }
+    return size.bytes;
+  }
 
-  function open(code) {
+  // stranger: a new room that belongs to one, on a server that has strangers
+  function open(code, stranger) {
     const room = createRoom({
       ...forRooms,
       code,
@@ -43,6 +61,8 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
       gamesFile: file(code, '.games'),
       seenFile: file(code, '.seen'),
       log,
+      stranger,
+      maySave: isStrangers => !isStrangers || folderSize() < TOO_FULL,
       admitBot: (net, here) => admitBot(code, net, here),
       release(ws) {
         leave(ws);
@@ -58,7 +78,7 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
   // for more. here: how many the room has.
   function admitBot(room, net, here) {
     const home = net === LAN,
-      by = home ? LAN : crypto.createHash('sha256').update(String(net)).digest('hex').slice(0, 12), // it's saved: no addresses
+      by = home ? LAN : crypto.createHmac('sha256', secret).update(String(net)).digest('hex').slice(0, 12), // it's saved: nobody can work out the address
       all = [...rooms.values()].flatMap(r => r.botOwners()),
       count = of => all.filter(of).length,
       key = home ? room : by,
@@ -91,22 +111,22 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
     tooManyCodes = ws => ws.net !== LAN && wrongCodes.full(whose(ws)),
     TOO_MANY = say('Too many wrong codes. Wait a few minutes and try again.');
   function find(text) {
-    const code = String(text || '')
-      .toUpperCase()
-      .trim();
+    const code = typeof text === 'string' ? text.toUpperCase().trim() : '';
     if (!isCode(code)) return null;
     return rooms.get(code) || (fs.existsSync(file(code)) ? open(code) : null);
   }
   function create(ws) {
     if (ws.net !== LAN && newRooms.full(whose(ws))) return say('That’s a lot of new rooms! Try again in an hour.');
-    const codes = allCodes();
-    if (codes.length >= MAX_ROOMS) return say('The server is full right now. Try again later.');
+    const codes = allCodes(),
+      stranger = hosted && ws.net !== LAN;
+    if (codes.length >= MAX_ROOMS || (stranger && folderSize() > FULL))
+      return say('The server is full right now. Try again later.');
     newRooms.hit(whose(ws));
     let code;
     do code = randomCode();
     while (codes.includes(code) || rooms.has(code));
     log('new room', code);
-    return open(code);
+    return open(code, stranger);
   }
   const withTvOn = net => [...rooms.values()].filter(r => net && r.tvNets().includes(net));
   const brief = room => ({ code: room.code, players: room.players() });
@@ -177,14 +197,28 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
     send(ws, { t: 'view', v, ver: clientVersion, uid: null, paused: false, deadline: 0, now: Date.now() });
   }
 
-  function tidy() {
-    for (const code of allCodes())
-      if (!rooms.has(code) && Date.now() - fs.statSync(file(code)).mtimeMs > EXPIRES) {
-        log('room expired', code);
-        for (const kind of ['', '.games', '.seen']) fs.rmSync(file(code, kind), { force: true });
-      }
+  // A room where nobody ever played says so in its file, which is small then. Rooms from before it did are never taken for one.
+  function unplayed(code, bytes) {
+    if (!hosted || bytes > 50000) return false;
+    try {
+      const { stranger, played } = JSON.parse(fs.readFileSync(file(code), 'utf8'));
+      return stranger === true && !played;
+    } catch {
+      return false; // for a person to look at
+    }
   }
-  tidy();
+  function tidy(starting) {
+    for (const code of allCodes()) {
+      if (rooms.has(code)) continue;
+      const stat = fs.statSync(file(code)),
+        age = Date.now() - stat.mtimeMs;
+      // Just after a restart its TV may still be on its way back.
+      if (age < EXPIRES && (starting || age < UNPLAYED || !unplayed(code, stat.size))) continue;
+      log('room expired', code);
+      for (const f of fs.readdirSync(dir)) if (f.startsWith(code + '.')) fs.rmSync(path.join(dir, f), { force: true });
+    }
+  }
+  tidy(true);
   setInterval(tidy, HOUR).unref();
 
   const each = fn => rooms.forEach(fn);

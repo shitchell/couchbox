@@ -29,11 +29,7 @@ exports.norm = s =>
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .replace(/^(a|an|the|ang mga|ang|mga|isang) /, '')
     .trim();
-exports.text = (s, n) =>
-  String(s == null ? '' : s)
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, n);
+exports.text = (s, n) => (typeof s === 'string' ? s : '').replace(/\s+/g, ' ').trim().slice(0, n);
 exports.chips = (c, players, done) => players.map(p => ({ ...exports.who(p), done: !!done(p), off: !c.isOn(p) }));
 // How a player appears on any screen.
 exports.who = p => ({ name: p.name, color: p.color, icon: p.icon });

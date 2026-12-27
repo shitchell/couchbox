@@ -6,6 +6,7 @@ const { createMemory, itemId } = require('./seen'),
   { NAMES } = require('./bots/names'),
   { read: readConfig } = require('./config'),
   { isObject, readJson, writeSafely } = require('./files'),
+  { whose } = require('./net'),
   tell = require('./tell'),
   say = require('./games/say'); // only to make texts: parts.say, the reloaded one, turns them into somebody's language
 
@@ -33,11 +34,18 @@ const START_BANK = 2000,
   MAX_BANK = 1e9,
   KEEP_GAMES = 200, // finished games a phone can still catch up on
   PAUSE_AFTER = 4000, // with nobody connected
+  REMOVED = 30 * 60000, // that somebody the host removed can't come back
   LONELY = 10 * 60000; // without any people, before the bots go home
 
 const randomHex = bytes => crypto.randomBytes(bytes).toString('hex');
+// A player's id follows from their key, so nobody can come in with somebody else's id. Players from before that have a short one.
+const idOf = token => crypto.createHash('sha256').update(token).digest('hex').slice(0, 16);
+const newPlayer = () => {
+  const token = randomHex(12);
+  return { id: idOf(token), token };
+};
 const clean = (s, max) =>
-  String(s == null ? '' : s)
+  (typeof s === 'string' ? s : '')
     .replace(/[\u0000-\u001f\u007f]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
@@ -72,7 +80,7 @@ function loadState(file, code, log) {
 }
 
 // parts: the hot-reloaded modules from games/index.js (its fields are replaced on reload)
-// release(ws): send a phone back to the join page; admitBot(net, how many are here): {refused: why the host can't add one now} or {by: whose it is, for the limits}; address(code): {url, qr}; geo: the map library, which also guesses countries; defaults: starting values for settings; speed: tests shorten the timers; gap: how many ms at least between two updates of the screens, however much phones send (0: at once, which is simpler for tests); config: config.json
+// release(ws): send a phone back to the join page; admitBot(net, how many are here): {refused: why the host can't add one now} or {by: whose it is, for the limits}; address(code): {url, qr}; stranger: it's new, and belongs to somebody who isn't at home here; maySave(is it a stranger's): false when the disk is needed for others; geo: the map library, which also guesses countries; defaults: starting values for settings; speed: tests shorten the timers; gap: how many ms at least between two updates of the screens, however much phones send (0: at once, which is simpler for tests); config: config.json
 module.exports = function createRoom(options) {
   const config = readConfig(options.config);
   const {
@@ -86,19 +94,24 @@ module.exports = function createRoom(options) {
     log,
     release,
     admitBot = () => ({}),
+    stranger = false,
+    maySave = () => true,
     defaults = {},
     speed = 1,
     gap = 0,
   } = options;
   const S = loadState(file, code, log),
+    removed = new Map(), // key or network of somebody the host removed -> until when. Never saved: no addresses
     clients = new Set(), // sockets: {pid} for a phone that joined, {tv: true} for a TV
     seen = Object.fromEntries(S.players.map(p => [p.id, Date.now()])), // last time connected; after a restart, give everyone time to come back
     taps = {}, // player id -> {at, n}
     finished = readJson(gamesFile, Array.isArray) || [], // [{at, game, title, players, pairs}]
     memory = createMemory(seenFile); // which questions each person has seen
+  if (stranger) S.stranger = true; // see tidy() in rooms.js
   let emptySince = Date.now(),
     newGames = false; // finished ones that aren't on disk yet
 
+  // The network of somebody's phone. Friends of the host's are often on the same one.
   const netOf = p => ([...clients].find(ws => p && ws.pid === p.id) || {}).net; // none if they aren't connected
   const map = geo.open(S.geo, () => netOf(lead()) || 'lan');
 
@@ -164,7 +177,7 @@ module.exports = function createRoom(options) {
   }
   function keepMemory() {
     memory.keepOnly(S.players.map(p => p.id));
-    memory.save();
+    if (maySave(!!S.stranger)) memory.save();
   }
   // Rooms used to remember what they had asked, whoever was there. Once, give that to the people who played those games.
   function shareOldMemory() {
@@ -285,6 +298,7 @@ module.exports = function createRoom(options) {
     parts.bets.open(ctx());
     parts.games[id].start(ctx());
     S.plays[id] = (S.plays[id] || 0) + 1;
+    S.played = true; // also when it doesn't count
     log('start', id);
   }
   function setPaused(on) {
@@ -344,6 +358,7 @@ module.exports = function createRoom(options) {
     favs: p.favs,
     prefs: p.prefs,
   });
+  const isGame = id => typeof id === 'string' && Object.hasOwn(Object(parts.games), id); // ['fib'] would pass for 'fib' otherwise
   const colorFree = (color, p) => COLORS.includes(color) && !S.players.some(x => x !== p && x.color === color);
   const whole = (n, or) => (Number.isInteger(n) && n >= 0 && n <= MAX_BANK ? n : or);
   // Only what changed elsewhere is news: meanwhile a stake may have left their bank here, or a win come in. So we compare with the last
@@ -372,7 +387,7 @@ module.exports = function createRoom(options) {
     if (COLORS.includes(me.color)) p.likes = me.color; // remembered even if it's taken in this room
     if (colorFree(p.likes, p)) p.color = p.likes;
     p.wins = whole(me.wins, p.wins);
-    if (Array.isArray(me.favs)) p.favs = [...new Set(me.favs)].filter(id => Object.hasOwn(Object(parts.games), id));
+    if (Array.isArray(me.favs)) p.favs = [...new Set(me.favs)].filter(isGame);
     for (const { id } of parts.settings.MINE) {
       const v = parts.settings.check(parts.settings.MINE, id, (me.prefs || {})[id]);
       if (v !== undefined) p.prefs[id] = v;
@@ -444,17 +459,21 @@ module.exports = function createRoom(options) {
     S.players.push(p);
     seen[p.id] = Date.now();
     if (!player(S.hostId)) S.hostId = p.id;
-    log(code, 'joined', p.name);
+    log(code, 'somebody joined');
     return p;
   }
   // m: {name, me: {id, token, ...}, seen} from a phone that has played before, or just {name} from a new one.
   // bot: true makes a new player a bot. Nobody ever changes from one to the other.
   function join(ws, m) {
-    const isId = (id, digits) => typeof id === 'string' && id.length === digits && /^[0-9a-f]+$/.test(id),
-      me = m.me && isId(m.me.id, 8) && isId(m.me.token, 24) ? m.me : null;
+    const isHex = (s, digits) => typeof s === 'string' && s.length === digits && /^[0-9a-f]+$/.test(s),
+      isTheirs = ({ id, token }) => isHex(token, 24) && (isHex(id, 8) || id === idOf(token)),
+      me = m.me && isTheirs(m.me) ? m.me : null,
+      isRemoved = key => Date.now() < removed.get(key);
     const bot = m.bot === true;
     let p = me ? player(me.id) : S.players.find(x => m.token && x.token === m.token && !x.out);
     if (p && me && p.token !== me.token) return say('Something’s off with this phone’s saved player');
+    // Others on that network who are already in the room can stay.
+    if (isRemoved(me ? me.token : m.token) || (!p && isRemoved(whose(ws.net)))) return say('The host removed you');
     if (!p) {
       const name = clean(m.name || (me && me.name), 12);
       if (!name) return say('Type your name first');
@@ -469,7 +488,8 @@ module.exports = function createRoom(options) {
       }
       if (!p) {
         if (isFull() && !makeRoom(name, bot)) return say('The room is full');
-        p = seat({ id: me ? me.id : randomHex(4), token: me ? me.token : randomHex(12), name, ...(bot && { bot }) });
+        const { id, token } = me || newPlayer();
+        p = seat({ id, token, name, ...(bot && { bot }) });
         if (me) p.rev = 0; // take everything from the phone
       }
     }
@@ -524,17 +544,19 @@ module.exports = function createRoom(options) {
       if (v !== undefined) p.prefs[m.id] = v;
     },
     fav(p, m) {
-      if (!Object.hasOwn(Object(parts.games), m.game)) return;
+      if (!isGame(m.game)) return;
       p.favs = p.favs.filter(id => id !== m.game);
       if (m.on) p.favs.push(m.game);
     },
     // One button: leave, come back, or jump into a game that started without you.
-    sit(p) {
+    sit(p, m, ws) {
       const g = game();
       if (!g) p.sit = !p.sit;
       else if (inGame(p)) getUp(p);
       else {
-        if (p.run && !practice()) return; // it would stop counting for the people in it
+        // A bot would make it stop counting for the people in it. Only somebody at home here, or with the host, may bring one in.
+        const withHost = !host().bot && ws.net === netOf(host());
+        if (p.bot && !practice() && (p.run || (ws.net !== 'lan' && !withHost))) return;
         p.sit = false;
         if (!S.g.ids.includes(p.id) && !S.g.waiting.includes(p.id)) S.g.waiting.push(p.id);
         letIn();
@@ -551,7 +573,7 @@ module.exports = function createRoom(options) {
   const forHost = {
     menu: toMenu,
     start(p, m) {
-      if (S.screen !== 'game' && Object.hasOwn(Object(parts.games), m.game)) return startGame(m.game);
+      if (S.screen !== 'game' && isGame(m.game)) return startGame(m.game);
     },
     go() {
       if (S.screen === 'menu' && parts.menu.waiting(ctx())) parts.menu.decide(ctx());
@@ -568,10 +590,16 @@ module.exports = function createRoom(options) {
       if (Array.isArray(m.from)) who.place = only(m.from, COUNTRIES);
       else if (m.from == null) delete who.place;
     },
-    kick(p, m) {
+    kick(p, m, ws) {
       const who = player(m.id);
       // people only between games
-      if (who && who !== p && !who.out && (who.bot || S.screen !== 'game')) sendHome(who, say('The host removed you'));
+      if (!who || who === p || who.out || (!who.bot && S.screen === 'game')) return;
+      // Somebody at home or with the host can come straight back, as removing them may be a mistake. So can a phone that wasn't there
+      // to begin with.
+      const theirs = netOf(who);
+      if (theirs && theirs !== 'lan' && theirs !== ws.net)
+        for (const key of [who.token, whose(theirs)]) removed.set(key, Date.now() + REMOVED);
+      sendHome(who, say('The host removed you'));
     },
     addBot(p, m, ws) {
       if (p.bot) return;
@@ -581,7 +609,7 @@ module.exports = function createRoom(options) {
       if (refused) return refused;
       if (!hostsBots().length) S.peopleAt = Date.now();
       delete S.botNews;
-      seat({ id: randomHex(4), token: randomHex(12), name, bot: true, run: S.settings.botSkill, by });
+      seat({ ...newPlayer(), name, bot: true, run: S.settings.botSkill, by });
     },
     pause() {
       if (game()) setPaused(!S.pausedAt);
@@ -708,6 +736,7 @@ module.exports = function createRoom(options) {
   let saved = '';
   function save() {
     const json = JSON.stringify(S);
+    if (!maySave(!!S.stranger)) return false;
     if (newGames) newGames = !writeSafely(gamesFile, JSON.stringify(finished));
     if (json !== saved && writeSafely(file, json)) saved = json;
     return json === saved && !newGames;

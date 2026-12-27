@@ -42,6 +42,21 @@ exports.area = network => {
 // Who a limit counts, from what network() returns. One customer can have a whole /48 of IPv6 networks, so changing to another of
 // those doesn't help.
 exports.whose = network => (String(network).includes(':') ? exports.area(network).net : network);
+// May a page from there open a socket here? origin: the website the browser says it's on; host: how it reached us. Ours are the ones
+// with the same name or address, whatever the port (a proxy may leave that out), and url from config.json. Without an origin it
+// isn't a web page: bots, for one. Any other website could play as its visitor.
+exports.isOurs = (origin, host, url) => {
+  if (!origin) return true;
+  const name = x => {
+    try {
+      return new URL(x).hostname;
+    } catch {
+      return null; // such as "null", for a page without an address of its own
+    }
+  };
+  const from = name(origin);
+  return !!from && (from === name('http://' + host) || from === name(url));
+};
 // Behind a proxy every visitor seems to come from the proxy, so read the address it recorded. Only when told to: anyone can fake that header.
 exports.clientIp = (req, trustProxy) => {
   const f = trustProxy && req.headers['x-forwarded-for'];

@@ -23,6 +23,28 @@ browserTest(
       await touch('touchMove', [from[0] + 110 - travel, from[1]]);
     }
     await touch('touchEnd');
+    // A thumb that moves all the time doesn't send more than the game looks at, and the last position does arrive.
+    await phone.evaluate(() => {
+      window.sent = [];
+      const send = net.send;
+      net.send = m => {
+        if (m.t === 'j') sent.push([Date.now(), m.x]);
+        return send(m);
+      };
+    });
+    await phone.evaluate(async () => {
+      for (const from = Date.now(); Date.now() - from < 500; await new Promise(r => setTimeout(r, 1))) {
+        stick.x = Math.random();
+        sendStick();
+      }
+    });
+    await sleep(100);
+    const sent = await phone.evaluate(() => [sent.length, sent.at(-1)[1] === stick.x]);
+    assert(sent[0] > 15 && sent[0] < 36 && sent[1], 'joystick messages in half a second: ' + sent);
+    await phone.evaluate(() => {
+      stick.x = 0;
+      sendStick(true);
+    });
     console.log('thumb travel to turn around:', travel + 'px');
     assert(travel > 90, 'the wrong joystick feel');
     await until(() => g().phase === 'fight', 'the round');

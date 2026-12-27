@@ -5,7 +5,8 @@ const { votersFor, who } = require('./lib'),
 const WAIT = 20,
   SHOW = 3.5;
 const on = c => c.all.filter(c.isOn),
-  okay = (c, id) => id === 'random' || (c.games[id] && on(c).length >= c.games[id].min);
+  isGame = (c, id) => typeof id === 'string' && !!c.games[id], // phones can send anything
+  okay = (c, id) => id === 'random' || (isGame(c, id) && on(c).length >= c.games[id].min);
 const fansOf = (c, id) => c.around.filter(p => p.favs.includes(id));
 // Most hearts first, then most played, then the order in index.js.
 const ranked = c =>
@@ -20,7 +21,7 @@ exports.tooFew = n => (n > 1 ? say('That one needs {n} players', { n }) : say('T
 exports.vote = (c, p, id) => {
   const m = c.S.menu;
   if (m.result) return;
-  if (!okay(c, id)) return c.games[id] ? exports.tooFew(c.games[id].min) : undefined;
+  if (!okay(c, id)) return isGame(c, id) ? exports.tooFew(c.games[id].min) : undefined;
   m.votes[p.id] = id;
   if (!m.deadline) m.deadline = c.now + (WAIT * 1000) / c.speed;
 };
