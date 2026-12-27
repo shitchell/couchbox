@@ -37,6 +37,7 @@ const jobs = [
     'regressions',
     'seen',
     'practice',
+    'away',
     'bots-room',
     'bots-guests',
     'bots-moves',

@@ -48,7 +48,7 @@ const where = p => {
 exports.where = where;
 // For the host's settings.
 exports.list = c =>
-  c.all
+  c.around
     .filter(p => !p.bot)
     .map(p => {
       const { from, by } = places(p);

@@ -15,8 +15,8 @@ exports.tv = c => {
       code: c.S.code,
       url: short(c),
       qr: c.qr,
-      chips: c.all.map(p => ({ ...who(p), done: c.isOn(p), off: !c.isOn(p) })),
-      note: c.all.length
+      chips: c.around.map(p => ({ ...who(p), done: c.isOn(p), off: !c.isOn(p) })),
+      note: c.around.length
         ? c.host
           ? say('{name} starts when everyone’s in', { name: c.host.name })
           : ''
@@ -26,7 +26,7 @@ exports.tv = c => {
     return {
       kicker: say('Pick a game!'),
       ...menu.tv(c),
-      chips: c.all.map(p => ({ ...who(p), name: p.name + '  ' + num(p.bank), done: c.isOn(p), off: !c.isOn(p) })),
+      chips: c.around.map(p => ({ ...who(p), name: p.name + '  ' + num(p.bank), done: c.isOn(p), off: !c.isOn(p) })),
       qr: c.qr,
       foot: bar(c),
     };
@@ -101,7 +101,7 @@ exports.phone = (c, p) => {
 const view = (c, p) => {
   const base = { me: who(p), score: c.S.screen === 'game' ? p.score : num(p.bank) },
     isHost = c.host === p;
-  const kick = isHost ? c.all.filter(x => x !== p).map(x => ({ label: x.name, id: x.id })) : [];
+  const kick = isHost ? c.around.filter(x => x !== p).map(x => ({ label: x.name, id: x.id })) : [];
   if (c.S.screen === 'menu')
     return {
       ...base,
