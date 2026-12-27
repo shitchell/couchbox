@@ -446,7 +446,7 @@ for (const n of [1, 1, 1, 2, 3, 5, 12, 12]) {
   assert(bob.view.poker.stake, 'coming back');
   // The host's question before ending it says what happens to the bets.
   const ask = c => c.view.ctl.find(x => x.label === 'End game').confirm.note;
-  assert.equal(ask(ann), 'Any bets are returned.');
+  assert.equal(ask(ann), 'Everybody keeps the points they have. Any bets are returned.');
   for (const c of [ann, bob, cy]) c.act({ k: 2, bet: 100 });
   r.wait();
   assert(/still counts/.test(ask(ann)));

@@ -1,7 +1,8 @@
-// Power-ups and sabotage: one of each per person per game, priced at 5% of your bank (so it costs the leader most).
+// Power-ups and sabotage: one of each per person per game, priced at 5% of the points you can use (so it costs the leader most).
 // did({name, who}): what the TV says when it's bought. to: what the victim's phone says.
 // fx lives in g.fx[effect][playerId]. ok(c, target) says when it can be used.
 const { num, who } = require('./lib'),
+  points = require('./points'),
   say = require('./say');
 const fx = (g, k) => {
   g.fx = g.fx || {};
@@ -133,12 +134,19 @@ const ITEMS = {
 };
 exports.until = until;
 exports.has = (c, k, id) => ((c.g.fx || {})[k] || {})[id];
-const cost = p => Math.min(p.bank || 0, Math.max(50, Math.round(((p.bank || 0) * 0.05) / 10) * 10)),
+// Free for somebody who has nothing at all. Whoever only can't use their points now, because they're in a wager for instance, can't buy.
+const cost = (c, p) => {
+    const most = points.usable(c, p);
+    return Math.min(most, Math.max(50, Math.round((most * 0.05) / 10) * 10));
+  },
+  canPay = (c, p) => cost(c, p) > 0 || !points.any(c, p),
   slot = i => (i.bad ? 'bad' : 'good');
 const targets = (c, p, i) => c.here.filter(t => t !== p && c.isOn(t) && i.ok(c, t));
 exports.list = (c, p) => {
   const used = (c.g.shop || {})[p.id] || {},
-    playing = c.g.ids.includes(p.id) && !p.sit;
+    playing = c.g.ids.includes(p.id) && !p.sit,
+    price = cost(c, p);
+  if (!canPay(c, p)) return [];
   return (ITEMS[c.S.gameId] || [])
     .filter(
       i =>
@@ -150,11 +158,11 @@ exports.list = (c, p) => {
       id: i.id,
       bad: !!i.bad,
       label: say.join(' ', i.icon, i.label),
-      cost: cost(p) ? say('{n} points', { n: num(cost(p)) }) : say('free'),
+      cost: price ? say('{n} points', { n: num(price) }) : say('free'),
       ask: !i.bad
         ? null
-        : cost(p)
-          ? say('Costs {n} points. Who’s getting it?', { n: num(cost(p)) })
+        : price
+          ? say('Costs {n} points. Who’s getting it?', { n: num(price) })
           : say('It’s free. Who’s getting it?'),
       who: i.bad ? targets(c, p, i).map(t => ({ id: t.id, ...who(t) })) : null,
     }));
@@ -166,7 +174,7 @@ exports.buy = (c, p, m) => {
   if (!offer) return say('Too late for that one');
   const t = i.bad ? targets(c, p, i).find(x => x.id === m.who) : p;
   if (!t) return say('You can’t get them right now');
-  p.bank = (p.bank || 0) - cost(p);
+  points.spend(c, p, cost(c, p));
   c.g.shop = c.g.shop || {};
   (c.g.shop[p.id] = c.g.shop[p.id] || {})[slot(i)] = i.id;
   i.use(c, t);

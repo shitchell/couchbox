@@ -19,6 +19,7 @@ exports.screens = require('./screens');
 exports.menu = require('./menu');
 exports.bets = require('./bets');
 exports.shop = require('./shop');
+exports.points = require('./points');
 exports.settings = require('./settings');
 exports.items = require('./items');
 exports.say = require('./say');

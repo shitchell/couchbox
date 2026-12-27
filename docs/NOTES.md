@@ -16,6 +16,7 @@ What's next: [TODO.md](TODO.md). What words mean: [GLOSSARY.md](GLOSSARY.md). Wh
 | `games/people.js`, `labels.js` | Where players are from and what they read, and which questions that rules out |
 | `seen.js` | What each player has seen, in `rooms/CODE.seen.json` |
 | `games/screens.js` | What each TV and phone should see right now, as plain data |
+| `games/points.js` | How much each player can bet and spend right now |
 | `games/menu.js`, `bets.js`, `shop.js`, `settings.js` | Voting and hearts, bets, power-ups and sabotage, host switches |
 | `geo/` | Pin Drop's maps and photos, cached for 24h in `geo-cache/` and shared by rooms playing the same area. `country.js` guesses countries |
 | `files.js`, `tell.js`, `limits.js` | Writing state files safely, sending to a socket, and "at most n of these per window" |
@@ -242,11 +243,21 @@ and `crew.js` makes that so: nothing else starts or stops one. So a restart, an 
 
 ## Points
 
-`finish()` adds each score to `player.bank` (2,000 to start), which bets, the shop and poker spend. A game with `ownBank` settles the bank itself.
+Each score goes to `player.bank` (2,000 to start) when the game is over, also when the host ends it early. A game with `ownBank` settles the bank itself.
+
+**How much somebody can use now** has one answer: `usable(c, player)` in `games/points.js`. The bar on the phone shows it, and bets and the shop go by it. Every case, with the reasons, is in
+[the design](plans/2026-12-27-points-design.md).
+
+- It's the bank and the score so far. When the bank is empty, spending moves a part of the score there early (`S.g.purse[id].early`), and only the rest is added at the end. The score itself is never touched.
+- The host can limit it to points from this game (`settings.spend`): 500, the score, and what bets paid. `purse[id].used` counts what went out and came in, whatever the setting, so changing it halfway works.
+- Never change `player.bank` during a game yourself: use `spend` and `earn`. The bank is never below 0, and nobody spends more of their score than they have.
+- **A game that can take points away again** exports `atRisk(c, player)`: how many could go. Those can't be used meanwhile, and it may never take more than `kept(c, player)`. Only Brain Freeze does, with its wager.
+- A game with its own bank exports `has(c, player)` for the bar: in Points Poker the chips, and what's left in the bank.
+- `npm test -- points` follows the points through every game while people do anything at all. When it fails it prints a `SEED` to play the same again.
 
 **Bets** (`games/bets.js`, `public/play-bets.js`) are on who wins the game, open while the rules are up, or on who gets the most points in a round.
 
-- They go from the bank and back to it, never through the score. A stake is only taken when betting closes, so before that there's nothing to give back. After that it's
+- They go from the bank and back to it, never through the score (when the bank is empty: see above). A stake is only taken when betting closes, so before that there's nothing to give back. After that it's
   in the room's state (`S.stakes`, `S.g.side.stakes`) until it's paid out, or returned when nobody scored or the game was ended.
 - The draft is only on the phone. It sends `{t: 'bet', id, who, amt}`, and `id` says which bet it's for, so one that's too late can't end up in the next round.
 - The open sheet isn't redrawn when views arrive: its `live()` (see `modal.js`) changes only what has to. It closes by itself when something to do turns up.

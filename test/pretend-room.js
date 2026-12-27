@@ -87,6 +87,18 @@ function open(code, options = {}) {
   return r;
 }
 
+// For open(): a small made-up town, so Pin Drop needs no map.
+const AREA = {
+    id: 'x',
+    area: 'x',
+    unit: 1,
+    miles: 4,
+    streets: Array.from({ length: 30 }, (_, i) => ({ name: 'S' + i, cls: 1, lines: [[i * 100, 0, i * 100, 500]] })),
+    pois: [],
+    photos: [],
+  },
+  TOWN = { open: () => ({ data: AREA, picks: 1, state: 'ready', fresh: () => true, guessNow() {} }) };
+
 // Plays every game to the end, with a TV and four people who answer most things. What each screen shows is for whoever calls this to
 // collect: from parts.screens, or with watch(game, crowd), called after every step.
 const WORDY = ' says something long enough to need two lines';
@@ -128,4 +140,4 @@ function playAll(names, watch = () => {}) {
     assert(!failed.length, failed[0]);
   }
 }
-module.exports = { dir, logs, open, parts, playAll };
+module.exports = { TOWN, dir, logs, open, parts, playAll };

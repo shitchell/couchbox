@@ -3,6 +3,7 @@ const { who, rows, num } = require('./lib');
 const menu = require('./menu'),
   bets = require('./bets'),
   shop = require('./shop'),
+  points = require('./points'),
   say = require('./say'),
   people = require('./people'),
   bots = require('./bots'),
@@ -112,11 +113,14 @@ exports.phone = (c, p) => {
 };
 const endNote = c => {
   const g = c.games[c.S.gameId];
-  return (g.endNote && g.endNote(c)) || say('Any bets are returned.');
+  if (g.endNote && g.endNote(c)) return g.endNote(c);
+  return c.practice
+    ? say('Any bets are returned.')
+    : say('Everybody keeps the points they have. Any bets are returned.');
 };
 const view = (c, p) => {
-  const early = c.S.screen === 'game' && bets.isOpen(c), // nobody has a score yet, and the bank is what you can bet
-    base = { me: who(p), score: c.S.screen === 'game' && !early ? p.score : num(p.bank) },
+  // score: the points in the bar. Always everything this player can use, also during a game: the score in it is on the TV.
+  const base = { me: who(p), score: num(points.usable(c, p)) },
     isHost = c.host === p;
   const kick = isHost ? c.around.filter(x => x !== p).map(x => ({ label: x.name, id: x.id })) : [];
   if (c.S.screen === 'menu')
@@ -200,9 +204,14 @@ const view = (c, p) => {
     ...(c.g.phase === 'intro'
       ? {
           title: g.name,
-          note: bets.phone(c, p)
-            ? say('Read the rules on the TV. Tap your points to bet on who wins.')
-            : say('Read the rules on the TV'),
+          note: say.join(
+            ' ',
+            bets.phone(c, p)
+              ? say('Read the rules on the TV. Tap your points to bet on who wins.')
+              : say('Read the rules on the TV.'),
+            // or people think the rest is gone
+            points.onlyGame(c) ? say('Only points from this game can be used now. The rest are safe in your bank.') : ''
+          ),
         }
       : g.phone(c, p)),
     ctl,

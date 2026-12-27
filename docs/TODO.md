@@ -18,16 +18,6 @@ Small and near first. Take things off when they're done.
   - It stays in view while the page scrolls under it. The joystick, swipe pad and drawing pad have to fit in what's left.
   - Without sound, and not counted as a TV, so the room isn't listed as having one because of it.
   - It shares the browser's storage with the phone's page, so it must not change which room a TV in that browser remembers.
-- **Points to bet and spend.** Bets and the shop use the whole bank, on purpose, but during a game the phone's bar only shows the score. So somebody with 50,000 sees "0" and thinks there's nothing to bet with; "From your bank of
-  50,000" is only in the bet sheet.
-  - The bar shows one number, your total, during games too. Shaun: "I would just show your total, not your total and in-game separately". The score in this game is on the TV.
-  - Proposed by Claude: the total is the bank plus what you've won in this game so far, so it goes up as you play, and all of it can be bet or spent, so the number is never more than you can use. To solve: the score only
-    reaches the bank at the end, and can still go down until then (the wager in Brain Freeze). With "Only from this game", the bar shows what's left of that instead.
-  - A setting for the host, "Points to bet and spend": "All your points" (as it is now, the default) or "Only from this game". Shaun: "it can be a way to prevent people from exponentially crushing the game if your in-game
-    gamble or spending points are based on your performance in the game" and "make it a host setting".
-  - Proposed by Claude for "Only from this game": it's a limit, and the points still go from and to the bank, so a bet can't decide who wins the game. Everybody starts with the same small amount (500), or nobody could bet on who
-    wins or buy anything before the first points.
-  - Points Poker ignores it. Shaun: "in either case, all points should be available for betting in the poker game".
 - **Installable web app.** A manifest with icons, and a service worker that keeps the pages themselves, so it opens at once and says it's disconnected instead of showing a browser error. The games need the
   server, so no offline play. To know before starting:
   - Installing and service workers need https, so this is for a hosted server. At home, on plain http, nothing changes.
