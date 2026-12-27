@@ -36,6 +36,7 @@ function drawModal() {
   modalKeeps = !!content && !!content.keep;
   modalLang = lang;
   box.style.display = content ? 'block' : 'none';
+  document.documentElement.classList.toggle('covered', !!content);
   if (!content) return;
   sheet = put(el('div', 'sheet'), el('h1', '', content.title), content.note ? el('p', '', content.note) : null);
   sheet.setAttribute('role', 'dialog');

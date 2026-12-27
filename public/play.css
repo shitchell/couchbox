@@ -7,6 +7,10 @@
 html {
   -webkit-text-size-adjust: 100%;
 }
+/* While a sheet is open, only the sheet scrolls. */
+html.covered {
+  overflow: hidden;
+}
 body {
   background: var(--page);
   color: var(--text);
@@ -485,6 +489,7 @@ input[type='range'] {
   background: rgba(15, 10, 35, 0.8); /* --night, see-through */
   z-index: 8;
   overflow: auto;
+  overscroll-behavior: contain;
   padding: 70px var(--phone-space-5) var(--phone-space-6); /* below the bar */
 }
 .sheet {
