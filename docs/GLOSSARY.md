@@ -30,7 +30,7 @@ and keep **game** for one play-through: "13 game types", "we played 9 games".
 | Bumper Brawl, Snake Pit | a round | 5 and 2 |
 | Lights Out | a maze | 3 |
 | Blast Radius | a battle | 2, each made of turns |
-| Points Poker | a hand | 6 or 12, each made of turns |
+| Points Poker | a hand | 6 or 12. Made of turns in Hold'em and Five-Card Draw; in blackjack everybody goes at once |
 | Doodle Bluff | a drawing | One per player |
 | Comeback | a round | 3. Rounds 1 and 2 are made of **matchups**: two people, one prompt (`matches` in code) |
 | Doodle Telephone | a step | 5 steps build the **chains**, then we look at each chain |
@@ -96,8 +96,12 @@ and keep **game** for one play-through: "13 game types", "we played 9 games".
 | **Stake** | The points in a bet. They leave your bank when betting closes |
 | **Secret bets** | Who bet what only shows once it's over. Until then the TV just counts them |
 | **Wager** | Points from your *score*, risked on the last Brain Freeze question |
-| **Bet** (on its own) | In poker, putting chips in the pot. Anywhere else, a side bet or a round bet |
-| **Chips** | Poker points on the table. In code, `chips` are also the name tags along the TV |
+| **Bet** (on its own) | In Points Poker, putting chips in the pot, or against the dealer in blackjack. Anywhere else, a side bet or a round bet |
+| **Kind** | Hold'em, Five-Card Draw or blackjack: what Points Poker plays, chosen before the game |
+| **Dealer** | In blackjack, the house's hand, played by the game. In poker, the player who acts last |
+| **House** | Whoever pays when nobody at the table does: the game itself. It gives poor players points in poker, and **lends** them in blackjack |
+| **Stack** | The chips one player has at the table |
+| **Chips** | Points on the table in Points Poker. In code, `chips` are also the name tags along the TV |
 
 ## Extras
 

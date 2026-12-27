@@ -13,13 +13,6 @@ Small and near first. Take things off when they're done.
   - Sit out is "Leave game" or "Jump in" during a game. The buttons it replaces at the end of the page go; the host's Pause, Skip ahead and End game stay, or move to the menu too.
   - The bar must not cover the last button on a page, the joystick, the swipe pad or the slingshot, nor sit where the phone's own home gesture is, and it has to get out of the way of the on-screen keyboard.
   - Sheets leave room for the bar at the top now (`#modal` in `play.css`), and pop-up messages have their own place.
-- **Blackjack at the card table,** in place of Omaha and "Draw, 2s Wild". Hold'em and Five-Card Draw stay.
-  - The taking out is small: two entries in `KINDS` in `poker.js`, then what only they used (`use` and `wild` in `cards.js`, `bots/holdings.js` and their tests). A room that remembers one of them has to fall back to Hold'em,
-    and one saved in the middle of such a hand has to finish it.
-  - Blackjack isn't another kind of poker hand: everybody plays the house, not each other, with no pot, and hit, stand, double and split instead of check, call and raise. So it's its own flow with the same cards, stacks
-    and buy-in, and bots need to learn it. It can be played alone.
-  - To settle first: is it a choice in Points Poker (then does the name still fit?) or its own card on the menu? Does everybody decide at once, which suits a party, or in turn? Points won from the house are new
-    points, so check that it can't be farmed. House rules: when the dealer stands, what a blackjack pays, whether splitting is worth having.
 - **Installable web app.** A manifest with icons, and a service worker that keeps the pages themselves, so it opens at once and says it's disconnected instead of showing a browser error. The games need the
   server, so no offline play. To know before starting:
   - Installing and service workers need https, so this is for a hosted server. At home, on plain http, nothing changes.
@@ -39,7 +32,7 @@ From a code review on 2026-12-26, best value first.
 - **Holes in the checks:** a new pool isn't looked at by `test/content.js`, and a new game without a bot brain can pass because another game's brain answers for it.
 - **Restarts:** a new language or player icon needs one, and nothing says so.
 - **Phone redraws:** `play.js` lists which fields need one, so a new control can be forgotten. List what to ignore instead.
-- When next touched: the setup screens of four games share most of their code; tests build a game's context by hand in 16 places; code for rooms from before 2026-12-26 can go; rooms at home never expire.
+- When next touched: tests build a game's context by hand in 16 places; code for rooms from before 2026-12-26 can go; rooms at home never expire.
 
 ## Later
 
