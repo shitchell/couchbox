@@ -16,7 +16,10 @@ var ICONS = {
   poker: '<path d="M24 5C17 14 7 19 7 28a8.5 8.5 0 0 0 15 5.5L19 43h10l-3-9.5A8.5 8.5 0 0 0 41 28c0-9-10-14-17-23z"/>',
   snake: '<path d="M8 40h24a7 7 0 0 0 0-14H16a7 7 0 0 1 0-14h18"/><circle cx="37" cy="12" r="4"/>',
   clock: '<circle cx="24" cy="24" r="19"/><path d="M24 12v12l8 5"/>',
-  chip: '<circle cx="24" cy="24" r="19"/><circle cx="24" cy="24" r="10"/><path d="M24 5v9M24 34v9M5 24h9M34 24h9"/>',
+  // Points, and betting them. Tilted, so it isn't taken for "Surprise me".
+  dice:
+    '<g transform="rotate(-14 24 24)"><path d="M15 8h18a7 7 0 0 1 7 7v18a7 7 0 0 1-7 7H15a7 7 0 0 1-7-7V15a7 7 0 0 1 7-7z"/>' +
+    '<path d="M16 16v.1M24 24v.1M32 32v.1" stroke-width="7.6"/></g>',
   random: '<path d="M8 8h32v32H8z"/><path d="M16 16v1M32 16v1M24 24v1M16 32v1M32 32v1" stroke-width="5"/>',
 };
 function icon(id) {

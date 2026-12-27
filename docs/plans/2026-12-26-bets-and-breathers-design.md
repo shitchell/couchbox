@@ -18,7 +18,7 @@ The owner decided what's quoted. The rest is Claude's, with Claude's reasons, an
 
 ## The clock and the points
 
-On phones and the TV: the time has a clock icon, the points have a chip icon, and each sits on a slightly lighter, rounded background. "the points with their gamble icon and the countdown timer with its clock icon should have a slight
+On phones and the TV: the time has a clock icon, the points have a dice icon, and each sits on a slightly lighter, rounded background. "the points with their gamble icon and the countdown timer with its clock icon should have a slight
 background with rounded corners to help distinguish / separate them". The horn stays in the exact middle of the phone's bar.
 
 ## Bets
@@ -47,7 +47,7 @@ A host switch next to those two, for both kinds of bet. **On** by default (Claud
 
 | | While bets are open | After the round, or the game for the pregame bet |
 |---|---|---|
-| **On** | The TV shows a chip and how many bets there are; the chip reacts to each new one. Nothing else is sent to the TV, or to any phone but the bettor's | Who bet on whom, and who won, for a moment, and only if there were bets |
+| **On** | The TV shows dice and how many bets there are; they react to each new one. Nothing else is sent to the TV, or to any phone but the bettor's | Who bet on whom, and who won, for a moment, and only if there were bets |
 | **Off** | Also who bet what, as it's placed | The same |
 
 Rationale: "I might have a setting for anonymous bets (i.e.: it just shows some visual and maybe a counter to indicate each bet placed in a round) vs explicitly showing who bet what as each bet is placed. that should help mitigate people changing

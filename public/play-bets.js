@@ -180,4 +180,4 @@ function betWasLate() {
   drawModal();
 }
 $('score').onclick = openBets;
-$('score').insertBefore(icon('chip'), $('points'));
+$('score').insertBefore(icon('dice'), $('points'));

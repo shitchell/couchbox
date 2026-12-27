@@ -85,9 +85,9 @@ function nameText(p) {
   return put(el('span', 'mid'), document.createTextNode(p.name)); // el() would make a blank of ___
 }
 
-// Points, with their chip
+// Points, with their dice
 function points(n) {
-  return put(el('span', 'tag'), icon('chip'), el('b', 'mid', n));
+  return put(el('span', 'tag'), icon('dice'), el('b', 'mid', n));
 }
 function pill(cls, p) {
   var e = put(
@@ -100,14 +100,14 @@ function pill(cls, p) {
   return e;
 }
 
-// How many bets there are now. The chip jumps for each new one.
+// How many bets there are now. The dice jump for each new one.
 function showBets(n) {
   var b = $('bets'),
     before = +b.getAttribute('data-n') || 0;
   if (n === before && b.firstChild) return;
   b.setAttribute('data-n', n);
   b.style.display = n ? '' : 'none';
-  put(clear(b), icon('chip'), el('b', '', n));
+  put(clear(b), icon('dice'), el('b', '', n));
   if (n > before) {
     b.firstChild.className = 'icon jump';
     tone(660, 0.15);

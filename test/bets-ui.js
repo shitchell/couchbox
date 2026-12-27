@@ -304,7 +304,7 @@ browserTest(async ({ server, browser, open, phone, tv, state }) => {
   assert(await sheet(), 'closed the settings');
   await p.context().close();
 
-  // ---- the TV: a clock with its icon, a chip that counts bets, and afterwards who bet what
+  // ---- the TV: a clock with its icon, dice that count bets, and afterwards who bet what
   const t = await fake(TV, '/tv'),
     chips = [
       { ...ME, name: 'Ann: 200 on Bob', points: '+600', won: true, done: true },
