@@ -11,7 +11,7 @@ Claude's reasons, and open to change.
 | Turns | Everybody decides at the same time on their own phone; then the dealer plays on the TV |
 | Omaha and "Draw, 2s Wild" | Gone |
 | Rules | Simple, for people who don't know card games: the dealer stands on every 17, blackjack pays 3 to 2, hit, stand or double, no splitting, no insurance, a set number of hands |
-| How much you can bet | Everything you have at the table, in every kind. "Bring it all" is the default buy-in. (This replaced a maximum bet, while it was being built) |
+| How much you can bet | Everything you have at the table, in every kind. "Bring it all" was the default buy-in at first; since 2026-12-27 a table starts on "Bring 1,000", so nobody risks everything without choosing to. (This replaced a maximum bet, while it was being built) |
 
 Rationale for these: TBD, except what's in the table.
 

@@ -6,6 +6,16 @@ browserTest(async ({ state, tv, phone, bot }) => {
   await until(() => other.view, 'the bot');
   const me = () => state().players[0];
   assert.deepEqual(await crookedRows(phone), []);
+  // Words can't be selected, by accident or not: Android would offer to search the web for them.
+  const selected = () => phone.evaluate(() => String(getSelection()));
+  for (const where of ['#points', '#main']) {
+    const { x, y } = await phone.locator(where).boundingBox();
+    await phone.mouse.dblclick(x + 12, y + 10);
+    assert.equal(await selected(), '', 'selected by two taps on ' + where);
+  }
+  await phone.evaluate(() => getSelection().selectAllChildren(document.body));
+  assert.equal((await selected()).trim(), '', 'something on the page can be selected');
+  await phone.evaluate(() => getSelection().removeAllRanges());
   await phone.tap('#main >> text=Change my name, icon or color');
   const center = () =>
     phone.evaluate(() => {
@@ -18,6 +28,11 @@ browserTest(async ({ state, tv, phone, bot }) => {
   other.say({ t: 'fav', game: 'maze', on: true }); // something changes while we type
   await sleep(300);
   assert.equal(await phone.inputValue('[role=dialog] input'), 'zoe', 'a redraw wiped the name');
+  assert.equal(
+    await phone.locator('[role=dialog] input').evaluate(e => getComputedStyle(e).userSelect),
+    'text',
+    'iPhones wouldn’t let you type'
+  );
   await shot(phone, 'profile');
   await phone.tap('text=Save');
   await phone.waitForSelector('text=Somebody already has that name');

@@ -130,8 +130,8 @@ const endNote = c => {
   const g = c.games[c.S.gameId];
   if (g.endNote && g.endNote(c)) return g.endNote(c);
   return c.practice
-    ? say('Any bets are returned.')
-    : say('Everybody keeps the points they have. Any bets are returned.');
+    ? say('Bets that aren’t decided yet are returned.')
+    : say('Everybody keeps the points they have. Bets that aren’t decided yet are returned.');
 };
 const view = (c, p) => {
   // score: the points in the bar. Always everything this player can use, also during a game: the score in it is on the TV.

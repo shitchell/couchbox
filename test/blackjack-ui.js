@@ -52,7 +52,7 @@ browserTest(
     await phone.click('.gcard:has-text("Points Poker")');
     await phone.waitForSelector('text=Set up the table', { timeout: 9000 });
     assert.equal(state().g.opt.kind, 'blackjack');
-    assert.equal(state().g.opt.buy, 'all');
+    assert.equal(state().g.opt.buy, 'small');
     await phone.click('text=Deal the cards!');
     await tv.waitForSelector('text=Everybody plays the dealer');
     assert.equal(await tv.locator('.line').count(), 5);

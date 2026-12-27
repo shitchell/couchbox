@@ -52,7 +52,7 @@ function tidy(c) {
   if (isBlackjack(c) && LENS[opt.len] === last) opt.len = 'short';
 }
 exports.start = c => {
-  setup.open(c, 'poker', OPTIONS, { kind: 'holdem', buy: 'all', len: 'short' });
+  setup.open(c, 'poker', OPTIONS, { kind: 'holdem', buy: 'small', len: 'short' });
   tidy(c);
 };
 // A hand of a kind we no longer have (Omaha and 2s Wild, until 2026-12-26), saved in the middle: bets go back, and we play Hold'em.

@@ -43,6 +43,32 @@ function world(n, more = {}) {
 }
 const stakes = S => [...(S.stakes || []), ...((S.g && S.g.side && S.g.side.stakes) || [])];
 {
+  // Ended early: rounds that are over stay won or lost, for good. Only the bet on the game and the round that's going on come back.
+  for (const end of ['refund', 'cutShort']) {
+    const w = world(3),
+      [a, b, c] = w.all;
+    bets.open(w.c);
+    w.place(2, 0, 300); // on the game
+    w.play('ask', { n: 1, open: true });
+    w.place(1, 0, 100); // right
+    w.place(2, 1, 200); // wrong
+    w.play('ask', { n: 1, open: false });
+    assert.deepEqual(w.banks(), [1000, 1900, 2500]);
+    a.score = 500;
+    w.play('reveal', { n: 2, open: true });
+    const decided = w.banks();
+    assert(decided[1] > 2000 && decided[2] === 2500, decided.join());
+    w.place(1, 2, 150);
+    w.play('ask', { n: 2, open: false });
+    assert.equal(b.bank, decided[1] - 150);
+    c.score = 900; // it would have won, but the round isn't over
+    bets[end](w.c);
+    assert.deepEqual(w.banks(), [1000, decided[1], 2800], end);
+    if (end === 'cutShort')
+      assert.deepEqual(w.S.results.all.map(x => x.amt).sort(), [150, 300], 'what it says came back');
+  }
+}
+{
   // on the game: a spectator and players
   const mk = () => {
     const w = world(4);

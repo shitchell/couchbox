@@ -208,12 +208,12 @@ for (const kind of ['holdem', 'draw'])
     'ending early must refund bets'
   );
 }
-// Very unequal stacks, which "Bring it all" makes ordinary: the blinds leave the small ones some hands to play, nobody can win more
+// Very unequal stacks, which "Bring it all" makes possible: the blinds leave the small ones some hands to play, nobody can win more
 // from anybody than they had, and what nobody could match goes back.
 {
   const { opt } = world(2).g;
-  assert.deepEqual([opt.kind, opt.buy], ['holdem', 'all'], 'the defaults');
-  for (const buy of ['small', 'mid']) assert.equal(world(2, { buy }).g.opt.buy, buy, 'the room’s own choice');
+  assert.deepEqual([opt.kind, opt.buy], ['holdem', 'small'], 'the defaults');
+  for (const buy of ['mid', 'all']) assert.equal(world(2, { buy }).g.opt.buy, buy, 'the room’s own choice');
   const start = banks => {
     const w = world(banks.length, { len: 'last' }, banks);
     w.wait(61);

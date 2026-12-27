@@ -3,6 +3,18 @@
 html {
   background: var(--page);
 }
+/* A tap or a long press on a word would select it, and Android then offers to search the web for it. */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* But text you're typing has to stay selectable: without this, iPhones don't even let you type. */
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
 .blank {
   border-bottom: 0.09em solid currentColor;
   margin: 0 0.06em;

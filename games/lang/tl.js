@@ -561,9 +561,9 @@ module.exports = {
   'Skip ahead': 'I-skip',
   'End game': 'I-end ang game',
   'End this game?': 'I-end na ang game?',
-  'Any bets are returned.': 'Ibabalik ang lahat ng bet.',
-  'Everybody keeps the points they have. Any bets are returned.':
-    'Sa inyo pa rin ang points n’yo. Ibabalik ang lahat ng bet.',
+  'Bets that aren’t decided yet are returned.': 'Ibabalik ang mga bet na wala pang resulta.',
+  'Everybody keeps the points they have. Bets that aren’t decided yet are returned.':
+    'Sa inyo pa rin ang points n’yo. Ibabalik ang mga bet na wala pang resulta.',
   'Almost there!': 'Malapit na!',
   'You’re in as soon as this part is over.': 'Kasali ka na pagkatapos ng part na ’to.',
   'There’s a game on!': 'May game na!',
