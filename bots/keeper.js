@@ -42,6 +42,7 @@ module.exports = function openKeeper({ address, log }) {
     silent = 0;
     mine.on('message', m => {
       silent = 0;
+      if (m.left) log(m.left.code, 'a bot left and comes back:', m.left.why);
       if (m.problem && m.problem !== lastProblem) log('!! bot', (lastProblem = m.problem));
     });
     const ended = why => {

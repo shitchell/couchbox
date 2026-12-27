@@ -11,7 +11,7 @@ function countPeople(v) {
 }
 
 // options: {url, code, n, skill, speed, claude, jumpIn (into games with several people), idle (minutes, 0: never go home by themselves),
-// log, problem(error), done(why)}. add({name, me, skill}) brings one more.
+// log, problem(error), lost(player, why) when one leaves by itself or is sent away, done(why)}. add({name, me, skill}) brings one more.
 module.exports = function startBots(options) {
   const {
       url,
@@ -24,6 +24,7 @@ module.exports = function startBots(options) {
       idle = 10,
       log = () => {},
       problem = e => log(e.stack),
+      lost = () => {},
       done = () => {},
     } = options,
     players = new Set(),
@@ -70,10 +71,14 @@ module.exports = function startBots(options) {
     });
     board.close = tv.close;
   }
-  const watch = setInterval(() => {
-    if (!idle || someoneIn()) lastSeen = Date.now();
-    if (Date.now() - lastSeen > idle * 60000) stop('nobody else has been here for ' + idle + ' minutes');
-  }, 1000);
+  // Not at all without idle: the clock can move on between two looks at it, and then even 0 minutes had passed. That's how the host's
+  // bots used to leave, every few minutes and without a word.
+  const watch =
+    idle &&
+    setInterval(() => {
+      if (someoneIn()) lastSeen = Date.now();
+      if (Date.now() - lastSeen > idle * 60000) stop('nobody else has been here for ' + idle + ' minutes');
+    }, 1000);
   function add({ name = names.shift(), me, skill: level = skill } = {}) {
     const p = createPlayer({
       url,
@@ -92,15 +97,17 @@ module.exports = function startBots(options) {
         },
         error(text) {
           if (/already has that name/.test(text) && names.length) return p.client.join(names.shift());
-          drop(text);
+          drop(text, 'the room refused it');
         },
-        gone: reason => drop(reason),
+        gone: reason => drop(reason, 'the room sent it away'),
         problem,
       },
     });
-    const drop = why => {
+    // plain: the same without names, for the server's log
+    const drop = (why, plain) => {
       p.leave();
       players.delete(p);
+      lost(p, plain);
       log(p.client.name + ' left: ' + why);
       if (!players.size) stop('no bots left');
     };
@@ -112,7 +119,13 @@ module.exports = function startBots(options) {
     if (ended) return;
     ended = true;
     clearInterval(watch);
-    for (const p of players) stay ? p.stop() : p.leave();
+    for (const p of players) {
+      if (stay) p.stop();
+      else {
+        p.leave();
+        lost(p, why);
+      }
+    }
     players.clear();
     board.close();
     outside.close();

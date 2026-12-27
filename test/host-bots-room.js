@@ -244,7 +244,7 @@ const BANKS = r =>
   assert.equal(slow.room.bots().length, 0);
   assert(/nobody was here/.test(slow.join('', { me: ann.me }).view.settings.bots.news));
 }
-// ---- bots that can't be kept running are gone after 15 seconds, and nobody waits for them
+// ---- bots that can't be kept running are asked for twice, and gone after 45 seconds. Nobody waits for them meanwhile
 {
   const { r, ann, arrive } = start('JJJJ');
   ann.say({ t: 'addBot' });
@@ -252,10 +252,26 @@ const BANKS = r =>
   r.wait();
   on['Bot Ada'].leave();
   r.wait(10000);
-  assert.equal(bots(r).length, 1);
-  r.wait(6000);
+  const again = () => r.room.bots().map(b => b.again);
+  assert.deepEqual(again(), [undefined]);
+  for (const n of [1, 2]) {
+    r.wait(6000);
+    assert.deepEqual(again(), [n], 'didn’t ask for it');
+    r.wait(9000);
+    assert.deepEqual(again(), [n], 'asked too soon');
+  }
+  // Back in time: it stays, and the next time it gets all its chances again.
+  arrive();
+  r.wait();
+  on['Bot Ada'].leave();
+  r.wait(16000);
+  assert.deepEqual(again(), [3]);
+  r.wait(60000); // the clock stood still for everybody: that isn't two chances
+  assert.deepEqual(again(), [4]);
+  r.wait(16000);
   assert.equal(bots(r).length, 0);
   assert(/stopped working/.test(ann.view.settings.bots.news));
+  assert(logs.some(l => /JJJJ a bot left: it never came back/.test(l)));
 }
 // ---- no memory left to start their program: the server goes on
 {

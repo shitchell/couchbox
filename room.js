@@ -28,6 +28,7 @@ const ICONS = Object.keys(require('./public/avatars'));
 const START_BANK = 2000,
   SHOWN = 5 * 60000, // and is still listed, dimmed, for this long. Their seat stays theirs
   AWAY_MS = 15000, // a phone may lock or change networks for this long before it counts as gone
+  BOT_TRIES = 2, // one of the host's bots that has been gone for that long is asked for again this often, before it goes home
   TAP_MS = 110, // fastest honking allowed
   COMBO_MS = 450, // taps closer together than this add up to bigger effects
   HORNS = 12,
@@ -105,6 +106,8 @@ module.exports = function createRoom(options) {
     clients = new Set(), // sockets: {pid} for a phone that joined, {tv: true} for a TV
     seen = Object.fromEntries(S.players.map(p => [p.id, Date.now()])), // last time connected; after a restart, give everyone time to come back
     taps = {}, // player id -> {at, n}
+    again = {}, // id of one of the host's bots -> how often we've asked for it again
+    missing = {}, // ...and while it isn't there: {n, at} of those times
     finished = readJson(gamesFile, Array.isArray) || [], // [{at, game, title, players, pairs}]
     memory = createMemory(seenFile); // which questions each person has seen
   if (stranger) S.stranger = true; // see tidy() in rooms.js
@@ -227,7 +230,11 @@ module.exports = function createRoom(options) {
     if (['lobby', 'menu'].includes(S.screen) && S.players.some(old)) S.players = S.players.filter(p => !old(p));
   }
   // Takes somebody out of the room. A game may still refer to them, so there they get up (p.out) and are dropped afterwards.
-  function sendHome(p, why) {
+  // reason: for the log, so without names
+  function sendHome(p, why, reason) {
+    if (p.bot) log(code, 'a bot left:', reason);
+    delete again[p.id];
+    delete missing[p.id];
     toPlayer(p.id, { t: 'gone', m: why }); // while we still know their language
     if (game() && S.g.ids.includes(p.id)) {
       if (inGame(p)) getUp(p);
@@ -236,10 +243,22 @@ module.exports = function createRoom(options) {
     } else S.players = S.players.filter(x => x !== p);
     for (const ws of [...clients]) if (ws.pid === p.id) release(ws);
   }
-  function dismissBots(list, why) {
-    list.forEach(p => sendHome(p, why));
+  function dismissBots(list, why, reason) {
+    list.forEach(p => sendHome(p, why, reason));
     S.botNews = why; // for the host
     flush();
+  }
+  // Asks for bots that should be here and aren't, and returns the ones where that didn't help. bots() passes it on to crew.js.
+  function callBots(list) {
+    const now = Date.now();
+    return list.filter(({ id }) => {
+      const m = (missing[id] = missing[id] || { n: 0, at: 0 });
+      if (now - m.at < AWAY_MS) return false;
+      if (m.n >= BOT_TRIES) return true;
+      again[id] = (again[id] || 0) + 1;
+      Object.assign(m, { n: m.n + 1, at: now });
+      log(code, 'a bot has been gone for a while, asking for it again');
+    });
   }
   // The host's bots go home when there have been no people for a while, also if that's while the server was off, or when they
   // can't be kept running.
@@ -248,10 +267,15 @@ module.exports = function createRoom(options) {
       now = Date.now();
     if (!list.length) return;
     const people = [...clients].some(ws => ws.pid && !ws.bot),
-      lost = list.filter(p => !online(p));
+      away = list.filter(p => !online(p));
+    for (const p of list) if (online(p)) delete missing[p.id];
     if (people && now - S.peopleAt > 30000) S.peopleAt = now;
-    if (!people && now - S.peopleAt > LONELY) dismissBots(list, say('The bots went home: nobody was here for a while'));
-    else if (someone() && lost.length) dismissBots(lost, say('Some bots stopped working, so they left'));
+    if (!people && now - S.peopleAt > LONELY)
+      dismissBots(list, say('The bots went home: nobody was here for a while'), 'no people for a while');
+    else if (someone()) {
+      const lost = callBots(away);
+      if (lost.length) dismissBots(lost, say('Some bots stopped working, so they left'), 'it never came back');
+    }
   }
 
   // ---- moving between screens
@@ -445,7 +469,7 @@ module.exports = function createRoom(options) {
         );
     if (!first) return false;
     const why = say('{bot} made room for {name}', { bot: first.name, name });
-    sendHome(first, why);
+    sendHome(first, why, 'somebody needed the seat');
     if (first.run) S.botNews = why;
     return true;
   }
@@ -600,7 +624,7 @@ module.exports = function createRoom(options) {
         tv = [...clients].find(x => x.tv && !x.bot);
       if (theirs && theirs !== 'lan' && theirs !== ws.net && !(tv && theirs === tv.net))
         for (const key of [who.token, whose(theirs)]) removed.set(key, Date.now() + REMOVED);
-      sendHome(who, say('The host removed you'));
+      sendHome(who, say('The host removed you'), 'the host removed it');
     },
     addBot(p, m, ws) {
       if (p.bot) return;
@@ -780,7 +804,13 @@ module.exports = function createRoom(options) {
     // The bots that should be playing: none while the room is asleep. They keep their seats.
     bots: () =>
       someone() || Date.now() - emptySince < PAUSE_AFTER
-        ? hostsBots().map(({ id, token, name, run }) => ({ id, token, name, skill: run }))
+        ? hostsBots().map(({ id, token, name, run }) => ({
+            id,
+            token,
+            name,
+            skill: run,
+            ...(again[id] && { again: again[id] }),
+          }))
         : [],
     // Is there something it should stay in memory for? Its bots count for the limits until they go home, and who was removed isn't saved.
     needed: () => hostsBots().length > 0 || [...removed.values()].some(until => Date.now() < until),

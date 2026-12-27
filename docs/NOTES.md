@@ -232,8 +232,12 @@ and `crew.js` makes that so: nothing else starts or stops one. So a restart, an 
 - They're all played by one separate program that connects like the command line's. A bot that crashes, gets stuck or eats memory can't hurt the server: the
   program is started again (after 4 failures in 5 minutes it stays off for a while), it runs at a low priority and may use 64 MB of heap. It stops after a
   minute without bots.
-- They go home when removed, after 10 minutes without a person's phone, and when they've been gone for 15 seconds because the program won't run. The host's
-  settings say why. In a room that's asleep they only disconnect.
+- A bot that has a seat belongs in it, whatever made it leave: `crew.js` looks every second and brings it back. When the server has missed one for 15 seconds it asks
+  for a fresh one (`again` in `callBots()`), and once more after 30.
+- They go home when removed, after 10 minutes without a person's phone, and when they're still gone after those 45 seconds. The host's settings say why, and
+  the log says `a bot left: ...`, or `a bot left and comes back: ...`. In a room that's asleep they only disconnect.
+- Until 2026-12-27 they left by themselves every few minutes: `bots.js` compared two looks at the clock, a moment apart, with an idle time of 0. A busy or slow
+  computer made that more likely. `test/bots-stay.js` has a clock that always moves on.
 - One that's added during a game that counts waits for the next: `sit` in `room.js` refuses it.
 - The limits are at the top of `rooms.js`: 33 in all, 12 of them for strangers, 5 per network of strangers, and 40 new ones per 10 minutes.
 - Claude can't be used by them: only `index.js` opens `claude.js` with a model.
