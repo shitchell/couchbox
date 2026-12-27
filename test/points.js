@@ -501,6 +501,7 @@ async function manyGames(game) {
         where = [game, 'game ' + round, (S.g || {}).phase, what].join(', ');
       for (const p of S.players) if (!(p.id in real)) real[p.id] = p.bank;
       model.meet(S);
+      if (S.g) practice = S.g.ids.some(id => S.players.find(p => p.id === id).bot);
       if (visit) {
         const { free } = model.now(
           before,
@@ -598,7 +599,6 @@ async function manyGames(game) {
       for (const c of people) if (r.p(c.me.name).sit) c.say({ t: 'sit' });
       people[0].say({ t: 'start', game });
       for (const p of r.state().players) real[p.id] = p.bank;
-      practice = r.g().ids.some(id => r.state().players.find(p => p.id === id).bot);
       check('starts');
       const stop = 60 + upTo(150);
       for (let i = 0; r.state().screen === 'game' && (finish || i < stop); i++) {
@@ -634,9 +634,7 @@ async function manyGames(game) {
           robo = r.bot('Robo');
           robo.say({ t: 'sit' });
           r.wait();
-          practice = r.g() && r.g().ids.includes(robo.me.id);
-          check('a bot');
-          if (!practice) robo = null;
+          check('a bot'); // which may have to wait before it's in
         }
         if (chance(0.03)) {
           const [sid, values] = oneOf([
@@ -680,7 +678,7 @@ async function manyGames(game) {
       }
       assert(tv.view);
       if (chance(0.5) || r.state().screen === 'game') (people[0].say({ t: 'menu' }), check('to the menu'));
-      if (practice && robo) break; // all of it was undone
+      if (practice) break; // all of it was undone
     }
     for (const k of Object.keys(count)) total[k] += count[k];
     for (const c of people) c.leave();
