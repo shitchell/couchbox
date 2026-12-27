@@ -215,7 +215,7 @@ for (const kind of ['holdem', 'draw'])
   assert.deepEqual([opt.kind, opt.buy], ['holdem', 'small'], 'the defaults');
   for (const buy of ['mid', 'all']) assert.equal(world(2, { buy }).g.opt.buy, buy, 'the room’s own choice');
   const start = banks => {
-    const w = world(banks.length, { len: 'last' }, banks);
+    const w = world(banks.length, { len: 'last', buy: 'all' }, banks);
     w.wait(61);
     w.wait(15);
     return w;
@@ -252,7 +252,7 @@ for (const kind of ['holdem', 'draw'])
     assert.equal(w.g.bb, 1000);
   }
   // Somebody with little joins: the blinds come down for the next hand, not in the middle of this one.
-  const w = world(2, {}, [50000, 50000]);
+  const w = world(2, { buy: 'all' }, [50000, 50000]);
   w.wait(61);
   w.wait(15);
   assert.equal(w.g.bb, 2000);

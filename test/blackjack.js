@@ -363,6 +363,7 @@ for (const n of [1, 1, 1, 2, 3, 5, 12, 12]) {
     assert.equal(r.g().opt.kind, 'blackjack');
   }
   pickKind(r, all[0], n % 2 ? 'long' : 'short');
+  if (rooms % 2) all[0].act({ set: 'buy', v: 'all' });
   assert(!all[0].view.picks.find(x => x.key === 'len').options.some(o => o.v === 'last'), 'the last one standing?');
   let hands = 0,
     top = 0,
@@ -441,7 +442,7 @@ for (const n of [1, 1, 1, 2, 3, 5, 12, 12]) {
   assert(!cy.view.poker, 'dealt into the middle of a hand');
   bob.say({ t: 'sit' });
   r.skipTo(ann, S => S.g.n === 2 && S.g.phase === 'stake');
-  assert(cy.view.poker.stake && cy.view.poker.stake.max === 2000);
+  assert(cy.view.poker.stake && cy.view.poker.stake.max === 1000);
   bob.say({ t: 'sit' });
   assert(bob.view.poker.stake, 'coming back');
   // The host's question before ending it says what happens to the bets.
