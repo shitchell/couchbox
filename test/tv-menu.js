@@ -21,7 +21,7 @@ const SIZES = [
   range = n => [...Array(n).keys()];
 
 // What games/screens.js would send. hearts, votes: {place in the list: how many}, 'random' being Surprise me.
-function view({ players = 4, count = 13, hearts = {}, votes = {}, result, wordy, off = [], names }) {
+function view({ players = 4, count = 13, hearts = {}, votes = {}, result, wordy, off = [], names, numbers }) {
   const all = range(players).map(i => ({
       name: names ? names[i % names.length] : ['Wwwwwwwwwwww', 'Mom', 'Zoe', 'Grandmother'][i % 4],
       color: 'hsl(' + i * 30 + ',60%,40%)',
@@ -46,7 +46,7 @@ function view({ players = 4, count = 13, hearts = {}, votes = {}, result, wordy,
     result: result
       ? { id: result === 'random' ? list[count - 1][0] : list[result][0], random: result === 'random' }
       : null,
-    voting: !!next,
+    heartCount: !!numbers,
     foot: { url: 'games.somewhere.example:8080', code: 'WMWM' },
     chips: all.map((p, i) => ({ ...p, name: names ? p.name : p.name + '  12,345', done: i !== 1, off: i === 1 })),
   };
@@ -264,6 +264,7 @@ browserTest(
       'one player': { players: 1 },
       'nobody voted': {},
       'hearts 1, 5, 12': { players: 12, hearts: { 0: 12, 1: 5, 2: 1, 5: 12 } },
+      'with numbers': { players: 12, hearts: { 0: 12, 1: 5, 2: 1, 5: 9 }, numbers: true },
       'five hearts each': { players: 5, hearts: Object.fromEntries(range(13).map(i => [i, 5])) },
       'all votes on one': { players: 12, hearts: { 5: 12 }, votes: { 5: 12 } },
       'a vote each': { players: 12, hearts: { 0: 5 }, votes: Object.fromEntries(range(12).map(i => [i, 1])) },

@@ -173,7 +173,7 @@ how often each skill wins. On a test server with `SPEED` set, give the bots the 
 ## Settings
 
 - `config.json`: `url` null means this machine's own address, for hosting at home. Hosted elsewhere, set the public one, e.g. `https://games.example.com`;
-  on https, Pin Drop also offers phone GPS.
+  on https, Pin Drop also offers phone GPS. `heartCount: true` shows how many hearts a game has next to the faces on the TV. Changes need a restart.
 - Environment: `PORT` (port 80 needs root or `CAP_NET_BIND_SERVICE`), `ROOMS`, `GEO_DIR`, `CONFIG`; for tests, `SPEED`, `BETS=0`, `PRETEND=1` and `IP_LOOKUP`.
 - Pin Drop uses OpenStreetMap, Wikimedia Commons and a free IP lookup, with no API keys. Locations are rounded to 0.01 degree first.
   The country guess uses the same lookup (see Languages).

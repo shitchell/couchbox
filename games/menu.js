@@ -72,6 +72,7 @@ exports.tv = c => {
       fans: fansOf(c, x.id).map(who),
     })),
     result: m.result || null,
+    heartCount: !!(c.config && c.config.heartCount),
   };
 };
 exports.phone = (c, p) => {

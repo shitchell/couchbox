@@ -269,12 +269,13 @@ var spin = null;
 
 // A heart, how many, and the faces of the first few who hearted it, overlapping. They sit in a notch cut out of the card's top
 // left corner, above the game's icon and no wider than it, so they can't cover a title.
-function fans(list) {
+// count: show the number too (heartCount in config.json).
+function fans(list, count) {
   var faces = el('span', 'fanfaces');
-  list.slice(0, list.length > 9 ? 3 : 4).forEach(function (p) {
+  list.slice(0, !count ? 5 : list.length > 9 ? 3 : 4).forEach(function (p) {
     put(faces, face(p));
   });
-  return put(el('div', 'fans'), heart(true), el('b', 'mid', list.length), faces);
+  return put(el('div', 'fans'), heart(true), count ? el('b', 'mid', list.length) : null, faces);
 }
 
 // The games on the TV's menu: {grid, cards: [{e, keep}]}, best first and "Surprise me" at the end. keep: must be visible.
@@ -359,7 +360,7 @@ function menu(v, m) {
     }
     put(
       c,
-      g.fans && g.fans.length ? fans(g.fans) : null,
+      g.fans && g.fans.length ? fans(g.fans, v.heartCount) : null,
       icon(g.id),
       put(el('div', 'txt'), el('div', 'name', g.name), put(about, vs))
     );

@@ -46,7 +46,7 @@ browserTest(async ({ state, tv, phone, bot }) => {
   await sleep(300);
   assert.deepEqual((await tv.locator('.card .name').allTextContents()).slice(0, 2), ['Points Poker', 'Lights Out']);
   const first = tv.locator('.card').first();
-  assert.equal(await first.locator('.fans b').textContent(), '2');
+  assert.equal(await first.locator('.fans b').count(), 0, 'numbers are off in config.json');
   assert.equal(await first.locator('.fans .face').count(), 2);
   const [a, b] = await first.locator('.fans .face').evaluateAll(l => l.map(e => e.getBoundingClientRect().toJSON()));
   assert(b.left < a.right && b.left > a.left, 'faces should overlap');

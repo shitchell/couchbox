@@ -730,10 +730,11 @@ body {
   height: 1.34rem;
 }
 .fans b {
-  margin: 0 0.2rem 0 0.15rem;
+  margin: 0 0.05rem 0 0.15rem;
 }
 .fanfaces {
   display: flex;
+  margin-left: 0.15rem;
 }
 .fanfaces .face {
   font-size: 1rem;

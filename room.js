@@ -68,9 +68,22 @@ function loadState(file, code, log) {
 }
 
 // parts: the hot-reloaded modules from games/index.js (its fields are replaced on reload)
-// release(ws): send a phone back to the join page; address(code): {url, qr}; geo: the map library, which also guesses countries; defaults: starting values for settings; speed: tests shorten the timers
+// release(ws): send a phone back to the join page; address(code): {url, qr}; geo: the map library, which also guesses countries; defaults: starting values for settings; speed: tests shorten the timers; config: config.json
 module.exports = function createRoom(options) {
-  const { code, file, gamesFile, seenFile, parts, address, geo, log, release, defaults = {}, speed = 1 } = options;
+  const {
+    code,
+    file,
+    gamesFile,
+    seenFile,
+    parts,
+    address,
+    geo,
+    log,
+    release,
+    defaults = {},
+    speed = 1,
+    config = {},
+  } = options;
   const S = loadState(file, code, log),
     clients = new Set(), // sockets: {pid} for a phone that joined, {tv: true} for a TV
     seen = Object.fromEntries(S.players.map(p => [p.id, Date.now()])), // last time connected; after a restart, give everyone time to come back
@@ -130,6 +143,7 @@ module.exports = function createRoom(options) {
       host: host(),
       lead: lead(),
       settings: S.settings,
+      config,
       memory: { of: memory.of, saw },
       games: parts.games,
       geo: map,
