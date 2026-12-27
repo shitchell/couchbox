@@ -28,6 +28,7 @@ Status: built on `feature/phone-bar`.
 - **Controls are measured.** A joystick, pad or map gets what's left above the bar, together with the buttons that belong to it (`play-fit.js`). Fixed sizes can't know how many lines a question takes. Beside a small
   drawing the colors and buttons go next to it, which leaves more to draw on.
 - **With the keyboard up the bar goes to the top of the page,** where it always used to be. Hiding it would hide the clock while you write, and above the keyboard it would be between the text and the Send button.
+- **Sheets end at the bar,** so the clock and the horn work with one open. A tap on your name closes the sheet, as a tap next to it does.
 - **Messages appear at the top,** below the TV if it's there. At the bottom they'd cover buttons and the joystick.
 
 **The TV on top**

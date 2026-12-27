@@ -156,6 +156,21 @@ browserTest(
 
     // ---- sheets and pop-up messages leave room for the bar
     await menu(p, 'Settings');
+    for (const size of [{ width: 844, height: 390 }, PHONE.viewport]) {
+      await p.setViewportSize(size);
+      await sleep(100);
+      assert(
+        await p.evaluate(() => {
+          $('modal').scrollTop = 200; // in the middle of a long one
+          const r = $('bar').getBoundingClientRect();
+          return [r.top + 2, r.bottom - 2].every(y => $('bar').contains(document.elementFromPoint(innerWidth / 2, y)));
+        }),
+        'a sheet covers the bar at ' + size.width
+      );
+    }
+    await p.tap('#me');
+    assert.deepEqual([await isOpen(), await p.isVisible('.sheet')], [false, false], 'your name, with a sheet open');
+    await menu(p, 'Settings');
     await p.evaluate(() => ($('modal').scrollTop = 1e6));
     assert((await box('.sheet')).bottom <= (await box('#bar')).top, 'the bar is on the end of a sheet');
     await p.keyboard.press('Escape');

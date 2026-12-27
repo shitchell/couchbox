@@ -704,23 +704,24 @@ input[type='range'] {
 #shop .bad {
   background: var(--hostile);
 }
+/* A sheet ends at the bar, which stays in view: the clock goes on, and so does the horn. */
 #modal {
   display: none;
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: calc(var(--phone-bar) + env(safe-area-inset-bottom));
   background: rgba(15, 10, 35, 0.8); /* --night, see-through */
   z-index: 8;
   overflow: auto;
   overscroll-behavior: contain;
-  padding: calc(var(--phone-space-5) + env(safe-area-inset-top)) var(--phone-space-5);
-  padding-bottom: calc(var(--phone-bar) + var(--phone-space-3) + env(safe-area-inset-bottom)); /* above the bar */
+  padding: calc(var(--phone-space-5) + env(safe-area-inset-top)) var(--phone-space-5) var(--phone-space-5);
 }
 html.typing #modal {
-  padding-top: calc(var(--phone-bar) + var(--phone-space-3) + env(safe-area-inset-top)); /* it's there now */
-  padding-bottom: var(--phone-space-5);
+  top: calc(var(--phone-bar) + env(safe-area-inset-top)); /* it's there now */
+  bottom: 0;
+  padding-top: var(--phone-space-5);
 }
 html.tvtop:not(.typing) #modal {
   top: calc(var(--phone-tv) + env(safe-area-inset-top));
@@ -1037,10 +1038,16 @@ html.tvtop:not(.typing) #modal {
     margin: 0;
     padding: env(safe-area-inset-top) 0 0 env(safe-area-inset-left);
   }
-  html.tvtop #modal,
+  html:not(.typing) #modal {
+    bottom: calc(
+      var(--phone-touch) + 2 * var(--phone-space-2) + env(safe-area-inset-bottom)
+    ); /* the bar is lower here */
+  }
+  html.tvtop #modal {
+    left: var(--phone-half);
+  }
   html.tvtop:not(.typing) #modal {
     top: 0;
-    left: var(--phone-half);
     padding-top: calc(var(--phone-space-3) + env(safe-area-inset-top));
   }
   html.tvtop #toast,

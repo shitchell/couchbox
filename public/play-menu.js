@@ -1,5 +1,5 @@
-// The menu that opens from your name in the bar: everything about you and this phone, in one place. It doesn't cover the bar's
-// place at the bottom, so it isn't a sheet (modal.js), but it opens those.
+// The menu that opens from your name in the bar: everything about you and this phone, in one place. It isn't
+// a sheet (modal.js), but it opens those.
 var menuItems = []; // what's in it now: {label, sub, send, open, confirm}
 var menuOpen = false;
 
@@ -71,6 +71,7 @@ function menuButtons() {
 }
 function openMenu() {
   var list = el('div', 'menu');
+  if (modal) return closeModal(); // a tap next to a sheet closes it, on the bar too
   if (!menuItems.length) return;
   menuOpen = true;
   list.setAttribute('role', 'menu');
