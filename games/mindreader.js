@@ -1,7 +1,7 @@
 const {
   enter,
   breathe,
-  INTRO,
+
   late,
   waiting,
   betRound,
@@ -74,7 +74,7 @@ exports.action = (c, p, a) => {
 exports.tick = c => {
   const g = c.g;
   if (g.phase === 'setup') {
-    if (late(c)) enter(c, 'intro', INTRO);
+    setup.tick(c);
   } else if (g.phase === 'intro' || g.phase === 'scores') {
     if (late(c)) round(c);
   } else if (g.phase === 'choose') {
@@ -116,7 +116,7 @@ exports.tv = c => {
     return {
       kicker: exports.name,
       title: n < CATS.length ? say('{n} of {total} categories', { n, total: CATS.length }) : say('All categories'),
-      note: c.lead ? say('{name} is choosing', { name: c.lead.name }) : say('The host is choosing'),
+      note: setup.choosing(c),
     };
   }
   if (g.phase === 'scores') return scoreboard(c, exports.name);
@@ -153,7 +153,7 @@ exports.phone = (c, p) => {
       : {
           title: say('What should we ask about?'),
           picks: setup.picks(c, OPTIONS),
-          buttons: [{ label: say('Let’s go!'), send: { t: 'act', a: { go: 1 } } }],
+          buttons: [setup.go()],
         };
   const g = c.g,
     s = subject(c),

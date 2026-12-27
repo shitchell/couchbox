@@ -1,7 +1,7 @@
 const setup = require('./setup'),
   say = require('./say'),
   { distance, radius } = require('./units');
-const { enter, breathe, INTRO, late, waiting, betRound, chips, who, pastGrace, scoreboard } = require('./lib'),
+const { enter, breathe, late, waiting, betRound, chips, who, pastGrace, scoreboard } = require('./lib'),
   { mark, oldest, rotate, unasked } = require('./items');
 const ROUNDS = 8,
   PLAN = ['street', 'place', 'photo', 'street', 'photo', 'place', 'photo', 'street'];
@@ -233,7 +233,7 @@ exports.tick = c => {
   const g = c.g,
     geo = c.geo;
   if (g.phase === 'setup') {
-    if (late(c)) enter(c, 'intro', INTRO);
+    setup.tick(c);
   } else if (g.phase === 'intro') {
     if (late(c)) {
       if (ready(c)) round(c);
@@ -301,7 +301,7 @@ exports.tv = c => {
       lines: [ABOUT[g.opt.level]],
       note: say.join(
         '. ',
-        c.lead ? say('{name} is choosing', { name: c.lead.name }) : say('The host is choosing'),
+        setup.choosing(c),
         c.geo.data &&
           (c.geo.data.name
             ? say('Playing around {place}', { place: c.geo.data.name })
@@ -375,7 +375,7 @@ exports.phone = (c, p) => {
               say('Local photos are still downloading, so places will fill in for now')
           ),
           buttons: [
-            { label: say('Let’s go!'), send: { t: 'act', a: { go: 1 } } },
+            setup.go(),
             ...(c.geo.fresh()
               ? [
                   {
