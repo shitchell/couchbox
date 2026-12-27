@@ -59,8 +59,9 @@ async function server(cleanup) {
     c.ws.terminate();
   }
 
-  const tv = await visit(HOST, { t: 'tv' }),
-    join = (ip, name) => visit(ip, { t: 'join', code: tv.code, name }),
+  const tv = await visit(HOST, { t: 'tv' });
+  await until(() => tv.code, 'the room'); // on a busy machine that takes longer than visit() waits
+  const join = (ip, name) => visit(ip, { t: 'join', code: tv.code, name }),
     ann = await join(HOST, 'Annabel'),
     bob = await join(HOST, 'Bob');
   await until(() => ann.me && bob.me, 'two players');
