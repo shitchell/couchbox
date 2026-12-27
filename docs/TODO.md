@@ -5,8 +5,10 @@ Small and near first. Take things off when they're done.
 ## Near
 
 - **Bet sheet:** "Betting is closed" instead of "Sorry, betting is closed", in both languages.
-- **The phone's bar at the bottom.** Move the bar with the name, horn and points from the top to the bottom, still always in view. Tapping the name opens a small pop-up menu with Settings, History and Sit out, instead
-  of going straight to the name and icon sheet. To settle first:
+- **The phone's bar at the bottom.** Move the bar with the name, horn and points from the top to the bottom, still always in view. Tapping the name opens a small pop-up menu with Settings, History, Sit out,
+  Where I'm from and Leave room, instead of going straight to the name and icon sheet. That sheet then only has the name, icon and color: "Where I'm from" and "Leave room" move out of it. To settle first:
+  - "Leave room" next to "Leave game" is easy to mix up, so keep them apart, and ask before leaving the room.
+  - "Where I'm from" is in the lobby and in Settings too. It should stay easy to find for newcomers.
   - "Change my name, icon or color" then needs a place: in that menu, or only in Settings, where it already is.
   - Sit out is "Leave game" or "Jump in" during a game. The buttons it replaces at the end of the page go; the host's Pause, Skip ahead and End game stay, or move to the menu too.
   - The bar must not cover the last button on a page, the joystick, the swipe pad or the slingshot, nor sit where the phone's own home gesture is, and it has to get out of the way of the on-screen keyboard.
