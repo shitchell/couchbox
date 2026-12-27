@@ -8,7 +8,11 @@ const { ROOT } = require('./helpers'),
   games = Object.keys(all),
   words = process.argv.slice(2),
   quick = words[0] === 'quick';
-const job = (name, args, env = {}) => ({ name, args, env });
+const job = (name, args, env = {}, browser = false) => ({ name, args, env, browser });
+// Tests mostly wait for the games' clocks, so many fit on a machine. Browsers are what's heavy: more of them, and they miss deadlines.
+const cores = os.cpus().length,
+  AT_ONCE = Math.max(2, Math.min(20, Math.round(cores * 1.7))),
+  BROWSERS = Math.max(1, Math.min(7, Math.floor(cores * 0.6)));
 const jobs = [
   ...[
     'content',
@@ -57,6 +61,7 @@ const jobs = [
   ...(quick
     ? []
     : [
+        ...games.map(g => job('screens ' + g, ['ui', g], {}, true)),
         ...[
           'tv-menu',
           'horn',
@@ -80,55 +85,64 @@ const jobs = [
           'fullscreen',
           'mixed',
           'longer',
-        ].map(t => job('touch ' + t, [t])),
-        ...games.map(g => job('screens ' + g, ['ui', g])),
+        ].map(t => job('touch ' + t, [t], {}, true)),
       ]),
 ].filter(j => quick || !words.length || words.some(w => j.name.includes(w)));
 
-const start = Date.now(),
+const began = Date.now(),
   failed = [];
 console.log(jobs.length + ' tests');
+if (!jobs.length) process.exit(1); // a typo, rather than a pass
 // Pin Drop's tests share one real map, so they don't each download it.
 if (jobs.some(j => /pin|themes/.test(j.name)))
   if (spawnSync('node', [path.join(__dirname, 'geo-fetch.js')], { cwd: ROOT, stdio: 'ignore' }).status !== 0)
     console.log('(no test map: the Pin Drop tests need internet the first time each day)');
+// Browsers go first, or they'd be all that's left at the end, with most places empty.
 function next() {
-  const j = jobs.shift();
-  if (!j) return;
+  const browsers = [...running].filter(j => j.browser).length;
+  let i = browsers < BROWSERS ? jobs.findIndex(j => j.browser) : -1;
+  if (i < 0) i = jobs.findIndex(j => !j.browser);
+  if (i < 0) return false;
+  start(jobs.splice(i, 1)[0]);
+  return true;
+}
+function fill() {
+  while (running.size < AT_ONCE && next());
+  if (!running.size) finish();
+}
+function start(j) {
   const t = Date.now(),
     p = spawn('node', [path.join(__dirname, j.args[0] + '.js'), ...j.args.slice(1)], {
       cwd: ROOT,
       env: { ...process.env, ...j.env },
     });
-  children.add(p);
+  running.add(j);
+  j.stop = () => p.kill(); // it stops its own server and browser
   let out = '';
   p.stdout.on('data', d => (out += d));
   p.stderr.on('data', d => (out += d));
   p.on('exit', code => {
-    children.delete(p);
+    running.delete(j);
     const ok = code === 0 && /PASS\s*$/.test(out);
     console.log((ok ? 'ok    ' : 'FAIL  ') + j.name + '  ' + ((Date.now() - t) / 1000).toFixed(0) + 's');
     if (!ok) failed.push({ name: j.name, out });
-    next();
-    if (--running === 0) finish();
+    fill();
   });
-  running++;
 }
-const children = new Set();
+const running = new Set();
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'])
   process.on(signal, () => {
-    for (const p of children) p.kill(); // each one stops its own server and browser
+    for (const j of running) j.stop();
     process.exit(1);
   });
-let running = 0;
-for (let i = Math.max(2, Math.min(10, os.cpus().length - 2)); i > 0; i--) next();
+fill();
 function finish() {
   for (const f of failed) console.log('\n===== ' + f.name + '\n' + f.out.trim().split('\n').slice(-25).join('\n'));
   console.log(
     '\n' +
       (failed.length ? failed.length + ' FAILED' : 'ALL PASS') +
       ' in ' +
-      ((Date.now() - start) / 1000).toFixed(0) +
+      ((Date.now() - began) / 1000).toFixed(0) +
       's'
   );
   process.exit(failed.length ? 1 : 0);

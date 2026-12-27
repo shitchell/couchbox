@@ -1,17 +1,13 @@
 // Saving a file under games/, folders and new ones included, swaps it in; one that doesn't load leaves the old code running.
 // Works on a copy, so nobody else's test sees the broken file.
-const { assert, ROOT, run, until } = require('./helpers'),
+const { assert, copyOfUs, run, until } = require('./helpers'),
   { spawn, spawnSync } = require('child_process'),
   connect = require('../bots/client'),
   fs = require('fs'),
-  os = require('os'),
   path = require('path');
 run(async cleanup => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-reload-'));
-  cleanup.push(() => fs.rmSync(dir, { recursive: true, force: true }));
-  for (const f of ['bots', 'games', 'geo', 'public', ...fs.readdirSync(ROOT).filter(f => /\.(js|json)$/.test(f))])
-    fs.cpSync(path.join(ROOT, f), path.join(dir, f), { recursive: true });
-  fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(dir, 'node_modules'));
+  const { dir, remove } = copyOfUs();
+  cleanup.push(remove);
   const port = 20000 + (process.pid % 20000);
   let log = '';
   const server = spawn('node', ['server.js'], {

@@ -43,8 +43,18 @@ async function skipTo(state, send, target, landed = () => {}) {
   }
 }
 
+// A copy of the whole program, for tests that change files under a running server: every other test's server would notice too.
+function copyOfUs() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-copy-'));
+  for (const f of ['bots', 'games', 'geo', 'public', ...fs.readdirSync(ROOT).filter(f => /\.(js|json)$/.test(f))])
+    fs.cpSync(path.join(ROOT, f), path.join(dir, f), { recursive: true });
+  fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(dir, 'node_modules'));
+  return { dir, remove: () => fs.rmSync(dir, { recursive: true, force: true }) };
+}
+
 // env: BETS=0 leaves out side bets, SPEED shortens the timers. Rooms survive restart(). state() is the only (or a given) room.
-async function startServer(env = {}) {
+// root: where the program is, if it's a copy.
+async function startServer(env = {}, root = ROOT) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-run-')),
     port = await freePort(),
     codes = () => fs.readdirSync(dir).flatMap(f => (/^[A-Z]{4}\.json$/.test(f) ? [f.slice(0, 4)] : []));
@@ -53,7 +63,7 @@ async function startServer(env = {}) {
   const boot = async () => {
     const before = out.length;
     proc = spawn('node', ['server.js'], {
-      cwd: ROOT,
+      cwd: root,
       env: { ...process.env, GEO_DIR: MAP_DIR, IP_LOOKUP: '', ...env, PORT: port, ROOMS: dir },
     });
     proc.stdout.on('data', d => (out += d));
@@ -307,6 +317,7 @@ module.exports = {
   assert,
   browserTest,
   choose,
+  copyOfUs,
   findChrome,
   ipService,
   join,
