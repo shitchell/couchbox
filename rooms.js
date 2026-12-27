@@ -120,7 +120,8 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
     ws.sent = null;
   }
   // Whoever isn't in a room yet gets the language of their join form (m.lang), or English.
-  const langOf = m => (typeof m.lang === 'string' && Object.hasOwn(say.LANGUAGES, m.lang) ? m.lang : 'en');
+  const langOf = m =>
+    typeof m.lang === 'string' && Object.hasOwn(forRooms.parts.say.LANGUAGES, m.lang) ? m.lang : 'en';
   const send = (ws, o, m = {}) =>
     ws.readyState === 1 && ws.send(JSON.stringify(forRooms.parts.say.render(langOf(m), o)));
 

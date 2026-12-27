@@ -99,7 +99,7 @@ We only ask when a player hasn't said and the host hasn't either. `IP_LOOKUP` se
   Browser tests need a Chromium: Playwright's is found by itself, or set `CHROME`.
 - `npm run lint` and `npm run format`.
 - Saving a file in `games/`, or a folder in it, swaps the rules in place, and `public/` reloads every screen without losing drafts or scores. Other files need a
-  restart. If a save doesn't load, the old code keeps running and the log shows `!!`.
+  restart, and so does a new player icon in `public/avatars.js`: phones offer it at once, but `room.js` reads the list when it starts and ignores a choice it doesn't know. If a save doesn't load, the old code keeps running and the log shows `!!`.
 - While people are playing, work in a second copy and move it over between games.
 - **Full screen** works on plain http too, but not on an iPhone (only videos can), so it isn't offered there. Nor on an iPad as a controller: swiping down ends it.
   We don't suggest *Add to Home Screen* instead: on an iPhone the icon gets its own localStorage, so whoever opens it is a new player without points or history.

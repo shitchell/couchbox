@@ -81,6 +81,20 @@ run(async cleanup => {
   const before = loaded();
   write('games/lang/xx/yy/new.js', 'module.exports = { a: 1 };');
   await until(() => loaded() > before, 'a change in the new folder', 5000);
+  // A new language works at once, also for somebody who isn't in a room yet.
+  let refused;
+  const eve = connect({ url: 'http://127.0.0.1:' + port, visit: true, on: { error: text => (refused = text) } });
+  cleanup.push(() => eve.close());
+  write('games/lang/xx.js', 'module.exports = { "Wrong code. Check the TV!": "Ay!" };');
+  const say = fs.readFileSync(path.join(dir, 'games/say.js'), 'utf8'),
+    more = say.replace(/(const LANGUAGES = \{.*?) \}/, "$1, xx: 'Test' }"),
+    old = loaded();
+  assert.notEqual(more, say);
+  write('games/say.js', more);
+  await until(() => loaded() > old, 'the new language', 5000);
+  eve.send({ t: 'join', code: 'ZZZZ', name: 'Eve', lang: 'xx' });
+  await until(() => refused, 'an answer', 5000);
+  assert.equal(refused, 'Ay!');
   // The variables in public/vars.css: a change reaches the pages, and a name that isn't there is reported.
   const page = async () => (await fetch('http://127.0.0.1:' + port + '/tv.css')).text(),
     vars = fs.readFileSync(path.join(dir, 'public/vars.css'), 'utf8'),
