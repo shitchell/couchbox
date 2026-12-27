@@ -24,6 +24,8 @@ exports.vote = (c, p, id) => {
   m.votes[p.id] = id;
   if (!m.deadline) m.deadline = c.now + (WAIT * 1000) / c.speed;
 };
+// Is the countdown running, so there's something to skip? It starts with the first vote.
+exports.waiting = c => !!c.S.menu && !!c.S.menu.deadline && !c.S.menu.result;
 exports.decide = c => {
   const m = c.S.menu,
     n = {};

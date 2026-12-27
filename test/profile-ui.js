@@ -68,7 +68,7 @@ browserTest(async ({ state, tv, phone, bot }) => {
   assert.notEqual(state().players[1].icon, '<img>');
 
   await phone.tap('.gcard:has-text("Bumper Brawl")');
-  await phone.tap('text=go with the votes');
+  await phone.tap('text=Skip ahead');
   await until(() => state().screen === 'game', 'the game');
   await phone.tap('#me');
   await phone.fill('[role=dialog] input', 'Mama');

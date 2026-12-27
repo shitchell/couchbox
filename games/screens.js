@@ -115,10 +115,7 @@ const view = (c, p) => {
           }
         : menu.phone(c, p)),
       kick,
-      ctl:
-        isHost && c.S.menu && !c.S.menu.result
-          ? [{ label: say('Skip the wait: go with the votes'), send: { t: 'go' } }]
-          : [],
+      ctl: isHost ? [{ label: say('Skip ahead'), send: { t: 'go' }, off: !menu.waiting(c) }] : [],
     };
   if (c.S.screen === 'lobby')
     return {
@@ -155,7 +152,7 @@ const view = (c, p) => {
   const ctl = isHost
     ? [
         { label: c.S.pausedAt ? say('Resume') : say('Pause'), send: { t: 'pause' } },
-        { label: say('Skip ahead'), send: { t: 'skip' } },
+        { label: say('Skip ahead'), send: { t: 'skip' }, off: !!c.S.pausedAt },
         {
           label: say('End game'),
           send: { t: 'menu' },

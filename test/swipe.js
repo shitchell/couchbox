@@ -7,7 +7,7 @@ browserTest(
     await until(() => other.view, 'the bot');
     await phone.click('text=Choose a game');
     await phone.click('.gcard:has-text("Snake Pit")');
-    await phone.click('text=go with the votes');
+    await phone.click('text=Skip ahead');
     await phone.waitForSelector('text=How should it play?', { timeout: 9000 });
     await phone.click('text=Chill');
     await phone.click('.picks >> text=Walls');

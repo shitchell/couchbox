@@ -17,8 +17,15 @@ browserTest(async ({ state, tv, phone, bot }) => {
     [{ units: 'auto' }, { units: 'metric' }, { units: 'auto' }]
   );
   await phone.tap('text=Choose a game');
+  const skip = '#ctl button:has-text("Skip ahead")';
+  await phone.waitForSelector(skip);
+  assert(await phone.isDisabled(skip), 'there’s nothing to skip before the first vote');
+  phone.evaluate(() => net.send({ t: 'go' }));
+  await sleep(200);
+  assert.equal(state().menu.result, null, 'the server went ahead without a vote');
   await phone.tap('.gcard:has-text("Bumper Brawl")');
-  await phone.tap('text=go with the votes');
+  await phone.waitForFunction(() => ![...document.querySelectorAll('#ctl button')].some(b => b.disabled));
+  await phone.tap('text=Skip ahead');
   await phone.waitForSelector('text=Who’s going to win?', { timeout: 9000 });
   await phone.tap('.picks >> text=Zoe');
   await phone.tap('.picks >> nth=1 >> button >> nth=2');
