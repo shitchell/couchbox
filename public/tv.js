@@ -4,21 +4,113 @@ var prevDone = 0;
 var replay = null;
 var lastSec = null;
 
+// Capitals and digits sit in the middle of their line in some fonts and sizes but not in others, and the TV has its own font.
+// So measure how far off they are, and move everything with the class "mid" by that much.
+var capHeight = 0; // of the font size
+var offCenter = {}; // font size: how far to move, in px
+function measureText(size) {
+  var box = el('div', '', 'H'),
+    foot = el('span'), // sits on the baseline
+    cv,
+    x,
+    d,
+    top = 0,
+    baseline;
+  box.style.cssText = 'position:absolute;top:0;visibility:hidden;line-height:1;font-size:' + size + 'px';
+  foot.style.display = 'inline-block';
+  put(document.body, put(box, foot));
+  baseline = foot.getBoundingClientRect().bottom;
+  if (!capHeight) {
+    cv = el('canvas');
+    cv.width = cv.height = 200;
+    x = cv.getContext('2d');
+    x.font = 'bold 100px ' + getComputedStyle(box).fontFamily;
+    x.fillText('H', 0, 100);
+    d = x.getImageData(0, 0, 200, 100).data;
+    while (top < 20000 && d[4 * top + 3] < 128) top++;
+    capHeight = 1 - Math.floor(top / 200) / 100;
+  }
+  document.body.removeChild(box);
+  return size / 2 - (baseline - (capHeight * size) / 2);
+}
+function centerText(parent) {
+  [].forEach.call(parent.querySelectorAll('.mid'), function (e) {
+    var size = parseFloat(getComputedStyle(e).fontSize);
+    if (offCenter[size] === undefined) offCenter[size] = measureText(size);
+    e.style.top = offCenter[size] + 'px';
+  });
+}
+
+// A player's icon without the empty space around it. wide: as wide as every other icon, so names below each other line up.
+var iconBoxes = {};
+function bareIcon(p, wide) {
+  var e = face(p, 'bare'),
+    svg = e.firstChild,
+    b = iconBoxes[p.icon],
+    r,
+    x,
+    y;
+  if (!b) {
+    b = svg.cloneNode(true);
+    [].forEach.call(b.querySelectorAll('[fill]'), function (hole) {
+      hole.parentNode.removeChild(hole); // painted in the player's color, so not seen
+    });
+    put(document.body, b);
+    r = b.getBBox();
+    document.body.removeChild(b);
+    // Turned shapes report too big a box, but nothing is drawn outside 0-24.
+    x = Math.max(0, r.x);
+    y = Math.max(0, r.y);
+    b = iconBoxes[p.icon] = {
+      x: x,
+      y: y,
+      width: Math.min(24, r.x + r.width) - x,
+      height: Math.min(24, r.y + r.height) - y,
+    };
+  }
+  svg.setAttribute('viewBox', [b.x, b.y, b.width, b.height].join(' '));
+  svg.setAttribute('width', (b.width / 24) * 100 + '%');
+  svg.setAttribute('height', (b.height / 24) * 100 + '%');
+  if (!wide) {
+    svg.setAttribute('width', '100%');
+    e.style.width = (b.width / 24) * ICON + 'em';
+  }
+  return e;
+}
+var ICON = 1.2; // em, as in .bare
+
+function nameText(p) {
+  return put(el('span', 'mid'), document.createTextNode(p.name)); // el() would make a blank of ___
+}
+
 function pill(cls, p) {
-  var e = put(el('span', cls), face(p), document.createTextNode(p.name));
+  var e = put(el('span', 'pill ' + cls), bareIcon(p), nameText(p));
   e.style.background = p.color;
   return e;
 }
 
-function chips(list) {
+// Who's here: along the bottom, or next to the join card on the menu.
+function chips(list, onMenu) {
   var c = clear($('chips')),
     n = 0;
+  if (onMenu && $('players')) c = clear($('players'));
   (list || []).forEach(function (p) {
     if (p.done) n++;
     put(c, pill('chip' + (p.done ? ' done' : '') + (p.off ? ' off' : ''), p));
   });
+  if (c.id === 'players') fitPlayers(c);
+  centerText(c);
   if (n > prevDone) tone(660, 0.15);
   prevDone = n;
+}
+
+// The row's height is fixed, so many players get smaller names.
+function fitPlayers(c) {
+  var size = 2;
+  do {
+    c.style.fontSize = size + 'vw';
+    size -= 0.1;
+  } while (size > 0.7 && (c.scrollHeight > c.clientHeight || c.scrollWidth > c.clientWidth));
 }
 
 function options(v) {
@@ -38,40 +130,47 @@ function options(v) {
   return box;
 }
 
-function fit() {
+function fits() {
   var m = $('main'),
-    size = 1,
+    box = m.getBoundingClientRect(),
     i,
-    box,
-    r,
+    r;
+  for (i = 0; i < m.children.length; i++) {
+    if (m.children[i].className === 'bit') continue;
+    r = m.children[i].getBoundingClientRect();
+    if (r.top < box.top - 1 || r.bottom > box.bottom + 1) return false;
+  }
+  return true;
+}
+// Makes everything in #main smaller until it fits. Whether it does, at no less than this size.
+function shrink(least) {
+  var size = 1,
     ok;
   do {
     document.documentElement.style.fontSize = size + 'vw';
-    box = m.getBoundingClientRect();
-    ok = true;
-    for (i = 0; i < m.children.length; i++) {
-      if (m.children[i].className === 'bit') continue;
-      r = m.children[i].getBoundingClientRect();
-      if (r.top < box.top - 1 || r.bottom > box.bottom + 1) ok = false;
-    }
+    ok = fits();
     size -= 0.04;
-  } while (!ok && size > 0.3);
+  } while (!ok && size > least - 0.01);
+  return ok;
+}
+function fit() {
+  if (board) fitMenu(board);
+  else shrink(0.3);
+  centerText($('main'));
 }
 
 window.addEventListener('resize', fit);
 
 function place(v, m) {
   // map or photo on the left, words on the right
-  var box = m.clientHeight,
-    side = el('div', 'words'),
+  var side = el('div', 'words'),
     cv,
     i;
   m.className = 'side place' + (v.rows && v.rows.length > 6 ? ' tight' : '');
   if (v.map) {
     cv = el('canvas', 'map');
     cv.width = cv.height = 900;
-    cv.style.width = cv.style.height = box + 'px';
-    put(m, cv);
+    fitPicture(put(m, cv));
     getMap(v.map.id, cv, function (map) {
       var x = cv.getContext('2d'),
         s = 0.045,
@@ -115,9 +214,8 @@ function place(v, m) {
     });
   } else {
     i = el('div', 'photo');
-    i.style.height = box + 'px';
     i.style.backgroundImage = 'url("' + v.photo + '")';
-    put(m, i);
+    fitPicture(put(m, i));
   }
   put(
     m,
@@ -169,55 +267,109 @@ function table(p, m) {
 
 var spin = null;
 
-// A heart, how many, and the faces of whoever hearted it, overlapping.
-var MAX_FANS = 5;
-function fans(list) {
+// A heart, how many, and the faces of the first few who hearted it, overlapping. They sit in a notch cut out of the card's top
+// left corner, above the game's icon and no wider than it, so they can't cover a title.
+// count: show the number too (heartCount in config.json).
+function fans(list, count) {
   var faces = el('span', 'fanfaces');
-  list.slice(0, MAX_FANS).forEach(function (p) {
+  list.slice(0, !count ? 5 : list.length > 9 ? 3 : 4).forEach(function (p) {
     put(faces, face(p));
   });
-  return put(el('div', 'fans'), faces, heart(true), el('b', '', list.length));
+  return put(el('div', 'fans'), heart(true), count ? el('b', 'mid', list.length) : null, faces);
 }
+
+// The games on the TV's menu: {grid, cards: [{e, keep}]}, best first and "Surprise me" at the end. keep: must be visible.
+var board = null;
+var COLUMNS = 4; // as in .card
+var SMALLEST = 0.8; // rem in vw. Below this, blurbs can't be read from a couch, so show fewer games instead.
+
+// Puts this many full rows of games on the TV (0: all of them), and the tops of the next few fading out below.
+function deal(b, rows) {
+  var room = rows * COLUMNS,
+    rest = [],
+    peek,
+    more;
+  clear(b.grid);
+  b.cards.forEach(function (c) {
+    if (c.keep) room--;
+  });
+  if (rows && room < 0) return false;
+  b.cards.forEach(function (c) {
+    if (!rows || c.keep || room-- > 0) put(b.grid, c.e);
+    else rest.push(c.e);
+  });
+  if (rest.length) {
+    peek = el('div', 'peek');
+    rest.slice(0, COLUMNS).forEach(function (e) {
+      put(peek, e);
+    });
+    more = T('+{n} more on your phone', { n: rest.length });
+    put(b.grid, put(peek, put(el('div', 'more'), el('span', '', more))));
+  }
+  return true;
+}
+function fitMenu(b) {
+  var rows = Math.ceil(b.cards.length / COLUMNS),
+    ok;
+  deal(b, 0);
+  ok = shrink(SMALLEST);
+  while (!ok && --rows > 0) ok = deal(b, rows) && fits();
+  if (!ok) {
+    // Votes for more games than that: a small card is better than a vote nobody sees.
+    rows = 0;
+    while (!deal(b, ++rows));
+  }
+  if (rows < b.cards.length / COLUMNS) shrink(ok ? SMALLEST : 0.3);
+  // Voters by name if there's room, or only their icons, large or small.
+  [].forEach.call(b.grid.querySelectorAll('.votes'), function (e) {
+    ['votes', 'votes crowd', 'votes crowd small'].some(function (look) {
+      e.className = look;
+      return e.scrollHeight <= e.clientHeight && e.scrollWidth <= e.clientWidth;
+    });
+  });
+}
+
 function menu(v, m) {
   var grid = el('div', 'tiles'),
-    side = el('div', 'joinbox'),
+    players = el('div'),
     els = {},
     ids = [],
     q,
     i = 0,
     w = v.result && v.result.id;
-  m.className = 'side';
+  m.className = 'menu';
+  players.id = 'players';
+  board = { grid: grid, cards: [] };
   v.menu.forEach(function (g) {
     var c = el('div', 'card' + (g.off ? ' off' : '')),
-      t = el('div', 'txt'),
-      vs = g.votes.length ? el('div', 'votes') : null;
+      about = put(
+        el('div', 'about'),
+        el('div', 'sub', g.off ? (g.min > 1 ? T('Needs {n} players', { n: g.min }) : T('Needs 1 player')) : g.sub)
+      ),
+      vs = g.votes.length && !g.off ? el('div', 'votes') : null;
     c.style.background = g.color;
     els[g.id] = c;
+    board.cards.push({ e: c, keep: g.votes.length || g.id === 'random' || g.id === w });
     if (!g.off && g.id !== 'random') ids.push(g.id);
-    g.votes.forEach(function (p) {
-      put(vs, pill('v', p));
-    });
+    if (vs) {
+      // In place of the blurb, which keeps its space: voting doesn't move anything.
+      about.className += ' voted';
+      g.votes.forEach(function (p) {
+        put(vs, pill('v', p));
+      });
+    }
     put(
       c,
+      g.fans && g.fans.length ? fans(g.fans, v.heartCount) : null,
       icon(g.id),
-      put(t, el('div', 'name', g.name), el('div', 'sub', g.off ? T('Needs {n} players', { n: g.min }) : g.sub), vs)
+      put(el('div', 'txt'), el('div', 'name', g.name), put(about, vs))
     );
-    if (g.fans && g.fans.length) put(c, fans(g.fans));
-    put(grid, c);
   });
-  put(side, el('div', 'jt', T('Join in')));
   if (v.qr) {
-    q = el('img');
+    q = el('img', 'scan');
     q.src = v.qr;
-    put(side, q);
   }
-  put(
-    side,
-    el('div', 'ju', v.url),
-    el('div', 'jc', v.code),
-    el('div', 'jt', v.result ? '' : v.voting ? T('Last votes!') : T('Vote on your phone'))
-  );
-  put(m, grid, side);
+  put(m, grid, put(el('div', 'bottom'), players, q));
   function light(id) {
     ids.concat(['random', w]).forEach(function (k) {
       if (els[k]) els[k].className = 'card ' + (k === id ? 'lit' : 'dim');
@@ -232,6 +384,9 @@ function menu(v, m) {
     return;
   }
   spin = setInterval(function () {
+    var on = ids.filter(function (k) {
+      return els[k].parentNode === grid; // on the TV, and not fading out
+    });
     i++;
     if (i > 14) {
       clearInterval(spin);
@@ -239,7 +394,7 @@ function menu(v, m) {
       tone(784, 0.4);
       return;
     }
-    light(ids[i % ids.length]);
+    light(on[i % on.length]);
     tone(300 + i * 25, 0.06);
   }, 140);
 }
@@ -250,9 +405,13 @@ function rowList(rows) {
   rows.forEach(function (r) {
     b = put(
       el('div', 'row'),
-      put(el('span'), face(r), document.createTextNode(r.name)),
-      r.wins ? el('i', '', r.wins > 1 ? T('{n} wins', { n: r.wins }) : T('1 win')) : r.tag ? el('i', '', r.tag) : null,
-      el('b', '', r.score)
+      put(el('span', 'who'), bareIcon(r, true), nameText(r)),
+      r.wins
+        ? el('i', 'mid', r.wins > 1 ? T('{n} wins', { n: r.wins }) : T('1 win'))
+        : r.tag
+          ? el('i', 'mid', r.tag)
+          : null,
+      el('b', 'mid', r.score)
     );
     b.style.background = r.color;
     put(a, b);
@@ -271,9 +430,11 @@ function draw(v) {
     i;
   clearInterval(replay);
   clearInterval(spin);
-  arena = null;
+  arena = board = null;
+  $('chips').style.display = v.menu ? 'none' : ''; // the menu has its own place for them
   $('kicker').textContent = v.kicker || '';
-  $('foot').textContent = v.foot || '';
+  clear($('foot'));
+  if (v.foot) put($('foot'), el('span', '', v.foot.url), el('b', '', v.foot.code));
   m.className =
     (v.reveal ? 'reveal ' : '') + (v.drawing || v.lobby ? 'side ' : '') + (n > 6 ? 'many' : n === 2 ? 'duo' : '');
   if (v.choose) {
@@ -324,8 +485,7 @@ function draw(v) {
       put(el('div', 'half'), cv),
       put(el('div', 'half'), t, v.note ? el('div', 'note', v.note) : null, n ? options(v) : null)
     );
-    k = Math.min(cv.clientWidth, m.clientHeight); // never taller than the space there is
-    cv.style.width = cv.style.height = k + 'px';
+    fitPicture(m);
     if (n) strokes(cv, v.drawing);
     else {
       strokes(cv, v.drawing, 0);
@@ -403,6 +563,7 @@ function relabel() {
   kept = arena;
   $('quiet').textContent = T('Sound is off: click, or press OK');
   $('over').textContent = T('Reconnecting…');
+  showFull();
   showTime();
 }
 var net = connect(openTv, function (msg) {
@@ -444,7 +605,7 @@ var net = connect(openTv, function (msg) {
   if (key !== prev) {
     prev = key;
     prevDone = 99;
-    chips(c);
+    chips(c, v.menu);
     draw(v);
     kept = null;
     again = true;
@@ -454,7 +615,7 @@ var net = connect(openTv, function (msg) {
       tone(784, 0.5, 2.2);
     } else tone(440, 0.12);
   }
-  chips(c);
+  chips(c, v.menu);
   if (again) fit();
 });
 
@@ -462,7 +623,7 @@ function showTime() {
   var s = net.left(),
     t = $('timer');
   t.textContent = s === null ? '' : s === 'II' ? T('PAUSED') : s;
-  t.className = s !== null && s <= 10 ? 'low' : '';
+  t.className = s === 'II' ? 'paused' : s !== null && s <= 10 ? 'low' : '';
   if (s !== lastSec && s > 0 && s <= 5) tone(880, 0.08);
   lastSec = s;
 }

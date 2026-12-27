@@ -93,6 +93,7 @@ const rooms = openRooms({
   keeper,
   defaults: process.env.BETS === '0' ? { bets: false } : {},
   speed: +process.env.SPEED || 1,
+  config: CONFIG,
 });
 if (!process.env.ROOMS) rooms.adopt(path.join(__dirname, 'state.json'), path.join(__dirname, 'history.jsonl'));
 rooms.setClientVersion(newestChange(PUBLIC));

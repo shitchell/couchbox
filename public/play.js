@@ -141,6 +141,7 @@ function settingsModal(v) {
   if (!v.settings) return null;
   function item(o, type) {
     function set(value) {
+      if (type === 'full') return full.toggle();
       net.send({ t: type, id: o.id, value: value });
     }
     if (o.options || o.many)
@@ -168,6 +169,7 @@ function settingsModal(v) {
   }
   var parts = [btn('ghost', T('Change my name, icon or color'), openProfile)],
     people = v.settings.people || [];
+  if (full.can()) parts.push(item({ label: T('Full screen'), on: full.on() }, 'full'));
   v.settings.mine.forEach(function (o) {
     parts.push(item(o, 'prefer'));
   });

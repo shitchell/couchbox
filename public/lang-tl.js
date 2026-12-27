@@ -8,6 +8,10 @@ WORDS.tl = {
   Close: 'Isara',
   Cancel: 'Cancel',
 
+  // ---- fullscreen.js
+  'Full screen': 'Full screen',
+  'Full screen doesn’t work here': 'Ayaw mag-full screen dito',
+
   // ---- history.js: you and one other player, each with a number after it
   'You read their mind': 'Nabasa mo ang isip niya',
   'They read yours': 'Nabasa niya ang isip mo',
@@ -152,9 +156,8 @@ WORDS.tl = {
   // ---- tv.js
   'D##the dealer': 'D',
   'Needs {n} players': 'Kailangan ng {n} player',
-  'Join in': 'Sali na',
-  'Last votes!': 'Last votes na!',
-  'Vote on your phone': 'Mag-vote sa phone n’yo',
+  'Needs 1 player': 'Kailangan ng 1 player',
+  '+{n} more on your phone': '+{n} pa sa phone n’yo',
   'Scan, or go to': 'Mag-scan, o pumunta sa',
   'and enter': 'at i-enter ang',
   'Which game is this?': 'Aling game ito?',

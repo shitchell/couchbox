@@ -2,17 +2,34 @@
 var arena = null;
 var kept = null; // the arena from before a change of language: while paused, no new positions come
 
+// A map, photo, drawing or arena is as tall as the space there is, also when full screen changes that.
+function fitPicture(m) {
+  var e = m.querySelector('.map, .photo, .arena, .half canvas'),
+    h = m.clientHeight,
+    w = h;
+  if (!e) return;
+  document.documentElement.style.fontSize = '1vw'; // fit() starts there too
+  e.style.width = '';
+  if (e.className === 'arena') w = Math.min(m.clientWidth, (h * 16) / 9);
+  else if (e.className === 'photo') w = 0;
+  else if (e.className !== 'map') w = h = Math.min(e.clientWidth, h);
+  if (w) e.style.width = w + 'px';
+  e.style.height = h + 'px';
+}
+// Before tv.js does the same for fit(), which makes the text next to it smaller.
+window.addEventListener('resize', function () {
+  fitPicture($('main'));
+});
+
 function openArena(v, m) {
   var cv = el('canvas', 'arena'),
     names = {};
   cv.width = 960;
   cv.height = 540;
-  cv.style.height = m.clientHeight + 'px';
-  cv.style.width = Math.min(m.clientWidth, (m.clientHeight * 16) / 9) + 'px';
   v.who.forEach(function (p) {
     names[p.id] = p;
   });
-  put(m, cv);
+  fitPicture(put(m, cv));
   arena = {
     x: cv.getContext('2d'),
     who: names,

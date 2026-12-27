@@ -232,7 +232,7 @@ async function bare(page, plain = []) {
   });
   const { games } = require('../games'),
     { LANGUAGES } = require('../games/say'),
-    whole = [...Object.keys(require('../public/avatars')), 'A', 'K', 'Q', 'J'],
+    whole = [...Object.keys(require('../public/avatars')), 'A', 'K', 'Q', 'J', 'H'], // cards, and the letter tv.js measures
     names = ['Couchbox', ...Object.values(LANGUAGES), ...Object.values(games).map(g => g.name), ...plain];
   let s = found;
   for (let before; before !== s;) s = (before = s).replace(/⟦[^⟦⟧]*⟧/g, ' '); // one inside another, too

@@ -7,7 +7,8 @@ const menu = require('./menu'),
   people = require('./people'),
   bots = require('./bots'),
   { ROOM, MINE, show } = require('./settings'),
-  short = c => c.url.replace(/^https?:\/\//, '');
+  short = c => c.url.replace(/^https?:\/\//, ''),
+  bar = c => ({ url: short(c), code: c.S.code }); // the strip along the bottom of the TV
 exports.tv = c => {
   if (c.S.screen === 'lobby')
     return {
@@ -27,9 +28,8 @@ exports.tv = c => {
       kicker: say('Pick a game!'),
       ...menu.tv(c),
       chips: c.all.map(p => ({ ...who(p), name: p.name + '  ' + num(p.bank), done: c.isOn(p), off: !c.isOn(p) })),
-      code: c.S.code,
-      url: short(c),
       qr: c.qr,
+      foot: bar(c),
     };
   if (c.S.screen === 'final') {
     const r = rows(c),
@@ -58,13 +58,19 @@ exports.tv = c => {
         ...(c.g.practice ? [say('Just practice: bots played, so points weren’t kept')] : []),
         ...(c.S.results || []),
       ],
-      foot: say('Join in: {url}  code {code}', { url: short(c), code: c.S.code }),
+      foot: bar(c),
     };
   }
   const g = c.games[c.S.gameId];
   if (c.g.phase === 'intro')
-    return { kicker: say('How to play'), title: g.name, lines: g.rules, ...(bets.isOpen(c) ? bets.tv(c) : {}) };
-  return { ...g.tv(c), foot: short(c) + '  ·  ' + c.S.code };
+    return {
+      kicker: say('How to play'),
+      title: g.name,
+      lines: g.rules,
+      foot: bar(c),
+      ...(bets.isOpen(c) ? bets.tv(c) : {}),
+    };
+  return { ...g.tv(c), foot: bar(c) };
 };
 exports.phone = (c, p) => {
   const v = view(c, p),

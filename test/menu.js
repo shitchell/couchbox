@@ -93,5 +93,13 @@ assert.deepEqual(menu.phone(w.c, w.all[0]).favs, ['poker']);
 menu.open(w.c);
 assert.equal(first(onPhone())[0], 'poker');
 assert.equal(onTv().at(-1).id, 'random');
+// The number of hearts is only for the TV when config.json says so.
+for (const [config, want] of [
+  [undefined, false],
+  [{}, false],
+  [{ heartCount: false }, false],
+  [{ heartCount: true }, true],
+])
+  assert.equal(menu.tv({ ...w.c, config }).heartCount, want);
 console.log('PASS');
 process.exit(0);

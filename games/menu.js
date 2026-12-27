@@ -16,10 +16,11 @@ exports.open = c => {
   // Phones keep this order while the menu is up, so cards don't jump under your thumb; the TV re-sorts as hearts come in.
   c.S.menu = { votes: {}, deadline: 0, result: null, order: ranked(c) };
 };
+exports.tooFew = n => (n > 1 ? say('That one needs {n} players', { n }) : say('That one needs 1 player'));
 exports.vote = (c, p, id) => {
   const m = c.S.menu;
   if (m.result) return;
-  if (!okay(c, id)) return c.games[id] ? say('That one needs {n} players', { n: c.games[id].min }) : undefined;
+  if (!okay(c, id)) return c.games[id] ? exports.tooFew(c.games[id].min) : undefined;
   m.votes[p.id] = id;
   if (!m.deadline) m.deadline = c.now + (WAIT * 1000) / c.speed;
 };
@@ -71,7 +72,7 @@ exports.tv = c => {
       fans: fansOf(c, x.id).map(who),
     })),
     result: m.result || null,
-    voting: !!m.deadline,
+    heartCount: !!(c.config && c.config.heartCount),
   };
 };
 exports.phone = (c, p) => {
@@ -87,7 +88,7 @@ exports.phone = (c, p) => {
     cards: cards(c, order).map(x => ({
       id: x.id,
       name: x.name,
-      sub: x.off ? say('Needs {n} players', { n: x.min }) : x.sub,
+      sub: !x.off ? x.sub : x.min > 1 ? say('Needs {n} players', { n: x.min }) : say('Needs 1 player'),
       color: x.color,
       on: x.id === mine,
       off: x.off,

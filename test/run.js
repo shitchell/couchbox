@@ -55,6 +55,7 @@ const jobs = [
     ? []
     : [
         ...[
+          'tv-menu',
           'horn',
           'stick',
           'maze-stick',
@@ -71,6 +72,7 @@ const jobs = [
           'blank',
           'locate',
           'language-ui',
+          'fullscreen',
           'mixed',
           'longer',
         ].map(t => job('touch ' + t, [t])),

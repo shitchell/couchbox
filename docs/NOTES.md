@@ -17,6 +17,7 @@
 | `geo/` | Pin Drop's maps and photos, cached for 24h in `geo-cache/` and shared by rooms playing the same area. `country.js` guesses countries |
 | `net.js` | Picking an address, and spotting phones on the TV's network |
 | `public/tv*.js`, `public/play*.js` | Draw whatever `screens.js` describes. `common.*`, `icons.js` and `avatars.js` are used by both |
+| `public/fullscreen.js` | Full screen: the TV's button, the switch on phones, and going back after a reload |
 | `public/keep.js`, `public/history.js` | What the phone remembers, and working out how you've done against people |
 
 A room's state is plain JSON in `rooms/CODE.json`, so code can be swapped and the server restarted mid-round. A room pauses itself when everyone has
@@ -94,6 +95,9 @@ We only ask when a player hasn't said and the host hasn't either. `IP_LOOKUP` se
 - Saving a file in `games/`, or a folder in it, swaps the rules in place, and `public/` reloads every screen without losing drafts or scores. Other files need a
   restart. If a save doesn't load, the old code keeps running and the log shows `!!`.
 - While people are playing, work in a second copy and move it over between games.
+- **Full screen** works on plain http too, but not on an iPhone (only videos can), so it isn't offered there. Nor on an iPad as a controller: swiping down ends it.
+  We don't suggest *Add to Home Screen* instead: on an iPhone the icon gets its own localStorage, so whoever opens it is a new player without points or history.
+  Installing as an app on Android needs https, so there's no web app manifest either.
 - **The TV browser may be ancient** (built for a 2017 Samsung: Chrome 47). Everything in `public/*.js`, `tv.css` and `common.css` is ES5 with no CSS grid,
   gap, variables or clamp. The linter and `test/content.js` check.
 
@@ -186,7 +190,7 @@ and `crew.js` makes that so: nothing else starts or stops one. So a restart, an 
 ## Settings
 
 - `config.json`: `url` null means this machine's own address, for hosting at home. Hosted elsewhere, set the public one, e.g. `https://games.example.com`;
-  on https, Pin Drop also offers phone GPS.
+  on https, Pin Drop also offers phone GPS. `heartCount: true` shows how many hearts a game has next to the faces on the TV. Changes need a restart.
 - Environment: `PORT` (port 80 needs root or `CAP_NET_BIND_SERVICE`), `ROOMS`, `GEO_DIR`, `CONFIG`; for tests, `SPEED`, `BETS=0`, `PRETEND=1` and `IP_LOOKUP`.
 - Pin Drop uses OpenStreetMap, Wikimedia Commons and a free IP lookup, with no API keys. Locations are rounded to 0.01 degree first.
   The country guess uses the same lookup (see Languages).

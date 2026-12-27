@@ -70,7 +70,7 @@ function loadState(file, code, log) {
 }
 
 // parts: the hot-reloaded modules from games/index.js (its fields are replaced on reload)
-// release(ws): send a phone back to the join page; admitBot(net, how many are here): {refused: why the host can't add one now} or {by: whose it is, for the limits}; address(code): {url, qr}; geo: the map library, which also guesses countries; defaults: starting values for settings; speed: tests shorten the timers
+// release(ws): send a phone back to the join page; admitBot(net, how many are here): {refused: why the host can't add one now} or {by: whose it is, for the limits}; address(code): {url, qr}; geo: the map library, which also guesses countries; defaults: starting values for settings; speed: tests shorten the timers; config: config.json
 module.exports = function createRoom(options) {
   const {
     code,
@@ -85,6 +85,7 @@ module.exports = function createRoom(options) {
     admitBot = () => ({}),
     defaults = {},
     speed = 1,
+    config = {},
   } = options;
   const S = loadState(file, code, log),
     clients = new Set(), // sockets: {pid} for a phone that joined, {tv: true} for a TV
@@ -148,6 +149,7 @@ module.exports = function createRoom(options) {
       host: host(),
       lead: lead(),
       settings: S.settings,
+      config,
       memory: { of: memory.of, saw },
       games: parts.games,
       geo: map,
@@ -268,7 +270,7 @@ module.exports = function createRoom(options) {
   function startGame(id) {
     const on = playing(),
       { min } = parts.games[id];
-    if (on.length < min) return say('That one needs {n} players', { n: min });
+    if (on.length < min) return parts.menu.tooFew(min);
     for (const p of S.players) p.score = 0;
     Object.assign(S, { gameId: id, screen: 'game', menu: null, pausedAt: 0 });
     S.g = {

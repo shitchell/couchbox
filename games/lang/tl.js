@@ -3,6 +3,7 @@
 module.exports = {
   // ---- room.js, rooms.js: messages to one phone
   'That one needs {n} players': 'Kailangan ng {n} player para diyan',
+  'That one needs 1 player': 'Kailangan ng 1 player para diyan',
   'Something’s off with this phone’s saved player': 'May mali sa naka-save na player sa phone na ’to',
   'Type your name first': 'I-type muna ang pangalan mo',
   'Somebody already has that name': 'May gumagamit na ng pangalang ’yan',
@@ -234,6 +235,7 @@ module.exports = {
   'Tap another to change your vote': 'Mag-tap ng iba para palitan ang vote mo',
   'Everybody votes. Tap your pick!': 'Lahat may vote. I-tap ang gusto mo!',
   'Needs {n} players': 'Kailangan ng {n} player',
+  'Needs 1 player': 'Kailangan ng 1 player',
 
   // ---- games/mindreader.js: Mind Reader
   'How well do you know each other?': 'Gaano n’yo kakilala ang isa’t isa?',
@@ -480,7 +482,6 @@ module.exports = {
   'bank {n}': 'bank {n}',
   'Just practice: bots played, so points weren’t kept':
     'Practice lang: may kasaling bots, kaya hindi na-save ang points',
-  'Join in: {url}  code {code}': 'Sali na: {url}  code {code}',
   'How to play': 'Paano laruin',
   'Leave game': 'Umalis sa game',
   'Jump in': 'Sumali',
