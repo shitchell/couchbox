@@ -57,6 +57,7 @@ function guess(b) {
   return b.pick(rest.length ? rest : list);
 }
 module.exports = {
+  games: ['fib', 'doodle'],
   delay: b => (b.v.draw ? [10, 28] : b.v.input ? [4, 15] : [3, 10]),
   asks(b) {
     if (drawing(b)) return b.v.draw.key;

@@ -59,7 +59,7 @@ function draw(list, weights) {
 }
 
 const same = x => x;
-const asked = c => (c.g.asked = c.g.asked || []); // a game begun by older code has none
+const asked = c => (c.g.asked = c.g.asked || []); // startGame() in room.js doesn't set it
 // Call this for an item that was used without pick().
 const mark = (c, text) => {
   const id = itemId(text);
@@ -87,13 +87,13 @@ exports.pick = (c, list, key = same) => {
 
 // Up to 3 categories to choose from, not the previous one (g.cat) if there's another with something left to ask. One where
 // everybody has seen everything is as unlikely as its best question.
-exports.topics = (c, bank, key) => {
-  const free = fitting(c, unasked(c, bank, key), key),
+exports.topics = (c, pool, key) => {
+  const free = fitting(c, unasked(c, pool, key), key),
     best = {},
     out = [];
   weigh(c, free, key).forEach((w, i) => (best[free[i].cat] = Math.max(best[free[i].cat] || 0, w)));
   const open = Object.keys(best),
-    all = [...new Set(bank.map(x => x.cat))],
+    all = [...new Set(pool.map(x => x.cat))],
     other = cat => cat !== c.g.cat;
   let left = [open.filter(other), open, all.filter(other)].find(l => l.length) || all;
   while (out.length < 3 && left.length) {
@@ -107,16 +107,16 @@ exports.topics = (c, bank, key) => {
   return out;
 };
 // A question from that category, or from any other if it has nothing left (or is gone, after an update). Use the item's cat.
-exports.fromTopic = (c, bank, cat, key) => {
-  const left = fitting(c, unasked(c, bank, key), key),
+exports.fromTopic = (c, pool, cat, key) => {
+  const left = fitting(c, unasked(c, pool, key), key),
     here = left.filter(x => x.cat === cat);
-  return exports.pick(c, here.length ? here : left.length ? left : bank, key);
+  return exports.pick(c, here.length ? here : left.length ? left : pool, key);
 };
 
 // A question from any of these categories, but not the previous one's (g.cat) if there's another with something left to ask.
-exports.fromTopics = (c, bank, cats, key) => {
-  const these = bank.filter(x => cats.includes(x.cat)),
-    list = these.length ? these : bank; // they're gone, after an update
+exports.fromTopics = (c, pool, cats, key) => {
+  const these = pool.filter(x => cats.includes(x.cat)),
+    list = these.length ? these : pool; // they're gone, after an update
   return exports.fromTopic(c, list, exports.topics(c, list, key)[0], key);
 };
 

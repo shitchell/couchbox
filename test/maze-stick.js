@@ -34,10 +34,11 @@ browserTest(
       const t = (a / 180) * Math.PI;
       await touch('touchMove', [from[0] + 34 * Math.cos(t), from[1] - 34 * Math.sin(t)]);
     }
-    await sleep(150);
-    const swept = state().g.b[id];
+    // Pushing the stick doesn't save the room, only the next tick does.
+    const swept = () => state().g.b[id];
+    await until(() => swept().iy < -0.98, 'the top', 2000).catch(() => {});
+    assert(swept().iy < -0.98, 'swept to the top but pointing ' + swept().ix + ', ' + swept().iy);
     await touch('touchEnd');
-    assert(swept.iy < -0.98, 'swept to the top but pointing ' + swept.ix + ', ' + swept.iy);
     // Follow the shortest route by thumb, using only the phone page.
     assert(!(await phone.$('.dash')), 'no dash in the maze');
     const M = require('../games/maze')._,
@@ -61,7 +62,9 @@ browserTest(
         off = tx === cx0 ? x - cx0 : y - cy0;
       let vx = Math.sign(tx - cx0) || -off * 3,
         vy = Math.sign(ty - cy0) || -off * 3;
-      await touch('touchMove', [o[0] + vx * 34, o[1] + vy * 34]);
+      // Never further than the stick's travel, or its center comes along, and can end up right under a spot used again.
+      const far = Math.max(1, Math.hypot(vx, vy));
+      await touch('touchMove', [o[0] + (vx / far) * 34, o[1] + (vy / far) * 34]);
       await sleep(35);
       if (!seen && Date.now() - t0 > 3500) {
         seen = true;

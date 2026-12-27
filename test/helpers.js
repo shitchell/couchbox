@@ -29,8 +29,32 @@ async function until(check, what, ms = 20000) {
   }
 }
 
+// The host moves a game along: starts it from its setup screen, and skips. target: a phase, or a function of the game (S.g).
+// state() reads the room, send(message) is the host's phone. landed(game) runs after each step.
+// One at a time: a phase only changes on the next tick, so a second skip sent meanwhile would end the next one too.
+async function skipTo(state, send, target, landed = () => {}) {
+  const there = typeof target === 'function' ? target : g => g.phase === target,
+    step = g => g.phase + ' ' + g.n;
+  for (let i = 0, g; !there((g = state().g)); i++) {
+    assert(i < 60, 'never got there, stuck in ' + step(g));
+    await send(g.phase === 'setup' ? { t: 'act', a: { go: 1 } } : { t: 'skip' });
+    await until(() => step(state().g) !== step(g), 'the end of ' + step(g), 5000);
+    await landed(state().g);
+  }
+}
+
+// A copy of the whole program, for tests that change files under a running server: every other test's server would notice too.
+function copyOfUs() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-copy-'));
+  for (const f of ['bots', 'games', 'geo', 'public', ...fs.readdirSync(ROOT).filter(f => /\.(js|json)$/.test(f))])
+    fs.cpSync(path.join(ROOT, f), path.join(dir, f), { recursive: true });
+  fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(dir, 'node_modules'));
+  return { dir, remove: () => fs.rmSync(dir, { recursive: true, force: true }) };
+}
+
 // env: BETS=0 leaves out side bets, SPEED shortens the timers. Rooms survive restart(). state() is the only (or a given) room.
-async function startServer(env = {}) {
+// root: where the program is, if it's a copy.
+async function startServer(env = {}, root = ROOT) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-run-')),
     port = await freePort(),
     codes = () => fs.readdirSync(dir).flatMap(f => (/^[A-Z]{4}\.json$/.test(f) ? [f.slice(0, 4)] : []));
@@ -39,7 +63,7 @@ async function startServer(env = {}) {
   const boot = async () => {
     const before = out.length;
     proc = spawn('node', ['server.js'], {
-      cwd: ROOT,
+      cwd: root,
       env: { ...process.env, GEO_DIR: MAP_DIR, IP_LOOKUP: '', ...env, PORT: port, ROOMS: dir },
     });
     proc.stdout.on('data', d => (out += d));
@@ -221,9 +245,12 @@ async function pretend(page) {
 // plain: texts that are fine, such as names of players. Names of games, languages and faces always are.
 async function bare(page, plain = []) {
   const found = await page.evaluate(() => {
+    // The clock's word changes with its next tick, and while it's gone it keeps the last one.
+    if (window.showTime) window.showTime();
     const out = [],
       walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    while (walk.nextNode()) if (!walk.currentNode.parentNode.closest('script')) out.push(walk.currentNode.nodeValue);
+    while (walk.nextNode())
+      if (!walk.currentNode.parentNode.closest('script, #timer:not(.on)')) out.push(walk.currentNode.nodeValue);
     for (const a of ['aria-label', 'placeholder', 'title', 'alt'])
       document.querySelectorAll('[' + a + ']').forEach(e => out.push(e.getAttribute(a)));
     out.push(...Object.keys(window.painted));
@@ -293,6 +320,7 @@ module.exports = {
   assert,
   browserTest,
   choose,
+  copyOfUs,
   findChrome,
   ipService,
   join,
@@ -302,6 +330,7 @@ module.exports = {
   run,
   shot,
   SHOTS,
+  skipTo,
   sleep,
   startServer,
   toucher,

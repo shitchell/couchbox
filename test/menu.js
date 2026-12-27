@@ -53,7 +53,11 @@ for (let i = 0; i < 20; i++) {
 }
 w = world(2);
 assert.equal(english(menu.vote(w.c, w.all[0], 'telephone')), 'That one needs 3 players');
-assert.equal(english(menu.phone(w.c, w.all[0])).cards.find(x => x.id === 'telephone').sub, 'Needs 3 players');
+for (const cards of [menu.phone(w.c, w.all[0]).cards, menu.tv(w.c).menu]) {
+  const sub = id => english(cards.find(x => x.id === id).sub);
+  assert.equal(sub('telephone'), 'Needs 3 players');
+  assert.equal(sub('fib'), english(w.c.games.fib.blurb));
+}
 assert(!w.S.menu.deadline);
 assert.equal(menu.vote(w.c, w.all[0], '__proto__'), undefined);
 assert(!w.S.menu.votes.p0);

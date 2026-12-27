@@ -4,7 +4,6 @@ Small and near first. Take things off when they're done.
 
 ## Near
 
-- **Bet sheet:** "Betting is closed" instead of "Sorry, betting is closed", in both languages.
 - **The phone's bar at the bottom.** Move the bar with the name, horn and points from the top to the bottom, still always in view. Tapping the name opens a small pop-up menu with Settings, History, Sit out,
   Where I'm from and Leave room, instead of going straight to the name and icon sheet. That sheet then only has the name, icon and color: "Where I'm from" and "Leave room" move out of it. To settle first:
   - "Leave room" next to "Leave game" is easy to mix up, so keep them apart, and ask before leaving the room.
@@ -49,12 +48,6 @@ Small and near first. Take things off when they're done.
 
 From a code review on 2026-12-26, best value first.
 
-- **Two tests that fail by themselves,** not because the machine is busy. `maze-stick` drags the joystick's center under a spot it uses again, and can read a direction that's 200 ms old. `mixed` sends "skip" until
-  the phase changes, so one too many can end the next phase: wait for each to land, in one shared helper (`regressions` and `seen` already do, `language-ui` doesn't).
-- **Faster tests:** they mostly wait for game clocks. 20 at once, at most 7 of them in a browser, took 173 seconds instead of 314.
-- **Holes in the checks:** a new pool isn't looked at by `test/content.js`, and a new game without a bot brain can pass because another game's brain answers for it.
-- **Restarts:** a new language or player icon needs one, and nothing says so.
-- **Phone redraws:** `play.js` lists which fields need one, so a new control can be forgotten. List what to ignore instead.
 - When next touched: the setup screens of four games share most of their code; tests build a game's context by hand in 16 places; code for rooms from before 2026-12-26 can go; rooms at home never expire.
 
 ## Later

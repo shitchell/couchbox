@@ -3,7 +3,8 @@
 const { assert, run, startServer, TOWN, until } = require('./helpers'),
   connect = require('../bots/client'),
   play = require('../bots/random'),
-  startBots = require('../bots/bots');
+  startBots = require('../bots/bots'),
+  brains = require('../bots/brains');
 const { games } = require('../games'),
   SPEED = 12,
   id = process.argv[2];
@@ -32,6 +33,17 @@ run(async cleanup => {
   cleanup.push(() => bots.stop());
   const list = [...bots.players];
   await until(() => list.every(p => p.client.me) && bots.board.v, 'the bots');
+  // Which brains answered during the game. One that isn't for it could be right by accident, and hide that nobody plays it.
+  const strangers = new Set();
+  for (const brain of brains.filter(x => x.games.length && !x.games.includes(id)))
+    for (const how of ['answer', 'steer']) {
+      const real = brain[how];
+      if (real)
+        brain[how] = b => {
+          if (server.state().screen === 'game') strangers.add(brain.games.join(' and '));
+          return real(b);
+        };
+    }
   const shown = {},
     sent = {};
   for (const { client } of list) {
@@ -52,6 +64,7 @@ run(async cleanup => {
     for (const { client } of list) for (const k of ASKS) if (client.v[k]) shown[k] = true;
     await new Promise(r => setTimeout(r, 10));
   }
+  assert(!strangers.size, 'answered by the brain for another game: ' + [...strangers]);
   for (const k of Object.keys(shown)) assert(sent[k], 'the bots never answered: ' + k);
   assert(id === 'poker' || Object.keys(shown).length, 'the bots were never asked anything');
   assert(!server.log().includes('!!'), server.log());

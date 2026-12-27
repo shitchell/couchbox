@@ -30,6 +30,7 @@ const setup = v => (v.picks || []).some(x => x.key === 'cats') && (v.buttons || 
   subject = v => (/^Guess what (.+) will pick$/.exec(v.note) || [])[1];
 const act = x => ({ t: 'act', a: { pick: x.pick, q: x.q } });
 module.exports = {
+  games: ['mindreader'],
   asks({ v }) {
     if (setup(v)) return 'mind setup'; // only when there's no person to choose
     if (!v.options || !v.options.length) return;

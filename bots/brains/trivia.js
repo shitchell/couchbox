@@ -1,5 +1,5 @@
-// Brain Freeze: knows the question bank, but how often it remembers the answer, and how fast, depends on its skill.
-const bank = require('../../games/trivia-questions'),
+// Brain Freeze: knows the question pool, but how often it remembers the answer, and how fast, depends on its skill.
+const pool = require('../../games/trivia-questions'),
   taste = require('../taste');
 const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
 // How often it should be right, all in all: 50% easy, 70% normal, 90% hard, and everybody has better and worse topics.
@@ -8,7 +8,7 @@ const accuracy = (skill, name, cat) => clamp(0.36 + 0.57 * skill + (taste(name, 
 // options: the phone's buttons; the ones a 50/50 crossed out are `mine`. Returns the one to press.
 function choose(question, options, skill, name, random = Math.random) {
   const open = options.filter(x => !x.mine),
-    known = bank.find(x => x.q === question),
+    known = pool.find(x => x.q === question),
     right = known && open.find(x => x.label === known.a),
     guess = open[Math.floor(random() * open.length)];
   if (!right) return guess;
@@ -25,6 +25,7 @@ function wager(cat, skill, name, random = Math.random) {
 const topic = v => v.title === 'You pick the category!',
   wagering = v => v.options[0].q === 'wager';
 module.exports = {
+  games: ['trivia'],
   // Other games' buttons have a note above them, or no q.
   asks({ v }) {
     if (!v.options || !v.options.length) return;

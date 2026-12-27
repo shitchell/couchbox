@@ -38,6 +38,7 @@ const button = (v, key) => (v.buttons || []).find(x => x.send && x.send.a && x.s
   setup = v => v.picks && v.picks[0].key === 'kind' && button(v, 'go'),
   hand = b => (/Hand \d+/.exec((b.board.v && b.board.v.kicker) || '') || [])[0];
 module.exports = {
+  games: ['poker'],
   asks(b) {
     const { v } = b;
     if (setup(v)) return 'poker setup';

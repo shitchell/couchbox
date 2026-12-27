@@ -273,6 +273,22 @@ function showHearts(list) {
 }
 var me = {};
 var colors = []; // [{color, taken}]
+// What draw() shows outside the main area, or keeps up to date in place. Anything else redraws the main area when it changes, so
+// a new control can't be forgotten. If one is there that changes all the time and is drawn elsewhere, add it: a redraw takes the
+// joystick from under a thumb and closes the keyboard (test/redraw.js).
+var APART = ['me', 'score', 'colors', 'ctl', 'settings', 'shop', 'favs', 'horn', 'bet', 'near'];
+function mainPart(v) {
+  return JSON.stringify(
+    Object.keys(v)
+      .filter(function (k) {
+        return v[k] != null && APART.indexOf(k) < 0;
+      })
+      .sort() // the server doesn't always send them in the same order
+      .map(function (k) {
+        return [k, v[k]];
+      })
+  );
+}
 function draw(v) {
   var m, c;
   me = v.me || {};
@@ -319,25 +335,7 @@ function draw(v) {
   // Rebuild the main area only when its content changed, so typing and drawing survive.
   if (v.join && nearCode) fillNear(v.near);
   if (!v.join) nearCode = null;
-  var key = JSON.stringify([
-    v.join,
-    v.title,
-    v.note,
-    v.input,
-    v.draw,
-    v.options,
-    v.buttons,
-    v.kick,
-    v.stick,
-    v.map,
-    v.locate,
-    v.picks,
-    v.news,
-    v.cards,
-    v.sling,
-    v.swipe,
-    v.poker,
-  ]);
+  var key = mainPart(v);
   if (key === shown) return;
   shown = key;
   pad = null;

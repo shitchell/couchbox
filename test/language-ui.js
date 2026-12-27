@@ -1,6 +1,18 @@
 // Real pages in two languages: the join screen, changing it in the middle of things, the TV's, and where people are from.
 // Taglish here is English in brackets (see pretend() in helpers.js), so what isn't translated shows.
-const { assert, bare, browserTest, choose, crookedRows, join, PHONE, sleep, spills, until } = require('./helpers');
+const {
+  assert,
+  bare,
+  browserTest,
+  choose,
+  crookedRows,
+  join,
+  PHONE,
+  skipTo,
+  sleep,
+  spills,
+  until,
+} = require('./helpers');
 const PH = { ...PHONE, locale: 'fil-PH' },
   SMALL = { ...PHONE, viewport: { width: 320, height: 568 } };
 // Everything you can be in the middle of, drawn without a server: the language changes and nothing is lost.
@@ -152,7 +164,8 @@ browserTest(
     // Everything on the page is in Taglish, and fits.
     async function allTaglish(page, what, plain = names) {
       assert.equal(await language(page), 'tl', what);
-      assert.deepEqual(await bare(page, plain), [], what);
+      const found = await bare(page, plain);
+      assert(!found.length, what + ', not in Taglish: ' + found.join(' / '));
     }
     async function fits(page, what) {
       const bad = [...(await spills(page)), ...(await crookedRows(page))];
@@ -390,6 +403,7 @@ browserTest(
     await say(phone, { t: 'start', game: 'brawl' });
     await phone.tap('#ctl >> text=Skip ahead');
     await until(() => server.state(code).g && server.state(code).g.phase === 'fight', 'the round');
+    await tv.waitForFunction(() => arena && arena.b); // the first positions
     await phone.tap('#ctl >> text=Pause');
     await tv.waitForSelector('#timer:has-text("⟦PAUSED⟧")');
     await sleep(300);
@@ -410,12 +424,11 @@ browserTest(
     ]) {
       await say(phone, { t: 'start', game });
       await until(() => server.state(code).gameId === game && server.state(code).g, game);
-      for (let i = 0; server.state(code).g.phase !== phase; i++) {
-        assert(i < 60, game + ' never got to ' + phase + ' but ' + server.state(code).g.phase);
-        if (server.state(code).g.phase === 'setup') await say(phone, { t: 'act', a: { go: 1 } });
-        else await say(phone, { t: 'skip' });
-        await sleep(150);
-      }
+      await skipTo(
+        () => server.state(code),
+        m => say(phone, m),
+        phase
+      );
       await say(phone, { t: 'pause' }); // or somebody could be out before we've looked
       await sleep(400);
       await allTaglish(tv, game + ' on the TV', [...names, address]);

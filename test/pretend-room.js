@@ -1,7 +1,8 @@
 // For tests: real rooms without a server, sockets or real time. Time stands still until wait().
-const { english } = require('./helpers'),
+const { english, MAP_DIR } = require('./helpers'),
   createRoom = require('../room'),
   parts = require('../games'),
+  play = require('../bots/random'),
   assert = require('assert'),
   fs = require('fs'),
   os = require('os'),
@@ -85,4 +86,46 @@ function open(code, options = {}) {
   };
   return r;
 }
-module.exports = { dir, logs, open, parts };
+
+// Plays every game to the end, with a TV and four people who answer most things. What each screen shows is for whoever calls this to
+// collect: from parts.screens, or with watch(game, crowd), called after every step.
+const WORDY = ' says something long enough to need two lines';
+function playAll(names, watch = () => {}) {
+  process.env.GEO_DIR = process.env.GEO_DIR || MAP_DIR;
+  const maps = require('../geo'); // only now: it looks at GEO_DIR as it starts
+  let n = 0;
+  for (const [i, game] of Object.keys(parts.games).entries()) {
+    const r = open('BCD' + 'FGHJKLMNPQRST'[i], { geo: { open: () => maps.open({ key: maps.latest() }) }, speed: 1 });
+    r.tv();
+    const crowd = names.map(name => r.join(name)),
+      [host] = crowd;
+    r.wait();
+    host.say({ t: 'menu' });
+    r.wait();
+    crowd[1].say({ t: 'vote', game });
+    r.wait();
+    host.say({ t: 'start', game });
+    for (let i = 0; r.state().screen === 'game'; i++) {
+      assert(i < 6000, game + ' never ends');
+      const { phase } = r.g();
+      if (phase === 'setup' && i > 3) host.act({ go: 1 });
+      else if (i % 5 === 0)
+        for (const c of crowd) {
+          if (Math.random() < 0.2) continue; // so waiting and running out of time come up too
+          const { input, stick, swipe, ...v } = c.view;
+          if (input) c.act({ key: input.key, text: (n++ + ' ' + c.me.name + WORDY).slice(0, input.max) });
+          play({ v, name: c.me.name, send: c.say });
+          if (stick) c.say({ t: 'j', x: Math.random() - 0.5, y: Math.random() - 0.5 });
+          if (swipe) c.say({ t: 'j', x: 0, y: Math.random() < 0.5 ? 1 : -1 });
+        }
+      r.frame(0.1);
+      r.wait(i % 40 === 39 ? 30000 : 1000);
+      watch(game, crowd);
+    }
+    r.wait();
+    for (const c of crowd) c.leave();
+    const failed = logs.filter(l => l.startsWith('!!'));
+    assert(!failed.length, failed[0]);
+  }
+}
+module.exports = { dir, logs, open, parts, playAll };

@@ -38,7 +38,7 @@ WORDS.tl = {
   '{n} points': '{n} points',
   'Could win {n}': 'Pag nanalo: +{n}',
   'Change bet': 'Palitan ang bet',
-  'Sorry, betting is closed': 'Sorry, sarado na ang betting',
+  'Betting is closed': 'Sarado na ang betting',
   'Place bet': 'Mag-bet',
 
   // ---- play-controls.js
@@ -163,8 +163,6 @@ WORDS.tl = {
 
   // ---- tv.js
   'D##the dealer': 'D',
-  'Needs {n} players': 'Kailangan ng {n} player',
-  'Needs 1 player': 'Kailangan ng 1 player',
   '+{n} more on your phone': '+{n} pa sa phone n’yo',
   'Scan, or go to': 'Mag-scan, o pumunta sa',
   'and enter': 'at i-enter ang',

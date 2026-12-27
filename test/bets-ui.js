@@ -288,7 +288,7 @@ browserTest(async ({ server, browser, open, phone, tv, state }) => {
   // Time runs out: said at once, and gone after a second and a half. What was placed still counts, and it says so.
   const start = Date.now();
   await p.show(view({ bet: null }));
-  assert(/Sorry, betting is closed.*60 on Zoe!/.test(await text()), await text());
+  assert(/Betting is closed.*60 on Zoe!/.test(await text()), await text());
   await shot(p, 'bets-ui-closed');
   await p.show(view({ bet: null, note: 'more news' }));
   await p.waitForSelector('.sheet', { state: 'detached' });
@@ -300,16 +300,16 @@ browserTest(async ({ server, browser, open, phone, tv, state }) => {
   await openSheet();
   await p.tap('.picks >> text=Zoe');
   await p.show(view({ bet: { ...BET, id: 'g 3' } }));
-  assert(/Sorry/.test(await text()));
+  assert(/Betting is closed/.test(await text()));
   await p.tap('.sheet > .ghost');
   await openSheet();
   assert.equal(await p.locator('.picks .on').count(), 0);
   // The server says it was too late, before the next view.
   await p.evaluate(() => window.sock.onmessage({ data: '{"t":"late"}' }));
-  assert(/Sorry/.test(await text()));
+  assert(/Betting is closed/.test(await text()));
   await sleep(2100);
   await p.evaluate(() => window.sock.onmessage({ data: '{"t":"late"}' }));
-  assert(!(await sheet()) && /Sorry/.test(await p.textContent('#toast')), 'without the sheet: a message');
+  assert(!(await sheet()) && /Betting is closed/.test(await p.textContent('#toast')), 'without the sheet: a message');
   // Another sheet isn't touched by any of this.
   await p.show(view({ settings: { mine: [] }, bet: { ...BET, id: 'g 3' } }));
   await p.tap('text=Settings');
@@ -403,7 +403,7 @@ browserTest(async ({ server, browser, open, phone, tv, state }) => {
   await tv.waitForSelector('#bets:has-text("1")');
   assert(!/300/.test(await tv.textContent('body')), 'it’s a secret');
   await phone.evaluate(() => net.send({ t: 'skip' }));
-  await phone.waitForSelector('text=Sorry, betting is closed');
+  await phone.waitForSelector('text=Betting is closed');
   await until(() => state().players[0].bank === 1700, 'the stake', 3000);
   await phone.waitForSelector('.sheet', { state: 'detached', timeout: 3000 });
 });

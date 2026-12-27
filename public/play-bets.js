@@ -76,7 +76,7 @@ function bettingClosed() {
     }, mine.secs * 1000);
   }
   return {
-    title: T('Sorry, betting is closed'),
+    title: T('Betting is closed'),
     note: mine.mine, // that one counts
     buttons: [],
     live: function () {
@@ -174,7 +174,7 @@ function betForm(b) {
 }
 // The server says a bet came too late.
 function betWasLate() {
-  if (modal !== betSheet) return toast(T('Sorry, betting is closed'), 'bad');
+  if (modal !== betSheet) return toast(T('Betting is closed'), 'bad');
   if (sheet.closed) return;
   bettingClosed();
   drawModal();

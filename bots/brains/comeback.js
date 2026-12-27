@@ -15,6 +15,7 @@ const funny = (b, text) =>
       (board(b).chips || []).some(x => text.includes(x.name)) +
       Math.random() * 3;
 module.exports = {
+  games: ['comeback'],
   delay: b => (b.v.input ? [4, 14] : [2.5, 8]),
   asks(b) {
     if (writing(b)) return b.v.input.key;

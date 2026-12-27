@@ -64,6 +64,7 @@ function choose(p, s, room = 150) {
 }
 const setup = v => (v.picks || []).some(x => x.key === 'edges') && (v.buttons || []).find(x => x.send.a && x.send.a.go);
 module.exports = {
+  games: ['snake'],
   // Only when there's no person to choose the speed and the edges.
   delay: [3, 8],
   asks: b => (setup(b.v) ? 'snake setup' : undefined),

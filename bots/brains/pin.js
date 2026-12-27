@@ -52,6 +52,7 @@ function drop(target, skill, random = Math.random) {
 const start = v =>
   v.picks && v.picks[0].key === 'theme' && (v.buttons || []).find(x => x.send && x.send.a && x.send.a.go);
 module.exports = {
+  games: ['pin'],
   asks({ v, mem }) {
     if (start(v)) return 'pin setup';
     if (v.locate) return (mem.located || 0) < GIVE_UP ? 'pin locate ' + v.locate.guess : undefined;

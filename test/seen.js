@@ -1,5 +1,5 @@
 // What each person has seen: written down per room, carried between rooms by their phone, and never trusted blindly.
-const { assert, ROOT, run, sleep, startServer, until } = require('./helpers'),
+const { assert, ROOT, run, skipTo, sleep, startServer, until } = require('./helpers'),
   { itemId, createMemory, MAX } = require('../seen'),
   fs = require('fs'),
   os = require('os'),
@@ -136,13 +136,15 @@ run(async cleanup => {
     host.say({ t: 'start', game: 'fib' });
     await until(() => g(), 'the game');
     const ids = new Set();
-    while (g().phase !== 'reveal' || g().n < n) {
-      const was = g().phase + g().n;
-      host.say({ t: 'skip' });
-      await until(() => g().phase + g().n !== was, 'the skip to land', 5000);
-      if (g().phase === 'lie') ids.add(g().asked.at(-1));
-      await sleep(250); // on screen for a tick
-    }
+    await skipTo(
+      () => s.state(code),
+      host.say,
+      g => g.phase === 'reveal' && g.n >= n,
+      async g => {
+        if (g.phase === 'lie') ids.add(g.asked.at(-1));
+        await sleep(250); // on screen for a tick
+      }
+    );
     return [...ids];
   };
 

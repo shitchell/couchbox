@@ -1,5 +1,5 @@
 // Bugs found in review, kept fixed. Each block says what used to happen.
-const { assert, run, sleep, startServer, until } = require('./helpers'),
+const { assert, run, skipTo, sleep, startServer, until } = require('./helpers'),
   WebSocket = require('ws');
 const { games, bets } = require('../games');
 run(async cleanup => {
@@ -32,13 +32,7 @@ run(async cleanup => {
     await until(() => s.state().screen === 'menu', 'the menu');
     host.say({ t: 'start', game });
     await until(() => g() && s.state().gameId === game, game);
-    for (let i = 0; g().phase !== phase; i++) {
-      assert(i < 40, game + ' never got to ' + phase + ', stuck in ' + g().phase);
-      const was = g().phase;
-      if (was === 'setup') host.say({ t: 'act', a: { go: 1 } });
-      else host.say({ t: 'skip' });
-      await until(() => g().phase !== was, 'the skip to land', 5000); // or a second one would skip the next phase too
-    }
+    await skipTo(s.state, host.say, phase);
   };
 
   // A restart used to look like everyone had left, so poker folded them all.

@@ -22,6 +22,7 @@ function agreed(b) {
   if (people && voters.reduce((n, x) => n + x.n, 0) >= people && voters[0].n > voters[1].n) return voters[0].id;
 }
 module.exports = {
+  games: [], // it's for what's around them
   delay: b => (b.v.cards ? [0.3, 1.5] : [1.5, 6]),
   asks(b) {
     if (seat(b)) return 'sit ' + b.v.title;

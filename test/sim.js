@@ -1,6 +1,6 @@
 // Usage: node test/sim.js [game]. Bots play a whole game at high speed: betting, buying, once with somebody idle.
 // N=3 for three players instead of four; SIT=1 has one of them leave partway instead.
-const { assert, ROOT, run, sleep, startServer, TOWN, until } = require('./helpers'),
+const { assert, copyOfUs, run, sleep, startServer, TOWN, until } = require('./helpers'),
   fs = require('fs'),
   path = require('path'),
   connect = require('../bots/client'),
@@ -34,7 +34,9 @@ function client(o) {
 }
 run(
   async cleanup => {
-    server = await startServer({ SPEED });
+    const copy = copyOfUs(); // it saves a file in games/ below
+    cleanup.push(copy.remove);
+    server = await startServer({ SPEED }, copy.dir);
     cleanup.push(server.stop);
     const tv = client({ tv: true });
     await until(() => tv.v && tv.v.qr, 'tv lobby');
@@ -68,9 +70,8 @@ run(
         }
         if (game === 'fib' && !lazy) {
           await until(() => tv.v.options, 'mid game');
-          fs.utimesSync(path.join(ROOT, 'games/fib.js'), new Date(), new Date());
-          await sleep(600);
-          assert(server.log().split('games loaded').length > 2, 'no hot reload');
+          fs.utimesSync(path.join(copy.dir, 'games/fib.js'), new Date(), new Date());
+          await until(() => server.log().split('games loaded').length > 2, 'the hot reload');
           const seen = tv.v.kicker;
           await server.restart();
           await until(() => /resumed \w+ game/.test(server.log()), 'the room to resume');
