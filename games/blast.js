@@ -61,9 +61,9 @@ function battle(c) {
   g.land = Array.from({ length: COLS }, (_, i) =>
     Math.max(330, Math.min(770, 590 + a.reduce((t, s) => t + Math.sin((i / COLS) * 6.28 * s.k * 0.7 + s.p) * s.h, 0)))
   );
-  const spots = shuffle(c.players.map((_, i) => ((i + 0.5) / c.players.length) * (W - 200) + 100));
+  const spots = shuffle(c.here.map((_, i) => ((i + 0.5) / c.here.length) * (W - 200) + 100));
   g.b = {};
-  c.players.forEach((p, i) => {
+  c.here.forEach((p, i) => {
     const x = spots[i] + (Math.random() - 0.5) * 60,
       k = col(x);
     for (let j = Math.max(0, k - 2); j <= Math.min(COLS - 1, k + 2); j++) g.land[j] = g.land[k];
@@ -86,9 +86,6 @@ function battle(c) {
       fired: false,
       by: null,
     };
-  });
-  c.players.forEach(p => {
-    if (p.sit) g.b[p.id].hp = 0;
   });
   enter(c, 'ready', 4);
 }

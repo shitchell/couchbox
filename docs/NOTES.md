@@ -46,6 +46,10 @@ gone and picks up where it was; unused ones are dropped from memory after a minu
 - **Only the host's phone** (known by its key) can send what's in `forHost` in `room.js`, whatever the page shows.
 - **People who leave** are dimmed for 5 minutes (`SHOWN` in `room.js`), then no longer listed between games: use `c.around` for lists of people, `c.near` for who's connected, and
   `c.all` for everybody with a seat. They keep the seat, and stay in the scores of a game they were in. The room remembers when they left (`p.left`), so reopening one days later starts empty.
+- **Too few people left** to play (`min`) ends a game, whatever game it is: `tooFew()` in `room.js`. It waits 10 seconds when they left it, as that may be a mistake,
+  and 30 more than the 15 of being away when a phone dropped out. A reveal is shown to its end, and then the next round waits for whoever dropped out, unless the host
+  skips. If no round was to come, the game ends as always. It never ends while paused, or with no phone here at all: a room with nobody in it sleeps and resumes. People
+  waiting to jump in count, and so do bots. What it does to points is under Points.
 - `games/settings.js` lists settings for the room and for each person. Distances become text only in `games/units.js`, always in one unit. *Automatic* goes by
   the first of these that's known: the player's own "Where I'm from" (somebody from the US thinks in miles in Manila too), the place on the map, the country the
   host picked for them or our guess, then miles.
@@ -140,9 +144,10 @@ Copy a small one, such as `oddone.js`, and list it in `games/index.js`. It needs
 - `frame(c, seconds)` and `input(c, player, stick)` if things move: `frame` runs about 30 times a second and returns what the TV should draw, or null for no news
 - `join(c, player)` if a newcomer needs setting up, including a fair starting score if 0 isn't one; `busy(c)` while nobody can join
 - `leave(c, player)` if walking out needs handling; `abort(c)` if ending early does, and `endNote(c)` if the host should know what that does
+- `needs(c)` if how many people it needs depends on something (without it, that's `min`), and `playsOut(c)` while it mustn't be ended for having too few, such as in the middle of a hand
 - `rulesNow(c)` if the rules depend on what was chosen before the game; `nobodyWon(c)` for the title if everybody can lose
 
-`c` is described in `ctx()` in `room.js`. Wait for `c.here`, not `c.players`, or people who left hold everyone up. Never use anything from `action` as a key or
+`c` is described in `ctx()` in `room.js`. Wait for `c.here`, not `c.players`, or people who left hold everyone up, and put only them on a field. Never use anything from `action` as a key or
 number unchecked: see `valid` and `stick` in `lib.js`. `award` gives points and `note` records how two players did with each other, for their history.
 `npm test` picks the new game up by itself, and fails until it's in README's table and in the glossary's, and a bot can play it. If things move in it, tell `test/sim.js`
 how to see that a round was played.
@@ -247,6 +252,10 @@ and `crew.js` makes that so: nothing else starts or stops one. So a restart, an 
 ## Points
 
 `finish()` adds each score to `player.bank` (2,000 to start), which bets, the shop and poker spend. A game with `ownBank` settles the bank itself.
+
+When a game ends because too few people are left (`finish(few)`), everybody keeps the points they have so far, also whoever left: they were earned. But it wasn't played
+to the end, so nobody has won: no win, nothing in the history (which would work out a winner), and bets on it go back. Otherwise a win or a bet could be had by
+everybody else leaving. Rounds that were over have paid their bets already. Poker's hand is played out first, or leaving would save a bad one.
 
 **Bets** (`games/bets.js`, `public/play-bets.js`) are on who wins the game, open while the rules are up, or on who gets the most points in a round.
 

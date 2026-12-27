@@ -183,6 +183,16 @@ exports.refund = c => {
   c.S.bet = null;
   c.S.stakes = [];
 };
+// The game ended before anybody could win it.
+exports.cutShort = c => {
+  const stakes = [...(c.S.stakes || []), ...((c.g.side && c.g.side.stakes) || [])],
+    back = say('The game ended early, so you get your bet back');
+  exports.refund(c);
+  c.S.results = {
+    mine: Object.fromEntries(stakes.map(s => [s.id, back])),
+    all: stakes.map(s => ({ ...s, net: 0 })),
+  };
+};
 exports.settle = c => {
   if (c.g.side && c.g.side.stakes) endRound(c);
   c.g.side = null; // or a round that never came: nobody has paid for that

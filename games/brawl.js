@@ -37,9 +37,9 @@ function round(c) {
   g.b = {};
   g.gain = {};
   g.winner = null;
-  const n = c.players.length,
+  const n = c.here.length,
     a0 = Math.random() * 6.28;
-  c.players.forEach((p, i) => {
+  c.here.forEach((p, i) => {
     const a = a0 + (i / n) * 2 * Math.PI;
     g.b[p.id] = {
       x: Math.cos(a) * 650,
@@ -53,9 +53,6 @@ function round(c) {
       by: null,
       byT: -9,
     };
-  });
-  c.players.forEach(p => {
-    if (p.sit) g.b[p.id].out = 0.01;
   });
   enter(c, 'ready', 4);
 }

@@ -19,6 +19,7 @@ for (const n of [1, 3, 12])
       },
       speed: 1,
       players: ps,
+      here: ps,
       isOn: () => true,
       byId: id => ps.find(p => p.id === id),
       finish: () => {

@@ -35,6 +35,9 @@ const START_BANK = 2000,
   MAX_BANK = 1e9,
   KEEP_GAMES = 200, // finished games a phone can still catch up on
   PAUSE_AFTER = 4000, // with nobody connected
+  // With too few people left to play, a game ends after...
+  LEFT = 10000, // ...this long when they left it, as that may be a mistake
+  DROPPED = 30000, // ...or this long when they'd be enough if whoever dropped out came back. On top of AWAY_MS
   REMOVED = 30 * 60000, // that somebody the host removed can't come back
   LONELY = 10 * 60000; // without any people, before the bots go home
 
@@ -112,6 +115,7 @@ module.exports = function createRoom(options) {
     memory = createMemory(seenFile); // which questions each person has seen
   if (stranger) S.stranger = true; // see tidy() in rooms.js
   let emptySince = Date.now(),
+    fewSince = 0, // when a game that's on got too few people
     newGames = false; // finished ones that aren't on disk yet
 
   // The network of somebody's phone. Friends of the host's are often on the same one.
@@ -133,6 +137,7 @@ module.exports = function createRoom(options) {
   const breather = () => !!(S.screen === 'menu' ? S.menu && S.menu.result : game() && S.g.breather);
   const running = () => (S.pausedAt ? null : game());
   const someone = () => [...clients].some(ws => !ws.bot); // a person's phone, or a TV
+  const somePhone = () => [...clients].some(ws => ws.pid && !ws.bot); // a person's
   const inGame = p => !!S.g && S.g.ids.includes(p.id) && !p.sit;
   // Makes a game's choices (location, table): the host, or somebody playing if the host is sitting out.
   const lead = () => {
@@ -266,7 +271,7 @@ module.exports = function createRoom(options) {
     const list = hostsBots(),
       now = Date.now();
     if (!list.length) return;
-    const people = [...clients].some(ws => ws.pid && !ws.bot),
+    const people = somePhone(),
       away = list.filter(p => !online(p));
     for (const p of list) if (online(p)) delete missing[p.id];
     if (people && now - S.peopleAt > 30000) S.peopleAt = now;
@@ -302,6 +307,28 @@ module.exports = function createRoom(options) {
     Object.assign(S, { screen: 'menu', g: null, pausedAt: 0 });
     parts.menu.open(ctx());
   }
+  // Are there too few people left for this game, for long enough? Returns how many it needs then, or 0. Also sets g.held: the next round
+  // waits for somebody who dropped out.
+  function tooFew() {
+    const { g } = S,
+      { min, needs, playsOut } = game(),
+      need = needs ? needs(ctx()) : min, // of a game where it isn't always the same
+      seated = [...g.ids, ...g.waiting].map(player).filter(p => p && !p.sit), // those who wait to jump in will be playing soon
+      over = g.deadline <= Date.now();
+    g.held = false;
+    // With no phone here at all there's nobody to tell, and they may all be back in a moment.
+    if (seated.filter(online).length >= need || !somePhone()) {
+      fewSince = 0;
+      return 0;
+    }
+    fewSince = fewSince || Date.now();
+    // Never in the middle of a reveal: the next round just doesn't come. If there was none to come, this game ends as it always does.
+    if ((g.breather && (g.ending || !over)) || (playsOut && playsOut(ctx()))) return 0;
+    const patience = seated.length >= need ? DROPPED : g.breather ? 0 : LEFT;
+    if (Date.now() - fewSince >= patience / speed) return need;
+    g.held = g.breather && g.deadline > 0; // unless the host skips ahead
+    return 0;
+  }
   function startGame(id) {
     const on = playing(),
       { min } = parts.games[id];
@@ -323,12 +350,14 @@ module.exports = function createRoom(options) {
     parts.games[id].start(ctx());
     S.plays[id] = (S.plays[id] || 0) + 1;
     S.played = true; // also when it doesn't count
+    fewSince = 0;
     log('start', id);
   }
   function setPaused(on) {
     if (!on) S.g.deadline += Date.now() - S.pausedAt;
     S.pausedAt = on ? Date.now() : 0;
     S.asleep = false;
+    fewSince = 0; // whoever isn't back gets their time again
   }
   function wakeUp() {
     if (emptySince) for (const p of hostsBots()) seen[p.id] = Date.now(); // they'll be on their way
@@ -337,15 +366,19 @@ module.exports = function createRoom(options) {
     for (const p of S.players) seen[p.id] = Date.now(); // everyone gets a moment to come back
     setPaused(false);
   }
-  function finish() {
+  // few: it ends early, for lack of people, and needs this many. Then nobody has won: no win, no history, and bets on it go back. But
+  // points were earned fairly, so everybody keeps those, also whoever left.
+  function finish(few = 0) {
+    if (few && game().abort) game().abort(ctx()); // poker's chips go home, for one
     const c = ctx(),
-      counts = !practice(),
+      counts = !practice() && !few,
       top = Math.max(...c.players.map(p => p.score));
     for (const p of c.players) {
       if (counts && top > 0 && p.score === top) p.wins = (p.wins || 0) + 1;
       if (!game().ownBank) p.bank += Math.max(0, p.score); // points carry over, to spend later
     }
-    parts.bets.settle(c);
+    if (few) parts.bets.cutShort(c);
+    else parts.bets.settle(c);
     undoPractice();
     if (counts && c.players.length > 1) {
       const players = c.players.map(({ id, name, icon, color, score }) => ({ id, name, icon, color, score }));
@@ -354,6 +387,8 @@ module.exports = function createRoom(options) {
       finished.splice(0, finished.length - KEEP_GAMES);
       newGames = true;
     }
+    S.g.few = few; // for the results screen
+    if (few) log('ended early', S.gameId);
     S.screen = 'final';
   }
 
@@ -835,9 +870,11 @@ module.exports = function createRoom(options) {
             running().tick(ctx());
             if (S.screen === 'game') parts.bets.tick(ctx());
           };
-          step();
+          const few = tooFew();
+          if (few) finish(few);
+          else if (!S.g.held) step();
           // A breather of 0 seconds is over before anybody sees it.
-          if (S.screen === 'game' && S.g.breather && S.g.deadline <= Date.now()) step();
+          if (S.screen === 'game' && S.g.breather && !S.g.held && S.g.deadline <= Date.now()) step();
           if (S.screen === 'game') letIn();
           if (S.screen === 'game') parts.items.remember(ctx());
         } else if (S.screen === 'menu') {

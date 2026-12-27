@@ -17,6 +17,12 @@ const TURN = 35;
 exports.name = 'Points Poker';
 exports.min = 1; // for blackjack: see KINDS
 exports.color = '#1b7f5c';
+exports.needs = c => (c.g.h ? kind(c).min : 1);
+// A hand that has begun is played out, with whoever is gone folding: if bets went back, leaving would save a bad one.
+exports.playsOut = c => {
+  const { h, phase } = c.g;
+  return !!h && !isBlackjack(c) && !(phase === 'show' && late(c));
+};
 exports.blurb = say('Bet the points you’ve won');
 exports.ownBank = true; // settles the bank itself
 exports.rules = [

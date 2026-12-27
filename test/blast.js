@@ -16,6 +16,7 @@ function world(n) {
     },
     speed: 1,
     players: ps,
+    here: ps,
     isOn: () => true,
     byId: id => ps.find(p => p.id === id),
     finish: () => {

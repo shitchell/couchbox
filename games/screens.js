@@ -8,6 +8,12 @@ const menu = require('./menu'),
   bots = require('./bots'),
   { ROOM, MINE, show } = require('./settings'),
   short = c => c.url.replace(/^https?:\/\//, ''),
+  // Why a game ended early.
+  tooFew = ({ g }) =>
+    g.few > 1
+      ? say('It needs {n} players, so it ended here', { n: g.few })
+      : say('Nobody is left to play, so it ended here'),
+  held = ({ g }) => (g.held ? { note: say('Waiting for players to come back…') } : {}), // the next round, that is
   bar = c => ({ url: short(c), code: c.S.code }); // the strip along the bottom of the TV
 exports.tv = c => {
   const v = board(c);
@@ -45,7 +51,9 @@ const board = c => {
       nobody = r[0].score <= 0 && nobodyWon && nobodyWon(c); // against the dealer everybody can lose
     return {
       kicker: played,
-      title: nobody || (w.length > 1 ? say('{names} tie!', { names }) : say('{name} wins!', { name: names })),
+      title: c.g.few
+        ? say('Not enough players')
+        : nobody || (w.length > 1 ? say('{names} tie!', { names }) : say('{name} wins!', { name: names })),
       rows: r.map(x => {
         const p = c.players.find(q => q.color === x.color);
         return {
@@ -61,8 +69,12 @@ const board = c => {
           score: c.games[c.S.gameId].ownBank ? (x.score > 0 ? '+' : '') + num(x.score) : x.score,
         };
       }),
-      party: true,
+      party: !c.g.few,
       lines: [
+        ...(c.g.few ? [tooFew(c)] : []),
+        ...(c.g.few && !c.g.practice && !c.games[c.S.gameId].ownBank
+          ? [say('Nobody wins this one, but you all keep your points')]
+          : []),
         ...(c.g.practice ? [say('Just practice: bots played, so points weren’t kept')] : []),
         ...(Array.isArray(c.S.results) ? c.S.results : []),
       ],
@@ -78,7 +90,7 @@ const board = c => {
       note: bets.isOpen(c) ? say('Who’s going to win? Tap the points on your phone to bet') : null,
       foot: bar(c),
     };
-  return { ...g.tv(c), foot: bar(c) };
+  return { ...g.tv(c), ...held(c), foot: bar(c) };
 };
 exports.phone = (c, p) => {
   const v = view(c, p),
@@ -151,8 +163,14 @@ const view = (c, p) => {
   if (c.S.screen === 'final')
     return {
       ...base,
-      title: say('Good game!'),
-      note: isHost ? '' : c.host ? say('Waiting for {name}', { name: c.host.name }) : say('Waiting for the host'),
+      title: c.g.few ? say('Not enough players') : say('Good game!'),
+      note: c.g.few
+        ? tooFew(c)
+        : isHost
+          ? ''
+          : c.host
+            ? say('Waiting for {name}', { name: c.host.name })
+            : say('Waiting for the host'),
       buttons: isHost
         ? [
             { label: say('Back to menu'), send: { t: 'menu' } },
@@ -204,7 +222,7 @@ const view = (c, p) => {
             ? say('Read the rules on the TV. Tap your points to bet on who wins.')
             : say('Read the rules on the TV'),
         }
-      : g.phone(c, p)),
+      : { ...g.phone(c, p), ...held(c) }),
     ctl,
   };
 };

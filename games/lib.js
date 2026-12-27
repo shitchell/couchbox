@@ -5,13 +5,14 @@ const say = require('./say'),
 exports.enter = (c, phase, secs) => {
   c.g.phase = phase;
   c.g.deadline = c.now + (secs * 1000) / c.speed;
-  c.g.breather = false;
+  c.g.breather = c.g.ending = false;
 };
 // Starts a phase with nothing to do but look, such as a reveal or the scores. Screens hide its clock.
 // last: there's no round after it, so it's kept short (lastBreather in config.json).
 exports.breathe = (c, phase, secs, last) => {
   exports.enter(c, phase, last ? Math.min(secs, (c.config || STANDARD).lastBreather) : secs);
   c.g.breather = true;
+  c.g.ending = !!last;
 };
 exports.INTRO = 14; // seconds the rules stay up
 exports.late = c => c.now >= c.g.deadline;

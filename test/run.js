@@ -47,6 +47,7 @@ const jobs = [
     'limits',
     'seen',
     'practice',
+    'too-few',
     'host-bots',
     'bots-stay',
     'host-bots-room',

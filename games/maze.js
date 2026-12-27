@@ -94,7 +94,7 @@ function make(w, h, players) {
   return m;
 }
 exports._ = { make, distances, neighbors, steer, LEVELS, SPEED };
-const racers = c => c.players.filter(p => c.g.b[p.id]); // not the people who just jumped in
+const racers = c => c.players.filter(p => c.g.b[p.id]); // not the people who just jumped in, or had left before it began
 exports.start = c => {
   c.g.n = 0;
 };
@@ -111,13 +111,13 @@ function round(c) {
   const g = c.g;
   if (g.n >= LEVELS.length) return c.finish();
   const L = LEVELS[g.n++];
-  g.m = make(L.w, L.h, c.players.length);
+  g.m = make(L.w, L.h, c.here.length);
   g.lit = Array(L.w * L.h).fill(0);
   g.t = 0;
   g.secs = L.secs;
   g.b = {};
   g.gain = {};
-  c.players.forEach((p, i) => {
+  c.here.forEach((p, i) => {
     const s = g.m.starts[i];
     g.b[p.id] = { x: (s % L.w) + 0.5, y: Math.floor(s / L.w) + 0.5, ix: 0, iy: 0, out: 0 };
     light(g, g.b[p.id]);
@@ -233,7 +233,7 @@ exports.tv = c => {
     k = say('Maze {n} of {total}', { n: g.n, total: LEVELS.length });
   if (g.phase === 'reveal') {
     const order = racers(c).sort((a, b) => (g.b[a.id].out || 999) - (g.b[b.id].out || 999)),
-      first = g.b[order[0].id].out ? order[0].name : null;
+      first = order.length && g.b[order[0].id].out ? order[0].name : null;
     return {
       kicker: k,
       title: first ? say('{name} got out first!', { name: first }) : say('Nobody made it out!'),
