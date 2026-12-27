@@ -60,7 +60,8 @@ browserTest(
     await tv.waitForSelector('.qr');
     assert.equal(await tv.evaluate(() => isSecureContext), false, 'this should be plain http');
     assert(await button(tv), 'no button');
-    assert.equal(await tv.textContent('#full'), 'Full screen');
+    assert.equal(await tv.getAttribute('#full', 'aria-label'), 'Full screen');
+    assert(await tv.isVisible('#full svg'), 'no icon');
     await tv.mouse.click(400, 400);
     await tv.keyboard.press('Enter');
     await sleep(300);
@@ -131,7 +132,7 @@ browserTest(
       if (what !== 'drawing') assert(big[0] === big[1], what + ' leaves room unused');
       assert.deepEqual(after, before, what);
     }
-    // the top bar at its fullest: the button is never on the kicker, the time or the note about sound
+    // The button is in the bottom bar, clear of the address and code, and the top bar's texts are clear of each other.
     for (const [lang, left] of [
       ['en', 45],
       ['en', 'II'],
@@ -141,15 +142,26 @@ browserTest(
       const over = await tv.evaluate(
         ([lang, left]) => {
           setLang(lang);
+          draw({
+            title: 'x',
+            kicker: 'Question 10 of 10',
+            foot: { url: 'games.somewhere.example:8080', code: 'WMWM' },
+          });
           relabel();
-          $('kicker').textContent = 'Question 10 of 10  ·  All about Wwwwwwwwwwww';
           net.left = () => left;
           showTime();
           $('quiet').style.display = 'block';
-          const box = id => $(id).getBoundingClientRect(),
-            b = box('full');
-          if (box('timer').height > box('top').height + 1) return 'the time takes two lines';
-          return ['kicker', 'timer', 'quiet'].filter(id => box(id).left < b.right && box(id).right > b.left).join();
+          const box = e => e.getBoundingClientRect(),
+            hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom,
+            full = box($('full')),
+            bar = box($('foot'));
+          return [
+            ...[...$('foot').children].filter(e => hit(full, box(e))).map(e => e.textContent),
+            full.top < bar.top - 1 || full.bottom > bar.bottom + 1 ? 'outside the bar' : '',
+            hit(box($('quiet')), box($('timer'))) || hit(box($('quiet')), box($('kicker'))) ? 'the sound note' : '',
+          ]
+            .filter(Boolean)
+            .join();
         },
         [lang, left]
       );
