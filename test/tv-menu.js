@@ -102,13 +102,13 @@ function look() {
     apart(name, inside);
     inside.forEach(([n, r]) => within(r, rect(e)) || problems.push(name + ': ' + n + ' sticks out of the card'));
     drawn.push(...inside.map(([n, r]) => [name + '’s ' + n, r]));
-    // The hearts sit across the top edge.
+    // The hearts sit in a notch in the top left corner.
     const hearts = e.querySelector('.fans'),
       card = rect(e);
     if (!hearts) return;
     const h = rect(hearts);
     badges.push([name, h]);
-    if (h.l < card.l || h.r > card.r || h.t > card.t || h.b < card.t)
+    if (Math.abs(h.l - card.l) > 1 || h.t > card.t || h.b < card.t || h.r > ink(e.querySelector('.name')).l)
       problems.push(name + ': hearts aren’t in their corner');
     // (a line of text is taller than its digits)
     for (const x of hearts.children) {

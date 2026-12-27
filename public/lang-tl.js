@@ -152,6 +152,7 @@ WORDS.tl = {
   // ---- tv.js
   'D##the dealer': 'D',
   'Needs {n} players': 'Kailangan ng {n} player',
+  'Needs 1 player': 'Kailangan ng 1 player',
   '+{n} more on your phone': '+{n} pa sa phone n’yo',
   'Scan, or go to': 'Mag-scan, o pumunta sa',
   'and enter': 'at i-enter ang',

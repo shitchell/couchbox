@@ -221,7 +221,7 @@ module.exports = function createRoom(options) {
   function startGame(id) {
     const on = playing(),
       { min } = parts.games[id];
-    if (on.length < min) return say('That one needs {n} players', { n: min });
+    if (on.length < min) return parts.menu.tooFew(min);
     for (const p of S.players) p.score = 0;
     Object.assign(S, { gameId: id, screen: 'game', menu: null, pausedAt: 0 });
     S.g = {
