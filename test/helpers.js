@@ -29,6 +29,20 @@ async function until(check, what, ms = 20000) {
   }
 }
 
+// The host moves a game along: starts it from its setup screen, and skips. target: a phase, or a function of the game (S.g).
+// state() reads the room, send(message) is the host's phone. landed(game) runs after each step.
+// One at a time: a phase only changes on the next tick, so a second skip sent meanwhile would end the next one too.
+async function skipTo(state, send, target, landed = () => {}) {
+  const there = typeof target === 'function' ? target : g => g.phase === target,
+    step = g => g.phase + ' ' + g.n;
+  for (let i = 0, g; !there((g = state().g)); i++) {
+    assert(i < 60, 'never got there, stuck in ' + step(g));
+    await send(g.phase === 'setup' ? { t: 'act', a: { go: 1 } } : { t: 'skip' });
+    await until(() => step(state().g) !== step(g), 'the end of ' + step(g), 5000);
+    await landed(state().g);
+  }
+}
+
 // env: BETS=0 leaves out side bets, SPEED shortens the timers. Rooms survive restart(). state() is the only (or a given) room.
 async function startServer(env = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-run-')),
@@ -302,6 +316,7 @@ module.exports = {
   run,
   shot,
   SHOTS,
+  skipTo,
   sleep,
   startServer,
   toucher,

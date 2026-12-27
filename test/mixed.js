@@ -2,7 +2,7 @@
 // games: everybody reads the same thing in their own language, and what people typed stays as it was. Also after a restart in the
 // middle, and when somebody switches languages. Pretend Taglish is English in brackets (see PRETEND in games/say.js), so what
 // belongs together can be compared.
-const { assert, browserTest, join, PHONE, sleep, until } = require('./helpers'),
+const { assert, browserTest, join, PHONE, skipTo, sleep, until } = require('./helpers'),
   connect = require('../bots/client'),
   play = require('../bots/random');
 const strip = s => s.replace(/[⟦⟧]/g, ''),
@@ -57,11 +57,15 @@ browserTest(
       await until(() => state().screen === 'menu', 'the menu');
       await send(phone, { t: 'start', game });
       await until(() => state().g, game);
+      await skipTo(
+        state,
+        m => send(phone, m),
+        g => !['setup', 'intro'].includes(g.phase)
+      );
       for (let i = 0; state().g.phase !== phase; i++) {
         assert(i < 150, game + ' never got to ' + phase);
         await answer(phone, 'Ann');
         await answer(bea, 'Bea');
-        if (['setup', 'intro'].includes(state().g.phase)) await send(phone, { t: 'skip' });
         await sleep(100);
       }
       await send(phone, { t: 'pause' });
