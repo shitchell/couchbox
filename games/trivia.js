@@ -14,6 +14,7 @@ const {
 } = require('./lib');
 const say = require('./say'),
   { until, has } = require('./shop'),
+  { kept } = require('./points'),
   { topics, fromTopic } = require('./items');
 const QS = require('./trivia-questions'),
   ROUNDS = 10,
@@ -33,7 +34,7 @@ exports.start = c => {
 };
 const staked = g => g.n === ROUNDS && !!g.wager,
   mult = g => (g.n === ROUNDS && !g.wager ? 2 : 1),
-  purse = p => Math.max(1000, p.score);
+  purse = (c, p) => Math.max(1000, kept(c, p)); // what's already spent can't be risked
 function choose(c) {
   const g = c.g;
   if (g.n >= ROUNDS) return c.finish();
@@ -64,12 +65,12 @@ function ask(c) {
   g.gain = {};
   enter(c, 'ask', SECS);
 }
-const stake = (p, i) => Math.round((purse(p) * [0, 0.25, 0.5, 1][i]) / 10) * 10; // everyone can risk at least 1000, so last place still has a shot
+const stake = (c, p, i) => Math.round((purse(c, p) * [0, 0.25, 0.5, 1][i]) / 10) * 10; // everyone can risk at least 1000, so last place still has a shot
 exports.action = (c, p, a) => {
   const g = c.g;
   if (g.phase === 'choose' && p.id === g.picker && valid(g.cats, a.pick)) g.choice = a.pick;
   if (g.phase === 'wager' && a.q === 'wager' && [0, 1, 2, 3].includes(a.pick) && !(p.id in g.wager))
-    g.wager[p.id] = stake(p, a.pick);
+    g.wager[p.id] = stake(c, p, a.pick);
   if (until(c, 'ice', p.id)) return say('You’re frozen!');
   if (g.phase === 'ask' && a.q === g.n && valid(g.opts, a.pick) && !g.votes[p.id])
     g.votes[p.id] = { i: a.pick, left: Math.max(0, Math.min(1, ((g.deadline - c.now) * c.speed) / 1000 / SECS)) };
@@ -92,7 +93,7 @@ exports.tick = c => {
       const v = g.votes[p.id];
       const bet = (g.wager || {})[p.id] || 0; // 0 for somebody who joined after the betting
       if (staked(g)) {
-        const n = v && v.i === g.right ? bet : -Math.min(p.score, bet);
+        const n = v && v.i === g.right ? bet : -Math.min(kept(c, p), bet);
         award(c, g.gain, p.id, n);
       } else if (v && v.i === g.right) award(c, g.gain, p.id, Math.round((500 + 500 * v.left) / 10) * 10 * mult(g));
     }
@@ -102,6 +103,8 @@ exports.tick = c => {
     else choose(c);
   } else if (g.phase === 'scores' && late(c)) choose(c);
 };
+// What a wager can take away, from when it's chosen until the answer.
+exports.atRisk = (c, p) => (['wager', 'ask'].includes(c.g.phase) && staked(c.g) && c.g.wager[p.id]) || 0;
 exports.round = c => {
   const { n, phase, votes } = c.g;
   return betRound(n, ROUNDS, ['reveal', 'scores'].includes(phase), phase !== 'ask' || waiting(c, p => votes[p.id]));
@@ -164,8 +167,8 @@ exports.phone = (c, p) => {
             label: !i
               ? say('Nothing, I’m good')
               : i === 3
-                ? say('{points}  (everything!)', { points: num(stake(p, i)) })
-                : num(stake(p, i)),
+                ? say('{points}  (everything!)', { points: num(stake(c, p, i)) })
+                : num(stake(c, p, i)),
             pick: i,
             q: 'wager',
           })),

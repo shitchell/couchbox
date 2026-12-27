@@ -1,6 +1,7 @@
 // What every kind of Points Poker shares: bringing points to the table, and taking them home.
 // g.stack: what each player has there. g.bought: how much of it came from their bank. g.gift: how much from the house.
-const say = require('./say');
+const say = require('./say'),
+  { num } = require('./lib');
 exports.BUYS = {
   small: { label: say('Bring 1,000'), n: 1000 },
   mid: { label: say('Bring 3,000'), n: 3000 },
@@ -17,6 +18,16 @@ exports.open = c => Object.assign(c.g, { stack: {}, bought: {}, gift: {}, n: 0 }
 // What somebody without chips could still bring from their bank.
 exports.canBring = (c, p) =>
   Math.max(0, Math.min((p.bank || 0) - (c.g.bought[p.id] || 0), exports.BUYS[c.g.opt.buy].n));
+// What somebody can still play with: their chips, and what's in the bank besides. What the house lent counts too, as they can bet it.
+exports.has = (c, { id, bank }) => {
+  const { stack, bought } = c.g;
+  return stack && id in stack ? Math.max(0, bank - bought[id]) + stack[id] : bank;
+};
+// For their phone, which shows all of that in the bar: how many chips they have, when that's not the same.
+exports.chipsNote = (c, p) => {
+  const n = c.g.stack[p.id];
+  return n && n !== exports.has(c, p) ? say('You have {points} on the table', { points: num(n) }) : '';
+};
 // The house tops up anyone who can't bring much, once.
 exports.buyIn = (c, p) => {
   const g = c.g,

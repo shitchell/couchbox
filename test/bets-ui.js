@@ -8,7 +8,7 @@ const SMALL = { ...PHONE, viewport: { width: 320, height: 568 } },
   BET = {
     id: 'g 2',
     title: say('Who’ll get the most points in round {n}?', { n: 2 }),
-    note: say('From your bank of {n}', { n: '2,000' }),
+    note: say('Only with points from this game'),
     who: [{ id: 'me', name: say('Me!') }, ...WHO],
     odds: 4,
     min: 50,
@@ -406,4 +406,16 @@ browserTest(async ({ server, browser, open, phone, tv, state }) => {
   await phone.waitForSelector('text=Betting is closed');
   await until(() => state().players[0].bank === 1700, 'the stake', 3000);
   await phone.waitForSelector('.sheet', { state: 'detached', timeout: 3000 });
+
+  // The bar in a game: everything there is to bet and spend, not the score, which is 0.
+  const shows = (p, n) =>
+    p.waitForFunction(n => document.querySelector('#points').textContent === n, n, { timeout: 5000 });
+  await shows(phone, '1,700');
+  await shows(zoe, '2,000');
+  // The host allows only points from this game: 500, of which the bet took 300.
+  await phone.evaluate(() => net.send({ t: 'set', id: 'spend', value: 'game' }));
+  await shows(phone, '200');
+  await shows(zoe, '500');
+  await phone.evaluate(() => net.send({ t: 'menu' }));
+  await shows(phone, '2,000');
 });

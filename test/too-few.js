@@ -183,6 +183,12 @@ for (const game of ['maze', 'snake']) {
   assert.equal(ann.view.news, 'The game ended early, so you get your bet back');
   assert.equal(cy.view.news, null);
   assert(tv.view.chips.every(c => c.points === 'returned') && tv.view.chips.length === 2);
+  const banks = () => r.state().players.map(p => p.bank),
+    before = banks();
+  assert.equal(ann.view.score, before[0].toLocaleString('en-US'), 'the bar');
+  ann.say({ t: 'menu' });
+  r.wait();
+  assert.deepEqual(banks(), before, 'counted twice');
 }
 // ---- the last round is decided: it ends as always, with a winner, a win and history
 {

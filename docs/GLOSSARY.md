@@ -88,12 +88,13 @@ and keep **game** for one play-through: "13 game types", "we played 9 games".
 | Word | Means |
 |---|---|
 | **Points** | The unit. Scores, banks, bets and prices are all in points |
-| **Score** | What you've earned in this game. Starts at 0 every game |
-| **Bank** | Everything you have to spend. Each game's score is added at the end. Starts at 2,000 and follows you between rooms |
+| **Score** | What you've earned in this game. Starts at 0 every game, and is on the TV |
+| **Bank** | What you've kept from other games. Each game's score is added at the end, also when the host ends it early. Starts at 2,000 and follows you between rooms |
+| **Total** | Your bank and your score together: what's on your phone, and what you can bet and spend. The host can limit that to **points from this game**: 500 to start with, and what you win in it |
 | **Win** | Having the top score when a game ends, if it's above 0. A tie is a win for everyone in it |
-| **Side bet** | Points from your bank on who will win the game, placed while the rules are up |
-| **Round bet** | Points from your bank on who gets the most points in one round |
-| **Stake** | The points in a bet. They leave your bank when betting closes |
+| **Side bet** | Points on who will win the game, placed while the rules are up |
+| **Round bet** | Points on who gets the most points in one round |
+| **Stake** | The points in a bet. They leave your total when betting closes |
 | **Secret bets** | Who bet what only shows once it's over. Until then the TV just counts them |
 | **Wager** | Points from your *score*, risked on the last Brain Freeze question |
 | **Bet** (on its own) | In Points Poker, putting chips in the pot, or against the dealer in blackjack. Anywhere else, a side bet or a round bet |

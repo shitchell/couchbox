@@ -303,6 +303,7 @@ module.exports = function createRoom(options) {
       c = ctx();
     if (g && g.abort) g.abort(c);
     parts.bets.refund(c);
+    parts.points.bringHome(c); // they may be spent already, and the bar has shown them all along
     undoPractice();
     Object.assign(S, { screen: 'menu', g: null, pausedAt: 0 });
     parts.menu.open(ctx());
@@ -366,19 +367,17 @@ module.exports = function createRoom(options) {
     for (const p of S.players) seen[p.id] = Date.now(); // everyone gets a moment to come back
     setPaused(false);
   }
-  // few: it ends early, for lack of people, and needs this many. Then nobody has won: no win, no history, and bets on it go back. But
-  // points were earned fairly, so everybody keeps those, also whoever left.
+  // few: it ends early, for lack of people, and needs this many. The same as when the host ends it: no win, no history, bets on it go
+  // back, and everybody keeps their points, also whoever left. Only the results are shown, or nobody would know why.
   function finish(few = 0) {
     if (few && game().abort) game().abort(ctx()); // poker's chips go home, for one
     const c = ctx(),
       counts = !practice() && !few,
       top = Math.max(...c.players.map(p => p.score));
-    for (const p of c.players) {
-      if (counts && top > 0 && p.score === top) p.wins = (p.wins || 0) + 1;
-      if (!game().ownBank) p.bank += Math.max(0, p.score); // points carry over, to spend later
-    }
+    for (const p of c.players) if (counts && top > 0 && p.score === top) p.wins = (p.wins || 0) + 1;
     if (few) parts.bets.cutShort(c);
     else parts.bets.settle(c);
+    parts.points.bringHome(c); // points carry over, to spend later
     undoPractice();
     if (counts && c.players.length > 1) {
       const players = c.players.map(({ id, name, icon, color, score }) => ({ id, name, icon, color, score }));
@@ -429,7 +428,8 @@ module.exports = function createRoom(options) {
     if (bank === null || !Number.isInteger(me.rev)) return;
     const add = n => Math.min(MAX_BANK, Math.max(0, n + bank - before));
     if (game() && S.g.banks) S.g.banks[p.id] = add(S.g.banks[p.id]);
-    p.bank = add(p.bank);
+    parts.points.elsewhere(ctx(), p, bank - before);
+    p.bank = Math.min(MAX_BANK, p.bank);
     p.brought = { rev: me.rev, bank };
     if (realBank(p) !== bank) p.rev = Math.max(p.rev, me.rev + 1); // then ours is news to their phone
   }

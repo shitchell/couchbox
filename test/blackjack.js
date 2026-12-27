@@ -4,6 +4,7 @@ const { assert, english } = require('./helpers'),
   { logs, open } = require('./pretend-room'),
   bj = require('../games/blackjack'),
   table = require('../games/table'),
+  { enter } = require('../games/lib'),
   { basic } = require('../bots/blackjack'),
   { total, natural, payback, dealerDraws } = bj._;
 const H = s => s.split(' ');
@@ -88,7 +89,7 @@ function world(banks, opt = {}) {
     h.dealer = H(dealer);
     h.done = Object.fromEntries(h.order.filter(id => natural(h.hole[id])).map(id => [id, true]));
     h.shoe = next ? H(next).reverse() : [];
-    w.g.phase = 'play';
+    enter(w.c, 'play', 35); // the cards it really dealt may have been the dealer's blackjack, with a shorter clock
   };
   w.does = (i, what) => w.act(i, { do: what, k: w.g.n + '.' + w.g.h.hole['p' + i].length });
   w.finish = () => {
@@ -445,7 +446,7 @@ for (const n of [1, 1, 1, 2, 3, 5, 12, 12]) {
   assert(bob.view.poker.stake, 'coming back');
   // The host's question before ending it says what happens to the bets.
   const ask = c => c.view.ctl.find(x => x.label === 'End game').confirm.note;
-  assert.equal(ask(ann), 'Any bets are returned.');
+  assert.equal(ask(ann), 'Everybody keeps the points they have. Any bets are returned.');
   for (const c of [ann, bob, cy]) c.act({ k: 2, bet: 100 });
   r.wait();
   assert(/still counts/.test(ask(ann)));

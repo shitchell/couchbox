@@ -41,7 +41,7 @@ module.exports = {
   returned: 'binalik',
   'Who’ll get the most points in round {n}?': 'Sino’ng magiging top scorer sa round {n}?',
   'Who’s going to win?': 'Sino’ng mananalo?',
-  'From your bank of {n}': 'Galing sa bank mo na may {n}',
+  'Only with points from this game': 'Points lang mula sa game na ’to',
   'Me!': 'Ako!',
   '{n} on yourself!': '{n} sa sarili mo!',
   '{n} on {who}!': '{n} kay {who}!',
@@ -447,6 +447,7 @@ module.exports = {
   'You’re back in next hand!': 'Balik ka sa next hand!',
   'Sit tight': 'Sandali lang',
   'Out of chips!': 'Ubos na ang chips mo!',
+  'You have {points} on the table': 'May {points} ka sa table',
   'You still have points in the bank.': 'May points ka pa sa bank.',
   'Dealing you in shortly': 'Kasali ka na maya-maya',
   'Watch and heckle.': 'Manood at mang-asar muna.',
@@ -562,6 +563,8 @@ module.exports = {
   'End game': 'I-end ang game',
   'End this game?': 'I-end na ang game?',
   'Any bets are returned.': 'Ibabalik ang lahat ng bet.',
+  'Everybody keeps the points they have. Any bets are returned.':
+    'Sa inyo pa rin ang points n’yo. Ibabalik ang lahat ng bet.',
   'Almost there!': 'Malapit na!',
   'You’re in as soon as this part is over.': 'Kasali ka na pagkatapos ng part na ’to.',
   'There’s a game on!': 'May game na!',
@@ -570,9 +573,15 @@ module.exports = {
   'The game goes on without you.': 'Tuloy ang game kahit wala ka.',
   'Read the rules on the TV. Tap your points to bet on who wins.':
     'Nasa TV ang rules. I-tap ang points mo para mag-bet kung sino’ng mananalo.',
-  'Read the rules on the TV': 'Basahin ang rules sa TV',
+  'Read the rules on the TV.': 'Basahin ang rules sa TV.',
+  'Only points from this game can be used now. The rest are safe in your bank.':
+    'Points lang mula sa game na ’to ang magagamit ngayon. Nasa bank mo pa rin ang iba.',
 
   // ---- games/settings.js
+  'Points to bet and spend': 'Points na puwedeng i-bet at gastusin',
+  'Points Poker always uses all of them': 'Lahat ng points ang gamit sa Points Poker',
+  'All your points': 'Lahat ng points mo',
+  'Only from this game': 'Mula lang sa game na ’to',
   'How good the next bot is': 'Gaano kagaling ang susunod na bot',
   Sabotage: 'Sabotage',
   'Pay to mess with somebody': 'Magbayad para manggulo ng iba',
