@@ -22,6 +22,7 @@ function suspect(b) {
   return list.map(x => ({ x, n: odd(x) })).sort((p, q) => q.n - p.n)[0].x;
 }
 module.exports = {
+  games: ['oddone'],
   delay: b => (b.v.input ? [3, 12] : [5, 14]),
   asks(b) {
     if (writing(b)) return b.v.input.key;

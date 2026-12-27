@@ -25,6 +25,7 @@ function wager(cat, skill, name, random = Math.random) {
 const topic = v => v.title === 'You pick the category!',
   wagering = v => v.options[0].q === 'wager';
 module.exports = {
+  games: ['trivia'],
   // Other games' buttons have a note above them, or no q.
   asks({ v }) {
     if (!v.options || !v.options.length) return;

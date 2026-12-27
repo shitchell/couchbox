@@ -25,6 +25,7 @@ function describe(b) {
   return best[b.chance(0.6) ? 0 : 1];
 }
 module.exports = {
+  games: ['telephone'],
   delay: b => (b.v.draw ? [10, 28] : b.v.input ? [4, 14] : [2.5, 8]),
   asks(b) {
     remember(b);

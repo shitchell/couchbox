@@ -1,6 +1,8 @@
 // One bot: notices when its phone asks something, waits about as long as a person would, and lets a brain answer.
 //
-// A brain is one file in brains/ (listed in brains/index.js) and looks only at what the screens show. Any of:
+// A brain is one file in brains/ (listed in brains/index.js) and looks only at what the screens show.
+//   games      the ids of the games it plays (test/bots.js checks that it stays out of others)
+// And any of:
 //   asks(b)    a key that is different for every question (undefined: this screen isn't mine)
 //   delay      [least, most] seconds to "think", or a function of b returning that
 //   answer(b)  one message to send, or a list, or nothing. Asked again if the question is still up a while later, or the server

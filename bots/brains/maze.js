@@ -41,6 +41,7 @@ function route(m, lit, from, to, cost = () => 1) {
 }
 
 module.exports = {
+  games: ['maze'],
   steers: b => !!(b.v.stick && b.board.v && b.board.v.maze),
   steer(b) {
     const { f, v } = b.board,

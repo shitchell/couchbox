@@ -91,6 +91,7 @@ function walkTo(s) {
 const hand = b => between(b, 0.17, 0.06); // how far off a shot is, in radians and in share of full power
 
 module.exports = {
+  games: ['blast'],
   delay: b => [between(b, 9, 7), between(b, 18, 14)],
   asks: b => b.v.sling && 'sling ' + b.v.sling.k,
   answer(b) {

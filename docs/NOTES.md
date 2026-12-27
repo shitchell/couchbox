@@ -95,7 +95,7 @@ We only ask when a player hasn't said and the host hasn't either. `IP_LOOKUP` se
 
 ## Working on it
 
-- `npm test` runs everything (about 5 minutes); `npm test -- quick` skips the real browsers; `npm test -- sling poker` runs matches.
+- `npm test` runs everything (about 3 minutes, up to 20 at once and 7 of them in a browser); `npm test -- quick` skips the real browsers; `npm test -- sling poker` runs matches.
   Browser tests need a Chromium: Playwright's is found by itself, or set `CHROME`.
 - `npm run lint` and `npm run format`.
 - Saving a file in `games/`, or a folder in it, swaps the rules in place, and `public/` reloads every screen without losing drafts or scores. Other files need a
@@ -133,11 +133,12 @@ Copy a small one, such as `oddone.js`, and list it in `games/index.js`. It needs
 
 `c` is described in `ctx()` in `room.js`. Wait for `c.here`, not `c.players`, or people who left hold everyone up. Never use anything from `action` as a key or
 number unchecked: see `valid` and `stick` in `lib.js`. `award` gives points and `note` records how two players did with each other, for their history.
-`npm test` picks the new game up by itself.
+`npm test` picks the new game up by itself, and fails until it's in README's table and in the glossary's, and a bot can play it. If things move in it, tell `test/sim.js`
+how to see that a round was played.
 
 Wrap every text in `say()` (see Languages), and add its Taglish to `games/lang/tl.js`.
 
-If it has questions, add the pool to `POOLS` in `say.js`, and choose them with `pick(c, list, key)` from `items.js` (`key` gives the text that identifies one;
+If it has questions, add the pool to `POOLS` in `say.js` and how long they may be to `LIMITS` in `test/content.js`, and choose them with `pick(c, list, key)` from `items.js` (`key` gives the text that identifies one;
 `topics` and `fromTopic` if players choose a category each round, `fromTopics` if they tick some before the game), and export `showing(c, player)`: the pool's
 texts that player can see right now, on the TV or their phone. The room records who saw what from that, so newcomers, people who left and secret prompts work
 out by themselves. `test/items.js` plays every game that has `showing`.
@@ -206,7 +207,7 @@ seats are cleared as soon as no game is on. A person who joins a full room gets 
 The command line's wait until a person is in the room, and leave alone a game that several people started without them (`--jump-in` overrides). Run them on the server's
 own machine: Pin Drop's bots look targets up in its map cache, and guess near the middle without it.
 
-A new game works with bots only after it gets a brain: `test/bots.js` fails until then. `node test/bots-bench.js snake easy,easy,hard,hard` shows
+A new game works with bots only after it gets a brain that lists it in `games`: `test/content.js` fails until then, and `test/bots.js` when another game's brain answers for it. `node test/bots-bench.js snake easy,easy,hard,hard` shows
 how often each skill wins. On a test server with `SPEED` set, give the bots the same `SPEED`.
 
 **The host's bots** are players with `run` (their skill) in the room's state. `rooms.js` tells `keeper.js` which there should be, five times a second,

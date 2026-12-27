@@ -89,6 +89,7 @@ function look(b) {
   return { me: b.me.id, R: f.R, r: f.r, balls };
 }
 module.exports = {
+  games: ['brawl'],
   steers: b => !!(b.v.stick && b.v.stick.dash),
   steer(b) {
     const m = b.mem,
