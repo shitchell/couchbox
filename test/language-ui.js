@@ -164,7 +164,8 @@ browserTest(
     // Everything on the page is in Taglish, and fits.
     async function allTaglish(page, what, plain = names) {
       assert.equal(await language(page), 'tl', what);
-      assert.deepEqual(await bare(page, plain), [], what);
+      const found = await bare(page, plain);
+      assert(!found.length, what + ', not in Taglish: ' + found.join(' / '));
     }
     async function fits(page, what) {
       const bad = [...(await spills(page)), ...(await crookedRows(page))];
@@ -402,6 +403,7 @@ browserTest(
     await say(phone, { t: 'start', game: 'brawl' });
     await phone.tap('#ctl >> text=Skip ahead');
     await until(() => server.state(code).g && server.state(code).g.phase === 'fight', 'the round');
+    await tv.waitForFunction(() => arena && arena.b); // the first positions
     await phone.tap('#ctl >> text=Pause');
     await tv.waitForSelector('#timer:has-text("⟦PAUSED⟧")');
     await sleep(300);

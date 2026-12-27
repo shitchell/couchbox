@@ -245,9 +245,12 @@ async function pretend(page) {
 // plain: texts that are fine, such as names of players. Names of games, languages and faces always are.
 async function bare(page, plain = []) {
   const found = await page.evaluate(() => {
+    // The clock's word changes with its next tick, and while it's gone it keeps the last one.
+    if (window.showTime) window.showTime();
     const out = [],
       walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    while (walk.nextNode()) if (!walk.currentNode.parentNode.closest('script')) out.push(walk.currentNode.nodeValue);
+    while (walk.nextNode())
+      if (!walk.currentNode.parentNode.closest('script, #timer:not(.on)')) out.push(walk.currentNode.nodeValue);
     for (const a of ['aria-label', 'placeholder', 'title', 'alt'])
       document.querySelectorAll('[' + a + ']').forEach(e => out.push(e.getAttribute(a)));
     out.push(...Object.keys(window.painted));
