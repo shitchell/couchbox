@@ -150,6 +150,20 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
     typeof m.lang === 'string' && Object.hasOwn(forRooms.parts.say.LANGUAGES, m.lang) ? m.lang : 'en';
   const send = (ws, o, m = {}) => tell(ws, JSON.stringify(forRooms.parts.say.render(langOf(m), o)));
 
+  // The TV on top of a phone's page (public/play-tv.js). It only ever looks at a room its phone has already woken up: it never
+  // makes one, or chooses. After a restart it can be here before its phone. Then it's let go, and tries again by itself.
+  function attachPeek(ws, m) {
+    if (tooManyCodes(ws)) return send(ws, { t: 'err', m: TOO_MANY }, m);
+    const code = typeof m.code === 'string' ? m.code.toUpperCase() : '',
+      room = isCode(code) && rooms.get(code);
+    if (room) {
+      ws.tv = ws.peek = true;
+      return enter(ws, room);
+    }
+    if (isCode(code) && fs.existsSync(file(code))) return ws.terminate();
+    wrongCodes.hit(whose(ws));
+    send(ws, { t: 'err', m: say('Wrong code. Check the TV!') }, m);
+  }
   // A TV comes back to the room it had, shows one it was given the code for, or gets a new one.
   function attachTv(ws, m) {
     if (m.code && tooManyCodes(ws)) return send(ws, { t: 'err', m: TOO_MANY }, m);
@@ -248,7 +262,7 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
       }
       leave(ws);
       visitors.add(ws);
-      if (m.t === 'tv') attachTv(ws, m);
+      if (m.t === 'tv') (m.peek === true ? attachPeek : attachTv)(ws, m);
       if (m.t === 'join') {
         const error = attachPhone(ws, m);
         if (error) send(ws, m.auto ? { t: 'gone' } : { t: 'err', m: error }, m);
@@ -258,8 +272,10 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
       for (const [code, room] of rooms) {
         room.tick();
         // One that couldn't be saved stays a little longer, in case that gets better.
-        if (room.emptyFor() > IDLE && !room.needed() && (room.saved() || room.emptyFor() > 10 * IDLE))
+        if (room.emptyFor() > IDLE && !room.needed() && (room.saved() || room.emptyFor() > 10 * IDLE)) {
           rooms.delete(code);
+          room.close();
+        }
       }
       if (keeper) keeper.want(wantedBots());
       visitors.forEach(flushVisitor);

@@ -17,23 +17,139 @@ body {
   font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-size: var(--phone-text-4);
   touch-action: manipulation;
-  padding: 0 var(--phone-space-5) var(--phone-space-6);
-  padding-bottom: calc(var(--phone-space-6) + env(safe-area-inset-bottom));
-  max-width: 560px;
+  padding: calc(var(--phone-space-3) + env(safe-area-inset-top)) var(--phone-space-5) 0; /* below the camera, in full screen */
+  max-width: var(--phone-page);
   margin: 0 auto;
+  display: flex; /* so the bar is at the bottom of a short page too */
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh; /* without what the browser's own bar covers */
 }
+/* The bar is the end of the page, and sticks to the bottom of the screen until you get there. So it never covers the end, however
+   tall it gets. */
 #bar {
   position: sticky;
-  top: 0;
+  bottom: 0;
   z-index: 5;
   background: var(--page);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 0 calc(-1 * var(--phone-space-5)) var(--phone-space-5);
+  margin: auto calc(-1 * var(--phone-space-5)) 0;
   padding: var(--phone-space-3) var(--phone-space-4);
-  padding-top: calc(var(--phone-space-3) + env(safe-area-inset-top)); /* the camera, in full screen */
-  min-height: 46px;
+  padding-bottom: calc(var(--phone-space-3) + env(safe-area-inset-bottom)); /* the phone's own swipe up */
+  min-height: var(--phone-bar);
+  overflow: clip; /* or the larger area for tapping the points makes the page longer */
+}
+/* The keyboard is up: see play-fit.js */
+html.typing #bar {
+  order: -1;
+  top: 0;
+  bottom: auto;
+  margin-top: calc(-1 * var(--phone-space-3) - env(safe-area-inset-top));
+  margin-bottom: var(--phone-space-3);
+  padding-top: calc(var(--phone-space-3) + env(safe-area-inset-top));
+  padding-bottom: var(--phone-space-3);
+}
+html.typing {
+  scroll-padding-top: var(--phone-bar); /* the text isn't scrolled to below it */
+}
+/* The menu above your name. #menu is the whole screen, for closing it with a tap next to it. */
+#menu {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1; /* above the rest of the bar */
+  touch-action: none;
+}
+.menu {
+  position: absolute;
+  left: calc(50% - min(50%, var(--phone-page) / 2) + var(--phone-space-3)); /* where the page starts */
+  width: 290px;
+  max-width: calc(100% - 2 * var(--phone-space-3));
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: var(--phone-space-2);
+  background: var(--panel);
+  border: 1px solid var(--outline);
+  border-radius: var(--phone-radius-panel);
+  box-shadow: 0 4px 20px var(--shade);
+}
+.menu button {
+  min-height: var(--phone-touch);
+  margin: 0;
+  padding: var(--phone-space-3) var(--phone-space-4);
+  background: none;
+  color: var(--text);
+  font-size: var(--phone-text-3);
+  text-align: left;
+}
+.menu button:focus-visible {
+  outline: var(--phone-line) solid var(--accent);
+  outline-offset: calc(-1 * var(--phone-line));
+}
+.menu small {
+  margin: 0;
+  color: var(--muted);
+}
+.menu small:empty {
+  display: none;
+}
+.menu hr {
+  margin: var(--phone-space-3) var(--phone-space-4);
+  border: 0;
+  border-top: 1px solid var(--outline);
+}
+/* The TV on top of the page (play-tv.js) */
+#tvtop {
+  display: none;
+}
+html.tvtop #tvtop {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  flex: none;
+  height: calc(var(--phone-tv) + env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
+  margin: 0 calc(-1 * var(--phone-space-5)) var(--phone-space-3);
+  background: var(--night);
+  overflow: hidden;
+}
+#tvtop iframe {
+  display: block;
+  width: 1280px; /* a TV's size, which fitTv() makes smaller */
+  height: 720px;
+  border: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+html.tvtop body {
+  padding-top: 0;
+}
+html.tvtop h1 {
+  font-size: var(--phone-text-4);
+  margin: var(--phone-space-2) 0 var(--phone-space-3);
+}
+html.tvtop .arms {
+  flex-wrap: nowrap;
+}
+html.tvtop .arms button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: var(--phone-space-2) 0;
+  font-size: var(--phone-text-1);
+}
+/* The text you're writing needs what's left */
+html.tvtop.typing #tvtop {
+  position: static;
+}
+html.tvtop.typing #bar {
+  margin-top: 0;
 }
 /* Equal sides keep the horn in the exact middle, however long the name or score. */
 #me,
@@ -291,7 +407,7 @@ canvas {
 #ctl {
   display: flex;
   flex-wrap: wrap;
-  margin: var(--phone-space-5) calc(-1 * var(--phone-space-2)) 0;
+  margin: var(--phone-space-5) calc(-1 * var(--phone-space-2)); /* also from the bar */
 }
 #ctl button {
   flex: 1 1 29%;
@@ -326,13 +442,21 @@ a {
   position: fixed;
   left: var(--phone-space-5);
   right: var(--phone-space-5);
-  top: 64px;
+  top: calc(var(--phone-space-3) + env(safe-area-inset-top)); /* the end of the page has the buttons */
   background: var(--danger);
   border-radius: var(--phone-radius);
   padding: var(--phone-space-4);
   text-align: center;
   font-weight: bold;
   z-index: 9;
+}
+html.typing #toast,
+html.typing #over {
+  top: calc(var(--phone-bar) + var(--phone-space-2) + env(safe-area-inset-top));
+}
+html.tvtop:not(.typing) #toast,
+html.tvtop:not(.typing) #over {
+  top: calc(var(--phone-tv) + var(--phone-space-3) + env(safe-area-inset-top));
 }
 .stick {
   position: relative;
@@ -342,6 +466,9 @@ a {
   border-radius: var(--phone-radius-panel);
   margin-bottom: var(--phone-space-4);
   overflow: hidden;
+}
+.stick.tall {
+  height: 56vh;
 }
 .base {
   position: absolute;
@@ -391,6 +518,7 @@ a {
 }
 .mapwrap {
   position: relative;
+  margin: 0 auto;
 }
 .map {
   height: auto;
@@ -587,7 +715,16 @@ input[type='range'] {
   z-index: 8;
   overflow: auto;
   overscroll-behavior: contain;
-  padding: 70px var(--phone-space-5) var(--phone-space-6); /* below the bar */
+  padding: calc(var(--phone-space-5) + env(safe-area-inset-top)) var(--phone-space-5);
+  padding-bottom: calc(var(--phone-bar) + var(--phone-space-3) + env(safe-area-inset-bottom)); /* above the bar */
+}
+html.typing #modal {
+  padding-top: calc(var(--phone-bar) + var(--phone-space-3) + env(safe-area-inset-top)); /* it's there now */
+  padding-bottom: var(--phone-space-5);
+}
+html.tvtop:not(.typing) #modal {
+  top: calc(var(--phone-tv) + env(safe-area-inset-top));
+  padding-top: var(--phone-space-3);
 }
 .sheet {
   background: var(--panel);
@@ -689,11 +826,43 @@ input[type='range'] {
 .faces .face {
   font-size: 28px; /* so it's 42px wide: see .face in common.css */
 }
-/* Leave room for the tools under the drawing, even with a long prompt on a small phone. */
-canvas.pad:not(.map):not(.sling) {
-  width: min(100%, calc(100vh - 325px));
+/* fitDrawing() sets the size, and puts the tools next to the drawing when there's more room that way. */
+.drawing > .pad {
   margin-left: auto;
   margin-right: auto;
+}
+.drawing.beside {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+.beside > .pad {
+  flex: none;
+  margin: 0;
+}
+.beside .tools {
+  flex: none;
+  width: 100px; /* two colors */
+  margin-left: var(--phone-space-3);
+}
+.beside .inks {
+  flex-wrap: wrap;
+  margin-bottom: 0;
+}
+.beside .inks button {
+  margin: 0 var(--phone-space-1) var(--phone-space-1);
+}
+.beside .inks p {
+  margin-bottom: var(--phone-space-3);
+  font-size: var(--phone-text-2);
+}
+.beside .pair {
+  display: block;
+}
+.beside .pair button {
+  min-height: var(--phone-touch);
+  padding: var(--phone-space-2);
+  margin: var(--phone-space-2) 0 0;
 }
 @media (prefers-reduced-motion: reduce) {
   .fav.pop .heart {
@@ -828,5 +997,60 @@ canvas.pad:not(.map):not(.sling) {
 @keyframes flash {
   from {
     opacity: 1;
+  }
+}
+/* A phone on its side: less of everything around the controls */
+@media (orientation: landscape) and (max-height: 500px) {
+  #bar {
+    padding-top: var(--phone-space-2);
+    padding-bottom: calc(var(--phone-space-2) + env(safe-area-inset-bottom));
+    min-height: 0;
+  }
+  h1 {
+    font-size: var(--phone-text-4);
+    margin: 0 0 var(--phone-space-3);
+  }
+  .arms {
+    flex-wrap: nowrap;
+  }
+  .arms button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: var(--phone-space-2) 0;
+    font-size: var(--phone-text-1);
+  }
+  /* The TV takes the left half, and everything else the right */
+  html.tvtop body {
+    margin-left: var(--phone-half);
+    max-width: none;
+    padding-top: calc(var(--phone-space-3) + env(safe-area-inset-top));
+    padding-right: calc(var(--phone-space-5) + env(safe-area-inset-right));
+  }
+  html.tvtop #tvtop,
+  html.tvtop.typing #tvtop {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: var(--phone-half);
+    height: auto;
+    margin: 0;
+    padding: env(safe-area-inset-top) 0 0 env(safe-area-inset-left);
+  }
+  html.tvtop #modal,
+  html.tvtop:not(.typing) #modal {
+    top: 0;
+    left: var(--phone-half);
+    padding-top: calc(var(--phone-space-3) + env(safe-area-inset-top));
+  }
+  html.tvtop #toast,
+  html.tvtop #over,
+  html.tvtop:not(.typing) #toast,
+  html.tvtop:not(.typing) #over {
+    top: calc(var(--phone-space-3) + env(safe-area-inset-top));
+    left: calc(var(--phone-half) + var(--phone-space-5));
+  }
+  html.tvtop .menu {
+    left: calc(var(--phone-half) + var(--phone-space-3));
+    max-width: calc(var(--phone-half) - 2 * var(--phone-space-3));
   }
 }

@@ -182,7 +182,7 @@ module.exports = function createPlayer({
     stop, // just disconnect: the seat stays ours
     // Leave like a person: get up from the game, so nobody waits for us.
     leave() {
-      const up = b.v && (b.v.ctl || []).some(x => x.label === 'Leave game');
+      const up = b.v && b.v.you && b.v.you.sit.label === 'Leave game';
       if (up) client.send({ t: 'sit' });
       stop();
     },

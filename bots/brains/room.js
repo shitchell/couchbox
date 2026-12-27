@@ -5,7 +5,9 @@ const { isBot } = require('../names');
 // only one person playing (or --jump-in).
 const seat = b => {
   const { v } = b,
-    button = [...(v.buttons || []), ...(v.ctl || [])].find(x => x.send && x.send.t === 'sit' && /^Jump/.test(x.label));
+    button = [...(v.buttons || []), ...(v.you ? [v.you.sit] : [])].find(
+      x => x.send && x.send.t === 'sit' && /^Jump/.test(x.label)
+    );
   if (!button || v.title === 'Almost there!') return null;
   const ours = button.label === 'Jump back in' || v.title === 'You’re watching';
   return ours || (v.title === 'There’s a game on!' && (b.jumpIn || b.board.people === 1)) ? button : null;

@@ -35,15 +35,18 @@ function mapForm(m, o) {
   go = btn('', T('Tap the map to drop your pin'), send);
   go.disabled = true;
   put(m, wrap, go, el('p', 'small', T('\u00a9 OpenStreetMap contributors')));
-  W = cv.clientWidth * d;
-  cv.width = cv.height = W;
-  s = s0 = W / 20000;
-  ox = oy = W / 2;
-  if (view) {
+  view = view || [1, 0.5, 0.5];
+  fitted(function () {
+    if (W) view = [s / s0, ox / W, oy / W]; // the same part of the map, in another size
+    fitWidth(wrap, go);
+    W = cv.clientWidth * d;
+    cv.width = cv.height = W;
+    s0 = W / 20000;
     s = s0 * view[0];
     ox = W * view[1];
     oy = W * view[2];
-  }
+    redraw();
+  });
   function keepView() {
     draft('view', o.n, [s / s0, ox / W, oy / W]);
   }

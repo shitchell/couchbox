@@ -22,7 +22,10 @@ function stickForm(m, s) {
   put(base, knob);
   put(padEl, base, el('div', 'hint', s.hint));
   put(m, padEl, s.dash ? dash : null);
-  if (s.tall) padEl.style.height = '56vh';
+  if (s.tall) padEl.classList.add('tall');
+  fitted(function () {
+    fitHeight(padEl, s.dash && dash);
+  });
   noGestures(padEl);
   noGestures(dash);
   function showBase() {
@@ -80,6 +83,7 @@ function slingForm(m, s) {
   // pull back anywhere on the pad; the shot goes the opposite way
   var row = el('div', 'arms'),
     cv = el('canvas', 'pad sling'),
+    guns = el('div', 'pair guns'),
     x,
     o = null,
     id = null,
@@ -138,13 +142,9 @@ function slingForm(m, s) {
     m,
     row,
     cv,
-    put(el('div', 'pair guns'), walk('\u25c0', -1), fire, walk('\u25b6', 1)),
+    put(guns, walk('\u25c0', -1), fire, walk('\u25b6', 1)),
     el('p', 'small', T('Health: {n}', { n: s.hp }))
   );
-  W = cv.clientWidth * d;
-  H = cv.clientHeight * d;
-  cv.width = W;
-  cv.height = H;
   x = cv.getContext('2d');
   stick = { x: 0, y: 0, w: 0, sent: '0,0,0' };
   if (aim) {
@@ -232,7 +232,12 @@ function slingForm(m, s) {
     id = null;
     if (stick.x || stick.y) draft('aim', s.k, [stick.x, stick.y]);
   }; // the aim stays put when you let go
-  paint();
+  fitted(function () {
+    fitHeight(cv, guns);
+    cv.width = W = cv.clientWidth * d;
+    cv.height = H = cv.clientHeight * d;
+    paint();
+  });
   act({ weapon: armed, k: s.k });
 }
 
@@ -272,6 +277,9 @@ function swipeForm(m, s) {
     was = null; // the direction already sent for this stretch
   put(pad, arrow, el('div', 'hint', T('Swipe to turn')));
   put(m, pad);
+  fitted(function () {
+    fitHeight(pad);
+  });
   arrow.style.color = s.color;
   noGestures(pad);
   pad.onpointerdown = function (e) {

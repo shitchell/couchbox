@@ -1,0 +1,164 @@
+// The bar at the bottom covers nothing: every screen of every game, on small and large phones, upright and sideways, with and without
+// the TV on top. Everything is measured, not looked at.
+const { assert, browserTest, spills } = require('./helpers'),
+  { playAll } = require('./pretend-room');
+const SIZES = [
+    [360, 640],
+    [390, 844],
+    [844, 390],
+    [320, 568],
+    [667, 375],
+  ],
+  ME = { name: 'Wwwwwwwwwwww', color: '#e83e9c', icon: 'ghost' },
+  LONG = 'Draw: a very nervous octopus who is late for its own surprise party',
+  weapons = ['Rocket', 'Big one', 'Triple', 'Digger', 'Roller'].map((name, i) => ({
+    id: name,
+    name,
+    icon: '🚀',
+    left: i ? 2 : null,
+  })),
+  shop = [1, 2, 3].map(i => ({ id: 'x' + i, label: 'Double points ' + i, cost: '1,500', bad: i > 1, who: [] }));
+// More than the games happened to show: long questions, everything in the shop, a host's buttons.
+const HOST = ['Pause', 'Skip ahead', 'End game'].map(label => ({ label, send: { t: label } })),
+  base = { me: ME, score: '999,999', horn: true, shop, ctl: HOST },
+  WORST = {
+    'worst drawing': { ...base, title: LONG, draw: { key: 'a', mono: null } },
+    'worst sabotaged drawing': { ...base, title: LONG, draw: { key: 'a', mono: 1 } },
+    'worst map': {
+      ...base,
+      title: 'Where is the old water tower?',
+      note: 'A closer guess is more points',
+      map: { id: 0, n: 1 },
+    },
+    'worst stick': { ...base, stick: { color: '#e83e9c', travel: 60, dash: 1, hint: 'Push' } },
+    'worst tall stick': { ...base, stick: { color: '#e83e9c', travel: 60, tall: 1, hint: 'Push' } },
+    'worst swipe': { ...base, swipe: { color: '#e83e9c' } },
+    'worst sling': { ...base, sling: { k: 1, hp: 100, color: '#e83e9c', weapons } },
+    'worst text': { ...base, title: LONG, input: { key: 'k', max: 80, placeholder: 'x' } },
+  };
+
+// One of each kind of screen: the same fields, as every player of every game saw it.
+const seen = { ...WORST };
+playAll(['Ann', 'Bob', 'Cy', 'Dee'], (game, crowd) => {
+  for (const c of crowd)
+    for (const m of c.got.splice(0))
+      if (m.t === 'view') {
+        const v = m.v,
+          kind = Object.keys(v).filter(k => v[k] && (!Array.isArray(v[k]) || v[k].length));
+        seen[[game, ...kind.sort(), (v.title || '').length >> 4, (v.shop || []).length, (v.ctl || []).length]] = v;
+      }
+});
+
+browserTest(
+  async ({ server, browser }) => {
+    const problems = [];
+    let looked = 0;
+    async function check([width, height], tvOn) {
+      const p = await (
+        await browser.newContext({
+          viewport: { width, height },
+          hasTouch: true,
+          isMobile: true,
+          reducedMotion: 'reduce',
+        })
+      ).newPage();
+      p.on('pageerror', e => problems.push(e.message));
+      await p.addInitScript(tvOn => {
+        if (tvOn) localStorage.tvtop = '1';
+        window.WebSocket = function () {
+          window.sock = this;
+          this.readyState = 1;
+          this.close = this.send = () => {};
+        };
+        window.show = v => {
+          const m = { t: 'view', ver: 1, uid: 'g', lang: 'en', deadline: Date.now() + 9e4, now: Date.now(), v };
+          window.sock.onmessage({ data: JSON.stringify(m) });
+        };
+      }, tvOn);
+      await p.goto(server.url);
+      await p.evaluate(() => window.sock.onmessage({ data: '{"t":"me","room":"BCDF","me":{"id":"a","rev":1}}' }));
+      for (const [what, v] of Object.entries(seen)) {
+        looked++;
+        const found = await p.evaluate(v => {
+          const out = [],
+            box = e => e.getBoundingClientRect(),
+            hit = (a, b) =>
+              Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+              Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+          window.show(v);
+          scrollTo(0, 0);
+          const tv = document.querySelector('#tvtop iframe'),
+            fixed = () => {
+              const bar = box($('bar'));
+              if (Math.abs(bar.bottom - innerHeight) > 1) out.push('the bar ends at ' + bar.bottom);
+              if (bar.height > 70) out.push('a tall bar: ' + bar.height);
+              if (tv && (box(tv).top !== 0 || box(tv).left !== 0)) out.push('the TV moved to ' + box(tv).top);
+              return [['the bar', bar], ...(tv ? [['the TV', box(tv)]] : [])];
+            };
+          // Controls that are held or swiped on, and what's used with them: all in view without scrolling.
+          const parts = [
+            ...document.querySelectorAll(
+              '.stick, .dash, .arms, .sling, .guns, .mapwrap, .mapwrap + button, .drawing > canvas, .tools'
+            ),
+          ];
+          for (const e of parts) {
+            const r = box(e),
+              name = e.className || e.tagName;
+            for (const [other, b] of fixed())
+              if (hit(r, b))
+                out.push(other + ' covers ' + name + ' by ' + Math.round(Math.min(r.bottom - b.top, b.bottom - r.top)));
+            if (r.top < 0 || r.bottom > innerHeight) out.push(name + ' is out of view');
+            for (const o of parts)
+              if (o !== e && !o.contains(e) && !e.contains(o) && hit(r, box(o)))
+                out.push(name + ' is on ' + o.className);
+            if (e.matches('.stick, .sling, .mapwrap, .drawing > canvas')) {
+              if (r.height < 110 || r.width < 150) out.push(name + ' is only ' + r.width + ' x ' + r.height);
+              const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+              if (!e.contains(top)) out.push(name + ' is under ' + (top && top.id));
+            }
+          }
+          // At the end of the page, the last of it is above the bar.
+          scrollTo(0, 1e6);
+          const last = [...document.querySelectorAll('#main > *, #shop button, #ctl button')].map(box);
+          for (const [other, b] of fixed())
+            for (const r of last)
+              if (other === 'the bar' && r.bottom > b.top)
+                out.push('the bar covers the end of the page by ' + Math.round(r.bottom - b.top));
+          return out;
+        }, v);
+        found.push(...(await spills(p)));
+        for (const f of new Set(found))
+          problems.push([width + 'x' + height, tvOn ? 'TV on top' : '', what.slice(0, 60), f].join(' | '));
+      }
+      if (process.env.SIZES) {
+        for (const [what, v] of Object.entries(WORST)) {
+          await p.evaluate(v => window.show(v), v);
+          console.log(
+            width + 'x' + height,
+            tvOn,
+            what,
+            await p.evaluate(() =>
+              [...document.querySelectorAll('.stick, .sling, .mapwrap, .drawing > canvas')]
+                .map(e => e.offsetWidth + 'x' + e.offsetHeight + ' ' + e.parentNode.className)
+                .join()
+            )
+          );
+        }
+      }
+      await p.context().close();
+    }
+    await Promise.all(
+      SIZES.map(async size => {
+        for (const tvOn of [false, true]) await check(size, tvOn);
+      })
+    );
+    console.log(Object.keys(seen).length + ' screens, looked at ' + looked + ' times');
+    for (const part of ['stick', 'swipe', 'sling', 'map', 'draw', 'input', 'options', 'poker'])
+      assert(
+        Object.keys(seen).some(k => k.split(',').includes(part)),
+        'no game showed ' + part
+      );
+    assert(!problems.length, problems.length + ' problems:\n' + problems.slice(0, 60).join('\n'));
+  },
+  { secs: 150 }
+);
