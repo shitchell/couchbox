@@ -18,7 +18,15 @@ for (const given of [{}, null, undefined, [], 'x', { lastbreather: 9 }]) assert.
 assert.deepEqual(read(require('../config.json')), STANDARD, 'the file we ship says the same');
 {
   const odd = [];
-  const bad = { url: 5, trustProxy: 'yes', heartCount: 1, breatherClock: null, lastBreather: -1, betsClosedSecs: '2' };
+  const bad = {
+    url: 5,
+    trustProxy: 'yes',
+    webapp: 0,
+    heartCount: 1,
+    breatherClock: null,
+    lastBreather: -1,
+    betsClosedSecs: '2',
+  };
   assert.deepEqual(
     read(bad, name => odd.push(name)),
     STANDARD
@@ -28,6 +36,7 @@ assert.deepEqual(read(require('../config.json')), STANDARD, 'the file we ship sa
   const good = {
     url: 'https://x',
     trustProxy: true,
+    webapp: false,
     heartCount: true,
     breatherClock: true,
     lastBreather: 0,
