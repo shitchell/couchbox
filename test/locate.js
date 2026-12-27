@@ -29,13 +29,17 @@ ipService({ city: 'Testville', region: 'Nowhere', country_code: 'US', latitude: 
       const t = Date.now();
       await phone.waitForSelector('canvas.map', { timeout: 45000 });
       console.log('back in game with a map after', (Date.now() - t) / 1000 + 's');
-      const c = await phone.evaluate(() => {
-        const v = document.querySelector('canvas.map'),
-          d = v.getContext('2d').getImageData(0, 0, v.width, v.height).data,
-          s = new Set();
-        for (let i = 0; i < d.length; i += 40) s.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2]);
-        return s.size;
-      });
+      // The canvas comes first, and the map is downloaded and drawn after that.
+      const colors = () =>
+        phone.evaluate(() => {
+          const v = document.querySelector('canvas.map'),
+            d = v.getContext('2d').getImageData(0, 0, v.width, v.height).data,
+            s = new Set();
+          for (let i = 0; i < d.length; i += 40) s.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2]);
+          return s.size;
+        });
+      let c;
+      for (let i = 0; (c = await colors()) <= 6 && i < 50; i++) await sleep(200);
       console.log('map colors drawn:', c);
       assert(c > 6);
     },
