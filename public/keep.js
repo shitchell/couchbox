@@ -4,7 +4,7 @@
 var keep = (function () {
   var MAX_GAMES = 500,
     MAX_SEEN = 8000,
-    MOST = 2.5e6; // bytes for moving to another phone, as in moves.js. 500 games with four people are about 0.5e6
+    MOST = 2.4e6; // bytes for moving to another phone, a little less than in moves.js. 500 games with four people are about 0.5e6
   // {id: minute}, with only the newest
   function newest(all) {
     var kept = {};
@@ -112,8 +112,11 @@ var keep = (function () {
         games = all.games,
         since = all.since,
         seen = all.seen,
-        known = {};
-      if (had && had.id === all.me.id) {
+        known = {},
+        before = {},
+        now,
+        fine;
+      if (had && had.id === all.me.id && had.token === all.me.token) {
         games.forEach(function (g) {
           known[g.at + g.game] = 1;
         });
@@ -130,14 +133,32 @@ var keep = (function () {
         since = latest(read('since', {}), since);
         seen = newest(latest(keep.seen(), seen));
       }
-      store('games', JSON.stringify(games));
-      store('since', JSON.stringify(since));
-      store('seen', JSON.stringify(seen));
-      store('told', JSON.stringify(all.told));
-      store('name', all.me.name);
-      keep.me(all.me);
-      if (!keep.room() && all.room) keep.room(all.room); // or stay where we are
-      return (keep.me() || {}).id === all.me.id;
+      now = {
+        me: JSON.stringify(all.me),
+        games: JSON.stringify(games),
+        since: JSON.stringify(since),
+        seen: JSON.stringify(seen),
+        told: JSON.stringify(all.told),
+        name: all.me.name,
+        room: keep.room() || all.room, // stay where we are
+      };
+      Object.keys(now).forEach(function (k) {
+        before[k] = store(k);
+        store(k, now[k]);
+      });
+      fine = Object.keys(now).every(function (k) {
+        return store(k) === now[k];
+      });
+      // No room for all of it, for instance. Then it's as if nothing happened.
+      if (!fine) {
+        Object.keys(now).forEach(function (k) {
+          store(k, null);
+        });
+        Object.keys(now).forEach(function (k) {
+          store(k, before[k]);
+        });
+      }
+      return fine;
     },
   };
 })();

@@ -79,19 +79,28 @@ to 15 seconds. It also shows up when a proxy answers for us (502 to 504). Socket
 
 ### Can somebody guess a code?
 
-16 letters (no vowels, and none that look alike), 9 of them: 16⁹, about 69 billion codes. Wrong tries are limited to 10 per network and 50 by everybody together, per 10 minutes, and the right code gets no answer either after that.
+16 letters (no vowels, and none that look alike), 9 of them: 16⁹, about 69 billion codes. Wrong tries are limited to 10 per network and 200 by all strangers together, per 10 minutes, and the right code gets no answer either after that.
 
 | Somebody who | Finds one with a chance of |
 |---|---|
-| uses up all 50 tries, from at least 5 networks, while one code waits its 10 minutes | 1 in 1.4 billion |
-| does that all year, and there's one code a day | 1 in 3.8 million, per year |
-| does that all year, and there's always one waiting | 1 in 26,000, per year |
-| does that all year, and there are always 100 waiting, the most there can be | 1 in 261, per year |
+| uses up all 200 tries, from at least 20 networks, while one code waits its 10 minutes | 1 in 340 million |
+| does that from one network, with its 10 tries | 1 in 6.9 billion |
+| does that all year, and there's one code a day | 1 in 940,000, per year |
+| does that all year, and there's always one waiting | 1 in 6,500, per year |
+| does that all year, and there are always 100 waiting, the most there can be | 1 in 65, per year |
 
-The key itself has 96 bits, so nothing short enough to type is as safe as that. This is as safe where it counts: it's far more likely that somebody looks over your shoulder. One more letter would make each of these 16 times less likely (`LENGTH` in `moves.js`, and
+The key itself has 96 bits, so nothing short enough to type is as safe as that. The rows that matter are the first ones, and there it's far more likely that somebody looks over your shoulder. One more letter would make each of these 16 times less likely (`LENGTH` in `moves.js`, and
 the texts and the check in `play-move.js`).
 
-The price of the limit for everybody together: somebody with five networks can keep others from typing codes, for as long as they keep it up. Nothing else stops working, and nothing is lost.
+The price of the limit for everybody together: somebody with 20 networks can keep others from typing codes, for as long as they keep it up. It was 50 tries at first, which took only five. People on the server's own network aren't counted in it.
+Nothing else stops working, and nothing is lost.
+
+### Made-up players
+
+Anybody can make something up and hand out its code: "type this for a million points". An independent review found no way to get at somebody else's player, but several things that would have broken the page of whoever types such a code, for good. So the server
+makes everything again from only what belongs in it (`clean` in `moves.js`), with the same checks as a room, and within sizes that fit in the message that brings a phone into a room. The phone puts everything back if there's no room to keep it all.
+
+What's left: whoever made a code still has that player too. Somebody who types a stranger's code shares a player with that stranger.
 
 ### One player on two phones
 

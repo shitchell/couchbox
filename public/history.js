@@ -16,8 +16,8 @@ function kinds() {
 }
 function summarize(games, myId) {
   var KINDS = kinds(),
-    rivals = {},
-    titles = {},
+    rivals = Object.create(null), // by id
+    titles = Object.create(null),
     wins = 0;
   function add(into, pair) {
     if (!pair) return;

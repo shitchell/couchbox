@@ -177,8 +177,8 @@ WORDS.tl = {
   'Your player is on the other phone now too': 'Nasa kabilang phone na rin ang player mo',
   Copy: 'I-copy',
   Copied: 'Na-copy na',
-  'On the other phone, open {site} and type this in the same place.':
-    'Sa kabilang phone, buksan ang {site} at i-type ito sa parehong lugar.',
+  'On the other phone, open {site}, tap Move my player, and type this.':
+    'Sa kabilang phone, buksan ang {site}, i-tap ang Ilipat ang player ko, at i-type ito.',
   'It works once, for 10 minutes. Don’t show it to anybody else: whoever types it becomes you.':
     'Isang beses lang gagana, sa loob ng 10 minutes. Huwag ipakita sa iba: magiging ikaw ang mag-type nito.',
   'Code from the other phone': 'Code galing sa kabilang phone',

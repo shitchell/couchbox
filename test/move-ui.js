@@ -224,6 +224,35 @@ browserTest(
     await android.waitForSelector('.codein');
     assert(!(await android.isVisible('.sheet')));
 
+    // ---- no room to keep it all: as if nothing happened. And an odd copy never stops the page.
+    const full = await safari.evaluate(() => {
+      const kept = () => JSON.stringify(Object.entries(localStorage).sort()),
+        before = kept(),
+        real = Storage.prototype.setItem,
+        { me } = JSON.parse(keep.pack());
+      Storage.prototype.setItem = function (k, v) {
+        if (k === 'seen' && v.length > 1e4) throw Error('full');
+        real.call(this, k, v);
+      };
+      const seen = {};
+      for (let i = 0; i < 5000; i++) seen[i + 0x10000000] = 1;
+      const worked = keep.unpack({
+        me: { ...me, id: 'e'.repeat(16) },
+        games: [],
+        since: {},
+        seen,
+        told: {},
+        room: null,
+      });
+      Storage.prototype.setItem = real;
+      return [worked, kept() === before];
+    });
+    assert.deepEqual(full, [false, true]);
+    await safari.evaluate(() => {
+      setLang({ toString: 1, valueOf: 1 });
+      face({ icon: 'constructor', color: '#2f7fff' });
+    });
+
     // ---- in the other language everything is translated, and it fits
     const small = { ...IPHONE, viewport: { width: 320, height: 568 }, locale: 'fil-PH' },
       ate = await iphone(true, small);

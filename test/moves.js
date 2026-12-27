@@ -1,6 +1,7 @@
 // "Move my player" on the server: a code works once, for ten minutes, for one player at a time, and can't be guessed or misused.
 const { assert, run, sleep, startServer, until } = require('./helpers'),
   openMoves = require('../moves'),
+  parts = require('../games'),
   { idOf } = require('../keys'),
   fs = require('fs'),
   path = require('path'),
@@ -10,7 +11,7 @@ let clock = 1e12,
   players = 0,
   networks = 0;
 const now = () => clock,
-  fresh = () => openMoves({ now }),
+  fresh = () => openMoves({ now, parts }),
   network = () => '203.0.' + (networks >> 8) + '.' + (networks++ & 255);
 function phone(moves, net = network()) {
   const ws = { net, readyState: 1, bufferedAmount: 0, got: [], send: t => ws.got.push(JSON.parse(t)), terminate() {} };
@@ -43,7 +44,7 @@ const player = (more = {}) => {
       bank: 2500,
       wins: 3,
       favs: ['maze'],
-      prefs: { lang: 'tl', from: ['PH'] },
+      prefs: { from: ['PH'], lang: 'tl' },
       ledger: { id: '0a1b2c3d', base: 2000, made: { BCDF: { n: 4, net: 500 } } },
     },
     told: { BCDF: { rev: 7, bank: 2500 } },
@@ -103,7 +104,14 @@ const WRONG_CODE = LETTERS[0].repeat(LENGTH),
   const m = fresh(),
     a = phone(m),
     all = player(),
-    long = { ...all, games: Array(400).fill({ ...all.games[0], title: 'x'.repeat(400) }) },
+    long = {
+      ...all,
+      games: Array(400).fill({
+        ...all.games[0],
+        title: 'x'.repeat(40),
+        players: Array(12).fill(all.games[0].players[0]),
+      }),
+    },
     { code } = a.give(long),
     [b, c] = [phone(m), phone(m)];
   b.say({ t: 'take', code });
@@ -114,6 +122,8 @@ const WRONG_CODE = LETTERS[0].repeat(LENGTH),
   assert.deepEqual(c.last(), no('wrong'), 'somebody else’s second part');
   b.say({ t: 'take', i: 1 });
   assert.equal(b.last().i, 1);
+  b.say({ t: 'take', i: 1 });
+  assert.deepEqual(b.last(), no('wrong'), 'the same part again and again');
   m.disconnect(b);
   assert.equal(m.waiting(), 0, 'kept for a phone that left halfway');
   const first = a.give(all).code,
@@ -141,6 +151,7 @@ const WRONG_CODE = LETTERS[0].repeat(LENGTH),
   let tried = WRONG;
   while (guess(network()).no === 'wrong') tried++;
   assert.equal(tried, WRONG_ALL);
+  assert.deepEqual(phone(m, 'lan').take(WRONG_CODE), no('wrong'), 'strangers keep people at home from it');
 }
 {
   // One customer has many IPv6 networks: they count as one.
@@ -206,7 +217,20 @@ const WRONG_CODE = LETTERS[0].repeat(LENGTH),
   // Large ones run out of memory for them sooner.
   const big = fresh();
   let n = 0;
-  while (phone(big).give({ ...player(), room: 'x'.repeat(2.4e6) }).code) assert(n++ < WAITING);
+  const heavy = () => {
+    const all = player(),
+      [g] = all.games,
+      name = 'é'.repeat(12);
+    all.games = Array(500).fill({ ...g, players: Array(12).fill({ ...g.players[0], name }) });
+    return all;
+  };
+  while (phone(big).give(heavy()).code) assert(n++ < WAITING);
+  assert(n > 10, 'only ' + n);
+  const crowd = fresh(),
+    one = network();
+  for (n = 0; phone(crowd, one).give(heavy()).code; n++);
+  assert(n >= 2 && n < 10, n + ' large ones from one network');
+  assert(phone(crowd).give(heavy()).code, 'one network takes all the room');
   const half = fresh();
   for (n = 0; n < WAITING; n++) {
     const a = phone(half);
@@ -243,7 +267,7 @@ const WRONG_CODE = LETTERS[0].repeat(LENGTH),
       token: all.me.token,
       rev: 7,
       name: 'x'.repeat(12),
-      icon: '',
+      icon: 'ghost',
       color: '#888888',
       bank: 0,
       wins: 0,
@@ -256,6 +280,65 @@ const WRONG_CODE = LETTERS[0].repeat(LENGTH),
     seen: {},
     room: null,
   });
+}
+{
+  // Things that would break the other phone's page for good, or make more of a little.
+  const m = fresh(),
+    all = player(),
+    [g] = all.games,
+    odd = { toString: 1, valueOf: 1 },
+    through = x => {
+      const { code } = phone(m).give(x);
+      return code && phone(m).take(code);
+    },
+    [mom] = g.players;
+  const rooms = Object.fromEntries(
+      Array.from({ length: 26 ** 3 }, (_, i) => [
+        'A' + [676, 26, 1].map(n => String.fromCharCode(65 + (Math.floor(i / n) % 26))).join(''),
+        0,
+      ])
+    ),
+    got = through({
+      ...all,
+      me: {
+        ...all.me,
+        rev: 2 ** 53 - 1,
+        prefs: { lang: odd, junk: 'x'.repeat(5e5) },
+        favs: ['x'.repeat(5e5), 'toString', 'maze'],
+      },
+      seen: Object.fromEntries(Array.from({ length: 40000 }, (_, i) => [(i + 0x10000000).toString(16), i + 1])),
+      told: rooms,
+      games: [
+        { ...g, players: [{ ...mom, icon: 'constructor' }] },
+        { ...g, title: {} },
+        { ...g, pairs: { ko: { [mom.id]: { [mom.id]: [1, 'x'], '<b>': [1, 2] } }, __proto__: 1, art: 7 } },
+        ...[{ color: ['#2f7fff'] }, { id: '__proto__' }, { score: 1e300 }].map(x => ({
+          ...g,
+          players: [{ ...mom, ...x }],
+        })),
+        { ...g, game: '__proto__ ' },
+      ],
+    });
+  assert.deepEqual([got.me.prefs, got.me.favs, got.me.rev < 1e10], [{}, ['maze'], true]);
+  assert.deepEqual([Object.keys(got.seen).length, Object.keys(got.told).length], [8000, 500]);
+  assert(
+    JSON.stringify([got.me, got.seen]).length < 300000,
+    'too much for the message that brings somebody into a room'
+  );
+  assert.deepEqual(
+    got.games.map(x => [x.players[0].icon, x.title, x.pairs]),
+    [
+      ['ghost', 'Lights Out', {}],
+      ['cat', '', {}],
+      ['cat', 'Lights Out', { ko: { [mom.id]: { [mom.id]: [1, 0] } }, art: {} }],
+    ]
+  );
+  // An answer, whatever it is
+  assert.equal(through({ ...all, room: odd }).room, null);
+  assert.deepEqual(phone(m).give('{"me":' + '['.repeat(2e6)), no('bad'));
+  // Other alphabets arrive whole, also where a message ends halfway through a letter.
+  const name = 'Zoë 😀 ñ';
+  assert.equal(through({ ...all, me: { ...all.me, name } }).me.name, name);
 }
 console.log('rules ok');
 

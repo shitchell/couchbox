@@ -81,7 +81,7 @@ function codeParts() {
       });
   return [
     code,
-    el('p', '', T('On the other phone, open {site} and type this in the same place.', { site: location.host })),
+    el('p', '', T('On the other phone, open {site}, tap Move my player, and type this.', { site: location.host })),
     copy,
     btn('ghost', T('Make a new code'), showCode), // the server may have started again since, and then it has forgotten this one
     el(
@@ -141,7 +141,7 @@ function arrived(all) {
   if (!had) return become(all);
   confirmModal(
     function () {
-      if (had.id === all.me.id)
+      if (had.id === all.me.id && had.token === all.me.token)
         return {
           title: T('You\u2019re {name} here already', names),
           note: T('Take over the points and history from the other phone?'),

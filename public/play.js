@@ -505,6 +505,7 @@ var net = connect(rejoin, function (msg) {
   if (msg.t === 'played') keep.addGames(msg.games, msg.room);
   if (msg.t === 'seen') keep.addSeen(msg.items);
   if (msg.t === 'me') {
+    if (keep.me() && keep.me().id !== msg.me.id) return location.reload(); // another tab has just become somebody else
     joining = false;
     keep.me(msg.me);
     keep.told(msg.room, msg.me);

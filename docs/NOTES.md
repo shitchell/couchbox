@@ -331,7 +331,7 @@ brought and bet, so blinds go by the smallest stack too.
 - Strangers are limited, per network: 15 wrong codes, 10 searches for a place and 5 new maps per 10 minutes, 10 new rooms an hour, going into a room 60 times a minute, 5 MB sent per
   10 seconds, and 60 connections. In all: 2,000 rooms, and no new ones once the rooms folder is over 500 MB. Over 1 GB their rooms aren't saved any more. People on the server's
   own network have none of these.
-- Moving a player is limited for everybody, also at home: 10 wrong codes per network and 50 in all per 10 minutes, 20 new codes per network in that time, and 100 waiting, with 40 MB at most.
+- Moving a player is limited at home too: 10 wrong codes and 20 new ones per network per 10 minutes. By all strangers together 200 wrong codes. 100 codes can wait, with 40 MB at most, and for one network 10, with 8 MB.
 - Everybody: 40 messages a second per connection, or 200 with the joystick, which sends 60. More, and the connection ends; the page comes back by itself.
 - With `trustProxy`, a stranger's room where no game was ever started is deleted after a day. At home that never happens.
 - Only pages from the server itself (by whatever address, on any port) or from `url` can connect. Programs, such as the bots, always can.

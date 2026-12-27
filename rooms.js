@@ -35,7 +35,7 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
     newRooms = limiter(10, HOUR),
     joins = limiter(60, 60000), // going into a room is the most work somebody can ask for. A whole party comes back at once after a restart
     newBots = limiter(40, 10 * 60000),
-    moves = openMoves();
+    moves = openMoves(forRooms);
   // Whether to mind the difference between strangers and people at home. At home nobody is a stranger, even over a VPN.
   const hosted = !!(forRooms.config && forRooms.config.trustProxy),
     secret = crypto.randomBytes(32); // for owners of bots, new at each start

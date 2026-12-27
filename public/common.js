@@ -12,10 +12,14 @@ function T(text, values) {
     return values && values[k] != null ? values[k] : all;
   });
 }
+// Is k really in o? 'constructor' is in every object, and a word like that can come from another phone.
+function owns(o, k) {
+  return Object.prototype.hasOwnProperty.call(o, k);
+}
 // Returns true if that's a change.
 function setLang(to) {
   var before = lang;
-  lang = LANGUAGES[to] ? to : 'en';
+  lang = typeof to === 'string' && owns(LANGUAGES, to) ? to : 'en';
   document.documentElement.lang = lang;
   return lang !== before;
 }
@@ -328,7 +332,10 @@ function face(who, cls) {
 function faceSvg(who) {
   return (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="100%" height="100%" fill="#fff">' +
-    (AVATARS[who.icon] || AVATARS.ghost).replace(/class="k"/g, 'fill="' + who.color.replace(/[^#\w]/g, '') + '"') +
+    (owns(AVATARS, who.icon) ? AVATARS[who.icon] : AVATARS.ghost).replace(
+      /class="k"/g,
+      'fill="' + who.color.replace(/[^#\w]/g, '') + '"'
+    ) +
     '</svg>'
   );
 }
