@@ -1,4 +1,4 @@
-/* Used by both the TV and phones: playing cards, and the blank in Fib Factory. Old-browser safe. */
+/* Used by both the TV and phones: playing cards, the blank in Fib Factory, hearts, faces and the clock. Old-browser safe. */
 /* Without this, old browsers paint white around a page in full screen. */
 html {
   background: var(--page);

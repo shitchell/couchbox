@@ -367,10 +367,7 @@ function menu(v, m) {
   board = { grid: grid, cards: [] };
   v.menu.forEach(function (g) {
     var c = el('div', 'card' + (g.off ? ' off' : '')),
-      about = put(
-        el('div', 'about'),
-        el('div', 'sub', g.off ? (g.min > 1 ? T('Needs {n} players', { n: g.min }) : T('Needs 1 player')) : g.sub)
-      ),
+      about = put(el('div', 'about'), el('div', 'sub', g.sub)),
       vs = g.votes.length && !g.off ? el('div', 'votes') : null;
     c.style.background = g.color;
     els[g.id] = c;
