@@ -1,5 +1,7 @@
 # Bets and breathers: design
 
+**Built on 2026-12-26.** How it works now is in `docs/NOTES.md`; this keeps the reasons.
+
 The owner decided what's quoted. The rest is Claude's, with Claude's reasons, and open to change.
 
 ## Breathers

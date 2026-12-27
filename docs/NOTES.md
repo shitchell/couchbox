@@ -32,17 +32,19 @@ gone and picks up where it was; unused ones are dropped from memory after 10 min
   them to any room on the same site. `rev` says which copy is newer. Points are different: only what changed since that room last told the phone is added (`told` in `keep.js`), as a bet or a win may have changed them there meanwhile. The server only accepts an id with its key, but believes the points a phone brings: fine
   among friends, and the thing accounts would fix. Another address (laptop, phone, public site) is a separate localStorage, so a separate you.
 - **Only the host's phone** (known by its key) can send what's in `forHost` in `room.js`, whatever the page shows.
+- **People who leave** are dimmed for 5 minutes (`SHOWN` in `room.js`), then no longer listed between games: use `c.around` for lists of people, `c.near` for who's connected, and
+  `c.all` for everybody with a seat. They keep the seat, and stay in the scores of a game they were in. The room remembers when they left (`p.left`), so reopening one days later starts empty.
 - `games/settings.js` lists settings for the room and for each person. Distances become text only in `games/units.js`, always in one unit. *Automatic* goes by
   the first of these that's known: the player's own "Where I'm from" (somebody from the US thinks in miles in Manila too), the place on the map, the country the
   host picked for them or our guess, then miles.
 
 ## Not seeing the same question again
 
-- **In a game, never twice.** `S.g.asked` holds the ids of everything asked. If a bank is too small, the one asked longest ago comes back.
+- **In a game, never twice.** `S.g.asked` holds the ids of everything asked. If a pool is too small, the one asked longest ago comes back.
 - **After that, by chance.** `weight()` in `games/items.js` makes an item much less likely for each person present who has seen it, and a little less if that was
   recent. Nothing is ever removed, so once everyone has seen everything the oldest come back by themselves. To tune or reverse it, change that function.
-- An item is known by a hash of its text (`itemId`), so banks can grow and be reordered, but rewording a question makes it new. Doodle Bluff and Doodle
-  Telephone share a bank, and so what's been seen.
+- An item is known by a hash of its text (`itemId`), so pools can grow and be reordered, but rewording a question makes it new. Doodle Bluff and Doodle
+  Telephone share a pool, and so what's been seen.
 - It travels with the phone like points do, except that copies are merged (the latest time wins) rather than one replacing the other. Only news is sent.
 - Pin Drop's places are remembered by the room instead (`S.used`): there's no end to them, and they only matter in that town.
 
@@ -91,7 +93,7 @@ We only ask when a player hasn't said and the host hasn't either. `IP_LOOKUP` se
 
 ## Working on it
 
-- `npm test` runs everything (about 3 minutes); `npm test -- quick` skips the real browsers; `npm test -- sling poker` runs matches.
+- `npm test` runs everything (about 5 minutes); `npm test -- quick` skips the real browsers; `npm test -- sling poker` runs matches.
   Browser tests need a Chromium: Playwright's is found by itself, or set `CHROME`.
 - `npm run lint` and `npm run format`.
 - Saving a file in `games/`, or a folder in it, swaps the rules in place, and `public/` reloads every screen without losing drafts or scores. Other files need a
@@ -134,9 +136,14 @@ number unchecked: see `valid` and `stick` in `lib.js`. `award` gives points and 
 Wrap every text in `say()` (see Languages), and add its Taglish to `games/lang/tl.js`.
 
 If it has questions, add the pool to `POOLS` in `say.js`, and choose them with `pick(c, list, key)` from `items.js` (`key` gives the text that identifies one;
-`topics` and `fromTopic` if players choose a category each round, `fromTopics` if they tick some before the game), and export `showing(c, player)`: the bank
+`topics` and `fromTopic` if players choose a category each round, `fromTopics` if they tick some before the game), and export `showing(c, player)`: the pool's
 texts that player can see right now, on the TV or their phone. The room records who saw what from that, so newcomers, people who left and secret prompts work
 out by themselves. `test/items.js` plays every game that has `showing`.
+
+### New questions
+
+Add lines to the pool (its header says how), a label if it only makes sense in some places or one language, and its Taglish in `games/lang/tl/`. Whoever or whatever writes them should see the ones that exist.
+Facts in Brain Freeze and Fib Factory need checking by somebody who didn't write them. `test/content.js` finds duplicates, bad formats, missing translations and thin categories.
 
 ### Breathers and bets in a new game
 

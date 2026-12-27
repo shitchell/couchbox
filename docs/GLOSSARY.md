@@ -42,12 +42,12 @@ and keep **game** for one play-through: "13 game types", "we played 9 games".
 | **Player** | A person and their phone. The same player in every room and session, as long as it's the same phone and web address |
 | **Host** | The player who runs the room: starts, pauses, skips, removes people, and changes room settings. If they drop out, someone else stands in |
 | **Lead** | Whoever makes a game's choices, such as the map or the speed. The host, unless they're sitting out. Only a code word: screens say "the host" |
-| **Bot** | A computer player, added with `npm run bots`. A game with a bot in it is **practice**: no points, wins or history |
+| **Bot** | A computer player, added by the host in the settings, or with `npm run bots`. A game with a bot in it is **practice**: no points, wins or history |
 | **Sitting out** | In the room but not playing. You can still bet, honk and heckle |
 | **Jumping in** | Joining a game that has already started |
 | **Leaving a game** | Going from playing to sitting out. You're still in the room |
 | **Where I'm from** | The countries someone picked for themselves, so questions suit them. Several are fine. Until they do, we **guess** one from their internet address. Where they grew up, not where they are |
-| **Away** | The phone has been disconnected for a bit (15 seconds or so). It may well come back, so nobody is ever "gone" |
+| **Away** | The phone has been disconnected for a bit (15 seconds or so). It may well come back, so nobody is ever "gone". Dimmed on the TV for 5 minutes, then not listed, but the seat stays theirs |
 
 ## Places
 

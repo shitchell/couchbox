@@ -1,6 +1,6 @@
 # Translations: design
 
-Approved on 2026-12-26, with changes: see Decisions. A throwaway proof was made outside the repo and is described below.
+**Built on 2026-12-26.** How it works now is in `docs/NOTES.md`; this keeps the reasons. It was approved with changes: see Decisions. A throwaway proof was made outside the repo and is described below.
 
 ## Recommendation
 
