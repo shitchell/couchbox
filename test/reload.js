@@ -1,7 +1,7 @@
 // Saving a file under games/, folders and new ones included, swaps it in; one that doesn't load leaves the old code running.
 // Works on a copy, so nobody else's test sees the broken file.
 const { assert, ROOT, run, until } = require('./helpers'),
-  { spawn } = require('child_process'),
+  { spawn, spawnSync } = require('child_process'),
   connect = require('../bots/client'),
   fs = require('fs'),
   os = require('os'),
@@ -9,7 +9,7 @@ const { assert, ROOT, run, until } = require('./helpers'),
 run(async cleanup => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-reload-'));
   cleanup.push(() => fs.rmSync(dir, { recursive: true, force: true }));
-  for (const f of ['games', 'geo', 'public', ...fs.readdirSync(ROOT).filter(f => /\.(js|json)$/.test(f))])
+  for (const f of ['bots', 'games', 'geo', 'public', ...fs.readdirSync(ROOT).filter(f => /\.(js|json)$/.test(f))])
     fs.cpSync(path.join(ROOT, f), path.join(dir, f), { recursive: true });
   fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(dir, 'node_modules'));
   const port = 20000 + (process.pid % 20000);
@@ -42,8 +42,28 @@ run(async cleanup => {
   ann.send({ t: 'prefer', id: 'lang', value: 'tl' });
   write('games/lang/tl.js', words('Una'));
   await title('Una');
+  // A bot the host added is played by another program, which starts again with the new questions. The bot keeps its seat.
+  const crew = () => {
+      const { stdout } = spawnSync('pgrep', ['-P', String(server.pid)], { encoding: 'utf8' });
+      return stdout.trim();
+    },
+    bot = () => ann.v.settings.bots.list[0] || {};
+  ann.send({ t: 'prefer', id: 'lang', value: 'en' });
+  ann.send({ t: 'addBot' });
+  await until(() => bot().note === 'Normal', 'a bot');
+  let last;
+  const [pid, { id }] = [crew(), bot()];
+  assert.match(pid, /^\d+$/);
+  write('games/lang/tl.js', words('Una'));
+  await until(() => /^\d+$/.test((last = crew())) && last !== pid, 'the bots to start again\n' + log);
+  await new Promise(r => setTimeout(r, 1500)); // so that they have read everything before it breaks
+  await until(() => bot().note === 'Normal', 'the bot to be back');
+  assert.equal(bot().id, id);
+  const now = crew();
+  ann.send({ t: 'prefer', id: 'lang', value: 'tl' });
   write('games/lang/tl.js', 'module.exports = {');
   await until(() => log.includes('LOAD FAILED'), 'the broken file to be noticed', 5000);
+  assert.equal(crew(), now, 'bots started again with a broken file\n' + log);
   ann.send({ t: 'prefer', id: 'lang', value: 'en' });
   await title('You’re in!');
   ann.send({ t: 'prefer', id: 'lang', value: 'tl' });

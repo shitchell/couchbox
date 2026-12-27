@@ -3,6 +3,7 @@
 const fs = require('fs'),
   crypto = require('crypto');
 const { createMemory, itemId } = require('./seen'),
+  { NAMES } = require('./bots/names'),
   say = require('./games/say'); // only to make texts: parts.say, the reloaded one, turns them into somebody's language
 
 const COLORS = [
@@ -27,7 +28,8 @@ const START_BANK = 2000,
   HORNS = 12,
   MAX_BANK = 1e9,
   KEEP_GAMES = 200, // finished games a phone can still catch up on
-  PAUSE_AFTER = 4000; // with nobody connected
+  PAUSE_AFTER = 4000, // with nobody connected
+  LONELY = 10 * 60000; // without any people, before the bots go home
 
 const randomHex = bytes => crypto.randomBytes(bytes).toString('hex');
 const clean = (s, max) =>
@@ -68,9 +70,22 @@ function loadState(file, code, log) {
 }
 
 // parts: the hot-reloaded modules from games/index.js (its fields are replaced on reload)
-// release(ws): send a phone back to the join page; address(code): {url, qr}; geo: the map library, which also guesses countries; defaults: starting values for settings; speed: tests shorten the timers
+// release(ws): send a phone back to the join page; admitBot(net, how many are here): {refused: why the host can't add one now} or {by: whose it is, for the limits}; address(code): {url, qr}; geo: the map library, which also guesses countries; defaults: starting values for settings; speed: tests shorten the timers
 module.exports = function createRoom(options) {
-  const { code, file, gamesFile, seenFile, parts, address, geo, log, release, defaults = {}, speed = 1 } = options;
+  const {
+    code,
+    file,
+    gamesFile,
+    seenFile,
+    parts,
+    address,
+    geo,
+    log,
+    release,
+    admitBot = () => ({}),
+    defaults = {},
+    speed = 1,
+  } = options;
   const S = loadState(file, code, log),
     clients = new Set(), // sockets: {pid} for a phone that joined, {tv: true} for a TV
     seen = Object.fromEntries(S.players.map(p => [p.id, Date.now()])), // last time connected; after a restart, give everyone time to come back
@@ -104,6 +119,7 @@ module.exports = function createRoom(options) {
   };
   const game = () => (S.screen === 'game' ? parts.games[S.gameId] : null);
   const running = () => (S.pausedAt ? null : game());
+  const someone = () => [...clients].some(ws => !ws.bot); // a person's phone, or a TV
   const inGame = p => !!S.g && S.g.ids.includes(p.id) && !p.sit;
   // Makes a game's choices (location, table): the host, or somebody playing if the host is sitting out.
   const lead = () => {
@@ -126,6 +142,8 @@ module.exports = function createRoom(options) {
       players, // everyone who started this game
       here: players.filter(p => !p.sit), // ...and hasn't left it: wait for these
       isOn: p => online(p) && !p.sit,
+      connected: p => [...clients].some(ws => ws.pid === p.id),
+      practice: practice(),
       byId: id => player(id) || { id, name: '???', color: '#888888', icon: 'ghost', score: 0, prefs: {} },
       host: host(),
       lead: lead(),
@@ -189,10 +207,39 @@ module.exports = function createRoom(options) {
     S.g.practice = true; // for the results screen
   }
 
+  // ---- bots. The host's have p.run, their skill: bots/keeper.js plays them, for as long as they're in the list from bots() below.
+  const hostsBots = () => S.players.filter(p => p.run && !p.out);
   // Bots that have left would fill up the room. Between games only: a game may still refer to them.
   function dropOldBots() {
-    if (['lobby', 'menu'].includes(S.screen) && S.players.some(p => p.bot && !online(p)))
-      S.players = S.players.filter(p => !p.bot || online(p));
+    const old = p => p.out || (p.bot && !p.run && !online(p));
+    if (['lobby', 'menu'].includes(S.screen) && S.players.some(old)) S.players = S.players.filter(p => !old(p));
+  }
+  // Takes somebody out of the room. A game may still refer to them, so there they get up (p.out) and are dropped afterwards.
+  function sendHome(p, why) {
+    toPlayer(p.id, { t: 'gone', m: why }); // while we still know their language
+    if (game() && S.g.ids.includes(p.id)) {
+      if (inGame(p)) getUp(p);
+      Object.assign(p, { out: true, color: '#888888' }); // somebody else may need the color
+      seen[p.id] = 0;
+    } else S.players = S.players.filter(x => x !== p);
+    for (const ws of [...clients]) if (ws.pid === p.id) release(ws);
+  }
+  function dismissBots(list, why) {
+    list.forEach(p => sendHome(p, why));
+    S.botNews = why; // for the host
+    flush();
+  }
+  // The host's bots go home when there have been no people for a while, also if that's while the server was off, or when they
+  // can't be kept running.
+  function checkBots() {
+    const list = hostsBots(),
+      now = Date.now();
+    if (!list.length) return;
+    const people = [...clients].some(ws => ws.pid && !ws.bot),
+      lost = list.filter(p => !online(p));
+    if (people && now - S.peopleAt > 30000) S.peopleAt = now;
+    if (!people && now - S.peopleAt > LONELY) dismissBots(list, say('The bots went home: nobody was here for a while'));
+    else if (someone() && lost.length) dismissBots(lost, say('Some bots stopped working, so they left'));
   }
 
   // ---- moving between screens
@@ -246,6 +293,7 @@ module.exports = function createRoom(options) {
     S.asleep = false;
   }
   function wakeUp() {
+    if (emptySince) for (const p of hostsBots()) seen[p.id] = Date.now(); // they'll be on their way
     emptySince = 0;
     if (!S.asleep || !S.g) return;
     for (const p of S.players) seen[p.id] = Date.now(); // everyone gets a moment to come back
@@ -352,38 +400,55 @@ module.exports = function createRoom(options) {
   }
 
   // ---- what phones can send. Returning a text shows it to the sender as an error.
-  const named = name => S.players.find(p => p.name.toLowerCase() === name.toLowerCase());
+  const named = name => S.players.find(p => !p.out && p.name.toLowerCase() === name.toLowerCase());
+  const isFull = () => S.players.filter(p => !p.out).length >= COLORS.length;
+  // Drops a bot, even in the middle of a game, but rather one that has left. Without bots, whoever has been away the longest. A bot
+  // can't push out anybody except a bot that has left.
+  function makeRoom(name, forBot) {
+    const busy = p => !!S.g && S.g.ids.includes(p.id),
+      canGo = p => !p.out && ((p.bot && !forBot) || (!online(p) && !busy(p) && (p.bot || !forBot))),
+      [first] = S.players
+        .filter(canGo)
+        .sort(
+          (a, b) =>
+            !!b.bot - !!a.bot || online(a) - online(b) || busy(a) - busy(b) || (seen[a.id] || 0) - (seen[b.id] || 0)
+        );
+    if (!first) return false;
+    const why = say('{bot} made room for {name}', { bot: first.name, name });
+    sendHome(first, why);
+    if (first.run) S.botNews = why;
+    return true;
+  }
+  // Somebody new: {id, token, name, bot, run, by}
+  function seat(who) {
+    const color = COLORS.find(c => !S.players.some(x => x.color === c)),
+      p = { ...who, color, score: 0 };
+    fillIn(p);
+    noteBank(p);
+    delete lastKept[p.id]; // from before they were dropped from a full room
+    S.players.push(p);
+    seen[p.id] = Date.now();
+    if (!player(S.hostId)) S.hostId = p.id;
+    log(code, 'joined', p.name);
+    return p;
+  }
   // m: {name, me: {id, token, ...}, seen} from a phone that has played before, or just {name} from a new one.
   // bot: true makes a new player a bot. Nobody ever changes from one to the other.
   function join(ws, m) {
     const isId = (id, digits) => typeof id === 'string' && id.length === digits && /^[0-9a-f]+$/.test(id),
       me = m.me && isId(m.me.id, 8) && isId(m.me.token, 24) ? m.me : null;
     const bot = m.bot === true;
-    let p = me ? player(me.id) : S.players.find(x => m.token && x.token === m.token);
+    let p = me ? player(me.id) : S.players.find(x => m.token && x.token === m.token && !x.out);
     if (p && me && p.token !== me.token) return say('Something’s off with this phone’s saved player');
     if (!p) {
       const name = clean(m.name || (me && me.name), 12);
       if (!name) return say('Type your name first');
       p = named(name);
-      if (p && (online(p) || me || !!p.bot !== bot)) return say('Somebody already has that name');
+      if (p && (online(p) || me || p.run || !!p.bot !== bot)) return say('Somebody already has that name');
       if (!p) {
-        // Make room by dropping whoever has been away the longest, bots first. A bot can't push out a person.
-        if (S.players.length >= COLORS.length) {
-          const gone = S.players.filter(x => !online(x) && !(S.g && S.g.ids.includes(x.id)) && (x.bot || !bot));
-          if (!gone.length) return say('The room is full');
-          const longest = gone.sort((a, b) => !!b.bot - !!a.bot || (seen[a.id] || 0) - (seen[b.id] || 0))[0];
-          S.players = S.players.filter(x => x !== longest);
-        }
-        const color = COLORS.find(c => !S.players.some(x => x.color === c));
-        p = { id: me ? me.id : randomHex(4), token: me ? me.token : randomHex(12), name, color, score: 0 };
-        if (bot) p.bot = true;
-        fillIn(p);
-        noteBank(p);
-        delete lastKept[p.id]; // from before they were dropped from a full room
+        if (isFull() && !makeRoom(name, bot)) return say('The room is full');
+        p = seat({ id: me ? me.id : randomHex(4), token: me ? me.token : randomHex(12), name, ...(bot && { bot }) });
         if (me) p.rev = 0; // take everything from the phone
-        S.players.push(p);
-        if (!player(S.hostId)) S.hostId = p.id;
-        log(code, 'joined', name);
       }
     }
     bring(p, me);
@@ -393,11 +458,16 @@ module.exports = function createRoom(options) {
       if (parts.people.isCountry(m.region)) p.region = m.region; // of the browser's language
     }
     ws.pid = p.id;
+    ws.bot = !!p.bot;
     ws.kept = null; // so the phone hears it's in, and which copy of it counts
     ws.owed = m.seen === undefined || p.bot ? {} : memory.bring(p.id, m.seen); // older pages don't send it
     ws.heardOf = Number.isFinite(m.since) ? m.since : 0;
     seen[p.id] = Date.now();
     guessPlace(ws);
+  }
+  function getUp(p) {
+    p.sit = true;
+    if (game().leave) game().leave(ctx(), p);
   }
   const forEveryone = {
     act(p, m) {
@@ -433,17 +503,16 @@ module.exports = function createRoom(options) {
     sit(p) {
       const g = game();
       if (!g) p.sit = !p.sit;
-      else if (inGame(p)) {
-        p.sit = true;
-        if (g.leave) g.leave(ctx(), p);
-      } else {
+      else if (inGame(p)) getUp(p);
+      else {
+        if (p.run && !practice()) return; // it would stop counting for the people in it
         p.sit = false;
         if (!S.g.ids.includes(p.id) && !S.g.waiting.includes(p.id)) S.g.waiting.push(p.id);
         letIn();
       }
     },
     buy(p, m) {
-      if (!running()) return;
+      if (!running() || (p.bot && !inGame(p))) return; // a bot that waits mustn't meddle with a game that counts
       const sale = parts.shop.buy(ctx(), p, m);
       if (say.isText(sale)) return sale;
       toTvs({ t: 'say', m: sale.tv, color: sale.color });
@@ -471,10 +540,19 @@ module.exports = function createRoom(options) {
       else if (m.from == null) delete who.place;
     },
     kick(p, m) {
-      if (S.screen === 'game' || m.id === p.id) return;
-      toPlayer(m.id, { t: 'gone', m: say('The host removed you') }); // while we still know their language
-      S.players = S.players.filter(x => x.id !== m.id);
-      for (const ws of [...clients]) if (ws.pid === m.id) release(ws);
+      const who = player(m.id);
+      // people only between games
+      if (who && who !== p && !who.out && (who.bot || S.screen !== 'game')) sendHome(who, say('The host removed you'));
+    },
+    addBot(p) {
+      if (p.bot) return;
+      const name = NAMES.find(n => !named(n));
+      if (isFull() || !name) return say('The room is full');
+      const { refused, by } = admitBot([...clients].find(ws => ws.pid === p.id).net, hostsBots().length);
+      if (refused) return refused;
+      if (!hostsBots().length) S.peopleAt = Date.now();
+      delete S.botNews;
+      seat({ id: randomHex(4), token: randomHex(12), name, bot: true, run: S.settings.botSkill, by });
     },
     pause() {
       if (game()) setPaused(!S.pausedAt);
@@ -596,34 +674,41 @@ module.exports = function createRoom(options) {
     join,
     connect(ws) {
       clients.add(ws);
-      wakeUp();
+      if (!ws.bot) wakeUp();
       flush();
     },
     disconnect(ws) {
       clients.delete(ws);
-      if (!clients.size) emptySince = Date.now();
+      if (!ws.bot && !someone()) emptySince = Date.now();
       const p = player(ws.pid);
       if (p) attempt('close', () => stick(p, { x: 0, y: 0 })); // don't keep rolling
       ws.pid = null;
-      ws.tv = false;
+      ws.tv = ws.bot = false;
     },
     message: (ws, m) => attempt('message', () => message(ws, m)),
     tvNets: () => [...clients].filter(ws => ws.tv && !ws.bot).map(ws => ws.net), // bots look at the board as a TV
     players: () => S.players.filter(online).length,
     hasToken: token => !!token && S.players.some(p => p.token === token),
     emptyFor: () => (clients.size ? 0 : Date.now() - emptySince),
+    // The bots that should be playing: none while the room is asleep. They keep their seats.
+    bots: () =>
+      someone() || Date.now() - emptySince < PAUSE_AFTER
+        ? hostsBots().map(({ id, token, name, run }) => ({ id, token, name, skill: run }))
+        : [],
+    botOwners: () => hostsBots().map(p => p.by),
     // About 5 times a second: clocks and phases.
     tick() {
       attempt('memory', keepMemory);
-      if (!clients.size) {
+      for (const ws of clients) if (ws.pid) seen[ws.pid] = Date.now();
+      attempt('bots', checkBots);
+      if (!someone()) {
         if (running() && Date.now() - emptySince > PAUSE_AFTER) {
           setPaused(true);
           S.asleep = true;
-          save();
+          flush();
         }
         return;
       }
-      for (const ws of clients) if (ws.pid) seen[ws.pid] = Date.now();
       dropOldBots();
       attempt('tick', () => {
         if (running()) {

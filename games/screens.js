@@ -5,6 +5,7 @@ const menu = require('./menu'),
   shop = require('./shop'),
   say = require('./say'),
   people = require('./people'),
+  bots = require('./bots'),
   { ROOM, MINE, show } = require('./settings'),
   short = c => c.url.replace(/^https?:\/\//, '');
 exports.tv = c => {
@@ -86,6 +87,7 @@ exports.phone = (c, p) => {
     mine: show(MINE, p.prefs),
     room: isHost ? show(ROOM, c.settings) : null,
     people: isHost ? people.list(c) : null,
+    bots: isHost ? bots.show(c) : null,
   };
   if (play && c.g.phase !== 'intro' && !c.S.pausedAt) v.shop = shop.list(c, p);
   v.colors = c.colors.map(color => ({ color, taken: c.all.some(x => x !== p && x.color === color) }));

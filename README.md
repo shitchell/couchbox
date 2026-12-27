@@ -53,7 +53,10 @@ Set Termux's battery use to **Unrestricted** in Android settings, or Android may
 
 ## Play against bots
 
-With the server running, using the code on the TV:
+The host adds them on their phone, under **Settings**: easy, normal or hard, up to a full room. They play every game, go along with your vote,
+and make room when more people join. Games with a bot are for practice, so they don't change anybody's points, wins or history.
+
+Or from a computer, with the server running and using the code on the TV:
 
 ```sh
 npm run bots -- ABCD                  # three bots join
@@ -62,7 +65,7 @@ npm run bots -- ABCD --skill hard     # or easy
 npm run bots -- ABCD --claude haiku   # Claude writes and draws in the word games
 ```
 
-They play every game, go along with your vote, and leave on Ctrl-C or after 10 minutes alone. `--claude` needs the
+These leave on Ctrl-C. All bots leave after 10 minutes alone. `--claude` needs the
 [Claude Code](https://claude.com/claude-code) command line, logged in; it uses your account, and says how much when it stops.
 
 ## Good to know

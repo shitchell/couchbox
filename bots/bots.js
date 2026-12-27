@@ -1,4 +1,5 @@
-// A group of bots in one room, sharing one look at the TV. index.js is the command line for this.
+// A group of bots in one room, sharing one look at the TV. index.js is the command line for this, and crew.js runs the ones a
+// host adds.
 const connect = require('./client'),
   createPlayer = require('./player'),
   { NAMES, isBot } = require('./names');
@@ -9,7 +10,8 @@ function countPeople(v) {
   return all ? all.filter(x => !isBot(x.name)).length : null;
 }
 
-// options: {url, code, n, skill, speed, claude, jumpIn (into games with several people), idle (minutes), log, done(why)}
+// options: {url, code, n, skill, speed, claude, jumpIn (into games with several people), idle (minutes, 0: never go home by themselves),
+// log, problem(error), done(why)}. add({name, me, skill}) brings one more.
 module.exports = function startBots(options) {
   const {
       url,
@@ -21,6 +23,7 @@ module.exports = function startBots(options) {
       jumpIn,
       idle = 10,
       log = () => {},
+      problem = e => log(e.stack),
       done = () => {},
     } = options,
     players = new Set(),
@@ -29,7 +32,7 @@ module.exports = function startBots(options) {
     ended = false;
   // The server tells sockets without a room how many are in each one, people sitting out included. Everybody but the bots is a
   // person; bots of another window are counted from the last screen that listed everyone.
-  const outside = connect({ url, visit: true });
+  const outside = idle ? connect({ url, visit: true }) : { close() {} };
   let strangers = 0; // those other bots
   function someoneIn() {
     const room = outside.up && outside.v.near.find(r => r.code === code.toUpperCase());
@@ -68,33 +71,33 @@ module.exports = function startBots(options) {
     board.close = tv.close;
   }
   const watch = setInterval(() => {
-    if (someoneIn()) lastSeen = Date.now();
+    if (!idle || someoneIn()) lastSeen = Date.now();
     if (Date.now() - lastSeen > idle * 60000) stop('nobody else has been here for ' + idle + ' minutes');
   }, 1000);
-  function add() {
-    const name = names.shift(),
-      p = createPlayer({
-        url,
-        code,
-        name,
-        board,
-        skill: skill === 'random' ? skill : SKILLS[skill],
-        speed,
-        claude,
-        jumpIn,
-        on: {
-          joined(me) {
-            log(me.name + ' is in');
-            openBoard();
-          },
-          error(text) {
-            if (/already has that name/.test(text) && names.length) return p.client.join(names.shift());
-            drop(text);
-          },
-          gone: reason => drop(reason),
-          problem: e => log(e.stack),
+  function add({ name = names.shift(), me, skill: level = skill } = {}) {
+    const p = createPlayer({
+      url,
+      code,
+      name,
+      me,
+      board,
+      skill: level === 'random' ? level : SKILLS[level],
+      speed,
+      claude,
+      jumpIn,
+      on: {
+        joined(me) {
+          log(me.name + ' is in');
+          openBoard();
         },
-      });
+        error(text) {
+          if (/already has that name/.test(text) && names.length) return p.client.join(names.shift());
+          drop(text);
+        },
+        gone: reason => drop(reason),
+        problem,
+      },
+    });
     const drop = why => {
       p.leave();
       players.delete(p);
@@ -102,18 +105,20 @@ module.exports = function startBots(options) {
       if (!players.size) stop('no bots left');
     };
     players.add(p);
+    return p;
   }
-  function stop(why) {
+  // stay: only disconnect, and keep the seats
+  function stop(why, stay) {
     if (ended) return;
     ended = true;
     clearInterval(watch);
-    for (const p of players) p.leave();
+    for (const p of players) stay ? p.stop() : p.leave();
     players.clear();
     board.close();
     outside.close();
     done(why);
   }
   for (let i = 0; i < Math.min(n, NAMES.length); i++) add();
-  return { players, board, stop };
+  return { players, board, add, stop };
 };
 module.exports.SKILLS = SKILLS;

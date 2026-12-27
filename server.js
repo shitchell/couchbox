@@ -9,6 +9,7 @@ const { WebSocketServer } = require('ws'),
   QR = require('qrcode');
 const geo = require('./geo'),
   net = require('./net'),
+  openKeeper = require('./bots/keeper'),
   openRooms = require('./rooms');
 
 const CONFIG = JSON.parse(fs.readFileSync(process.env.CONFIG || path.join(__dirname, 'config.json'), 'utf8')),
@@ -30,6 +31,7 @@ function loadGames() {
   try {
     Object.assign(parts, require(path.join(GAMES, 'index.js')));
     log('games loaded:', Object.keys(parts.games).join(', '));
+    return true;
   } catch (e) {
     Object.assign(require.cache, old);
     if (!parts.games) throw e;
@@ -81,19 +83,21 @@ function qrFor(code) {
   }
   return qrs[code];
 }
+const keeper = openKeeper({ address: () => 'http://127.0.0.1:' + PORT, log });
 const rooms = openRooms({
   dir: ROOMS,
   parts,
   address: code => ({ url, qr: qrFor(code) }),
   geo,
   log,
+  keeper,
   defaults: process.env.BETS === '0' ? { bets: false } : {},
   speed: +process.env.SPEED || 1,
 });
 if (!process.env.ROOMS) rooms.adopt(path.join(__dirname, 'state.json'), path.join(__dirname, 'history.jsonl'));
 rooms.setClientVersion(newestChange(PUBLIC));
 onChange(GAMES, () => {
-  loadGames();
+  if (loadGames()) keeper.restart(); // the host's bots use the questions and rules too
   rooms.reloaded();
 });
 onChange(PUBLIC, () => {

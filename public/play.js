@@ -109,6 +109,33 @@ function personRow(p) {
   );
 }
 
+// For the host: the bots in the room, and adding more. skill: the setting for the next one, drawn.
+function botSettings(bots, skill) {
+  var parts = [
+    put(
+      el('div', 'choice'),
+      el('b', '', T('Bots')),
+      el('small', '', T('For practice: games with a bot give no points or wins, and aren\u2019t in your history.')),
+      bots.news ? el('small', 'news', bots.news) : null
+    ),
+  ];
+  bots.list.forEach(function (p) {
+    var remove = btn('', T('Remove'), function () {
+      net.send({ t: 'kick', id: p.id });
+    });
+    remove.setAttribute('aria-label', T('Remove {name}?', { name: p.name }));
+    parts.push(
+      put(el('div', 'botrow'), face(p), put(el('span', 'who'), el('b', '', p.name), el('small', '', p.note)), remove)
+    );
+  });
+  return parts.concat(
+    skill,
+    btn('', T('Add a bot'), function () {
+      net.send({ t: 'addBot' });
+    })
+  );
+}
+
 // Everyone gets their own settings; the host also gets the room's. The server decides who may change what.
 function settingsModal(v) {
   if (!v.settings) return null;
@@ -148,6 +175,10 @@ function settingsModal(v) {
     parts.unshift(el('h2', '', T('Just for me')));
     parts.push(el('h2', '', T('For everyone (host only)')));
     v.settings.room.forEach(function (o) {
+      if (o.id === 'botSkill') {
+        parts = parts.concat(botSettings(v.settings.bots, item(o, 'set')));
+        return;
+      }
       parts.push(item(o, 'set'));
       if (o.id !== 'places' || !people.length) return;
       parts.push(put(el('div', 'choice'), el('b', '', T('Where everyone\u2019s from'))));

@@ -142,25 +142,42 @@ Anything moving on the TV gets its own `public/tv-*.js`, hooked into `openArena`
 
 ## Bots
 
-`node bots --help`. They join as ordinary phones, except for `bot: true`.
+The host adds them under Settings on their phone, or anybody with `node bots CODE` (see `--help`), or both. Either way they join as ordinary
+phones, except for `bot: true`.
 
 A join with `bot: true` makes a player that's a bot for good. A game with a bot in it is practice: it isn't in anyone's history, and wins and points end up as they
 were before it. Bots don't count for what's been seen, never push a person out of a full room, and only host when nobody else can. Once they've left, their
-seats are cleared as soon as no game is on.
+seats are cleared as soon as no game is on. A person who joins a full room gets a bot's seat, even in the middle of a game. Bots don't keep a room awake.
 
 | Where | What |
 |---|---|
 | `bots/bots.js` | A group of bots, sharing one extra TV socket to see the board. That socket doesn't count as a TV being on |
 | `bots/player.js` | One bot: when to answer. **What a brain has to provide is described at the top** |
 | `bots/brains/*.js` | How to play each game, recognized by what the phone shows. `room.js` votes, bets and shops |
+| `bots/keeper.js`, `bots/crew.js` | The host's bots: the server's side, and the program that plays them |
+| `games/bots.js` | What the host sees about bots |
 | `bots/claude.js` | Asking Claude through the installed `claude` program: opt-in, no tools, with a limit, and the ordinary brain takes over if it's late |
 | `bots/client.js`, `bots/random.js` | The socket, and pressing things at random; `test/sim.js` uses both |
 
-They wait until a person is in the room, and leave alone a game that several people started without them (`--jump-in` overrides). Run them on the server's
+The command line's wait until a person is in the room, and leave alone a game that several people started without them (`--jump-in` overrides). Run them on the server's
 own machine: Pin Drop's bots look targets up in its map cache, and guess near the middle without it.
 
 A new game works with bots only after it gets a brain: `test/bots.js` fails until then. `node test/bots-bench.js snake easy,easy,hard,hard` shows
 how often each skill wins. On a test server with `SPEED` set, give the bots the same `SPEED`.
+
+**The host's bots** are players with `run` (their skill) in the room's state. `rooms.js` tells `keeper.js` which there should be, five times a second,
+and `crew.js` makes that so: nothing else starts or stops one. So a restart, an update or a crash means they reconnect to their seats by themselves.
+
+- They're all played by one separate program that connects like the command line's. A bot that crashes, gets stuck or eats memory can't hurt the server: the
+  program is started again (after 4 failures in 5 minutes it stays off for a while), it runs at a low priority and may use 64 MB of heap. It stops after a
+  minute without bots.
+- They go home when removed, after 10 minutes without a person's phone, and when they've been gone for 15 seconds because the program won't run. The host's
+  settings say why. In a room that's asleep they only disconnect.
+- One that's added during a game that counts waits for the next: `sit` in `room.js` refuses it.
+- The limits are at the top of `rooms.js`: 33 in all, 12 of them for strangers, 5 per network of strangers, and 40 new ones per 10 minutes.
+- Claude can't be used by them: only `index.js` opens `claude.js` with a model.
+- Saving in `games/` starts the program again, so it never keeps old questions. After changing `bots/`, restart the server: `room.js` uses the names, and
+  `keeper.js` is part of it.
 
 ## Points
 
@@ -183,4 +200,6 @@ how often each skill wins. On a test server with `SPEED` set, give the bots the 
 - Publish an IPv4 address only, or a TV on IPv4 and a phone on IPv6 won't look nearby. Mobile data, VPNs and iCloud Private Relay also hide it. Offices, dorms
   and some ISPs share one address between strangers, who would then see each other's room codes and player counts (nothing else).
 - Pin Drop's sources are free public services meant for light use. With many rooms in many towns, host the map data or pay for it.
+- Bots that hosts add take 25 to 75 MB beside the server's own memory, and up to a third of a processor for 12 of them in Bumper Brawl. Under systemd,
+  set `OOMPolicy=continue`: when memory runs out, the bots are the first to go, and without that the whole service stops with them.
 - Not done: accounts, and any moderation of names or drawings.

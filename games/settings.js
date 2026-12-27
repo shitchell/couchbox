@@ -1,11 +1,17 @@
 // Switches and choices on the Settings screen.
 // ROOM ones are for everybody and only the host can see or change them: read them as c.settings.<id>.
 // MINE ones belong to one player, on every device they play on: read them as player.prefs.<id>.
-// An item with options is a choice; the first option is the default. The rest are on/off switches, on unless default is false.
+// An item with options is a choice; the first option is the default, unless default says otherwise. The rest are on/off switches, on unless default is false.
 // One with many is a list of choices, none at first.
 const say = require('./say'),
   { COUNTRIES } = require('./people');
 exports.ROOM = [
+  {
+    id: 'botSkill',
+    label: say('How good the next bot is'),
+    options: { easy: say('Easy'), normal: say('Normal'), hard: say('Hard') },
+    default: 'normal',
+  },
   { id: 'sabotage', label: say('Sabotage'), sub: say('Pay to mess with somebody') },
   { id: 'powerups', label: say('Power-ups'), sub: say('Pay for a little edge') },
   { id: 'bets', label: say('Side bets'), sub: say('Bet on who wins while the rules are up') },
@@ -34,7 +40,8 @@ exports.MINE = [
     options: { auto: say('Automatic'), imperial: say('Miles'), metric: say('Kilometers') },
   },
 ];
-const standard = item => (item.many ? [] : item.options ? Object.keys(item.options)[0] : item.default !== false);
+const standard = item =>
+  item.many ? [] : item.options ? item.default || Object.keys(item.options)[0] : item.default !== false;
 exports.defaults = list => Object.fromEntries(list.map(item => [item.id, standard(item)]));
 // Only text will do: ['en'] would pass for 'en' otherwise.
 const isKey = (choices, v) => typeof v === 'string' && Object.hasOwn(choices, v);

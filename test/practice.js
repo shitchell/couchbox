@@ -93,7 +93,9 @@ const hosts = c => c.view.settings.room !== null;
   assert(!r.join('New').error);
   assert(!r.p('B0') && r.p('P0'), 'the bot goes first');
   assert(!r.join('Newer').error);
-  assert(!r.p('P0') && r.p('B2'), 'then whoever has been away longest');
+  assert(!r.p('B2') && r.p('P0'), 'then a bot that’s still here');
+  assert(!r.join('Newest').error);
+  assert(!r.p('P0'), 'then whoever has been away longest');
 }
 
 // ---- practice

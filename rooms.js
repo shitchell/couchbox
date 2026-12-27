@@ -11,17 +11,22 @@ const HOUR = 36e5,
   IDLE = 10 * 60000, // out of memory after this long empty
   EXPIRES = 30 * 24 * HOUR, // and forgotten after this long unused
   MAX_ROOMS = 2000,
+  MAX_BOTS = 33, // that hosts added, in all rooms
+  STRANGER_BOTS = 12, // ...of those, for strangers
+  NETWORK_BOTS = 5, // ...and for the rooms of one network of strangers
   LAN = 'lan'; // the server's own network (see net.js): people at home, so no limits
 const isCode = code => /^[A-Z]{4}$/.test(code);
 // No vowels, so codes never spell anything.
 const randomCode = () => Array.from({ length: 4 }, () => 'BCDFGHJKLMNPQRSTVWXZ'[crypto.randomInt(20)]).join('');
 
-module.exports = function openRooms({ dir, log, ...forRooms }) {
+// keeper: bots/keeper.js
+module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
   fs.mkdirSync(dir, { recursive: true });
   const rooms = new Map(), // the ones in memory
     visitors = new Set(), // sockets that aren't in a room yet
     wrongCodes = limiter(15, 10 * 60000),
-    newRooms = limiter(10, HOUR);
+    newRooms = limiter(10, HOUR),
+    newBots = limiter(40, 10 * 60000);
   const file = (code, kind = '') => path.join(dir, code + kind + '.json');
   const allCodes = () => fs.readdirSync(dir).flatMap(f => (/^[A-Z]{4}\.json$/.test(f) ? [f.slice(0, 4)] : []));
   let clientVersion = 0;
@@ -34,6 +39,7 @@ module.exports = function openRooms({ dir, log, ...forRooms }) {
       gamesFile: file(code, '.games'),
       seenFile: file(code, '.seen'),
       log,
+      admitBot: (net, here) => admitBot(code, net, here),
       release(ws) {
         leave(ws);
         visitors.add(ws);
@@ -43,6 +49,39 @@ module.exports = function openRooms({ dir, log, ...forRooms }) {
     room.setClientVersion(clientVersion);
     rooms.set(code, room);
     return room;
+  }
+  // The host of a room wants a bot: see admitBot in room.js. Whose it is stays with the bot, so closing the phone doesn't make room
+  // for more. here: how many the room has.
+  function admitBot(room, net, here) {
+    const home = net === LAN,
+      by = home ? LAN : crypto.createHash('sha256').update(String(net)).digest('hex').slice(0, 12), // it's saved: no addresses
+      all = [...rooms.values()].flatMap(r => r.botOwners()),
+      count = of => all.filter(of).length,
+      key = home ? room : by,
+      no = refused => ({ refused });
+    if (!keeper || !keeper.works()) return no(say('Bots aren’t working right now. Wait a few minutes and try again.'));
+    if (
+      !home &&
+      Math.max(
+        here,
+        count(x => x === by)
+      ) >= NETWORK_BOTS
+    )
+      return no(say('You can have {n} bots here', { n: NETWORK_BOTS }));
+    if (all.length >= MAX_BOTS || (!home && count(x => x !== LAN) >= STRANGER_BOTS))
+      return no(say('All bots are busy in other rooms. Try again later.'));
+    if (newBots.full(key)) return no(say('That’s a lot of new bots! Wait a few minutes and try again.'));
+    newBots.hit(key);
+    return { by };
+  }
+  // The bots that should be playing, for keeper.js. More than MAX_BOTS could be if many rooms wake up at once.
+  function wantedBots() {
+    let left = MAX_BOTS;
+    return [...rooms.values()].flatMap(r => {
+      const bots = r.bots().slice(0, left);
+      left -= bots.length;
+      return bots.length ? [{ code: r.code, bots }] : [];
+    });
   }
   function find(text) {
     const code = String(text || '')
@@ -169,6 +208,7 @@ module.exports = function openRooms({ dir, log, ...forRooms }) {
         room.tick();
         if (room.emptyFor() > IDLE) rooms.delete(code);
       }
+      if (keeper) keeper.want(wantedBots());
       visitors.forEach(flushVisitor);
     },
     frame: seconds => each(r => r.frame(seconds)),

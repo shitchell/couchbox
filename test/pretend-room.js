@@ -54,6 +54,7 @@ function open(code, options = {}) {
       room.tick();
     },
     frame: seconds => room.frame(seconds),
+    room,
     // net: the network it's on
     join(name, { net, ...more } = {}) {
       const c = screen({ net });

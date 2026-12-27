@@ -15,6 +15,15 @@ module.exports = {
   'Too many wrong codes. Wait a few minutes and try again.':
     'Ang daming maling code. Maghintay ng ilang minuto, tapos subukan ulit.',
   'Wrong code. Check the TV!': 'Mali ang code. Tingnan mo sa TV!',
+  'The bots went home: nobody was here for a while': 'Umuwi na ang mga bot: matagal nang walang tao rito',
+  'Some bots stopped working, so they left': 'May mga bot na nagloko, kaya umalis na sila',
+  '{bot} made room for {name}': 'Umalis si {bot} para makasali si {name}',
+  'Bots aren’t working right now. Wait a few minutes and try again.':
+    'Ayaw gumana ng mga bot ngayon. Maghintay ng ilang minuto, tapos subukan ulit.',
+  'You can have {n} bots here': 'Hanggang {n} bot lang dito',
+  'All bots are busy in other rooms. Try again later.': 'Nasa ibang room ang lahat ng bot. Subukan ulit mamaya.',
+  'That’s a lot of new bots! Wait a few minutes and try again.':
+    'Ang dami nang bagong bot! Maghintay ng ilang minuto, tapos subukan ulit.',
 
   // ---- games/bets.js: bets on who wins, while the rules are up
   'Pick who you think will win': 'Piliin mo muna kung sino’ng mananalo',
@@ -89,6 +98,11 @@ module.exports = {
   'Waiting for everyone else…': 'Hinihintay pa ang iba…',
   'Your fake answer': 'Ang pekeng sagot mo',
   'Locked in!': 'Naka-lock na!',
+
+  // ---- games/bots.js: the bots in the room, for the host
+  'On its way…': 'Papunta na…',
+  'Waiting for the next game': 'Sa next game pa sasali',
+  'Started on a computer': 'Galing sa computer',
 
   // ---- games/brawl.js: Bumper Brawl
   'Drag anywhere here to roll': 'Mag-drag kahit saan dito para gumulong',
@@ -504,6 +518,7 @@ module.exports = {
   'The game goes on without you.': 'Tuloy ang game kahit wala ka.',
 
   // ---- games/settings.js
+  'How good the next bot is': 'Gaano kagaling ang susunod na bot',
   Sabotage: 'Sabotage',
   'Pay to mess with somebody': 'Magbayad para manggulo ng iba',
   'Power-ups': 'Power-ups',

@@ -1,16 +1,17 @@
 // One socket into a room, as a phone or as a TV screen, that comes back by itself after a restart or a lost connection.
 // c.up says whether it's in the room right now. ready(): when it may go in, asked each time it connects.
 // Used by the bots and by test/sim.js.
-// options: {url, tv} or {url, code, name, bot}, or {url, visit} to only look at what somebody without a room sees
+// options: {url, tv} or {url, code, name, bot} or, for a player that exists, {url, code, me: {token}, bot}, or {url, visit} to only look at what somebody without a room sees
 // on: {message(m), which is everything, or: visitor(v), view(m), frame(f), error(text), joined(me), gone(reason)}; m is the server's whole message: v, uid, paused, deadline, now
 const WebSocket = require('ws');
 const SILENT = 15000, // the server says something at least every 4 seconds
   RETRY = 100, // and twice as long after each failure
   RETRY_MAX = 5000;
 
-module.exports = function connect({ url, code, name, tv, visit, bot, ready = () => true, on = {} }) {
-  const c = { name, code, v: null, m: null, f: null, me: null, up: false, closed: false };
+module.exports = function connect({ url, code, name, me = null, tv, visit, bot, ready = () => true, on = {} }) {
+  const c = { name, code, v: null, m: null, f: null, me, up: false, closed: false };
   let ws,
+    joined = false,
     quiet,
     failures = 0;
   const hello = () => {
@@ -51,7 +52,8 @@ module.exports = function connect({ url, code, name, tv, visit, bot, ready = () 
       if (m.t === 'err') call('error', m.m);
       if (m.t === 'gone') call('gone', m.m || 'The room doesn’t know us any more');
       if (m.t === 'me') {
-        const first = !c.me;
+        const first = !joined;
+        joined = true;
         c.me = m.me;
         if (first) call('joined', m.me);
       }

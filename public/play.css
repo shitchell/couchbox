@@ -605,6 +605,7 @@ canvas.pad:not(.map):not(.sling) {
     animation: none;
   }
 }
+.botrow,
 .rival > button {
   display: flex;
   align-items: center;
@@ -614,6 +615,7 @@ canvas.pad:not(.map):not(.sling) {
   padding: 10px 12px;
   margin-bottom: 8px;
 }
+.botrow .face,
 .rival .face {
   flex: none;
   width: 40px;
@@ -621,10 +623,12 @@ canvas.pad:not(.map):not(.sling) {
   padding: 6px;
   margin-right: 12px;
 }
+.botrow .who,
 .rival .who {
   flex: 1;
   min-width: 0;
 }
+.botrow .who b,
 .rival .who b,
 .rival .record b {
   display: block;
@@ -656,6 +660,20 @@ canvas.pad:not(.map):not(.sling) {
 .sheet .rival + .ghost {
   margin-top: 14px;
 }
+.botrow {
+  border-radius: 12px;
+}
+.botrow small {
+  color: #d5ccfa;
+  font-size: 14px;
+}
+.botrow button {
+  flex: none;
+  width: auto;
+  margin: 0 0 0 10px;
+  padding: 13px 12px;
+  font-size: 15px;
+}
 .nearby {
   flex-wrap: wrap;
 }
@@ -670,6 +688,9 @@ canvas.pad:not(.map):not(.sling) {
   display: block;
   color: #d5ccfa;
   font-size: 14px;
+}
+.choice .news {
+  color: #ffd23f;
 }
 .choice .picks {
   margin-top: 4px;

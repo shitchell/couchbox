@@ -23,11 +23,12 @@ const STEER = 66, // ms
   THINK = [1.5, 5],
   LATEST = 0.7; // never use more than this much of the clock
 
-// options: {url, code, name, board, skill (0-1, or 'random'), speed, claude, jumpIn, on: {joined, error(text), gone(reason), problem(error)}}
+// options: {url, code, name (or me, see client.js), board, skill (0-1, or 'random'), speed, claude, jumpIn, on: {joined, error(text), gone(reason), problem(error)}}
 module.exports = function createPlayer({
   url,
   code,
   name,
+  me,
   board,
   skill = 0.6,
   speed = 1,
@@ -69,6 +70,7 @@ module.exports = function createPlayer({
     url,
     code,
     name,
+    me,
     bot: true,
     on: {
       joined(me) {
@@ -175,6 +177,7 @@ module.exports = function createPlayer({
   return {
     client,
     look,
+    stop, // just disconnect: the seat stays ours
     // Leave like a person: get up from the game, so nobody waits for us.
     leave() {
       const up = b.v && (b.v.ctl || []).some(x => x.label === 'Leave game');

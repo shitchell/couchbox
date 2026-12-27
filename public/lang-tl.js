@@ -130,6 +130,10 @@ WORDS.tl = {
   'For everyone (host only)': 'Para sa lahat (host lang)',
   'Where everyone’s from': 'Taga-saan ang bawat isa',
   Settings: 'Settings',
+  Bots: 'Mga bot',
+  'For practice: games with a bot give no points or wins, and aren’t in your history.':
+    'Pang-practice lang: pag may bot sa game, walang points o panalo, at wala ’yon sa history mo.',
+  'Add a bot': 'Magdagdag ng bot',
   'Favorite {game}': 'Gawing paborito ang {game}',
   'Remove someone:': 'Magtanggal ng player:',
   'Remove {name}?': 'Tanggalin si {name}?',
