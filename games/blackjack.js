@@ -278,7 +278,7 @@ function phoneStake(c, p) {
         ? say('The house lent you {points}. They go back at the end, if you have any left.', {
             points: num(c.g.gift[id]),
           })
-        : '',
+        : table.chipsNote(c, p),
       poker: { stake: { k: n, min, max, step, start: Math.max(min, Math.min(max, start)) } },
       buttons: [skip],
     };
@@ -295,14 +295,12 @@ function outcome(net, cards) {
   return net ? say('You lost {points}', { points: num(-net) }) : say('A tie: you get your bet back');
 }
 exports.phone = (c, p) => {
-  const { phase, h, stack } = c.g,
-    { id } = p,
-    base = { score: num(stack[id]) };
-  if (phase === 'stake') return { ...base, ...phoneStake(c, p) };
+  const { phase, h } = c.g,
+    { id } = p;
+  if (phase === 'stake') return phoneStake(c, p);
   const cards = h.hole[id];
   if (!cards)
     return {
-      ...base,
       title: say(canPlay(c, p) ? 'Sit tight' : 'Out of chips!'),
       note: say(canPlay(c, p) ? 'Next hand soon' : 'Watch and heckle.'),
     };
@@ -315,19 +313,18 @@ exports.phone = (c, p) => {
       board: shown(h),
       label: say('The dealer’s cards'),
     };
-  if (phase === 'show') return { ...base, title: outcome(h.net[id], cards), note: dealerSays(h, phase), poker };
+  if (phase === 'show') return { title: outcome(h.net[id], cards), note: dealerSays(h, phase), poker };
   if (done) {
     const title = bust(cards)
       ? say('Over 21: you lost {points}', { points })
       : phase === 'dealer'
         ? say('The dealer’s turn')
         : say(h.doubled[id] ? 'Doubled! That was your card' : 'You’re done');
-    return { ...base, title, note: say(phase === 'dealer' ? 'Look at the TV!' : 'Waiting for everyone else…'), poker };
+    return { title, note: say(phase === 'dealer' ? 'Look at the TV!' : 'Waiting for everyone else…'), poker };
   }
   const k = turnKey(c, id),
     move = (label, sub, what) => ({ label, sub, send: act({ do: what, k }) });
   return {
-    ...base,
     title: say('Hit or stand?'),
     note: say('You bet {points}', { points }),
     poker,

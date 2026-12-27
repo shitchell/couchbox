@@ -1,6 +1,6 @@
 // Bets on the game and on rounds: the money, when they're open and for whom in every game, and what others can find out.
 const { assert, english } = require('./helpers'),
-  { dir, open, parts, logs } = require('./pretend-room'),
+  { TOWN: geo, dir, open, parts, logs } = require('./pretend-room'),
   { bets } = parts,
   fs = require('fs'),
   path = require('path');
@@ -268,16 +268,6 @@ const put = (c, who, amt) => {
   if (b) c.say({ t: 'bet', id: b.id, who: who || b.who[0].id, amt: amt || b.min });
   return b;
 };
-const AREA = {
-    id: 'x',
-    area: 'x',
-    unit: 1,
-    miles: 4,
-    streets: Array.from({ length: 30 }, (_, i) => ({ name: 'S' + i, cls: 1, lines: [[i * 100, 0, i * 100, 500]] })),
-    pois: [],
-    photos: [],
-  },
-  geo = { open: () => ({ data: AREA, picks: 1, state: 'ready', fresh: () => true, guessNow() {} }) };
 let made = 0;
 const newCode = () => 'B' + String(1000 + made++).replace(/\d/g, d => 'CDFGHJKLMN'[d]);
 const answer = (c, i) => {
@@ -516,7 +506,9 @@ for (const game of ['trivia', 'fib', 'doodle', 'mindreader', 'comeback', 'oddone
       r.frame(0.2);
     }
     if (!finish) {
-      const early = has(r.state());
+      const early = has(r.state()),
+        { players, screen, g } = r.state();
+      if (screen === 'game') for (const p of players) if (g.ids.includes(p.id)) early[p.id] += p.score; // they keep that
       people[0].say({ t: 'menu' });
       assert.deepEqual(stakes(r.state()), []);
       const now = has(r.state());

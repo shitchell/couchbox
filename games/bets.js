@@ -1,14 +1,15 @@
-// Bets from the bank, for anyone connected, playing or not:
+// Bets with points (how many somebody can use: points.js), for anyone connected, playing or not:
 // - on the game: who's going to win? Open until the rules are over.
 // - on a round: who gets the most points in it? A game says which round is open with round(c); see betRound in lib.js.
 // Both are a "book": {odds, placed: {player id: {who, amt}}}. A placed bet can be changed until the book closes. Only then do the
-// stakes leave the bank (take), and later they're paid out (pay) or go back (giveBack), whichever way the game ends.
+// stakes are paid (take), and later they're paid out (pay) or go back (giveBack), whichever way the game ends.
 // The game's book is S.bet while it's open and S.stakes after that. A round's is g.side: {n, base: scores before it, stakes once closed}.
 const { who, num } = require('./lib'),
+  points = require('./points'),
   { STANDARD } = require('../config'),
   say = require('./say');
-const LEAST = 50, // or the whole bank, if that's less
-  ON_GAME = { most: 0.5, start: 0.05 }, // parts of the bank
+const LEAST = 50, // or everything, if that's less
+  ON_GAME = { most: 0.5, start: 0.05 }, // parts of what somebody can use
   ON_ROUND = { most: 0.1, start: 0.02 }; // less, as there are many rounds
 const runners = c => c.here.filter(c.isOn);
 const oddsNow = c => Math.min(6, runners(c).length);
@@ -38,7 +39,7 @@ const allowed = (c, p, list) => {
 function offer(c, p) {
   const guest = p.sit || !c.g.ids.includes(p.id),
     list = runners(c);
-  if (!(p.bank > 0) || list.length < 2 || (p.bot && guest)) return null; // a bot that waits mustn't meddle
+  if (!points.usable(c, p) || list.length < 2 || (p.bot && guest)) return null; // a bot that waits mustn't meddle
   if (exports.isOpen(c)) return { id: c.g.uid + ' game', book: c.S.bet, size: ON_GAME, list };
   const r = roundNow(c),
     side = c.g.side;
@@ -47,14 +48,14 @@ function offer(c, p) {
   return mine.length ? { id: c.g.uid + ' ' + r.n, book: side, size: ON_ROUND, list: mine, n: r.n } : null;
 }
 // The slider: round numbers, and at least LEAST.
-function sizes(p, size) {
-  const bank = p.bank,
-    limit = Math.min(bank, Math.max(LEAST, bank * size.most)),
+function sizes(c, p, size) {
+  const most = points.usable(c, p),
+    limit = Math.min(most, Math.max(LEAST, most * size.most)),
     step = Math.max(10, 10 ** (Math.floor(Math.log10(limit)) - 1)),
     round = n => Math.floor(n / step) * step,
     max = round(limit) || limit,
     min = Math.min(max, Math.max(LEAST, step));
-  return { min, max, step, start: Math.max(min, Math.min(max, round(bank * size.start))) };
+  return { min, max, step, start: Math.max(min, Math.min(max, round(most * size.start))) };
 }
 
 const line = (c, id, { who, amt }) =>
@@ -67,7 +68,7 @@ exports.place = (c, p, m) => {
   if (!o || m.id !== o.id) return 'late';
   if (!Number.isInteger(m.amt)) return;
   if (!o.list.some(x => x.id === m.who)) return say('You can’t bet on them now');
-  const { min, max } = sizes(p, o.size);
+  const { min, max } = sizes(c, p, o.size);
   const placed = placedIn(o.book),
     before = placed[p.id],
     bet = (placed[p.id] = { who: m.who, amt: Math.max(min, Math.min(max, m.amt)) });
@@ -84,24 +85,24 @@ function take(c, b) {
   for (const p of c.all) {
     const x = placed[p.id];
     if (!x || !c.here.some(r => r.id === x.who)) continue;
-    const amt = Math.min(x.amt, p.bank);
+    const amt = Math.min(x.amt, points.usable(c, p));
     if (amt <= 0) continue;
-    p.bank -= amt;
+    points.spend(c, p, amt);
     stakes.push({ id: p.id, who: x.who, amt, odds: b.odds });
   }
   return stakes;
 }
 const owner = (c, s) => c.all.find(p => p.id === s.id);
 const giveBack = (c, stakes) => {
-  for (const s of stakes) if (owner(c, s)) owner(c, s).bank += s.amt;
+  for (const s of stakes) if (owner(c, s)) points.earn(c, owner(c, s), s.amt);
 };
-// points: what each player's are, by id. The most wins, and a tie splits it. Returns what there is to say:
+// worth(p): the points that count for this bet. The most wins, and a tie splits it. Returns what there is to say:
 // {mine: {player id: text}, all: [{id, who, amt, net}]}, best first. net: won or lost, 0 if it was returned.
-function pay(c, stakes, points) {
+function pay(c, stakes, worth) {
   const out = { mine: {}, all: [] };
   if (!stakes.length) return out;
-  const top = Math.max(0, ...c.players.map(p => points(p))),
-    win = c.players.filter(p => points(p) === top).map(p => p.id);
+  const top = Math.max(0, ...c.players.map(p => worth(p))),
+    win = c.players.filter(p => worth(p) === top).map(p => p.id);
   if (top <= 0) {
     giveBack(c, stakes);
     for (const s of stakes) {
@@ -117,7 +118,7 @@ function pay(c, stakes, points) {
       got = right ? Math.max(s.amt, Math.round((s.amt * s.odds) / win.length)) : 0,
       self = s.who === s.id,
       values = { who: c.byId(s.who).name, n: num(right ? got - s.amt : s.amt) };
-    p.bank += got;
+    points.earn(c, p, got);
     out.mine[s.id] = right
       ? got === s.amt
         ? say('A tie, so you get your bet back')
@@ -134,20 +135,28 @@ exports.open = c => {
   c.S.stakes = [];
   c.S.results = null;
   const worth =
-    c.settings.bets && !c.games[c.S.gameId].ownBank && runners(c).length > 1 && c.near.some(p => p.bank > 0);
+    c.settings.bets &&
+    !c.games[c.S.gameId].ownBank &&
+    runners(c).length > 1 &&
+    c.near.some(p => points.usable(c, p) > 0);
   c.S.bet = worth ? book(c) : null;
 };
 const closeRound = c => {
   c.g.side.stakes = c.g.side.stakes || take(c, c.g.side);
 };
 // Bets that can't stand any more: on somebody who left, or by somebody who turns out to know too much, such as when the next question
-// is about them because somebody left.
+// is about them because somebody left. And a bet is never more than its owner can still pay: they may have bought something since.
 const stands = (c, id, bet, side) =>
   c.here.some(p => p.id === bet.who) &&
   (!side || !c.here.some(p => p.id === id) || allowed(c, c.byId(id), c.here).length > 0);
 function cancel(c, b, side) {
   const placed = placedIn(b);
-  for (const id of Object.keys(placed)) if (!stands(c, id, placed[id], side)) delete placed[id];
+  for (const id of Object.keys(placed)) {
+    const p = c.all.find(x => x.id === id),
+      most = p ? points.usable(c, p) : 0;
+    if (!most || !stands(c, id, placed[id], side)) delete placed[id];
+    else if (placed[id].amt > most) placed[id].amt = most;
+  }
 }
 function endRound(c) {
   const { side } = c.g;
@@ -155,7 +164,8 @@ function endRound(c) {
   c.g.betNews = { phase: c.g.phase, ...pay(c, side.stakes, p => p.score - (side.base[p.id] || 0)) };
   c.g.side = null;
 }
-// Straight after the game's own tick, so before anything else can change the scores.
+// Just before the game's own tick, so a stake is paid before the scores change (in Brain Freeze a wager may take the points away), and
+// straight after it, before anything else can change them.
 exports.tick = c => {
   const g = c.g;
   if (c.S.bet) cancel(c, c.S.bet);
@@ -222,10 +232,10 @@ exports.phone = (c, p) => {
   return {
     id: o.id,
     title: o.n ? say('Who’ll get the most points in round {n}?', { n: o.n }) : say('Who’s going to win?'),
-    note: o.n ? say('From your bank of {n}', { n: num(p.bank) }) : null, // the bar shows the score then
+    note: points.onlyGame(c) ? say('Only with points from this game') : null,
     who: o.list.map(r => ({ id: r.id, name: r === p ? say('Me!') : r.name })),
     odds: o.book.odds,
-    ...sizes(p, o.size),
+    ...sizes(c, p, o.size),
     mine: bet
       ? {
           ...bet,

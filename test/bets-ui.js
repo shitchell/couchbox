@@ -8,7 +8,7 @@ const SMALL = { ...PHONE, viewport: { width: 320, height: 568 } },
   BET = {
     id: 'g 2',
     title: say('Who’ll get the most points in round {n}?', { n: 2 }),
-    note: say('From your bank of {n}', { n: '2,000' }),
+    note: say('Only with points from this game'),
     who: [{ id: 'me', name: say('Me!') }, ...WHO],
     odds: 4,
     min: 50,

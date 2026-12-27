@@ -19,6 +19,7 @@ exports.min = 1; // for blackjack: see KINDS
 exports.color = '#1b7f5c';
 exports.blurb = say('Bet the points you’ve won');
 exports.ownBank = true; // settles the bank itself
+exports.has = table.has;
 exports.rules = [
   say('You’re betting real points: whatever you’ve won in the other games.'),
   say('Your cards are on your phone. Keep them hidden!'),
@@ -469,16 +470,14 @@ exports.phone = (c, p) => {
       ? {
           title: 'Points Poker',
           note: say('You have {points} points in the bank. The host is setting up the table.', { points: num(p.bank) }),
-          score: num(p.bank),
         }
       : {
           title: say('Set up the table'),
-          score: num(p.bank),
           picks: setup.picks(c, options(c)),
           note: say('{about}. You have {points} points.', { about: k.about, points: num(p.bank) }),
           buttons: [setup.go(say('Deal the cards!'))],
         };
-  const base = { score: num(g.stack[id]) },
+  const base = { note: table.chipsNote(c, p) },
     re = canRebuy(c, p),
     mine = h.hole[id];
   if (waits(c, id))
