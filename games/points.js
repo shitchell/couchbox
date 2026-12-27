@@ -52,12 +52,8 @@ exports.earn = (c, p, n) => {
 };
 // Won or spent in another room: n more, or less, as far as there's enough.
 exports.elsewhere = (c, p, n) => (n < 0 ? take(c, p, Math.min(-n, free(c, p))) : give(c, p, n));
-// The game is over, whichever way: what's left of the scores goes to the bank.
+// The game is over, whichever way: what's left of the scores goes to the bank. Once, and after everything else.
 exports.bringHome = c => {
   if (!playing(c) || game(c).ownBank) return;
-  for (const p of c.players) {
-    const n = kept(c, p);
-    p.bank += n;
-    if (n) change(c, p, { early: n }); // so it can't be done twice
-  }
+  for (const p of c.players) p.bank += kept(c, p);
 };

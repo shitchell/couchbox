@@ -198,6 +198,23 @@ async function rules() {
     assert.equal(r2.p('Ann').bank, right ? 7200 : 0);
   }
   {
+    // Everybody can risk 1,000. Somebody with 900, of which 400 is spent, can only lose the other 500.
+    const { r, people, ids } = wager({ Ann: 0, Bob: 2000 }, { Ann: 900, Bob: 0 }),
+      S = r.state();
+    S.g.purse = { [ids[0]]: { early: 400, used: 400 } };
+    fs.writeFileSync(path.join(dir, S.code + '.json'), JSON.stringify(S));
+    const r2 = open(S.code, { geo: TOWN }),
+      [ann] = again(r2, people);
+    to(r2, ann, 'wager');
+    ann.act({ q: 'wager', pick: 3 });
+    r2.wait();
+    assert.equal(r2.g().wager[ids[0]], 1000);
+    to(r2, ann, 'reveal');
+    assert.deepEqual([bar(ann), r2.p('Ann').score, ann.view.title], [0, 400, 'Ouch. -500']);
+    r2.skipTo(ann, s => s.screen === 'final');
+    assert.equal(r2.p('Ann').bank, 0);
+  }
+  {
     // A bet, and then everything in a wager: the bet is off, whatever comes of the wager. Not only when it's lost.
     const { r, people, ids } = wager({ Ann: 0, Bob: 2000 }, { Ann: 4000, Bob: 0 }),
       [ann, bob] = people;
@@ -227,7 +244,7 @@ async function rules() {
     assert.equal(bar(a2), 8000, 'no bet, so nothing from it');
   }
   {
-    // The stake of a bet is paid before the wager in the same moment takes the points away. Ann bets on Bob, who's right.
+    // A wager that's lost in the moment a bet closes doesn't take the stake with it. Ann bets on Bob, who's right.
     const { r, people, ids } = wager({ Ann: 0, Bob: 2000 }, { Ann: 1000, Bob: 0 }),
       [ann, bob] = people;
     to(r, ann, 'wager');
@@ -670,7 +687,7 @@ async function manyGames(game) {
   }
   console.log(game, JSON.stringify(total));
   // It has to have been about something.
-  assert(total.restarts && total.visits && total.switched && total.joined, 'too little happened');
+  assert(total.restarts + total.visits + total.switched + total.joined > 15, 'too little happened');
   if (parts.games[game].round && !moving) assert(total.early > 20 && total.bets > 20, 'too little was spent');
   if (game === 'trivia') assert(total.risks > 0, 'nobody risked what was left of their score');
   done();

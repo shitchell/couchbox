@@ -2,7 +2,7 @@
 // - on the game: who's going to win? Open until the rules are over.
 // - on a round: who gets the most points in it? A game says which round is open with round(c); see betRound in lib.js.
 // Both are a "book": {odds, placed: {player id: {who, amt}}}. A placed bet can be changed until the book closes. Only then do the
-// stakes are paid (take), and later they're paid out (pay) or go back (giveBack), whichever way the game ends.
+// stakes leave the bank (take), and later they're paid out (pay) or go back (giveBack), whichever way the game ends.
 // The game's book is S.bet while it's open and S.stakes after that. A round's is g.side: {n, base: scores before it, stakes once closed}.
 const { who, num } = require('./lib'),
   points = require('./points'),
@@ -164,8 +164,7 @@ function endRound(c) {
   c.g.betNews = { phase: c.g.phase, ...pay(c, side.stakes, p => p.score - (side.base[p.id] || 0)) };
   c.g.side = null;
 }
-// Just before the game's own tick, so a stake is paid before the scores change (in Brain Freeze a wager may take the points away), and
-// straight after it, before anything else can change them.
+// Straight after the game's own tick, so before anything else can change the scores.
 exports.tick = c => {
   const g = c.g;
   if (c.S.bet) cancel(c, c.S.bet);

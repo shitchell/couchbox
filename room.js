@@ -802,7 +802,6 @@ module.exports = function createRoom(options) {
       attempt('tick', () => {
         if (running()) {
           const step = () => {
-            parts.bets.tick(ctx());
             running().tick(ctx());
             if (S.screen === 'game') parts.bets.tick(ctx());
           };
