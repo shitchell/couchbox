@@ -93,6 +93,7 @@ browserTest(
     assert.equal(state().players.length, 2);
     await menu(p, 'Sit out');
     await until(() => state().players[0].sit, 'sitting out');
+    await p.waitForFunction(() => menuItems[2].label === 'Jump back in');
     await menu(p, 'Jump back in');
     await until(() => !state().players[0].sit, 'coming back');
     assert.equal(await p.locator('#ctl button').count(), 0, 'buttons at the end that are in the menu now');
