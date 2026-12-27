@@ -1,7 +1,7 @@
 # Couchbox
 
 Party games for the living room. Open a web page on the TV, everyone joins on their phones, and the phones become the controllers.
-No apps, no accounts. It runs on your own wifi from a laptop or even an Android phone.
+No app store, no accounts. It runs on your own wifi from a laptop or even an Android phone.
 
 | Game | Players | What it is |
 |---|---|---|
@@ -71,6 +71,8 @@ These leave on Ctrl-C. All bots leave after 10 minutes alone. `--claude` needs t
 ## Good to know
 
 - Each TV gets its own room and code, so several groups can play at once. Your points, icon and history stay on your phone and come with you.
+- To bring them to another phone or browser: tap your name, then **Settings** and **Move my player**. It shows a code to type there.
+- On a server with https, phones can install it: **Settings**, **Install Couchbox**. On an iPhone the app starts empty and asks for such a code; on Android you're the same player right away.
 - Made for home networks. Read [the notes](docs/NOTES.md#before-putting-it-on-a-public-server) before putting it on the internet.
 - Pin Drop uses OpenStreetMap, Wikimedia Commons and a free IP location lookup, which also guesses players' countries for better questions. Everything else works offline.
 - Works in TV browsers as old as Chrome 47.

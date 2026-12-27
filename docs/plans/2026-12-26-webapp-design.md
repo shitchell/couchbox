@@ -1,6 +1,6 @@
 # Installable web app, and moving a player
 
-Status: agreed, not built. Comes after the phone's bar at the bottom, as both change the same pages.
+Status: built, 2026-12-27. Not tried on a real iPhone yet (see the end).
 
 ## Decided
 
@@ -13,13 +13,96 @@ Shaun, 2026-12-26, on an app on an iPhone's home screen starting as a new player
 - **iPhone:** the first time the installed app opens, a sheet offers to bring the player over.
 - **Every phone:** Settings has "Move my player", to show a code or to type one. Nothing pops up on Android.
 
-## Proposed by Claude, with its reasons
+Everything below is Claude's, with Claude's reasons, and open to change.
 
-- **What moves:** the id, the private key, name, icon, color, points, history, hearts and settings. The id and key make it the same player in every room; the rest only lives on the phone.
-- **The code is a ticket, not the key itself.** The old phone hands the server what moves, the server keeps it in memory under a short code, for one use and 10 minutes. A key is too long to type, and one that's written in a
-  code would work forever for whoever sees it.
-- **Longer than a room code, with a limit on wrong tries,** because it's worth more than a room code: whoever types it becomes that player.
-- **Typing a code on a phone that already has a player** asks first, as it replaces that player.
-- **Which phones:** `navigator.standalone` only exists on iPhones and iPads, and is true in an installed app. That also catches an iPad that says it's a Mac.
-- **The sheet comes once.** "Start fresh" is as easy to tap as typing a code, and Settings still has it later.
-- **Pages:** ask the network first and use the kept copy only without an answer, so an update is never held back.
+## What phones do
+
+Read in December 2026. Not from memory, but not tried on a phone either.
+
+| | iPhone and iPad | Android |
+|---|---|---|
+| Storage of an installed app | Its own, apart from Safari's [1][2]. Each time it's installed it's another one [3] | The browser's: "Chrome uses the current profile to store any data, and it will not be segregated away" [4] |
+| Copied when installing | Cookies only, since iOS 17.2: "No other kind of local storage is copied over" [2]. Nothing in the release notes up to Safari 27.3 changes that | Nothing to copy |
+| So a new app is | A new player | The same player. **Nobody needs a code.** One is for another phone, or another browser on the same phone |
+| What it needs | Since iOS 26 any page opens as an app, with or without a manifest or https [5]. If there's a manifest, it's used | https, a manifest with a name, `start_url`, `display` and icons of 192 and 512 pixels [6]. To offer it on our own button also a service worker with a fetch handler [7] |
+| Icons | `apple-touch-icon` goes before the manifest's; "maskable" is ignored [8]. Without see-through parts | Maskable ones are cut to any shape; a circle of 80% of the width always stays [9] |
+| Links and QR codes | Open in Safari, never in the app [8]. Opening links in web apps was only added on Macs [10] | Links to our site open in the app [4]. Whether every camera app goes along isn't documented |
+| When storage is deleted | Safari deletes what a page has stored after 7 days (of using Safari) without a visit. An installed app is exempt [1] | When the browser needs space, or its user clears it. That empties the app too [4] |
+| Room for a service worker | As much as in the browser, up to 60% of the disk [11]. We use about 100 KB | Plenty |
+
+Two things follow for iPhones:
+
+- **An iPhone with the app has two players' worth of storage,** and TV codes that are scanned always open in Safari. So the same player in both is what you want, and points must survive that (below).
+- **Safari can forget a player who doesn't play for a week or more.** The app doesn't. That's a reason to install it, and one more for accounts.
+
+Cookies are copied to the app, so a cookie with the key could bring a player over without a code. Not built: it was decided to use a code, the key would travel with every request, and Safari ends cookies that a page sets after 7 days too.
+A cookie that the server sets on request wouldn't have that problem. Worth another look if the code turns out to be too much for people.
+
+1. <https://webkit.org/tracking-prevention/> ("Home Screen Web Application Domain Exempt From ITP", "7-Day Cap")
+2. <https://webkit.org/blog/14787/webkit-features-in-safari-17-2/> ("Login cookies"), and the [Safari 17.2 release notes](https://developer.apple.com/documentation/safari-release-notes/safari-17_2-release-notes)
+3. <https://web.dev/learn/pwa/installation>
+4. <https://web.dev/articles/webapks>
+5. <https://webkit.org/blog/17333/webkit-features-in-safari-26-0/>
+6. <https://web.dev/articles/install-criteria>
+7. <https://developer.chrome.com/blog/update-install-criteria>
+8. <https://firt.dev/notes/pwa-ios/> (not Apple's, but the most complete list there is)
+9. <https://web.dev/articles/maskable-icon>
+10. [Safari 18.0 release notes](https://developer.apple.com/documentation/safari-release-notes/safari-18-release-notes): "Added support for opening links directly in web apps on macOS"
+11. <https://webkit.org/blog/14403/updates-to-storage-policy/>
+
+## Installing
+
+- **Only over https (or on localhost).** On plain http the page takes its manifest out again, so at home nothing changes.
+- **It opens at `/`,** which goes back into the last room, as the browser does. "This screen is the TV" isn't on the app's join page: there's no way back from the TV page there.
+- **`standalone`, not `fullscreen`:** the time and battery stay in view. On Android, Full screen is still in the settings.
+- **The settings mention it** where the browser says it can be done, or explain the steps on an iPhone. We catch the browser's own question so it can't come up in a game.
+
+**The service worker keeps no copy of the game.** The first idea was to keep all pages, and use them only without an answer from the network. But they can't do anything without the server, and an old page that starts from the copy and then reaches a
+newer server is exactly what the pages reload themselves to avoid. So it keeps one page that says the server can't be reached, tries again every few seconds, and goes back in by itself. The network is always asked first, for up
+to 15 seconds. It also shows up when a proxy answers for us (502 to 504). Sockets, maps, photos, scripts and the TV's page don't go through it.
+
+**An update** reaches phones as before. The server puts its version at the top of `sw.js`, so browsers also see a new service worker and fetch the offline page again.
+
+**Getting rid of it:** `"webapp": false` in `config.json`. Then `/sw.js` is `public/sw-off.js`, which deletes what was kept and removes itself the next time a phone comes by. Just deleting `sw.js` wouldn't do: browsers may keep the old one then.
+
+## Moving a player
+
+- **What moves:** the id, the private key, name, icon, color, points, wins, history, hearts, settings, the questions seen, and which room they're in. Not what's only about the phone: the TV on top.
+- **The code is a ticket, not the key itself.** The server keeps what moves under the code, for one use and 10 minutes, in memory only. It's in no file and not in the log. A restart forgets it, and the message for a code that doesn't work says that nothing is lost.
+- **It goes through the socket, in parts,** because a long history is more than one message. Not as an upload: nginx writes large ones to disk on the way. At most 2.5 MB; if it's more, the oldest games stay behind.
+- **It's used as soon as somebody types it,** also if the connection drops halfway. Otherwise two phones could get it.
+- **The first phone hears that it was used.** That's also how you'd notice if it wasn't you.
+- **Also on the join page:** a small "Move my player". Otherwise somebody would first have to join as a new player to get to the settings, and then replace that one.
+- **A phone that already has a player** asks first, with both names. It asks once the code has arrived, because only then it knows who's coming.
+- **The sheet on an iPhone** stays until it's answered, as the iPhone may close the app while you're in Safari for the code. "Start fresh" is the same size as the other button. It also comes up at home on http: since iOS 26 every page can be an app there.
+- **`navigator.standalone`** only exists on iPhones and iPads, and is true in an installed app. That also catches an iPad that says it's a Mac.
+
+### Can somebody guess a code?
+
+16 letters (no vowels, and none that look alike), 9 of them: 16⁹, about 69 billion codes. Wrong tries are limited to 10 per network and 50 by everybody together, per 10 minutes, and the right code gets no answer either after that.
+
+| Somebody who | Finds one with a chance of |
+|---|---|
+| uses up all 50 tries, from at least 5 networks, while one code waits its 10 minutes | 1 in 1.4 billion |
+| does that all year, and there's one code a day | 1 in 3.8 million, per year |
+| does that all year, and there's always one waiting | 1 in 26,000, per year |
+| does that all year, and there are always 100 waiting, the most there can be | 1 in 261, per year |
+
+The key itself has 96 bits, so nothing short enough to type is as safe as that. This is as safe where it counts: it's far more likely that somebody looks over your shoulder. One more letter would make each of these 16 times less likely (`LENGTH` in `moves.js`, and
+the texts and the check in `play-move.js`).
+
+The price of the limit for everybody together: somebody with five networks can keep others from typing codes, for as long as they keep it up. Nothing else stops working, and nothing is lost.
+
+### One player on two phones
+
+After moving, both phones are the same player: same points, same history from then on in rooms where both come. In one room they're one player, and can both be used.
+
+**Points doubled at first.** Each phone brought its whole bank to a room, which compared it with what it had last told *that* phone. With two phones the same points can come in twice: win 500 in Safari at a friend's place, play there with the app too, go home
+with both, and home counted the 500 from each. So now a player's points say which room added what (`ledger.js`), and each line counts once, whoever brings it. A phone without one, from before, still goes by the old rule. `test/two-phones.js` plays that story and many random ones.
+
+What can still differ: wins are taken from whichever copy is newer, and a finished game reaches a phone only when it's in that room, or takes the other's history with a new code.
+
+## Not tested on a real phone
+
+Chromium says it can be installed, and plays a pretend iPhone in the tests. What only a real one can show: installing itself and the icon, that the app starts empty and the sheet comes up, going to Safari and back while typing the code, pasting it, and what's
+around the camera and the swipe bar.

@@ -39,7 +39,8 @@ and keep **game** for one play-through: "13 game types", "we played 9 games".
 
 | Word | Means |
 |---|---|
-| **Player** | A person and their phone. The same player in every room and session, as long as it's the same phone and web address |
+| **Player** | A person and their phone. The same player in every room and session, as long as it's the same phone and web address, or they **moved** |
+| **Moving a player** | Bringing a player to another phone or browser, with a code of nine letters that works once. Both are the same player then |
 | **Host** | The player who runs the room: starts, pauses, skips, removes people, and changes room settings. If they drop out, someone else stands in |
 | **Lead** | Whoever makes a game's choices, such as the map or the speed. The host, unless they're sitting out. Only a code word: screens say "the host" |
 | **Bot** | A computer player, added by the host in the settings, or with `npm run bots`. A game with a bot in it is **practice**: no points, wins or history |
@@ -54,8 +55,9 @@ and keep **game** for one play-through: "13 game types", "we played 9 games".
 | Word | Means |
 |---|---|
 | **Room** | Where a group plays. Belongs to a TV, and lasts across sessions until unused for 30 days |
-| **Code** | The room's four letters. (For the other kind, say "the source") |
+| **Code** | The room's four letters. The nine for moving a player are "a code from the other phone". (For the other kind, say "the source") |
 | **TV** | The shared screen, whatever it really is: a laptop on `/tv` is a TV |
+| **The app** | Couchbox put on a phone's home screen. The same pages, without the browser around them |
 | **Lobby** | The room's first screen, before the first menu |
 | **Menu** | Where everyone votes for the next game. The one that opens from your name on the phone is **your menu** |
 | **Bar** | The strip along the bottom of the phone: your name, the horn, the clock and your points |
@@ -93,6 +95,7 @@ and keep **game** for one play-through: "13 game types", "we played 9 games".
 | **Score** | What you've earned in this game. Starts at 0 every game, and is on the TV |
 | **Bank** | What you've kept from other games. Each game's score is added at the end, also when the host ends it early. Starts at 2,000 and follows you between rooms |
 | **Total** | Your bank and your score together: what's on your phone, and what you can bet and spend. The host can limit that to **points from this game**: 500 to start with, and what you win in it |
+| **Ledger** | Which room added how many points to somebody's bank, so they count once. Only in code |
 | **Win** | Having the top score when a game ends, if it's above 0. A tie is a win for everyone in it |
 | **Side bet** | Points on who will win the game, placed while the rules are up |
 | **Round bet** | Points on who gets the most points in one round |

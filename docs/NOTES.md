@@ -20,6 +20,8 @@ What's next: [TODO.md](TODO.md). What words mean: [GLOSSARY.md](GLOSSARY.md). Wh
 | `games/menu.js`, `bets.js`, `shop.js`, `settings.js` | Voting and hearts, bets, power-ups and sabotage, host switches |
 | `geo/` | Pin Drop's maps and photos, cached for 24h in `geo-cache/` and shared by rooms playing the same area. `country.js` guesses countries |
 | `files.js`, `tell.js`, `limits.js` | Writing state files safely, sending to a socket, and "at most n of these per window" |
+| `moves.js` | "Move my player": holds a player under a code until another phone types it |
+| `keys.js`, `ledger.js` | Which id belongs to a key, and which room gave a player which points |
 | `config.js` | What `config.json` can set, and the defaults |
 | `net.js` | Picking an address, and spotting phones on the TV's network |
 | `public/tv*.js`, `public/play*.js` | Draw whatever `screens.js` describes. `common.*`, `icons.js` and `avatars.js` are used by both |
@@ -40,8 +42,11 @@ gone and picks up where it was; unused ones are dropped from memory after a minu
 
 - **A TV has a room.** It remembers the code in localStorage. `/tv?c=CODE` shows an existing room on another screen, and `/tv?new` starts another.
 - **A person belongs to their phone.** localStorage holds an id, a private key, name, icon, points, hearts, settings and finished games (`keep.js`), and brings
-  them to any room on the same site. `rev` says which copy is newer. Points are different: only what changed since that room last told the phone is added (`told` in `keep.js`), as a bet or a win may have changed them there meanwhile. The server only accepts an id with its key, but believes the points a phone brings: fine
+  them to any room on the same site. `rev` says which copy is newer. Points are different: only what changed elsewhere is added, as a bet or a win may have changed them here meanwhile. The player's **ledger** (`ledger.js`) says which room added what, so nothing counts twice, also with the same player on two phones. Without one (an older page) it's what changed since that room last told the phone (`told` in `keep.js`). The server only accepts an id with its key, but believes the points a phone brings: fine
   among friends, and the thing accounts would fix. Another address (laptop, phone, public site) is a separate localStorage, so a separate you.
+- **Move my player** (Settings, and on the join page) copies all of that to another phone or browser at the same address: `moves.js`, `public/play-move.js`. A code works once, for 10 minutes. It's worth as much as the key, so never log it or what's under it, or write
+  them to a file. Its limits and the odds of guessing one belong together: [the design](plans/2026-12-26-webapp-design.md).
+- **Something new that a phone keeps about a player** has to go into `pack` and `unpack` in `keep.js`, and `clean` in `moves.js`, or it stays behind when they move.
 - **An id follows from its key** (`idOf` in `room.js`), so nobody can use somebody else's. Players from before that have a shorter one, which is only checked against the key the room knows.
 - **Whoever the host removes** can't come back to that room for half an hour, by key and by network. Unless they're at home, on the network of the host or the TV, or weren't
   connected: then it's family, or tidying up. A restart of the server forgets it. People can only be removed between games.
@@ -65,6 +70,17 @@ gone and picks up where it was; unused ones are dropped from memory after a minu
 - **The TV on top** (Settings, This phone) is `/tv?c=CODE&peek` in an iframe. On the server it's a TV with `peek: true`, and `counts` in `room.js` leaves it out: a room with only a peek has no TV, falls asleep and goes
   out of memory. It has the phone's localStorage, so a peek never writes there. A proxy that sends `X-Frame-Options: DENY` breaks it; `SAMEORIGIN` is fine.
 - `test/bar-fits.js` measures every screen of every game in six sizes, with and without the TV on top.
+
+## Installed as an app
+
+Over https (or on localhost) phones can put Couchbox on their home screen. At home on plain http nothing changes. Why it is the way it is, and what iPhones and Android do: [the design](plans/2026-12-26-webapp-design.md).
+
+- **On Android** an installed app shares the storage of the browser it was installed from. Same player, no code needed.
+- **On an iPhone or iPad** the app has its own storage and starts empty, so the first time it offers to bring the player over with a code (`iphoneModal` in `play-move.js`). Codes on a TV that are scanned always open in Safari, so people there have the same player twice.
+- **The service worker** (`public/sw.js`) keeps only the page that says the server can't be reached. Don't make it keep the game's pages: an old one would meet a newer server. The server puts its version in it, so each update replaces it.
+- **To switch it off:** `"webapp": false` in `config.json` and a restart. Phones that have it lose it the next time they open the page. Don't just delete `sw.js`.
+- **The icons** are drawn by `node test/draw-icons.js`, with our own ghost. Chrome on Android looks for a changed icon or manifest about once a day ([how](https://web.dev/articles/manifest-updates)). Don’t count on that on an iPhone.
+- Chrome's "Application" panel shows all of it, at `http://localhost:PORT`.
 
 ## Not seeing the same question again
 
@@ -128,8 +144,7 @@ We only ask when a player hasn't said and the host hasn't either. `IP_LOOKUP` se
   restart, and so does a new player icon in `public/avatars.js`: phones offer it at once, but `room.js` reads the list when it starts and ignores a choice it doesn't know. If a save doesn't load, the old code keeps running and the log shows `!!`.
 - While people are playing, work in a second copy and move it over between games.
 - **Full screen** works on plain http too, but not on an iPhone (only videos can), so it isn't offered there. Nor on an iPad as a controller: swiping down ends it.
-  We don't suggest *Add to Home Screen* instead: on an iPhone the icon gets its own localStorage, so whoever opens it is a new player without points or history.
-  Installing as an app on Android needs https, so there's no web app manifest either.
+  Installed as an app there's no browser around it on an iPhone either: see Installed as an app.
 - **The TV browser may be ancient** (built for a 2017 Samsung: Chrome 47). Everything in `public/*.js`, `tv.css` and `common.css` is ES5 with no CSS grid,
   gap, variables or clamp. The linter and `test/content.js` check. (You can write `var(--name)`: see Styles.)
 
@@ -300,7 +315,7 @@ brought and bet, so blinds go by the smallest stack too.
 
 - `config.json`: `url` null means this machine's own address, for hosting at home. Hosted elsewhere, set the public one, e.g. `https://games.example.com`;
   on https, Pin Drop also offers phone GPS. `heartCount: true` shows how many hearts a game has next to the faces on the TV.
-- Also in `config.json`: `breatherClock: true` shows the clock during breathers too, `lastBreather` (5) is how many seconds at most between the last round and the
+- Also in `config.json`: `webapp: false` takes the service worker off phones again (see Installed as an app), `breatherClock: true` shows the clock during breathers too, `lastBreather` (5) is how many seconds at most between the last round and the
   winner, with 0 for none, and `betsClosedSecs` (1.5) is how long an open sheet says that betting is closed. What's missing or makes no sense gets its default from
   `config.js`, and the log says so. **Changes need a restart.**
 - Environment: `PORT` (port 80 needs root or `CAP_NET_BIND_SERVICE`), `ROOMS`, `GEO_DIR`, `CONFIG`; for tests, `SPEED`, `BETS=0`, `PRETEND=1` and `IP_LOOKUP`.
@@ -316,10 +331,12 @@ brought and bet, so blinds go by the smallest stack too.
 - Strangers are limited, per network: 15 wrong codes, 10 searches for a place and 5 new maps per 10 minutes, 10 new rooms an hour, going into a room 60 times a minute, 5 MB sent per
   10 seconds, and 60 connections. In all: 2,000 rooms, and no new ones once the rooms folder is over 500 MB. Over 1 GB their rooms aren't saved any more. People on the server's
   own network have none of these.
+- Moving a player is limited for everybody, also at home: 10 wrong codes per network and 50 in all per 10 minutes, 20 new codes per network in that time, and 100 waiting, with 40 MB at most.
 - Everybody: 40 messages a second per connection, or 200 with the joystick, which sends 60. More, and the connection ends; the page comes back by itself.
 - With `trustProxy`, a stranger's room where no game was ever started is deleted after a day. At home that never happens.
 - Only pages from the server itself (by whatever address, on any port) or from `url` can connect. Programs, such as the bots, always can.
 - The log has room codes but no names.
+- For installing: https, and pass our `Cache-Control: no-store` on unchanged, above all for `/sw.js`. If you add a `Content-Security-Policy` for scripts, it needs `manifest-src 'self'; worker-src 'self'` too.
 - Publish an IPv4 address only, or a TV on IPv4 and a phone on IPv6 won't look nearby. Mobile data, VPNs and iCloud Private Relay also hide it. Offices, dorms
   and some ISPs share one address between strangers, who would then see each other's room codes and player counts (nothing else).
 - Pin Drop's sources are free public services meant for light use. With many rooms in many towns, host the map data or pay for it.
