@@ -5,6 +5,7 @@ const { assert, run } = require('./helpers'),
   { score } = require('../games/cards'),
   { strength, swaps } = require('../bots/holdings'),
   poker = require('../bots/brains/poker'),
+  blackjack = require('../bots/blackjack'),
   trivia = require('../bots/brains/trivia'),
   pin = require('../bots/brains/pin'),
   mind = require('../bots/brains/mindreader');
@@ -28,18 +29,15 @@ function pokerTest() {
   assert(win('7h 2s', '', 'holdem', 3) < 0.2);
   assert.equal(win('Th Jh', 'Qh Kh Ah 2s 3d', 'holdem', 3), 1, 'a royal flush');
   assert.equal(win('2c 3d', 'Th Jh Qh Kh Ah', 'holdem', 3), 0.25, 'everybody has the board: a split');
-  assert(win('Ah 2s', '3h 9h Kh 4h 8s', 'omaha', 2) < 0.4, 'Omaha: one heart is not a flush');
-  assert(win('2h 2s Ah Ad 9c', '', 'wild', 3, { drew: true }) > 0.95, 'four aces with wild 2s');
-  assert(win('2h 2s Ah 7d 9c', '', 'wild', 3) > 0.6 && win('2h 2s Ah 7d 9c', '', 'draw', 3) < 0.45);
+  assert(win('2h 2s Ah 7d 9c', '', 'draw', 3) < 0.45);
   assert(win('Ah As 3h 7d 9c', '', 'draw', 7) > 0, 'a full table can use up the deck');
 
-  const kept = (hole, wild) => H(hole).filter((_, i) => !swaps(H(hole), wild).includes(i));
+  const kept = hole => H(hole).filter((_, i) => !swaps(H(hole)).includes(i));
   assert.deepEqual(kept('Ah As 3h 7d 9c'), H('Ah As'));
   assert.deepEqual(kept('Ks Kd 3h 3d 9c'), H('Ks Kd 3h 3d'));
   assert.deepEqual(kept('Ah Kh 3h 7h 9c'), H('Ah Kh 3h 7h'), 'one short of a flush');
   assert.deepEqual(kept('5h 6s 7h 8d Kc'), H('5h 6s 7h 8d'), 'one short of a straight');
   assert.deepEqual(kept('5h 6s 7h 8d 9c'), H('5h 6s 7h 8d 9c'), 'a straight');
-  assert.deepEqual(kept('2h Ks 3h 7d 9c', '2'), H('2h Ks'), 'a wild card stays');
   const cards = H('Ah Ks 3h 7d 9c 2s 2d Tc');
   for (let i = 0; i < 200; i++) {
     const hole = cards
@@ -47,11 +45,8 @@ function pokerTest() {
       .sort((a, b) => a[0] - b[0])
       .slice(0, 5)
       .map(x => x[1]);
-    for (const wild of [null, '2']) {
-      assert(swaps(hole, wild).length <= 3);
-      if (wild) assert(!swaps(hole, wild).some(k => hole[k][0] === '2'), 'threw away a wild card');
-      if (score(hole, wild).v >= 4 * 13 ** 5) assert(!swaps(hole, wild).length);
-    }
+    assert(swaps(hole).length <= 3);
+    if (score(hole) >= 4 * 13 ** 5) assert(!swaps(hole).length);
   }
 
   const turn = { owes: 1000, high: 1000, min: 2000, max: 3000, bb: 50, raise: true },
@@ -76,6 +71,12 @@ function pokerTest() {
       a = poker._.decide({ turn: t, win: random(), others: 3, pot: 75 + high }, random(), random);
     if (a.do === 'raise') assert(Number.isInteger(a.to) && a.to >= min && a.to <= max, JSON.stringify([t, a]));
   }
+  // 50,000 against somebody with 2,000: no more than they could call.
+  for (let i = 0; i < 300; i++) {
+    const t = { owes: 0, high: 100, min: 200, max: 50000, bb: 100, raise: true },
+      a = poker._.decide({ turn: t, win: 1, others: 1, pot: 40000, most: 2000 }, 0.9, random);
+    if (a.do === 'raise') assert(a.to >= 200 && a.to <= 2000, 'bet ' + a.to);
+  }
   // The whole turn: 300 left against somebody who bet 3,000. Only 300 of that can be won, so 7-2 folds.
   const seats = [
       { name: 'Bot Ada', bet: '' },
@@ -97,6 +98,55 @@ function pokerTest() {
   assert(share(20, () => poker.answer(b).a.do === 'fold') > 0.9, 'counted chips it can’t win');
   const button = { send: { t: 'act', a: { rebuy: 1 } } };
   assert.equal(poker.answer({ v: { buttons: [button] } }), button.send);
+}
+
+function blackjackTest() {
+  const random = dice(5),
+    play = (cards, open, double = true) => blackjack.basic(H(cards), open, double);
+  for (const [cards, open, want, without = want] of [
+    ['8s 8d', 'Td', 'hit'], // no splitting here
+    ['Ts 6d', '6d', 'stand'],
+    ['Ts 2d', '3d', 'hit'],
+    ['Ts 2d', '4d', 'stand'],
+    ['Ts 7d', 'Ad', 'stand'],
+    ['6s 5d', 'Kd', 'double', 'hit'],
+    ['6s 5d', 'Ad', 'hit'],
+    ['6s 3d', '2d', 'hit'],
+    ['As 7d', 'Qd', 'hit'],
+    ['As 7d', '5d', 'double', 'stand'],
+    ['As 6d', '5d', 'double', 'hit'],
+    ['As 8d', '6d', 'stand'],
+    ['As 5d Ts', '7d', 'hit'], // a hard 16
+    ['2s 3d', '6d', 'hit'],
+  ]) {
+    assert.equal(play(cards, open), want, cards + ' against ' + open);
+    assert.equal(play(cards, open, false), without, cards + ' against ' + open + ' without doubling');
+  }
+  for (const [min, max, step] of [
+    [50, 50000, 100],
+    [50, 500, 10],
+    [30, 30, 10],
+  ])
+    for (let i = 0; i < 500; i++) {
+      const n = blackjack.size({ min, max, step }, random(), random);
+      assert(Number.isInteger(n) && n >= min && n <= max && n <= Math.max(min, max / 2), 'bet ' + n + ' of ' + max);
+    }
+  // The buttons on the phone, with and without Double.
+  const button = (what, k) => ({ send: { t: 'act', a: { do: what, k } } }),
+    phone = buttons => ({
+      v: { poker: { hole: H('6s 5d'), board: ['6d', ''], open: true }, buttons },
+      board: {},
+      chance: () => false,
+      skill: 0.95,
+    }),
+    [hit, stand, double] = ['hit', 'stand', 'double'].map(x => button(x, '2.2'));
+  assert.equal(poker.asks(phone([hit, stand, double])), 'blackjack 2.2');
+  assert.equal(poker.answer(phone([hit, stand, double])), double.send);
+  assert.equal(poker.answer(phone([hit, stand])), hit.send);
+  const bet = phone([]);
+  bet.v = { poker: { stake: { k: 3, min: 50, max: 2000, step: 10, start: 200 } } };
+  assert.equal(poker.asks(bet), 'blackjack bet 3');
+  assert.equal(poker.answer(bet).a.k, 3);
 }
 
 function triviaTest() {
@@ -220,6 +270,7 @@ function mindTest() {
 
 run(async () => {
   pokerTest();
+  blackjackTest();
   triviaTest();
   pinTest();
   mindTest();

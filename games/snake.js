@@ -3,7 +3,7 @@
 const setup = require('./setup'),
   say = require('./say'),
   { until } = require('./shop');
-const { award, chips, enter, breathe, betRound, INTRO, late, note, scoreboard, who } = require('./lib');
+const { award, chips, enter, breathe, betRound, late, note, scoreboard, who } = require('./lib');
 const W = 40,
   H = 22,
   ROUNDS = 2,
@@ -200,7 +200,7 @@ exports.action = (c, p, a) => {
 exports.tick = c => {
   const g = c.g;
   if (g.phase === 'setup') {
-    if (late(c)) enter(c, 'intro', INTRO);
+    setup.tick(c);
   } else if (g.phase === 'intro' || g.phase === 'reveal') {
     if (late(c)) round(c);
   } else if (g.phase === 'ready') {
@@ -222,7 +222,7 @@ exports.tv = c => {
     return {
       kicker: exports.name,
       title: described(g.opt),
-      note: c.lead ? say('{name} is choosing', { name: c.lead.name }) : say('The host is choosing'),
+      note: setup.choosing(c),
     };
   if (g.phase === 'reveal') {
     const names = g.best.ids.map(id => c.byId(id).name).join(' & ');
@@ -253,7 +253,7 @@ exports.phone = (c, p) => {
           title: say('How should it play?'),
           picks: setup.picks(c, OPTIONS),
           note: say('Wrap around: leave on the right, come back on the left.'),
-          buttons: [{ label: say('Let’s go!'), send: { t: 'act', a: { go: 1 } } }],
+          buttons: [setup.go()],
         };
   if (g.phase === 'reveal')
     return {

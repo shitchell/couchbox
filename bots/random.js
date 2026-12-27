@@ -40,6 +40,12 @@ module.exports = function play(c, speed = 1) {
       x = Math.random();
     act({ k: t.k, do: x < 0.1 && t.owes ? 'fold' : x < 0.75 || !t.raise ? 'call' : 'raise', to: t.min });
   }
+  if (v.poker && v.poker.stake) {
+    const { k, min, max } = v.poker.stake;
+    act({ k, bet: min + Math.floor((Math.random() * (max - min)) / 3) });
+  }
+  const moves = (v.buttons || []).filter(x => x.send && x.send.a && x.send.a.do); // blackjack
+  if (moves.length) c.send(moves[Math.floor(Math.random() * moves.length)].send);
   if (v.poker && v.poker.draw) act({ swap: [0, 2] });
   if (v.draw) act({ key: v.draw.key, drawing: [{ c: 1, p: [10, 10, 500, 900, 990, 20] }] });
   if (v.options) {

@@ -17,7 +17,7 @@ No apps, no accounts. It runs on your own wifi from a laptop or even an Android 
 | Lights Out | 1+ | Escape a dark maze |
 | Blast Radius | 2+ | Slingshot artillery on a hill you can blow up |
 | Snake Pit | 1+ | Swipe to steer, eat to grow, cut each other off |
-| Points Poker | 2+ | Hold'em, Omaha and draw, played with points won in the other games |
+| Points Poker | 1+ | Hold'em, five-card draw or blackjack, played with points won in the other games. Alone, it's blackjack |
 
 In English or Taglish: everyone picks for their own phone, and the host for the TV.
 

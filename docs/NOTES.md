@@ -10,6 +10,7 @@ What's next: [TODO.md](TODO.md). What words mean: [GLOSSARY.md](GLOSSARY.md). Wh
 | `rooms.js` | All the rooms: finding, creating, offering nearby ones, limits, and clearing out old ones |
 | `room.js` | One room: players, screens, saving, and everything phones can ask for |
 | `games/*.js` | One file per game. `lib.js`, `setup.js` and `cards.js` are shared helpers |
+| `games/poker.js`, `blackjack.js`, `table.js` | Points Poker: the poker kinds, blackjack, and the chips they share |
 | `games/items.js` | Which question comes next: never twice in a game, and rarely one that people here have seen |
 | `games/say.js`, `games/lang/` | Putting every text in the reader's language, and the translations |
 | `games/people.js`, `labels.js` | Where players are from and what they read, and which questions that rules out |
@@ -138,7 +139,8 @@ Copy a small one, such as `oddone.js`, and list it in `games/index.js`. It needs
 - `start(c)`, `tick(c)` (5 times a second), `action(c, player, message)`, `tv(c)`, `phone(c, player)`
 - `frame(c, seconds)` and `input(c, player, stick)` if things move: `frame` runs about 30 times a second and returns what the TV should draw, or null for no news
 - `join(c, player)` if a newcomer needs setting up, including a fair starting score if 0 isn't one; `busy(c)` while nobody can join
-- `leave(c, player)` if walking out needs handling; `abort(c)` if ending early does
+- `leave(c, player)` if walking out needs handling; `abort(c)` if ending early does, and `endNote(c)` if the host should know what that does
+- `rulesNow(c)` if the rules depend on what was chosen before the game; `nobodyWon(c)` for the title if everybody can lose
 
 `c` is described in `ctx()` in `room.js`. Wait for `c.here`, not `c.players`, or people who left hold everyone up. Never use anything from `action` as a key or
 number unchecked: see `valid` and `stick` in `lib.js`. `award` gives points and `note` records how two players did with each other, for their history.
@@ -181,13 +183,14 @@ Return these from `phone(c, player)`; each is drawn by the matching form in `pub
 | `map` | A map to drop a pin on |
 | `stick` | A joystick. Each game sets its feel with `travel`, `follow`, `full` and `dash` (see `stickForm`): long and graded in Bumper Brawl, short and crisp in the maze |
 | `swipe` | A pad that sends one direction per swipe, as `input(c, player, {x, y})` with one of them 1 or -1 |
-| `sling`, `poker` | The Blast Radius slingshot and the card table |
+| `sling` | The Blast Radius slingshot |
+| `poker` | Your cards and the table's. With `turn` or `draw` also poker's buttons; with `stake`, only a slider for a bet; `open` for cards that aren't secret |
 
 A new control needs its form in `draw()` in `public/play.js` and a place in `todoOf` in `public/play-bets.js`, so the bet sheet gets out of its way. Any change to what a phone gets redraws its main
 area, except the fields in `APART` in `play.js`, which are shown elsewhere. So don't send something that changes all the time (a clock, a count) next to a joystick or a drawing: `test/redraw.js` plays every
 game and fails if a control is drawn again while it's still the same.
 
-For options before a game (speed, edges, theme), use `games/setup.js`: `snake.js` is the shortest example, and
+For options before a game (speed, edges, theme), use `games/setup.js`, for the screens around them too: `snake.js` is the shortest example, and
 `mindreader.js` has a list where any number can be on. Power-ups and sabotage are lists in `games/shop.js`.
 Anything moving on the TV gets its own `public/tv-*.js`, hooked into `openArena` and `paint` in `tv-arena.js`.
 
@@ -249,6 +252,14 @@ and `crew.js` makes that so: nothing else starts or stops one. So a restart, an 
 - The open sheet isn't redrawn when views arrive: its `live()` (see `modal.js`) changes only what has to. It closes by itself when something to do turns up.
 - **Secret bets** (a host's setting, on by default): until a round is over the TV gets only the number of bets, and a phone only its own. Keep it that way in what's
   *sent*, not just in what's drawn. `test/bets.js` checks.
+
+**Points Poker** (`games/table.js`): `g.stack` is what somebody has at the table, `g.bought` what of it came from their bank, `g.gift` what the house added. All of the bank can be
+brought and bet, so blinds go by the smallest stack too.
+
+- **Blackjack** (`games/blackjack.js`) is a kind of it (`KINDS` in `poker.js`): setup and rules are shared, and from the first hand on `poker.js` passes everything on. It's the one kind that works alone.
+- What's won from the dealer is new points, so every rule there also has to keep it from being farmed: a hand counts once there are cards, also when the game is ended, and the house's 500 is a loan. The numbers are in
+  [the design](plans/2026-12-26-blackjack-design.md), and `test/blackjack.js` plays enough hands to check them.
+- The dealer's second card is in the room's state from the start. Only what `shown` returns may be sent.
 
 ## Settings
 

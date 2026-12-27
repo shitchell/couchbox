@@ -1,6 +1,6 @@
 // The options screen before a game (Mind Reader, Pin Drop, Points Poker, Snake Pit). Choices are remembered for next time.
 // groups: {key: {value: {label, ...}}}. defaults: {key: value}, or {key: [values]} if any number of them can be on.
-const { enter, INTRO } = require('./lib'),
+const { enter, INTRO, late } = require('./lib'),
   say = require('./say');
 exports.open = (c, name, groups, defaults) => {
   const prefs = (c.S.prefs = c.S.prefs || {}),
@@ -48,3 +48,10 @@ exports.picks = (c, groups) =>
       options: Object.keys(values).map(v => ({ v, label: values[v].label, on: many ? now.includes(v) : now === v })),
     };
   });
+// For tick(c) while the phase is 'setup': the rules come next.
+exports.tick = c => {
+  if (late(c)) enter(c, 'intro', INTRO);
+};
+// What the TV says meanwhile, and the button that ends it.
+exports.choosing = c => (c.lead ? say('{name} is choosing', { name: c.lead.name }) : say('The host is choosing'));
+exports.go = (label = say('Let’s go!')) => ({ label, send: { t: 'act', a: { go: 1 } } });

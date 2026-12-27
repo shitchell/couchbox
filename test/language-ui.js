@@ -416,17 +416,24 @@ browserTest(
 
     // ---- the pages of games that move or have their own controls
     for (const p of [phone, kuya]) await speak(p, 'tl');
-    for (const [game, phase, control] of [
+    for (const [game, phase, control, kind] of [
       ['blast', 'aim', '.sling'],
       ['maze', 'run', '.stick'],
       ['snake', 'play', '.swipe'],
       ['poker', 'bet', '.mycards'],
+      ['poker', 'stake', '[type=range]', 'blackjack'],
+      ['poker', 'play', '.mycards', 'blackjack'],
     ]) {
       await say(phone, { t: 'start', game });
       await until(() => server.state(code).gameId === game && server.state(code).g, game);
       await skipTo(
         () => server.state(code),
-        m => say(phone, m),
+        async m => {
+          const g = server.state(code).g;
+          if (g.phase === 'setup' && kind) await say(phone, { t: 'act', a: { set: 'kind', v: kind } });
+          if (g.phase === 'stake') for (const p of [phone, kuya]) await say(p, { t: 'act', a: { k: g.n, bet: 50 } });
+          await say(phone, m);
+        },
         phase
       );
       await say(phone, { t: 'pause' }); // or somebody could be out before we've looked

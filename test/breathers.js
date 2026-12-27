@@ -94,6 +94,8 @@ function phases(game, config) {
   }
   return seen;
 }
+// Blackjack is a kind of Points Poker, with phases of its own. Alone, that's what it starts with.
+const BLACKJACK = { countdown: 'setup intro stake play', breather: 'dealer show' };
 assert.deepEqual(Object.keys(PHASES).sort(), Object.keys(parts.games).sort());
 for (const [game, { countdown, breather, maybe = '' }] of Object.entries(PHASES)) {
   const seen = phases(game);
@@ -112,6 +114,26 @@ for (const [game, { countdown, breather, maybe = '' }] of Object.entries(PHASES)
   assert(last.secs > 4.5 && last.secs <= 5, game + ': ' + last.secs + 's before the winner');
   if (game !== 'poker' && before.length)
     assert(Math.min(...before) > 5.5, game + ': an earlier one was cut short, ' + before);
+}
+{
+  const r = open('ZZZW'),
+    ann = r.join('Ann'),
+    seen = {};
+  let secs;
+  ann.say({ t: 'start', game: 'poker' });
+  for (let i = 0; r.state().screen === 'game'; i++) {
+    assert(i < 6000);
+    const g = r.g();
+    seen[g.phase] = !!g.breather;
+    if (g.phase === 'show' && g.n === 6 && !secs) secs = (g.deadline - Date.now()) / 1000;
+    if (g.phase === 'setup' || g.phase === 'intro') ann.say({ t: 'skip' });
+    if (g.phase === 'stake') ann.act({ k: g.n, bet: 50 });
+    r.wait();
+  }
+  assert(secs > 4.5 && secs <= 5, 'blackjack: ' + secs + 's before the winner');
+  for (const [phase, is] of Object.entries(seen))
+    assert.equal(is, BLACKJACK.breather.split(' ').includes(phase), phase);
+  assert.deepEqual(Object.keys(seen).sort(), (BLACKJACK.countdown + ' ' + BLACKJACK.breather).split(' ').sort());
 }
 // ---- the settings
 for (const [secs, want] of [

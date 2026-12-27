@@ -658,6 +658,16 @@ body {
   display: flex;
   justify-content: space-between;
 }
+.seat .top > span {
+  min-width: 0; /* a long name gives way to the points */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.seat .top > b {
+  flex: none;
+  margin-left: var(--tv-space-2);
+}
 .seat .said {
   font-size: var(--tv-text-1);
   min-height: 1.8rem;
@@ -693,6 +703,44 @@ body {
 }
 .seat.gone {
   opacity: var(--faded);
+}
+/* Blackjack: what cards add up to is what everybody wants to know, so it's as big as the cards */
+.sum {
+  color: var(--accent);
+}
+.board .sum {
+  display: inline-block;
+  vertical-align: top;
+  line-height: 9.2rem; /* as high as the cards beside it */
+  margin-left: var(--tv-space-6);
+}
+.blackjack .board .sum {
+  min-width: 1em;
+}
+.seat .sum {
+  float: right;
+  color: var(--text);
+  font-size: var(--tv-text-4);
+  line-height: 3.6rem; /* as high as the cards */
+}
+.seat .hand.long .pc {
+  margin-right: -0.62em; /* overlapping, with the numbers still in view */
+}
+.seat .hand.longer .pc {
+  font-size: 1.2rem; /* seven or more hardly ever happens, but has to fit */
+  margin-right: -0.95em;
+}
+.seat .hand.long .pc b,
+.seat .hand.long .pc .suit {
+  margin-left: 0.05em;
+  text-align: left;
+}
+.blackjack .seat .said {
+  font-size: var(--tv-text-2); /* there's room, and it says what you won */
+  min-height: 2.1rem;
+}
+.blackjack .seat.turn {
+  transform: none; /* everybody at once, and bigger ones would overlap */
 }
 .many .seat {
   width: 17.5vw;

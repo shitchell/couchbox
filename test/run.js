@@ -30,6 +30,7 @@ const jobs = [
     'bets',
     'breathers',
     'poker',
+    'blackjack',
     'mindreader',
     'questions',
     'maze',
@@ -61,6 +62,8 @@ const jobs = [
   ...games.map(g => job('jump into ' + g, ['jumpin', g])),
   ...games.map(g => job('pretend language ' + g, ['pretend', g])),
   ...games.map(g => job('bots play ' + g, ['bots', g])),
+  job('pretend language blackjack', ['pretend', 'poker'], { KIND: 'blackjack' }),
+  job('bots play blackjack', ['bots', 'poker'], { KIND: 'blackjack' }),
   ...(quick
     ? []
     : [
@@ -74,6 +77,7 @@ const jobs = [
           'redraw',
           'sling',
           'poker-ui',
+          'blackjack-ui',
           'extras-ui',
           'bets-ui',
           'nearby-ui',

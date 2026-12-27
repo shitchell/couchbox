@@ -109,7 +109,8 @@ run(
           assert(tv.frames > 50 && tv.views.filter(v => / long!|empty pit/.test(v.title)).length === 2, 'snake rounds');
         } else if (game === 'poker') {
           assert(
-            tv.views.some(v => v.poker && /wins|split/.test(v.poker.msg)),
+            (lazy && ps.length === 1) /* blackjack, without a single bet */ ||
+              tv.views.some(v => v.poker && /wins|split|dealer has|dealer goes/.test(v.poker.msg)),
             'poker hands'
           );
           const b = server.state().players.map(p => p.bank);

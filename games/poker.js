@@ -1,40 +1,21 @@
+// Points Poker: Hold'em and Five-Card Draw, against each other. The third kind, blackjack, is in blackjack.js: from the first hand on,
+// everything here passes to it.
 const say = require('./say'),
-  setup = require('./setup');
-const { enter, breathe, INTRO, late, shuffle, num, who } = require('./lib'),
-  { deck, best, called } = require('./cards');
+  setup = require('./setup'),
+  blackjack = require('./blackjack'),
+  table = require('./table');
+const { enter, breathe, late, shuffle, num, who } = require('./lib'),
+  { deck, best, called } = require('./cards'),
+  { tooFew } = require('./menu'),
+  { BUYS, LENS } = table;
 const KINDS = {
-  holdem: { label: say('Texas Hold’em'), hole: 2, board: true, max: 12, about: say('2 cards each, 5 shared') },
-  omaha: {
-    label: say('Omaha'),
-    hole: 4,
-    board: true,
-    use: 2,
-    max: 11,
-    about: say('4 cards each, and you must use exactly 2 of them'),
-  },
-  draw: { label: say('Five-Card Draw'), hole: 5, max: 8, about: say('5 cards each, swap up to 3') },
-  wild: {
-    label: say('Draw, 2s Wild'),
-    hole: 5,
-    max: 8,
-    wild: '2',
-    about: say('Five-card draw where every 2 can be any card'),
-  },
+  holdem: { label: say('Texas Hold’em'), hole: 2, board: true, min: 2, max: 12, about: say('2 cards each, 5 shared') },
+  draw: { label: say('Five-Card Draw'), hole: 5, min: 2, max: 8, about: say('5 cards each, swap up to 3') },
+  blackjack: { label: say('Blackjack'), min: 1, max: 12, about: say('Everybody against the dealer, closest to 21') },
 };
-const BUYS = {
-  small: { label: say('Bring 1,000'), n: 1000 },
-  mid: { label: say('Bring 3,000'), n: 3000 },
-  all: { label: say('Bring it all'), n: Infinity },
-};
-const LENS = {
-  short: { label: say('6 hands'), n: 6 },
-  long: { label: say('12 hands'), n: 12 },
-  last: { label: say('Last one standing'), n: Infinity },
-};
-const HOUSE = 500,
-  TURN = 35;
+const TURN = 35;
 exports.name = 'Points Poker';
-exports.min = 2;
+exports.min = 1; // for blackjack: see KINDS
 exports.color = '#1b7f5c';
 exports.blurb = say('Bet the points you’ve won');
 exports.ownBank = true; // settles the bank itself
@@ -44,46 +25,77 @@ exports.rules = [
   say('Check, call, raise or fold when it’s your turn. The best five cards win.'),
   say('Running low? The house will spot you 500.'),
 ];
-const kind = c => KINDS[c.g.opt.kind],
-  fits = (c, k) => c.players.length <= KINDS[k].max;
-const OPTIONS = { kind: KINDS, buy: BUYS, len: LENS };
+const kind = c => KINDS[c.g.opt.kind] || KINDS.holdem,
+  isBlackjack = c => c.g.opt.kind === 'blackjack',
+  // While its hands are being played. The setup and the rules are the same for all kinds.
+  dealt = c => isBlackjack(c) && !!c.g.h;
+exports.rulesNow = c => (isBlackjack(c) ? blackjack.rules : exports.rules);
+const OPTIONS = { kind: KINDS, buy: BUYS, len: LENS },
+  { last, ...COUNTED } = LENS,
+  // Against the dealer nobody is the last one standing.
+  options = c => (isBlackjack(c) ? { ...OPTIONS, len: COUNTED } : OPTIONS);
+const refuse = (c, k) => {
+  if (c.players.length > KINDS[k].max) return say('Too many players for that one');
+  return c.here.length < KINDS[k].min ? tooFew(KINDS[k].min) : null;
+};
+// Something that can be played, whatever the room remembers and whoever has come or gone since.
+function tidy(c) {
+  const { opt } = c.g;
+  if (!KINDS[opt.kind] || refuse(c, opt.kind)) opt.kind = c.here.length < KINDS.holdem.min ? 'blackjack' : 'holdem';
+  if (isBlackjack(c) && LENS[opt.len] === last) opt.len = 'short';
+}
 exports.start = c => {
-  setup.open(c, 'poker', OPTIONS, { kind: 'holdem', buy: 'small', len: 'short' });
-  if (!fits(c, c.g.opt.kind)) c.g.opt.kind = 'holdem';
+  setup.open(c, 'poker', OPTIONS, { kind: 'holdem', buy: 'all', len: 'short' });
+  tidy(c);
+};
+// A hand of a kind we no longer have (Omaha and 2s Wild, until 2026-12-26), saved in the middle: bets go back, and we play Hold'em.
+function mend(c) {
+  const g = c.g;
+  if (KINDS[g.opt.kind]) return false;
+  tidy(c);
+  if (!g.h) return false;
+  refund(g);
+  if (isBlackjack(c)) g.opt.kind = 'holdem'; // everybody else has left, so it ends here
+  hand(c);
+  return true;
+}
+const refund = ({ h, stack }) => {
+  for (const id of Object.keys(h.put)) stack[id] += h.put[id];
+  h.put = {};
 };
 const nice = x => {
   const p = 10 ** Math.floor(Math.log10(Math.max(x, 10))),
     m = x / p;
   return Math.max(10, (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p);
 };
-// Bring points to the table. The house tops up anyone who can't bring much.
-function buyIn(c, p) {
-  const g = c.g,
-    real = Math.min(p.bank, BUYS[g.opt.buy].n),
-    bring = Math.max(HOUSE, real);
-  g.stack[p.id] = bring;
-  g.bought[p.id] = real;
-  g.gift[p.id] = bring - real;
-}
+// The big blind: a 20th of an average stack, but nobody should lose theirs to the blinds in a few hands because others are rich.
+const blind = stacks =>
+  nice(Math.min(stacks.reduce((a, b) => a + b, 0) / stacks.length / 20, Math.min(...stacks) / 10));
 // Newcomers sit down for the next hand, except in a last-one-standing game, where they would be a fresh stack.
 exports.join = (c, p) => {
   if (!c.g.seats) return;
+  if (isBlackjack(c)) return blackjack.join(c, p);
   c.g.seats.push(p.id);
-  if (c.g.opt.len !== 'last') return buyIn(c, p);
+  if (c.g.opt.len !== 'last') {
+    table.buyIn(c, p);
+    c.g.most = Math.min(c.g.most || Infinity, nice(c.g.stack[p.id] / 10)); // from the next hand
+    return;
+  }
   Object.assign(c.g.stack, { [p.id]: 0 });
   c.g.bought[p.id] = c.g.gift[p.id] = 0;
 };
+exports.leave = (c, p) => {
+  if (dealt(c)) blackjack.leave(c, p);
+};
+exports.endNote = c => (dealt(c) ? blackjack.endNote(c) : null);
+exports.nobodyWon = c => (isBlackjack(c) ? say('The house wins!') : null);
 function sitDown(c) {
   const g = c.g;
   g.seats = shuffle(g.ids);
-  g.stack = {};
-  g.bought = {};
-  g.gift = {};
-  g.n = 0;
+  table.open(c);
   g.btn = -1;
-  for (const p of c.players) buyIn(c, p);
-  const s = Object.values(g.stack);
-  g.bb = nice(s.reduce((a, b) => a + b, 0) / s.length / 20);
+  for (const p of c.players) table.buyIn(c, p);
+  g.bb = blind(Object.values(g.stack));
 }
 // ---- one hand
 const inHand = g => g.h.order.filter(id => !g.h.folded[id]),
@@ -102,13 +114,20 @@ function hand(c) {
   }
   g.rebuy = {};
   const plays = id => g.stack[id] > 0 && !c.byId(id).sit,
-    live = g.seats.filter(plays);
+    able = g.seats.filter(plays),
+    // More can jump in than there are cards for. Whoever was playing stays, and the others wait for a seat, first come first served.
+    were = g.h ? able.filter(id => g.h.order.includes(id)) : [],
+    seated = [...were, ...able.filter(id => !were.includes(id))].slice(0, kind(c).max),
+    live = able.filter(id => seated.includes(id));
   if (live.length < 2 || g.n >= LENS[g.opt.len].n) return end(c);
   g.n++;
-  if (g.opt.len === 'last' && g.n > 1 && g.n % 4 === 1) g.bb = nice(g.bb * 1.8);
+  // Going up, they also catch up with the stacks that are left once the small ones are gone.
+  if (g.opt.len === 'last' && g.n > 1 && g.n % 4 === 1)
+    g.bb = Math.max(nice(g.bb * 1.8), blind(live.map(id => g.stack[id])));
+  if (g.most) g.bb = Math.min(g.bb, g.most);
   do g.btn = (g.btn + 1) % g.seats.length;
-  while (!plays(g.seats[g.btn]));
-  const order = [...g.seats.slice(g.btn + 1), ...g.seats.slice(0, g.btn + 1)].filter(plays); // the dealer is last
+  while (!live.includes(g.seats[g.btn]));
+  const order = [...g.seats.slice(g.btn + 1), ...g.seats.slice(0, g.btn + 1)].filter(id => live.includes(id)); // the dealer is last
   const h = (g.h = {
     order,
     deck: shuffle(deck()),
@@ -214,7 +233,6 @@ exports.pots = (put, folded) => {
 function payout(c) {
   const g = c.g,
     h = g.h,
-    k = kind(c),
     left = inHand(g);
   h.cur = null;
   h.won = {};
@@ -224,8 +242,8 @@ function payout(c) {
   const val = {};
   if (h.show)
     for (const id of left) {
-      const b = best(h.hole[id], h.board, { use: k.use == null ? null : k.use, wild: k.wild || null });
-      val[id] = b.v;
+      const b = best(h.hole[id], h.board);
+      val[id] = b;
       ({ name: h.name[id], as: h.as[id] } = called(b));
     }
   for (const pot of exports.pots(h.put, h.folded)) {
@@ -257,32 +275,26 @@ function payout(c) {
   // Time to buy back in is a countdown, for whoever is out of chips.
   if (over || !c.players.some(p => !p.sit && canRebuy(c, p))) breathe(c, 'show', secs, over || goOn.length < 2);
 }
-function settle(c) {
-  const g = c.g;
-  if (!g.stack || g.settled) return;
-  g.settled = true;
-  for (const p of c.players) {
-    p.score = g.stack[p.id] - g.bought[p.id] - g.gift[p.id];
-    p.bank = Math.max(0, (p.bank || 0) - g.bought[p.id] + g.stack[p.id]);
-  }
-}
 function end(c) {
-  settle(c);
+  table.settle(c);
   c.finish();
 }
 exports.abort = c => {
-  const g = c.g;
-  if (g.h) for (const id of Object.keys(g.h.put)) g.stack[id] += g.h.put[id];
-  settle(c);
+  if (dealt(c)) return blackjack.abort(c);
+  if (c.g.h) refund(c.g);
+  table.settle(c);
 }; // ended mid-hand: bets go back
 exports.action = (c, p, a) => {
   const g = c.g,
     h = g.h,
     id = p.id;
-  if (g.phase === 'setup')
-    return setup.action(c, p, a, 'poker', OPTIONS, (key, v) =>
-      key === 'kind' && !fits(c, v) ? say('Too many players for that one') : null
-    );
+  if (g.phase === 'setup') {
+    const no = setup.action(c, p, a, 'poker', options(c), (key, v) => (key === 'kind' ? refuse(c, v) : null));
+    tidy(c);
+    return no;
+  }
+  if (g.phase === 'intro' || mend(c)) return;
+  if (isBlackjack(c)) return blackjack.action(c, p, a);
   if (a.rebuy && canRebuy(c, p)) {
     g.rebuy[id] = canRebuy(c, p);
     return;
@@ -328,15 +340,20 @@ function canRebuy(c, p) {
   return n >= g.bb * 4 ? n : 0;
 }
 exports.tick = c => {
+  if (mend(c)) return;
   const g = c.g,
     h = g.h;
   if (g.phase === 'setup') {
-    if (late(c)) enter(c, 'intro', INTRO);
+    tidy(c);
+    setup.tick(c);
   } else if (g.phase === 'intro') {
-    if (late(c)) {
-      sitDown(c);
-      hand(c);
-    }
+    if (!late(c)) return;
+    if (c.here.length < kind(c).min) tidy(c); // somebody left. If there are too many now, some wait for a seat
+    if (isBlackjack(c)) return blackjack.begin(c);
+    sitDown(c);
+    hand(c);
+  } else if (isBlackjack(c)) {
+    blackjack.tick(c);
   } else if (g.phase === 'bet') {
     const p = c.byId(h.cur),
       gone = !c.isOn(p);
@@ -355,6 +372,11 @@ exports.tick = c => {
     if (late(c)) street(c);
   } else if (g.phase === 'show' && late(c)) hand(c);
 };
+// Has chips, but this kind has no cards for so many people.
+const waits = (c, id) => {
+  const { h, stack } = c.g;
+  return !h.hole[id] && stack[id] > 0 && !c.byId(id).sit && h.order.length >= kind(c).max;
+};
 // Who won how much, and with what.
 function result(c) {
   const { h } = c.g,
@@ -367,6 +389,7 @@ function result(c) {
   return say('{name} wins {points} with {hand}!', { name: names, points, hand: (h.as || h.name)[ids[0]] });
 }
 exports.tv = c => {
+  if (dealt(c)) return blackjack.tv(c);
   const g = c.g,
     h = g.h,
     k = kind(c);
@@ -379,9 +402,7 @@ exports.tv = c => {
         .slice()
         .sort((a, b) => (b.bank || 0) - (a.bank || 0))
         .map(p => ({ ...who(p), score: num(p.bank) })),
-      note: c.lead
-        ? say('{name} is setting up the table', { name: c.lead.name })
-        : say('The host is setting up the table'),
+      note: setup.choosing(c),
     };
   const show = g.phase === 'show',
     pot = show ? h.total : Object.values(h.put).reduce((a, b) => a + b, 0);
@@ -416,7 +437,7 @@ exports.tv = c => {
               ? h.name[id]
               : h.hole[id]
                 ? h.said[id] || ''
-                : say(g.stack[id] ? 'sitting out' : 'out of chips'),
+                : say(waits(c, id) ? 'waiting for a seat' : g.stack[id] ? 'sitting out' : 'out of chips'),
         turn: h.cur === id,
         dealer: g.seats[g.btn] === id,
         out: !h.hole[id] || !!h.folded[id],
@@ -429,10 +450,8 @@ exports.tv = c => {
 };
 function hint(c, id) {
   const h = c.g.h,
-    k = kind(c),
     my = h.hole[id];
-  if (my.length + h.board.length >= 5)
-    return called(best(my, h.board, { use: k.use == null ? null : k.use, wild: k.wild || null })).name;
+  if (my.length + h.board.length >= 5) return called(best(my, h.board)).name;
   const n = {};
   my.forEach(x => {
     n[x[0]] = (n[x[0]] || 0) + 1;
@@ -440,6 +459,7 @@ function hint(c, id) {
   return Object.values(n).some(x => x > 1) ? say('You have a pair') : '';
 }
 exports.phone = (c, p) => {
+  if (dealt(c)) return blackjack.phone(c, p);
   const g = c.g,
     h = g.h,
     id = p.id,
@@ -454,13 +474,15 @@ exports.phone = (c, p) => {
       : {
           title: say('Set up the table'),
           score: num(p.bank),
-          picks: setup.picks(c, OPTIONS),
+          picks: setup.picks(c, options(c)),
           note: say('{about}. You have {points} points.', { about: k.about, points: num(p.bank) }),
-          buttons: [{ label: say('Deal the cards!'), send: { t: 'act', a: { go: 1 } } }],
+          buttons: [setup.go(say('Deal the cards!'))],
         };
   const base = { score: num(g.stack[id]) },
     re = canRebuy(c, p),
     mine = h.hole[id];
+  if (waits(c, id))
+    return { ...base, title: say('The table is full'), note: say('You’ll get cards as soon as a seat is free.') };
   if (!mine || (!g.stack[id] && g.phase === 'show' && !h.won[id]))
     return {
       ...base,

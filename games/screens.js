@@ -40,10 +40,12 @@ const board = c => {
   if (c.S.screen === 'final') {
     const r = rows(c),
       w = r.filter(x => x.score === r[0].score),
-      names = w.map(x => x.name).join(' & ');
+      names = w.map(x => x.name).join(' & '),
+      { name: played, nobodyWon } = c.games[c.S.gameId],
+      nobody = r[0].score <= 0 && nobodyWon && nobodyWon(c); // against the dealer everybody can lose
     return {
-      kicker: c.games[c.S.gameId].name,
-      title: w.length > 1 ? say('{names} tie!', { names }) : say('{name} wins!', { name: names }),
+      kicker: played,
+      title: nobody || (w.length > 1 ? say('{names} tie!', { names }) : say('{name} wins!', { name: names })),
       rows: r.map(x => {
         const p = c.players.find(q => q.color === x.color);
         return {
@@ -72,7 +74,7 @@ const board = c => {
     return {
       kicker: say('How to play'),
       title: g.name,
-      lines: g.rules,
+      lines: g.rulesNow ? g.rulesNow(c) : g.rules,
       note: bets.isOpen(c) ? say('Who’s going to win? Tap the points on your phone to bet') : null,
       foot: bar(c),
     };
@@ -107,6 +109,10 @@ exports.phone = (c, p) => {
   v.bet = play ? bets.phone(c, p) : null;
   v.news = play || c.S.screen === 'final' ? bets.news(c, p) : null;
   return v;
+};
+const endNote = c => {
+  const g = c.games[c.S.gameId];
+  return (g.endNote && g.endNote(c)) || say('Any bets are returned.');
 };
 const view = (c, p) => {
   const early = c.S.screen === 'game' && bets.isOpen(c), // nobody has a score yet, and the bank is what you can bet
@@ -165,7 +171,7 @@ const view = (c, p) => {
         {
           label: say('End game'),
           send: { t: 'menu' },
-          confirm: { title: say('End this game?'), note: say('Any bets are returned.'), yes: say('End game') },
+          confirm: { title: say('End this game?'), note: endNote(c), yes: say('End game') },
         },
       ]
     : [];

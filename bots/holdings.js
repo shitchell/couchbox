@@ -5,34 +5,30 @@ const STRAIGHT = 4, // how score() ranks hands: v / 13 ** 5, rounded down
 const kindOf = v => Math.floor(v / 13 ** 5);
 
 // Which cards of a five-card hand to swap, as positions (at most 3).
-function swaps(hole, wild) {
-  if (kindOf(score(hole, wild).v) >= STRAIGHT) return [];
-  const isWild = c => c[0] === wild,
-    toss = keep => hole.flatMap((c, i) => (isWild(c) || keep(c) ? [] : [i])),
+function swaps(hole) {
+  if (kindOf(score(hole)) >= STRAIGHT) return [];
+  const toss = keep => hole.flatMap((c, i) => (keep(c) ? [] : [i])),
     paired = c => hole.filter(x => x[0] === c[0]).length > 1,
-    wilds = hole.filter(isWild).length,
     rank = c => RANKS.indexOf(c[0]);
-  if (hole.some(c => !isWild(c) && paired(c))) return toss(paired);
+  if (hole.some(paired)) return toss(paired);
   for (const suit of 'shdc') {
     const flush = toss(c => c[1] === suit);
     if (flush.length === 1) return flush;
   }
-  const real = hole.filter(c => !isWild(c)).sort((a, b) => rank(b) - rank(a));
+  const sorted = hole.slice().sort((a, b) => rank(b) - rank(a));
   // Four in a row that can grow at both ends.
-  for (const run of [real.slice(0, 4), real.slice(1)])
-    if (!wilds && rank(run[0]) - rank(run[3]) === 3 && rank(run[0]) < 12 && rank(run[3]) > 0)
-      return toss(c => run.includes(c));
-  return toss(c => real.slice(0, wilds ? 1 : 2).includes(c));
+  for (const run of [sorted.slice(0, 4), sorted.slice(1)])
+    if (rank(run[0]) - rank(run[3]) === 3 && rank(run[0]) < 12 && rank(run[3]) > 0) return toss(c => run.includes(c));
+  return toss(c => sorted.slice(0, 2).includes(c));
 }
 // The share of the pot this hand should win against so many others with any cards at all.
 // kind: one of games/poker.js KINDS. drew: it's a draw game and we've swapped already.
 function strength(hole, board, kind, others, { drew = false, trials = 120, random = Math.random } = {}) {
-  const wild = kind.wild || null,
-    rest = deck().filter(c => !hole.includes(c) && !board.includes(c)),
+  const rest = deck().filter(c => !hole.includes(c) && !board.includes(c)),
     missing = kind.board ? 5 - board.length : 0,
-    value = (cards, table) => (kind.board ? best(cards, table, { use: kind.use || null }) : score(cards, wild)).v;
+    value = (cards, table) => (kind.board ? best(cards, table) : score(cards));
   const swapped = (cards, draw) => {
-    const out = swaps(cards, wild);
+    const out = swaps(cards);
     return cards.map((c, i) => (out.includes(i) && draw()) || c); // at a full table the deck can run out
   };
   const fixed = kind.board ? missing === 0 : drew,
