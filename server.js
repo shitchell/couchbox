@@ -6,9 +6,11 @@ const http = require('http'),
   dgram = require('dgram'),
   os = require('os');
 const { WebSocketServer } = require('ws'),
+  { randomBytes } = require('crypto'),
   QR = require('qrcode');
 const config = require('./config'),
   css = require('./css'),
+  tell = require('./tell'),
   geo = require('./geo'),
   net = require('./net'),
   openKeeper = require('./bots/keeper'),
@@ -96,6 +98,7 @@ const rooms = openRooms({
   geo,
   log,
   keeper,
+  gap: 16,
   defaults: process.env.BETS === '0' ? { bets: false, roundBets: false } : {},
   speed: +process.env.SPEED || 1,
   config: CONFIG,
@@ -181,9 +184,16 @@ const server = http.createServer((req, res) => {
 });
 
 // ---- sockets
-const MAX_SOCKETS = 60, // per network, for strangers
-  MAX_MESSAGES = 300, // per socket per second
-  sockets = {},
+// The joystick is the busiest: 60 messages a second (EVERY in play-controls.js). Of everything else, the most is one per tap.
+const MAX_MESSAGES = 200, // per socket per second
+  MAX_OTHERS = 40, // ...of those, anything but the joystick
+  // The rest is for each network of strangers. A phone's biggest messages are the questions it has seen (up to 160 KB) and a
+  // drawing (up to about 140 KB), and a whole party may send those at once.
+  MAX_SOCKETS = 60,
+  MAX_BYTES = 3e6, // per...
+  WINDOW = 10000, // ...this many ms
+  sockets = {}, // network -> how many
+  bytes = {}, // network -> how much it sent in this window
   wss = new WebSocketServer({ server, maxPayload: 400000 });
 wss.on('connection', (ws, req) => {
   ws.net = net.network(net.clientIp(req, CONFIG.trustProxy));
@@ -193,26 +203,31 @@ wss.on('connection', (ws, req) => {
   });
   if (ws.net !== 'lan' && sockets[ws.net] > MAX_SOCKETS) return ws.terminate();
   let second = 0,
-    messages = 0; // in this second
+    messages = 0, // in this second
+    others = 0;
   ws.missed = 0;
+  ws.pings = []; // the latest ones, which only somebody who still reads can answer
   rooms.connect(ws);
   ws.on('error', () => {});
-  ws.on('pong', () => {
-    ws.missed = 0;
+  ws.on('pong', word => {
+    if (ws.pings.includes(word.toString())) ws.missed = 0;
   });
   ws.on('close', () => rooms.disconnect(ws));
   ws.on('message', data => {
-    let m;
+    if (ws.readyState !== 1) return; // what was still coming in when we let them go
+    const now = Math.floor(Date.now() / 1000);
+    if (now !== second) messages = others = 0;
+    second = now;
+    if (ws.net !== 'lan') bytes[ws.net] = (bytes[ws.net] || 0) + data.length;
+    if (++messages > MAX_MESSAGES || bytes[ws.net] > MAX_BYTES) return ws.terminate();
+    let m = null;
     try {
       m = JSON.parse(data);
     } catch {
-      return;
+      // not from our pages
     }
-    if (!m || typeof m !== 'object') return;
-    const now = Math.floor(Date.now() / 1000);
-    messages = now === second ? messages + 1 : 1;
-    second = now;
-    if (messages > MAX_MESSAGES) return ws.terminate();
+    if (!(m && m.t === 'j') && ++others > MAX_OTHERS) return ws.terminate();
+    if (!m || typeof m.t !== 'string') return;
     try {
       rooms.message(ws, m);
     } catch (e) {
@@ -228,10 +243,15 @@ setInterval(() => {
       continue;
     }
     ws.missed++;
-    ws.ping();
-    if (ws.readyState === 1) ws.send('{"t":"hb"}');
+    const word = randomBytes(6).toString('hex');
+    ws.pings = [...ws.pings.slice(-3), word];
+    ws.ping(word);
+    tell(ws, '{"t":"hb"}');
   }
 }, 4000);
+setInterval(() => {
+  for (const net of Object.keys(bytes)) delete bytes[net];
+}, WINDOW);
 
 setInterval(rooms.tick, 200);
 let lastFrame = Date.now();

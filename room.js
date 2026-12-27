@@ -6,6 +6,7 @@ const { createMemory, itemId } = require('./seen'),
   { NAMES } = require('./bots/names'),
   { read: readConfig } = require('./config'),
   { isObject, readJson, writeSafely } = require('./files'),
+  tell = require('./tell'),
   say = require('./games/say'); // only to make texts: parts.say, the reloaded one, turns them into somebody's language
 
 const COLORS = [
@@ -71,7 +72,7 @@ function loadState(file, code, log) {
 }
 
 // parts: the hot-reloaded modules from games/index.js (its fields are replaced on reload)
-// release(ws): send a phone back to the join page; admitBot(net, how many are here): {refused: why the host can't add one now} or {by: whose it is, for the limits}; address(code): {url, qr}; geo: the map library, which also guesses countries; defaults: starting values for settings; speed: tests shorten the timers; config: config.json
+// release(ws): send a phone back to the join page; admitBot(net, how many are here): {refused: why the host can't add one now} or {by: whose it is, for the limits}; address(code): {url, qr}; geo: the map library, which also guesses countries; defaults: starting values for settings; speed: tests shorten the timers; gap: how many ms at least between two updates of the screens, however much phones send (0: at once, which is simpler for tests); config: config.json
 module.exports = function createRoom(options) {
   const config = readConfig(options.config);
   const {
@@ -87,6 +88,7 @@ module.exports = function createRoom(options) {
     admitBot = () => ({}),
     defaults = {},
     speed = 1,
+    gap = 0,
   } = options;
   const S = loadState(file, code, log),
     clients = new Set(), // sockets: {pid} for a phone that joined, {tv: true} for a TV
@@ -621,7 +623,7 @@ module.exports = function createRoom(options) {
     return ws.tv ? tvLang({ settings: S.settings, host: host() }) : langOf(player(ws.pid));
   };
   // Everything goes through here, so nothing leaves without being put in the reader's language.
-  const send = (ws, o) => ws.readyState === 1 && ws.send(JSON.stringify(parts.say.render(langOf(ws), o)));
+  const send = (ws, o) => tell(ws, JSON.stringify(parts.say.render(langOf(ws), o)));
   const toTvs = o => clients.forEach(ws => ws.tv && send(ws, o));
   const toPlayer = (id, o) => clients.forEach(ws => ws.pid === id && send(ws, o));
 
@@ -629,13 +631,14 @@ module.exports = function createRoom(options) {
     const p = player(ws.pid);
     if (m.t === 'j') return p && stick(p, m); // joystick and horn: too frequent to redraw screens for
     if (m.t === 'horn') return p && honk(p);
-    const run = (table, ...args) => (Object.hasOwn(table, m.t) ? table[m.t](...args) : undefined);
+    const can = table => Object.hasOwn(table, m.t);
     let error;
-    if (p && (host() === p || (m.t === 'geo' && lead() === p)))
-      error = run(forEveryone, p, m, ws) || run(forHost, p, m, ws);
-    else if (p) error = run(forEveryone, p, m, ws);
+    if (!p) return;
+    if (can(forEveryone)) error = forEveryone[m.t](p, m, ws);
+    else if (can(forHost) && (host() === p || (m.t === 'geo' && lead() === p))) error = forHost[m.t](p, m, ws);
+    else return; // nothing happened, so there's nothing to show
     if (say.isText(error)) send(ws, { t: 'err', m: error });
-    flush();
+    flushSoon();
   }
   const attempt = (what, fn) => {
     try {
@@ -652,8 +655,30 @@ module.exports = function createRoom(options) {
   }
 
   // Send each screen its view, if it changed since last time.
-  let clientVersion = 0;
+  let clientVersion = 0,
+    flushed = 0, // when we last did, and how long that took, in ms
+    took = 0,
+    later = null; // the next one, when it has to wait
+  // At once if the last time was a while ago, so a tap shows right away. When a lot comes in, it's shown together: at most once
+  // every gap ms, and a room that's a lot of work (big drawings) gets no more than a fifth of the processor.
+  function flushSoon() {
+    if (later) return;
+    const wait = gap && flushed + Math.min(1000, Math.max(gap, took * 4)) - performance.now();
+    if (wait <= 0) flush();
+    else later = setTimeout(() => attempt('flush', flush), wait);
+  }
   function flush() {
+    const began = performance.now();
+    clearTimeout(later);
+    later = null;
+    try {
+      update();
+    } finally {
+      flushed = performance.now();
+      took = flushed - began;
+    }
+  }
+  function update() {
     for (const ws of clients) if (player(ws.pid)) attempt('sync', () => syncPhone(ws, player(ws.pid)));
     save(); // what phones have been told is part of it, and it's there before anybody sees the next screen
     const c = ctx(),
@@ -676,7 +701,7 @@ module.exports = function createRoom(options) {
           json = JSON.stringify({ ...shared, lang, v });
         if (json === ws.sent) return;
         ws.sent = json;
-        if (ws.readyState === 1) ws.send(JSON.stringify({ ...shared, lang, v, now: c.now }));
+        tell(ws, JSON.stringify({ ...shared, lang, v, now: c.now }));
       });
   }
   // Returns whether everything is on disk. If not, the game goes on, and the next call tries again.
@@ -704,7 +729,7 @@ module.exports = function createRoom(options) {
     connect(ws) {
       clients.add(ws);
       if (!ws.bot) wakeUp();
-      flush();
+      flushSoon();
     },
     disconnect(ws) {
       clients.delete(ws);
@@ -757,7 +782,7 @@ module.exports = function createRoom(options) {
           if (id && startGame(id)) parts.menu.open(ctx());
         }
       });
-      flush();
+      flushSoon();
     },
     // About 30 times a second: movement, for the TVs only.
     frame(seconds) {

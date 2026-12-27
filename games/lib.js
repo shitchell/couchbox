@@ -42,18 +42,31 @@ exports.rows = c =>
     .slice()
     .sort((a, b) => b.score - a.score)
     .map(p => ({ ...exports.who(p), score: p.score, points: true, wins: p.wins || 0 }));
-// Drawings are lists of strokes {c: colour index, p: [x,y,x,y...]} on a 0-1000 square.
+// Drawings are lists of strokes {c: colour index, p: [x,y,x,y...]} on a 0-1000 square. Somebody who draws quickly for a whole two
+// minutes sends up to about 35,000 numbers, and most people far fewer. All of it goes in the room's file and to the screens, so a
+// busy drawing loses points that are close together until DRAWN are left: finer than a finger or a TV shows.
+const DRAWN = 10000,
+  SENT = 60000; // more than that isn't somebody drawing: the rest is dropped
+// Without the points less than this far from the one before. The ends of a stroke stay.
+const thin = (p, far) => {
+  const out = p.slice(0, 2);
+  for (let i = 2; i < p.length; i += 2)
+    if (i === p.length - 2 || Math.hypot(p[i] - out.at(-2), p[i + 1] - out.at(-1)) >= far) out.push(p[i], p[i + 1]);
+  return out;
+};
 exports.drawing = d => {
   if (!Array.isArray(d)) return null;
-  let n = 0;
-  const out = [];
+  let n = 0,
+    out = [];
   for (const s of d.slice(0, 600)) {
     if (!s || !Array.isArray(s.p)) continue;
-    const p = s.p.slice(0, 4000).map(v => Math.max(0, Math.min(1000, Math.round(+v) || 0)));
+    const p = s.p.slice(0, SENT).map(v => Math.max(0, Math.min(1000, Math.round(+v) || 0)));
     if (p.length % 2) p.pop();
-    if ((n += p.length) > 60000) break;
+    if ((n += p.length) > SENT) break;
     if (p.length) out.push({ c: Math.max(0, Math.min(5, s.c | 0)), p });
   }
+  const size = () => out.reduce((all, s) => all + s.p.length, 0);
+  for (let far = 6; size() > DRAWN; far *= 1.3) out = out.map(s => ({ ...s, p: thin(s.p, far) }));
   return out.length ? out : null;
 };
 // Phones send unfinished work by themselves when the clock hits zero; this waits a moment longer for it to arrive.

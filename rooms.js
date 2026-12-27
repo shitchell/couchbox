@@ -7,10 +7,11 @@ const fs = require('fs'),
   createRoom = require('./room'),
   say = require('./games/say'),
   { writeSafely } = require('./files'),
+  tell = require('./tell'),
   net = require('./net'),
   limiter = require('./limits');
 const HOUR = 36e5,
-  IDLE = 10 * 60000, // out of memory after this long empty
+  IDLE = 60000, // out of memory after this long empty
   EXPIRES = 30 * 24 * HOUR, // and forgotten after this long unused
   MAX_ROOMS = 2000,
   MAX_BOTS = 33, // that hosts added, in all rooms
@@ -28,6 +29,7 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
     visitors = new Set(), // sockets that aren't in a room yet
     wrongCodes = limiter(15, 10 * 60000),
     newRooms = limiter(10, HOUR),
+    joins = limiter(60, 60000), // going into a room is the most work somebody can ask for. A whole party comes back at once after a restart
     newBots = limiter(40, 10 * 60000);
   const file = (code, kind = '') => path.join(dir, code + kind + '.json');
   const allCodes = () => fs.readdirSync(dir).flatMap(f => (/^[A-Z]{4}\.json$/.test(f) ? [f.slice(0, 4)] : []));
@@ -121,8 +123,7 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
   }
   // Whoever isn't in a room yet gets the language of their join form (m.lang), or English.
   const langOf = m => (typeof m.lang === 'string' && Object.hasOwn(say.LANGUAGES, m.lang) ? m.lang : 'en');
-  const send = (ws, o, m = {}) =>
-    ws.readyState === 1 && ws.send(JSON.stringify(forRooms.parts.say.render(langOf(m), o)));
+  const send = (ws, o, m = {}) => tell(ws, JSON.stringify(forRooms.parts.say.render(langOf(m), o)));
 
   // A TV comes back to the room it had, shows one it was given the code for, or gets a new one.
   function attachTv(ws, m) {
@@ -201,6 +202,11 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
         ws.room.message(ws, m);
         return;
       }
+      if (m.t !== 'join' && m.t !== 'tv') return;
+      if (ws.net !== LAN) {
+        if (joins.full(whose(ws))) return ws.terminate(); // without a word: the page tries again by itself
+        joins.hit(whose(ws));
+      }
       leave(ws);
       visitors.add(ws);
       if (m.t === 'tv') attachTv(ws, m);
@@ -212,7 +218,8 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
     tick() {
       for (const [code, room] of rooms) {
         room.tick();
-        if (room.emptyFor() > IDLE) rooms.delete(code);
+        // One that couldn't be saved stays a little longer, in case that gets better.
+        if (room.emptyFor() > IDLE && (room.saved() || room.emptyFor() > 10 * IDLE)) rooms.delete(code);
       }
       if (keeper) keeper.want(wantedBots());
       visitors.forEach(flushVisitor);

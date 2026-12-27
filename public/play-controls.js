@@ -65,11 +65,11 @@ function stickForm(m, s) {
         id = null;
         knob.style.transform = '';
         stick.x = stick.y = 0;
-        sendStick();
+        sendStick(true);
       };
   dash.onpointerdown = function (e) {
     e.preventDefault();
-    sendStick();
+    sendStick(true); // the dash goes the way we're pushing now
     net.send({ t: 'j', d: 1 });
   };
 }
@@ -236,13 +236,31 @@ function slingForm(m, s) {
   act({ weapon: armed, k: s.k });
 }
 
-function sendStick() {
+// Phones report a moving thumb 60 to 240 times a second, and the game looks 30 times. So a change goes out at once if the last one was
+// EVERY ms ago, and otherwise as soon as it is. now: don't wait.
+var EVERY = 16,
+  stickAt = 0,
+  stickSoon = null;
+function sendStick(now) {
   if (!stick) return;
-  var k = stick.x + ',' + stick.y + (stick.w == null ? '' : ',' + stick.w);
-  if (k !== stick.sent && net.send({ t: 'j', x: stick.x, y: stick.y, w: stick.w })) stick.sent = k;
+  var k = stick.x + ',' + stick.y + (stick.w == null ? '' : ',' + stick.w),
+    wait = stickAt + EVERY - Date.now();
+  if (k === stick.sent) return;
+  if (!now && wait > 0 && wait <= EVERY) {
+    if (!stickSoon)
+      stickSoon = setTimeout(function () {
+        stickSoon = null;
+        sendStick(true);
+      }, wait);
+    return;
+  }
+  stickAt = Date.now();
+  if (net.send({ t: 'j', x: stick.x, y: stick.y, w: stick.w })) stick.sent = k;
 }
 
-setInterval(sendStick, 45); // catches anything a dropped connection missed
+setInterval(function () {
+  sendStick();
+}, 45); // catches anything a dropped connection missed
 
 // Swipe to turn. Each stretch in a new direction counts, so a finger can stay down and draw the turns: right, up, left.
 function swipeForm(m, s) {
