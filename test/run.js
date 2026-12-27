@@ -68,6 +68,7 @@ const jobs = [
           'stick',
           'maze-stick',
           'swipe',
+          'redraw',
           'sling',
           'poker-ui',
           'extras-ui',

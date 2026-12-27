@@ -34,7 +34,6 @@ From a code review on 2026-12-26, best value first.
 
 - **Saving:** one safe way to write every state file. A damaged list of finished games is taken for an empty one, and then overwritten.
 - **Restarts:** a new language or player icon needs one, and nothing says so.
-- **Phone redraws:** `play.js` lists which fields need one, so a new control can be forgotten. List what to ignore instead.
 - When next touched: the setup screens of four games share most of their code; tests build a game's context by hand in 16 places; code for rooms from before 2026-12-26 can go; rooms at home never expire.
 
 ## Later

@@ -1,13 +1,8 @@
 // Taglish is longer than English. Every kind of screen of every game, the very same moment drawn in each language on a real
 // TV and phone page: nothing may stick out of the screen or its button, and the TV's letters may shrink only a little more.
-process.env.GEO_DIR = process.env.GEO_DIR || require('./helpers').MAP_DIR;
 const { assert, english, findChrome, PHONE, run, spills, startServer, TV } = require('./helpers'),
-  maps = require('../geo'),
-  { logs, open, parts } = require('./pretend-room'),
-  play = require('../bots/random');
+  { parts, playAll } = require('./pretend-room');
 const LEAST = 0.8, // of the size in English
-  NAMES = ['Maria Angela', 'Christopher', 'Bernadette', 'Alexandria'],
-  WORDY = ' says something long enough to need two lines',
   say = parts.say;
 
 // ---- play every game, keeping up to 3 views of each kind, before they're put in a language
@@ -27,39 +22,7 @@ function record(who, make) {
 }
 const { tv, phone } = parts.screens;
 parts.screens = { tv: record('TV', tv), phone: record('phone', phone) };
-let n = 0;
-for (const [i, game] of Object.keys(parts.games).entries()) {
-  const r = open('BCD' + 'FGHJKLMNPQRST'[i], { geo: { open: () => maps.open({ key: maps.latest() }) }, speed: 1 });
-  r.tv();
-  const crowd = NAMES.map(name => r.join(name)),
-    [host] = crowd;
-  r.wait();
-  host.say({ t: 'menu' });
-  r.wait();
-  crowd[1].say({ t: 'vote', game });
-  r.wait();
-  host.say({ t: 'start', game });
-  for (let i = 0; r.state().screen === 'game'; i++) {
-    assert(i < 6000, game + ' never ends');
-    const { phase } = r.g();
-    if (phase === 'setup' && i > 3) host.act({ go: 1 });
-    else if (i % 5 === 0)
-      for (const c of crowd) {
-        if (Math.random() < 0.2) continue; // so waiting and running out of time come up too
-        const { input, stick, swipe, ...v } = c.view;
-        if (input) c.act({ key: input.key, text: (n++ + ' ' + c.me.name + WORDY).slice(0, input.max) });
-        play({ v, name: c.me.name, send: c.say });
-        if (stick) c.say({ t: 'j', x: Math.random() - 0.5, y: Math.random() - 0.5 });
-        if (swipe) c.say({ t: 'j', x: 0, y: Math.random() < 0.5 ? 1 : -1 });
-      }
-    r.frame(0.1);
-    r.wait(i % 40 === 39 ? 30000 : 1000);
-  }
-  r.wait();
-  for (const c of crowd) c.leave();
-  const failed = logs.filter(l => l.startsWith('!!'));
-  assert(!failed.length, failed[0]);
-}
+playAll(['Maria Angela', 'Christopher', 'Bernadette', 'Alexandria']);
 
 run(async cleanup => {
   const { chromium } = require('playwright-core'),

@@ -174,6 +174,10 @@ Return these from `phone(c, player)`; each is drawn by the matching form in `pub
 | `swipe` | A pad that sends one direction per swipe, as `input(c, player, {x, y})` with one of them 1 or -1 |
 | `sling`, `poker` | The Blast Radius slingshot and the card table |
 
+A new control needs its form in `draw()` in `public/play.js` and a place in `todoOf` in `public/play-bets.js`, so the bet sheet gets out of its way. Any change to what a phone gets redraws its main
+area, except the fields in `APART` in `play.js`, which are shown elsewhere. So don't send something that changes all the time (a clock, a count) next to a joystick or a drawing: `test/redraw.js` plays every
+game and fails if a control is drawn again while it's still the same.
+
 For options before a game (speed, edges, theme), use `games/setup.js`: `snake.js` is the shortest example, and
 `mindreader.js` has a list where any number can be on. Power-ups and sabotage are lists in `games/shop.js`.
 Anything moving on the TV gets its own `public/tv-*.js`, hooked into `openArena` and `paint` in `tv-arena.js`.
