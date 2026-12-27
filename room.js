@@ -6,6 +6,8 @@ const { createMemory, itemId } = require('./seen'),
   { NAMES } = require('./bots/names'),
   { read: readConfig } = require('./config'),
   { isObject, readJson, writeSafely } = require('./files'),
+  ledgers = require('./ledger'),
+  { idOf, isTheirs, randomHex } = require('./keys'),
   { whose } = require('./net'),
   tell = require('./tell'),
   say = require('./games/say'); // only to make texts: parts.say, the reloaded one, turns them into somebody's language
@@ -41,9 +43,6 @@ const START_BANK = 2000,
   REMOVED = 30 * 60000, // that somebody the host removed can't come back
   LONELY = 10 * 60000; // without any people, before the bots go home
 
-const randomHex = bytes => crypto.randomBytes(bytes).toString('hex');
-// A player's id follows from their key, so nobody can come in with somebody else's id. Players from before that have a short one.
-const idOf = token => crypto.createHash('sha256').update(token).digest('hex').slice(0, 16);
 const newPlayer = () => {
   const token = randomHex(12);
   return { id: idOf(token), token };
@@ -420,16 +419,22 @@ module.exports = function createRoom(options) {
   const isGame = id => typeof id === 'string' && Object.hasOwn(Object(parts.games), id); // ['fib'] would pass for 'fib' otherwise
   const colorFree = (color, p) => COLORS.includes(color) && !S.players.some(x => x !== p && x.color === color);
   const whole = (n, or) => (Number.isInteger(n) && n >= 0 && n <= MAX_BANK ? n : or);
-  // Only what changed elsewhere is news: meanwhile a stake may have left their bank here, or a win come in. So we compare with the last
-  // bank that both sides knew: what we told their phone (it remembers: me.told, {rev, bank}), or what it brought last time.
+  const settle = p => (p.ledger = ledgers.settle(p.ledger, code, realBank(p)));
+  // Only what changed elsewhere is news: meanwhile a stake may have left their bank here, or a win come in. Their ledger says what that
+  // is. Without one, from an older page for instance, we compare with the last bank that both sides knew: what we told their phone (it
+  // remembers: me.told, {rev, bank}), or what it brought last time.
   function bringBank(p, me, newer) {
     const bank = whole(me.bank, null),
+      theirs = ledgers.read(me.ledger, bank),
+      same = theirs && p.ledger && p.ledger.id === theirs.id && ledgers.merge(settle(p), theirs),
       known = [me.told, p.brought].filter(x => x && Number.isInteger(x.rev) && whole(x.bank, null) !== null),
       { bank: before } = known.sort((a, b) => b.rev - a.rev)[0] || { bank: newer ? realBank(p) : bank }; // an older page doesn't say
     if (bank === null || !Number.isInteger(me.rev)) return;
-    const add = n => Math.min(MAX_BANK, Math.max(0, n + bank - before));
+    const news = same ? same.news : bank - before,
+      add = n => Math.min(MAX_BANK, Math.max(0, n + news));
+    p.ledger = same ? same.ledger : theirs || p.ledger;
     if (game() && S.g.banks) S.g.banks[p.id] = add(S.g.banks[p.id]);
-    parts.points.elsewhere(ctx(), p, bank - before);
+    parts.points.elsewhere(ctx(), p, news);
     p.bank = Math.min(MAX_BANK, p.bank);
     p.brought = { rev: me.rev, bank };
     if (realBank(p) !== bank) p.rev = Math.max(p.rev, me.rev + 1); // then ours is news to their phone
@@ -471,7 +476,11 @@ module.exports = function createRoom(options) {
     lastKept[p.id] = now;
     if (ws.kept !== p.rev) {
       ws.kept = p.rev;
-      send(ws, { t: 'me', room: code, me: { id: p.id, token: p.token, rev: p.rev, ...keepsake(p) } });
+      send(ws, {
+        t: 'me',
+        room: code,
+        me: { id: p.id, token: p.token, rev: p.rev, ...keepsake(p), ledger: settle(p) },
+      });
     }
     if (Object.keys(ws.owed).length) {
       send(ws, { t: 'seen', room: code, items: ws.owed });
@@ -525,9 +534,7 @@ module.exports = function createRoom(options) {
   // m: {name, me: {id, token, ...}, seen} from a phone that has played before, or just {name} from a new one.
   // bot: true makes a new player a bot. Nobody ever changes from one to the other.
   function join(ws, m) {
-    const isHex = (s, digits) => typeof s === 'string' && s.length === digits && /^[0-9a-f]+$/.test(s),
-      isTheirs = ({ id, token }) => isHex(token, 24) && (isHex(id, 8) || id === idOf(token)),
-      me = m.me && isTheirs(m.me) ? m.me : null,
+    const me = m.me && isTheirs(m.me) ? m.me : null,
       isRemoved = key => Date.now() < removed.get(key);
     const bot = m.bot === true;
     let p = me ? player(me.id) : S.players.find(x => m.token && x.token === m.token && !x.out);

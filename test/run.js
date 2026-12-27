@@ -29,6 +29,7 @@ const jobs = [
     'extras',
     'bets',
     'points',
+    'two-phones',
     'breathers',
     'poker',
     'blackjack',
