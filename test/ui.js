@@ -6,7 +6,7 @@ const { games } = require('../games'),
 assert(Object.hasOwn(Object(games), id), 'usage: node test/ui.js ' + Object.keys(games).join('|'));
 const BOTS = 10,
   WORDY = ' a really wordy answer that just keeps rambling on and on until it hits the limit okay',
-  FOLD = PHONE.viewport.height;
+  FOLD = PHONE.viewport.height - 60; // where the bar starts
 let n = 0; // makes every answer and choice different
 
 // What a bot does with each kind of screen.
@@ -106,7 +106,7 @@ browserTest(
         await p.mouse.up();
       },
       'canvas.pad': async (p, box) => {
-        aboveFold({ y: box.y, height: box.height + 130 }, 'the drawing tools');
+        aboveFold(await (await p.$('.tools')).boundingBox(), 'the drawing tools');
         await drag(p, [box.x + 40, box.y + 40], [box.x + 200, box.y + 250]);
         await p.mouse.up();
         await p.click('text=Done!', { timeout: 500 });

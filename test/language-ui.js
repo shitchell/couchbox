@@ -7,6 +7,7 @@ const {
   choose,
   crookedRows,
   join,
+  menu,
   PHONE,
   skipTo,
   sleep,
@@ -266,7 +267,7 @@ browserTest(
     // ---- open sheets change at once, and keep what's in them
     const say = (page, m) => page.evaluate(m => net.send(m), m),
       speak = (page, value) => say(page, { t: 'prefer', id: 'lang', value });
-    await ate.tap('#me');
+    await menu(ate, 'Change my name, icon or color');
     await ate.fill('[role=dialog] input', 'Bunso');
     await ate.tap('[aria-label="crown"]');
     await allTaglish(ate, 'the profile', [...names, 'Bunso']);
@@ -283,12 +284,21 @@ browserTest(
       ]),
       ['Bunso', 'crown', 'INPUT']
     );
-    // to the countries and back, with nothing lost
-    await ate.tap('[role=dialog] >> text=Where I’m from');
+    await ate.tap('.sheet > button:last-child');
+    await ate.tap('#me');
+    await allEnglish(ate, 'the menu');
+    await speak(ate, 'tl');
+    await ate.waitForSelector('.menu', { state: 'detached' }); // it says something else now
+    await sleep(500); // which a tap mustn't land on
+    await ate.tap('#me');
+    await allTaglish(ate, 'the menu');
+    await fits(ate, 'the menu');
+    await ate.keyboard.press('Escape');
+    await speak(ate, 'en');
+    await ate.waitForFunction(() => document.documentElement.lang === 'en');
+    await menu(ate, 'Where I’m from');
     await ate.tap('[role=dialog] >> text=Philippines');
     await until(() => player('Ate').prefs.from.join() === 'PH', 'her country');
-    await ate.tap('text=Back');
-    assert.equal(await ate.inputValue('[role=dialog] input'), 'Bunso');
     await ate.tap('.sheet > button:last-child');
     await ate.evaluate(() => {
       const id = keep.me().id,
@@ -303,7 +313,7 @@ browserTest(
       });
       localStorage.games = JSON.stringify([game(1, 5), game(2, 9), game(3, 1)]);
     });
-    await ate.tap('#ctl >> text=History');
+    await menu(ate, 'History');
     await ate.tap('.rival button');
     await speak(ate, 'tl');
     await ate.waitForSelector('[role=dialog] >> text=⟦History⟧');
@@ -311,7 +321,7 @@ browserTest(
     assert(await ate.isVisible('.facts'), 'closed what was open');
     await fits(ate, 'history');
     await ate.tap('.sheet > button:last-child');
-    await ate.tap('#ctl >> text=Settings');
+    await menu(ate, 'Settings');
     await allTaglish(ate, 'settings');
     await fits(ate, 'settings');
     await ate.tap('.sheet > button:last-child');
@@ -332,13 +342,13 @@ browserTest(
         await kuya.innerText('#main'),
       ],
       before = await screens();
-    await ate.tap('#ctl >> text=Settings');
+    await menu(ate, 'Settings');
     await ate.tap('.choice >> text=English');
     await ate.waitForSelector('[role=dialog] h1:text-is("Settings")');
     await ate.tap('.sheet > button:last-child');
     await allEnglish(ate, 'after switching');
     assert.equal(await ate.inputValue('textarea'), 'half a thou');
-    await ate.tap('#ctl >> text=Settings');
+    await menu(ate, 'Settings');
     await ate.tap('.choice >> text=Taglish');
     await ate.waitForSelector('[role=dialog] h1:text-is("⟦Settings⟧")');
     await ate.tap('.sheet > button:last-child');
@@ -361,7 +371,7 @@ browserTest(
       await tv.waitForFunction(want => document.documentElement.lang === want, want);
     };
     await allEnglish(tv, 'the host’s language');
-    await phone.tap('#ctl >> text=Settings');
+    await menu(phone, 'Settings');
     await tvLang('Taglish', 'tl');
     await allEnglish(phone, 'the TV’s language changed the phone');
     const address = await tv.textContent('#foot span');
@@ -376,7 +386,7 @@ browserTest(
     await tv.waitForFunction(() => /⟦/.test(document.getElementById('kicker').textContent));
 
     // ---- the host says where somebody is from
-    await kuya.tap('#ctl >> text=Settings');
+    await menu(kuya, 'Settings');
     await kuya.tap('[role=dialog] >> text=Canada');
     await kuya.tap('[role=dialog] >> text=Japan');
     await until(() => player('Kuya').prefs.from.length === 2, 'both of his countries');
@@ -463,8 +473,7 @@ browserTest(
     await kuya.waitForSelector('text=⟦The host removed you⟧');
     await allTaglish(kuya, 'removed', [...names, two]);
     await fits(kuya, 'the join screen on a small phone');
-    await ate.tap('#me');
-    await ate.tap('text=Leave this room');
+    await menu(ate, 'Leave this room');
     await allTaglish(ate, 'are you sure?', [...names, two]);
     await ate.tap('[role=dialog] .danger');
     await ate.waitForSelector('.codein');

@@ -19,6 +19,7 @@ function setLang(to) {
   document.documentElement.lang = lang;
   return lang !== before;
 }
+var peek = /[?&]peek\b/.test(location.search); // the TV on top of a phone's page: see openTv in tv.js
 function $(id) {
   return document.getElementById(id);
 }

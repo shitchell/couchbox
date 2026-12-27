@@ -11,7 +11,7 @@ var full = (function () {
     // An iPad ends full screen when you swipe down, which is how half of our games are played.
     swipes =
       !isTv && (/iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)),
-    refused = false,
+    refused = peek, // on top of a phone's page (play-tv.js), which has its own switch
     busy = false, // asked, and no answer yet
     reloading = false,
     api = { told: function () {} }; // told(refused): something changed

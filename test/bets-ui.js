@@ -1,6 +1,19 @@
 // The clock and points in the bar, and the bet sheet, by touch on real pages: we decide what arrives instead of the server.
 // At the end, once for real.
-const { assert, browserTest, choose, join, PHONE, shot, sleep, spills, toucher, TV, until } = require('./helpers'),
+const {
+    assert,
+    browserTest,
+    choose,
+    join,
+    menu,
+    PHONE,
+    shot,
+    sleep,
+    spills,
+    toucher,
+    TV,
+    until,
+  } = require('./helpers'),
   say = require('../games/say');
 const SMALL = { ...PHONE, viewport: { width: 320, height: 568 } },
   ME = { name: 'Wwwwwwwwwwww', color: '#e83e9c', icon: 'ghost' },
@@ -311,10 +324,17 @@ browserTest(async ({ server, browser, open, phone, tv, state }) => {
   await p.evaluate(() => window.sock.onmessage({ data: '{"t":"late"}' }));
   assert(!(await sheet()) && /Betting is closed/.test(await p.textContent('#toast')), 'without the sheet: a message');
   // Another sheet isn't touched by any of this.
-  await p.show(view({ settings: { mine: [] }, bet: { ...BET, id: 'g 3' } }));
-  await p.tap('text=Settings');
+  const you = { from: null, sit: { label: 'Sit out', send: { t: 'sit' } } };
+  await p.show(view({ you, settings: { mine: [] }, bet: { ...BET, id: 'g 3' } }));
+  await menu(p, 'Settings');
   await p.show(
-    view({ settings: { mine: [] }, title: 'New', options: [{ label: 'Yes', pick: 0 }], bet: { ...BET, id: 'g 3' } })
+    view({
+      you,
+      settings: { mine: [] },
+      title: 'New',
+      options: [{ label: 'Yes', pick: 0 }],
+      bet: { ...BET, id: 'g 3' },
+    })
   );
   assert(await sheet(), 'closed the settings');
   await p.context().close();

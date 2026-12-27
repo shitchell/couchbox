@@ -194,6 +194,11 @@ async function join(phone, name) {
   await phone.click('text=Join');
   await phone.waitForSelector('#me:not(:empty)');
 }
+// Something from the menu under your name.
+async function menu(phone, item) {
+  await phone.click('#me');
+  await phone.click('.menu >> text=' + item);
+}
 // From the join screen to the rules of a game, as the host.
 async function choose(phone, game) {
   await phone.click('text=Choose a game');
@@ -324,6 +329,7 @@ module.exports = {
   findChrome,
   ipService,
   join,
+  menu,
   MAP_DIR,
   PHONE,
   ROOT,

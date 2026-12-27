@@ -1,6 +1,6 @@
 // Blackjack on real pages: alone, from the menu to the end with real taps, then a full table with bots. Looks at what's on the TV and
 // the phone as text and boxes: what overlaps, sticks out or is too small to read, and that the dealer's card is hidden until it's shown.
-const { assert, browserTest, crookedRows, join, shot, sleep, spills, until } = require('./helpers');
+const { assert, browserTest, crookedRows, join, menu, shot, sleep, spills, until } = require('./helpers');
 // Boxes on the TV: everything in view, nothing over anything else, and letters as tall as a couch needs.
 const tvProblems = page =>
   page.evaluate(() => {
@@ -121,7 +121,7 @@ browserTest(
 
     // Eleven bots: a full table.
     await phone.click('text=Back to menu');
-    await phone.click('#ctl >> text=Settings');
+    await menu(phone, 'Settings');
     for (let i = 0; i < 11; i++) {
       await phone.click('[role=dialog] >> text=Add a bot');
       await until(() => state().players.length === i + 2, 'a bot');

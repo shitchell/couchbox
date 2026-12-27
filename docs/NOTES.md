@@ -23,6 +23,7 @@ What's next: [TODO.md](TODO.md). What words mean: [GLOSSARY.md](GLOSSARY.md). Wh
 | `net.js` | Picking an address, and spotting phones on the TV's network |
 | `public/tv*.js`, `public/play*.js` | Draw whatever `screens.js` describes. `common.*`, `icons.js` and `avatars.js` are used by both |
 | `public/vars.css`, `css.js` | Shared colors and sizes, and filling them in (see Styles) |
+| `public/play-menu.js`, `play-fit.js`, `play-tv.js` | The menu under your name, what fits above the bar and the keyboard, and the TV on top of the page |
 | `public/fullscreen.js` | Full screen: the TV's button, the switch on phones, and going back after a reload |
 | `public/keep.js`, `public/history.js` | What the phone remembers, and working out how you've done against people |
 
@@ -49,6 +50,16 @@ gone and picks up where it was; unused ones are dropped from memory after a minu
 - `games/settings.js` lists settings for the room and for each person. Distances become text only in `games/units.js`, always in one unit. *Automatic* goes by
   the first of these that's known: the player's own "Where I'm from" (somebody from the US thinks in miles in Manila too), the place on the map, the country the
   host picked for them or our guess, then miles.
+
+## The phone's page
+
+- **The bar is the end of the page,** and `position: sticky` keeps it in view. So it never covers the end. While the keyboard is up, `html` has the class `typing` and the bar is at the top (`play-fit.js`).
+- **A control that's held or swiped on has to be in view as a whole,** as swiping on it doesn't scroll. Its form calls `fitted(fn)`, and `fn` gives it the room that's left above the bar: `fitHeight`, `fitWidth` for what's
+  square, or `fitDrawing`. `fn` runs again when the screen changes, so it mustn't start anything over.
+- **The menu under your name** gets what the server knows from `v.you`; the rest is what the phone does by itself. It closes when its words change.
+- **The TV on top** (Settings, This phone) is `/tv?c=CODE&peek` in an iframe. On the server it's a TV with `peek: true`, and `counts` in `room.js` leaves it out: a room with only a peek has no TV, falls asleep and goes
+  out of memory. It has the phone's localStorage, so a peek never writes there. A proxy that sends `X-Frame-Options: DENY` breaks it; `SAMEORIGIN` is fine.
+- `test/bar-fits.js` measures every screen of every game in six sizes, with and without the TV on top.
 
 ## Not seeing the same question again
 
@@ -186,7 +197,7 @@ Return these from `phone(c, player)`; each is drawn by the matching form in `pub
 | `sling` | The Blast Radius slingshot |
 | `poker` | Your cards and the table's. With `turn` or `draw` also poker's buttons; with `stake`, only a slider for a bet; `open` for cards that aren't secret |
 
-A new control needs its form in `draw()` in `public/play.js` and a place in `todoOf` in `public/play-bets.js`, so the bet sheet gets out of its way. Any change to what a phone gets redraws its main
+A new control needs its form in `draw()` in `public/play.js`, a size that fits (see The phone's page, and add it to `test/bar-fits.js`), and a place in `todoOf` in `public/play-bets.js`, so the bet sheet gets out of its way. Any change to what a phone gets redraws its main
 area, except the fields in `APART` in `play.js`, which are shown elsewhere. So don't send something that changes all the time (a clock, a count) next to a joystick or a drawing: `test/redraw.js` plays every
 game and fails if a control is drawn again while it's still the same.
 

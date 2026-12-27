@@ -1,6 +1,5 @@
 // Sounds, honks and confetti.
 var ac = null;
-var peek = /[?&]peek\b/.test(location.search); // on top of a phone's page: see openTv in tv.js
 
 // Browsers keep a page silent until somebody clicks it or presses a key, again after every reload. Say so on screen.
 function wakeSound() {

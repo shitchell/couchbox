@@ -8,6 +8,7 @@ const SIZES = [
     [844, 390],
     [320, 568],
     [667, 375],
+    [1024, 768],
   ],
   ME = { name: 'Wwwwwwwwwwww', color: '#e83e9c', icon: 'ghost' },
   LONG = 'Draw: a very nervous octopus who is late for its own surprise party',
@@ -80,6 +81,7 @@ browserTest(
       for (const [what, v] of Object.entries(seen)) {
         looked++;
         const found = await p.evaluate(v => {
+          const width = innerWidth;
           const out = [],
             box = e => e.getBoundingClientRect(),
             hit = (a, b) =>
@@ -92,7 +94,8 @@ browserTest(
               const bar = box($('bar'));
               if (Math.abs(bar.bottom - innerHeight) > 1) out.push('the bar ends at ' + bar.bottom);
               if (bar.height > 70) out.push('a tall bar: ' + bar.height);
-              if (tv && (box(tv).top !== 0 || box(tv).left !== 0)) out.push('the TV moved to ' + box(tv).top);
+              if (tv && (box(tv).top !== 0 || box(tv).left !== (width > 1000 ? (width - 560) / 2 : 0)))
+                out.push('the TV moved to ' + box(tv).top);
               return [['the bar', bar], ...(tv ? [['the TV', box(tv)]] : [])];
             };
           // Controls that are held or swiped on, and what's used with them: all in view without scrolling.
@@ -129,21 +132,6 @@ browserTest(
         found.push(...(await spills(p)));
         for (const f of new Set(found))
           problems.push([width + 'x' + height, tvOn ? 'TV on top' : '', what.slice(0, 60), f].join(' | '));
-      }
-      if (process.env.SIZES) {
-        for (const [what, v] of Object.entries(WORST)) {
-          await p.evaluate(v => window.show(v), v);
-          console.log(
-            width + 'x' + height,
-            tvOn,
-            what,
-            await p.evaluate(() =>
-              [...document.querySelectorAll('.stick, .sling, .mapwrap, .drawing > canvas')]
-                .map(e => e.offsetWidth + 'x' + e.offsetHeight + ' ' + e.parentNode.className)
-                .join()
-            )
-          );
-        }
       }
       await p.context().close();
     }

@@ -67,7 +67,7 @@ function measure() {
   typing = isTyping();
   if (was !== typing) {
     document.documentElement.classList.toggle('typing', typing);
-    if (typing) document.activeElement.scrollIntoView({ block: 'nearest' });
+    if (typing) document.activeElement.scrollIntoView({ block: 'center' }); // with the question above it and the button below
   }
   fitTv();
   sizeMenu();

@@ -319,7 +319,7 @@ function draw(v) {
   });
   updateMenu(v);
   updateModal(v);
-  if (v.join) showTv(null);
+  if (v.join && !joining) showTv(null); // after a lost connection we're on our way back to the same room
   if (v.favs) showHearts(v.favs);
   c = clear($('shop'));
   (v.shop || []).forEach(function (i) {
