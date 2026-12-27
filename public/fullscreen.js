@@ -90,7 +90,13 @@ var full = (function () {
 })();
 
 function showFull(refused) {
-  $('full').textContent = refused === true ? T('Full screen doesn’t work here') : T('Full screen');
+  if (refused === true) $('full').textContent = T('Full screen doesn’t work here');
+  else
+    $('full').innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg>';
+  $('full').setAttribute('aria-label', refused === true ? T('Full screen doesn’t work here') : T('Full screen'));
+  $('full').title = refused === true ? '' : T('Full screen');
   $('full').style.display = refused === true || full.offer() ? 'block' : 'none';
   if (refused === true) setTimeout(showFull, 4000);
 }

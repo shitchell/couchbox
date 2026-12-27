@@ -22,6 +22,7 @@ const COLORS = [
 ];
 const ICONS = Object.keys(require('./public/avatars'));
 const START_BANK = 2000,
+  SHOWN = 5 * 60000, // and is still listed, dimmed, for this long. Their seat stays theirs
   AWAY_MS = 15000, // a phone may lock or change networks for this long before it counts as gone
   TAP_MS = 110, // fastest honking allowed
   COMBO_MS = 450, // taps closer together than this add up to bigger effects
@@ -57,6 +58,8 @@ function loadState(file, code, log) {
     const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
     log('resumed', saved.code, saved.screen);
     const S = { ...fresh, ...saved };
+    const closed = Math.round(fs.statSync(file).mtimeMs);
+    for (const p of S.players) p.left = p.left || closed; // whoever was still there when the server stopped
     if (S.screen === 'game' && !S.pausedAt) {
       // Pick up where the last save left off, however long ago, once somebody is back.
       S.pausedAt = Math.round(fs.statSync(file).mtimeMs);
@@ -112,6 +115,7 @@ module.exports = function createRoom(options) {
   // ---- who's here
   const player = id => S.players.find(p => p.id === id);
   const online = p => Date.now() - (seen[p.id] || 0) < AWAY_MS;
+  const around = p => !p.left || Date.now() - p.left < SHOWN; // left: when their phone went, unless it's here
   const playing = () => S.players.filter(p => online(p) && !p.sit);
   const humanFirst = list => list.find(p => !p.bot) || list[0];
   const host = () => {
@@ -139,6 +143,7 @@ module.exports = function createRoom(options) {
       speed,
       all: S.players, // everyone in the room
       near: S.players.filter(online), // ...who is connected
+      around: S.players.filter(around), // ...or was until a moment ago: who to show between games
       colors: COLORS,
       players, // everyone who started this game
       here: players.filter(p => !p.sit), // ...and hasn't left it: wait for these
@@ -461,6 +466,7 @@ module.exports = function createRoom(options) {
     }
     ws.pid = p.id;
     ws.bot = !!p.bot;
+    delete p.left;
     ws.kept = null; // so the phone hears it's in, and which copy of it counts
     ws.owed = m.seen === undefined || p.bot ? {} : memory.bring(p.id, m.seen); // older pages don't send it
     ws.heardOf = Number.isFinite(m.since) ? m.since : 0;
@@ -684,6 +690,7 @@ module.exports = function createRoom(options) {
       if (!ws.bot && !someone()) emptySince = Date.now();
       const p = player(ws.pid);
       if (p) attempt('close', () => stick(p, { x: 0, y: 0 })); // don't keep rolling
+      if (p && ![...clients].some(x => x.pid === p.id)) p.left = Date.now();
       ws.pid = null;
       ws.tv = ws.bot = false;
     },

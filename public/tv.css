@@ -38,25 +38,35 @@ body {
   min-width: 7vw;
   text-align: right;
 }
+/* An icon at the right end of the bottom bar, or a few words when it didn't work */
 #full {
   display: none;
-  flex: none;
-  margin: 0 1vw 0 auto;
-  padding: 0.5vw 1.2vw;
+  position: fixed;
+  right: 1.86vw; /* so the icon ends where the cards do */
+  bottom: 0;
+  height: 3.4vw;
+  min-width: 5vw;
+  padding: 0 1.2vw;
   font: inherit;
   font-size: 1.6vw;
+  line-height: 3vw;
   color: #c9bff5;
-  background: #3a2d6e;
+  background: none;
   border: 0.2vw solid transparent;
-  border-radius: 1vw;
   cursor: pointer;
+}
+#full svg {
+  display: block;
+  width: 2vw;
+  height: 2vw;
+  margin: 0 auto;
 }
 #full:focus {
   border-color: #ffd23f;
   outline: none;
 }
 #timer.paused {
-  font-size: 2.6vw; /* a word, next to the full screen button */
+  font-size: 2.6vw; /* a word, not a number */
 }
 #timer.low {
   color: #ff6b6b;
@@ -248,6 +258,16 @@ body {
     line-height: 9vw;
     font-size: 4.5vw;
   }
+  #full {
+    height: 9vw;
+    min-width: 12vw;
+    font-size: 3.4vw;
+    line-height: 8.6vw;
+  }
+  #full svg {
+    width: 5vw;
+    height: 5vw;
+  }
 }
 .row {
   display: flex;
@@ -301,7 +321,7 @@ body {
   display: none;
   position: fixed;
   right: 3vw;
-  bottom: 3vw;
+  bottom: 4.4vw;
   background: #e6194b;
   padding: 1vw 2vw;
   border-radius: 1vw;

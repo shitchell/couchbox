@@ -39,6 +39,7 @@ const jobs = [
     'practice',
     'host-bots',
     'host-bots-room',
+    'away',
     'bots-room',
     'bots-guests',
     'bots-moves',

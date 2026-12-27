@@ -9,6 +9,7 @@ function world(n) {
   const c = {
     S,
     all,
+    around: all,
     games,
     get now() {
       return now;

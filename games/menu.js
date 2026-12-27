@@ -6,7 +6,7 @@ const WAIT = 20,
   SHOW = 3.5;
 const on = c => c.all.filter(c.isOn),
   okay = (c, id) => id === 'random' || (c.games[id] && on(c).length >= c.games[id].min);
-const fansOf = (c, id) => c.all.filter(p => p.favs.includes(id));
+const fansOf = (c, id) => c.around.filter(p => p.favs.includes(id));
 // Most hearts first, then most played, then the order in index.js.
 const ranked = c =>
   Object.keys(c.games).sort(

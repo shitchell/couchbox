@@ -128,6 +128,15 @@ function look() {
     ['code', code],
   ]);
   for (const r of [address, code]) within(r, bar) || problems.push('the address or code sticks out of its bar');
+  const full = document.getElementById('full');
+  if (seen(full)) {
+    apart('address bar', [
+      ['full screen', rect(full)],
+      ['address', address],
+      ['code', code],
+    ]);
+    if (!within(rect(full), bar)) problems.push('the full screen button isn’t in the bar');
+  }
   if (bar.l > 0 || bar.r < innerWidth || Math.abs(bar.b - innerHeight) > 1)
     problems.push('the bar isn’t along the bottom');
   const px = s => parseFloat(getComputedStyle(document.querySelector(s)).fontSize);
