@@ -284,13 +284,12 @@ function draw(v) {
   $('horn').style.display = v.me && v.horn ? 'block' : 'none';
   c = clear($('ctl'));
   (v.ctl || []).forEach(function (b) {
-    put(
-      c,
-      btn('', b.label, function () {
-        if (b.confirm) confirmFirst(b);
-        else follow(b);
-      })
-    );
+    var e = btn('', b.label, function () {
+      if (b.confirm) confirmFirst(b);
+      else follow(b);
+    });
+    e.disabled = !!b.off;
+    put(c, e);
   });
   if (v.settings)
     put(

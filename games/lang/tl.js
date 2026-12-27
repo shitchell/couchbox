@@ -493,7 +493,6 @@ module.exports = {
   History: 'History',
   'You’re sitting out': 'Nagpapahinga ka muna',
   'You can still bet, honk and heckle.': 'Puwede ka pa ring mag-bet, bumusina at mang-asar.',
-  'Skip the wait: go with the votes': 'Huwag nang maghintay: go na sa votes',
   'Tap below once everyone has joined.': 'Mag-tap sa ibaba pag kasali na ang lahat.',
   'Waiting for {name} to start': 'Hinihintay si {name} na magsimula',
   'Waiting for the host to start': 'Hinihintay ang host na magsimula',

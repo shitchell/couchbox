@@ -174,7 +174,7 @@ async function join(phone, name) {
 async function choose(phone, game) {
   await phone.click('text=Choose a game');
   await phone.click('.gcard:has-text("' + game + '")');
-  await phone.click('text=go with the votes');
+  await phone.click('text=Skip ahead');
   await phone.waitForSelector('.gcard', { state: 'detached' });
   await phone.waitForSelector('text=Here we go…', { state: 'detached' });
 }

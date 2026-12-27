@@ -533,7 +533,7 @@ module.exports = function createRoom(options) {
       if (S.screen !== 'game' && Object.hasOwn(Object(parts.games), m.game)) return startGame(m.game);
     },
     go() {
-      if (S.screen === 'menu') parts.menu.decide(ctx());
+      if (S.screen === 'menu' && parts.menu.waiting(ctx())) parts.menu.decide(ctx());
     },
     set(p, m) {
       const v = parts.settings.check(parts.settings.ROOM, m.id, m.value);

@@ -94,6 +94,15 @@ assert.deepEqual(menu.phone(w.c, w.all[0]).favs, ['poker']);
 menu.open(w.c);
 assert.equal(first(onPhone())[0], 'poker');
 assert.equal(onTv().at(-1).id, 'random');
+// There's something to skip only while the countdown runs.
+{
+  const m = world(3);
+  assert(!menu.waiting(m.c), 'nobody has voted');
+  menu.vote(m.c, m.all[0], 'maze');
+  assert(menu.waiting(m.c));
+  menu.decide(m.c);
+  assert(!menu.waiting(m.c), 'it’s decided already');
+}
 // The number of hearts is only for the TV when config.json says so.
 for (const [config, want] of [
   [undefined, false],

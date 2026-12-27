@@ -13,7 +13,7 @@ browserTest(
     await until(() => zoe.view, 'Zoe');
     await phone.tap('text=Choose a game');
     await phone.tap('.gcard:has-text("Mind Reader")');
-    await phone.tap('text=go with the votes');
+    await phone.tap('text=Skip ahead');
     let answered = 0;
     while (state().screen !== 'final') {
       const b = await phone.$('.opt');

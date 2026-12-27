@@ -68,6 +68,7 @@ const jobs = [
           'rooms-ui',
           'seen-ui',
           'profile-ui',
+          'modal-scroll',
           'history-ui',
           'host-bots-ui',
           'blank',
