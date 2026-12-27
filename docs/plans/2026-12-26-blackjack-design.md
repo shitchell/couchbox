@@ -77,6 +77,11 @@ Measured with the game's own rules and cards; `test/blackjack.js` checks the fir
 They get Hold'em. In the middle of such a hand, everybody gets back what they put in it, and the next hand is Hold'em.
 (Claude: finishing it would mean keeping the rules of games nobody can choose.)
 
+## More people than cards
+
+Five-Card Draw has cards for 8, but anybody can jump in. From the 9th on they wait, and their phone and the TV say so. Whoever is playing keeps their seat, and the next in line gets the first that's free.
+(Claude: shuffling used cards back in doesn't help, as 11 people hold more than 52 before anybody has swapped, and a second deck would allow hands like five aces.) Hold'em and blackjack have enough for all 12.
+
 ## "Bring it all" in poker
 
 - **Blinds** were a 20th of the average stack. With 50,000 against 2,000 that's half of the small stack every hand. Now they're also at most about a tenth of the smallest stack, and come down when somebody with less joins.

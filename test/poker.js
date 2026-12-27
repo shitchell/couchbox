@@ -263,6 +263,66 @@ for (const kind of ['holdem', 'draw'])
   w.wait(12);
   assert.equal(w.g.bb, 200);
 }
+// Twelve people, most of whom jumped in: nobody gets half a hand, whoever was playing keeps their seat, and the next in line gets
+// the first one that's free. Hold'em has cards for all twelve.
+for (const kind of ['draw', 'holdem']) {
+  const w = world(3, { kind, len: 'long' }),
+    { g } = w,
+    max = kind === 'draw' ? 8 : 12,
+    see = i => english(G.phone(w.c, w.ps[i])),
+    // Everybody checks or calls, and swaps as many cards as they can.
+    next = () => {
+      const { n } = g;
+      for (let i = 0; g.n === n && !w.over; i++) {
+        assert(i < 200);
+        const { h } = g,
+          cards = [...h.deck, ...h.board, ...Object.values(h.hole).flat(), ...(h.discards || [])];
+        assert(cards.length === 52 && new Set(cards).size === 52 && !cards.includes(undefined), 'the deck ran out');
+        if (g.phase === 'bet') G.action(w.c, w.c.byId(h.cur), { k: g.n + '.' + h.seq, do: 'call' });
+        else {
+          if (g.phase === 'draw') for (const id of h.order) G.action(w.c, w.c.byId(id), { swap: [0, 1, 2] });
+          w.wait(g.phase === 'draw' ? 0.1 : 12);
+        }
+      }
+    };
+  w.wait(61);
+  const add = () => {
+    const p = { id: 'p' + w.ps.length, name: 'N' + w.ps.length, color: '#0', score: 0, bank: 5000 };
+    w.ps.push(p);
+    if (!g.ids.includes(p.id)) g.ids.push(p.id);
+    G.join(w.c, p);
+  };
+  w.wait(15);
+  for (let i = 3; i < 12; i++) add();
+  next();
+  assert.equal(g.h.order.length, max);
+  if (kind === 'holdem') continue;
+  for (const id of ['p0', 'p1', 'p2', 'p3', 'p7']) assert(g.h.order.includes(id), id);
+  assert.equal(see(8).title, 'The table is full');
+  assert.equal(english(G.tv(w.c)).poker.seats.find(x => x.name === 'N8').said, 'waiting for a seat');
+  w.ps[1].sit = true;
+  next();
+  assert(g.h.order.length === 8 && g.h.order.includes('p8') && !g.h.order.includes('p9'));
+  // Coming back doesn't take the seat from whoever got it.
+  w.ps[1].sit = false;
+  next();
+  assert(g.h.order.includes('p8') && !g.h.order.includes('p1'));
+  assert.equal(see(1).title, 'The table is full');
+  G.abort(w.c);
+  assert.equal(
+    w.ps.reduce((t, p) => t + p.bank, 0),
+    60000
+  );
+}
+{
+  // Too many by the time the rules are over: still the game that was chosen, and some wait.
+  const w = world(8, { kind: 'draw' });
+  w.wait(61);
+  w.ps.push({ id: 'p8', name: 'N8', color: '#0', score: 0, bank: 5000 });
+  w.g.ids.push('p8');
+  w.wait(15);
+  assert(w.g.opt.kind === 'draw' && w.g.h.order.length === 8);
+}
 // Kinds we no longer have, from a room's memory and from a game saved in the middle.
 for (const kind of ['omaha', 'wild']) {
   assert.equal(world(3, { kind, buy: 'mid', len: 'long' }).g.opt.kind, 'holdem');

@@ -114,7 +114,11 @@ function hand(c) {
   }
   g.rebuy = {};
   const plays = id => g.stack[id] > 0 && !c.byId(id).sit,
-    live = g.seats.filter(plays);
+    able = g.seats.filter(plays),
+    // More can jump in than there are cards for. Whoever was playing stays, and the others wait for a seat, first come first served.
+    were = g.h ? able.filter(id => g.h.order.includes(id)) : [],
+    seated = [...were, ...able.filter(id => !were.includes(id))].slice(0, kind(c).max),
+    live = able.filter(id => seated.includes(id));
   if (live.length < 2 || g.n >= LENS[g.opt.len].n) return end(c);
   g.n++;
   // Going up, they also catch up with the stacks that are left once the small ones are gone.
@@ -122,8 +126,8 @@ function hand(c) {
     g.bb = Math.max(nice(g.bb * 1.8), blind(live.map(id => g.stack[id])));
   if (g.most) g.bb = Math.min(g.bb, g.most);
   do g.btn = (g.btn + 1) % g.seats.length;
-  while (!plays(g.seats[g.btn]));
-  const order = [...g.seats.slice(g.btn + 1), ...g.seats.slice(0, g.btn + 1)].filter(plays); // the dealer is last
+  while (!live.includes(g.seats[g.btn]));
+  const order = [...g.seats.slice(g.btn + 1), ...g.seats.slice(0, g.btn + 1)].filter(id => live.includes(id)); // the dealer is last
   const h = (g.h = {
     order,
     deck: shuffle(deck()),
@@ -344,7 +348,7 @@ exports.tick = c => {
     setup.tick(c);
   } else if (g.phase === 'intro') {
     if (!late(c)) return;
-    tidy(c); // somebody may have left
+    if (c.here.length < kind(c).min) tidy(c); // somebody left. If there are too many now, some wait for a seat
     if (isBlackjack(c)) return blackjack.begin(c);
     sitDown(c);
     hand(c);
@@ -367,6 +371,11 @@ exports.tick = c => {
   } else if (g.phase === 'runout') {
     if (late(c)) street(c);
   } else if (g.phase === 'show' && late(c)) hand(c);
+};
+// Has chips, but this kind has no cards for so many people.
+const waits = (c, id) => {
+  const { h, stack } = c.g;
+  return !h.hole[id] && stack[id] > 0 && !c.byId(id).sit && h.order.length >= kind(c).max;
 };
 // Who won how much, and with what.
 function result(c) {
@@ -428,7 +437,7 @@ exports.tv = c => {
               ? h.name[id]
               : h.hole[id]
                 ? h.said[id] || ''
-                : say(g.stack[id] ? 'sitting out' : 'out of chips'),
+                : say(waits(c, id) ? 'waiting for a seat' : g.stack[id] ? 'sitting out' : 'out of chips'),
         turn: h.cur === id,
         dealer: g.seats[g.btn] === id,
         out: !h.hole[id] || !!h.folded[id],
@@ -472,6 +481,8 @@ exports.phone = (c, p) => {
   const base = { score: num(g.stack[id]) },
     re = canRebuy(c, p),
     mine = h.hole[id];
+  if (waits(c, id))
+    return { ...base, title: say('The table is full'), note: say('You’ll get cards as soon as a seat is free.') };
   if (!mine || (!g.stack[id] && g.phase === 'show' && !h.won[id]))
     return {
       ...base,

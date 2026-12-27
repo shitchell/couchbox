@@ -433,6 +433,9 @@ module.exports = {
   'Hand {n} of {total}': 'Hand {n} of {total}',
   'Blinds {small}/{big}': 'Blinds {small}/{big}',
   'sitting out': 'pahinga muna',
+  'waiting for a seat': 'naghihintay ng upuan',
+  'The table is full': 'Puno na ang table',
+  'You’ll get cards as soon as a seat is free.': 'Bibigyan ka ng cards pag may nabakanteng upuan.',
   'out of chips': 'ubos na ang chips',
   'You have a pair': 'May pair ka',
   'You have {points} points in the bank. The host is setting up the table.':
