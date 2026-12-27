@@ -4,20 +4,6 @@ Small and near first. Take things off when they're done.
 
 ## Near
 
-- **The phone's bar at the bottom.** Move the bar with the name, horn and points from the top to the bottom, still always in view. Tapping the name opens a small pop-up menu with Settings, History, Sit out,
-  Where I'm from and Leave room, instead of going straight to the name and icon sheet. That sheet then only has the name, icon and color: "Where I'm from" and "Leave room" move out of it. To settle first:
-  - "Leave room" next to "Leave game" is easy to mix up, so keep them apart, and ask before leaving the room.
-  - "Where I'm from" is in the lobby and in Settings too. It should stay easy to find for newcomers.
-  - "Change my name, icon or color" then needs a place: in that menu, or only in Settings, where it already is.
-  - Sit out is "Leave game" or "Jump in" during a game. The buttons it replaces at the end of the page go; the host's Pause, Skip ahead and End game stay, or move to the menu too.
-  - The bar must not cover the last button on a page, the joystick, the swipe pad or the slingshot, nor sit where the phone's own home gesture is, and it has to get out of the way of the on-screen keyboard.
-  - Sheets leave room for the bar at the top now (`#modal` in `play.css`), and pop-up messages have their own place.
-- **The TV on top of the phone's page,** a switch in Settings under "This phone", off at first. Shaun: "for testing, I've been using Android's half-screen split-screen apps with brave and chrome, one browser opened
-  to a tv url and one opened as a client. would be easier to just have an iframe in the top part of the screen with the TV url". Comes with the bar at the bottom, as both change the same page.
-  - An iframe with `/tv?c=CODE`, laid out at 1280 x 720 and scaled down to the phone's width, so it looks like the real TV instead of a page squeezed onto a phone.
-  - It stays in view while the page scrolls under it. The joystick, swipe pad and drawing pad have to fit in what's left.
-  - Without sound, and not counted as a TV, so the room isn't listed as having one because of it.
-  - It shares the browser's storage with the phone's page, so it must not change which room a TV in that browser remembers.
 - **Installable web app.** A manifest with icons, and a service worker that keeps the pages themselves, so it opens at once and says it's disconnected instead of showing a browser error. The games need the
   server, so no offline play. To know before starting:
   - Installing and service workers need https, so this is for a hosted server. At home, on plain http, nothing changes.

@@ -75,4 +75,8 @@
   --phone-radius-panel: 18px;
   --phone-line: 3px;
   --phone-touch: 44px; /* the least a thumb can hit */
+  --phone-page: 560px; /* no wider, on a tablet or a computer */
+  --phone-bar: 60px; /* along the bottom: a horn, and some space around it */
+  --phone-tv: calc(min(100vw, var(--phone-page)) * 0.5625); /* how tall the TV on top is, as wide as the page */
+  --phone-half: 50vw; /* the TV and the page side by side, on a phone on its side */
 }

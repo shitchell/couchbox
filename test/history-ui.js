@@ -1,9 +1,9 @@
 // Play a real Mind Reader game, rename, and read the history by touch.
-const { assert, browserTest, join, shot, sleep, until } = require('./helpers');
+const { assert, browserTest, join, menu, shot, sleep, until } = require('./helpers');
 browserTest(
   async ({ state, phone, bot }) => {
     await join(phone, 'Mom');
-    await phone.tap('text=History');
+    await menu(phone, 'History');
     await phone.waitForSelector('text=Nothing yet');
     await phone.tap('text=Close');
     const play = (v, ws) => {
@@ -26,7 +26,7 @@ browserTest(
     }
     assert(answered > 6, answered + ' of 8 questions');
     zoe.say({ t: 'profile', name: 'Zorro' });
-    await phone.tap('text=History');
+    await menu(phone, 'History');
     await phone.waitForSelector('.rival');
     assert.equal(await phone.textContent('.rival .who b'), 'Zoe', 'the name from the last game together');
     await phone.tap('.rival button');

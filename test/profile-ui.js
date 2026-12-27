@@ -1,5 +1,5 @@
 // By touch: change your name and icon mid-game, heart some games, and see both on the TV.
-const { assert, browserTest, crookedRows, join, shot, sleep, until } = require('./helpers');
+const { assert, browserTest, crookedRows, join, menu, shot, sleep, until } = require('./helpers');
 browserTest(async ({ state, tv, phone, bot }) => {
   await join(phone, 'Mom');
   const other = bot('Zoe');
@@ -70,7 +70,7 @@ browserTest(async ({ state, tv, phone, bot }) => {
   await phone.tap('.gcard:has-text("Bumper Brawl")');
   await phone.tap('text=Skip ahead');
   await until(() => state().screen === 'game', 'the game');
-  await phone.tap('#me');
+  await menu(phone, 'Change my name, icon or color');
   await phone.fill('[role=dialog] input', 'Mama');
   await phone.tap('[aria-label="crown"]');
   assert.equal(await phone.locator('.swatches button:disabled').count(), 1, "Zoe's color is taken");
@@ -87,9 +87,7 @@ browserTest(async ({ state, tv, phone, bot }) => {
   other.say({ t: 'profile', name: 'Zoe', color: 'red' });
   await sleep(200);
   assert.equal(state().players[1].color, '#2f7fff', 'two people with one color');
-  // and from the settings menu
-  await phone.tap('text=Settings');
-  await phone.tap('[role=dialog] >> text=Change my name, icon or color');
+  await menu(phone, 'Change my name, icon or color');
   assert.equal(await phone.inputValue('[role=dialog] input'), 'Mama');
   await phone.tap('text=Cancel');
   await phone.evaluate(() => net.send({ t: 'menu' }));

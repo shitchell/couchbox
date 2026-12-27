@@ -142,6 +142,10 @@ function settingsModal(v) {
   function item(o, type) {
     function set(value) {
       if (type === 'full') return full.toggle();
+      if (type === 'tvtop') {
+        tvOnTop(value);
+        return drawModal();
+      }
       net.send({ t: type, id: o.id, value: value });
     }
     if (o.options || o.many)
@@ -167,12 +171,15 @@ function settingsModal(v) {
     b.setAttribute('aria-checked', o.on ? 'true' : 'false');
     return put(b, el('i', '', o.on ? T('ON') : T('OFF')));
   }
-  var parts = [btn('ghost', T('Change my name, icon or color'), openProfile)],
+  var parts = [],
     people = v.settings.people || [];
-  if (full.can()) parts.push(item({ label: T('Full screen'), on: full.on() }, 'full'));
   v.settings.mine.forEach(function (o) {
     parts.push(item(o, 'prefer'));
   });
+  // Kept here, and not brought along to another phone.
+  parts.push(el('h2', '', T('This phone')));
+  if (full.can()) parts.push(item({ label: T('Full screen'), on: full.on() }, 'full'));
+  parts.push(item({ label: T('TV on top'), sub: T('See the TV above your controls'), on: tvOnTop() }, 'tvtop'));
   if (v.settings.room) {
     parts.unshift(el('h2', '', T('Just for me')));
     parts.push(el('h2', '', T('For everyone (host only)')));
@@ -214,10 +221,9 @@ function sabotageModal(itemId) {
   };
 }
 
-// What a button from the server does: open something here, or send its message.
+// What a button from the server or in the menu does: open something here, or send its message.
 function follow(b) {
-  if (b.open === 'history') openHistory();
-  else if (b.open === 'profile') openProfile();
+  if (b.open === 'profile') openProfile();
   else if (b.open === 'from') openModal(fromModal);
   else net.send(b.send);
 }
@@ -226,7 +232,7 @@ function confirmFirst(b) {
   var same = JSON.stringify(b.send);
   confirmModal(
     function (v) {
-      var now = (v.ctl || []).filter(function (x) {
+      var now = (v.ctl || []).concat(v.you ? v.you.sit : []).filter(function (x) {
         return x.confirm && JSON.stringify(x.send) === same;
       })[0];
       return now && now.confirm;
@@ -276,7 +282,7 @@ var colors = []; // [{color, taken}]
 // What draw() shows outside the main area, or keeps up to date in place. Anything else redraws the main area when it changes, so
 // a new control can't be forgotten. If one is there that changes all the time and is drawn elsewhere, add it: a redraw takes the
 // joystick from under a thumb and closes the keyboard (test/redraw.js).
-var APART = ['me', 'score', 'colors', 'ctl', 'settings', 'shop', 'favs', 'horn', 'bet', 'near'];
+var APART = ['me', 'you', 'score', 'colors', 'ctl', 'settings', 'shop', 'favs', 'horn', 'bet', 'near'];
 function mainPart(v) {
   return JSON.stringify(
     Object.keys(v)
@@ -294,8 +300,12 @@ function draw(v) {
   me = v.me || {};
   colors = v.colors || [];
   clear($('me'));
-  if (v.me) put($('me'), face(v.me), el('b', '', v.me.name));
+  if (v.me) {
+    put($('me'), face(v.me), el('b', '', v.me.name));
+    $('me').setAttribute('aria-label', T('{name}: your menu', { name: v.me.name }));
+  }
   $('bar').style.background = v.me ? v.me.color : '';
+  $('bar').style.display = v.me ? '' : 'none'; // not on the join page
   drawPoints(v);
   $('horn').style.display = v.me && v.horn ? 'block' : 'none';
   c = clear($('ctl'));
@@ -307,14 +317,9 @@ function draw(v) {
     e.disabled = !!b.off;
     put(c, e);
   });
-  if (v.settings)
-    put(
-      c,
-      btn('', '\u2699\uFE0F ' + T('Settings'), function () {
-        openModal(settingsModal);
-      })
-    );
+  updateMenu(v);
   updateModal(v);
+  if (v.join && !joining) showTv(null); // after a lost connection we're on our way back to the same room
   if (v.favs) showHearts(v.favs);
   c = clear($('shop'));
   (v.shop || []).forEach(function (i) {
@@ -340,6 +345,7 @@ function draw(v) {
   shown = key;
   pad = null;
   stick = null;
+  fitted(null);
   if (v.join) {
     if (joining) shown = '';
     else {
@@ -431,9 +437,6 @@ function draw(v) {
   }
 }
 
-$('me').onclick = function () {
-  openProfile();
-};
 (function () {
   // blocking the default keeps the keyboard open if you honk while typing
   var h = $('horn');
@@ -478,11 +481,11 @@ function relabel() {
   shown = '';
   $('toast').style.display = 'none'; // it's in the old language, and nearly over
   $('over').textContent = T('Reconnecting\u2026');
-  $('me').setAttribute('aria-label', T('Change your name, icon or color'));
   $('horn').setAttribute('aria-label', T('Honk'));
 }
 setLang(startLang());
 relabel();
+watchScreen();
 var net = connect(rejoin, function (msg) {
   if (msg.t === 'err') toast(msg.m, 'bad');
   if (msg.t === 'say') toast(msg.m);
@@ -494,6 +497,7 @@ var net = connect(rejoin, function (msg) {
     keep.me(msg.me);
     keep.told(msg.room, msg.me);
     keep.room(msg.room);
+    showTv(msg.room);
     if (location.search) history.replaceState(null, '', '/');
   }
   if (msg.t === 'gone') {

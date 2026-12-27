@@ -57,7 +57,9 @@ and keep **game** for one play-through: "13 game types", "we played 9 games".
 | **Code** | The room's four letters. (For the other kind, say "the source") |
 | **TV** | The shared screen, whatever it really is: a laptop on `/tv` is a TV |
 | **Lobby** | The room's first screen, before the first menu |
-| **Menu** | Where everyone votes for the next game |
+| **Menu** | Where everyone votes for the next game. The one that opens from your name on the phone is **your menu** |
+| **Bar** | The strip along the bottom of the phone: your name, the horn, the clock and your points |
+| **TV on top** | The TV above the controls on a phone, for testing. Not a TV: it doesn't count as one. A `peek` in code |
 | **Rules** | The "How to play" screen that starts a game (`intro` in code). The bet on the whole game happens here |
 | **Results** | The screen with the winner, after a game (`final` in code) |
 

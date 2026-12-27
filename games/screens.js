@@ -86,18 +86,21 @@ exports.phone = (c, p) => {
     isHost = c.host === p,
     play = c.S.screen === 'game';
   const playing = play && c.g.ids.includes(p.id) && !p.sit;
-  v.ctl = (v.ctl || []).concat({
-    label: playing ? say('Leave game') : play ? say('Jump in') : p.sit ? say('Jump back in') : say('Sit out'),
-    send: { t: 'sit' },
-    confirm: playing
-      ? {
-          title: say('Leave this game?'),
-          note: say('You can still watch, and jump back in.'),
-          yes: say('Leave'),
-        }
-      : null,
-  });
-  if (!play) v.ctl.push({ label: say('History'), open: 'history' });
+  // For the menu under your name (public/play-menu.js), which adds what the phone does by itself.
+  v.you = {
+    from: people.where(p),
+    sit: {
+      label: playing ? say('Leave game') : play ? say('Jump in') : p.sit ? say('Jump back in') : say('Sit out'),
+      send: { t: 'sit' },
+      confirm: playing
+        ? {
+            title: say('Leave this game?'),
+            note: say('You can still watch, and jump back in.'),
+            yes: say('Leave'),
+          }
+        : null,
+    },
+  };
   v.settings = {
     mine: show(MINE, p.prefs),
     room: isHost ? show(ROOM, c.settings) : null,

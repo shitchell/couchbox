@@ -554,10 +554,13 @@ function draw(v) {
     }
 }
 
+// peek: we're on top of a phone's page (play-tv.js), so quiet and only looking. It has the phone's localStorage, where the room is the
+// one that a real TV in this browser had, so that's left alone, and the address keeps the code for a reload.
 // This TV's room, so a refresh returns to it. /tv?c=CODE shows an existing room; /tv?new starts another.
 function openTv(send) {
   var code = /[?&]c=([A-Za-z]{4})/.exec(location.search),
     fresh = /[?&]new\b/.test(location.search);
+  if (peek) return send({ t: 'tv', code: code && code[1], peek: true });
   if (fresh) store('tv', null);
   send({ t: 'tv', code: code ? code[1] : store('tv') || undefined, fresh: fresh || undefined });
   if (code || fresh) history.replaceState(null, '', '/tv');
@@ -604,7 +607,7 @@ function relabel() {
 }
 var net = connect(openTv, function (msg) {
   if (msg.t === 'room') {
-    store('tv', msg.code);
+    if (!peek) store('tv', msg.code);
     return;
   }
   if (msg.t === 'err') {

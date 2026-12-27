@@ -3,6 +3,7 @@ var ac = null;
 
 // Browsers keep a page silent until somebody clicks it or presses a key, again after every reload. Say so on screen.
 function wakeSound() {
+  if (peek) return showSound();
   try {
     if (!ac) {
       ac = new (window.AudioContext || window.webkitAudioContext)();

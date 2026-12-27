@@ -1,6 +1,6 @@
 // Full screen for real, over plain http as at home: the TV's button, a real TV's remote, and the switch on phones. Leaving,
 // reloading, browsers that only have the old names or refuse, and iPhones, which have none of it.
-const { assert, browserTest, join, PHONE, sleep, spills, toucher, TV } = require('./helpers');
+const { assert, browserTest, join, menu, PHONE, sleep, spills, toucher, TV } = require('./helpers');
 const SAMSUNG =
     'Mozilla/5.0 (SMART-TV; LINUX; Tizen 3.0) AppleWebKit/538.1 (KHTML, like Gecko) Version/3.0 TV Safari/538.1',
   IPAD =
@@ -208,7 +208,7 @@ browserTest(
     await join(phone, 'Mom');
     const toggle = () => phone.tap('.switch:has-text("Full screen")'),
       state = () => phone.getAttribute('.switch:has-text("Full screen")', 'aria-checked');
-    await phone.tap('text=Settings');
+    await menu(phone, 'Settings');
     assert.equal(await state(), 'false');
     await toggle();
     await becomes(phone, true, 'the switch');
@@ -229,16 +229,22 @@ browserTest(
     await phone.reload();
     await phone.waitForSelector('#me:not(:empty)');
     await becomes(phone, false, 'a reload');
-    await phone.tap('text=Settings');
+    await menu(phone, 'Settings');
     await becomes(phone, true, 'the first tap after a reload');
     assert.equal(await state(), 'true');
     await phone.tap('text=Close');
-    // below the camera
+    // below the camera, and above where the phone's own swipe up starts
     const cdp = await phone.context().newCDPSession(phone);
-    await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 40, topMax: 40 } });
-    const top = await phone.evaluate(() => $('me').getBoundingClientRect().top);
+    await cdp.send('Emulation.setSafeAreaInsetsOverride', {
+      insets: { top: 40, topMax: 40, bottom: 34, bottomMax: 34 },
+    });
+    const [top, below] = await phone.evaluate(() => [
+      document.querySelector('h1').getBoundingClientRect().top,
+      innerHeight - $('me').getBoundingClientRect().bottom,
+    ]);
     await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: {} });
-    assert(top >= 40, 'the name is behind the camera: ' + top);
+    assert(top >= 40, 'the title is behind the camera: ' + top);
+    assert(below >= 34, 'the name is where you swipe up: ' + below);
     // The controls in full screen, without a server: what they send, and that a drag doesn't end or start anything.
     await phone.evaluate(() => {
       window.out = [];
@@ -289,7 +295,7 @@ browserTest(
     // ---- where it isn't possible
     const iphone = await make(PHONE, '/?c=' + code, none);
     await join(iphone, 'Ann');
-    await iphone.tap('text=Settings');
+    await menu(iphone, 'Settings');
     await iphone.waitForSelector('.sheet');
     assert.equal(await iphone.locator('.sheet >> text=Full screen').count(), 0, 'offered on an iPhone');
     const poor = await make(TV, '/tv?c=' + code, none);
@@ -320,7 +326,7 @@ browserTest(
       Element.prototype.requestFullscreen = () => Promise.reject(new TypeError('no'));
     });
     await join(phoneNo, 'Zoe');
-    await phoneNo.tap('text=Settings');
+    await menu(phoneNo, 'Settings');
     await phoneNo.tap('.switch:has-text("Full screen")');
     await phoneNo.waitForSelector('#toast:has-text("Full screen doesn’t work here")', { timeout: 3000 });
     assert.equal(await phoneNo.locator('.switch:has-text("Full screen")').count(), 0, 'still offered');
