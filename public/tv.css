@@ -5,7 +5,7 @@
 }
 /* Everything inside #main is sized in rem; tv.js lowers the root size until it fits. */
 html {
-  font-size: 1vw;
+  font-size: 1vw; /* so 1rem is 1vw until it shrinks */
 }
 html,
 body {
@@ -13,14 +13,14 @@ body {
   overflow: hidden;
 }
 body {
-  background: #241a4d;
-  color: #fff;
+  background: var(--page);
+  color: var(--text);
   font-family: 'Trebuchet MS', 'SamsungOne', 'Segoe UI', sans-serif;
   font-weight: bold;
   display: flex;
   flex-direction: column;
-  padding: 2.2vw 3.5vw 1.4vw;
-  font-size: 2.2vw;
+  padding: var(--frame-space-6) var(--frame-edge) 0;
+  font-size: var(--frame-text-3);
 }
 #top {
   display: flex;
@@ -30,11 +30,11 @@ body {
   flex: none;
 }
 #kicker {
-  color: #ffd23f;
-  font-size: 2.6vw;
+  color: var(--accent);
+  font-size: var(--frame-text-4);
 }
 #timer {
-  font-size: 4vw;
+  font-size: var(--frame-text-6);
   min-width: 7vw;
   text-align: right;
 }
@@ -42,17 +42,17 @@ body {
 #full {
   display: none;
   position: fixed;
-  right: 1.86vw; /* so the icon ends where the cards do */
+  right: calc(var(--frame-edge) - 1.64vw); /* the spare width beside the icon, so the icon ends where the cards do */
   bottom: 0;
-  height: 3.4vw;
+  height: var(--bar-height);
   min-width: 5vw;
-  padding: 0 1.2vw;
+  padding: 0 var(--frame-space-4);
   font: inherit;
-  font-size: 1.6vw;
-  line-height: 3vw;
-  color: #c9bff5;
+  font-size: var(--frame-text-2);
+  line-height: calc(var(--bar-height) - 2 * var(--frame-line));
+  color: var(--muted);
   background: none;
-  border: 0.2vw solid transparent;
+  border: var(--frame-line) solid transparent;
   cursor: pointer;
 }
 #full svg {
@@ -62,14 +62,14 @@ body {
   margin: 0 auto;
 }
 #full:focus {
-  border-color: #ffd23f;
+  border-color: var(--accent);
   outline: none;
 }
 #timer.paused {
-  font-size: 2.6vw; /* a word, not a number */
+  font-size: var(--frame-text-4); /* a word, not a number */
 }
 #timer.low {
-  color: #ff6b6b;
+  color: #ff6b6b; /* --danger, but readable on --page */
 }
 #main {
   flex: 1 1 0;
@@ -84,35 +84,35 @@ body {
   flex-direction: row;
 }
 .title {
-  font-size: 5rem;
+  font-size: var(--tv-text-7);
   line-height: 1.15;
-  margin-bottom: 2rem;
+  margin-bottom: var(--tv-space-6);
 }
 .title.long {
-  font-size: 3.6rem;
+  font-size: var(--tv-text-6);
 }
 .note {
-  color: #c9bff5;
-  font-size: 2.4rem;
-  margin-bottom: 1.4rem;
+  color: var(--muted);
+  font-size: var(--tv-text-4);
+  margin-bottom: var(--tv-space-5);
   min-height: 2.8rem;
 }
 .line {
-  font-size: 2.8rem;
-  margin: 0.9rem 0;
-  color: #e8e3ff;
+  font-size: var(--tv-text-5);
+  margin: var(--tv-space-4) 0;
+  color: var(--text);
 }
 .half {
   width: 50%;
-  padding: 0 1.5rem;
+  padding: 0 var(--tv-space-5);
 }
 .half canvas {
   display: block;
   margin: 0 auto;
   width: 38rem;
   height: 38rem;
-  border-radius: 1.2vw;
-  background: #fff;
+  border-radius: var(--frame-radius);
+  background: var(--paper);
 }
 .opts {
   display: flex;
@@ -121,47 +121,43 @@ body {
   width: 100%;
 }
 .opt {
-  background: #fff;
-  color: #241a4d;
-  border-radius: 1.2rem;
-  margin: 0.7rem;
-  padding: 1.3rem 1.8rem;
+  background: var(--paper);
+  color: var(--page);
+  border-radius: var(--tv-radius);
+  margin: var(--tv-space-3);
+  padding: var(--tv-space-5) var(--tv-space-6);
   width: 42vw;
-  font-size: 2.6rem;
+  font-size: var(--tv-text-4);
   line-height: 1.2;
   overflow-wrap: break-word;
   word-wrap: break-word;
 }
 .duo .opt {
-  font-size: 3.6rem;
-  padding: 3rem 2rem;
+  font-size: var(--tv-text-6);
+  padding: 3rem var(--tv-space-6); /* only two, so big ones */
 }
 .many .opt {
   width: 28vw;
-  font-size: 2rem;
-  padding: 0.9rem 1.2rem;
+  font-size: var(--tv-text-3);
+  padding: var(--tv-space-4);
 }
 .side .opt {
   width: 100%;
-  margin: 0.5rem 0;
-  font-size: 2.2rem;
-  padding: 0.9rem 1.2rem;
-}
-.side.many .opt {
-  font-size: 1.7rem;
-  padding: 0.5rem 1rem;
+  margin: var(--tv-space-2) 0;
+  font-size: var(--tv-text-3);
+  padding: var(--tv-space-4);
 }
 .opt .by {
   display: block;
   font-size: 0.7em;
-  color: #6a5fa0;
-  margin-top: 0.4rem;
+  color: var(--outline);
+  margin-top: var(--tv-space-2);
 }
 .opt .v {
-  color: #fff;
-  border-radius: 2rem;
-  padding: 0.15rem 1rem;
-  margin: 0.3rem 0.25rem 0;
+  color: var(--text);
+  border-radius: var(--radius-pill);
+  padding: var(--tv-space-1) var(--tv-space-4);
+  margin: var(--tv-space-2) var(--tv-space-1) 0;
   font-size: 0.62em;
 }
 .reveal .opt {
@@ -176,7 +172,7 @@ body {
 }
 @keyframes dim {
   to {
-    background: #b3a9d9;
+    background: #b3a9d9; /* --paper in the shade */
   }
 }
 @keyframes win {
@@ -184,7 +180,7 @@ body {
     transform: scale(1.08);
   }
   to {
-    background: #ffd23f;
+    background: var(--accent);
   }
 }
 @keyframes show {
@@ -208,9 +204,9 @@ body {
 }
 .side.many .opt {
   width: 47%;
-  margin: 0.4rem;
-  font-size: 2rem;
-  padding: 0.6rem 1rem;
+  margin: var(--tv-space-2);
+  font-size: var(--tv-text-3);
+  padding: var(--tv-space-3) var(--tv-space-4);
 }
 #chips {
   display: flex;
@@ -220,10 +216,10 @@ body {
   min-height: 5vw;
 }
 .chip {
-  border-radius: 3vw;
-  padding: 0.5vw 1.6vw;
-  margin: 0.4vw;
-  font-size: 2vw;
+  border-radius: var(--radius-pill);
+  padding: var(--frame-space-2) var(--frame-space-5);
+  margin: var(--frame-space-2);
+  font-size: var(--frame-text-3);
   opacity: 0.45;
 }
 .chip.done {
@@ -235,34 +231,34 @@ body {
 /* The address and room code, along the whole bottom edge: it reaches over the body's padding. */
 #foot {
   flex: none;
-  margin: 0 -3.5vw -1.4vw;
-  height: 3.4vw;
-  line-height: 3.4vw;
-  background: #000;
+  margin: 0 calc(-1 * var(--frame-edge));
+  height: var(--bar-height);
+  line-height: var(--bar-height);
+  background: #000; /* the one black thing: not part of the game */
   text-align: center;
-  color: #c9bff5;
-  font-size: 2vw;
+  color: var(--muted);
+  font-size: var(--frame-text-3);
 }
 #foot:empty {
   background: none;
 }
 #foot b {
-  margin-left: 2.5vw;
+  margin-left: var(--frame-space-6);
   letter-spacing: 0.4vw;
-  color: #ffd23f;
+  color: var(--accent);
 }
 /* The TV page on a phone held upright */
 @media (orientation: portrait) {
   #foot {
     height: 9vw;
     line-height: 9vw;
-    font-size: 4.5vw;
+    font-size: 4.5vw; /* half its height */
   }
   #full {
     height: 9vw;
     min-width: 12vw;
-    font-size: 3.4vw;
-    line-height: 8.6vw;
+    font-size: 3.4vw; /* the words have to fit beside the address */
+    line-height: calc(9vw - 2 * var(--frame-line));
   }
   #full svg {
     width: 5vw;
@@ -273,10 +269,10 @@ body {
   display: flex;
   align-items: center;
   width: 62vw;
-  margin: 0.45rem 0;
-  border-radius: 1rem;
-  padding: 0.6rem 1.6rem;
-  font-size: 2.6rem;
+  margin: var(--tv-space-2) 0;
+  border-radius: var(--tv-radius);
+  padding: var(--tv-space-3) var(--tv-space-5);
+  font-size: var(--tv-text-4);
 }
 .row .who {
   flex: 1;
@@ -287,44 +283,44 @@ body {
 .row i {
   font-style: normal;
   font-size: 0.65em;
-  margin-right: 2rem;
+  margin-right: var(--tv-space-6);
 }
 .tight .row {
-  font-size: 1.9rem;
-  padding: 0.3rem 1.4rem;
-  margin: 0.25rem 0;
+  font-size: var(--tv-text-3);
+  padding: var(--tv-space-2) var(--tv-space-5);
+  margin: var(--tv-space-1) 0;
 }
 .qr {
-  background: #fff;
-  border-radius: 1.2rem;
+  background: var(--paper);
+  border-radius: var(--tv-radius);
   width: 26rem;
   height: 26rem;
-  padding: 0.6rem;
+  padding: var(--tv-space-3);
 }
 .logo {
-  font-size: 5rem;
-  color: #ffd23f;
+  font-size: var(--tv-text-7);
+  color: var(--accent);
 }
 .join {
-  font-size: 2.6rem;
-  margin-top: 1rem;
+  font-size: var(--tv-text-4);
+  margin-top: var(--tv-space-4);
 }
 .url {
-  font-size: 3.6rem;
+  font-size: var(--tv-text-6);
 }
 .code {
-  font-size: 8.5rem;
+  font-size: 8.5rem; /* the one thing to read from across the room */
   letter-spacing: 1.2rem;
   line-height: 1.1;
 }
 #over {
   display: none;
   position: fixed;
-  right: 3vw;
-  bottom: 4.4vw;
-  background: #e6194b;
-  padding: 1vw 2vw;
-  border-radius: 1vw;
+  right: var(--frame-edge);
+  bottom: calc(var(--bar-height) + var(--frame-space-4));
+  background: var(--danger);
+  padding: var(--frame-space-4) var(--frame-space-6);
+  border-radius: var(--frame-radius);
 }
 .bit {
   position: fixed;
@@ -350,10 +346,10 @@ body {
 .honk {
   position: absolute;
   bottom: 9vw;
-  padding: 0.6vw 2vw;
-  border-radius: 3vw;
-  font-size: 3vw;
-  border: 0.3vw solid #fff;
+  padding: var(--frame-space-3) var(--frame-space-6);
+  border-radius: var(--radius-pill);
+  font-size: var(--frame-text-5);
+  border: var(--frame-line) solid var(--text);
   animation: honk 1.3s ease-out both;
 }
 @keyframes honk {
@@ -401,62 +397,65 @@ body {
 }
 .map {
   flex: none;
-  border-radius: 1vw;
+  border-radius: var(--frame-radius);
 }
 .photo {
   flex: none;
   width: 58vw;
-  background: #120c2b center no-repeat;
+  background: var(--night) center no-repeat;
   background-size: contain;
-  border-radius: 1vw;
+  border-radius: var(--frame-radius);
 }
 .words {
   flex: 1 1 0;
   min-width: 0;
-  padding-left: 2vw;
+  padding-left: var(--frame-space-6);
   overflow-wrap: break-word;
   word-wrap: break-word;
 }
 .words .title {
-  font-size: 4rem;
+  font-size: var(--tv-text-6);
 }
 .words .title.long {
-  font-size: 3rem;
+  font-size: var(--tv-text-5);
 }
 .words .note {
-  font-size: 1.8rem;
+  font-size: var(--tv-text-2);
 }
 .words .row {
   width: 100%;
-  font-size: 2rem;
+  font-size: var(--tv-text-3);
 }
 .words .tight .row {
-  font-size: 1.6rem;
+  font-size: var(--tv-text-2);
 }
 /* The menu: games over the whole width, and below them who's here and how to join. That row doesn't shrink with the cards,
-   so the QR code always has the same size: more than the 21% of the height it had when it was at the side. */
+   so the QR code always has the same size: more than the 21% of the height it had when it was at the side.
+   Cards are --menu-gap apart, and the row below them sits exactly halfway between them and the bar along the bottom, at least
+   as far from both. */
 #main.menu {
-  justify-content: space-between;
-  margin-bottom: 1.4vw; /* here, because fit() doesn't see margins inside #main */
+  justify-content: flex-start;
+  margin-bottom: var(--menu-gap); /* here, because fit() doesn't see margins inside #main */
 }
 .bottom {
   display: flex;
   flex: none;
   width: 100%;
   height: 23vh;
+  margin: auto 0; /* what's left over, half above and half below */
 }
 #players {
   flex: 1 1 0;
   min-width: 0;
   height: 100%;
-  margin: 0 1.5vw 0 -0.4vw; /* so the first name lines up with the cards */
+  margin: 0 var(--menu-gap) 0 -0.4vw; /* a chip's own margin, so the first name lines up with the cards */
   display: flex;
   flex-wrap: wrap;
   align-content: center;
   align-items: center;
 }
 #players .chip {
-  font-size: 1em;
+  font-size: 1em; /* fitPlayers in tv.js sets it for all of them */
   padding: 0.25em 0.8em;
   margin: 0.2em;
 }
@@ -464,58 +463,59 @@ body {
   flex: none;
   width: 23vh;
   height: 23vh;
-  background: #fff;
-  border-radius: 1vw;
+  background: var(--paper);
+  border-radius: var(--frame-radius);
 }
 .tiles {
   flex: none;
-  width: 101%; /* so the outer cards line up with the heading and the join card */
-  margin: 0 -0.5%;
+  width: calc(100% + var(--menu-gap)); /* so the outer cards line up with the heading and the QR code */
+  margin: 0 calc(var(--menu-gap) / -2);
+  padding-bottom: calc(var(--menu-gap) / 2); /* with the cards' own half, one gap */
   display: flex;
   flex-wrap: wrap;
 }
 .card {
   position: relative;
-  width: 24%;
-  margin: 0.45rem 0.5%;
-  border-radius: 1.2rem;
-  padding: 0.35rem 0.8rem;
+  width: calc(25% - var(--menu-gap));
+  margin: calc(var(--menu-gap) / 2);
+  border-radius: var(--tv-radius);
+  padding: 0.35rem 0.8rem; /* placed by eye, with the icon and the notch */
   display: flex;
   align-items: center;
   text-align: left;
   min-height: 7.2rem;
-  border: 0.35rem solid transparent;
+  border: var(--tv-line) solid transparent;
 }
 /* "Surprise me" fills up the last row */
 .card:last-child:nth-child(4n + 3) {
-  width: 49%;
+  width: calc(50% - var(--menu-gap));
 }
 .card:last-child:nth-child(4n + 2) {
-  width: 74%;
+  width: calc(75% - var(--menu-gap));
 }
 .card:last-child:nth-child(4n + 1) {
-  width: 99%;
+  width: calc(100% - var(--menu-gap));
 }
 .card .icon {
   flex: none;
   width: 4rem;
   height: 4rem;
-  margin: 0 1.1rem 0 0.4rem;
+  margin: 0 1.1rem 0 0.4rem; /* placed by eye, under the notch */
 }
 .card .txt {
   flex: 1;
   min-width: 0;
 }
 .card .name {
-  font-size: 1.9rem;
+  font-size: 1.9rem; /* as big as 'Doodle Telephone' fits on one line */
   line-height: 1.1;
 }
 .card .about {
   position: relative;
-  margin-top: 0.2rem;
+  margin-top: var(--tv-space-1);
 }
 .card .sub {
-  font-size: 1.4rem;
+  font-size: var(--tv-text-1);
   line-height: 1.2;
   opacity: 0.9;
 }
@@ -538,35 +538,32 @@ body {
   align-content: flex-start;
 }
 .card .v {
-  border-radius: 2rem;
-  padding: 0.15rem 0.7rem;
-  margin: 0.1rem 0.2rem 0 0;
-  font-size: 1.3rem;
-  border: 0.15rem solid #fff;
+  border-radius: var(--radius-pill);
+  padding: var(--tv-space-1) var(--tv-space-3);
+  margin: var(--tv-space-1) var(--tv-space-1) 0 0;
+  font-size: var(--tv-text-1);
+  border: 0.15rem solid var(--text);
 }
 .crowd .v {
-  padding: 0 0.4rem;
-  margin: 0.1rem 0.2rem 0 0;
-  font-size: 2rem;
+  padding: 0 var(--tv-space-2);
+  font-size: var(--tv-text-3);
   line-height: 1.3;
 }
 .small .v {
-  padding: 0 0.2rem;
-  margin: 0 0.15rem 0.05rem 0;
-  font-size: 1.1rem;
+  padding: 0 var(--tv-space-1);
+  margin: 0 0.15rem 0.05rem 0; /* two rows of these just fit in .voted */
+  font-size: 1.1rem; /* the same */
   line-height: 1.2;
 }
 .crowd .v .mid {
   display: none;
 }
-.card.off {
-  opacity: 0.35;
-}
+.card.off,
 .card.dim {
-  opacity: 0.3;
+  opacity: var(--faded);
 }
 .card.lit {
-  border-color: #fff;
+  border-color: var(--text);
   transform: scale(1.06);
 }
 /* When not every game fits: the tops of the next ones, fading out */
@@ -584,37 +581,37 @@ body {
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(rgba(36, 26, 77, 0.3), #241a4d 70%);
+  background: linear-gradient(rgba(36, 26, 77, 0.3), var(--page) 70%); /* from --page, see-through */
 }
 .more span {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0.2rem;
+  bottom: var(--tv-space-1);
   text-align: center;
-  font-size: 2rem;
+  font-size: var(--tv-text-3);
   line-height: 1.2;
 }
 .table {
   width: 100%;
 }
 .board {
-  font-size: 4.4rem;
+  font-size: 4.4rem; /* as big as the cards get: they're sized in em */
   min-height: 9.6rem;
 }
 .board .ghosted {
   background: transparent;
   box-shadow: none;
-  border: 0.05em dashed rgba(255, 255, 255, 0.35);
+  border: 0.05em dashed rgba(255, 255, 255, 0.35); /* where a card will be */
 }
 .pot {
-  font-size: 2.6rem;
-  color: #ffd23f;
-  margin: 0.6rem 0 0.2rem;
+  font-size: var(--tv-text-4);
+  color: var(--accent);
+  margin: var(--tv-space-3) 0 var(--tv-space-1);
 }
 .msg {
-  font-size: 2.5rem;
-  margin-bottom: 1rem;
+  font-size: var(--tv-text-4);
+  margin-bottom: var(--tv-space-4);
   min-height: 3rem;
 }
 .seats {
@@ -624,11 +621,11 @@ body {
 }
 .seat {
   width: 21.5vw;
-  margin: 0.5rem;
-  padding: 0.7rem 1rem;
-  border-radius: 1rem;
-  font-size: 1.9rem;
-  border: 0.35rem solid transparent;
+  margin: var(--tv-space-2);
+  padding: var(--tv-space-3) var(--tv-space-4);
+  border-radius: var(--tv-radius);
+  font-size: var(--tv-text-3);
+  border: var(--tv-line) solid transparent;
   text-align: left;
   position: relative;
 }
@@ -637,55 +634,55 @@ body {
   justify-content: space-between;
 }
 .seat .said {
-  font-size: 1.45rem;
+  font-size: var(--tv-text-1);
   min-height: 1.8rem;
   opacity: 0.95;
-  margin-top: 0.2rem;
+  margin-top: var(--tv-space-1);
 }
 .seat .hand {
-  font-size: 1.75rem;
+  font-size: var(--tv-text-2);
   height: 3.9rem;
-  margin-top: 0.3rem;
+  margin-top: var(--tv-space-1);
 }
 .seat .bet {
   float: right;
-  background: rgba(0, 0, 0, 0.35);
-  border-radius: 1rem;
-  padding: 0.1rem 0.8rem;
+  background: var(--shade);
+  border-radius: var(--radius-pill);
+  padding: 0 var(--tv-space-3);
 }
 .seat .btnd {
-  background: #fff;
-  color: #222;
-  border-radius: 2rem;
-  padding: 0 0.6rem;
-  font-size: 1.3rem;
-  margin-left: 0.5rem;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: var(--radius-pill);
+  padding: 0 var(--tv-space-3);
+  font-size: var(--tv-text-1);
+  margin-left: var(--tv-space-2);
 }
 .seat.turn {
-  border-color: #ffd23f;
+  border-color: var(--accent);
   transform: scale(1.04);
 }
 .seat.win {
-  border-color: #fff;
-  box-shadow: 0 0 2rem #ffd23f;
+  border-color: var(--text);
+  box-shadow: 0 0 var(--tv-space-6) var(--accent);
 }
 .seat.gone {
-  opacity: 0.32;
+  opacity: var(--faded);
 }
 .many .seat {
   width: 17.5vw;
-  font-size: 1.6rem;
+  font-size: var(--tv-text-2);
 }
 .say {
   position: absolute;
-  bottom: 0.8vw;
+  bottom: var(--frame-space-4);
   left: 15vw;
   right: 15vw;
   text-align: center;
-  font-size: 2.8vw;
-  padding: 0.9vw 2vw;
-  border-radius: 1.2vw;
-  border: 0.3vw solid #fff;
+  font-size: var(--frame-text-5);
+  padding: var(--frame-space-4) var(--frame-space-6);
+  border-radius: var(--frame-radius);
+  border: var(--frame-line) solid var(--text);
   animation: say 3.2s ease both;
 }
 @keyframes say {
@@ -704,18 +701,19 @@ body {
     opacity: 0;
   }
 }
-/* The notch in the card's corner: the page's color over the card. Heart, number and faces all look 1.15rem tall. */
+/* The notch in the card's corner: the page's color over the card. Heart, number and faces all look --notch-mark tall. Its shape
+   was drawn by eye, so the small numbers here are its own. */
 .fans {
   position: absolute;
-  top: -0.7rem; /* from inside the border: 0.35rem above the card */
-  left: -0.35rem;
+  top: calc(-2 * var(--tv-line)); /* from inside the border: half of it above the card */
+  left: calc(-1 * var(--tv-line));
   height: 1.6rem;
-  padding: 0 0.3rem 0 0.1rem;
-  border-bottom-right-radius: 0.8rem;
-  background: #241a4d;
+  padding: 0 0.3rem 0 0.1rem; /* its own */
+  border-bottom-right-radius: var(--notch-radius);
+  background: var(--page);
   display: flex;
   align-items: center;
-  font-size: 1.67rem; /* capitals are 0.69 of it */
+  font-size: 1.67rem; /* --notch-mark tall: capitals are 0.69 of it */
   line-height: 1;
 }
 /* The card's own two corners next to the notch: the page's color outside a quarter circle. They reach a pixel into the notch, or
@@ -724,44 +722,54 @@ body {
 .fans:after {
   content: '';
   position: absolute;
-  width: calc(0.8rem + 1px);
-  height: calc(0.8rem + 1px);
-  background: radial-gradient(circle at 100% 100%, transparent 0.78rem, #241a4d 0.8rem);
+  width: calc(var(--notch-radius) + 1px);
+  height: calc(var(--notch-radius) + 1px);
+  background: radial-gradient(
+    circle at 100% 100%,
+    transparent calc(var(--notch-radius) - 0.02rem),
+    var(--page) var(--notch-radius)
+  );
 }
 .fans:before {
   top: calc(100% - 1px);
   left: -1px;
 }
 .fans:after {
-  top: calc(0.35rem - 1px);
+  top: calc(var(--tv-line) - 1px);
   left: calc(100% - 1px);
 }
 /* The winner's white edge follows the notch. */
 .lit .fans {
-  box-shadow: 0.35rem 0.35rem 0 #fff;
+  box-shadow: var(--tv-line) var(--tv-line) 0 var(--text);
 }
 .lit .fans:before,
 .lit .fans:after {
-  background: radial-gradient(circle at 100% 100%, transparent 0.43rem, #fff 0.45rem, #fff 0.78rem, #241a4d 0.8rem);
+  background: radial-gradient(
+    circle at 100% 100%,
+    transparent calc(var(--notch-radius) - var(--tv-line) - 0.02rem),
+    var(--text) calc(var(--notch-radius) - var(--tv-line)),
+    var(--text) calc(var(--notch-radius) - 0.02rem),
+    var(--page) var(--notch-radius)
+  );
 }
 .fans .heart {
   flex: none;
-  width: 1.34rem; /* the drawing fills 0.86 of it */
+  width: 1.34rem; /* --notch-mark tall: the drawing fills 0.86 of it */
   height: 1.34rem;
 }
 .fans b {
-  margin: 0 0.05rem 0 0.15rem;
+  margin: 0 0.05rem 0 0.15rem; /* its own */
 }
 .fanfaces {
   display: flex;
-  margin-left: 0.15rem;
+  margin-left: 0.15rem; /* its own */
 }
 .fanfaces .face {
-  font-size: 1rem;
-  width: 1.15rem;
-  height: 1.15rem;
-  padding: 0.08rem;
-  border: 0.1rem solid #fff;
+  font-size: 1rem; /* no letters in it */
+  width: var(--notch-mark);
+  height: var(--notch-mark);
+  padding: 0.08rem; /* its own */
+  border: 0.1rem solid var(--text);
 }
 .fanfaces .face + .face {
   margin-left: -0.45rem; /* overlap */
@@ -809,25 +817,25 @@ body {
 .pickroom {
   display: block;
   width: 46vw;
-  margin: 0.8rem auto;
-  padding: 1.1rem 2rem;
+  margin: var(--tv-space-4) auto;
+  padding: var(--tv-space-4) var(--tv-space-6);
   font: inherit;
-  font-size: 2.8rem;
-  color: #fff;
-  background: #2f7fff;
-  border: 0.4rem solid transparent;
-  border-radius: 1.2rem;
+  font-size: var(--tv-text-5);
+  color: var(--text);
+  background: var(--info);
+  border: var(--tv-line) solid transparent;
+  border-radius: var(--tv-radius);
 }
 .pickroom small {
   display: block;
-  font-size: 1.6rem;
+  font-size: var(--tv-text-2);
   opacity: 0.85;
 }
 .pickroom.new {
-  background: #4a3d85;
+  background: var(--raised);
 }
 .pickroom:focus {
-  border-color: #ffd23f;
+  border-color: var(--accent);
   outline: none;
 }
 #quiet {
@@ -836,11 +844,11 @@ body {
   top: 2.6vw;
   left: 34vw;
   right: 34vw;
-  padding: 0.6vw 1vw;
+  padding: var(--frame-space-3) var(--frame-space-4);
   text-align: center;
-  font-size: 1.8vw;
-  color: #241a4d;
-  background: #ffd23f;
-  border-radius: 1vw;
+  font-size: var(--frame-text-2);
+  color: var(--page);
+  background: var(--accent);
+  border-radius: var(--frame-radius);
   cursor: pointer;
 }

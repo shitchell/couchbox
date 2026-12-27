@@ -162,9 +162,9 @@ function slingForm(m, s) {
       l = Math.sqrt(stick.x * stick.x + stick.y * stick.y),
       r = Math.min(H * 0.42, 100 * d),
       a = Math.atan2(stick.y, stick.x);
-    x.fillStyle = '#33276b';
+    x.fillStyle = 'var(--panel)';
     x.fillRect(0, 0, W, H);
-    x.strokeStyle = '#4a3d85';
+    x.strokeStyle = 'var(--raised)';
     x.lineWidth = 2 * d;
     x.beginPath();
     x.arc(cx, cy, r, 0, 7);
@@ -173,7 +173,7 @@ function slingForm(m, s) {
     x.font = 'bold ' + 15 * d + 'px sans-serif';
     if (l > 0.05) {
       x.lineCap = 'round';
-      x.strokeStyle = '#a79be0';
+      x.strokeStyle = 'var(--faint)';
       x.lineWidth = 5 * d;
       x.beginPath();
       x.moveTo(cx, cy);
@@ -183,7 +183,7 @@ function slingForm(m, s) {
       x.beginPath();
       x.arc(cx - stick.x * r, cy - stick.y * r, 15 * d, 0, 7);
       x.fill();
-      x.strokeStyle = '#ffd23f';
+      x.strokeStyle = 'var(--accent)';
       x.lineWidth = 8 * d;
       x.beginPath();
       x.moveTo(cx, cy);
@@ -197,7 +197,7 @@ function slingForm(m, s) {
       x.textAlign = 'left';
       x.fillText(T('Power {n}%', { n: Math.round(l * 100) }), 12 * d, 24 * d, W - 24 * d);
     } else {
-      x.fillStyle = '#a79be0';
+      x.fillStyle = 'var(--faint)';
       x.fillText(T('Drag back like a slingshot'), cx, H - 14 * d, W - 24 * d);
     }
     x.fillStyle = s.color;

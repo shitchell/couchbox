@@ -17,7 +17,7 @@ function prepSnake(z) {
   cv.width = 960;
   cv.height = 540;
   x = cv.getContext('2d');
-  x.fillStyle = '#241a4d';
+  x.fillStyle = 'var(--page)';
   x.fillRect(0, 0, 960, 540);
   for (i = 0; i < z.w; i++)
     for (j = 0; j < z.h; j++) {
@@ -54,7 +54,7 @@ function paintSnakes(A) {
     var p = center(c),
       shiny = gold.indexOf(c) >= 0,
       r = s * (shiny ? 0.42 + 0.07 * Math.sin(now / 120) : 0.27);
-    x.fillStyle = shiny ? '#ffd23f' : '#ff6b6b';
+    x.fillStyle = shiny ? 'var(--accent)' : '#ff6b6b';
     x.beginPath();
     x.arc(p[0], p[1], r, 0, 7);
     x.fill();
@@ -99,7 +99,7 @@ function paintSnakes(A) {
   if (A.count && net.left() > 0) {
     x.font = 'bold 130px sans-serif';
     x.textAlign = 'center';
-    x.fillStyle = '#ffd23f';
+    x.fillStyle = 'var(--accent)';
     x.fillText(net.left(), 480, 315);
   }
 }

@@ -1,6 +1,7 @@
 // The TV: draws whatever the server says is on screen (see games/screens.js).
 var prev = '';
 var prevDone = 0;
+var chipsHeight = 0; // when everything was last made to fit
 var replay = null;
 var lastSec = null;
 
@@ -616,7 +617,13 @@ var net = connect(openTv, function (msg) {
     } else tone(440, 0.12);
   }
   chips(c, v.menu);
+  // A bet makes a name longer, and somebody new can start another row: then there's less room for the rest.
+  if (!again && $('chips').offsetHeight !== chipsHeight) {
+    fitPicture($('main'));
+    again = true;
+  }
   if (again) fit();
+  chipsHeight = $('chips').offsetHeight;
 });
 
 function showTime() {

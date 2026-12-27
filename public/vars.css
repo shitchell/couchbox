@@ -1,0 +1,77 @@
+/* Every shared color, size and spacing. css.js puts the values into the other files as they're sent, because the TV may be too
+   old for CSS variables. So: plain values only, and a variable can use the ones above it. See docs/NOTES.md for choosing one. */
+:root {
+  /* Colors, for the TV and phones, by what they mean */
+  --page: #241a4d;
+  --panel: #33276b; /* an area on the page */
+  --raised: #4a3d85; /* a quieter button, or something on a panel */
+  --outline: #6a5fa0;
+  --night: #120c2b; /* behind photos and arenas */
+  --text: #fff;
+  --muted: #d5ccfa; /* explanations */
+  --faint: #a79be0; /* hints and other small print */
+  --paper: #fff; /* answers, drawings, cards: --page or --ink on it */
+  --ink: #1b1b2f;
+  --accent: #ffd23f;
+  --info: #2f7fff;
+  --go: #2f9e6b;
+  --danger: #d4183d;
+  --hostile: #a3264f; /* against somebody, or giving up */
+  --shade: rgba(0, 0, 0, 0.4);
+  --faded: 0.35; /* opacity of what can't be chosen now */
+  --radius-pill: 999px; /* round ends, whatever the height */
+
+  /* The TV, inside #main: in rem, so that fit() in tv.js can shrink it */
+  --tv-space-1: 0.2rem;
+  --tv-space-2: 0.4rem;
+  --tv-space-3: 0.6rem;
+  --tv-space-4: 1rem;
+  --tv-space-5: 1.5rem;
+  --tv-space-6: 2rem;
+  --tv-text-1: 1.4rem;
+  --tv-text-2: 1.7rem;
+  --tv-text-3: 2rem;
+  --tv-text-4: 2.5rem;
+  --tv-text-5: 3rem;
+  --tv-text-6: 3.6rem;
+  --tv-text-7: 5rem;
+  --tv-radius: 1.2rem;
+  --tv-line: 0.35rem;
+  --notch-radius: 0.8rem; /* the hearts' notch in a card's corner */
+  --notch-mark: 1.15rem; /* the heart, number and faces in it */
+
+  /* The TV, around #main and on top of it: the same steps in vw, which never shrinks */
+  --frame-space-2: 0.4vw;
+  --frame-space-3: 0.6vw;
+  --frame-space-4: 1vw;
+  --frame-space-5: 1.5vw;
+  --frame-space-6: 2vw;
+  --frame-edge: 3.5vw; /* from the sides of the screen */
+  --frame-text-2: 1.7vw;
+  --frame-text-3: 2vw;
+  --frame-text-4: 2.5vw;
+  --frame-text-5: 3vw;
+  --frame-text-6: 3.6vw;
+  --frame-radius: 1.2vw;
+  --frame-line: 0.3vw;
+  --bar-height: 3.4vw; /* along the bottom: the address and code */
+  --menu-gap: 0.85vw; /* between the games on the menu. Much more would make them smaller */
+
+  /* Phones */
+  --phone-space-1: 2px;
+  --phone-space-2: 4px;
+  --phone-space-3: 8px;
+  --phone-space-4: 12px;
+  --phone-space-5: 16px;
+  --phone-space-6: 24px;
+  --phone-text-1: 12px;
+  --phone-text-2: 14px;
+  --phone-text-3: 16px;
+  --phone-text-4: 18px;
+  --phone-text-5: 24px;
+  --phone-text-6: 36px;
+  --phone-radius: 12px;
+  --phone-radius-panel: 18px;
+  --phone-line: 3px;
+  --phone-touch: 44px; /* the least a thumb can hit */
+}

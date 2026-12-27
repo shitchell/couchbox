@@ -101,10 +101,10 @@ function paint(A) {
   }
   x = A.x;
   t = Math.min(1, (Date.now() - A.at) / 40); // glide between server frames
-  x.fillStyle = '#241a4d';
+  x.fillStyle = 'var(--page)';
   x.fillRect(0, 0, 960, 540);
   r = (A.a.R + (A.b.R - A.a.R) * t) * k;
-  x.fillStyle = '#120c2b';
+  x.fillStyle = 'var(--night)';
   x.beginPath();
   x.arc(480, 282, r, 0, 7);
   x.fill();
@@ -130,18 +130,18 @@ function paint(A) {
     x.arc(X, Y, r, 0, 7);
     x.fill();
     x.lineWidth = q[4] ? 6 : 3;
-    x.strokeStyle = q[4] ? '#ffd23f' : '#fff';
+    x.strokeStyle = q[4] ? 'var(--accent)' : '#fff';
     x.stroke();
     paintFace(x, w, X, Y, r * 1.5);
     if (q[3] === 100) {
       x.font = 'bold 15px sans-serif';
-      x.fillStyle = '#241a4d';
+      x.fillStyle = 'var(--page)';
       x.fillText(w.name, X, Y - r - 6);
     }
   }
   if (A.count && net.left() > 0) {
     x.font = 'bold 150px sans-serif';
-    x.fillStyle = '#241a4d';
+    x.fillStyle = 'var(--page)';
     x.fillText(net.left(), 480, 322);
   }
 }
@@ -272,7 +272,7 @@ function paintMaze(A) {
     x.lineWidth = 12;
     x.strokeStyle = '#0d0920';
     x.strokeText(net.left(), 480, 315);
-    x.fillStyle = '#ffd23f';
+    x.fillStyle = 'var(--accent)';
     x.fillText(net.left(), 480, 315);
   }
 }

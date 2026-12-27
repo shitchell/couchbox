@@ -7,7 +7,8 @@ const http = require('http'),
   os = require('os');
 const { WebSocketServer } = require('ws'),
   QR = require('qrcode');
-const geo = require('./geo'),
+const css = require('./css'),
+  geo = require('./geo'),
   net = require('./net'),
   openKeeper = require('./bots/keeper'),
   openRooms = require('./rooms');
@@ -96,12 +97,19 @@ const rooms = openRooms({
   config: CONFIG,
 });
 if (!process.env.ROOMS) rooms.adopt(path.join(__dirname, 'state.json'), path.join(__dirname, 'history.jsonl'));
+let cssVars;
+const readCssVars = () => {
+  const text = fs.readFileSync(path.join(PUBLIC, 'vars.css'), 'utf8');
+  cssVars = css.read(text, name => log('!! vars.css uses ' + name + ', which isn’t above it'));
+};
+readCssVars();
 rooms.setClientVersion(newestChange(PUBLIC));
 onChange(GAMES, () => {
   if (loadGames()) keeper.restart(); // the host's bots use the questions and rules too
   rooms.reloaded();
 });
 onChange(PUBLIC, () => {
+  readCssVars();
   rooms.setClientVersion(newestChange(PUBLIC));
   log('client code changed, reloading screens');
 });
@@ -150,6 +158,8 @@ const IS_TV = /SMART-TV|SmartTV|Tizen.*TV|Web0S/i;
 function serve(res, file, cache) {
   fs.readFile(file, (e, data) => {
     const type = TYPES[path.extname(file)] || 'text/plain';
+    if (!e && /\.(css|js)$/.test(file))
+      data = css.fill(data.toString(), cssVars, name => log('!! ' + path.basename(file) + ': no variable ' + name));
     res.writeHead(e ? 404 : 200, { 'Content-Type': e ? 'text/plain' : type, 'Cache-Control': cache });
     res.end(e ? 'not found' : data);
   });

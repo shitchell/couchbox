@@ -146,7 +146,7 @@ function paintWar(A) {
     x.fillStyle = q[3] > 50 ? '#4be07a' : q[3] > 25 ? '#ffd23f' : '#ff5a3c';
     x.fillRect(X - 18, up + 1, (36 * q[3]) / 100, 4);
     if (q[6]) {
-      x.fillStyle = '#ffd23f';
+      x.fillStyle = 'var(--accent)';
       x.beginPath();
       x.arc(X + 25, up + 3, 4, 0, 7);
       x.fill();
@@ -218,7 +218,7 @@ function paintWar(A) {
   );
   if (B.wind) {
     d = (B.wind / 140) * 65;
-    x.strokeStyle = '#ffd23f';
+    x.strokeStyle = 'var(--accent)';
     x.lineWidth = 5;
     x.lineCap = 'round';
     x.beginPath();

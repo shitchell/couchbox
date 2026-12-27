@@ -85,4 +85,17 @@ run(async cleanup => {
   const before = loaded();
   write('games/lang/xx/yy/new.js', 'module.exports = { a: 1 };');
   await until(() => loaded() > before, 'a change in the new folder', 5000);
+  // The variables in public/vars.css: a change reaches the pages, and a name that isn't there is reported.
+  const page = async () => (await fetch('http://127.0.0.1:' + port + '/tv.css')).text(),
+    vars = fs.readFileSync(path.join(dir, 'public/vars.css'), 'utf8'),
+    reloads = () => log.split('client code changed').length,
+    was = reloads();
+  assert(!(await page()).includes('var('), 'the TV got a variable');
+  write('public/vars.css', vars.replace(/--page: [^;]+/, '--page: #123456'));
+  await until(() => reloads() > was, 'the new color', 5000);
+  assert((await page()).includes('background: #123456;'), 'the old color is still there');
+  assert(!log.includes('no variable'), log);
+  write('public/tv.css', 'body { color: var(--gone); }');
+  await page();
+  assert(log.includes('!! tv.css: no variable --gone'), 'nobody heard about the missing variable');
 });

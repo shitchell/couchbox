@@ -3,13 +3,49 @@ const { assert, ROOT } = require('./helpers'),
   acorn = require('acorn'),
   fs = require('fs'),
   path = require('path');
-const { games } = require('../games'),
+const css = require('../css'),
+  { games } = require('../games'),
   { norm } = require('../games/lib');
+const publicFiles = fs.readdirSync(path.join(ROOT, 'public'));
 const file = f => fs.readFileSync(path.join(ROOT, 'public', f), 'utf8');
-for (const f of fs.readdirSync(path.join(ROOT, 'public')).filter(f => f.endsWith('.js')))
-  acorn.parse(file(f), { ecmaVersion: 5 });
+for (const f of publicFiles.filter(f => f.endsWith('.js'))) acorn.parse(file(f), { ecmaVersion: 5 });
+// What the browsers get: css.js has put in the values of the variables.
+const unknown = [],
+  vars = css.read(file('vars.css'), name => unknown.push('vars.css: ' + name)),
+  sent = f => css.fill(file(f), vars, name => unknown.push(f + ': ' + name));
+for (const f of publicFiles.filter(f => /\.(css|js)$/.test(f)))
+  assert(f === 'vars.css' || !/var\(\s*--/.test(sent(f)), f + ' has a variable css.js can’t fill in: ' + unknown);
+assert(!unknown.length, 'no such variable: ' + unknown);
 for (const f of ['tv.css', 'common.css'])
-  assert(!/\bgap:|clamp\(|inset:|var\(|grid|aspect-ratio|min\(/.test(file(f)), f + ' is too modern for the TV');
+  assert(
+    !/\bgap:|clamp\(|inset:|var\(|grid|aspect-ratio|min\(|calc\((?:[^()]|\([^()]*\))*calc\(/.test(sent(f)),
+    f + ' is too modern for the TV'
+  );
+const written = publicFiles.filter(f => /\.css$/.test(f) && f !== 'vars.css').map(file);
+for (const name of vars.keys())
+  assert(
+    [...written, file('vars.css'), ...publicFiles.filter(f => /\.js$/.test(f)).map(file)].some(t =>
+      t.includes('var(' + name + ')')
+    ),
+    'nothing uses ' + name
+  );
+// Colors, spacing, corners and letter sizes come from vars.css. A number with a reason of its own is fine: put the reason in a
+// comment on the same line. So are em, % and vh, which follow something else.
+const RAW_COLOR = /#[\da-f]{3,8}\b|\b(rgb|hsl)a?\(|\b(white|black|red|green|blue|yellow|orange|gr[ae]y|purple|pink)\b/i,
+  RAW_SIZE = /[\d.](px|rem|vw)\b/,
+  SIZED = /^(margin|padding|border(-\w+)*-radius|font-size|(row-|column-)?gap)/;
+const raw = css =>
+  css.split('\n').filter(line => {
+    const [, name, value] = /^\s*([\w-]+):\s*(.*;.*)$/.exec(line) || [];
+    return name && !value.includes('/*') && (RAW_COLOR.test(value) || (SIZED.test(name) && RAW_SIZE.test(value)));
+  });
+assert.equal(
+  raw('a {\n  color: #fff;\n  margin: 0 3px;\n  margin: 3px; /* why */\n  padding: 0 1em;\n  width: 3px;\n}').length,
+  2
+);
+written.forEach(text =>
+  assert.deepEqual(raw(text), [], 'use a variable from public/vars.css, or say in a comment on that line why not')
+);
 for (const [id, g] of Object.entries(games)) {
   for (const part of ['name', 'min', 'color', 'blurb', 'rules', 'start', 'tick', 'action', 'tv', 'phone'])
     assert(g[part] != null, id + ' has no ' + part);

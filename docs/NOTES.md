@@ -17,6 +17,7 @@
 | `geo/` | Pin Drop's maps and photos, cached for 24h in `geo-cache/` and shared by rooms playing the same area. `country.js` guesses countries |
 | `net.js` | Picking an address, and spotting phones on the TV's network |
 | `public/tv*.js`, `public/play*.js` | Draw whatever `screens.js` describes. `common.*`, `icons.js` and `avatars.js` are used by both |
+| `public/vars.css`, `css.js` | Shared colors and sizes, and filling them in (see Styles) |
 | `public/fullscreen.js` | Full screen: the TV's button, the switch on phones, and going back after a reload |
 | `public/keep.js`, `public/history.js` | What the phone remembers, and working out how you've done against people |
 
@@ -99,7 +100,22 @@ We only ask when a player hasn't said and the host hasn't either. `IP_LOOKUP` se
   We don't suggest *Add to Home Screen* instead: on an iPhone the icon gets its own localStorage, so whoever opens it is a new player without points or history.
   Installing as an app on Android needs https, so there's no web app manifest either.
 - **The TV browser may be ancient** (built for a 2017 Samsung: Chrome 47). Everything in `public/*.js`, `tv.css` and `common.css` is ES5 with no CSS grid,
-  gap, variables or clamp. The linter and `test/content.js` check.
+  gap, variables or clamp. The linter and `test/content.js` check. (You can write `var(--name)`: see Styles.)
+
+## Styles
+
+Shared colors, spacings, letter sizes and corners are variables in `public/vars.css`. Chrome 47 doesn't know those (they came in 49), so `css.js` puts the
+values in as the server sends a stylesheet, or a script: `x.fillStyle = 'var(--accent)'` works too. So a variable can't change in the browser, can't be set
+in a rule, and has no fallback. It can use the ones above it. A name that doesn't exist fails `test/content.js` and shows up as `!!` in the log.
+
+- **Colors** go by meaning, not looks: `--page`, `--panel`, `--raised`, `--muted`, `--accent`, `--danger`...
+- **Sizes** go in steps, and which set to use depends on where it is: `--tv-` (rem) inside `#main` on the TV, which `fit()` shrinks; `--frame-` (vw) around and on top
+  of it, which never shrinks, with the same numbers; `--phone-` (px). Take the nearest step rather than a new number.
+- **The TV's menu:** games are `--menu-gap` apart, the row with players and the QR code sits halfway between them and the bottom bar, and everything ends
+  `--frame-edge` from the sides.
+- **A number with a reason of its own** (measured, or drawn by eye) stays a number, with the reason in a comment on the same line. The test lets that through, and
+  also em, % and vh. Without a comment it refuses a color, or a margin, padding, corner or letter size in px, rem or vw.
+- If two numbers have to match, or something is used in several places for the same reason, make a variable.
 
 ## Adding a game
 
