@@ -485,7 +485,8 @@ async function manyGames(game) {
     { ownBank, min } = parts.games[game],
     moving = !!parts.games[game].frame,
     TIMES = 12;
-  for (let round = 0; round < TIMES; round++) {
+  // A few more when nobody has run out of people yet: that's up to chance.
+  for (let round = 0; round < TIMES || (min > 1 && !total.few && round < TIMES * 5); round++) {
     const id = newCode(),
       finish = round % 3 > 0,
       bots = round % 4 === 3;
