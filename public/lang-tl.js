@@ -38,7 +38,7 @@ WORDS.tl = {
   '{n} points': '{n} points',
   'Could win {n}': 'Pag nanalo: +{n}',
   'Change bet': 'Palitan ang bet',
-  'Sorry, betting is closed': 'Sorry, sarado na ang betting',
+  'Betting is closed': 'Sarado na ang betting',
   'Place bet': 'Mag-bet',
 
   // ---- play-controls.js
