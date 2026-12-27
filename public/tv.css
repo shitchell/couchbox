@@ -478,9 +478,9 @@ body {
 }
 .card .icon {
   flex: none;
-  width: 4.4rem;
-  height: 4.4rem;
-  margin: 0 0.9rem 0 0.2rem;
+  width: 4rem;
+  height: 4rem;
+  margin: 0 1.1rem 0 0.4rem;
 }
 .card .txt {
   flex: 1;
