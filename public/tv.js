@@ -259,17 +259,30 @@ function table(p, m) {
     s = el('div', 'seats'),
     i;
   m.className = p.seats.length > 8 ? 'many' : '';
-  if (p.board) {
+  if (p.dealer) {
+    m.className += ' blackjack';
+    b = el('div', 'board');
+    p.dealer.cards.forEach(function (c) {
+      put(b, playing(c));
+    });
+    for (i = p.dealer.cards.length; i < 2; i++) put(b, playing('', 'ghosted'));
+    put(t, b);
+    put(b, el('span', 'sum', p.dealer.sum));
+  } else if (p.board) {
     b = el('div', 'board');
     for (i = 0; i < 5; i++) put(b, p.board[i] ? playing(p.board[i]) : playing('', 'ghosted'));
     put(t, b);
   }
-  put(t, el('div', 'pot', T('Pot {n}', { n: p.pot })), el('div', 'msg', p.msg));
+  if (p.pot) put(t, el('div', 'pot', T('Pot {n}', { n: p.pot })));
+  put(t, el('div', 'msg', p.msg));
   p.seats.forEach(function (q) {
     var e = el('div', 'seat' + (q.turn ? ' turn' : '') + (q.win ? ' win' : '') + (q.out ? ' gone' : '')),
       top = el('div', 'top'),
       said = el('div', 'said', q.said),
-      h = el('div', 'hand');
+      h = el(
+        'div',
+        'hand' + (q.cards && q.cards.length > 4 ? ' long' : '') + (q.cards && q.cards.length > 6 ? ' longer' : '')
+      );
     e.style.background = q.color;
     top.appendChild(
       put(
@@ -284,6 +297,7 @@ function table(p, m) {
         put(h, playing(c));
       });
     else for (i = 0; i < q.back; i++) put(h, playing(''));
+    if (q.sum) h.insertBefore(el('span', 'sum', q.sum), h.firstChild);
     put(e, top, said, h);
     put(s, e);
   });

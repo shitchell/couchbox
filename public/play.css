@@ -549,7 +549,7 @@ input[type='range'] {
   touch-action: pan-y;
 }
 .presets button {
-  padding: var(--phone-space-3) var(--phone-space-1);
+  padding: var(--phone-space-4) var(--phone-space-1);
   font-size: var(--phone-text-2);
 }
 .fold {

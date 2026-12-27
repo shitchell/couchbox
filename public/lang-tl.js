@@ -125,6 +125,8 @@ WORDS.tl = {
   'Bet {n}': 'Bet {n}',
   'Bet size': 'Laki ng bet',
   Min: 'Min',
+  'A quarter': 'Sangkapat',
+  Half: 'Kalahati',
   'Half pot': 'Half pot',
   Pot: 'Pot',
   'All in': 'All in',

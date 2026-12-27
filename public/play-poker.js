@@ -1,7 +1,74 @@
-// Your cards and betting controls.
+// Your cards and betting controls, for every kind of Points Poker.
 var hidden = false;
 
+// How much: a slider, a few steps to tap, and the button that does it.
+// o: {key, min, max, step, start, steps: [[label, amount]], say(text of the amount), send(amount)}
+function amountForm(m, o) {
+  var r = el('input'),
+    to = o.min,
+    b = btn('', '', function () {
+      o.send(to);
+    }),
+    pre = el('div', 'pair presets');
+  function set(v) {
+    to = Math.max(o.min, Math.min(o.max, v));
+    if (to < o.max && to > o.min) to = Math.max(o.min, Math.min(o.max, Math.round(to / o.step) * o.step));
+    r.value = to;
+    b.textContent = to === o.max ? T('All in! {n}', { n: commas(to) }) : o.say(commas(to));
+  }
+  function choose(v) {
+    set(v);
+    draft('raise', o.key, to);
+  }
+  r.type = 'range';
+  r.min = o.min;
+  r.max = o.max;
+  r.step = 1;
+  r.setAttribute('aria-label', T('Bet size'));
+  r.oninput = function () {
+    choose(+r.value);
+  };
+  o.steps.forEach(function (q) {
+    put(
+      pre,
+      btn('ghost', q[0], function () {
+        choose(q[1]);
+      })
+    );
+  });
+  set(draft('raise', o.key) || o.start);
+  if (o.max > o.min) put(m, pre, r);
+  put(m, b);
+}
+// Blackjack, before the cards: any part of what you have at the table.
+function stakeForm(m, s) {
+  amountForm(m, {
+    key: 'blackjack ' + s.k,
+    min: s.min,
+    max: s.max,
+    step: s.step,
+    start: s.start,
+    steps: [
+      [T('Min'), s.min],
+      [T('A quarter'), s.max / 4],
+      [T('Half'), s.max / 2],
+      [T('All in'), s.max],
+    ],
+    say: function (n) {
+      return T('Bet {n}', { n: n });
+    },
+    send: function (n) {
+      act({ k: s.k, bet: n });
+    },
+  });
+}
+
+// p.stake: only choose a bet. p.open: everybody can see these cards, so there's nothing to hide.
 function pokerForm(m, p) {
+  if (p.stake) {
+    stakeForm(m, p.stake);
+    return;
+  }
   var mine = el('div', 'mycards' + (p.hole.length > 3 ? ' five' : '') + (p.folded ? ' folded' : '')),
     hand = p.hole.join(''),
     picked = (p.draw && draft('swap', hand)) || [], // places in your hand
@@ -17,7 +84,7 @@ function pokerForm(m, p) {
     clear(mine);
     p.hole.forEach(function (c, i) {
       if (!p.draw) {
-        put(mine, playing(hidden ? '' : c));
+        put(mine, playing(hidden && !p.open ? '' : c));
         return;
       }
       var b = btn('', '', function () {
@@ -35,13 +102,14 @@ function pokerForm(m, p) {
   deal();
   put(m, mine);
   if (p.board && p.board.length) {
+    if (p.label) put(m, el('div', 'small', p.label));
     shared = el('div', 'shared');
     p.board.forEach(function (c) {
       put(shared, playing(c));
     });
     put(m, shared);
   }
-  put(m, el('div', 'best', hidden ? '' : p.hint || ''));
+  put(m, el('div', 'best', hidden && !p.open ? '' : p.hint || ''));
   if (p.draw) {
     go = btn('', swapLabel(), function () {
       act({ swap: picked });
@@ -70,55 +138,29 @@ function pokerForm(m, p) {
       )
     );
     if (t.raise) {
-      var r = el('input'),
-        to = t.min,
-        b = btn('', '', function () {
+      amountForm(m, {
+        key: t.k,
+        min: t.min,
+        max: t.max,
+        step: t.bb / 2,
+        start: t.min,
+        steps: [
+          [T('Min'), t.min],
+          [T('Half pot'), t.high + (t.pot + t.owes) / 2],
+          [T('Pot'), t.high + t.pot + t.owes],
+          [T('All in'), t.max],
+        ],
+        say: function (n) {
+          return t.high ? T('Raise to {n}', { n: n }) : T('Bet {n}', { n: n });
+        },
+        send: function (to) {
           act({ k: t.k, do: 'raise', to: to });
-        }),
-        pre = el('div', 'pair presets');
-      var set = function (v) {
-        to = Math.max(t.min, Math.min(t.max, v));
-        if (to < t.max && to > t.min) to = Math.max(t.min, (Math.round((to / t.bb) * 2) * t.bb) / 2);
-        if (to >= t.max) to = t.max;
-        r.value = to;
-        b.textContent =
-          to === t.max
-            ? T('All in! {n}', { n: commas(to) })
-            : t.high
-              ? T('Raise to {n}', { n: commas(to) })
-              : T('Bet {n}', { n: commas(to) });
-      };
-      function choose(v) {
-        set(v);
-        draft('raise', t.k, to);
-      }
-      r.type = 'range';
-      r.min = t.min;
-      r.max = t.max;
-      r.step = 1;
-      r.setAttribute('aria-label', T('Bet size'));
-      r.oninput = function () {
-        choose(+r.value);
-      };
-      [
-        [T('Min'), t.min],
-        [T('Half pot'), t.high + (t.pot + t.owes) / 2],
-        [T('Pot'), t.high + t.pot + t.owes],
-        [T('All in'), t.max],
-      ].forEach(function (q) {
-        put(
-          pre,
-          btn('ghost', q[0], function () {
-            choose(q[1]);
-          })
-        );
+        },
       });
-      set(draft('raise', t.k) || t.min);
-      if (t.max > t.min) put(m, pre, r);
-      put(m, b);
     }
     put(m, el('p', 'small', T('Pot {n}', { n: commas(t.pot) })));
   }
+  if (p.open) return;
   peek = btn('ghost', hidden ? T('Show my cards') : T('Hide my cards'), function () {
     hidden = !hidden;
     peek.textContent = hidden ? T('Show my cards') : T('Hide my cards');

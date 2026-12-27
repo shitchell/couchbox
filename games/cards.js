@@ -33,7 +33,6 @@ function called(v) {
     a === 12
       ? [say('Royal flush')]
       : [say('Straight flush, {card} high', { card }), say('a straight flush, {card} high', { card })],
-    [say('Five {cards}', { cards })],
   ][Math.floor(v / 13 ** 5)];
 }
 // The value of five ranks (0-12) that are, or aren't, all one suit.
@@ -54,7 +53,6 @@ function five(rs, flush) {
   const v = (cat, k) => k.reduce((t, r) => t * 13 + r, cat) * 13 ** (5 - k.length),
     a = g[0],
     b = g[1];
-  if (c[0] === 5) return v(9, [a]);
   if (flush && top >= 0) return v(8, [top]);
   if (c[0] === 4) return v(7, [a, b]);
   if (c[0] === 3 && c[1] === 2) return v(6, [a, b]);
@@ -65,22 +63,8 @@ function five(rs, flush) {
   if (c[0] === 2) return v(1, g);
   return v(0, g);
 }
-// v: the value, wild: it needed a wild card. wild (in): a rank character whose cards stand in for anything.
-function score(cards, wild) {
-  const real = cards.filter(c => c[0] !== wild),
-    w = 5 - real.length,
-    rs = real.map(rank),
-    flush = new Set(real.map(c => c[1])).size <= 1;
-  let v = -1;
-  (function fill(list, from) {
-    if (list.length === 5) {
-      v = Math.max(v, five(list, flush));
-      return;
-    }
-    for (let r = from; r >= 0; r--) fill(list.concat(r), r);
-  })(rs, 12);
-  return { v, wild: w > 0 };
-}
+// The value of five cards.
+const score = cards => five(cards.map(rank), new Set(cards.map(c => c[1])).size === 1);
 const choose = (a, k) =>
   k === 0
     ? [[]]
@@ -89,19 +73,11 @@ const choose = (a, k) =>
       : choose(a.slice(1), k - 1)
           .map(x => [a[0], ...x])
           .concat(choose(a.slice(1), k));
-// {name, as} of what score() or best() returned. Both are texts to show.
-exports.called = hand => {
-  const [name, as = name] = called(hand.v),
-    text = hand => say('{hand} (wild)', { hand });
-  return hand.wild ? { name: text(name), as: text(as) } : { name, as };
+// {name, as} of a value from score() or best(). Both are texts to show.
+exports.called = v => {
+  const [name, as = name] = called(v);
+  return { name, as };
 };
 exports.score = score;
-exports.choose = choose;
-// use: how many of your own cards must play (Omaha: exactly 2). null = any.
-exports.best = (hole, board, { use = null, wild = null } = {}) => {
-  const sets =
-    use === null
-      ? choose(hole.concat(board), 5)
-      : choose(hole, use).flatMap(h => choose(board, 5 - use).map(b => h.concat(b)));
-  return sets.map(s => score(s, wild)).reduce((a, b) => (!a || b.v > a.v ? b : a), null);
-};
+// The value of the best five out of your own cards and the shared ones.
+exports.best = (hole, board) => Math.max(...choose(hole.concat(board), 5).map(score));
