@@ -114,6 +114,10 @@ function showBets(n) {
   }
 }
 
+// How many letters' room a text needs: a Chinese character takes two.
+function widthOf(text) {
+  return String(text).replace(/[\u2e80-\u9fff\uff00-\uff60]/g, '--').length;
+}
 // Who's here: along the bottom, or next to the join card on the menu.
 function chips(list, onMenu) {
   var c = clear($('chips')),
@@ -246,7 +250,7 @@ function place(v, m) {
     m,
     put(
       side,
-      el('div', 'title' + (v.title.length > 26 ? ' long' : ''), v.title),
+      el('div', 'title' + (widthOf(v.title) > 26 ? ' long' : ''), v.title),
       v.note ? el('div', 'note', v.note) : null
     )
   );
@@ -512,7 +516,7 @@ function draw(v) {
     put(m, a, b);
     return;
   }
-  t = v.title ? el('div', 'title' + (v.title.length > 45 || n > 4 ? ' long' : ''), v.title) : null;
+  t = v.title ? el('div', 'title' + (widthOf(v.title) > 45 || n > 4 ? ' long' : ''), v.title) : null;
   if (v.drawing) {
     cv = el('canvas');
     cv.width = cv.height = 800;
