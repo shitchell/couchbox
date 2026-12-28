@@ -185,6 +185,7 @@ run(async cleanup => {
     '/common.css?kept',
     '/common.js?kept',
     '/lang-tl.js?kept',
+    '/lang-zh.js?kept',
     '/offline.html',
     '/offline.js?kept',
     '/play.css?kept',

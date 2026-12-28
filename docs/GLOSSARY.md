@@ -84,6 +84,7 @@ and keep **game** for one play-through: "13 game types", "we played 9 games".
 | Word | Means |
 |---|---|
 | **Taglish** | Tagalog the way people speak it, with plenty of English words. What the menus call our Tagalog, code `tl` |
+| **Simplified Chinese** | Mandarin, written the way mainland China and Singapore do. The menus call it 简体中文, code `zh` |
 | **Text** | Something people read. In code it goes through `say()` or `T()` |
 | **Pretend language** | English in brackets, for finding text nobody can translate |
 

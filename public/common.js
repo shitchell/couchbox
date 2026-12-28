@@ -3,7 +3,7 @@ var INK = ['#1b1b2f', '#e6194b', '#2f7fff', '#14a44d', '#f7b500', '#8b5a2b'];
 // Everything written in these pages goes through T, in plain English: T('{n} players', { n: 3 }). It comes out in this
 // screen's language, or in English when there's no translation (lang-tl.js). See games/say.js for the rules, such as '##'.
 // What the server sends is in the right language already.
-var LANGUAGES = { en: 'English', tl: 'Taglish' }; // as in games/say.js
+var LANGUAGES = { en: 'English', tl: 'Taglish', zh: '简体中文' }; // as in games/say.js
 var WORDS = {}; // language -> {English: translation}, filled by the lang- files
 var lang = 'en';
 function T(text, values) {

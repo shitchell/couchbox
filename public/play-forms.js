@@ -45,7 +45,9 @@ function fillNear(rooms) {
 function startLang() {
   var mine = keep.me();
   if (mine) return (mine.prefs || {}).lang;
-  return store('lang') || (/^(fil|tl)\b/i.test(navigator.language) ? 'tl' : 'en');
+  return (
+    store('lang') || (/^(fil|tl)\b/i.test(navigator.language) ? 'tl' : /^zh\b/i.test(navigator.language) ? 'zh' : 'en')
+  );
 }
 // Such as PH, from fil-PH: a hint for where you're from.
 function region() {

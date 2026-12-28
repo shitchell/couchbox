@@ -19,7 +19,7 @@ No app store, no accounts. It runs on your own wifi from a laptop or even an And
 | Snake Pit | 1+ | Swipe to steer, eat to grow, cut each other off |
 | Points Poker | 1+ | Hold'em, five-card draw or blackjack, played with points won in the other games. Alone, it's blackjack |
 
-In English or Taglish: everyone picks for their own phone, and the host for the TV.
+In English, Taglish or Simplified Chinese (简体中文): everyone picks for their own phone, and the host for the TV.
 
 There's also a voting menu with favorites, bets on the game and on each round, power-ups, sabotage, a history of how you do against each other, and horns. Anyone can jump in or
 out of a game at any time.

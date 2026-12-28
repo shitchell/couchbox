@@ -6,7 +6,9 @@
   try {
     mine = JSON.parse(store('me')).prefs.lang;
   } catch (e) {
-    mine = store('lang') || (/^(fil|tl)\b/i.test(navigator.language) ? 'tl' : 'en'); // as startLang() in play-forms.js
+    mine =
+      store('lang') ||
+      (/^(fil|tl)\b/i.test(navigator.language) ? 'tl' : /^zh\b/i.test(navigator.language) ? 'zh' : 'en'); // as startLang() in play-forms.js
   }
   setLang(mine);
   function look() {

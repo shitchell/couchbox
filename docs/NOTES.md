@@ -112,7 +112,10 @@ each screen's language when it sends it (`send` and `flush` in `room.js`). So on
 **Taglish** (`tl`) is how people talk, not textbook Tagalog: "Hinihintay pa ang iba…", "I-lock mo na!". *ka* and *mo* to one person, *kayo* to everybody, *si*, *ni*
 and *kay* with names. Points, score, round, vote, host, category, game, bot and the games' names stay English.
 
-**To add a language:** a line in `LANGUAGES` in both `games/say.js` and `public/common.js`, the browser's codes for it in `public/play-forms.js`, then `games/lang/xx.js`,
+**Simplified Chinese** (`zh`) is casual and spoken too. *你* to one person, and *TA* for somebody whose gender we don't know. The games' names stay English.
+Full-width punctuation, no spaces around names, and a space between Chinese and numbers. The odd one out is *卧底*, bets are *押* or *下注*.
+
+**To add a language:** a line in `LANGUAGES` in both `games/say.js` and `public/common.js`, the browser's codes for it in `public/play-forms.js` and `public/offline.js`, the page's file in `public/offline.html` and `public/sw.js`, then `games/lang/xx.js`,
 `public/lang-xx.js` with a script tag in both pages, and `games/lang/xx/<pool file>.js` for as many pools as you like. `node test/say.js` checks the rest.
 
 The TV's language is the host's unless they pick one. Pages from before this, and players who never chose, get English.

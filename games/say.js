@@ -8,7 +8,7 @@
 // To add a language: LANGUAGES here, lang/xx.js, lang/xx/ for the questions, and public/lang-xx.js (see docs/NOTES.md).
 const fs = require('fs'),
   path = require('path');
-const LANGUAGES = { en: 'English', tl: 'Taglish' };
+const LANGUAGES = { en: 'English', tl: 'Taglish', zh: '简体中文' };
 
 // The pools: file, an item to the text that identifies it, and an item (or its translation) to all its texts, in one order.
 // answers: every way to write the right answer, for refusing fakes that happen to be true.

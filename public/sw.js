@@ -12,6 +12,7 @@ var CACHE = 'couchbox-offline',
     '/common.css?kept',
     '/common.js?kept',
     '/lang-tl.js?kept',
+    '/lang-zh.js?kept',
     '/offline.js?kept',
   ],
   PATIENCE = 15000; // for the page itself, which is small. A server that doesn't answer for longer isn't there

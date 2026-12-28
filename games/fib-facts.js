@@ -856,7 +856,7 @@ module.exports = [
     'monkey',
     'emperors|owls|ninjas'
   ),
-  f('The Chinese word for giraffe literally means "long-neck ____".', 'deer', 'deers', 'horse|tree|aunt'),
+  f('The Chinese word for giraffe literally means "long-neck ____".', 'deer', 'deers', 'horse|tree|aunt', 'not zh'),
   f(
     'The Icelandic word for computer mixes the words for "number" and "____".',
     'prophetess',
