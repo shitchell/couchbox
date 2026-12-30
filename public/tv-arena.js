@@ -38,6 +38,7 @@ function openArena(v, m) {
     war: v.war ? { z: v.war, fx: [], land: '', cv: null } : null,
     snake: v.snake ? prepSnake(v.snake) : null,
     farm: v.farm ? prepFarm(v.farm) : null,
+    hop: v.hop ? prepHop(v.hop) : null,
     a: kept && kept.b,
     b: kept && kept.b,
     at: 0,
@@ -57,6 +58,7 @@ function frame(f) {
   }
   if (arena.snake) snakeMoved(arena.snake, arena.b, f);
   if (arena.farm) farmMoved(arena.farm, f, arena.who);
+  if (arena.hop) hopMoved(arena.hop, f, arena.who);
   arena.a = arena.b || f;
   arena.b = f;
   arena.at = Date.now();
@@ -88,6 +90,10 @@ function paint(A) {
   requestAnimationFrame(function () {
     paint(A);
   });
+  if (A.hop) {
+    paintHop(A);
+    return;
+  }
   if (A.farm) {
     paintFarm(A);
     return;

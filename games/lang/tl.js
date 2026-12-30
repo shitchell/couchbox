@@ -653,6 +653,13 @@ module.exports = {
   'You harvested it all!': 'Naani n’yo lahat!',
   '{n} bales of hay and {m} silly scarecrows!': '{n} bale ng dayami at {m} makulit na scarecrow!',
 
+  // ---- games/hop.js: Hay Hop
+  'One big button: jump over the hay': 'Isang malaking button: talunan ang dayami',
+  'Tap to jump over the hay.': 'Mag-tap para talunan ang dayami.',
+  'Somersaults don’t hurt a tractor!': 'Hindi nasasaktan ang tractor kahit mag-tumbling!',
+  'What a ride!': 'Ang saya ng biyahe!',
+  '{n} jumps and {m} somersaults!': '{n} talon at {m} tumbling!',
+
   // ---- games/snake.js: Snake Pit
   Chill: 'Chill',
   Fast: 'Mabilis',

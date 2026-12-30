@@ -315,6 +315,24 @@ function swipeForm(m, s) {
 
 // One button that fills everything above the bar, with a picture: for small children too. It sends {tap: 1} the moment it's touched.
 // s: {picture: a name from PICTURES (pictures.js), name, color, icon}
+var popping = null; // the phone's own sound
+function pop() {
+  try {
+    popping = popping || new (window.AudioContext || window.webkitAudioContext)();
+    if (popping.state === 'suspended') popping.resume();
+    var o = popping.createOscillator(),
+      g = popping.createGain(),
+      t = popping.currentTime;
+    o.frequency.setValueAtTime(260, t);
+    o.frequency.exponentialRampToValueAtTime(620, t + 0.09);
+    g.gain.setValueAtTime(0.12, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+    o.connect(g);
+    g.connect(popping.destination);
+    o.start(t);
+    o.stop(t + 0.12);
+  } catch (e) {}
+}
 var ONE_HAND = 90; // ms: fingers that land closer together than this are one flat hand
 function tapForm(m, s) {
   var b = el('div', 'tap pad'),
@@ -348,7 +366,8 @@ function tapForm(m, s) {
     net.send({ t: 'j', tap: 1 });
     b.className = 'tap pad';
     void b.offsetWidth; // start the flash again, also when it's still down
-    b.className = 'tap pad down';
+    b.className = 'tap pad down does-' + s.picture; // the picture does it at once, however far away the server is
+    pop();
     if (navigator.vibrate) navigator.vibrate(25);
     clearTimeout(up);
     up = setTimeout(release, 160); // long enough to see

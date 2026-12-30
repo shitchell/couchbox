@@ -433,6 +433,7 @@ browserTest(
       ['maze', 'run', '.stick'],
       ['snake', 'play', '.swipe'],
       ['farm', 'play', '.tap'],
+      ['hop', 'play', '.tap'],
       ['poker', 'bet', '.mycards'],
       ['poker', 'stake', '[type=range]', 'blackjack'],
       ['poker', 'play', '.mycards', 'blackjack'],

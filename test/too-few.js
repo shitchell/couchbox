@@ -232,7 +232,7 @@ for (const game of ['maze', 'snake', 'farm']) {
 }
 
 // ---- nobody who has left is on the field, or in the way of the others
-for (const [game, field] of Object.entries({ brawl: 'b', blast: 'b', maze: 'b', snake: 's', farm: 'v' })) {
+for (const [game, field] of Object.entries({ brawl: 'b', blast: 'b', maze: 'b', snake: 's', farm: 'v', hop: 'v' })) {
   const { r, tv, people } = playing(game, ['Ann', 'Bob', 'Cy']),
     { id } = r.p('Cy');
   assert(r.g()[field][id], game);
@@ -250,7 +250,7 @@ for (const [game, field] of Object.entries({ brawl: 'b', blast: 'b', maze: 'b', 
     r.frame(0.1);
     r.wait();
   }
-  if (!['snake', 'farm'].includes(game)) assert.equal(people[2].view.title, 'You’re in!');
+  if (!['snake', 'farm', 'hop'].includes(game)) assert.equal(people[2].view.title, 'You’re in!');
   r.skipTo(people[0], s => s.screen === 'final' || s.g.phase === 'reveal');
   r.wait();
 }

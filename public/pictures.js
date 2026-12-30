@@ -174,7 +174,7 @@ PICTURES.tractorSide = function (x, o) {
   boxy(x, '#3b3745', 14, -40, 6, 26, 3); // the pipe
   boxy(x, '#3b3745', 11, -43, 12, 6, 3);
   boxy(x, dark, -44, -46, 50, 9, 4); // the roof
-  boxy(x, '#cdeffd', -36, -39, 34, 28, 3);
+  boxy(x, '#2c3a5c', -36, -39, 34, 28, 3); // dark glass, so that a white icon shows
   boxy(x, dark, -39, -40, 6, 34, 2);
   boxy(x, dark, -4, -40, 5, 30, 2);
   boxy(x, dark, -42, -14, 90, 34, 9);
@@ -264,14 +264,28 @@ PICTURES.crown = function (x) {
   disc(x, '#2f7fff', 15, 4, 4);
 };
 // A round bale, seen from the side.
-PICTURES.bale = function (x) {
-  disc(x, '#a87722', 0, 3, 46, 45);
-  disc(x, '#e9bd4b', 0, 0, 45, 44);
+// o.gold: a golden one.
+PICTURES.bale = function (x, o) {
+  disc(x, o.gold ? '#d98a00' : '#a87722', 0, 3, 46, 45);
+  disc(x, o.gold ? '#ffd21f' : '#e9bd4b', 0, 0, 45, 44);
   bow(x, '#c99a30', 5, 0, 0, 34, 0, 7);
   bow(x, '#c99a30', 5, 2, 1, 22, 0.5, 6);
   bow(x, '#c99a30', 5, 0, 0, 10, 0, 5);
   stroke(x, '#fbe08a', 4, [-30, -22, -20, -32]);
   stroke(x, '#fbe08a', 4, [-36, -8, -34, -14]);
+};
+// Rays, for behind something special.
+PICTURES.shine = function (x) {
+  var i, a;
+  x.fillStyle = 'rgba(255,255,255,.75)';
+  for (i = 0; i < 8; i++) {
+    a = i * 0.785;
+    x.beginPath();
+    x.moveTo(0, 0);
+    x.lineTo(Math.cos(a - 0.16) * 52, Math.sin(a - 0.16) * 52);
+    x.lineTo(Math.cos(a + 0.16) * 52, Math.sin(a + 0.16) * 52);
+    x.fill();
+  }
 };
 // Facing right. o.run: legs and wings out.
 PICTURES.chicken = function (x, o) {

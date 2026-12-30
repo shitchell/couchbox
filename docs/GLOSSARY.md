@@ -16,7 +16,7 @@ When a word has a plain everyday meaning and a Couchbox meaning, this is the Cou
 | **Breather** | A phase with nothing to do but look. The clock is hidden | The answer after a round, the scores in between |
 
 **"Game" can also mean Pin Drop or Snake Pit as such.** Usually it's obvious ("pick a game"). When it isn't, say **game type** for the kind of game
-and keep **game** for one play-through: "14 game types", "we played 9 games".
+and keep **game** for one play-through: "15 game types", "we played 9 games".
 
 ### What each game type calls its rounds
 
@@ -29,6 +29,7 @@ and keep **game** for one play-through: "14 game types", "we played 9 games".
 | Odd One Out | a round | 6 |
 | Bumper Brawl, Snake Pit | a round | 5 and 2 |
 | Lights Out | a maze | 3 |
+| Hay Hop | a ride | 3 |
 | Tractor Time | a harvest | 3. A new **field** comes up whenever everything has been harvested, so one can have several |
 | Blast Radius | a battle | 2, each made of turns |
 | Points Poker | a hand | 6 or 12. Made of turns in Hold'em and Five-Card Draw; in blackjack everybody goes at once |

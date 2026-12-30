@@ -319,6 +319,7 @@ const ROUNDS = {
   maze: { open: 'reveal' },
   blast: { open: 'reveal' },
   snake: { open: 'reveal' },
+  hop: { open: 'done reveal' },
   farm: { open: 'done reveal' },
   telephone: null, // no rounds
   poker: null, // bets of its own
