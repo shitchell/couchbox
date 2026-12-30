@@ -16,6 +16,7 @@ for (const [text, shown] of [
   ['f.u.c.k and f u c k and fück', 'f*** and f*** and f***'],
   ['motherfucker/fucking', 'm***/f***'],
   ['PUTANG INA mo', 'P*** mo'],
+  ["the bitch's 'fuck' and f'u'c'k", "the bitch's 'f***' and f***"],
   ['putangina', 'p***'],
   ['你这个傻逼！', '你这个**！'],
 ])
@@ -26,6 +27,9 @@ for (const fine of [
   'Moby Dick',
   'a5 455 1234 5.5',
   'I am as is',
+  "He'll be late, she’ll be too",
+  "Who're you? Who’re they?",
+  'Leche flan and dulce de leche',
   'duck luck, folks',
   '我操作一下，去操场',
   'Mom & Dad 😀',
