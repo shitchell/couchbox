@@ -27,14 +27,15 @@ function setLang(to) {
   document.documentElement.lang = lang;
   return lang !== before;
 }
-// ---- scripts that the pack of a game brings (pack-pages.js). They come with the game's first view, while the rules are up, and stay. Each
+// ---- scripts and styles that the pack of a game brings (pack-pages.js). They come with the game's first view, while the rules are up, and stay. Each
 // address is loaded once; a new version has a new one, and is loaded over the old. One that doesn't come is tried again for as long as it's
 // wanted. Nothing waits here: each page has scriptsHere(), which is called when they are.
 var AGAIN = 1000, // ms until the next try
   GIVE_UP = 20000; // for one that neither comes nor fails, as when the wifi is gone
 var wanted = {}, // address without the version -> address
   running = {}, // the same for those that are here
-  coming = {}; // and for those on their way
+  coming = {}, // and for those on their way
+  sheets = {}; // address without the version -> the styles that are in use
 // Are all of them here, in whatever version?
 function bring(list) {
   wanted = {};
@@ -51,11 +52,13 @@ function scriptsReady() {
 }
 function loadScript(name) {
   var url = wanted[name],
+    isSheet,
     s,
     slow;
   if (!url || running[name] === url || coming[name] === url) return;
   coming[name] = url;
-  s = el('script');
+  isSheet = /\.css$/.test(url);
+  s = el(isSheet ? 'link' : 'script');
   function next() {
     if (coming[name] === url) coming[name] = null;
     loadScript(name); // the same again, or a newer one, unless there's nothing to do
@@ -63,8 +66,12 @@ function loadScript(name) {
   function done(here) {
     clearTimeout(slow);
     if (!s.parentNode) return;
-    document.body.removeChild(s);
+    if (!here || !isSheet) s.parentNode.removeChild(s);
     if (!here) return setTimeout(next, AGAIN);
+    if (isSheet) {
+      if (sheets[name]) document.head.removeChild(sheets[name]);
+      sheets[name] = s;
+    }
     running[name] = url;
     next();
     if (url === wanted[name] && scriptsReady()) scriptsHere();
@@ -76,8 +83,9 @@ function loadScript(name) {
     done(false);
   };
   slow = setTimeout(s.onerror, GIVE_UP);
-  s.src = url;
-  put(document.body, s);
+  if (isSheet) s.rel = 'stylesheet';
+  s[isSheet ? 'href' : 'src'] = url;
+  put(isSheet ? document.head : document.body, s);
 }
 var peek = /[?&]peek\b/.test(location.search); // the TV on top of a phone's page: see openTv in tv.js
 function $(id) {

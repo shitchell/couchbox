@@ -388,6 +388,12 @@ var SIGNS = (function () {
       S +
       '/><path d="M34 16c18-4 26 10 20 24s-26 12-30 0 0-22 10-24zM66 42c22-4 26 14 20 30s-30 14-38 0 2-28 18-30z" fill="#7a4a20"/><circle cx="26" cy="72" r="8" fill="#7a4a20"/><circle cx="76" cy="26" r="5" fill="#7a4a20"/>' +
       soaked(67, 63),
+    // One that goes on growing, ring around ring, and the next drop
+    coffeeDrip:
+      '<path d="M8 8h84v84H8z" fill="#fff"' +
+      S +
+      '/><path d="M40 24c26-6 42 12 38 34s-28 32-48 24S8 54 16 40s12-14 24-16z" fill="#7a4a20" opacity=".3"/><path d="M42 34c17-4 28 8 25 23s-19 21-32 16-16-18-11-27 10-10 18-12z" fill="#7a4a20" opacity=".5"/><path d="M43 44c9-2 15 4 13 12s-10 11-17 8-8-9-6-14 5-5 10-6z" fill="#7a4a20"/><path d="M78 12q9 12 9 17a9 9 0 0 1-18 0q0-5 9-17z" fill="#7a4a20"/>' +
+      soaked(66, 74),
   };
 })();
 // It as an element. For PICTURES too, and a number if there's neither: rules without a picture.

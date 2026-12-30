@@ -160,7 +160,7 @@ browserTest(
     await sleep(800);
     await choose(phone, games[id].name);
     const began = Date.now(),
-      LONG = id === 'battle' ? 220000 : 150000;
+      LONG = id === 'battle' ? 300000 : 150000;
     while (!(await tv.$('.bit'))) {
       if (Date.now() - began > LONG)
         throw Error('never saw a winner. The TV: ' + (await tv.evaluate(() => document.body.innerText)));
@@ -177,5 +177,5 @@ browserTest(
     console.log('did', JSON.stringify(did), '| smallest TV text', smallest, '| screens seen', shots.size);
     assert.deepEqual([...problems], []);
   },
-  { env: { SPEED: process.env.SPEED || 8 }, secs: id === 'battle' ? 240 : 170 } // twelve people who take turns: about 160 s
+  { env: { SPEED: process.env.SPEED || 8 }, secs: id === 'battle' ? 320 : 170 } // twelve people who take turns: 110 to 230 s
 );

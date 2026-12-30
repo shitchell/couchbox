@@ -6,18 +6,13 @@ var ICONS = {
   fib: '<path d="M5 14c12-4 26-4 38 0 0 14-7 20-13 20-4 0-4-5-6-5s-2 5-6 5C12 34 5 28 5 14z"/><path d="M13 21c3-2 5-2 7 0M28 21c2-2 4-2 7 0"/>',
   trivia: '<circle cx="24" cy="24" r="19"/><path d="M18 19c0-8 12-8 12 0 0 5-6 5-6 10M24 34v1"/>',
   brawl: '<circle cx="15" cy="20" r="9"/><circle cx="34" cy="20" r="9"/><path d="M4 40h40"/>',
-  telephone: '<path d="M5 14h11v18H5zM32 14h11v18H32z"/><path d="M16 23c4 8 12-8 16 0"/>',
   oddone:
     '<circle cx="13" cy="14" r="7"/><circle cx="35" cy="14" r="7"/><circle cx="13" cy="35" r="7"/><path d="M28 28h14v14H28z"/>',
   pin: '<path d="M24 44C13 30 10 25 10 18a14 14 0 0 1 28 0c0 7-3 12-14 26z"/><circle cx="24" cy="18" r="5"/>',
   mindreader:
     '<path d="M17 42v-7c-6-3-9-8-9-14a16 16 0 0 1 32 0c0 6-3 11-9 14v7z"/><path d="M24 28c-6-4-8-6-8-9 0-4 6-5 8-1 2-4 8-3 8 1 0 3-2 5-8 9z"/>',
-  maze: '<path d="M7 7h34v34H15"/><path d="M7 7v34M16 16h16v16H24M16 16v16"/>',
   blast: '<circle cx="20" cy="29" r="14"/><path d="M30 19l5-5M35 14c2-4 5-4 7-2M42 5v1M45 10v1M37 6v1"/>',
   poker: '<path d="M24 5C17 14 7 19 7 28a8.5 8.5 0 0 0 15 5.5L19 43h10l-3-9.5A8.5 8.5 0 0 0 41 28c0-9-10-14-17-23z"/>',
-  snake: '<path d="M8 40h24a7 7 0 0 0 0-14H16a7 7 0 0 1 0-14h18"/><circle cx="37" cy="12" r="4"/>',
-  scribble:
-    '<path d="M6 12h22v28H6z"/><path d="M12 32c0-10 9-14 9-7s-7 5-4-3"/><path d="M34 9a13 13 0 0 1 8 13M42 22l-5-4M42 22l3-6"/>',
   battle:
     '<circle cx="12" cy="36" r="7"/><path d="M19 29L31 17M36 12l2-2"/><path d="M34 26l8 8M42 26l-8 8M8 10h12M14 4v12" />',
   clock: '<circle cx="24" cy="24" r="19"/><path d="M24 12v12l8 5"/>',

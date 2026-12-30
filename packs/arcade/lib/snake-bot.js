@@ -1,6 +1,5 @@
 // Snake Pit: every move, looks how much room and which food there is each way. Lower skills look away now and then,
 // and don't see that they're boxing themselves in.
-const { between, clock, feel, sign } = require('../moving');
 const POINTS = { food: 50, gold: 200 }; // from games/snake.js
 const DIRS = [
   [1, 0],
@@ -63,8 +62,7 @@ function choose(p, s, room = 150) {
   return { dir: best.dir, danger };
 }
 const setup = v => (v.picks || []).some(x => x.key === 'edges') && (v.buttons || []).find(x => x.send.a && x.send.a.go);
-module.exports = {
-  games: ['snake'],
+module.exports = ({ between, clock, feel, sign }) => ({
   // Only when there's no person to choose the speed and the edges.
   delay: [3, 8],
   asks: b => (setup(b.v) ? 'snake setup' : undefined),
@@ -108,4 +106,4 @@ module.exports = {
     return { x: to[0] * sign(b), y: to[1] * sign(b) };
   },
   _: { choose, step, cell: (p, x, y) => y * p.w + x },
-};
+});
