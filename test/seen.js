@@ -204,11 +204,10 @@ run(async cleanup => {
     await c.close();
   }
   const greedy = await phone(one, 'Bob', { me: bob.me, seen: many(15000, i => i + 1) });
-  await sleep(300);
-  assert.equal(count(memory(one)[bob.me.id]), MAX);
+  await until(() => count(memory(one)[bob.me.id]) === MAX, 'no more than there may be', 5000);
   await greedy.close();
   const early = await phone(one, 'Bob', { me: bob.me, seen: { [X]: 9e15 } });
-  await sleep(300);
+  await until(() => memory(one)[bob.me.id][X] > 9e4, 'the stamp from the future', 5000);
   assert(memory(one)[bob.me.id][X] <= Date.now() / MIN);
   await early.close();
 
