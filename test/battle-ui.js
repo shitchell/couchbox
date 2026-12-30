@@ -567,11 +567,51 @@ browserTest(
     }
     assert(Math.abs(near.small - near.medium) < 0.5 && Math.abs(near.large - near.medium) < 0.5, JSON.stringify(near));
 
+    // When the coffee comes that's announced: after whose turn. Two of the longest names fit next to the clock, in every language.
+    {
+      const LONG = ['Wwwwwwwwwwww', 'Mmmmmmmmmmmm'].map((name, i) => ({ ...[ME, ZOE][i], name })),
+        next = [[null, ['c', 500, 400, 120, 3]]],
+        say = (who, more) => onTv(tv, men, { e: 'when', who, health: null, ...more }),
+        title = () => tv.textContent('#kicker');
+      await say([ME, ZOE], { turn: 1, coffee: { next, after: 0, soon: false } });
+      assert.equal(await title(), 'Zoe’s turn. Coffee after Mom’s!');
+      await say([ME, ZOE], { turn: 0, coffee: { next, after: 0, soon: true } });
+      assert.equal(await title(), 'Mom’s turn, then coffee!');
+      await say([ME, ZOE], { turn: 1, coffee: null });
+      assert.equal(await title(), 'Zoe’s turn');
+      await say(LONG, { turn: 1, coffee: { next, after: 0, soon: false } });
+      const room = () =>
+        tv.evaluate(() => {
+          const a = $('kicker').getBoundingClientRect(),
+            b = $('timer').getBoundingClientRect();
+          return { right: a.right, clock: b.left, high: a.height, all: innerWidth };
+        });
+      const r = await room();
+      await shot(tv, 'battle-coffee-when');
+      assert(r.right < r.clock && r.high < 60, JSON.stringify(r));
+
+      // On the phone: who watches reads the same. Whose turn it is hears that their pieces are where it goes.
+      const WARN = 'Coffee is coming to your pieces: move them!';
+      await show({ k: 900, e: 90, turn: 1, coffee: { next, after: 0, soon: false } });
+      assert.equal(await line(), 'Zoe’s turn. Coffee after Mom’s!');
+      await show({ k: 901, e: 90, coffee: { next, after: 0, soon: true } });
+      assert.equal(await line(), WARN);
+      await p.tap('.guns >> text=Fire');
+      assert.equal(await line(), 'Flick to fire!');
+      await show({ k: 902, e: 90, coffee: { next: [[null, ['c', 1000, 800, 60, 3]]], after: 0, soon: true } });
+      assert.equal(await line(), 'Flick to move, dash by dash');
+      await show({ k: 903, e: 90, coffee: { next: [[null, ['b', 450, 100, 1300, 800]]], after: 1, soon: false } });
+      assert.equal(await line(), WARN, 'coming in from the edges');
+      await show({ k: 904, e: 90, coffee: { next, after: 1, soon: false }, left: 0 });
+      assert.notEqual(await line(), WARN, 'there are no moves left');
+      await show({ k: 905, e: 91 });
+    }
+
     // Rings that run don't keep an old TV busy: a few pictures a second, and none once they're done
     await onTv(tv, men, { e: 'x', health: health(Date.now(), [[0, 1, 1, 0]]) });
     await tv.waitForFunction(() => arena.battle.rings);
     await tv.waitForFunction(() => arena.battle.still, null, { timeout: 6000 });
     assert.deepEqual(errors, []);
   },
-  { secs: 60 }
+  { secs: 120 }
 );
