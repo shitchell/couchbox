@@ -364,7 +364,7 @@ function turnsToPlace(g, ids) {
   if (reverse(g)) list.reverse();
   for (let i = 0; i < (bases(g) ? 1 : g.size); i++)
     // There and back, so whoever starts isn't always first.
-    turns.push(...(i % 2 && !g.opt.same ? list.slice().reverse() : list).filter(id => men(g, id).length <= i));
+    turns.push(...(i % 2 ? list.slice().reverse() : list).filter(id => men(g, id).length <= i));
   return turns;
 }
 // For filter(): everything but the first one that's x
