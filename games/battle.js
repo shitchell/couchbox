@@ -36,7 +36,7 @@ const R = 28, // a piece
   // Health, which only coffee takes, in percent per second. In options.json as battle.drain and battle.dries.
   DRAIN = 19, // of a piece in coffee, whoever's turn it is: gone after a bit more than 5 seconds
   DRIES = 3, // what a dry one gets back: a dip costs something for the next few turns
-  SPLASH = 1.5, // seconds a new spill has for itself. It grows a bit longer than that, but whoever is next has pieces to save
+  SPLASH = 1, // seconds a new spill has for itself. It grows a bit longer than that, but whoever is next has pieces to save
   LATE = 3, // the last round somebody new can still bring an army
   DOODLES = 5,
   POINTS = { hit: 250, box: 100, outlast: 200, win: 750 };

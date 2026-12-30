@@ -149,6 +149,12 @@ browserTest(
     await shot(phone, 'battle-phone');
     if (g().phase === 'turn') {
       assert(await phone.isDisabled('.guns >> text=Fire'), 'fired, but not grey');
+      // It stays with Fire until somebody taps Move
+      const before = g().ink.length;
+      await flick(90, 90);
+      await phone.waitForSelector('text=Already fired. Tap Move or Done');
+      assert.equal(g().ink.length, before);
+      await phone.tap('.guns >> text=Move');
       for (let i = 0; i < 4 && !last('d'); i++) {
         await flick(90, 90); // each move waits for the page, so on a busy machine our finger can be too slow
         await sleep(600);

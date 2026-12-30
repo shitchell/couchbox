@@ -176,7 +176,7 @@ function room(game, file = {}, id = code()) {
   const x = room('battle').start();
   assert(x.keys().includes('every') && !/drain|dries/.test(x.keys()), x.keys());
   x.set('drain', 80);
-  assert.deepEqual([x.opt().drain, x.opt().dries], [30, 5]);
+  assert.deepEqual([x.opt().drain, x.opt().dries], [19, 3]);
   x.start({ battle: { drain: { default: 50 } } });
   assert(!x.keys().includes('drain'));
   assert.equal(x.opt().drain, 50);

@@ -668,8 +668,8 @@ function inCoffee(g, m) {
   assert(past < SPLASH + 0.5);
   near(healthOn(w, 0), 1 - 0.3 * (past - soon), 'the turn starts');
   assert(w.g.men[1].h < 1 === past > later);
-  // Two seconds to find the phone and the piece, and there's still enough time with what they have as it comes (19%)
-  assert(5.2 - (past - soon) > 3, 'whoever is next can’t save it');
+  // As it comes (19%): a second and a half to find the phone and the piece, then the four dashes that hard() allows at most
+  assert(5.2 - (past - soon) > 1.5 + 3 * 0.7, 'whoever is next can’t save it');
   for (let i = 0; i < 2; i++) w.act({ dash: { m: 0, a: Math.PI, v: 1 } });
   assert(!w.g.men[0].wet && w.g.men[0].s === 0);
   w.wait(2400);
