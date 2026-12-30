@@ -3,6 +3,7 @@ const { assert, english } = require('./helpers'),
   { fakeGame } = require('./fake'),
   { TOWN: geo, dir, open, parts, logs } = require('./pretend-room'),
   { bets } = parts,
+  { DEFAULTS } = require('../games/every-game'),
   fs = require('fs'),
   path = require('path');
 
@@ -289,8 +290,9 @@ const answer = (c, i) => {
   if (o.length) c.act({ pick: o[i % o.length].pick, q: o[i % o.length].q });
 };
 
-// ---- when a round's bets are open, and for whom. A new game has to be added here.
+// ---- when a round's bets are open, and for whom. A second opinion about the games we have: one that isn't here is held to usual() below.
 // open: phases in which people can bet on the round that's coming or going on, from round 2 unless first says otherwise.
+// no: who can't.
 const ROUNDS = {
   trivia: { open: 'reveal scores choose wager ask' },
   fib: { open: 'reveal scores lie vote' },
@@ -313,8 +315,28 @@ const ROUNDS = {
   battle: null, // one battle is the game
   poker: null, // bets of its own
 };
-assert.deepEqual(Object.keys(ROUNDS).sort(), Object.keys(parts.games).sort());
-for (const [game, rule] of Object.entries(ROUNDS)) {
+for (const game in ROUNDS) assert(parts.games[game], 'no such game any more: ' + game);
+// Without a round() there's nothing to bet on. With one, bets are open in every breather with a round to come, and at most in the first
+// phase after it: not even there if things move. For everybody the game's own mayBet() allows.
+const BREATHER = /^(reveal|scores|done)$/;
+function usual(id) {
+  const game = parts.games[id];
+  if (game.round === DEFAULTS.round) return null;
+  let live, first;
+  parts.games[id] = { ...game, round: c => game.round((live = c)) };
+  return {
+    is(g) {
+      if (g.breather) first = null;
+      else if (!first) first = g.phase;
+      return g.breather ? !g.ending : !game.frame && g.phase === first;
+    },
+    may: id => live.here.some(who => game.mayBet(live, live.byId(id), who)),
+  };
+}
+for (const game of Object.keys(parts.games)) {
+  const listed = game in ROUNDS,
+    rule = listed ? ROUNDS[game] : usual(game),
+    due = new Set(); // the breathers it had, if it isn't listed
   const r = open(newCode(), { geo }),
     all = ['Ann', 'Bob', 'Cy', 'Dee'].map(name => r.join(name)),
     phases = new Set();
@@ -326,12 +348,17 @@ for (const [game, rule] of Object.entries(ROUNDS)) {
       bet = all.map(c => last(c).bet);
     if (rule && g.phase !== 'intro' && g.phase !== 'setup') {
       const n = bet.find(Boolean) && +bet.find(Boolean).id.split(' ')[1],
-        no = n && rule.no && rule.no(g);
+        no = n && rule.no && rule.no(g),
+        fits = listed ? rule.open.split(' ').includes(g.phase) : rule.is(g);
+      if (!listed && BREATHER.test(g.phase) && !g.ending) due.add(g.phase);
       if (n) {
-        assert(rule.open.split(' ').includes(g.phase), game + ' ' + g.phase + ' is open');
+        assert(fits, game + ' ' + g.phase + ' is open');
         assert(n >= (rule.first || 2), game + ': round ' + n);
         phases.add(g.phase);
-        all.forEach((c, k) => assert.equal(!bet[k], c.me.id === no, game + ' ' + g.phase + ': ' + c.me.name));
+        all.forEach((c, k) => {
+          const may = listed ? c.me.id !== no : rule.may(c.me.id);
+          assert.equal(!!bet[k], may, game + ' ' + g.phase + ': ' + c.me.name);
+        });
       }
     } else assert(!bet.some(Boolean), game + ' ' + g.phase);
     // Everybody answers, one by one: open until the last has, then closed at once.
@@ -339,7 +366,7 @@ for (const [game, rule] of Object.entries(ROUNDS)) {
     const now = r.g();
     if (
       rule &&
-      (now.phase === 'ask' || (now.phase === 'write' && now.ans)) &&
+      (listed ? now.phase === 'ask' || (now.phase === 'write' && now.ans) : !now.breather) &&
       all.every(c => (now.votes || now.pins || {})[c.me.id] != null || (now.ans && now.ans[c.me.id]))
     )
       assert(!all.some(c => last(c).bet), game + ': still open after the last answer');
@@ -347,7 +374,13 @@ for (const [game, rule] of Object.entries(ROUNDS)) {
     if (i % 4 === 1) all[0].say({ t: 'skip' });
     r.wait();
   }
-  assert.deepEqual([...phases].sort(), rule ? rule.open.split(' ').sort() : [], game + ' was never open in some phase');
+  if (listed)
+    assert.deepEqual(
+      [...phases].sort(),
+      rule ? rule.open.split(' ').sort() : [],
+      game + ' was never open in some phase'
+    );
+  else for (const phase of rule ? due : []) assert(phases.has(phase), game + ' was never open in ' + phase);
 }
 {
   // Brain Freeze: once you've answered, not on yourself any more. What you had stands, and others can still be chosen.
