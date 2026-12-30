@@ -142,19 +142,23 @@ if (require.main === module) {
     console.log(' ', name.padEnd(8), [150, 250, 350, 500, 700].map(d => { const r = aim(d, hand); return d + ': ' + pct(r.hit) + pct(r.box) + pct(r.none); }).join('   ')); // prettier-ignore
   const games = +process.argv[2] || 200;
   console.log('battles between equal bots: how often the first and the last in the order win');
-  for (const [n, opt] of [
-    [2, {}],
-    [2, { pieces: '5' }],
-    [3, {}],
-    [4, {}],
-    [4, { shapes: '2' }],
-    [8, {}],
-  ]) {
+  const usual = { shapes: '2', placing: 'base' }, // as it comes; coffee is on in world()
+    tables = [
+      [2, usual],
+      [2, { ...usual, pieces: '5' }],
+      [2, { ...usual, placing: 'each' }],
+      [2, { ...usual, coffee: 'off' }],
+      [3, usual],
+      [4, usual],
+      [4, { ...usual, coffee: 'off' }],
+      [8, usual],
+    ];
+  for (const [n, opt] of tables) {
     // prettier-ignore
     const all = Array.from({ length: Math.ceil(games / n) * 2 }, () => battle(n, opt)),
       mean = f => all.reduce((s, x) => s + f(x), 0) / all.length;
     console.log(
-      `  ${n} players ${JSON.stringify(opt)}`.padEnd(34),
+      `  ${n} players ${JSON.stringify(opt)}`.padEnd(66),
       `${all.length} games, fair ${pct(1 / n)}, first ${pct(mean(x => x.first))}, last ${pct(mean(x => x.last))}, ties ${pct(mean(x => +x.tie))},`,
       `rounds ${mean(x => x.rounds).toFixed(1)}, turns ${mean(x => x.turns).toFixed(0)} (most ${Math.max(...all.map(x => x.turns))}), lost to coffee ${mean(x => x.wet).toFixed(1)} of ${all[0].g.men.length}, ink ${(mean(x => JSON.stringify(x.g.ink).length) / 1000).toFixed(1)}k (most ${(Math.max(...all.map(x => JSON.stringify(x.g.ink).length)) / 1000).toFixed(0)}k)`
     );
