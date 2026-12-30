@@ -35,7 +35,7 @@ const OURS = RULES.map(r => ({ ...r, n: 0 })); // n: its number in the file, fro
 function clean(all) {
   const { rules, ...options } = isObject(all) ? all : {},
     list = (Array.isArray(rules) ? rules : [])
-      .map((r, i) => isObject(r) && { ...r, n: i + 1 })
+      .map((r, i) => isObject(r) && { ...r, why: typeof r.why === 'string' ? r.why : undefined, n: i + 1 })
       .filter(r => r && parses(r.when));
   return { options, rules: list, set: byOption([...list, ...OURS], 'set'), default: byOption(list, 'default') };
 }

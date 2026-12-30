@@ -508,6 +508,14 @@ assert(!logs.some(l => l.includes('!!')), logs.join('\n'));
   assert.equal(ask(x.ann).list.length, 12, 'one that isn’t possible now');
 }
 
+// ---- a "why" that isn't a text is left out, or it could take the host's page with it
+for (const why of [{ $join: 5 }, { $region: 'nowhere' }, { a: 1 }, 5, null]) {
+  const at = logs.length,
+    x = room('snake', { rules: [{ set: { 'room.horns': false }, why }] });
+  assert.equal(x.setting('horns').sub, 'Set by this server');
+  assert.deepEqual(logs.slice(at).filter(l => l.startsWith('!!')), []); // prettier-ignore
+}
+
 // ---- a view goes out with every tap, so the settings are worked out once for all of it, and once more for the host's phone. Not for each
 // screen or text. And of a long list only what's chosen is looked at.
 {
