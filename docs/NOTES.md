@@ -479,7 +479,7 @@ A pack is a folder in `packs/` with a `pack.json`. Everything is installed, and 
 | `room.bets`, `room.level`... | The room's settings, as they really are. Their names are in `npm run options` |
 | `packs.farm`... | Whether that pack is on in this room |
 | `options.speed`... | The options of the game that's being chosen or played, or null for one that isn't there now. A choice that's called "2" is the number 2 |
-| `game.id` | The game that's on, such as `"snake"`, or null in between |
+| `game.id` | The game that's on, such as `"snake"`, also while its results are up, or null in between |
 | `players.count` | Who is playing, or would be if a game began now. Bots too, but nobody who is sitting out |
 | `players.people`, `players.bots` | The same, separately |
 | `players.locked` | How many people have the child lock on |
@@ -547,4 +547,4 @@ Then `before.action(c, p, a)` and `before.tick(c)` while the phase is `setup`, a
 - Pin Drop's sources are free public services meant for light use. With many rooms in many towns, host the map data or pay for it.
 - Bots that hosts add take 25 to 75 MB beside the server's own memory, and up to a third of a processor for 12 of them in Bumper Brawl. Under systemd,
   set `OOMPolicy=continue`: when memory runs out, the bots are the first to go, and without that the whole service stops with them.
-- Not done: accounts, and any moderation of names or drawings.
+- Not done: accounts, and any moderation of drawings. Rude names are refused, and rude words in what people type are hidden (`games/censor.js`).

@@ -35,7 +35,7 @@ const OURS = RULES.map(r => ({ ...r, n: 0 })); // n: its number in the file, fro
 function clean(all) {
   const { rules, ...options } = isObject(all) ? all : {},
     list = (Array.isArray(rules) ? rules : [])
-      .map((r, i) => isObject(r) && { ...r, n: i + 1 })
+      .map((r, i) => isObject(r) && { ...r, why: typeof r.why === 'string' ? r.why : undefined, n: i + 1 })
       .filter(r => r && parses(r.when));
   return { options, rules: list, set: byOption([...list, ...OURS], 'set'), default: byOption(list, 'default') };
 }
@@ -75,7 +75,7 @@ exports.ABOUT = {
   'time.hour': 'on the server’s clock, 0 to 23',
   'time.day': 'mon, tue, wed, thu, fri, sat or sun',
   'questions.ratings': 'which ratings there are questions for, such as ["G", "PG", "PG-13"]',
-  'game.id': 'the game that’s on, or null',
+  'game.id': 'the game that’s on, also while its results are up, or null',
 };
 // A choice called "2" is a number here, as nobody can see that it isn't one.
 const plain = v => (Array.isArray(v) ? v.map(plain) : typeof v === 'string' && v && String(+v) === v ? +v : v);
@@ -160,16 +160,19 @@ function decide(c, game = live(c)) {
   const S = c.S || {},
     about = {},
     busy = new Set();
-  const lazy = scope =>
+  const lazy = (scope, as = plain) =>
     Object.defineProperties(
       {},
       Object.fromEntries(
-        Object.keys(known[scope]).map(key => [key, { enumerable: true, get: () => plain(valueOf(scope, key)) }])
+        Object.keys(known[scope]).map(key => [key, { enumerable: true, get: () => as(valueOf(scope, key)) }])
       )
     );
   // Conditions see what the others really are, so asking for one may decide others first.
   const world = look(c, game, lazy('room'), game ? lazy(game) : plainOptions((c.g || {}).opt), lazy('packs')),
-    holds = when => matches(when, world);
+    holds = when => matches(when, world),
+    as = scope => ({ value: lazy(scope, v => v) }),
+    // For refuse(c, v): asking c itself for the settings would come back here, without an end.
+    asked = Object.create(c, { settings: as('room'), packs: as('packs') });
   // Two that depend on each other: the one we were busy with counts as if nothing depended on anything.
   const valueOf = (scope, key) => {
     const at = scope + '.' + key;
@@ -209,7 +212,7 @@ function decide(c, game = live(c)) {
       const show = showOf(scope, key),
         shown = typeof show === 'string' && parses(show) ? holds(show) : show !== false,
         can = v => holds(own(def.values[v], 'when')),
-        possible = v => def.type !== 'choice' || (can(v) && !(def.refuse && def.refuse(c, v))),
+        possible = v => def.type !== 'choice' || (can(v) && !(def.refuse && def.refuse(asked, v))),
         reasons = [
           { by: 'set', ...rule('set', scope, key) },
           ...simply(
@@ -275,8 +278,7 @@ exports.forget = (c, { section, id }) => {
     if (about['packs.' + key] && gone('packs.' + key)) delete c.S.chosen.packs[key];
 };
 // What a phone gets to draw, of everything that's there to see. under: it's only there while another one is on, so it belongs to that.
-exports.forms = (c, scope) => {
-  const { about } = decide(c, gameOf(scope));
+exports.forms = (c, scope, { about } = decide(c, gameOf(scope))) => {
   return Object.entries(known[scope]).flatMap(([key, def]) => {
     const at = scope + '.' + key,
       { value, there, shown, fixed, can, rule } = about[at];
@@ -293,8 +295,9 @@ exports.set = (c, id, v) => {
 };
 // The same for Settings, where they have a section, and say when they aren't as usual.
 exports.settings = c => {
-  const { about } = decide(c),
-    all = ALWAYS.flatMap(scope => exports.forms(c, scope).map(form => ({ scope, ...form }))),
+  const now = decide(c),
+    { about } = now,
+    all = ALWAYS.flatMap(scope => exports.forms(c, scope, now).map(form => ({ scope, ...form }))),
     forms = all.map(({ scope, key, ...form }) => {
       const def = known[scope][key],
         { value, usual, can } = about[scope + '.' + key],

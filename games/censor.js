@@ -22,6 +22,8 @@ const SILLY = {
 const HAN = /\p{Script=Han}/u,
   LIKE = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', '@': 'a', $: 's', '!': 'i' };
 // f.u.c.k, FÜCK and fu©k's friends: small letters only. A plain number stays what it is.
+// "He'll" is two words here, or it would be hell, and "who're" would be worse.
+const BETWEEN = /[\s'’]+/;
 const letters = word =>
   /\p{L}/u.test(word)
     ? word
@@ -44,8 +46,9 @@ function read(text, wrong = []) {
     const [, kind, word] = /^\s*(\S+)\s+(.+?)\s*$/.exec(line) || [];
     if (!line.trim() || line.trim().startsWith('#')) continue;
     const at = kind === 'always' ? null : kind === 'ok' ? -1 : RATINGS.indexOf(kind),
-      parts = (word || '').split(/\s+/);
-    if (!word || (at === -1 && kind !== 'ok') || (!HAN.test(word) && !parts.every(letters))) wrong.push(line.trim());
+      parts = (word || '').split(BETWEEN).filter(Boolean);
+    if (!word || (at === -1 && kind !== 'ok') || (!HAN.test(word) && !(parts.length && parts.every(letters))))
+      wrong.push(line.trim());
     else words.set(word.toLowerCase(), HAN.test(word) ? { at, any: word } : { at, words: parts.map(pattern) });
   }
   return words;
@@ -84,7 +87,7 @@ function find(text, level) {
   const top = RATINGS.indexOf(level),
     found = [],
     fine = [];
-  const pieces = [...text.matchAll(/[^\s/,;]+/g)].map(m => ({
+  const pieces = [...text.matchAll(/[^\s'’/,;]+/g)].map(m => ({
     from: m.index,
     to: m.index + m[0].length,
     is: letters(m[0]),
@@ -105,10 +108,11 @@ function find(text, level) {
       for (let i = 0; i + w.length <= pieces.length; i++)
         if (w.every((p, k) => p.test(pieces[i + k].is))) list.push([pieces[i].from, pieces[i + w.length - 1].to]);
   }
+  let end = -1; // of those so far, so whatever ends before that is inside one of them
   return found
     .filter(([a, b]) => !fine.some(([x, y]) => x <= a && b <= y))
     .sort((a, b) => a[0] - b[0] || b[1] - a[1])
-    .filter(([, b], i, all) => !all.slice(0, i).some(x => x[1] >= b));
+    .filter(([, b]) => b > end && (end = b));
 }
 const sum = s => [...s].reduce((n, x) => (n * 31 + x.codePointAt(0)) % 9973, 7);
 // Is there something in it that shouldn't be seen at this level?
