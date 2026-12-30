@@ -1,6 +1,7 @@
 // Snake Pit: every move, looks how much room and which food there is each way. Lower skills look away now and then,
 // and don't see that they're boxing themselves in.
 const POINTS = { food: 50, gold: 200 }; // from games/snake.js
+const SLIP = 1.5; // how much the best like a slipstream. Food within 15 moves or so is worth more
 const DIRS = [
   [1, 0],
   [0, 1],
@@ -19,8 +20,8 @@ function step(p, i, [dx, dy]) {
 const heading = (p, body) => DIRS.find(d => step(p, body[1], d) === body[0]) || DIRS[0];
 
 // s: {me: cells, others: [{cells, ghost}], food: [cell], gold: [cell]}. room: how many cells we bother to look at.
-// Returns the direction, and whether going straight on would be a danger.
-function choose(p, s, room = 150) {
+// slip: what a place right beside a body is worth, for the slipstream. Returns the direction, and whether going straight on would be a danger.
+function choose(p, s, room = 150, slip = 0) {
   const now = heading(p, s.me),
     busy = new Map(), // cell: how many moves until the tail has left it
     fill = cells => cells.forEach((i, k) => busy.set(i, Math.max(busy.get(i) || 0, cells.length - k + 1)));
@@ -29,6 +30,9 @@ function choose(p, s, room = 150) {
   const free = (i, moves) => i !== null && (busy.get(i) || 0) <= moves,
     near = new Set(s.others.filter(o => !o.ghost).flatMap(o => DIRS.map(d => step(p, o.cells[0], d)))),
     treats = new Map([...s.food.map(i => [i, POINTS.food]), ...s.gold.map(i => [i, POINTS.gold])]);
+  const bodies = new Set(
+    slip ? [s.me.slice(2), ...s.others.filter(o => !o.ghost).map(o => o.cells.slice(1))].flat() : []
+  );
   let best = null,
     danger = false;
   for (const dir of DIRS) {
@@ -55,6 +59,8 @@ function choose(p, s, room = 150) {
       const enough = Math.min(room, s.me.length * 2 + 10);
       if (queue.length < enough) score -= 100 * (1 - queue.length / enough);
       if (near.has(first)) score -= 40; // another head can get there too
+      if (slip && [step(p, first, [dir[1], dir[0]]), step(p, first, [-dir[1], -dir[0]])].some(i => bodies.has(i)))
+        score += slip;
     }
     if (dir === now) danger = score < -20;
     if (!best || score > best.score) best = { score, dir };
@@ -72,10 +78,12 @@ module.exports = ({ between, clock, feel, sign }) => ({
     const { f, v } = b.board,
       m = b.mem,
       now = clock(b);
-    if (!f || !f.s || f === m.f) return; // think once per move
+    if (!f || !f.s || f === m.f) return;
     m.f = f;
     const mine = f.s.find(x => x[0] === b.me.id);
-    if (!mine) return void (m.sent = null);
+    if (!mine) return void (m.sent = m.n = null);
+    if (mine[3] === m.n) return; // think once per move of our own
+    m.n = mine[3];
     const me = unpack(mine[1]),
       p = v.snake,
       dir = heading(p, me);
@@ -85,7 +93,7 @@ module.exports = ({ between, clock, feel, sign }) => ({
       m.sent = null;
     }
     if (v.count || now < (m.away || 0)) return;
-    if (b.chance((between(b, 0.6, 0.4) * f.ms) / 1000)) {
+    if (b.chance((between(b, 0.6, 0.4) * mine[4]) / 1000)) {
       m.away = now + 0.2 + Math.random() * between(b, 0.6, 0.25);
       return;
     }
@@ -97,7 +105,8 @@ module.exports = ({ between, clock, feel, sign }) => ({
         food: unpack(f.food),
         gold: f.gold,
       },
-      Math.round(between(b, 35, 130))
+      Math.round(between(b, 35, 130)),
+      p.slip ? Math.max(0, between(b, 0, SLIP)) : 0
     );
     if (to[0] === dir[0] && to[1] === dir[1]) return;
     // Turning for food is easily a moment too late. Turning to stay alive isn't left until later.

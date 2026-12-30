@@ -126,6 +126,7 @@ var APART = [
   'horn',
   'bet',
   'near',
+  'buzz',
 ];
 function mainPart(v) {
   return JSON.stringify(
@@ -232,7 +233,8 @@ CONTROLS.buttons = {
 };
 // A game's scripts have come (common.js). What was drawn without them is drawn again; a new version can wait for the next page.
 var latest = null, // the message with the newest view
-  lacks = false;
+  lacks = false,
+  buzzed = 0; // the number in the last view's buzz: another one is a light buzz
 function showLatest() {
   gameUid = latest.uid; // with the page it belongs to, as drafts go by it
   draw(latest.v);
@@ -259,6 +261,8 @@ function draw(v) {
     put($('me'), face(v.me), el('b', '', v.me.name));
     $('me').setAttribute('aria-label', T('{name}: your menu', { name: v.me.name }));
   }
+  if (v.buzz && v.buzz !== buzzed && navigator.vibrate) navigator.vibrate(18);
+  buzzed = v.buzz;
   lock.show();
   $('bar').style.background = v.me ? v.me.color : '';
   $('bar').style.display = v.me ? '' : 'none'; // not on the join page

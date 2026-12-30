@@ -1,5 +1,5 @@
-// Snakes on one shared grid. The server moves everyone a cell at a time and sends each move once; the TV glides between
-// them. Crashing isn't the end: you're back in a few seconds, and what's left of you is food.
+// Snakes on one shared grid. The server moves each of them a cell at a time, when its own time has come, and sends each move once; the TV
+// glides between them. Everybody goes at the same speed and in step, except for who's in a slipstream: right beside a body. Crashing isn't the end: you're back in a few seconds, and what's left of you is food.
 module.exports = ({
   award,
   betRound,
@@ -27,6 +27,10 @@ module.exports = ({
     GOLD_EVERY = 12, // seconds
     GOLD_LASTS = 8,
     POINTS = { food: 50, gold: 200, crash: 250, longest: 500 };
+  // feel: tweak these live
+  const SLIP = 25, // % faster in a slipstream. In options.json as snake.slipstream, 0 is off
+    BUILD = 3, // moves until it's that much, and until it's gone again
+    TELL = 2; // that far into it, the phone buzzes: not for each body you just pass
   const SPEEDS = {
       chill: { label: say('Chill'), ms: 180 },
       normal: { label: say('Normal'), ms: 125 },
@@ -36,6 +40,16 @@ module.exports = ({
     before = setup('snake', {
       speed: { type: 'choice', values: SPEEDS, default: 'normal' },
       edges: { type: 'choice', values: EDGES, default: 'wrap' },
+      // Only for whoever runs the server, unless options.json says otherwise
+      slipstream: {
+        type: 'number',
+        label: say('Faster beside a body'),
+        min: 0,
+        max: 60,
+        unit: n => say('{n}%', { n }),
+        default: SLIP,
+        show: false,
+      },
     });
   exports.options = before.options;
   exports.name = 'Snake Pit';
@@ -48,6 +62,11 @@ module.exports = ({
     { text: say('Don’t run into anybody. You’d be out for 3 seconds'), pic: 'crash' },
     { text: say('Out on one side, back in on the other'), pic: 'wrap', when: o => o.edges === 'wrap' },
     { text: say('Stay away from the walls, too'), pic: 'wall', when: o => o.edges === 'walls' },
+    {
+      text: say('Right beside a snake’s body you go faster. Your own counts, too'),
+      pic: 'beside',
+      when: o => o.slipstream > 0,
+    },
   ];
   exports.scoring = [
     { n: '+50', what: say('a bite') },
@@ -87,6 +106,12 @@ module.exports = ({
     alive = c => snakes(c).filter(({ s }) => s.body.length);
   const random = n => Math.floor(Math.random() * n);
 
+  // How long a move takes, in ms: everybody's, and that of somebody in a slipstream.
+  const pace = g => SPEEDS[g.opt.speed].ms,
+    paceOf = (g, s) => pace(g) / (1 + ((g.opt.slipstream || 0) / 100) * ((s.ride || 0) / BUILD));
+  // Who can crash and be crashed into. Without that danger there's no slipstream either.
+  const solid = (c, { p, s }) => c.g.t >= s.safe && !until(c, 'ghost', p.id);
+
   // A clear spot with room to run, as far from the other heads as a few tries can find.
   function appear(c, p) {
     const g = c.g,
@@ -107,7 +132,9 @@ module.exports = ({
       if (!best || room > best.room) best = { room, body, dir };
     }
     if (!best) return; // packed: try again next move
-    g.s[p.id] = { body: best.body, dir: best.dir, turns: [], grow: 0, safe: g.t + SAFE, back: 0 };
+    // wait: ms until the next move, together with whoever isn't in a slipstream. n: moves made. came: when the head got to where it is
+    const s = { body: best.body, dir: best.dir, turns: [], grow: 0, safe: g.t + SAFE, back: 0 };
+    g.s[p.id] = Object.assign(s, { wait: g.wait, n: 0, came: g.t, ride: 0, side: 0, rides: 0 });
   }
   function drop(g, kind, spot) {
     const full = new Set([...g.food.map(f => f.i), ...Object.values(g.s).flatMap(s => s.body)]);
@@ -123,7 +150,7 @@ module.exports = ({
     const g = c.g;
     if (g.n >= ROUNDS) return c.finish();
     g.n++;
-    Object.assign(g, { t: 0, since: 0, moves: 0, s: {}, food: [], gain: {}, gold: GOLD_EVERY, best: null });
+    Object.assign(g, { t: 0, wait: pace(g), moves: 0, s: {}, food: [], gain: {}, gold: GOLD_EVERY, best: null });
     for (const p of c.here) appear(c, p);
     while (g.food.length < c.here.length + 3) drop(g, 'food');
     enter(c, 'ready', 3);
@@ -151,13 +178,50 @@ module.exports = ({
     s.body.filter((_, k) => k % 2 === 0).forEach(i => drop(c.g, 'food', i));
     Object.assign(s, { body: [], turns: [], back: c.g.t + BACK });
   }
-  function move(c) {
+  // Is my head inside o? With their own times, two snakes hardly ever move at the same moment, so what used to be "at once" is now "about
+  // at once", and it has to come to the same as when everybody moves together. Returns { by: who gets the points, or null }.
+  function ranInto(g, me, o) {
+    const k = o.s.body.indexOf(me.s.body[0], o === me ? 1 : 0);
+    if (k < 0) return null;
+    if (o === me) return { by: null };
+    const facing = me.s.dir[0] * o.s.dir[0] + me.s.dir[1] * o.s.dir[1] < 0;
+    // The end of a tail that's gone before my head is really there
+    if (k && k === o.s.body.length - 1 && !o.s.grow && o.s.wait < paceOf(g, me.s) - 1) return null;
+    if (k > 1 || (k && !facing)) return { by: o.p };
+    // Head-on is nobody's fault: from opposite sides, or into the same cell within half a move. Otherwise it's whoever came later.
+    const later = (me.s.came - o.s.came) * 1000,
+      half = pace(g) / 2;
+    if (facing || Math.abs(later) < half) return { by: null };
+    return later < 0 ? null : { by: o.p };
+  }
+  // On which sides of my head is a body? 1: left, 2: right. Not a head, so of two side by side the one behind catches up.
+  function beside(c, me, all) {
+    const [dx, dy] = me.s.dir;
+    if (!solid(c, me)) return 0;
+    return [
+      [dy, -dx],
+      [-dy, dx],
+    ].reduce((sides, way, i) => {
+      const there = ahead(c.g, me.s.body[0], way);
+      return all.some(o => solid(c, o) && o.s.body.indexOf(there, 1) > 0) ? sides + i + 1 : sides;
+    }, 0);
+  }
+  // It builds up and fades one step a move, so that a gap or a corner isn't a jolt.
+  function drift(s, sides) {
+    s.ride = Math.max(0, Math.min(BUILD, (s.ride || 0) + (sides ? 1 : -1)));
+    if (sides || !s.ride) s.side = sides;
+    if (!s.ride) s.told = false;
+    if (s.ride < TELL || s.told) return;
+    s.told = true;
+    s.rides = (s.rides || 0) + 1;
+  }
+  // movers: whose time has come. Without it: everybody.
+  function move(c, movers = alive(c)) {
     const g = c.g,
       all = alive(c),
-      solid = ({ p, s }) => g.t >= s.safe && !until(c, 'ghost', p.id),
       crashed = [];
     let sound = 0;
-    for (const { p, s } of all) {
+    for (const { p, s } of movers) {
       s.dir = s.turns.shift() || s.dir;
       const next = ahead(g, s.body[0], s.dir);
       if (next === null) {
@@ -165,6 +229,8 @@ module.exports = ({
         continue;
       }
       s.body.unshift(next);
+      s.came = g.t;
+      s.n = (s.n || 0) + 1;
       const bite = g.food.findIndex(f => f.i === next);
       if (bite >= 0) {
         const [{ kind }] = g.food.splice(bite, 1);
@@ -175,12 +241,15 @@ module.exports = ({
       if (s.grow) s.grow--;
       else s.body.pop();
     }
-    // Everybody has moved: whose head is inside somebody?
+    // They have moved: whose head is inside somebody?
     for (const me of all) {
-      if (!solid(me) || crashed.some(x => x.p === me.p)) continue;
-      const head = me.s.body[0],
-        into = all.find(o => (o === me ? o.s.body.indexOf(head, 1) > 0 : solid(o) && o.s.body.includes(head)));
-      if (into) crashed.push({ ...me, by: into === me || into.s.body[0] === head ? null : into.p }); // head-on: nobody's fault
+      if (!solid(c, me) || crashed.some(x => x.p === me.p)) continue;
+      for (const o of all) {
+        const hit = (o === me || solid(c, o)) && ranInto(g, me, o);
+        if (!hit) continue;
+        crashed.push({ ...me, by: hit.by });
+        break;
+      }
     }
     for (const { p, s, by } of crashed) {
       die(c, p, s);
@@ -188,6 +257,10 @@ module.exports = ({
       if (!by) continue;
       award(c, g.gain, by.id, POINTS.crash);
       note(c, 'ko', by.id, p.id);
+    }
+    if (g.opt.slipstream) {
+      const left = alive(c);
+      for (const me of movers) if (me.s.body.length) drift(me.s, beside(c, me, left));
     }
     // Keep the pit stocked.
     g.food = g.food.filter(f => !f.till || f.till > g.t);
@@ -204,33 +277,64 @@ module.exports = ({
       const s = g.s[p.id];
       if (!s || (!s.body.length && g.t >= s.back)) appear(c, p);
     }
-    g.moves++;
     return sound;
   }
   const pack = cells => cells.map(i => i.toString(36).padStart(2, '0')).join('');
-  exports.frame = (c, dt) => {
+  // The next of all moves that are due within left ms: time goes on until then. Returns how much is left after it, or null if there's none.
+  // g.wait is everybody's beat. It also brings back who crashed when nobody is there to move.
+  const NOW = 0.01; // ms: rounding
+  function next(c, left, heard) {
     const g = c.g,
-      ms = SPEEDS[g.opt.speed].ms;
+      all = alive(c),
+      wait = Math.min(g.wait, ...all.map(({ s }) => s.wait)),
+      step = Math.max(0, Math.min(wait, left));
+    g.t += step / 1000;
+    g.wait -= step;
+    for (const { s } of all) s.wait -= step;
+    if (wait > left) return null;
+    const movers = all.filter(({ s }) => s.wait < NOW);
+    if (g.wait < NOW) {
+      g.wait += pace(g);
+      g.moves++;
+    }
+    heard(move(c, movers));
+    for (const { s } of movers) s.wait += paceOf(g, s);
+    return left - step;
+  }
+  exports.frame = (c, dt) => {
+    const g = c.g;
     if (g.phase !== 'ready' && g.phase !== 'play') return null;
     let sound = 0,
       moved = g.phase === 'ready';
     if (g.phase === 'play') {
-      g.t += dt;
-      g.since += dt * 1000;
-      while (g.since >= ms) {
-        g.since -= ms;
-        sound = Math.max(sound, move(c));
+      // A game that was saved before snakes had their own time
+      g.wait ??= pace(g) - (g.since || 0);
+      for (const { s } of alive(c)) s.wait ??= g.wait;
+      const heard = h => {
+        sound = Math.max(sound, h);
         moved = true;
-      }
+      };
+      for (let left = dt * 1000; left !== null;) left = next(c, left, heard);
     }
     if (!moved) return null; // the TV is still gliding through the last one
     return {
       h: sound,
-      ms: g.phase === 'ready' ? 0 : ms,
-      n: g.moves,
       food: pack(g.food.map(f => f.i)),
       gold: g.food.filter(f => f.kind === 'gold').map(f => f.i),
-      s: alive(c).map(({ p, s }) => [p.id, pack(s.body), g.t < s.safe || until(c, 'ghost', p.id) ? 1 : 0]),
+      // who, where, can't be hurt, moves made, ms for this one, how much of a slipstream (0 to 1), on which side (1: left, 2: right, 3: both)
+      s: alive(c).map(me => {
+        const { p, s } = me,
+          ride = s.ride || 0;
+        return [
+          p.id,
+          pack(s.body),
+          solid(c, me) ? 0 : 1,
+          s.n || 0,
+          Math.round(paceOf(g, s)),
+          +(ride / BUILD).toFixed(2),
+          s.side || 0,
+        ];
+      }),
     };
   };
   exports.action = (c, p, a) => {
@@ -274,7 +378,7 @@ module.exports = ({
       kicker,
       arena: true,
       count: g.phase === 'ready',
-      snake: { w: W, h: H, walls: g.opt.edges === 'walls' },
+      snake: { w: W, h: H, walls: g.opt.edges === 'walls', slip: g.opt.slipstream > 0 },
       who: c.players.map(p => ({ id: p.id, ...who(p) })),
       chips: chips(c, c.players, p => g.s[p.id] && g.s[p.id].body.length).map((chip, i) => ({
         ...chip,
@@ -300,9 +404,9 @@ module.exports = ({
         note: g.n < ROUNDS ? say('One more round!') : '',
       };
     if (s && !s.body.length) return { title: say('Crunch!'), note: say('You’ll be back in a moment.') };
-    return { swipe: { color: p.color } };
+    return { swipe: { color: p.color }, buzz: (s && s.rides) || undefined };
   };
-  exports._ = { W, H, move, cell, SPEEDS };
+  exports._ = { W, H, move, cell, SPEEDS, SLIP, BUILD };
 
   // ---- the shop
   exports.sells = [

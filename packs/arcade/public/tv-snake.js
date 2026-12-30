@@ -1,4 +1,4 @@
-// Snake Pit on the TV. Moves arrive about 8 times a second; in between, heads and tails glide to the next cell.
+// Snake Pit on the TV. Each snake moves about 8 times a second, when its own time has come; in between, heads and tails glide to the next cell.
 function snakeCells(packed) {
   var cells = [],
     i;
@@ -13,7 +13,7 @@ function prepSnake(z) {
     x,
     i,
     j,
-    R = { w: z.w, h: z.h, s: s, ox: (960 - z.w * s) / 2, oy: (540 - z.h * s) / 2, cv: cv, was: {} };
+    R = { w: z.w, h: z.h, s: s, ox: (960 - z.w * s) / 2, oy: (540 - z.h * s) / 2, cv: cv, was: {}, at: {} };
   cv.width = 960;
   cv.height = 540;
   x = cv.getContext('2d');
@@ -37,7 +37,6 @@ function paintSnakes(A) {
     x = A.x,
     s = R.s,
     now = Date.now(),
-    q = B.ms ? Math.min(1, (now - A.at) / B.ms) : 1, // how far into this move we are
     gold = B.gold,
     i;
   function center(c) {
@@ -48,6 +47,13 @@ function paintSnakes(A) {
   }
   function between(a, b, t) {
     return near(a, b) ? [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t] : b;
+  }
+  // Which way it goes: [1, 0] is right. Across an open edge the cells are far apart, the other way around.
+  function ahead(a, b) {
+    var dx = b[0] - a[0],
+      dy = b[1] - a[1],
+      way = near(a, b) ? 1 : -1;
+    return Math.abs(dx) > Math.abs(dy) ? [dx > 0 ? way : -way, 0] : [0, dy > 0 ? way : -way];
   }
   x.drawImage(R.cv, 0, 0);
   snakeCells(B.food).forEach(function (c) {
@@ -64,6 +70,7 @@ function paintSnakes(A) {
       cells = snakeCells(snake[1]).map(center),
       tail = R.was[snake[0]], // the cell this snake's tail just left
       n = cells.length,
+      q = Math.min(1, (now - (R.at[snake[0]] || 0)) / snake[4]), // how far into its move it is
       head,
       end;
     if (!w || !n) return;
@@ -80,6 +87,7 @@ function paintSnakes(A) {
       else x.moveTo(cells[i][0], cells[i][1]);
     x.lineTo(end[0] + 0.1, end[1]); // the last bit of tail, still catching up
     x.stroke();
+    if (snake[5] && n > 1) paintSlip(x, head, ahead(cells[1], cells[0]), s, snake[5], snake[6], now);
     x.fillStyle = w.color;
     x.strokeStyle = '#fff';
     x.lineWidth = 2;
@@ -99,15 +107,47 @@ function paintSnakes(A) {
   paintCount(A, true);
 }
 
-// Remember where each tail was, so it can glide too.
+// In a slipstream: streaks that fly back along the side where the other body is. Only a few plain lines, for old TVs.
+// much: 0 to 1. sides: 1 is left, 2 right, 3 both
+function paintSlip(x, head, way, s, much, sides, now) {
+  var side, k, back, X, Y;
+  x.lineCap = 'round';
+  for (side = 1; side <= 2; side++) {
+    if (!(sides & side)) continue;
+    X = head[0] + way[1] * (side === 1 ? 1 : -1) * s * 0.5; // on the line between the two
+    Y = head[1] - way[0] * (side === 1 ? 1 : -1) * s * 0.5;
+    x.globalAlpha = 0.45 * much;
+    x.strokeStyle = 'var(--accent)';
+    x.lineWidth = s * 0.3;
+    x.beginPath();
+    x.moveTo(X + way[0] * s * 0.4, Y + way[1] * s * 0.4);
+    x.lineTo(X - way[0] * s * 1.8 * much, Y - way[1] * s * 1.8 * much);
+    x.stroke();
+    x.strokeStyle = '#fff';
+    x.lineWidth = s * 0.13;
+    for (k = 0; k < 3; k++) {
+      back = (now / 260 + k / 3) % 1; // 0 at the head, 1 where it's gone
+      x.globalAlpha = much * (1 - back);
+      x.beginPath();
+      x.moveTo(X + way[0] * s * (0.6 - back * 2.6), Y + way[1] * s * (0.6 - back * 2.6));
+      x.lineTo(X - way[0] * s * back * 2.6, Y - way[1] * s * back * 2.6);
+      x.stroke();
+    }
+  }
+  x.globalAlpha = 1;
+}
+
+// Which snakes have moved: when, and where their tails were, so they can glide too.
 function snakeMoved(R, before, after) {
-  R.was = {};
   if (!before) return;
   before.s.forEach(function (old) {
     var now = after.s.filter(function (n) {
         return n[0] === old[0];
       })[0],
       last = parseInt(old[1].slice(-2), 36);
+    if (now && now[3] === old[3]) return; // it's still on its way
+    delete R.was[old[0]];
+    R.at[old[0]] = now ? Date.now() : 0; // one that's new is just there
     if (now && now[1].length === old[1].length)
       R.was[old[0]] = [R.ox + ((last % R.w) + 0.5) * R.s, R.oy + (Math.floor(last / R.w) + 0.5) * R.s];
   });

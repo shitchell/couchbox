@@ -359,7 +359,7 @@ for (const bad of [
 // ---- what's wrong is said in words
 for (const [file, ...said] of [
   [{ snek: {} }, 'there’s no game called "snek"'],
-  [{ snake: { sped: {} } }, 'snake has no option "sped" (it has speed, edges)'],
+  [{ snake: { sped: {} } }, 'snake has no option "sped" (it has speed, edges, slipstream)'],
   [{ snake: { speed: { default: 'warp' } } }, 'snake.speed can’t be "warp", only one of chill, normal, fast'],
   [{ brew: { spill: { default: 4 } } }, 'brew.spill can’t be 4, only a number from 1 to 9, in steps of 2'],
   [{ snake: { speed: { hide: true } } }, 'snake.speed has "hide", which means nothing'],
