@@ -14,6 +14,8 @@ const {
     votersFor,
     valid,
     note,
+    num,
+    excused,
   } = require('./lib'),
   { pick } = require('./items'),
   { tvLang } = require('./people'),
@@ -32,7 +34,7 @@ exports.rules = [
 ];
 exports.scoring = [
   { n: '+500', what: say('catching the odd one') },
-  { n: '+500', what: say('the odd one: everyone fooled') },
+  { n: '+500', what: say('the odd one: for each one fooled') },
 ];
 exports.thumb = 'type';
 exports.shot = true;
@@ -103,6 +105,8 @@ exports.round = c =>
   );
 const shown = (g, text) => say.from('oddone', g.item, text);
 exports.showing = c => (['write', 'vote', 'reveal'].includes(c.g.phase) ? [c.g.item] : []);
+// Not a small child who couldn't answer: they're never the odd one, so a vote for them would be wasted.
+const suspects = c => c.players.filter(p => c.g.ans[p.id] || p.id === c.g.odd || !excused(c, p));
 exports.tv = c => {
   const g = c.g,
     k = say('Round {n} of {total}', { n: g.n, total: ROUNDS });
@@ -112,14 +116,17 @@ exports.tv = c => {
       kicker: k,
       title: say('Answer the question on your phone'),
       note: say('Don’t read it out loud. Somebody’s is different!'),
-      chips: chips(c, c.players, p => g.ans[p.id]),
+      chips: chips(c, c.players, p => g.ans[p.id] || excused(c, p)),
     };
-  const rev = g.phase === 'reveal';
+  const rev = g.phase === 'reveal',
+    { name } = c.byId(g.odd),
+    found = votersFor(c, g.votes, g.odd).length,
+    fooled = Object.keys(g.votes).filter(id => id !== g.odd).length - found;
   return {
     kicker: rev ? k : say.join('  ·  ', k, say('Who got a different question?')),
     title: shown(g, g.real),
     reveal: rev,
-    options: c.players.map(p => ({
+    options: suspects(c).map(p => ({
       text: g.ans[p.id] || say('(no answer)'),
       by:
         rev && p.id === g.odd
@@ -132,6 +139,13 @@ exports.tv = c => {
           }
         : {}),
     })),
+    note: rev
+      ? say.join(
+          '  ·  ',
+          found ? say('Found the odd one: +500') : '',
+          fooled ? say('{name} fooled {n}: +{points}', { name, n: fooled, points: num(fooled * 500) }) : ''
+        )
+      : null,
     chips: rev ? null : chips(c, c.players, p => g.votes[p.id]),
   };
 };
@@ -147,7 +161,10 @@ exports.phone = (c, p) => {
           input: { key: 'odd' + g.n + p.id, max: MAX, placeholder: say('Your answer') },
         };
   if (g.phase === 'reveal')
-    return { title: g.gain[p.id] ? '+' + g.gain[p.id] : say('No points this time'), note: say('Look at the TV!') };
+    return {
+      title: g.gain[p.id] ? '+' + g.gain[p.id] : say('No points this time'),
+      note: p.id === g.odd ? say('You were the odd one out!') : say('Look at the TV!'),
+    };
   if (g.votes[p.id]) return { title: say('Vote is in!'), note: say('Keep arguing.') };
   // Same layout for everyone, so a glance at a phone gives nothing away. The question is in the TV's language, or it couldn't be
   // compared. Bots see the TV in English.
@@ -156,6 +173,8 @@ exports.phone = (c, p) => {
     note: say('You were asked: {question} Compare that with the TV!', {
       question: say.in(p.bot ? 'en' : tvLang(c), mine),
     }),
-    options: c.players.map((x, i) => ({ label: x.name, pick: i, q: g.n, mine: x === p })),
+    options: c.players
+      .map((x, i) => ({ label: x.name, pick: i, q: g.n, mine: x === p }))
+      .filter(o => suspects(c).includes(c.players[o.pick])),
   };
 };

@@ -71,6 +71,18 @@ for (const [game, most] of Object.entries(MOST)) {
       controls.forEach(k => pressed.add(k));
       if (v.silly) assert.equal(v.title, 'Tap it!');
       assert(g.picker !== id && g.odd !== id && g.about !== id, game + ' picked them for something to read');
+      if (game === 'mindreader' && g.order)
+        assert(!g.order.includes(id), 'counts a question about them, which never comes');
+      if (game === 'telephone' && g.chains)
+        assert(
+          !g.chains.flat().some(e => e.by === id && e.t && !e.ours),
+          'the next one has to draw “no idea what that was”'
+        );
+      if (game === 'oddone' && small.view.options)
+        assert(
+          !small.view.options.some(o => o.label === 'Tot'),
+          'people can vote for them, but they’re never the odd one'
+        );
       if (game === 'comeback' && g.matches) assert(!g.matches.some(m => m.ids.includes(id)), 'has to write');
       assert(r.state().screen === 'game');
     }
