@@ -77,6 +77,8 @@ module.exports = ({ rounds, arena, say }) => {
 
 **`c`** is what every function gets: `c.g`; `c.here` (who plays now), `c.players` (also those who left); each has `id`, `name`, `color`, `icon`, `score`; `c.byId(id)`.
 
+**`say('...')`** goes around every text people read, with values as `say('{name} wins', { name })`. For a draft plain English is all it needs. Names, numbers and signs (`'+20'`, `'!'`) go without.
+
 ## The parts
 
 ### rounds({ ... }): rules, 3-2-1, play, reveal, winner
@@ -116,33 +118,35 @@ It also does "Round 2 of 3", "+500" on the phones, and bets on rounds. `played(c
 | `place(c, p, i, n)` | Where person `i` of `n` starts: `{ x, y }`. By itself in a ring |
 | `kinds` | What else there is, by name. Below |
 
-A kind: `{ r: 30, picture: 'apple' }`. Instead of `picture` also `word: 'A'` (or a number), `shape: 'ball' 'box' 'star' 'ring' 'cloud'` with a `color`, or `svg`: a drawing of your own on 100 x 100, facing right. `good: true` and `bad: true` tell bots what to go for. `walls`: `'gone'` (once out of sight), `'bounce'`, `'stop'`, `'wrap'`. `falls: 500` pulls it down. `secs: 5`: gone after that. `solid: true`: people can't walk through it.
+A kind: `{ r: 30, picture: 'apple' }`. Instead of `picture` also `word: 'A'` (or a number), `shape: 'ball' 'box' 'star' 'ring' 'cloud'` with a `color`, or `svg`: a drawing of your own, only what goes inside a 100 x 100 svg, as with `icon`: `'<circle cx="50" cy="50" r="40" fill="#f80"/>'`. Draw it facing right: it's mirrored when it moves left, and never turned. `good: true` and `bad: true` tell bots what to go for. `walls`: `'gone'` (once out of sight), `'bounce'`, `'stop'`, `'wrap'`. `falls: 500` pulls it down. `secs: 5`: gone after that. `solid: true`: people can't walk through it.
 
 | Things | |
 |---|---|
-| `field.add(c, 'apple', { x, y, vx, vy })` | Somewhere free, if you don't say where. Returns it. You can keep your own values on it, and `word: 3` writes something on it |
+| `field.add(c, 'apple', { x, y, vx, vy })` | Somewhere free, if you don't say where. Returns it. `word: 3` writes something on it, `size: 2` makes it bigger. You can keep your own values on it too, under other names than `id kind x y vx vy born gone size faint word turns` |
 | `field.drop(c, 'apple', 300)` | From above, falling |
 | `field.cross(c, 'car', 300)` | From one side to the other |
-| `field.every(c, 'word', 1.5)` | True about every 1.5 seconds. A different word for each use |
-| `field.things(c, 'apple')`, `field.people(c)` | Lists. `o.gone = true` takes a thing away |
+| `field.every(c, 'word', 1.5)` | True at the start of a round, and then about every 1.5 seconds. A different word for each use |
+| `field.things(c, 'apple')`, `field.people(c)` | Lists. `o.gone = true` takes a thing away, at once. `o.kind = 'thief'` turns it into another kind |
 | `field.on(c, o)` | Who stands on it, for places to be. Give that kind `under: true`, so it's drawn below the people |
 | `field.collect(c, 'apple', (b, o) => ...)` | For each one that somebody touches, and then it's gone |
 | `field.touching(c, o)` | The people who touch it, closest first. `field.touch(a, b)`: do these two? |
 | `field.nearest(list, a)`, `field.far(a, b)` | The closest one (or undefined!), and how far |
-| `field.chase(o, b, 200)`, `flee(o, b, 200)`, `wander(c, o, 150)` | In every step. `head(o, x, y, 200)` goes one way |
+| `field.chase(o, b, 200)`, `flee(o, b, 200)`, `wander(c, o, 150)` | In every step. `head(o, x, y, 200)` goes one way. What flees or wanders needs `walls: 'stop'` or `'bounce'`, or it runs off the field; at a wall it slides along, so it can be cornered |
 | `field.bounce(o, b)` | Off somebody, like a ball |
 | `field.somewhere(c)` | `{ x, y }` where nobody is |
+
+A person `b` has `id` (for `c.byId(b.id)`), `x`, `y`, `vx`, `vy`, and anything you put on it, under other names than `ix iy kick stuck`. `field.begin` starts everybody afresh, so nothing of that lasts longer than a round.
 
 | People | |
 |---|---|
 | `field.score(c, b, 20)` | Points, shown over their head. Also negative, but never below what this round gave |
-| `field.freeze(c, b, 1.5)` | Can't move or be touched, and blinks. 3 seconds at most |
-| `field.push(b, from)` | A bump |
+| `field.freeze(c, b, 1.5)` | Can't move by themselves or be touched, and blinks. 3 seconds at most. They're still in `people()` and `nearest()`: `field.frozen(c, b)` tells |
+| `field.push(b, from)` | A bump, also for who's frozen |
 | `b.ring = true` or a color, `b.size = 1.5`, `b.speed = 700`, `b.faint = true` | How they look and move, until you change it back |
 | `b.holds = 'apple'`, `b.tag = 3` | Carries one of a kind (`null`: nothing). A number under them |
 | `c.g.b[id]` | Somebody by their id. **Undefined when they have left** |
 
-`field.countdown(c, secs)` in every step warns with a large 3, 2, 1 before something happens. `field.backdrop(c, 'lava')` changes the background. `field.sound(c, 'pop')`, `field.burst(c, o, '#ffd23f')` for flying bits, and `field.float(c, o, '+1')` for a number that floats up.
+`field.countdown(c, secs)` in every step warns with a large 3, 2, 1 before something happens. `field.backdrop(c, 'lava')` changes the background. `field.sound(c, 'pop')`, `field.burst(c, o, '#ffd23f')` for flying bits, and `field.float(c, o, '+1')` for a number or sign that floats up.
 
 **Pictures:** apple banana cake sandwich pizzaSlice iceCream cookie cheese egg coin star heart gem gift balloon key ball snowball basket, duck fish shark mouse bee spider frog cat dog chicken, bomb ghost monster fire rock mud cactus stop, tree flower cloud car rocket, crown hat hand bale scarecrow. And the players' icons, white on a `color`: bunny bear paw owl robot alien skull ufo moon sun bolt flame leaf pizza cone note.
 **Sounds:** pop ding boom zap tick crunch whistle quack sad, boing splat honk raspberry spring bonk slideDown slideUp whistleFall, giggle laugh cluck splash thud bump hop toot hooray, and `silly` for a random one.
@@ -380,6 +384,8 @@ module.exports = ({ rounds, arena, say, award }) => {
 - These names in `c.g` are taken by the room: `uid waiting ids phase deadline began banks draft breather ending noClock held asked purse side shop pairs betNews practice few fx`; by `rounds`: `n total step secs gain`; by a field: `t b o due made happened back left`.
 - `begin(c)` runs for every round. What has to last the whole game: `c.g.x = c.g.x || ...`.
 - `...field.parts` comes after `...rounds()`, and your own `input` or `action` after both.
+- **From 1 to 12 people play.** Put out more for more people: `field.every(c, 'x', 2 / (1 + field.people(c).length * 0.3))`, or a limit such as `4 + field.people(c).length`.
+- Bots only know that a kind is good or bad, not when.
 - A field shows 70 things at most. `every()` with a limit is better: `field.things(c, 'x').length < 12`.
 - An arrow function that should return an object needs `({ ... })`, and `begin` shouldn't return a number by accident: that's the seconds.
 - A game with a countdown to a surprise needs `secret: true`.
