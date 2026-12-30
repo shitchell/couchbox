@@ -11,7 +11,7 @@ function choices(o, list, pick) {
       }),
     row = el('div', 'picks' + (o.many ? ' many' : four ? ' four' : ''));
   row.setAttribute('role', 'group');
-  row.setAttribute('aria-label', o.label);
+  if (o.label) row.setAttribute('aria-label', o.label); // not where the heading above says it already
   list.forEach(function (x) {
     var b = btn(
       'ghost' + (x.on ? ' on' : ''),
