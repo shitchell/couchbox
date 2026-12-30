@@ -192,8 +192,8 @@ run(async cleanup => {
     asked.filter(id => !more.includes(id)).sort(),
     'sent what it lacked'
   );
-  await sleep(300);
-  assert.equal(count(memory(one)[bob.me.id]), new Set([...asked, ...more]).size);
+  const both = new Set([...asked, ...more]).size;
+  await until(() => count(memory(one)[bob.me.id]) === both, 'all of it in the file', 5000); // which a busy computer takes longer for
 
   // Restarted, and with phones that send rubbish.
   const kept = memory(one)[bob.me.id];
