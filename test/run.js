@@ -49,6 +49,7 @@ const jobs = [
     'blast',
     'scribble',
     'battle',
+    'battle-skill',
     'themes',
     'net',
     'units',

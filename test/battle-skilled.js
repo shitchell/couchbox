@@ -58,9 +58,13 @@ function seenFrom(s, x, y, far, stuck = [], most = DASHES) {
     const a = (k / RAYS) * 2 * Math.PI,
       dx = Math.cos(a) * STEP,
       dy = Math.sin(a) * STEP;
-    for (let q = 1, X = x + dx, Y = y + dy; q < HITS.length; q++, X += dx, Y += dy) {
-      const i = cellAt(X, Y);
-      if (i < 0 || s.ink[i]) break;
+    ray: for (let q = 1; q < HITS.length; q++) {
+      // In steps of 6: a line is only about 12 thick
+      let i;
+      for (let t = 3 * q - 2; t <= 3 * q; t++) {
+        i = cellAt(x + (dx * t) / 3, y + (dy * t) / 3);
+        if (i < 0 || s.ink[i]) break ray;
+      }
       if (far[i] === Infinity) continue;
       const n = Math.max(0, Math.ceil((far[i] - 20) / DASH)); // a dash more or less by luck
       if (n < dashes) dashes = n;
@@ -144,8 +148,9 @@ function think(v) {
       .filter(q => !v.half || !q.n) // in the very first turn it's one or the other
       .map(q => ({ ...q, ...bestShot(s, q.x, q.y) }))
       .filter(q => q.p > 0.12)
-      .sort((a, b) => b.p - b.n * 0.02 - (a.p - a.n * 0.02));
-    for (const q of from.slice(0, 6)) {
+      .sort((a, b) => b.p - a.p);
+    // The best two after each number of dashes: a worse shot with a way back can be worth more than the best one without
+    for (const q of from.filter((q, i) => from.slice(0, i).filter(o => o.n === q.n).length < 2)) {
       const left = m.s || v.half ? 0 : v.left - q.n,
         back = Math.min(...(left ? reach(s, { ...m, x: q.x, y: q.y }, left) : [q]).map(t => end(t.x, t.y)));
       consider(q.p + stay - back - q.n * 0.01, q.n ? { dash: { m, a: q.a } } : { fire: { from: m, to: q.m } });
@@ -189,7 +194,7 @@ function open(s, x, y) {
   for (let k = 0; k < RAYS; k++) {
     const a = (k / RAYS) * 2 * Math.PI;
     let seen = true;
-    for (let d = 12; d < SHOT[1] * 0.95; d += 12) {
+    for (let d = 6; d < SHOT[1] * 0.95; d += 6) {
       const i = cellAt(x + Math.cos(a) * d, y + Math.sin(a) * d);
       seen = seen && i >= 0 && !s.ink[i];
       all += hits(d) * d;
