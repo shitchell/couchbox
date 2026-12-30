@@ -18,6 +18,7 @@ const {
   betRound,
 } = require('./lib');
 const { pick } = require('./items'),
+  cast = require('./cast'),
   say = require('./say');
 const PROMPTS = require('./comeback-prompts'),
   MAX = 80,
@@ -41,14 +42,20 @@ function setup(c) {
     o = shuffle([waitFor(c), c.here, c.players].find((l, i) => l.length > 2 || i === 2).map(p => p.id));
   const mk = ids => {
     const others = c.players.filter(p => !ids.includes(p.id)),
-      item = pick(c, PROMPTS),
-      who = others.length ? shuffle(others)[0].name : 'Santa';
+      [about = null] = shuffle(others), // who {P} is
+      who = about ? about.name : 'Santa',
+      item = pick(
+        c,
+        PROMPTS.filter(x => cast.works(c, x, [], about))
+      ),
+      people = cast.draw(c, item, [], about).asked;
     return {
       ids,
       ans: {},
       votes: {},
       item,
       who,
+      people,
       prompt: item.replace('{P}', () => who), // in English, for the key
     };
   };
@@ -56,7 +63,8 @@ function setup(c) {
   g.i = -1;
   enter(c, 'write', g.round < 3 ? 100 : 60);
 }
-const prompt = m => (m.who ? say.from('comeback', m.item, m.item, { P: m.who }) : m.prompt); // older rooms have no who
+const prompt = (c, m) =>
+  m.who ? say.from('comeback', m.item, m.item, { P: m.who, ...cast.names(c, m.people) }) : m.prompt; // older rooms have no who
 const todo = (c, p) => c.g.matches.find(m => m.ids.includes(p.id) && !m.ans[p.id]);
 const voters = (c, m) => (c.g.round < 3 ? c.players.filter(p => !m.ids.includes(p.id)) : c.players);
 function next(c) {
@@ -145,7 +153,7 @@ exports.tv = c => {
   if (g.phase === 'write')
     return {
       kicker: k,
-      title: g.round < 3 ? say('Answer the prompts on your phone!') : prompt(g.matches[0]),
+      title: g.round < 3 ? say('Answer the prompts on your phone!') : prompt(c, g.matches[0]),
       note: say('Be funny. Or at least be fast.'),
       chips: chips(c, c.players, p => !todo(c, p)),
     };
@@ -155,7 +163,7 @@ exports.tv = c => {
     top = rev ? Math.max(0, ...Object.values(m.gain)) : 0;
   return {
     kicker: k,
-    title: prompt(m),
+    title: prompt(c, m),
     reveal: rev,
     options: m.ids.map(id => ({
       text: m.ans[id] || DULL,
@@ -176,7 +184,7 @@ exports.phone = (c, p) => {
   if (g.phase === 'write') {
     const m = todo(c, p);
     return m
-      ? { title: prompt(m), input: { key: key(c, m), max: MAX, placeholder: say('Your funniest answer') } }
+      ? { title: prompt(c, m), input: { key: key(c, m), max: MAX, placeholder: say('Your funniest answer') } }
       : { title: say('Nice.'), note: say('Waiting for the slowpokes…') };
   }
   if (g.phase === 'scores') return { title: say('Next round coming up'), note: say('Look at the TV!') };
@@ -185,7 +193,7 @@ exports.phone = (c, p) => {
   if (!voters(c, m).includes(p)) return { title: say('Your answer is up!'), note: say('Act natural.') };
   if (p.id in m.votes) return { title: say('Vote is in!'), note: say('Look at the TV!') };
   return {
-    title: prompt(m),
+    title: prompt(c, m),
     options: m.ids.map((id, i) => ({ label: m.ans[id] || DULL, pick: i, mine: id === p.id || !m.ans[id] })),
   };
 };

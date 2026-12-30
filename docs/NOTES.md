@@ -13,6 +13,7 @@ What's next: [TODO.md](TODO.md). What words mean: [GLOSSARY.md](GLOSSARY.md). Wh
 | `packs/cards/` | Points Poker: `games/poker.js` has the poker kinds, and `lib/` blackjack, the chips they share (`table.js`), what cards are worth and the bots |
 | `games/quick.js`, `public/clock.js` | Who pressed first, whatever their connection (see Who was quickest) |
 | `games/items.js` | Which question comes next: never twice in a game, and rarely one that people here have seen |
+| `games/cast.js` | Who `{P}`, `{O}` and `{A}` are in a question. How to use them: [PACKS.md](PACKS.md#people-in-a-question). A game that wants them: `people: true` in `POOLS`, `works` before it picks and `draw` after |
 | `games/pools.js` | The kinds of questions: where they are, how a line is read, and adding those of packs |
 | `games/say.js`, `games/lang/` | Putting every text in the reader's language, and the translations |
 | `games/people.js`, `labels.js` | Where players are from and what they read, and which questions that rules out |

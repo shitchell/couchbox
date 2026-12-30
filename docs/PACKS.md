@@ -43,7 +43,24 @@ One person picks what's true for them, and the others guess. The best moment is 
 - **Things people are half-seriously loyal to are great**: which way the toilet paper goes, the one good spoon, foods that mustn't touch. Be fond of it: everybody has one, and nobody is odd for theirs.
 - **Two or three answers are fine** when there are no more sensible ones. Or add a ridiculous one, for those who like to be silly: the toilet paper is *on the floor*. With fewer answers a right guess gives fewer points.
 - **One or two bright words** paint a picture: *the last, slightly burnt cookie*. Not in every question, or it becomes a habit.
+- **People as answers** get a laugh every time: *Stuck in a tiny elevator, {P} would like to be with* `|{O}|{O}|{O}|{O}`. Let it flatter whoever comes up, or tease them about something they laugh at themselves. Nothing about looks, money, love, or who is liked less. See [People in a question](#people-in-a-question).
 - About a person and not a thing, with a story behind each answer. All believable, and none that hurts.
+
+### People in a question
+
+In `mindreader.txt` and `comeback.txt`, in the question as well as in the answers:
+
+| Word | Who |
+|---|---|
+| `{P}` | The one it's about. In Comeback somebody who isn't answering |
+| `{O}` | Somebody else, at random |
+| `{A}` | Anybody at random. The one it's about too, unless `{P}` is in there as well |
+
+- Each `{O}` and `{A}` is somebody new. For the same person twice give them a number: `{O1} borrows {P}'s car|{O1} drives|{P} drives`.
+- People who sit out or only watch can come up too.
+- When there aren't enough people, those answers fall away. With fewer than two answers left the question isn't asked. So `{O}|{O}|{O}|{O}` is *up to four*.
+- Any other word in curly brackets is a mistake, and the check says so.
+- Translations need the same words in the same answers.
 
 A category can be one that exists, or your own. Check facts before you write them down: somebody will argue.
 
