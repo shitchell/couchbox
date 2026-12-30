@@ -19,6 +19,8 @@ module.exports = {
   'Don’t run into anybody. You’d be out for 3 seconds': 'Huwag bumangga sa iba. 3 segundo kang wala',
   'Out on one side, back in on the other': 'Labas sa isang gilid, pasok sa kabila',
   'Stay away from the walls, too': 'Umiwas din sa mga pader',
+  'You’re faster right beside a body, even your own': 'Mas mabilis ka sa tabi ng katawan ng ahas, pati ng sa ’yo',
+  'Faster beside a body': 'Mas mabilis sa tabi ng katawan',
   'a bite': 'bawat kagat',
   gold: 'ginto',
   'they crash into you': 'bumangga sila sa ’yo',

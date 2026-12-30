@@ -115,6 +115,7 @@ PAINTERS.crab = {
 
 - `tv*.js` is loaded by the TV, `play*.js` by phones (`CONTROLS.dig = { form: ... }`), any other `.js` by both. The same goes for styles, `tv*.css` and `play*.css`. That happens when a game of the pack begins, while the rules are up.
 - They can use everything that our own scripts in `public/` have, such as `el`, `put`, `T`, `stamp` and `burst`. What's in yours is yours alone: two packs can both have a `prep`. Only what you put into `PAINTERS`, `SCREENS`, `DEMOS` or `CONTROLS` is seen by others.
+- What a script for both pages has for `tv*.js` and `play*.js` goes on `window`, under a name that says whose it is: `window.crabShell = { paint: paint };`. None of a pack's screens and controls are used before all its scripts are here, so the order doesn't matter as long as you ask for `crabShell` when you draw and not while loading.
 - The TV may be from 2017: no `const`, no `=>`. The check says so. In styles no `gap`, `grid` or `clamp()`.
 - Styles are for the whole page, so name them after your game: `.crab-pit`, not `.pit`.
 - Colors and sizes such as `var(--accent)` are in `public/vars.css`, and work in a script too.
@@ -132,11 +133,11 @@ SCREENS.shells = {
 };
 ```
 
-What else it can have is in `public/tv-moving.js`.
+What else it can have is in `public/tv-moving.js`. A picture that should be as tall as there's room gets the class `fits`, and `fitPicture(m)` once it's in `m`; a canvas is square then.
 
 What a painter or a control has to be is described on top of `public/tv-arena.js` and in [Controls to reuse](NOTES.md#controls-to-reuse).
 
-**Bots and tests** can't press a control of yours unless the game says how: `answers: { dig: (value, { act }) => act({ dig: value.spot }) }`, with what `phone()` gave as `dig` for `value`, or `dig: null` if it's only to look at.
+**Bots and tests** can't press a control of yours unless the game says how: `answers: { dig: (value, { act }) => act({ dig: value.spot }) }`, with what `phone()` gave as `dig` for `value`, or `dig: null` if it's only to look at. When it's only to look at now and then, such as while others have their turn, `onlyToSee: (c, p, view) => ['dig']` says so, and a small child's phone gets something to press meanwhile.
 
 **Bots** play a game they don't know at random. To teach them, the game has `brain: ({ clock, between }) => ({ steers: b => !!b.v.tap, steer: b => ({ tap: 1 }) })`; `packs/playground/lib/tag-bot.js` is a short one, and `bots/player.js` says what they can have.
 

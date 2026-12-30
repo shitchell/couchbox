@@ -81,6 +81,16 @@ browserTest(
     }
     await shot(tv, 'snake');
     await shot(phone, 'snake-phone');
+    // A slipstream buzzes, once for each, and leaves the pad under the thumb alone.
+    const buzzes = await phone.evaluate(() => {
+      const list = [],
+        pad = document.querySelector('.swipe'),
+        v = JSON.parse(JSON.stringify(latest.v));
+      Object.defineProperty(navigator, 'vibrate', { configurable: true, value: ms => list.push(ms) });
+      for (const buzz of [undefined, 1, 1, 2, undefined, 1]) draw({ ...v, buzz });
+      return [list.length, pad === document.querySelector('.swipe')];
+    });
+    assert.deepEqual(buzzes, [3, true]);
   },
   { env: { BETS: '0' } }
 );

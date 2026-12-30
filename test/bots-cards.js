@@ -1,13 +1,15 @@
 // The bots' decisions in Points Poker, Brain Freeze, Pin Drop and Mind Reader, without a server.
 const { assert, run } = require('./helpers'),
-  { KINDS } = require('../games/poker')._,
+  { games } = require('../games'),
+  { KINDS } = games.poker._,
   bank = require('../games/trivia-questions'),
-  { score } = require('../games/cards'),
-  { strength, swaps } = require('../bots/holdings'),
-  poker = require('../bots/brains/poker'),
-  blackjack = require('../bots/blackjack'),
+  { score } = require('../packs/cards/lib/cards'),
+  { strength, swaps } = require('../packs/cards/lib/holdings'),
   trivia = require('../bots/brains/trivia'),
-  pin = require('../bots/brains/pin'),
+  kit = require('../bots/kit'),
+  poker = games.poker.brain(kit),
+  blackjack = require('../packs/cards/lib/blackjack-moves'),
+  pin = games.pin.brain(kit),
   mind = require('../bots/brains/mindreader');
 const H = s => s.split(' ').filter(Boolean);
 // Always the same "random" numbers.
@@ -90,7 +92,7 @@ function pokerTest() {
           turn: { k: '1.4', owes: 300, high: 3000, pot: 3100, min: 300, max: 300, bb: 50, raise: false },
         },
       },
-      board: { v: { kicker: 'Texas Hold’em  ·  Hand 1 of 6', poker: { seats } } },
+      board: { v: { kicker: 'Texas Hold’em  ·  Hand 1 of 6', poker: { board: H('Ah Kd Qs'), seats } } },
       me: { name: 'Bot Ada' },
       mem: {},
       skill: 0.95,
@@ -218,7 +220,7 @@ function pinTest() {
   assert.deepEqual(spots('Where was this photo taken?', { photo: '/geo/p-1.jpg' }), [[7, 8]]);
   assert.equal(find(area, 'Where is Nowhere?', { note: '(park)' }), null);
   assert.equal(find(null, 'Where is Elm Street?', {}), null);
-  assert.equal(pin._.loadArea('../../package'), null);
+  assert.equal(kit.area('../../package'), null);
   const target = { spots: [[8000, -8000]], famous: false },
     off = skill => {
       let sum = 0;

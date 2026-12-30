@@ -1,0 +1,35 @@
+/* Pin Drop on the TV: the map or photo on the left, and the words next to it. */
+.map {
+  flex: none;
+  border-radius: var(--frame-radius);
+}
+.photo {
+  flex: none;
+  width: 58vw;
+  background: var(--night) center no-repeat;
+  background-size: contain;
+  border-radius: var(--frame-radius);
+}
+.words {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-left: var(--frame-space-6);
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+.words .title {
+  font-size: var(--tv-text-6);
+}
+.words .title.long {
+  font-size: var(--tv-text-5);
+}
+.words .note {
+  font-size: var(--tv-text-2);
+}
+.words .row {
+  width: 100%;
+  font-size: var(--tv-text-3);
+}
+.words .tight .row {
+  font-size: var(--tv-text-2);
+}

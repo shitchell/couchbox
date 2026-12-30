@@ -16,10 +16,10 @@ const any = k => Math.floor(Math.random() * k);
 const THUMBS = {
   stick: {
     every: 800,
-    move({ dash }) {
+    move({ button }) {
       const a = Math.random() * 6.28,
         push = { t: 'j', x: Math.cos(a), y: Math.sin(a) };
-      return dash ? [push, { t: 'j', d: 1 }] : [push];
+      return button ? [push, { t: 'j', d: 1 }] : [push];
     },
   },
   swipe: {
@@ -37,7 +37,6 @@ const THUMBS = {
 // for a number that's one more each time.
 const ANSWERS = {
   input: ({ key }, { act, name }) => act({ text: name + ' says ' + n++, key }),
-  map: ({ n: round }, { act }) => act({ n: round, pin: [((n * 777) % 8000) - 4000, ((n++ * 1333) % 8000) - 4000] }),
   sling({ k, weapons }, { act }) {
     const a = -Math.PI * Math.random(),
       w = weapons.filter(x => x.left !== 0);
@@ -58,17 +57,6 @@ const ANSWERS = {
       else if (left > 3 && Math.random() < 0.8) act({ k, dash: flick(m) });
       else act({ k, done: 1 });
     }
-  },
-  poker({ turn, stake, draw }, { act }) {
-    const x = Math.random();
-    if (turn)
-      act({
-        k: turn.k,
-        do: x < 0.1 && turn.owes ? 'fold' : x < 0.75 || !turn.raise ? 'call' : 'raise',
-        to: turn.min,
-      });
-    if (stake) act({ k: stake.k, bet: stake.min + Math.floor((x * (stake.max - stake.min)) / 3) });
-    if (draw) act({ swap: [0, 2] });
   },
   // Only a game's own moves, as in blackjack. Others do things to the room.
   buttons(list, { send }) {

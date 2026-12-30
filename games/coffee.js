@@ -8,10 +8,11 @@
 const { W, H, CELL, SIZE, cellAt, middle, dist } = require('./paper');
 const AMOUNTS = { little: 0.2, normal: 0.4, lots: 0.9 }, // how much of all that's below comes each time
   SIDE = 85, // how much further from every side it comes each time, when it does so every round
+  SEEN = 0.01, // a stain only grows if that makes at least so much of the sheet wet, or it's a splash for nothing
   STAIN = [175, 140], // how large a new spill is then, and how much one grows
   SPLASH = 0.35, // how often there's one in the middle too while it comes in from the edges
   FASTER = 0.1, // more each time, as a part of that
-  MOST = 11, // after this many times there's a spill that takes all that's left
+  MOST = 8, // after this many times there's a spill that takes all that's left
   LITTLE = 0.1; // and also when no more of the sheet than this is dry
 // The rim of a round stain: how far it is at angle a, as a part of r. The same formula as stainRim in public/battle-sheet.js.
 const rim = (seed, a) =>
@@ -150,11 +151,9 @@ function spills(stains, n, size, free) {
   const now = stains.map(s => s.slice()),
     steps = [],
     more = size * (1 + FASTER * n);
-  let dry = 0;
-  for (let i = 0; i < SIZE; i += 7) if (!wet(now, ...middle(i))) dry++;
-  if (now.length && (n >= MOST || dry * 7 < SIZE * LITTLE)) {
-    return [rest(now)];
-  }
+  const dry = [];
+  for (let i = 0; i < SIZE; i += 7) if (!wet(now, ...middle(i))) dry.push(middle(i));
+  if (now.length && (n >= MOST || dry.length * 7 < SIZE * LITTLE)) return [rest(now)];
   // One thing at a time at first, later two or three. First only new ones, all over the sheet, later some of them grow too.
   for (let k = 0; k <= Math.floor(n / 3); k++) {
     const at = (n < 2 || Math.random() < 0.6) && spot(now, free);
@@ -163,15 +162,17 @@ function spills(stains, n, size, free) {
       now.push(s);
       steps.push([null, s]);
     } else {
-      // One that isn't growing already
-      const s = pick(now.filter(x => !steps.some(([, after]) => after === x)));
+      // One that isn't growing already, and that people see grow: some lie under others.
+      const grown = s => [...s.slice(0, 3), Math.round(s[3] + STAIN[1] * more), s[4]],
+        shows = s => dry.filter(([x, y]) => inStain(grown(s), x, y)).length * 7 >= SIZE * SEEN,
+        s = pick(now.filter(x => !steps.some(([, after]) => after === x) && shows(x)));
       if (!s) continue;
-      const after = [...s.slice(0, 3), Math.round(s[3] + STAIN[1] * more), s[4]];
+      const after = grown(s);
       steps.push([s, after]);
       now[now.indexOf(s)] = after;
     }
   }
-  return steps;
+  return steps.length ? steps : [rest(now)]; // no room for a new one, and none that can grow
 }
 // Somewhere on free paper that's still dry and not next to another one, or null. Anywhere on the sheet, or in this box.
 function spot(stains, free, [x0, y0, x1, y1] = [20, 20, W - 20, H - 20]) {

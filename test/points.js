@@ -341,7 +341,7 @@ async function rules() {
   {
     // With "Bring 1,000" your phone also says how many of them are on the table.
     const c = { g: { stack: { a: 900 }, bought: { a: 1000 } } };
-    const { has, chipsNote } = require('../games/table');
+    const { has, chipsNote } = require('../games').games.poker._.table;
     assert.equal(has(c, { id: 'a', bank: 50000 }), 49900);
     assert.deepEqual(require('./helpers').english(chipsNote(c, { id: 'a', bank: 50000 })), 'You have 900 on the table');
     assert.equal(chipsNote(c, { id: 'a', bank: 1000 }), '', 'the same number twice');

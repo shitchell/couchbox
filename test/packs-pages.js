@@ -15,15 +15,15 @@ const write = (name, text) => {
   fs.writeFileSync(to + '.new', text);
   fs.renameSync(to + '.new', to);
 };
-// The TV draws the pond in one color, and says how often it was made ready. prep and PADS are names that other scripts may have too.
+// The TV draws the pond in one color, and says how often it was made ready. glide and PADS are names that other scripts may have too.
 const TV_JS = color => `// The pond
 var PADS = '${color}';
-function prep(z) {
+function glide(z) {
   window.ponds = (window.ponds || []).concat(PADS + ' ' + z.deep);
   return { color: PADS };
 }
 PAINTERS.pond = {
-  prep: prep,
+  prep: glide,
   paint: function (A) {
     A.x.fillStyle = A.pond.color;
     A.x.fillRect(0, 0, 960, 540);
@@ -33,7 +33,7 @@ PAINTERS.pond = {
 DEMOS.pond = { secs: 5, start: function () { return {}; }, paint: function (x) { x.fillStyle = 'var(--accent)'; x.fillRect(0, 0, 960, 300); } };
 window.packAt = PACK;
 SCREENS.raft = {
-  show: function (v, m) { put(m, el('div', 'raft', PADS + ' raft ' + v.raft.n)); },
+  show: function (v, m) { put(m, el('div', 'raft', PADS + pondWater.name + v.raft.n)); },
   gone: function () { window.sunk = (window.sunk || []).concat(PADS); },
   frame: function (f) { window.rafting = PADS + (f.at > 0); },
   wide: true
@@ -41,7 +41,7 @@ SCREENS.raft = {
 `;
 const PLAY_JS = word => `
 function form(m, v) {
-  put(m, btn('splash', T('Jump in!') + ' ${word}', function () { act({ jump: v.n }); }));
+  put(m, btn('splash', T('Jump in!') + pondWater.gap + '${word}', function () { act({ jump: v.n }); }));
 }
 CONTROLS.lily = { form: form };
 CONTROLS.fly = { form: function (m, v) { put(m, el('p', 'fly', v)); }, first: true };
@@ -69,6 +69,8 @@ write(
 );
 write('pond/public/tv-pond.js', TV_JS('#00ff00'));
 write('pond/public/play-pond.js', PLAY_JS('one'));
+// Both need this one. PADS isn't what they have.
+write('pond/public/water.js', "var PADS = 'none'; window.pondWater = { name: ' raft ', gap: ' ' };");
 write('pond/public/tv-pond.css', CSS('--accent'));
 write('pond/public/play-pond.css', '.splash { letter-spacing: 7px; }');
 write('pond/public/lang-tl.js', "addWords('tl', { 'Jump in!': 'Talon!' });");
@@ -102,7 +104,7 @@ fs.mkdirSync(path.join(dir, 'pond/public/more'));
     spawnSync('node', ['check-packs.js', path.join(dir, 'pond')], { cwd: ROOT, encoding: 'utf8' }).stdout;
   assert.match(
     check(),
-    /for the TV and phones: lang-tl.js, play-pond.css, play-pond.js, shot-toad.jpg, tv-pond.css, tv-pond.js\n[^]*READY\.$/m
+    /for the TV and phones: lang-tl.js, play-pond.css, play-pond.js, shot-toad.jpg, tv-pond.css, tv-pond.js, water.js\n[^]*READY\.$/m
   );
   write('pond/public/tv-new.js', 'const x = 1;');
   assert.match(check(), /NOT READY:\n- .*tv-new.js is too modern for an old TV/);
@@ -144,6 +146,19 @@ browserTest(
     await until(() => state().players.length, 'Ann');
     await send({ t: 'prefer', id: 'lang', value: 'tl' });
 
+    // ---- a server that knows nothing of a game's scripts, as it's older than they are: the TV says so, and never just stays empty
+    const odd = await tv.evaluate(() => {
+      draw({ kicker: 'x', arena: true, worms: {}, who: [], chips: [] });
+      return [!!arena, $('main').children.length, $('main').querySelectorAll('.later').length];
+    });
+    assert.deepEqual(odd, [false, 2, 2]);
+    // The same for a whole screen of a pack's, such as poker's table
+    const table = await tv.evaluate(() => {
+      draw({ kicker: 'x', shells: { seats: [] }, chips: [] });
+      return $('main').querySelectorAll('.later').length;
+    });
+    assert.equal(table, 2);
+
     // ---- the menu has its icon before any script is here
     await send({ t: 'menu' });
     await soon('the icon', () => phone.$$eval('.gcard svg', l => l.some(e => e.innerHTML.includes('M1 1h9'))));
@@ -173,7 +188,7 @@ browserTest(
     await soon('the pond', async () => (await color(tv)) === GREEN);
     assert.equal(await tv.$('.later'), null);
     // Its names are its own
-    assert.deepEqual(await tv.evaluate(() => [typeof window.PADS, typeof window.PACK, window.prep.toString().includes('PADS')]), ['undefined', 'undefined', false]); // prettier-ignore
+    assert.deepEqual(await tv.evaluate(() => [typeof window.PADS, typeof window.PACK, window.glide.toString().includes('PADS')]), ['undefined', 'undefined', false]); // prettier-ignore
 
     // ---- who comes in the middle of the game
     const [tv2, bob] = [await open(TV, '/tv?c=' + code), await open(PHONE, '/?c=' + code)];
@@ -231,6 +246,36 @@ browserTest(
     failing = false;
     await soon('its raft', async () => (await raft(tv3)) === '#ff0000 raft 2' && !(await tv3.$('.later')));
     await tv3.close();
+    // The same when it's only what that script needs, on a phone too: it waits, and nothing breaks
+    for (const [size, url, what, there] of [
+      [TV, '/tv?c=' + code, '.raft', '#ff0000 raft 2'],
+      [PHONE, '/?c=' + code, '.splash', 'Jump in! two'],
+    ]) {
+      failing = true; // for the other pages too, so not for longer than this
+      const page = await open(size, '/offline.html'),
+        came = [],
+        wrong = [];
+      page.on('pageerror', e => wrong.push(e.message));
+      page.on('requestfinished', r => came.push(r.url()));
+      await page.route('**/water.js', r => (failing ? r.abort() : r.continue()));
+      await page.goto(server.url + url);
+      if (what === '.splash') {
+        await join(page, 'Cy');
+        await page.evaluate(() => window.net.send({ t: 'sit' }));
+      }
+      await soon('its other script', () => came.some(u => /\/(tv|play)-pond\.js$/.test(u)));
+      await soon('it to say so', () => page.$('.later'));
+      await sleep(300);
+      assert.equal(await page.$(what), null);
+      failing = false;
+      await soon(
+        'all of it',
+        async () => (await page.$(what)) && (await page.$eval(what, e => e.textContent)) === there
+      );
+      assert.equal(await page.$('.later'), null);
+      assert.deepEqual(wrong, []);
+      await page.close();
+    }
     await send({ t: 'act', a: { raft: 0 } });
     await soon('the pond again', async () => (await color(tv)) === '255,0,0');
     assert.equal(await sunk(), '#0000ff,#ff0000');

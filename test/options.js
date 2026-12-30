@@ -188,7 +188,7 @@ function room(game, file = {}, id = code()) {
 // ---- options.json: a default, which somebody can still change, and the room remembers that
 {
   const x = room('snake', { snake: { speed: { default: 'chill' } } }).start();
-  assert.deepEqual([x.opt(), x.keys()], [{ speed: 'chill', edges: 'wrap' }, 'speed,edges']);
+  assert.deepEqual([x.opt(), x.keys()], [{ speed: 'chill', edges: 'wrap', slipstream: 25 }, 'speed,edges']);
   x.set('edges', 'walls');
   assert.equal(
     x.start({ snake: { speed: { default: 'fast' } } }).opt().speed,
@@ -351,7 +351,11 @@ for (const bad of [
   { snake: { speed: { default: null } }, rules: [{ set: 5, default: ['a'], why: 5 }] },
 ]) {
   const x = room('snake', bad).start();
-  assert.deepEqual([x.opt(), x.keys()], [{ speed: 'normal', edges: 'wrap' }, 'speed,edges'], JSON.stringify(bad));
+  assert.deepEqual(
+    [x.opt(), x.keys()],
+    [{ speed: 'normal', edges: 'wrap', slipstream: 25 }, 'speed,edges'],
+    JSON.stringify(bad)
+  );
   assert(problems(parts.games).length, 'nobody says what’s wrong with ' + JSON.stringify(bad));
   assert(!problems(parts.games).some(p => p.startsWith('couldn’t be checked')), problems(parts.games).join());
 }
@@ -359,7 +363,7 @@ for (const bad of [
 // ---- what's wrong is said in words
 for (const [file, ...said] of [
   [{ snek: {} }, 'there’s no game called "snek"'],
-  [{ snake: { sped: {} } }, 'snake has no option "sped" (it has speed, edges)'],
+  [{ snake: { sped: {} } }, 'snake has no option "sped" (it has speed, edges, slipstream)'],
   [{ snake: { speed: { default: 'warp' } } }, 'snake.speed can’t be "warp", only one of chill, normal, fast'],
   [{ brew: { spill: { default: 4 } } }, 'brew.spill can’t be 4, only a number from 1 to 9, in steps of 2'],
   [{ snake: { speed: { hide: true } } }, 'snake.speed has "hide", which means nothing'],
@@ -422,14 +426,14 @@ assert.deepEqual(problems(parts.games), []);
   r.join('', { me: x.bob.me });
   assert.deepEqual(r.state().settings, { bets: false });
   ann.say({ t: 'start', game: 'snake' });
-  assert.deepEqual(r.g().opt, { speed: 'chill', edges: 'walls' });
+  assert.deepEqual(r.g().opt, { speed: 'chill', edges: 'walls', slipstream: 25 });
   ann.act({ set: 'speed', v: 'fast' });
   assert.deepEqual(r.state().chosen.snake, { edges: 'walls', speed: 'fast' });
   // A restart while they're choosing: it goes on
   const again = open(x.id, { geo: TOWN }),
     host = again.join('', { me: ann.me });
   host.act({ set: 'edges', v: 'wrap' });
-  assert.deepEqual(again.g().opt, { speed: 'fast', edges: 'wrap' });
+  assert.deepEqual(again.g().opt, { speed: 'fast', edges: 'wrap', slipstream: 25 });
   host.say({ t: 'menu' });
   host.say({ t: 'start', game: 'mindreader' });
   const cats = again.g().opt.cats;

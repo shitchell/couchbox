@@ -19,7 +19,7 @@ function read(v, z) {
     if (kind === 't') wetNow.push(p[0]);
     if (kind === 'l') lines.push([i, ...p]);
     if (kind === 'c') men[i] = { i, w, x: p[0], y: p[1], s: 0, h: 1 };
-    if (kind === 'd') [men[i].x, men[i].y] = p.slice(2);
+    if (kind === 'd') [men[i].x, men[i].y] = p.slice(-2);
     if (kind === 'b') men[i].s = 1;
     if (kind === 'x') men[i].s = 2;
   }

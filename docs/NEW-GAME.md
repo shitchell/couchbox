@@ -81,7 +81,7 @@ All of it is optional, and plain values, so it can be changed in a minute.
 |---|---|
 | `rules` | Up to 4. A text, or `{ text: say('Eat to grow'), pic: 'apple', when }`. `pic`: a name in `public/signs.js` (`pencil`, `vote`, `fast`, `secret`, `crash`...) or any picture or player's icon. Without one it gets a number |
 | `scoring` | What counts, up to 4: `[{ n: '+50', what: say('a bite'), when }]` |
-| `thumb` | What your thumb does, shown on a small phone: `stick` `swipe` `tap` `type` `draw` `pick` `flick` `aim` `map` `cards` |
+| `thumb` | What your thumb does, shown on a small phone: `stick` `both` (a joystick and a button) `swipe` `tap` `type` `draw` `pick` `flick` `aim` `map` `cards` |
 | `shot` | `true` if there's a `shot-ID.jpg` in its pack's `public/`. `node test/shots.js ID` makes it. Not for a draft: it shows its icon |
 | `look` | How it looks on the TV: see below |
 
@@ -146,6 +146,7 @@ It also does "Round 2 of 3", "+500" on the phones, and bets on rounds. `played(c
 | `body` | A picture to be: `'basket'`, `'car'`. Otherwise a ball with their face |
 | `hint` | The words on the joystick: `say('Push to swim')` |
 | `feel` | Of the joystick, if it should be another: `{ travel: 44, follow: true }`. Its center stays where the thumb came down until that's lifted; with `follow` it trails behind the thumb |
+| `button` | Beside the joystick, for the other thumb: `{ label: say('THROW!'), wait: 1, press(c, b) {} }`. See the recipe below |
 | `place(c, p, i, n)` | Where person `i` of `n` starts: `{ x, y }`. By itself in a ring |
 | `kinds` | What else there is, by name. Below |
 
@@ -166,7 +167,7 @@ A kind: `{ r: 30, picture: 'apple' }`. Instead of `picture` also `word: 'A'` (or
 | `field.bounce(o, b)` | Off somebody, like a ball |
 | `field.somewhere(c)` | `{ x, y }` where nobody is |
 
-A person `b` has `id` (for `c.byId(b.id)`), `x`, `y`, `vx`, `vy`, and anything you put on it, under other names than `ix iy kick stuck`. `field.begin` starts everybody afresh, so nothing of that lasts longer than a round.
+A person `b` has `id` (for `c.byId(b.id)`), `x`, `y`, `vx`, `vy`, `look` (which way they pushed last: `{ x, y }`, 1 long), and anything you put on it, under other names than `ix iy kick stuck cd hits`. `field.begin` starts everybody afresh, so nothing of that lasts longer than a round.
 
 | People | |
 |---|---|
@@ -195,23 +196,26 @@ A person `b` has `id` (for `c.byId(b.id)`), `x`, `y`, `vx`, `vy`, and anything y
 | `options: choices(c, labels)` | `action(c, p, a)`: `picked(c, a, labels)` is which one, or -1 |
 | `tap: { ...who(p), picture: 'hand' }` | `input(c, p, m)`: `m.tap` |
 | `swipe: { color: p.color }` | `input(c, p, m)`: `m.x` or `m.y` is 1 or -1 |
+| `buzz: 3` | Nothing: a light buzz whenever it's another number than before, up to a fifth of a second later. Count up for each |
 | `stick` | Take it from `field.phone(c, p)` |
 | `input: { key: asking(c), max: 40, placeholder: say('...') }` | `action`: `a.key === asking(c)`, and `text(a.text, 40)` |
 | `draw: { key: asking(c) }` | `action`: `a.key === asking(c)`, and `drawing(a.drawing)`, or null |
 
 Without any of these it's just a title and a note. If `action` returns a text (`return say('Draw something first!')`), that phone shows it for a moment.
 
-There's also `map` (Pin Drop), `sling` (Blast Radius) and `poker`: made for their own game, so leave them. For a game where nothing moves, `options` is the first choice, then `draw`, and `input` only when everybody can type. A control that doesn't exist yet can't be made in a draft: it's a form in `public/` and an answer in `bots/random.js` ([Controls to reuse](NOTES.md#controls-to-reuse)).
+There's also `sling`, made for Blast Radius, so leave it. `map` and `poker` come with their games, in packs. For a game where nothing moves, `options` is the first choice, then `draw`, and `input` only when everybody can type. A control that doesn't exist yet can't be made in a draft: it's a form in `public/` and an answer in `bots/random.js` ([Controls to reuse](NOTES.md#controls-to-reuse)).
 
 ### More, for a game that has grown
 
 | From the kit | |
 |---|---|
-| `setup(id, options)` | What the host can choose before the game, such as how fast it is: [Options](NOTES.md#options). `setup.choosing(c)` and `setup.go()` are the text on the TV meanwhile, and the button that ends it |
+| `setup(id, options)` | What the host can choose before the game, such as how fast it is: [Options](NOTES.md#options). `setup.choosing(c)` and `setup.go()` are the text on the TV meanwhile, and the button that ends it. `tooFew(3)` is what a choice's `refuse` says when more people are needed |
 | `pool(kind)`, `items.pick(c, list)` | Questions that are there already, with their translations and those of packs, such as `pool('doodle')`: things to draw. `pick` takes one that suits everybody here, and that they haven't seen for longest. The kinds are in `games/pools.js`. Tell the room what's on the screens: `showing: (c, p) => [the question]`. In other languages: `say.from('doodle', text)` |
+| `items.rotate(c, name, list, key)`, and `mark`, `unasked`, `oldest` | The same for what isn't questions, such as the streets of a town: the room remembers under that name what was last. See `games/items.js` |
+| `units.distance(c, viewer, meters)`, `units.radius(c, viewer, miles)` | How far, as text, in what they're used to. The viewer is a player or `'tv'` |
 | `shop` | For the game's own `sells`, power-ups and sabotage: `flip` and `mono` are two that exist, `fx` keeps who has one, `has`, `until` and `soon` ask and say for how long. See `games/shop.js` |
 
-Examples: `packs/arcade/games/snake.js` for the first and the last, `packs/sketchbook/games/telephone.js` for questions.
+Examples: `packs/arcade/games/snake.js` for the first and the last, `packs/sketchbook/games/telephone.js` for questions, `packs/town/games/pin.js` for streets and distances.
 
 ## Recipes
 
@@ -368,6 +372,51 @@ module.exports = ({ rounds, say, allDone, award, choices, picked, drawing, askin
 ### Secrets: everybody chooses, and then it all comes out
 
 The same as Answer, but the TV says nothing until the round is over: `chips` only shows who is done. What everybody took goes in `after(c)`: `{ lines: [...] }`, or with faces: `{ rows: null, options: labels.map((text, i) => ({ text, voters: votersFor(c, c.g.votes, i) })) }`, where `rows: null` leaves out the scores for once. A big number or picture while people think: `big: { picture: 'cookie', word: 12 }`.
+
+### Throw, jump, dash: a button beside the joystick
+
+```js
+// Throw snowballs the way you last ran. A hit is 50, and whoever is hit sits down for a second.
+module.exports = ({ rounds, arena, say }) => {
+  const field = arena({
+    back: 'snow',
+    kinds: { ball: { picture: 'snowball', r: 26, secs: 1.5 } },
+    button: {
+      label: say('THROW!'),
+      wait: 1,
+      press(c, b) {
+        const { x, y } = b.look;
+        field.add(c, 'ball', { x: b.x + x * 60, y: b.y + y * 60, vx: x * 1000, vy: y * 1000, from: b.id });
+        field.sound(c, 'pop');
+      },
+    },
+    step(c) {
+      for (const ball of field.things(c, 'ball')) {
+        const hit = field.touching(c, ball, 10).find(b => b.id !== ball.from && !(b.safe > c.g.t));
+        if (!hit) continue;
+        ball.gone = true;
+        const by = c.g.b[ball.from];
+        if (by) field.score(c, by, 50);
+        field.freeze(c, hit, 1);
+        field.push(hit, ball);
+        field.sound(c, 'splat');
+      }
+    },
+  });
+  return {
+    ...rounds({ total: 3, secs: 30, begin: field.begin, tv: field.tv, phone: field.phone }),
+    ...field.parts,
+    name: 'Snow Fight',
+    min: 2,
+    thumb: 'both',
+    blurb: say('Throw snowballs at everybody'),
+    rules: [say('One thumb runs, the other throws.'), say('A hit is 50 points.')],
+  };
+};
+```
+
+The phone then has two boxes side by side, one for each thumb. `press(c, b)` is called when the button works: not while somebody is frozen, not during 3-2-1, and at most every `wait` seconds (1). The phone shows
+when it's ready again, buzzes, and sees to the thumbs. `label` is one short word, and stays the same all game. A dash: `b.kick = [b.look.x * 900, b.look.y * 900]`. Bots without a brain press it now and then, without aiming.
 
 ### Places to be, and a moment when it counts
 

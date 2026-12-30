@@ -252,6 +252,11 @@ var SIGNS = (function () {
       '<path d="M4 62h40" fill="none" stroke="#1b1b2f" stroke-width="23" stroke-linecap="round"/><path d="M4 62h40" fill="none" stroke="#2f9eff" stroke-width="14" stroke-linecap="round"/><path d="M76 96V6" stroke="#1b1b2f" stroke-width="23" stroke-linecap="round"/><path d="M76 96V6" stroke="#ff7a59" stroke-width="14" stroke-linecap="round"/><path d="M56 26l3 18 16-8-8 17 14 10-17 4 2 17-13-12-12 11 1-17-15-3 13-11z" fill="#ffd23f"' +
       S +
       '/>',
+    // two snakes side by side, and the lower one has streaks behind it
+    beside:
+      '<path d="M4 30h92" stroke="#1b1b2f" stroke-width="25"/><path d="M4 30h92" stroke="#ff7a59" stroke-width="15"/><path d="M34 60h40" fill="none" stroke="#1b1b2f" stroke-width="25" stroke-linecap="round"/><path d="M34 60h40" fill="none" stroke="#2f9eff" stroke-width="15" stroke-linecap="round"/><circle cx="76" cy="57" r="4" fill="#1b1b2f"/><path d="M4 53h12M10 65h8M28 86h40M12 86h6" ' +
+      N +
+      ' style="stroke:#ffd23f;stroke-width:6"/>',
     wrap:
       '<rect x="20" y="16" width="60" height="68" rx="6" fill="#cdeffd"' +
       S +
@@ -296,6 +301,15 @@ var SIGNS = (function () {
       S +
       '/><path d="M66 66h26M82 55l11 11-11 11" ' +
       N +
+      '/>',
+    // Paper Army: a dash after the piece's own, by hand
+    dashes:
+      '<circle cx="21" cy="26" r="17" fill="#2f9eff"' +
+      S +
+      '/><path d="M15 52q-3 9 1 17M23 80q8 7 18 6M54 82q9-4 13-12" ' +
+      N +
+      ' style="stroke:#2f7fff;stroke-width:8"/><path d="M67 70l3-15L88 24l9 6-18 30z" fill="#ffd23f"' +
+      S +
       '/>',
     flick:
       '<path d="M8 92L58 42" ' +

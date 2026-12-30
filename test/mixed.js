@@ -38,6 +38,11 @@ browserTest(
           e => e.textContent
         )
       );
+    // A busy computer needs a while. What's still wrong after that is said by what comes next.
+    const reads = (page, taglish) =>
+      page
+        .waitForFunction(t => /⟦/.test(document.getElementById('main').textContent) === t, taglish, { timeout: 5000 })
+        .catch(() => {});
     const answer = (page, who) =>
       page.evaluate(who => {
         const v = window.latest;
@@ -111,11 +116,13 @@ browserTest(
       await sleep(1500);
       assert.deepEqual(await look(), before, game + ' looks different after a restart');
       await speak(bea, 'en');
+      await reads(bea, false);
       const switched = await look();
       assert(!/[⟦⟧]/.test(switched.bea.join()), game + ': Bea still reads Taglish: ' + switched.bea);
       assert.deepEqual(switched.bea, before.bea.map(strip), game + ': Bea got something else in English');
       assert.deepEqual([switched.tv, switched.ann], [before.tv, before.ann], game + ': someone else’s screen changed');
       await speak(bea, 'tl');
+      await reads(bea, true);
       assert.deepEqual(await look(), before, game + ': not the same after switching back');
       console.log('ok  ', game, '|', before.tv[1], '|', before.ann[0], '|', before.bea[0]);
     }

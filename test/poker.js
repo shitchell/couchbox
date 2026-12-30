@@ -1,10 +1,11 @@
 // Hand ranking against known cases and a brute-force count, side pots, then thousands of random hands checking every chip.
-const { best, called, score, deck, choose } = require('../games/cards'),
+const { best, score, deck } = require('../packs/cards/lib/cards'),
   { english } = require('./helpers'),
   { fakeGame } = require('./fake'),
   say = require('../games/say'),
   { games } = require('../games'),
   G = games.poker,
+  { called } = G._,
   assert = require('assert'),
   H = s => s.split(' '),
   name = hand => english(called(hand).name);

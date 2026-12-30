@@ -3,7 +3,6 @@ WORDS.tl = {
   // ---- common.js, modal.js
   blank: 'blangko',
   'Reconnecting…': 'Kumokonekta ulit…',
-  'The map won’t load. Trying again…': 'Ayaw mag-load ng mapa. Sinusubukan ulit…',
   Back: 'Balik',
   Close: 'Isara',
   Cancel: 'Cancel',
@@ -28,10 +27,6 @@ WORDS.tl = {
   '{n} of {total}': '{n} of {total}',
 
   // ---- icons.js: cards, read aloud
-  '{rank} of spades': '{rank} of spades',
-  '{rank} of hearts': '{rank} of hearts',
-  '{rank} of diamonds': '{rank} of diamonds',
-  '{rank} of clubs': '{rank} of clubs',
 
   'Make the TV do something silly': 'Magpatawa sa TV',
 
@@ -49,6 +44,7 @@ WORDS.tl = {
   Unlocked: 'Na-unlock na',
 
   // ---- play-bets.js: your points in the bar, and the sheet for betting them
+  'Bet size': 'Laki ng bet',
   '{n} points. Place a bet': '{n} points. Mag-bet',
   '{n} points': '{n} points',
   'Could win {n}': 'Pag nanalo: +{n}',
@@ -57,7 +53,7 @@ WORDS.tl = {
   'Place bet': 'Mag-bet',
 
   // ---- play-controls.js
-  'DASH!': 'DASH!',
+  'or the space bar': 'o ang space bar',
   unlimited: 'unlimited',
   '{n} left': '{n} pa',
   'Pull back to aim': 'Hilahin para mag-aim',
@@ -86,17 +82,6 @@ WORDS.tl = {
   'Color {n}': 'Kulay {n}',
   Undo: 'Undo',
   'Done!': 'Tapos na!',
-  'Your phone won’t share its location. Type a place instead.':
-    'Ayaw i-share ng phone mo ang location. Mag-type na lang ng lugar.',
-  'Your phone can’t find where it is. Type a place instead.':
-    'Hindi alam ng phone mo kung nasaan ito. Mag-type na lang ng lugar.',
-  'Town, postal code or address': 'Bayan, postal code o address',
-  'How far out should we go?': 'Hanggang gaano kalayo tayo?',
-  'Use {place}': 'Gamitin ang {place}',
-  'A guess from your internet connection': 'Hula lang mula sa internet connection mo',
-  'Use my phone’s GPS': 'Gamitin ang GPS ng phone ko',
-  'Or, for a better aim:': 'O, para mas sakto:',
-  'Use this place': 'Gamitin ang lugar na ’to',
   'Color {n}, taken': 'Kulay {n}, may gumagamit na',
   You: 'Ikaw',
   Save: 'I-save',
@@ -136,35 +121,6 @@ WORDS.tl = {
   '{n} found': '{n} ang nahanap',
   'Nothing like “{text}”': 'Walang katulad ng “{text}”',
 
-  // ---- play-map.js: Pin Drop
-  'Tap the map to drop your pin': 'I-tap ang mapa para ilagay ang pin mo',
-  '© OpenStreetMap contributors': '© OpenStreetMap contributors',
-  'Lock it in!': 'I-lock mo na!',
-
-  // ---- play-poker.js: Points Poker
-  'Keep them all': 'Walang papalitan',
-  'Swap {n} cards': 'Magpalit ng {n} card',
-  'Swap 1 card': 'Magpalit ng 1 card',
-  'Up to 3 cards': 'Hanggang 3 card lang',
-  Fold: 'Fold',
-  'Fold anyway?': 'Fold pa rin?',
-  'You can check for free.': 'Puwede kang mag-check nang libre.',
-  'Call {n}': 'Call {n}',
-  'Check##poker': 'Check',
-  'All in! {n}': 'All in! {n}',
-  'Raise to {n}': 'Raise sa {n}',
-  'Bet {n}': 'Bet {n}',
-  'Bet size': 'Laki ng bet',
-  Min: 'Min',
-  'A quarter': 'Sangkapat',
-  Half: 'Kalahati',
-  'Half pot': 'Half pot',
-  Pot: 'Pot',
-  'All in': 'All in',
-  'Pot {n}': 'Pot {n}',
-  'Show my cards': 'Ipakita ang cards ko',
-  'Hide my cards': 'Itago ang cards ko',
-
   // ---- play-options.js
   'Keep at least one': 'Mag-iwan ng kahit isa',
   Less: 'Bawasan',
@@ -194,6 +150,8 @@ WORDS.tl = {
   Remove: 'Tanggalin',
   'This phone': 'Phone na ’to',
   'TV on top': 'TV sa itaas',
+  'Joystick on the right': 'Joystick sa kanan',
+  'And the button beside it on the left': 'At sa kaliwa ang button na katabi nito',
   'See the TV above your controls': 'Makikita ang TV sa itaas ng controls mo',
   Honk: 'Bumusina',
   Paused: 'Naka-pause',
@@ -219,6 +177,7 @@ WORDS.tl = {
     'Isang beses lang gagana, sa loob ng 10 minutes. Huwag ipakita sa iba: magiging ikaw ang mag-type nito.',
   'Code from the other phone': 'Code galing sa kabilang phone',
   'One moment…': 'Sandali lang…',
+  'Still nothing? Restart the Couchbox server': 'Wala pa rin? I-restart ang Couchbox server',
   'Bring my player here': 'Dalhin dito ang player ko',
   'You’re {name} here already': 'Ikaw na si {name} dito',
   'Take over the points and history from the other phone?': 'Kunin ang points at history galing sa kabilang phone?',
@@ -274,7 +233,6 @@ WORDS.tl = {
   'Get ready': 'Maghanda na',
 
   // ---- tv.js
-  'D##the dealer': 'D',
   '+{n} more on your phone': '+{n} pa sa phone n’yo',
   'Scan, or go to': 'Mag-scan, o pumunta sa',
   'and enter': 'at i-enter ang',
@@ -304,8 +262,15 @@ WORDS.tl = {
   'No moves left. Tap Fire or Done': 'Ubos na ang galaw. Pindutin ang Tira o Tapos na',
   'Already fired. Tap Move or Done': 'Nakatira ka na. Pindutin ang Galaw o Tapos na',
   'Flick to move, dash by dash': 'Pumitik para gumalaw, isa-isang guhit',
+  No: 'Hindi',
+  Yes: 'Oo',
+  'Trying to go here?': 'Dito ka ba papunta?',
+  'Draw one dash, from your piece': 'Gumuhit ng isang linya mula sa piece mo',
   'You’re out! Doodle something in pencil': 'Out ka na! Mag-doodle ka gamit ang lapis',
   '{name}’s turn': 'Turn ni {name}',
+  '{name}’s turn, then coffee!': 'Turn ni {name}, tapos kape!',
+  '{name}’s turn. Coffee after {who}’s!': 'Turn ni {name}. Kape pagkatapos ni {who}!',
+  'Coffee is coming to your pieces: move them!': 'Papunta ang kape sa mga piyesa mo: igalaw!',
   'Straighter! One quick flick': 'Diretso lang! Isang mabilis na pitik',
   'Faster! Flick it like a pen': 'Bilisan! Pitikin mo na parang pen',
   'Longer! Flick across the paper': 'Habaan! Pumitik sa ibabaw ng papel',
@@ -329,6 +294,7 @@ WORDS.tl = {
 
   // ---- public/tv-splash.js: what your thumb does
   Steer: 'Imaneho',
+  'Two thumbs': 'Dalawang thumbs',
   Swipe: 'I-swipe',
   Tap: 'I-tap',
   Type: 'Mag-type',

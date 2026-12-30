@@ -115,6 +115,7 @@ var colors = []; // [{color, taken}]
 var APART = [
   'scripts',
   'sheet',
+  'press',
   'me',
   'you',
   'score',
@@ -126,6 +127,7 @@ var APART = [
   'horn',
   'bet',
   'near',
+  'buzz',
 ];
 function mainPart(v) {
   return JSON.stringify(
@@ -152,9 +154,11 @@ function isDouble(b) {
   return !!yes;
 }
 // The controls on a page (CONTROLS in play-forms.js), from top to bottom. One that isn't in here comes after these, or before if it says first.
-var ORDER = 'picks more cards map locate stick sling swipe tap silly paper poker input draw options buttons'.split(' ');
+var ORDER = 'picks more cards stick sling swipe tap silly paper input draw options buttons'.split(' ');
 function controlsIn(v) {
+  // Those are from packs. They wait until all of the pack's scripts are here, as they may need each other.
   function others(first) {
+    if (!scriptsReady()) return [];
     return Object.keys(CONTROLS).filter(function (k) {
       return ORDER.indexOf(k) < 0 && !!CONTROLS[k].first === first;
     });
@@ -234,7 +238,8 @@ CONTROLS.buttons = {
 };
 // A game's scripts have come (common.js). What was drawn without them is drawn again; a new version can wait for the next page.
 var latest = null, // the message with the newest view
-  lacks = false;
+  lacks = false,
+  buzzed = 0; // the number in the last view's buzz: another one is a light buzz
 function showLatest() {
   gameUid = latest.uid; // with the page it belongs to, as drafts go by it
   draw(latest.v);
@@ -261,6 +266,8 @@ function draw(v) {
     put($('me'), face(v.me), el('b', '', v.me.name));
     $('me').setAttribute('aria-label', T('{name}: your menu', { name: v.me.name }));
   }
+  if (v.buzz && v.buzz !== buzzed && navigator.vibrate) navigator.vibrate(18);
+  buzzed = v.buzz;
   lock.show();
   $('bar').style.background = v.me ? v.me.color : '';
   $('bar').style.display = v.me ? '' : 'none'; // not on the join page
@@ -304,11 +311,15 @@ function draw(v) {
   if (v.join && nearCode) fillNear(v.near);
   if (!v.join) nearCode = null;
   var key = mainPart(v);
-  if (key === shown) return showSheet(v.sheet);
+  if (key === shown) {
+    showPress(v.press);
+    return showSheet(v.sheet);
+  }
   shown = key;
   lacks = !ready;
   pad = null;
   stick = null;
+  beside = null;
   fitted(null);
   document.documentElement.classList.toggle('onpaper', !!v.paper); // rows closer together: see play.css
   if (v.join) {

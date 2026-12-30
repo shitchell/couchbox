@@ -78,7 +78,7 @@ run(async cleanup => {
   await s.restart();
   await sleep(1500);
   const back = await tv(A, { code: tvA.code });
-  assert(!s.state(tvA.code).asleep);
+  await until(() => !s.state(tvA.code).asleep, 'the room to wake up');
   assert(Math.abs(left() - before) < 700, 'lost time: ' + before + ' -> ' + left());
   await back.close();
 

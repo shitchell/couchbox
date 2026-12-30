@@ -1,5 +1,5 @@
-// What a poker hand is worth: played out many times against hands the others might have. For brains/poker.js.
-const { best, deck, score } = require('../games/cards');
+// What a poker hand is worth: played out many times against hands the others might have. For poker-bot.js.
+const { best, deck, score } = require('./cards');
 const STRAIGHT = 4, // how score() ranks hands: v / 13 ** 5, rounded down
   RANKS = '23456789TJQKA';
 const kindOf = v => Math.floor(v / 13 ** 5);
@@ -22,7 +22,7 @@ function swaps(hole) {
   return toss(c => sorted.slice(0, 2).includes(c));
 }
 // The share of the pot this hand should win against so many others with any cards at all.
-// kind: one of games/poker.js KINDS. drew: it's a draw game and we've swapped already.
+// kind: {hole: how many cards of their own everybody has, board: are there shared ones?}. drew: it's a draw game and we've swapped already.
 function strength(hole, board, kind, others, { drew = false, trials = 120, random = Math.random } = {}) {
   const rest = deck().filter(c => !hole.includes(c) && !board.includes(c)),
     missing = kind.board ? 5 - board.length : 0,

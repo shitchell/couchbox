@@ -168,6 +168,10 @@ function settingsModal(v) {
       tvOnTop(value);
       drawModal();
     }),
+    here(T('Joystick on the right'), T('And the button beside it on the left'), leftHanded(), function (value) {
+      leftHanded(value);
+      drawModal();
+    }),
   ].filter(Boolean);
   all.push({
     id: 'me',

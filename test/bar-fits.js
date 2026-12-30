@@ -1,6 +1,6 @@
 // The bar at the bottom covers nothing: every screen of every game, on small and large phones, upright and sideways, with and without
 // the TV on top. Everything is measured, not looked at.
-const { assert, browserTest, spills } = require('./helpers'),
+const { assert, bringTo, browserTest, spills } = require('./helpers'),
   { playAll } = require('./pretend-room');
 const SIZES = [
     [360, 640],
@@ -65,7 +65,8 @@ const HOST = ['Pause', 'Skip ahead', 'End game'].map(label => ({ label, send: { 
       note: 'A closer guess is more points',
       map: { id: 0, n: 1 },
     },
-    'worst stick': { ...base, stick: { color: '#e83e9c', travel: 60, dash: 1, hint: 'Push' } },
+    'worst stick': { ...base, stick: { color: '#e83e9c', travel: 60, hint: 'Push', button: { label: 'DASH!' } } },
+    'worst long button': { ...base, stick: { color: '#e83e9c', travel: 60, tall: 1, hint: 'Drag anywhere here to roll', button: { label: 'SNOWBALLS!' } } }, // prettier-ignore
     'worst tall stick': { ...base, stick: { color: '#e83e9c', travel: 60, tall: 1, hint: 'Push' } },
     'worst big button': { ...base, tap: { ...ME, picture: 'turn' } },
     'worst swipe': { ...base, swipe: { color: '#e83e9c' } },
@@ -116,6 +117,7 @@ browserTest(
       }, tvOn);
       await p.goto(server.url);
       await p.evaluate(() => window.sock.onmessage({ data: '{"t":"me","room":"BCDF","me":{"id":"a","rev":1}}' }));
+      await bringTo(p, 'play'); // or the first screens would be measured without them
       for (const [what, v] of Object.entries(seen)) {
         looked++;
         const found = await p.evaluate(v => {
@@ -139,7 +141,7 @@ browserTest(
           // Controls that are held or swiped on, and what's used with them: all in view without scrolling.
           const parts = [
             ...document.querySelectorAll(
-              '.stick, .tap, .silly, .dash, .arms, .sling, .paper, .guns, .mapwrap, .mapwrap + button, .drawing > canvas, .tools'
+              '.stick, .tap, .silly, .second, .arms, .sling, .paper, .guns, .mapwrap, .mapwrap + button, .drawing > canvas, .tools'
             ),
           ];
           for (const e of parts) {

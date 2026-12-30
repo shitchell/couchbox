@@ -3,7 +3,6 @@ WORDS.zh = {
   // ---- common.js, modal.js
   blank: '空白',
   'Reconnecting…': '正在重新连接…',
-  'The map won’t load. Trying again…': '地图加载不出来，正在重试…',
   Back: '返回',
   Close: '关闭',
   Cancel: '取消',
@@ -28,10 +27,6 @@ WORDS.zh = {
   '{n} of {total}': '{n}/{total}',
 
   // ---- icons.js: cards, read aloud
-  '{rank} of spades': '黑桃{rank}',
-  '{rank} of hearts': '红桃{rank}',
-  '{rank} of diamonds': '方块{rank}',
-  '{rank} of clubs': '梅花{rank}',
 
   'Make the TV do something silly': '让电视搞怪一下',
 
@@ -48,6 +43,7 @@ WORDS.zh = {
   Unlocked: '已解锁',
 
   // ---- play-bets.js: your points in the bar, and the sheet for betting them
+  'Bet size': '下注大小',
   '{n} points. Place a bet': '{n} 分，点这里下注',
   '{n} points': '{n} 分',
   'Could win {n}': '可赢 {n}',
@@ -56,7 +52,7 @@ WORDS.zh = {
   'Place bet': '下注',
 
   // ---- play-controls.js
-  'DASH!': '冲刺！',
+  'or the space bar': '或按空格键',
   unlimited: '不限量',
   '{n} left': '还剩 {n}',
   'Pull back to aim': '往后拉来瞄准',
@@ -85,15 +81,6 @@ WORDS.zh = {
   'Color {n}': '颜色 {n}',
   Undo: '撤销',
   'Done!': '完成！',
-  'Your phone won’t share its location. Type a place instead.': '手机不肯共享位置，直接输入地点吧。',
-  'Your phone can’t find where it is. Type a place instead.': '手机找不到自己在哪儿，直接输入地点吧。',
-  'Town, postal code or address': '城镇、邮编或地址',
-  'How far out should we go?': '范围要多大？',
-  'Use {place}': '就用{place}',
-  'A guess from your internet connection': '根据你的网络猜的',
-  'Use my phone’s GPS': '用手机 GPS 定位',
-  'Or, for a better aim:': '想更准一点：',
-  'Use this place': '就用这个地点',
   'Color {n}, taken': '颜色 {n}，已被占用',
   You: '你',
   Save: '保存',
@@ -133,35 +120,6 @@ WORDS.zh = {
   '{n} found': '找到 {n} 个',
   'Nothing like “{text}”': '没有找到“{text}”',
 
-  // ---- play-map.js: Pin Drop
-  'Tap the map to drop your pin': '点一下地图，放下图钉',
-  '© OpenStreetMap contributors': '© OpenStreetMap 贡献者',
-  'Lock it in!': '就选这里！',
-
-  // ---- play-poker.js: Points Poker
-  'Keep them all': '一张都不换',
-  'Swap {n} cards': '换 {n} 张牌',
-  'Swap 1 card': '换 1 张牌',
-  'Up to 3 cards': '最多 3 张',
-  Fold: '弃牌',
-  'Fold anyway?': '真的要弃牌？',
-  'You can check for free.': '你可以免费过牌。',
-  'Call {n}': '跟注 {n}',
-  'Check##poker': '过牌',
-  'All in! {n}': '全下！{n}',
-  'Raise to {n}': '加注到 {n}',
-  'Bet {n}': '下注 {n}',
-  'Bet size': '下注大小',
-  Min: '最小',
-  'A quarter': '四分之一',
-  Half: '一半',
-  'Half pot': '半个底池',
-  Pot: '底池',
-  'All in': '全下',
-  'Pot {n}': '底池 {n}',
-  'Show my cards': '亮出我的牌',
-  'Hide my cards': '盖住我的牌',
-
   // ---- play-options.js
   'Keep at least one': '至少留一个',
   Less: '少一点',
@@ -191,6 +149,8 @@ WORDS.zh = {
   Remove: '移除',
   'This phone': '这部手机',
   'TV on top': '上方显示电视',
+  'Joystick on the right': '摇杆在右边',
+  'And the button beside it on the left': '旁边的按钮换到左边',
   'See the TV above your controls': '在操作区上方显示电视画面',
   Honk: '按喇叭',
   Paused: '已暂停',
@@ -214,6 +174,7 @@ WORDS.zh = {
     '10 分钟内有效，只能用一次。别给别人看：谁输入它，谁就变成你。',
   'Code from the other phone': '另一部手机上的码',
   'One moment…': '稍等…',
+  'Still nothing? Restart the Couchbox server': '还是没有？请重启 Couchbox 服务器',
   'Bring my player here': '把我的玩家转到这里',
   'You’re {name} here already': '你在这里已经是{name}了',
   'Take over the points and history from the other phone?': '要用另一部手机上的积分和战绩吗？',
@@ -267,7 +228,6 @@ WORDS.zh = {
   'Get ready': '准备',
 
   // ---- tv.js
-  'D##the dealer': '庄',
   '+{n} more on your phone': '手机上还有 {n} 个',
   'Scan, or go to': '扫码，或打开',
   'and enter': '然后输入',
@@ -297,8 +257,15 @@ WORDS.zh = {
   'No moves left. Tap Fire or Done': '步数用完了，请点“开火”或“好了”',
   'Already fired. Tap Move or Done': '已经开过火了，请点“移动”或“好了”',
   'Flick to move, dash by dash': '划一下走一步',
+  No: '不是',
+  Yes: '对',
+  'Trying to go here?': '是想去这里吗？',
+  'Draw one dash, from your piece': '从你的小兵画一小段',
   'You’re out! Doodle something in pencil': '你出局了！用铅笔涂鸦吧',
   '{name}’s turn': '轮到{name}',
+  '{name}’s turn, then coffee!': '轮到{name}，然后咖啡就来！',
+  '{name}’s turn. Coffee after {who}’s!': '轮到{name}。{who}之后漫咖啡！',
+  'Coffee is coming to your pieces: move them!': '咖啡要漫到你的小兵了，快移开！',
   'Straighter! One quick flick': '直一点！快速一划',
   'Faster! Flick it like a pen': '快一点！像弹笔一样',
   'Longer! Flick across the paper': '长一点！在纸上划过去',
@@ -322,6 +289,7 @@ WORDS.zh = {
 
   // ---- public/tv-splash.js: what your thumb does
   Steer: '控制方向',
+  'Two thumbs': '两个拇指',
   Swipe: '滑动',
   Tap: '点一下',
   Type: '打字',

@@ -1,6 +1,6 @@
 // What makes the phone draw its page again, and what doesn't: a joystick being held, a line being drawn, text being typed and an
 // open bet sheet survive whatever else arrives. We decide what that is, instead of the server; then every game's own screens.
-const { assert, browserTest, PHONE, sleep, toucher } = require('./helpers'),
+const { assert, bringTo, browserTest, PHONE, sleep, toucher } = require('./helpers'),
   { playAll } = require('./pretend-room');
 const ME = { name: 'Mom', color: '#e83e9c', icon: 'ghost' },
   toggle = { id: 'x', label: 'Something', on: true },
@@ -25,6 +25,7 @@ const APART = {
   colors: [{ color: '#e6194b', taken: true }],
   ctl: [{ label: 'Pause', send: { t: 'pause' } }],
   settings: { mine: [toggle], room: [toggle] },
+  press: { n: 1, secs: 2, off: false },
   shop: [{ id: 'mono', label: 'One color', cost: '300', bad: true, ask: 'Who?', who: [] }],
   favs: ['maze'],
   horn: false,
@@ -115,6 +116,17 @@ browserTest(
     assert.deepEqual(await pushed(), [0, 1], 'the stick no longer follows the thumb');
     await touch('touchEnd');
     assert.deepEqual(await pushed(), [0, 0]);
+
+    // ---- the same with a button beside it
+    const both = { ...base, stick: { ...CONTROLS.stick, button: { label: 'DASH!' } }, press: { n: 0, secs: 2 } };
+    await begin(both);
+    [x, y] = await middle('.stick');
+    await touch('touchStart', [x, y]);
+    await touch('touchMove', [x + 60, y]);
+    await updates(both);
+    assert.deepEqual(await pushed(), [1, 0], 'let go by an update');
+    assert(await p.isVisible('.second.waiting'), 'the button didn’t hear that it worked');
+    await touch('touchEnd');
 
     // ---- a swipe that turns after the update
     await begin({ ...base, swipe: CONTROLS.swipe });
@@ -209,6 +221,7 @@ browserTest(
     await p.show({ ...mixed, title: 'Newer' });
     assert.equal(await drawn(), 'Newer,Yes,control');
     assert.equal(await p.evaluate(v => todoOf(v), mixed), 'options,brandNew New');
+    await bringTo(p, 'play'); // the controls of packs
     assert.equal(await p.evaluate(v => todoOf(v), { ...base, poker: { hole: [] }, buttons: [{}] }), '');
     await begin({ ...base, drawing: [{ c: 1, p: [0, 0, 1000, 1000] }] });
     const picture = () => p.evaluate(() => document.querySelector('.thumb').toDataURL());
