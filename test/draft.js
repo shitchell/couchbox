@@ -155,11 +155,11 @@ function rules() {
     PICTURES = [...names('pictures.js', /^PICTURES\.(\w+)/gm), ...names('pictures-things.js', /^PICTURES\.(\w+)/gm)],
     ICONS = Object.keys(require('../public/avatars')),
     SOUNDS = [...names('tv-sounds.js', /^ {2}(\w+): \{/gm), ...names('tv-sounds.js', /^SOUNDS\.(\w+)/gm), 'silly'],
-    BACKS = names('tv-field.js', /^ {2}(\w+): \['#/gm);
+    BACKS = ['page', ...names('tv-field.js', /^ {2}(\w+): \['#/gm)];
   const CONTROLS = [...play.CONTROLS, 'picks'],
     PHONE = [
       ...CONTROLS,
-      ...'title note news drawing locate chips me score kick ctl page you settings shop colors horn bet favs cards press'.split(
+      ...'title note news drawing locate chips me score kick ctl show buzz page you settings shop colors horn bet favs cards press'.split(
         ' '
       ),
     ],

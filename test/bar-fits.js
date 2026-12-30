@@ -75,6 +75,13 @@ const HOST = ['Pause', 'Skip ahead', 'End game'].map(label => ({ label, send: { 
     'worst sheet': { ...base, paper: PAPER, sheet: SHEET },
     'worst sheet with giving up': { ...base, paper: PAPER, sheet: SHEET, ctl: [...HOST, { label: 'Give up', send: { t: 'act' }, own: true }] }, // prettier-ignore
     'worst sheet without the map': { ...base, paper: { ...PAPER, map: false }, sheet: SHEET },
+    'worst pictures': {
+      ...base,
+      title: 'Lick the ice cream!',
+      note: 'Oops, nobody asked for that!',
+      show: { picture: 'iceCream' },
+      options: ['hand', 'iceCream', 'chicken', 'egg'].map((picture, pick) => ({ label: 'Ice cream', pick, picture })),
+    },
     'worst text': { ...base, title: LONG, input: { key: 'k', max: 80, placeholder: 'x' } },
   };
 
@@ -142,7 +149,7 @@ browserTest(
           // Controls that are held or swiped on, and what's used with them: all in view without scrolling.
           const parts = [
             ...document.querySelectorAll(
-              '.stick, .tap, .silly, .second, .arms, .sling, .paper, .guns, .mapwrap, .mapwrap + button, .drawing > canvas, .tools'
+              '.stick, .tap, .silly, .second, .arms, .sling, .paper, .guns, .mapwrap, .mapwrap + button, .drawing > canvas, .tools, .shown, .pics, .pics .opt, .pics .pic'
             ),
           ];
           for (const e of parts) {
@@ -155,6 +162,9 @@ browserTest(
             for (const o of parts)
               if (o !== e && !o.contains(e) && !e.contains(o) && hit(r, box(o)))
                 out.push(name + ' is on ' + o.className);
+            if (e.matches('.pics .opt') && (r.height < 60 || r.width < 60 || e.scrollHeight > e.clientHeight + 1))
+              out.push(name + ' is only ' + r.width + ' x ' + r.height);
+            if (e.matches('.pics .pic') && r.height < 24) out.push(name + ' is only ' + r.height + ' high');
             if (e.matches('.stick, .tap, .silly, .sling, .paper, .mapwrap, .drawing > canvas')) {
               if (r.height < 110 || r.width < 150) out.push(name + ' is only ' + r.width + ' x ' + r.height);
               const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);

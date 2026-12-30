@@ -463,6 +463,40 @@ canvas {
   user-select: none;
   -webkit-touch-callout: none;
 }
+/* Options with pictures on them. Their widths and heights are set in play.js, and fill this. */
+.pics {
+  display: flex;
+  flex-wrap: wrap;
+  height: 100vh;
+  margin: 0 calc(-1 * var(--phone-space-2)) var(--phone-space-3);
+}
+.pics button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: var(--phone-space-2);
+  padding: var(--phone-space-3);
+  touch-action: manipulation; /* two quick taps aren't a zoom */
+}
+.pic {
+  display: block;
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  background: none;
+  object-fit: contain;
+}
+.pic svg {
+  display: block;
+}
+/* One picture above the controls: v.show */
+.shown {
+  display: flex;
+  flex-direction: column;
+  height: 19vh; /* the buttons need the rest */
+  margin-bottom: var(--phone-space-3);
+}
 .thumb {
   width: 60%;
   margin: 0 auto var(--phone-space-4);

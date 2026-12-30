@@ -194,6 +194,7 @@ A person `b` has `id` (for `c.byId(b.id)`), `x`, `y`, `vx`, `vy`, `look` (which 
 | Control | What comes back |
 |---|---|
 | `options: choices(c, labels)` | `action(c, p, a)`: `picked(c, a, labels)` is which one, or -1 |
+| The same with pictures: `choices(c, labels).map((o, i) => ({ ...o, picture: NAMES[i] }))`, or `svg` | The same. Large buttons, for who can't read |
 | `tap: { ...who(p), picture: 'hand' }` | `input(c, p, m)`: `m.tap` |
 | `swipe: { color: p.color }` | `input(c, p, m)`: `m.x` or `m.y` is 1 or -1 |
 | `buzz: 3` | Nothing: a light buzz whenever it's another number than before, up to a fifth of a second later. Count up for each |
@@ -201,7 +202,7 @@ A person `b` has `id` (for `c.byId(b.id)`), `x`, `y`, `vx`, `vy`, `look` (which 
 | `input: { key: asking(c), max: 40, placeholder: say('...') }` | `action`: `a.key === asking(c)`, and `text(a.text, 40)` |
 | `draw: { key: asking(c) }` | `action`: `a.key === asking(c)`, and `drawing(a.drawing)`, or null |
 
-Without any of these it's just a title and a note. If `action` returns a text (`return say('Draw something first!')`), that phone shows it for a moment.
+`show: { picture: 'cat' }` (or `svg`) puts one picture above any of these. Without any of these it's just a title and a note. If `action` returns a text (`return say('Draw something first!')`), that phone shows it for a moment.
 
 There's also `sling`, made for Blast Radius, so leave it. `map` and `poker` come with their games, in packs. For a game where nothing moves, `options` is the first choice, then `draw`, and `input` only when everybody can type. A control that doesn't exist yet can't be made in a draft: it's a form in `public/` and an answer in `bots/random.js` ([Controls to reuse](NOTES.md#controls-to-reuse)).
 

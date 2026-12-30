@@ -115,7 +115,7 @@ const board = c => {
 };
 // For a phone with the child lock on: when there's nothing on it for somebody who can't read or type, there's a big button that makes the TV
 // do something silly. Whatever isn't in this list is a control, so new ones are never taken away.
-const WORDS = ['me', 'score', 'ctl', 'kick', 'title', 'note', 'news', 'drawing', 'input', 'favs', 'buttons'];
+const WORDS = ['me', 'score', 'ctl', 'kick', 'title', 'note', 'news', 'drawing', 'show', 'input', 'favs', 'buttons'];
 const forLittle = (c, p, v) => {
   const there = x => x && (!Array.isArray(x) || x.length > 0),
     words = [...WORDS, ...(c.S.screen === 'game' ? c.game.onlyToSee(c, p, v) : [])],
