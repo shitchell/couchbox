@@ -12,14 +12,18 @@ const parts = require('../games'),
   { itemId } = require('../seen');
 
 // ---- the settings themselves
-const saved = { level: 'PG', roundBets: false },
+const saved = { level: 'G', roundBets: false },
   before = JSON.stringify(saved),
   now = decide({ S: { settings: saved } }).room;
 for (const id of ['bets', 'roundBets', 'sabotage', 'shake']) assert.equal(now[id], false, id + ' is still on');
 for (const id of ['horns', 'powerups', 'wagers', 'secretBets']) assert.equal(now[id], true, id + ' went off too');
 assert.equal(JSON.stringify(saved), before, 'the host’s own choices were changed');
-assert.equal(decide({ S: { settings: { ...saved, level: 'PG-13' } } }).room.bets, true);
-assert.equal(settings.defaults(settings.ROOM).level, 'PG-13');
+// Only for small children: PG is what every room starts at, and that has everything.
+const fresh = decide({ S: {} }).room;
+assert.equal(fresh.level, 'PG');
+for (const s of [{}, { level: 'PG' }, { level: 'PG-13' }])
+  for (const id of ['bets', 'roundBets', 'sabotage', 'shake'])
+    assert.equal(decide({ S: { settings: s } }).room[id], true, id + ' is off at ' + s.level);
 
 // ---- questions: every pool, asked until long after it has run out
 const POOLS = {
@@ -115,10 +119,12 @@ const bank = () => state().players.map(p => p.bank);
 say(kid, { t: 'bet', id: kid.view.bet.id, who: kid.view.bet.who[0].id, amt: 100 });
 assert(state().S !== null && Object.keys(state().bet.placed).length === 1);
 set('level', 'PG');
+assert(kid.view.bet, 'no betting in a room for everybody');
+set('level', 'G');
 assert.equal(kid.view.bet, null, 'can still bet');
 assert.equal(state().bet, null);
 assert.deepEqual([shown('bets').on, shown('bets').fixed, shown('horns').fixed], [false, true, undefined]);
-assert.equal(shown('bets').sub, 'Off while kids are playing');
+assert.equal(shown('bets').sub, 'Off while small children are playing');
 say(mom, { t: 'skip' });
 say(mom, { t: 'skip' });
 assert.equal(state().g.phase, 'ask');
@@ -138,7 +144,7 @@ const honks = () => {
   return Math.max(...tv.got.filter(m => m.t === 'horn').map(m => m.n));
 };
 assert.equal(honks(), 4, 'the TV shakes');
-set('level', 'PG-13');
+set('level', 'PG');
 assert.deepEqual(
   [shown('bets').on, shown('sabotage').on, shown('shake').on, shown('roundBets').on],
   [true, true, true, true]
@@ -147,6 +153,36 @@ assert(
   mom.view.shop.some(i => i.bad),
   'sabotage never came back'
 );
+
+// ---- rooms from before PG was for everybody: none of them bets all of a sudden, and whoever chose another level keeps it
+const from = (code, S) => {
+  const at = kind => path.join(dir, code + kind + '.json'),
+    open = () =>
+      createRoom({
+        code,
+        file: at(''),
+        gamesFile: at('.games'),
+        seenFile: at('.seen'),
+        parts,
+        address: () => ({ url: 'http://x', qr: '' }),
+        geo: { open: () => ({}) },
+        log: () => {},
+        release: () => {},
+      }),
+    read = () => JSON.parse(fs.readFileSync(at(''), 'utf8'));
+  fs.writeFileSync(at(''), JSON.stringify({ code, players: [], ...S }));
+  open();
+  return { again: change => (fs.writeFileSync(at(''), JSON.stringify(change(read()))), open(), read()), S: read() };
+};
+for (const S of [{ settings: { kids: true, bets: true } }, { settings: { level: 'PG' }, chosen: {} }]) {
+  const { S: now, again } = from('OLDY', S);
+  assert.equal(now.settings.level, 'G');
+  assert.equal(decide({ S: now }).room.bets, false, 'a family’s room bets');
+  // Once only: PG that's chosen from now on stays.
+  assert.equal(again(x => ({ ...x, settings: { level: 'PG' } })).settings.level, 'PG');
+}
+assert.equal(from('TEEN', { settings: { level: 'PG-13' }, chosen: {} }).S.settings.level, 'PG-13');
+assert.equal(decide({ S: from('NONE', { settings: { horns: false }, chosen: {} }).S }).room.level, 'PG');
 assert(!logged.some(l => l.includes('!!')), logged.join('\n'));
 fs.rmSync(dir, { recursive: true, force: true });
 console.log('PASS');

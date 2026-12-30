@@ -10,6 +10,7 @@
 // label and sub (small print below it) are optional. A value can be just its label, if there's nothing else to say about it. More that
 // any of them can have:
 //   section, short   where it is in Settings, and its name in the line that sums that up: see SECTIONS in settings.js
+//   defaultWhen   of a switch: an expression. At first it's on while that's true, instead of default
 //   when          an expression: it's only there, and only counts, while that's true. Otherwise it's null. See docs/NOTES.md, Options
 //   was           what its default was until 2026-12-30, if that has changed since: see fromOld in options.js
 //   show: false   not on a phone, only for games/options.json, which can also change that. It's always the default then

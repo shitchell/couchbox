@@ -7,7 +7,7 @@ const { createMemory, itemId } = require('./seen'),
   { read: readConfig } = require('./config'),
   { isObject, readJson, writeSafely } = require('./files'),
   ledgers = require('./ledger'),
-  { idOf, isTheirs, randomHex } = require('./keys'),
+  { hearts, idOf, isTheirs, randomHex } = require('./keys'),
   { whose } = require('./net'),
   tell = require('./tell'),
   openProblems = require('./problems'),
@@ -189,7 +189,10 @@ module.exports = function createRoom(options) {
       tvs: [...clients].filter(ws => ws.tv && counts(ws)).length,
       started: defaults,
       get settings() {
-        return (decided = decided || parts.options.decide(this).room);
+        return (decided = decided || parts.options.decide(this)).room;
+      },
+      get packs() {
+        return (decided = decided || parts.options.decide(this)).packs; // which are on
       },
       config,
       memory: { of: memory.of, saw },
@@ -588,7 +591,7 @@ module.exports = function createRoom(options) {
     if (COLORS.includes(me.color)) p.likes = me.color; // remembered even if it's taken in this room
     if (colorFree(p.likes, p)) p.color = p.likes;
     p.wins = whole(me.wins, p.wins);
-    if (Array.isArray(me.favs)) p.favs = [...new Set(me.favs)].filter(isGame);
+    if (Array.isArray(me.favs)) p.favs = hearts(me.favs);
     for (const { id } of parts.settings.MINE) {
       const v = parts.settings.check(parts.settings.MINE, id, (me.prefs || {})[id]);
       if (v !== undefined) p.prefs[id] = v;
@@ -804,13 +807,13 @@ module.exports = function createRoom(options) {
   const forHost = {
     menu: () => toMenu(),
     start(p, m) {
-      if (S.screen !== 'game' && isGame(m.game)) return startGame(m.game);
+      if (S.screen !== 'game' && isGame(m.game) && parts.packs.canStart(ctx(), m.game)) return startGame(m.game);
     },
     go() {
       if (S.screen === 'menu' && parts.menu.waiting(ctx())) parts.menu.decide(ctx());
     },
     set(p, m) {
-      return parts.options.choose(ctx(), 'room', m.id, m.value);
+      return parts.options.set(ctx(), m.id, m.value);
     },
     // Back to usual: a section of the settings ({section}), or one of them ({id}).
     unset(p, m) {
@@ -998,7 +1001,9 @@ module.exports = function createRoom(options) {
   function fillInAll() {
     // Until 2026-12-30 every setting was in there, also the ones nobody had touched. S.chosen came with that change.
     if (!S.chosen) Object.assign(S, { settings: parts.options.onlyChosen(S.settings), chosen: {} });
-    S.settings = parts.options.noKids(S.settings);
+    // What PG means changed with version 2 (noKids).
+    S.settings = parts.options.noKids(S.settings, !(S.version >= 2));
+    S.version = Math.max(S.version || 0, 2);
     S.players.forEach(fillIn);
   }
   // Call after the hot-reloaded code changes.

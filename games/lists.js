@@ -1,12 +1,12 @@
 // The values of a long list (types.js), for the phone that has just opened it: what's chosen and likely first, then the rest from A to Z.
 // They aren't in the views, as there can be hundreds of them, and a view goes out with every tap.
 const say = require('./say'),
-  { decide, known } = require('./options'),
+  { ALWAYS, decide, known } = require('./options'),
   { MINE } = require('./settings'),
   { FROM, said } = require('./people'),
   { isLong, offered } = require('./types');
 
-// of: 'mine.from', 'room.packs', 'pin.theme', or 'place.<player>' for where the host says somebody is from. Only for who can see it.
+// of: 'mine.from', 'room.places', 'pin.theme', or 'place.<player>' for where the host says somebody is from. Only for who can see it.
 function find(c, p, of) {
   const at = typeof of === 'string' ? of.indexOf('.') : -1,
     [scope, key] = at < 0 ? [] : [of.slice(0, at), of.slice(at + 1)];
@@ -19,8 +19,8 @@ function find(c, p, of) {
     return who && { def: FROM, on: said(who), who };
   }
   if (!Object.hasOwn(known, scope) || !Object.hasOwn(known[scope], key)) return;
-  if (p !== (scope === 'room' ? c.host : c.lead)) return;
-  const { there, shown, value, can } = decide(c, scope === 'room' ? undefined : scope).about[of];
+  if (p !== (ALWAYS.includes(scope) ? c.host : c.lead)) return;
+  const { there, shown, value, can } = decide(c, ALWAYS.includes(scope) ? undefined : scope).about[of];
   return there && shown && { def: known[scope][key], on: value, can, who: p };
 }
 // [{v, label, note, top: it belongs on top, also: other words for it}] in this language, or undefined.

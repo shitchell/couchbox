@@ -6,7 +6,7 @@ const { assert, MAP_DIR, run, startServer, TOWN, until } = require('./helpers'),
   play = require('../bots/random'),
   fs = require('fs'),
   path = require('path');
-const { games } = require('../games'),
+const { games, packs } = require('../games'),
   say = require('../games/say'),
   id = process.argv[2],
   SPEED = 15;
@@ -23,7 +23,7 @@ const names = ['Qann', 'Qbob', 'Qcy', 'Qbot'],
   PLAIN = [
     /Q(ann|bob|cy|bot) says \d+/gi, // typed
     new RegExp(names.join('|'), 'gi'),
-    ...Object.values(games).map(g => new RegExp('\\b' + g.name + '\\b', 'g')),
+    ...[...Object.values(games).map(g => g.name), ...packs.names()].map(n => new RegExp('\\b' + n + '\\b', 'g')),
     new RegExp(Object.values(say.LANGUAGES).join('|'), 'g'), // each called the same in all of them
     /\b\d[\d.,]* ?(mi|km|ft|m)\b/g,
     /, [^⟦⟧]*Wikimedia Commons/g, // a photo's license

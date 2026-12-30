@@ -5,6 +5,7 @@ const options = require('./options'),
   say = require('./say'),
   { check, range } = require('./types'),
   { ExprError, parse } = require('./when/expr');
+const { ALWAYS } = options;
 const isObject = v => !!v && typeof v === 'object' && !Array.isArray(v),
   text = v => JSON.stringify(v),
   or = list => list.join(', ');
@@ -34,7 +35,7 @@ function problems(games) {
     found = [],
     has = id => Object.hasOwn(Object(games), id) || id in Object(games),
     defOf = (scope, key) => {
-      const defs = scope === 'room' ? options.known.room : has(scope) && optionsOf(scope, games);
+      const defs = ALWAYS.includes(scope) ? options.known[scope] : has(scope) && optionsOf(scope, games);
       return defs && Object.hasOwn(defs, key) ? defs[key] : null;
     };
   if (broken) return ['it can’t be read, so all of it is ignored: ' + broken];
@@ -57,8 +58,8 @@ function problems(games) {
       return found.push(where + ' can’t be read: ' + e.message + ' at letter ' + (e.pos + 1) + ' of ' + text(when));
     }
     const optionAt = ([scope, key]) =>
-      scope === 'room'
-        ? [defOf('room', key)].filter(Boolean)
+      ALWAYS.includes(scope)
+        ? [defOf(scope, key)].filter(Boolean)
         : scope === 'options'
           ? about.map(id => defOf(id, key)).filter(Boolean)
           : [];
@@ -114,9 +115,9 @@ function problems(games) {
       return found.push(
         where +
           ': ' +
-          (scope !== 'room' && !has(scope)
+          (!ALWAYS.includes(scope) && !has(scope)
             ? 'there’s no game called ' + text(scope) + ' (they are ' + or(Object.keys(games)) + ')'
-            : scope + ' has no option ' + text(key) + ' (it has ' + (or(Object.keys((scope === 'room' ? options.known.room : optionsOf(scope, games)) || {})) || 'none') + ')') // prettier-ignore
+            : scope + ' has no option ' + text(key) + ' (it has ' + (or(Object.keys((ALWAYS.includes(scope) ? options.known[scope] : optionsOf(scope, games)) || {})) || 'none') + ')') // prettier-ignore
       );
     if (v !== undefined && check(def, v) === undefined)
       found.push(where + ': ' + scope + '.' + key + ' can’t be ' + text(v) + ', only ' + range(def));
@@ -124,7 +125,7 @@ function problems(games) {
 
   const { rules = [], ...scopes } = raw;
   for (const [scope, its] of Object.entries(scopes)) {
-    if (scope !== 'room' && !has(scope)) {
+    if (!ALWAYS.includes(scope) && !has(scope)) {
       value(text(scope), scope);
       continue;
     }
@@ -142,9 +143,12 @@ function problems(games) {
       for (const k of Object.keys(it).filter(k => !['default', 'show'].includes(k)))
         found.push(where + ' has ' + text(k) + ', which means nothing: only "default" and "show" do');
       if (typeof it.show !== 'boolean' && it.show !== undefined)
-        condition(where + ', show', it.show, scope === 'room' ? Object.keys(games) : [scope]);
+        condition(where + ', show', it.show, ALWAYS.includes(scope) ? Object.keys(games) : [scope]);
     }
   }
+  // Not from options.json, but nobody else looks at these.
+  for (const [id, { defaultWhen }] of Object.entries(options.known.packs))
+    if (defaultWhen !== undefined) condition('pack.json of ' + id + ', on', defaultWhen, Object.keys(games));
   if (!Array.isArray(rules)) found.push('"rules" should be a list: [{"when": ..., "set": {...}}]');
   else
     rules.forEach((r, i) => {
@@ -162,7 +166,9 @@ function problems(games) {
           for (const [at, v] of Object.entries(r[kind])) {
             const [scope, ...key] = at.split('.');
             if (!key.length)
-              found.push(where + ', ' + kind + ': ' + text(at) + ' should be "game.option" or "room.setting"');
+              found.push(
+                where + ', ' + kind + ': ' + text(at) + ' should be "game.option", "room.setting" or "packs.pack"'
+              );
             else value(where + ', ' + kind, scope, key.join('.'), v);
           }
       }
@@ -175,7 +181,7 @@ function problems(games) {
 // The games a rule is about, or all of them if it doesn't say.
 function gamesIn(r, games) {
   const keys = ['set', 'default'].flatMap(kind => (isObject(r[kind]) ? Object.keys(r[kind]) : [])),
-    some = [...new Set(keys.map(at => at.split('.')[0]))].filter(id => id !== 'room' && id in games);
+    some = [...new Set(keys.map(at => at.split('.')[0]))].filter(id => !ALWAYS.includes(id) && id in games);
   return some.length ? some : Object.keys(games);
 }
 // Options that depend on each other in a circle, each circle once.
@@ -185,7 +191,7 @@ function circles(games) {
       const tree = typeof when === 'string' && read(when);
       if (!tree) return;
       for (const [scope, key] of paths(tree))
-        if (key && scope === 'room') (needs[at] = needs[at] || new Set()).add('room.' + key);
+        if (key && ALWAYS.includes(scope)) (needs[at] = needs[at] || new Set()).add(scope + '.' + key);
         else if (key && scope === 'options')
           for (const id of about) (needs[at] = needs[at] || new Set()).add(id + '.' + key);
     },
@@ -193,9 +199,10 @@ function circles(games) {
   for (const [scope, defs] of Object.entries(options.known))
     for (const [key, def] of Object.entries(defs)) {
       const at = scope + '.' + key,
-        about = scope === 'room' ? Object.keys(games) : [scope],
+        about = ALWAYS.includes(scope) ? Object.keys(games) : [scope],
         it = isObject(raw[scope]) && raw[scope][key];
       add(at, def.when, about);
+      add(at, def.defaultWhen, about);
       for (const v of Object.values(def.values || {})) add(at, v.when, about);
       if (isObject(it)) add(at, it.show, about);
     }

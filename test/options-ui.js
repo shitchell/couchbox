@@ -56,14 +56,14 @@ browserTest(async ({ phone, bot, state }) => {
   // Who's playing: grown-ups are asked twice, and nothing is sent before that.
   const level = v => phone.locator('.choice:has-text("Suitable for") button:has-text("' + v + '")');
   await menu(phone, 'Settings');
-  await level('Children from about 8').tap();
-  await until(() => state().settings.level === 'PG', 'the level');
+  await level('Small children too').tap();
+  await until(() => state().settings.level === 'G', 'the level');
   await phone.waitForSelector('.switch:disabled:has-text("Side bets")');
   await shot(phone, 'level-ui');
   await level('Only grown-ups').tap();
   await phone.waitForSelector('text=Only grown-ups here?');
   await phone.tap('text=Cancel');
-  assert.equal(state().settings.level, 'PG');
+  assert.equal(state().settings.level, 'G');
   await menu(phone, 'Settings');
   await level('Only grown-ups').tap();
   await phone.tap('text=Yes, only grown-ups');

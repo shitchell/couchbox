@@ -1,6 +1,7 @@
 // Game menu: everybody votes. The first vote starts a countdown; when it ends (or everyone has voted) the top pick plays.
 const { votersFor, who } = require('./lib'),
   { rotate } = require('./items'),
+  packs = require('./packs'),
   say = require('./say');
 // For a draft that has none of its own: a magic wand
 const ICON = '<path d="M7 41l22-22"/><path d="M34 5v8M34 21v2M25 14h2M39 14h4M41 7l-2 2M27 7l2 2M41 21l-2-2"/>';
@@ -14,17 +15,21 @@ const on = c => c.all.filter(c.isOn),
     return big.length ? big : list;
   },
   isGame = (c, id) => typeof id === 'string' && !!c.games[id], // phones can send anything
-  okay = (c, id) => id === 'random' || (isGame(c, id) && on(c).length >= c.games[id].min);
+  // Is it on the menu? One that was picked and is about to start stays, whatever the host does with its pack.
+  listed = (c, id) => packs.isOn(c, id) || !!(c.S.menu && c.S.menu.result && c.S.menu.result.id === id),
+  okay = (c, id) => id === 'random' || (isGame(c, id) && listed(c, id) && on(c).length >= c.games[id].min);
 const fansOf = (c, id) => c.around.filter(p => p.favs.includes(id));
 const fresh = (c, id) => !!c.games[id].draft;
 // Draft games first: somebody is waiting for them. Then most hearts, most played, and the order in index.js.
 const ranked = c =>
-  Object.keys(c.games).sort(
-    (a, b) =>
-      fresh(c, b) - fresh(c, a) ||
-      fansOf(c, b).length - fansOf(c, a).length ||
-      (c.S.plays[b] || 0) - (c.S.plays[a] || 0)
-  );
+  Object.keys(c.games)
+    .filter(id => listed(c, id))
+    .sort(
+      (a, b) =>
+        fresh(c, b) - fresh(c, a) ||
+        fansOf(c, b).length - fansOf(c, a).length ||
+        (c.S.plays[b] || 0) - (c.S.plays[a] || 0)
+    );
 // S.menu.stopped: we're here because of that.
 exports.STOPPED = say('That game had a problem, so it stopped');
 exports.open = c => {
@@ -35,7 +40,7 @@ exports.tooFew = n => (n > 1 ? say('That one needs {n} players', { n }) : say('T
 exports.vote = (c, p, id) => {
   const m = c.S.menu;
   if (m.result) return;
-  if (!okay(c, id)) return isGame(c, id) ? exports.tooFew(c.games[id].min) : undefined;
+  if (!okay(c, id)) return isGame(c, id) && listed(c, id) ? exports.tooFew(c.games[id].min) : undefined;
   m.votes[p.id] = id;
   if (!m.deadline && deciders(c).includes(p)) m.deadline = c.now + (WAIT * 1000) / c.speed;
 };
@@ -71,6 +76,9 @@ exports.tick = c => {
   const m = c.S.menu;
   if (!m) return exports.open(c);
   if (m.result) return c.now >= m.deadline ? m.result.id : undefined;
+  // The host has just switched off what somebody voted for: they can vote again.
+  for (const [who, id] of Object.entries(m.votes)) if (isGame(c, id) && !listed(c, id)) delete m.votes[who];
+  if (m.deadline && !Object.keys(m.votes).length) m.deadline = 0;
   if (m.deadline && (c.now >= m.deadline || (on(c).length && deciders(c).every(p => m.votes[p.id])))) exports.decide(c);
 };
 const cards = (c, order) => [
@@ -105,9 +113,9 @@ exports.tv = c => {
 };
 exports.phone = (c, p) => {
   const m = c.S.menu || { votes: {} },
-    known = (m.order || []).filter(id => c.games[id]),
-    added = ranked(c).filter(id => !known.includes(id)), // while the menu is up: they go last, or first if they're drafts
-    order = [...added.filter(id => fresh(c, id)), ...known, ...added.filter(id => !fresh(c, id))],
+    all = ranked(c),
+    known = (m.order || []).filter(id => all.includes(id)),
+    order = [...all.filter(id => !known.includes(id)), ...known], // what came while the menu is up goes first: somebody has just made it, or switched it on
     mine = m.votes[p.id];
   if (m.result) return { title: c.games[m.result.id].name + '!', note: say('Here we go…') };
   return {
@@ -118,6 +126,7 @@ exports.phone = (c, p) => {
         ? exports.STOPPED
         : say('Everybody votes. Tap your pick!'),
     favs: p.favs,
+    more: p === c.host ? packs.more(c) : null,
     cards: cards(c, order).map(x => ({
       id: x.id,
       name: x.name,
