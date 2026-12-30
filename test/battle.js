@@ -91,7 +91,7 @@ function stage(places, lines = []) {
   g.men = [];
   g.ink = g.ink.filter(x => 'lh'.includes(x[0]));
   places.forEach((list, i) => list.forEach(([x, y]) => {
-    g.men.push({ w: i, x, y, s: 0 });
+    g.men.push({ w: i, x, y, s: 0, h: 1 });
     g.ink.push(['c', i, g.men.length - 1, x, y]);
   })); // prettier-ignore
   g.order = w.ps.map(p => p.id);
@@ -311,7 +311,8 @@ for (const [first, then] of [
       came = new Set(),
       said = new Set(),
       told = new Map(); // what was announced -> in which round
-    let seen = 0;
+    let seen = 0,
+      full = false;
     for (let i = 0; !w.over; i++) {
       assert(i < 40000, 'it never ends');
       w.wait();
@@ -321,7 +322,9 @@ for (const [first, then] of [
       for (; seen < ink.length; seen++) {
         const [kind, , , after] = ink[seen];
         if (kind !== 't') continue;
+        assert(!full || came.has(g.round), 'it spills although everything is wet');
         came.add(g.round);
+        full = !!g.coffee.all;
         const since = told.get(JSON.stringify(after));
         assert(
           since != null && since < g.round,
@@ -331,7 +334,8 @@ for (const [first, then] of [
       }
       if (coffee) for (const [, after] of coffee.next) if (!told.has(JSON.stringify(after))) told.set(JSON.stringify(after), g.round); // prettier-ignore
       if (g.phase === 'turn')
-        for (const m of g.men) assert(m.s === 2 || !inCoffee(g, m), 'somebody is standing in it, and nothing happens');
+        for (const m of g.men)
+          assert(m.s === 2 || !inCoffee(g, m) || m.wet, 'somebody is standing in it, and nothing happens');
     }
     assert(g.winners.length);
     const top = Math.max(...w.ps.map(p => p.score));
@@ -415,15 +419,190 @@ function inCoffee(g, m) {
     w.wait(1000);
   }
 }
+// ---- health: in coffee it goes in seconds, whoever's turn it is, and slowly comes back when it's dry
 {
-  // Walking into it is as bad as being where it comes: when the next round starts.
-  const w = stage([[[300, 450], [300, 700]], [[1100, 450], [1100, 700]]]), // prettier-ignore
-    { g } = w;
-  g.opt.every = 5;
-  g.coffee.stains = [['c', 300, 450, 100, 1]];
-  const { round } = g;
-  while (g.round === round) w.wait(1000);
-  assert.deepEqual(g.men.map(m => m.s), [2, 0, 0, 0]); // prettier-ignore
+  const at = [[[300, 450], [300, 700]], [[1100, 450], [1100, 700]]], // prettier-ignore
+    PUDDLE = ['c', 300, 450, 100, 1],
+    { DRAIN, DRIES, FAIR } = G._,
+    // Coffee is there when a turn of p1 starts
+    puddle = (stains = [PUDDLE], opt = {}, whose = 'p1') => {
+      const w = stage(at),
+        { g } = w;
+      Object.assign(g.opt, { every: 5, ...opt });
+      while (g.phase !== 'turn' || g.t.id !== whose) w.wait();
+      g.coffee.stains = stains;
+      g.flow = null; // it looks again
+      w.wait(0);
+      w.until = f => {
+        for (let i = 0; !f(); i++) {
+          assert(i < 9000, 'never');
+          w.wait();
+        }
+      };
+      w.health = (i = 0) => {
+        const { health } = G.phone(w.c, w.ps[0]).sheet,
+          m = health && health.men.find(m => m[0] === i);
+        if (!m) return 1;
+        const ms = health.at ? w.c.now - health.at : 0;
+        return m[2] ? m[1] - health.down * Math.max(0, ms - m[3]) : Math.min(1, m[1] + health.up * ms);
+      };
+      return w;
+    },
+    near = (a, b, what) => assert(Math.abs(a - b) < 0.002, what + ': ' + a + ' instead of ' + b);
+  assert.deepEqual([DRAIN, DRIES], [30, 5]);
+
+  // Somebody else's turn, and it's gone after three seconds and a bit. Their turn goes on.
+  let w = puddle(),
+    k = w.g.n;
+  const sent = JSON.stringify(G.phone(w.c, w.ps[0]).sheet.health);
+  w.wait(1000);
+  near(w.health(), 0.7, 'after a second');
+  w.wait(1000);
+  near(w.health(), 0.4, 'after two');
+  assert.equal(JSON.stringify(G.phone(w.c, w.ps[0]).sheet.health), sent, 'screens are told again and again');
+  w.wait(1200);
+  assert.equal(w.g.men[0].s, 0);
+  w.wait(200);
+  assert.deepEqual(w.g.men.map(m => m.s), [2, 0, 0, 0]); // prettier-ignore
+  assert.deepEqual([w.g.phase, w.g.n, english(w.g.said)], ['turn', k, 'The coffee got one of N0’s!']);
+  assert(!w.act({ fire: { m: 2, a: 2, v: 1 } }, 1) && w.g.ink.some(x => x[0] === 's'), 'their shot is lost');
+  w.wait();
+  assert.equal(w.ps[1].score, 0, 'points for what the coffee did');
+
+  // Out in time: it stops where it is, comes back slowly, and the second time there's less to go on with
+  w = puddle([PUDDLE], {}, 'p0');
+  w.g.men[0].x = 380;
+  w.wait(2000);
+  w.act({ dash: { m: 0, a: 0, v: 1 } });
+  assert(!w.g.men[0].wet);
+  near(w.health(), 0.4, 'out');
+  w.wait(4000);
+  near(w.health(), 0.6, 'after four dry seconds');
+  w.act({ dash: { m: 0, a: Math.PI, v: 1 } });
+  assert(w.g.men[0].wet);
+  near(w.health(), 0.6, 'in again');
+  w.wait(1800);
+  assert.equal(w.g.men[0].s, 0);
+  w.wait(400);
+  assert.equal(w.g.men[0].s, 2, 'it had 2 seconds left');
+  assert.equal(w.g.phase, 'turn', 'there’s another one to play with');
+  // It gets well, no further, and nobody hears about it any more
+  w = puddle([PUDDLE], {}, 'p0');
+  w.wait(1000);
+  w.g.men[0].x = 700;
+  w.act({ dash: { m: 0, a: 0, v: 1 } });
+  for (let i = 0; i < 20; i++) w.wait(1000);
+  w.act({ done: 1 });
+  assert.equal(w.g.men[0].h, 1);
+  assert.equal(G.phone(w.c, w.ps[0]).sheet.health, null);
+
+  // The numbers are options, for the server only
+  w = puddle([PUDDLE], { drain: 100, dries: 0 });
+  w.wait(1200);
+  assert.equal(w.g.men[0].s, 2);
+
+  // The clock stands still while something is only shown
+  w = puddle();
+  w.wait(1000);
+  w.act({ done: 1 }, 1);
+  assert.equal(w.g.phase, 'look');
+  near(w.health(), 0.7, 'the turn is over');
+  assert.equal(G.phone(w.c, w.ps[0]).sheet.health.at, 0);
+  w.g.deadline += 60000;
+  w.wait(50000);
+  near(w.health(), 0.7, 'somebody waited');
+  // In a pause, and in the night: the room moves the deadline by how long it was (setPaused in room.js)
+  w = puddle();
+  w.wait(1000);
+  w.g.deadline += 3600000;
+  w.g = w.c.g = JSON.parse(JSON.stringify(w.g));
+  w.wait(3600000);
+  assert.equal(w.g.men[0].s, 0, 'gone overnight');
+  near(w.health(), 0.7, 'after a pause');
+  w.wait(1000);
+  near(w.health(), 0.4, 'and it goes on');
+  // One who's back from a nap gets more time (awake()): that's not a pause
+  w = puddle();
+  w.g.idle.p1 = 1;
+  w.wait(1000);
+  G.input(w.c, w.ps[1], { hi: 1 });
+  near(w.health(), 0.7, 'a touch');
+  // The host skips ahead, and somebody touches their phone before that has happened
+  w = puddle();
+  w.g.idle.p1 = 1;
+  w.g.deadline = 0;
+  w.act({ dash: { m: 2, a: 0, v: 1 } }, 1);
+  w.wait();
+  assert.deepEqual([w.g.phase, w.g.men[0].s], ['look', 0]);
+
+  // The last piece of whoever's turn it is: the turn is over. A flick that comes too late does nothing.
+  w = puddle([PUDDLE], {}, 'p0');
+  w.g.men[1].s = 2;
+  w.g.who.push('p2');
+  w.ps.push({ id: 'p2', name: 'N2', color: '#112233', icon: 'cat', score: 0 });
+  w.g.order.push('p2');
+  w.g.men.push({ w: 2, x: 700, y: 200, s: 0, h: 1 });
+  w.wait(3200);
+  k = w.g.n;
+  const { length } = w.g.ink;
+  w.c = { ...w.c, now: w.c.now + 190 };
+  assert(!G.action(w.c, w.ps[0], { k, fire: { m: 0, a: 0, v: 2 } }));
+  assert.deepEqual(w.g.ink.slice(length).map(x => x[0]), ['x'], 'a shot from a piece that’s gone'); // prettier-ignore
+  assert.equal(w.g.phase, 'look');
+  // The last but one army: that's the end, and the other one has won
+  w = puddle();
+  w.g.men[1].s = 2;
+  w.until(() => w.g.phase === 'reveal');
+  assert.deepEqual(w.g.winners, ['p1']);
+
+  // All at once: the most pieces, then whoever would have lasted longer, or else a draw
+  for (const [there, health, won] of [
+    [[0, 2, 3], [1, 1, 1, 1], ['p1']], // prettier-ignore
+    [[0, 1, 2, 3], [1, 1, 1, 1], ['p0', 'p1']], // prettier-ignore
+    [[0, 2], [0.32, 1, 0.31, 1], ['p0']], // prettier-ignore
+  ]) {
+    w = puddle([['b', 0, 0, 0, 0]]);
+    w.g.men.forEach((m, i) => Object.assign(m, { h: health[i], s: there.includes(i) ? 0 : 2 }));
+    w.wait(4000);
+    assert.equal(w.g.phase, 'reveal');
+    assert.deepEqual(w.g.winners, won);
+  }
+
+  // A new spill: whoever is next gets a moment before it starts, the others don't
+  w = stage(at);
+  Object.assign(w.g.opt, { every: 5 });
+  w.g.round = 6;
+  w.g.coffee.next = [[null, PUDDLE], [null, ['c', 1100, 450, 100, 1]]]; // prettier-ignore
+  assert(!G._.spillsAt(w.g, 7) && G._.spillsAt(w.g, 11));
+  w.g.round = 10;
+  while (w.g.round === 10) w.wait();
+  assert.deepEqual([w.g.phase, english(w.g.said)], ['look', 'The coffee is spreading!']);
+  assert.deepEqual(w.g.men.map(m => m.safe || 0), [FAIR, 0, 0, 0]); // prettier-ignore
+  assert.deepEqual(w.g.men.map(m => m.h), [1, 1, 1, 1], 'gone with the splash'); // prettier-ignore
+  while (w.g.phase !== 'turn') w.wait();
+  assert.equal(w.g.t.id, 'p0');
+  w.wait(3400);
+  assert.deepEqual(w.g.men.map(m => m.s), [0, 0, 2, 0]); // prettier-ignore
+  w.act({ dash: { m: 0, a: 0, v: 1 } });
+  w.act({ dash: { m: 0, a: 0, v: 1 } });
+  assert.equal(w.g.men[0].h, 1);
+
+  // A battle that was put to sleep before pieces had health, with one of them in coffee
+  w = puddle();
+  w.g.men.forEach(m => ['h', 'wet', 'safe'].forEach(k => delete m[k]));
+  ['drain', 'dries'].forEach(k => delete w.g.opt[k]);
+  delete w.g.flow;
+  w.g = w.c.g = JSON.parse(JSON.stringify(w.g));
+  w.wait(0);
+  w.wait(3000);
+  assert.deepEqual(w.g.men.map(m => m.h), [1, 1, 1, 1]); // prettier-ignore
+  near(w.health(), 1, 'no moment to get out');
+  w.wait(3000);
+  near(w.health(), 0.4, 'later');
+  for (let i = 0; !w.over; i++) {
+    assert(i < 9000);
+    w.wait(1000);
+  }
 }
 {
   // Without coffee: a hit starts the count again, and the most pieces win.
@@ -451,12 +630,24 @@ function inCoffee(g, m) {
     [ann] = w.ps,
     keys = () => G.phone(c, ann).picks.map(x => x.key);
   g.phase = 'setup';
-  assert(keys().includes('every') && keys().includes('flavor'));
+  assert(['every', 'flavor'].every(k => keys().includes(k)));
+  assert(!keys().includes('drain') && !keys().includes('dries'), 'only for whoever runs the server');
   G.action(c, ann, { set: 'every', v: { by: 2 } });
   assert.equal(g.opt.every, 3);
+  assert.deepEqual([g.opt.drain, g.opt.dries], [30, 5]);
   G.action(c, ann, { set: 'coffee', v: false });
   assert.deepEqual([g.opt.every, g.opt.flavor], [null, null]);
   assert(!keys().includes('every') && !keys().includes('flavor') && keys().includes('coffee'));
+}
+// ---- what it is until somebody chooses: one tap for a base, and no map on phones. What a room has chosen before stays.
+{
+  const { decide } = require('../games/options'),
+    { games } = require('../games'),
+    of = (chosen, prefs) => decide({ games, S: { chosen: chosen && { battle: chosen }, prefs: { battle: prefs } }, settings: {}, players: [], g: {} }, 'battle').options; // prettier-ignore
+  assert.deepEqual([of({}).placing, of({}).map], ['base', false]);
+  assert.deepEqual([of({ map: true, placing: 'each' }).map, of({ placing: 'each' }).placing], [true, 'each']);
+  // Once, any tap kept everything as it was: there 'on' was no choice.
+  assert.deepEqual([of(null, { map: 'on', pieces: '4' }).map, of(null, { map: 'on', pieces: '4' }).pieces], [false, 4]); // prettier-ignore
 }
 // ---- one tap for a base: wherever that is on many drawn sheets, everybody is there, on free paper and in one bunch, not in a line
 {
@@ -555,3 +746,60 @@ for (const [n, opt] of [
   for (const [kind, , ...p] of g.ink) if (kind === 's') assert(paper.lengthOf(p) < SHOT[1] * 1.02);
 }
 console.log('PASS');
+// ---- in a real room: the host pauses, everybody leaves, and the server starts again. None of that costs health.
+{
+  const { open } = require('./pretend-room');
+  let r = open('PAWS'),
+    [ann, bob] = ['Ann', 'Bob'].map(name => r.join(name));
+  ann.say({ t: 'start', game: 'battle' });
+  for (let i = 0; !(r.g() && r.g().phase === 'turn' && r.g().round > 1); i++) {
+    assert(i < 3000, 'no second round');
+    if (r.g() && r.g().phase === 'setup') ann.act({ go: 1 });
+    r.wait();
+  }
+  const again = change => {
+      const S = r.state(),
+        ids = [ann, bob].map(x => x.me);
+      if (change) change(S.g);
+      r.save(S);
+      r = open('PAWS');
+      [ann, bob] = ids.map((me, i) => r.join(['Ann', 'Bob'][i], { me }));
+    },
+    left = () => {
+      const { health } = ann.view.sheet,
+        { now } = ann.got.filter(m => m.t === 'view').at(-1);
+      return { ...health, now, h: health.men[0][1] };
+    };
+  again(g => {
+    const m = g.men.find(m => g.who[m.w] !== g.t.id);
+    g.coffee.stains = [['c', m.x, m.y, 60, 1]];
+    g.men.forEach(q => q !== m && q.s < 2 && dist(q.x, q.y, m.x, m.y) < 90 && (q.s = 2));
+    g.flow = null;
+    g.deadline += 1e6;
+  });
+  r.wait();
+  const wet = () => r.g().men.find(m => m.wet && m.s < 2);
+  r.wait(1000);
+  assert(wet() && left().at > 0);
+  ann.say({ t: 'pause' });
+  const { at } = left();
+  for (let i = 0; i < 100; i++) r.wait(1000);
+  assert(wet(), 'gone in a pause');
+  ann.say({ t: 'pause' });
+  assert.equal(left().at, at + 100000, 'the screens count the pause');
+  r.wait(500);
+  assert(wet());
+  // Everybody's gone for the night, and so is the server
+  [ann, bob].forEach(x => x.leave());
+  for (let i = 0; i < 100; i++) r.wait();
+  assert(r.state().asleep);
+  r.wait(3600000);
+  assert(wet(), 'gone while nobody was here');
+  again();
+  r.wait();
+  assert(wet(), 'gone with a restart');
+  for (let i = 0; wet(); i++) {
+    assert(i < 30, 'it lives forever');
+    r.wait();
+  }
+}

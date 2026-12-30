@@ -134,7 +134,8 @@ async function server(cleanup) {
   await sleep(500);
   assert(!ann.closed, 'one bad message stopped the server');
   for (const c of crowd) c.ws.terminate();
-  const home = await visit(null);
+  const home = await visit(null, { t: 'join', code: tv.code, name: 'Hal' });
+  await until(() => home.me, 'somebody at home'); // or the next one asks for a name that is taken, when the computer is busy
   for (let i = 0; i < 70; i++) {
     home.say({ t: 'join', code: tv.code, name: 'Hal' });
     await sleep(30);

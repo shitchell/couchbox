@@ -11,6 +11,7 @@ What's next: [TODO.md](TODO.md). What words mean: [GLOSSARY.md](GLOSSARY.md). Wh
 | `room.js` | One room: players, screens, saving, and everything phones can ask for |
 | `games/*.js` | One file per game. `lib.js`, `setup.js` and `cards.js` are shared helpers |
 | `games/poker.js`, `blackjack.js`, `table.js` | Points Poker: the poker kinds, blackjack, and the chips they share |
+| `games/quick.js`, `public/clock.js` | Who pressed first, whatever their connection (see Who was quickest) |
 | `games/items.js` | Which question comes next: never twice in a game, and rarely one that people here have seen |
 | `games/say.js`, `games/lang/` | Putting every text in the reader's language, and the translations |
 | `games/people.js`, `labels.js` | Where players are from and what they read, and which questions that rules out |
@@ -294,11 +295,28 @@ game and fails if a control is drawn again while it's still the same.
 - `games/paper.js`: what lines on a sheet enclose (small gaps are closed), how much room there is anywhere, strokes that fill something in, and following a line until something is in its way.
 
 Paper Army's `g.ink` is a list of everything that was ever drawn, and screens draw what they don't have yet. So a TV that joins or reloads needs nothing special. Keep it that way: only add to the end, or raise `g.e`
-to have screens start over. `node test/battle-bench.js` shows how often people hit at which distance, and whether going first helps.
+to have screens start over. `node test/battle-bench.js` shows how often people hit at which distance, whether going first helps, and how long battles are.
+
+**Coffee and health** (`drown`, `settle` and `g.flow` in `battle.js`; [the design](plans/2026-12-30-coffee-design.md)): a piece in coffee loses 30% of its health per second, whoever's turn it is, and gets 5% back per second when it's dry.
+`battle.drain` and `battle.dries` in `games/options.json` change that. The clock only runs during turns: a splash, an announcement, a pause or a sleeping room cost nothing. Screens get `health` in the sheet, since when and how fast, and
+count by themselves. The coffee isn't ink: all stains are drawn as one puddle, on a canvas of its own, so there's one border and nothing left of older ones.
 
 For options before a game (speed, edges, theme), use `games/setup.js`, for the screens around them too: see [Options](#options). `snake.js` is the shortest example, and
 `mindreader.js` has a list where any number can be on. Power-ups and sabotage are lists in `games/shop.js`.
 Anything moving on the TV that needs a drawing of its own gets a `public/tv-*.js`, which adds itself to `PAINTERS` (described at the top of `tv-arena.js`).
+
+### Who was quickest
+
+People watch the TV, and messages take 20 ms to one screen and 300 to another. So every page works out what time it is on the server (`net.clock()`, in `public/clock.js`: it asks five times when it connects and then every 4 seconds, and the quickest
+way there and back count). The TV says when something was really on the screen (`{t: 'shown'}`, for a view with a `mark`), phones say when the big button was pressed (`at`), and `games/quick.js` compares the two. "Too early!" goes by that too, not by
+what a phone had heard. Good to know:
+
+- Phones aren't told that it's there. Only without a TV do they show it, and measure from there. The TV on top of a phone doesn't count as one.
+- A press waits for the TV's word, 2 seconds at most. After that it counts from when the server sent it, the same for everybody. With several TVs the first one counts.
+- What a screen says is believed as far as it can be true (`believed` in `lib.js`): not in the future, and not much longer ago than that phone's messages take.
+- What a TV does after its page is done with it (the panel's own delay, often 20 to 100 ms) can't be seen from here. It's in everybody's time alike.
+
+`node test/timing.js` measures it, with made-up delays and a slow TV.
 
 ### Pictures, sounds and moving parts to reuse
 
@@ -424,6 +442,7 @@ Saving it is enough, no restart. A mistake in it is in the log (`!! options.json
 
 - **`default`** is what it is until somebody chooses. A room remembers what somebody chose.
 - **`show`**: `false` takes it off the phone, and then it's always the default, also in a room that remembers something else. A condition works too. With nothing left to choose, a game starts with its rules.
+  A few are only for whoever runs the server and never on a phone (`show: false` in the game itself, such as `battle.drain`): `"show": true` here puts them there.
 - **A rule** counts while its `when` holds (without one: always). If several say something about the same option, the last one that holds counts.
   - **`set`**: it is that, and nobody can change it. The phone shows it greyed out, with `why` if there is one. What somebody chose is back when the rule no longer holds.
   - **`default`**: it starts as that, and people can change it.
@@ -460,7 +479,7 @@ A pack is a folder in `packs/` with a `pack.json`. Everything is installed, and 
 | `room.bets`, `room.level`... | The room's settings, as they really are. Their names are in `npm run options` |
 | `packs.farm`... | Whether that pack is on in this room |
 | `options.speed`... | The options of the game that's being chosen or played, or null for one that isn't there now. A choice that's called "2" is the number 2 |
-| `game.id` | The game that's on, such as `"snake"`, or null in between |
+| `game.id` | The game that's on, such as `"snake"`, also while its results are up, or null in between |
 | `players.count` | Who is playing, or would be if a game began now. Bots too, but nobody who is sitting out |
 | `players.people`, `players.bots` | The same, separately |
 | `players.locked` | How many people have the child lock on |
@@ -528,4 +547,4 @@ Then `before.action(c, p, a)` and `before.tick(c)` while the phase is `setup`, a
 - Pin Drop's sources are free public services meant for light use. With many rooms in many towns, host the map data or pay for it.
 - Bots that hosts add take 25 to 75 MB beside the server's own memory, and up to a third of a processor for 12 of them in Bumper Brawl. Under systemd,
   set `OOMPolicy=continue`: when memory runs out, the bots are the first to go, and without that the whole service stops with them.
-- Not done: accounts, and any moderation of names or drawings.
+- Not done: accounts, and any moderation of drawings. Rude names are refused, and rude words in what people type are hidden (`games/censor.js`).

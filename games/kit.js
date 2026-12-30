@@ -6,6 +6,7 @@ module.exports = {
   say: require('./say'),
   rounds,
   played: rounds.played,
+  quick: require('./quick'),
   arena: require('./arena'),
   ...lib,
   // One of a list

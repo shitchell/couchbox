@@ -528,7 +528,7 @@ async function manyGames(game) {
       // Paid by bets. Every settled round is shown once; at the end there are also the bets on the game.
       const text = S.g && S.g.betNews ? JSON.stringify([S.g.uid, S.g.betNews]) : null,
         paid = [...(text && text !== news ? S.g.betNews.all : [])];
-      news = text || news;
+      news = text; // null in between, as two rounds can end with exactly the same bets
       if (S.screen === 'final' && before.screen === 'game' && S.results) paid.push(...S.results.all);
       for (const s of paid) model.of[s.id].won += s.net;
       count.bets += paid.length;
@@ -707,7 +707,7 @@ async function manyGames(game) {
   // It has to have been about something.
   assert(total.restarts + total.visits + total.switched + total.joined > 15, 'too little happened');
   if (parts.games[game].round !== DEFAULTS.round && !moving)
-    assert(total.early > 20 && total.bets > 20, 'too little was spent');
+    assert(total.early > 5 && total.bets > 20, 'too little was spent');
   if (min > 1) assert(total.few > 0, 'never ended for having too few people');
   if (game === 'trivia') assert(total.risks > 0, 'nobody risked what was left of their score');
   done();

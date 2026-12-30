@@ -130,7 +130,7 @@ function rules() {
     tips.add('A let at the top is shared by all rooms and forgotten at a restart. What changes belongs in c.g');
   // The room keeps its own things in c.g too.
   const TAKEN =
-      'uid waiting ids phase deadline began banks draft breather ending noClock held asked purse side shop pairs betNews practice few fx'.split(
+      'uid waiting ids phase deadline began banks draft breather ending noClock held asked purse side shop pairs betNews practice few fx part ownBank'.split(
         ' '
       ),
     given = [
@@ -161,7 +161,7 @@ function rules() {
         ' '
       ),
     BOARD =
-      'kicker title lines note rows options drawing reveal arena count who field maze war snake farm big demo poker map photo chips bets foot party legend look snap tame'.split(
+      'kicker title lines note rows options drawing reveal arena count who field maze war snake farm big demo poker map photo chips bets foot party legend look snap tame mark'.split(
         ' '
       ),
     CONTROLS = 'map stick swipe tap sling poker input draw options buttons picks'.split(' ');

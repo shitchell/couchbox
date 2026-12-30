@@ -12,6 +12,7 @@ const {
   votersFor,
   valid,
   note,
+  excused,
 } = require('./lib');
 const { has } = require('./shop'),
   { pick } = require('./items'),
@@ -97,7 +98,9 @@ exports.tick = c => {
           g.s % 2
             ? { by: id, none: true }
             : g.s
-              ? { by: id, t: say('no idea what that was') }
+              ? excused(c, c.byId(id)) // a small child can't type: something silly of ours keeps the chain going
+                ? { by: id, t: pick(c, IDEAS), ours: true }
+                : { by: id, t: say('no idea what that was') }
               : { by: id, t: g.idea[id], ours: true }
         );
     if (g.s + 1 < g.steps) step(c, g.s + 1);
@@ -142,7 +145,7 @@ exports.tv = c => {
             ? say('What on earth is that a drawing of?')
             : say('Write something silly to draw!'),
       note: say('Look at your phone, and no peeking'),
-      chips: chips(c, c.players, p => done(g, p.id)),
+      chips: chips(c, c.players, p => done(g, p.id) || (g.s % 2 === 0 && excused(c, p))),
     };
   const ch = g.chains[g.i],
     k = say('Chain {n} of {total}, started by {name}', {
@@ -215,6 +218,7 @@ exports.phone = (c, p) => {
       title: say('Best moment in this chain?'),
       options: g.chains[g.i].map((e, i) => ({ label: label(c, e), pick: i, mine: e.by === p.id })),
     };
+  if (g.phase === 'vote') return { title: say('Vote is in!'), note: say('Look at the TV!') };
   if (g.phase === 'reveal' && g.gain[p.id]) return { title: '+' + g.gain[p.id] };
   return { title: say('Look at the TV!') };
 };

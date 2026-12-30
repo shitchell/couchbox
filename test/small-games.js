@@ -4,14 +4,14 @@ const { assert } = require('./helpers'),
 const NAMES = 'Ann,Bob,Cy,Dee,Eve,Fay,Gus,Hal,Ida,Jo,Kim,Lou'.split(',');
 let made = 0;
 // A room in the first round of this game. w.c: what the game last got, with the room's own state in it.
-function start(id, n) {
+function start(id, n, hasTv = true) {
   const w = {},
     game = parts.games[id],
     { tick } = game;
   game.tick = c => tick((w.c = c));
   const r = open('SML' + 'BCDFGHJKLMNPQRST'[made++]),
     all = NAMES.slice(0, n).map(name => r.join(name)),
-    tv = r.tv();
+    tv = hasTv && r.tv();
   all[0].say({ t: 'start', game: id });
   all[0].say({ t: 'skip' });
   r.wait();
@@ -93,43 +93,190 @@ function start(id, n) {
   assert.equal(w.b(0).y, y, 'only left and right');
 }
 
-// ---- Leap Frog
+// ---- Leap Frog. The TV says when the frog was there, phones say when they were pressed (games/quick.js)
 {
-  const w = start('frog', 3),
-    { r, all } = w,
-    tap = (i, more = {}) => all[i].say({ t: 'j', tap: 1, k: all[i].view.tap && all[i].view.tap.key, ms: 200, ...more }),
-    ms = i => w.g().ms[all[i].me.id];
-  assert.equal(all[0].got.filter(m => m.t === 'view').at(-1).deadline, 0, 'the clock gives it away');
-  assert(!w.tv.view.big || w.tv.view.big.picture === 'flower');
-  // Too early: locked for a moment, and then they're back.
-  const early = all[0].view.tap.key;
-  tap(0);
-  r.wait();
-  assert.equal(all[0].view.title, 'Too early!');
-  r.wait(1600);
-  if (!w.g().since) assert(all[0].view.tap && all[0].view.tap.key !== early);
-  for (let i = 0; !w.g().since; i++) {
-    assert(i < 60, 'no frog');
-    r.wait();
+  // One round, up to the frog. tv: is there one? early: presses before it comes
+  const frog = (tv = true, early = () => {}) => {
+    const w = start('frog', 3, tv),
+      { r, all } = w;
+    w.tap = (i, more = {}) =>
+      all[i].say({ t: 'j', tap: 1, k: all[i].view.tap && all[i].view.tap.key, at: Date.now(), ms: 200, ...more });
+    w.ms = i => w.g().ms[all[i].me.id];
+    w.title = i => all[i].view.title;
+    w.shown = (more, from = w.tv) => from.say({ t: 'shown', k: w.tv.view.mark, at: Date.now(), ...more });
+    early(w);
+    for (let i = 0; !w.g().quick.out; i++) {
+      assert(i < 60, 'no frog');
+      r.wait();
+    }
+    w.out = Date.now();
+    return w;
+  };
+  // Both with a TV and without: too early means locked for a moment, and then they're back.
+  const early = w => {
+    const { tap } = w.all[0].view;
+    assert(!w.tv || w.tv.view.big.picture === 'flower');
+    assert(!w.tv || !('mark' in w.tv.view), 'the TV would say that it’s there');
+    w.tap(0);
+    w.r.wait();
+    assert.equal(w.title(0), 'Too early!');
+    w.tap(0, { k: tap.key });
+    w.r.wait(1600);
+    assert(w.all[0].view.tap, 'still locked');
+  };
+  // A pause while it's there isn't time that anybody took, whether they pressed before or after it.
+  for (const tv of [true, false]) {
+    const w = frog(tv);
+    if (tv) w.shown();
+    w.r.wait(300);
+    w.tap(1, { ms: 300 });
+    w.all[0].say({ t: 'pause' });
+    w.r.wait(60000);
+    w.all[0].say({ t: 'pause' });
+    w.r.wait(200);
+    w.tap(2, { ms: 60500 });
+    const [one, two] = [w.ms(1), w.ms(2)];
+    assert(one >= 200 && one <= 600, 'before the pause: ' + one);
+    assert(two >= 400 && two <= 1200, 'after the pause: ' + two);
+    w.r.wait(1000);
   }
-  assert.equal(w.tv.view.big.picture, 'frog');
-  r.wait(1200);
-  // Bob's message comes first, but Cy was quicker, with a phone that is far away.
-  w.c.now = Date.now();
-  tap(1, { ms: 900 });
-  all[2].ws.delay = 600;
-  tap(2, { ms: 420 });
-  assert(ms(2) < ms(1), 'the first message won: ' + [ms(1), ms(2)]);
-  assert.equal(ms(1), 950, 'too good to be true, for a phone that is close'); // 1200 waited, less 250
-  // One that was pressed before the frog was on that phone.
-  tap(0, { k: '1 wait 0' });
-  assert.equal(ms(0), undefined);
-  r.wait(1700);
-  tap(0);
-  r.wait();
-  assert.equal(r.g().phase, 'reveal', 'everybody has it');
-  assert.deepEqual([0, 1, 2].map(w.score), [200, 300, 500]);
-  assert.match(w.tv.view.title, /^Cy was fastest: 0\.\d\d seconds!$/);
+  {
+    let before;
+    const w = frog(true, w => {
+        assert.equal(w.all[0].got.filter(m => m.t === 'view').at(-1).deadline, 0, 'the clock gives it away');
+        early(w);
+        before = JSON.stringify(w.all.map(p => p.view));
+      }),
+      { r, all, out } = w;
+    assert.equal(w.tv.view.big.picture, 'frog');
+    assert.equal(JSON.stringify(all.map(p => p.view)), before, 'phones were told');
+    // It's drawn after 300 ms, and that takes 200 to get here. By then two have pressed: one of them a bit before it was there.
+    all[1].ws.delay = all[2].ws.delay = 600;
+    r.wait(400);
+    w.tap(1, { at: out + 290 });
+    assert(!w.g().locked && w.ms(1) === undefined, 'nobody knows yet');
+    r.wait(100);
+    w.tap(2, { at: out + 480 });
+    assert.equal(w.ms(2), undefined);
+    w.shown({ at: out + 300 });
+    r.wait(0);
+    assert.equal(w.title(1), 'Too early!');
+    assert.equal(w.title(2), 'Got it!');
+    assert.equal(w.ms(2), 180);
+    w.shown({ at: out + 10 }); // too late to change that
+    assert.equal(w.ms(2), 180);
+    r.wait(700);
+    // Bob's phone is close now, so what it says can't be true.
+    all[0].ws.delay = 20;
+    w.tap(0, { at: out + 400 });
+    assert.equal(w.ms(0), 1200 - 300 - 270, 'too good to be true, for a phone that is close');
+    r.wait(1500);
+    w.tap(1, { at: Date.now() + 5000 });
+    assert.equal(w.ms(1), Date.now() - out - 300, 'nobody presses later than now');
+    r.wait();
+    assert.equal(r.g().phase, 'reveal', 'everybody has it');
+    assert.deepEqual([0, 1, 2].map(w.score), [300, 200, 500]);
+    assert.match(w.tv.view.title, /^Cy was fastest: 0\.18 seconds!$/);
+  }
+  // Pressed long before the frog came, and on its way for long
+  {
+    const w = frog();
+    w.shown();
+    w.r.wait(400);
+    w.tap(0, { at: w.out - 50 });
+    w.r.wait(0);
+    assert.equal(w.title(0), 'Too early!');
+  }
+  // A phone and a TV that don't know the time yet: half of the way there and back
+  {
+    const w = frog();
+    w.tv.ws.delay = 200;
+    w.all[0].ws.delay = 100;
+    w.r.wait(300);
+    w.shown({ at: undefined });
+    w.r.wait(250);
+    w.tap(0, { at: undefined });
+    assert.equal(w.ms(0), 300);
+  }
+  // A TV that never says anything (it's an old page, or in the background): it counts from when we sent it, and the wait has an end.
+  {
+    const w = frog();
+    w.r.wait(300);
+    w.tap(0);
+    w.r.wait(1000);
+    assert.equal(w.ms(0), undefined);
+    w.r.wait(800);
+    assert.equal(w.ms(0), 300);
+  }
+  // Two TVs: the first one counts, and the other is only waited for a moment.
+  for (const both of [true, false]) {
+    let second;
+    const w = frog(true, w => (second = w.r.tv()));
+    w.r.wait(300);
+    w.shown({ at: w.out + 200 });
+    w.tap(0);
+    assert.equal(w.ms(0), undefined);
+    if (both) w.shown({ at: w.out + 100 }, second);
+    else w.r.wait(500);
+    assert.equal(w.ms(0), both ? 200 : 100);
+  }
+  // The TV on top of a phone doesn't count: it's not what the others watch.
+  {
+    const w = frog();
+    w.tv.ws.peek = true;
+    w.shown();
+    assert.deepEqual(w.g().quick.stamps, []);
+  }
+  // Loading again just then: it's when the frog is there that counts.
+  {
+    const w = frog(true, w => {
+      while (w.g().deadline - Date.now() > 5600) w.r.wait(); // 5 seconds of it are after the frog
+      w.tv.leave();
+    });
+    w.r.wait(1000);
+    const tv = w.r.tv();
+    w.r.wait(200);
+    assert.equal(tv.view.big.picture, 'frog');
+    tv.say({ t: 'shown', k: tv.view.mark, at: Date.now() });
+    w.r.wait(250);
+    w.tap(0);
+    assert.equal(w.ms(0), 250);
+  }
+  // Paused right after it came: what the TV says still arrives.
+  {
+    const w = frog();
+    w.all[0].say({ t: 'pause' });
+    w.shown();
+    assert.equal(w.g().quick.stamps.length, 1);
+  }
+  // Without a TV phones show it themselves, and each says how long that was ago.
+  {
+    const w = frog(false, early),
+      { r, all } = w;
+    assert.match(all[1].view.tap.key, / go$/);
+    assert.equal(all[1].view.tap.color, w.c.byId(all[1].me.id).color);
+    r.wait(1200);
+    w.tap(1, { ms: 900 });
+    all[2].ws.delay = 600;
+    w.tap(2, { ms: 420 });
+    assert.equal(w.ms(1), 950, 'too good to be true, for a phone that is close'); // 1200 waited, less 250
+    assert.equal(w.ms(2), 420);
+    w.tap(0, { k: '1.0 wait' }); // before the frog was on that phone
+    assert.equal(w.ms(0), undefined);
+    r.wait(1700);
+    w.tap(0);
+    r.wait();
+    assert.equal(r.g().phase, 'reveal');
+  }
+  // A TV that goes and stays away: then they do, too.
+  {
+    const w = frog(true, w => w.tv.leave());
+    for (let i = 0; i < 20 && !/ go$/.test(w.all[1].view.tap.key); i++) w.r.wait();
+    assert.match(w.all[1].view.tap.key, / go$/);
+    w.r.wait(300);
+    w.tap(1, { ms: 280 });
+    assert.equal(w.ms(1), 280);
+  }
 }
 assert.deepEqual(
   logs.filter(l => l.startsWith('!!')),

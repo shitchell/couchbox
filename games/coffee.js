@@ -2,7 +2,8 @@
 // everybody can be told. What's wet is a list of stains, plain data that screens get too (public/battle-sheet.js draws them):
 //   ['b', x0, y0, x1, y1]   everything outside this box
 //   ['c', x, y, r, seed]    a rough round stain. How rough follows from its seed: see rim()
-// A step is a list of [before, after]: a stain that grows, or a new one if before is null.
+// A step is a list of [before, after]: a stain that grows, or a new one if before is null. What coffee does to pieces is in
+// battle.js: drown() and what's above it.
 const { W, H, CELL, SIZE, middle, dist } = require('./paper');
 const SIDE = 85, // how much further from every side it comes each time, when it does so every round
   STAIN = [175, 140], // how large a new spill is then, and how much one grows
@@ -16,6 +17,11 @@ const rim = (seed, a) =>
 const inStain = ([kind, a, b, c, d], x, y) =>
   kind === 'b' ? !(x > a && y > b && x < c && y < d) : dist(a, b, x, y) < c * rim(d, Math.atan2(y - b, x - a));
 const wet = (stains, x, y) => stains.some(s => inStain(s, x, y));
+// Is nothing dry any more?
+function everywhere(stains) {
+  for (let i = 0; i < SIZE; i++) if (!wet(stains, ...middle(i))) return false;
+  return true;
+}
 const pick = list => list[Math.floor(Math.random() * list.length)];
 
 // flavor: 'edges', 'wander' or 'spills'. stains: what's wet now. n: how often it came before. large: 1, or more if it comes rarely.
@@ -88,4 +94,4 @@ function edge(stains) {
   }
   return null;
 }
-module.exports = { next, wet, inStain, rim };
+module.exports = { next, wet, everywhere, inStain, rim };

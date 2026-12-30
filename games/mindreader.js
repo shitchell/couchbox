@@ -14,6 +14,7 @@ const {
   scoreboard,
   valid,
   note,
+  num,
 } = require('./lib');
 const say = require('./say'),
   setup = require('./setup'),
@@ -40,7 +41,7 @@ exports.rules = [
 ];
 exports.scoring = [
   { n: '+1000', what: say('guessing right') },
-  { n: '+500', what: say('it’s about you: everyone who’s right') },
+  { n: '+500', what: say('it’s about you: for each right guess') },
 ];
 exports.thumb = 'pick';
 // What’s on somebody’s mind: see look.js
@@ -56,7 +57,7 @@ exports.look = {
 exports.shot = true;
 // Everybody is the subject equally often, and never twice in a row.
 exports.start = c => {
-  const ids = c.players.map(p => p.id),
+  const ids = c.players.filter(p => !excused(c, p)).map(p => p.id), // a small child can't read it, so it's never about them
     each = ids.length > 6 ? 1 : Math.ceil(8 / ids.length),
     o = [];
   for (let i = 0; i < each; i++) {
@@ -148,6 +149,7 @@ exports.tv = c => {
   if (g.phase === 'scores') return scoreboard(c, exports.name);
   const rev = g.phase === 'reveal',
     s = subject(c),
+    right = rev ? c.players.filter(p => p.id !== g.about && g.votes[p.id] === g.truth).length : 0,
     k = say('{n} of {total}', { n: g.n, total: g.order.length });
   if (g.phase === 'choose') return { kicker: k, title: say('Get ready…') };
   return {
@@ -168,7 +170,9 @@ exports.tv = c => {
       ? say('What will {name} say?', { name: s.name })
       : g.truth === null
         ? say('{name} never answered, so no points!', { name: s.name })
-        : '',
+        : right
+          ? say.join('  ·  ', say('Guessed right: +1000'), s.name + ': +' + num(right * 500))
+          : say('Nobody guessed it!'),
     chips: rev ? null : chips(c, c.players, p => p.id in g.votes),
   };
 };
@@ -206,5 +210,5 @@ exports.phone = (c, p) => {
 };
 // A newcomer gets a question of their own at the end.
 exports.join = (c, p) => {
-  if (c.g.order) c.g.order.push(p.id);
+  if (c.g.order && !excused(c, p)) c.g.order.push(p.id);
 };

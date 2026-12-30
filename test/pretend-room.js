@@ -53,6 +53,11 @@ function open(code, options = {}) {
     state: () => read(''),
     settings: () => parts.options.decide({ S: read('') }).room, // what they are, as the state only has what was chosen
     g: () => read('').g,
+    // Then open() it again: that's a restart. The file is as old as it would be: a room goes by that.
+    save(S) {
+      fs.writeFileSync(file(''), JSON.stringify(S));
+      fs.utimesSync(file(''), clock / 1000, clock / 1000);
+    },
     games: () => (fs.existsSync(file('.games')) ? read('.games') : []),
     p: name => read('').players.find(p => p.name === name),
     wait(ms = 200) {

@@ -1,5 +1,5 @@
 // Views are plain objects; public/tv.js and public/play.js draw whichever fields are present.
-const { who, rows, num, excused } = require('./lib');
+const { who, rows, num, excused, skipping } = require('./lib');
 const menu = require('./menu'),
   bets = require('./bets'),
   shop = require('./shop'),
@@ -233,7 +233,7 @@ const view = (c, p, broken) => {
   const ctl = isHost
     ? [
         { label: c.S.pausedAt ? say('Resume') : say('Pause'), send: { t: 'pause' } },
-        { label: say('Skip ahead'), send: { t: 'skip' }, off: !!c.S.pausedAt },
+        { label: say('Skip ahead'), send: { t: 'skip', of: skipping(c) }, off: !!c.S.pausedAt },
         {
           label: say('End game'),
           send: { t: 'menu' },

@@ -122,7 +122,9 @@ exports.tv = c => {
     k =
       g.n === ROUNDS
         ? c.settings.wagers
-          ? say('Last question: place your wagers!')
+          ? g.phase === 'wager'
+            ? say('Last question: place your wagers!')
+            : say('Last question!')
           : say('Last question: DOUBLE points!')
         : say('Question {n} of {total}', { n: g.n, total: ROUNDS });
   if (g.phase === 'scores') return scoreboard(c, exports.name);

@@ -76,13 +76,13 @@ function aim(d, hand, n = 4000) {
   const shots = n - r.none;
   return { hit: r.hit / shots, box: r.box / shots, none: r.none / n };
 }
-// How many pieces the coffee got
+// How many pieces the coffee got: those that went without a shot
 function soaked(g) {
   let n = 0,
     after = '';
   for (const [kind] of g.ink) {
-    if (kind === 'x' && after === 't') n++;
-    if (kind !== 'x') after = kind;
+    if (kind === 'x' && after !== 's') n++;
+    if (kind !== 'x' && kind !== 'b') after = kind;
   }
   return n;
 }
@@ -97,13 +97,14 @@ function battle(n, opt, skill = 0.6) {
       chance: p => Math.random() < p,
       pick: l => l[Math.floor(Math.random() * l.length)],
     },
-    asked = {};
+    asked = {},
+    due = {}; // when each of them has thought about it
   let first = null,
     refused = 0,
     turns = 0,
     seq = 0;
   while (!w.over) {
-    w.wait(500);
+    w.wait(200);
     if (w.over || !g.who) continue;
     if (g.phase === 'turn' && first === null) first = g.t.id;
     if (g.phase === 'turn' && seq !== g.n) {
@@ -114,6 +115,11 @@ function battle(n, opt, skill = 0.6) {
       b.v = G.phone(c, p);
       const key = brain.asks(b);
       if (!key) continue;
+      const [from, to] = brain.delay(b),
+        id = key + p.id;
+      due[id] = due[id] || w.secs() + from + Math.random() * (to - from);
+      if (w.secs() < due[id]) continue;
+      delete due[id];
       b.tries = asked[key + p.id] = (asked[key + p.id] || 0) + 1;
       if (G.action(c, p, brain.answer(b).a)) refused++;
     }
@@ -139,7 +145,7 @@ if (require.main === module) {
       [2, { ...usual, coffee: false }],
       [3, usual],
       ...flavors.map(o => [4, o]),
-      [8, usual],
+      ...flavors.map(o => [8, o]),
     ];
   for (const [n, opt] of tables) {
     // prettier-ignore
@@ -148,7 +154,7 @@ if (require.main === module) {
     console.log(
       `  ${n} players ${JSON.stringify(opt)}`.padEnd(66),
       `${all.length} games, fair ${pct(1 / n)}, first ${pct(mean(x => x.first))}, last ${pct(mean(x => x.last))}, ties ${pct(mean(x => +x.tie))},`,
-      `rounds ${mean(x => x.rounds).toFixed(1)}, turns ${mean(x => x.turns).toFixed(0)} (most ${Math.max(...all.map(x => x.turns))}), lost to coffee ${mean(x => x.wet).toFixed(1)} of ${all[0].g.men.length}, ink ${(mean(x => JSON.stringify(x.g.ink).length) / 1000).toFixed(1)}k (most ${(Math.max(...all.map(x => JSON.stringify(x.g.ink).length)) / 1000).toFixed(0)}k)`
+      `rounds ${mean(x => x.rounds).toFixed(1)}, turns ${mean(x => x.turns).toFixed(0)} (most ${Math.max(...all.map(x => x.turns))}), minutes ${(mean(x => x.secs) / 60).toFixed(1)} (most ${(Math.max(...all.map(x => x.secs)) / 60).toFixed(1)}), lost to coffee ${mean(x => x.wet).toFixed(1)} of ${all[0].g.men.length}, ink ${(mean(x => JSON.stringify(x.g.ink).length) / 1000).toFixed(1)}k (most ${(Math.max(...all.map(x => JSON.stringify(x.g.ink).length)) / 1000).toFixed(0)}k)`
     );
   }
 }

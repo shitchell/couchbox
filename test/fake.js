@@ -91,6 +91,7 @@ exports.fakeGame = (given = {}) => {
       return can.find(p => !p.bot && !p.little) || first(can) || c.host;
     },
     tv: true,
+    tvs: 1,
     started: {},
     get settings() {
       return (chosen = chosen || { ...decide().room, ...settings }); // the same one each time, so a test can change it

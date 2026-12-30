@@ -178,7 +178,7 @@ const MOMENTS = {
   battle: { phase: 'turn', when: g => g.round >= 3, wait: 1500 },
   tag: { phase: 'play', after: 12 },
   catch: { phase: 'play', after: 12 },
-  frog: { phase: 'play', when: g => g.since, wait: 1200 },
+  frog: { phase: 'play', when: g => g.quick.out, wait: 1200 },
 };
 
 const pick = list => list[Math.floor(Math.random() * list.length)];

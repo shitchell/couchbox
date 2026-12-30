@@ -111,6 +111,43 @@ const screens = { tv: () => ({ title: 'on' }), phone: () => ({ title: 'on' }) };
   assert.equal(reaction(c, { delay: 100 }, {}, 700), 200, 'an older page doesn’t say');
   assert.equal(reaction(c, { delay: 100 }, { ms: 'x' }, 950), 0);
 }
+// What time it is on the server (public/clock.js), with clocks that are far apart and messages that take long, more one way than the other
+{
+  const vm = require('vm'),
+    page = { performance: { now: () => 0 } };
+  vm.runInNewContext(require('fs').readFileSync(require.resolve('../public/clock.js'), 'utf8'), page);
+  let now = 5000, // there
+    ahead = -4000; // what's here is there, less this
+  const asked = [],
+    clock = page.serverClock(
+      m => asked.push(m),
+      () => now + ahead
+    ),
+    trip = (there, back) => {
+      clock.ask();
+      now += there;
+      const m = { t: 'clock', at: asked.pop().at, now };
+      now += back;
+      clock.heard(m);
+      return Math.abs(clock.now() - now);
+    };
+  assert.equal(clock.now(), null, 'not known yet');
+  assert(trip(20, 20) <= 1);
+  assert(trip(400, 30) <= 1, 'one that took long changes nothing');
+  clock.forget();
+  assert.equal(clock.now(), null);
+  assert(trip(500, 20) > 200); // nobody can know
+  assert(trip(25, 600) <= 5, 'the quickest way there and the quickest way back');
+  ahead += 3000; // it slept
+  assert(trip(30, 30) <= 1, 'the old answers can’t be true any more');
+  for (let i = 0; i < 40; i++) {
+    ahead += 0.3; // a clock that runs a bit fast
+    assert(trip(20 + Math.random() * 50, 20 + Math.random() * 50) <= 28, 'drifting');
+  }
+  clock.heard({ t: 'clock', at: 'x', now });
+  clock.heard({ t: 'clock' });
+  assert(Math.abs(clock.now() - now) <= 28);
+}
 
 // ---- the field
 const kinds = {

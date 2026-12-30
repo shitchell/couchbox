@@ -12,6 +12,8 @@
 //   section, short   where it is in Settings, and its name in the line that sums that up: see SECTIONS in settings.js
 //   defaultWhen   of a switch: an expression. At first it's on while that's true, instead of default
 //   when          an expression: it's only there, and only counts, while that's true. Otherwise it's null. See docs/NOTES.md, Options
+//   was           what its default was until 2026-12-30, if that has changed since: see fromOld in options.js
+//   show: false   not on a phone, only for games/options.json, which can also change that. It's always the default then
 //   refuse(c, v)  the reason why it can't be that right now, or null. It's still shown, and a tap on it says why
 // And a value: { label, sub, when }: only offered while that's true. confirm: {title, note, yes}: the phone asks before it sends that.
 const say = require('./say');
@@ -47,13 +49,13 @@ const TYPES = {
     },
     // The values of a long one don't travel with every view: the phone asks for them when it's opened (lists.js). of: what to ask for
     draw(def, v, can, of) {
-      const all = offered(def, can).map(x => ({ ...x, on: !!v && v.includes(x.v) }));
-      if (!isLong(def)) return { least: def.least || 0, options: all };
-      return { least: def.least || 0, of, on: all.filter(x => x.on).map(x => x.v) };
+      const least = def.least || 0;
+      if (isLong(def)) return { least, of, on: offered(def, can, v || []).map(x => x.v) };
+      return { least, options: offered(def, can).map(x => ({ ...x, on: !!v && v.includes(x.v) })) };
     },
     text(def, v, can, none) {
-      const all = offered(def, can),
-        on = all.filter(x => !!v && v.includes(x.v));
+      const on = offered(def, can, v || []),
+        all = Object.keys(def.values).filter(x => !can || can(x));
       if (!on.length) return none || say('None');
       return on.length === all.length ? say('All of them') : names(on.map(x => x.label));
     },
@@ -86,12 +88,14 @@ const names = (list, most = 4) =>
     ? say.join(', ', ...list)
     : say('{some} and {n} more', { some: say.join(', ', ...list.slice(0, most)), n: list.length - most });
 exports.names = names;
-const offered = (def, can) =>
-  Object.entries(def.values)
-    .filter(([v]) => !can || can(v))
-    .map(([v, x]) =>
-      Object.hasOwn(x, 'label') ? { v, label: x.label, sub: x.sub, confirm: x.confirm } : { v, label: x }
-    );
+// some: only these. There can be hundreds.
+const offered = (def, can, some) =>
+  Object.keys(def.values)
+    .filter(v => (!some || some.includes(v)) && (!can || can(v)))
+    .map(v => {
+      const x = def.values[v];
+      return Object.hasOwn(x, 'label') ? { v, label: x.label, sub: x.sub, confirm: x.confirm } : { v, label: x };
+    });
 exports.offered = offered;
 exports.TYPES = TYPES;
 // In words, such as "On" or "Every 3 rounds". none: what to say when nothing in a list is chosen

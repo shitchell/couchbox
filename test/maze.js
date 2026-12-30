@@ -110,4 +110,15 @@ for (const [n, note] of [
   [3, 'This is the last maze, so enjoy the show.'],
 ])
   assert.equal(english(G.phone({ g: { n, b: {}, gain: {}, phase: 'run' } }, { id: 'late' })).note, note);
+// They're put in one that has just begun, where somebody else started. Not when it's nearly over.
+{
+  const m = M.make(9, 6, 2),
+    g = t => ({ m, t, secs: 75, phase: 'run', b: {}, lit: Array(54).fill(0) });
+  const [soon, late] = [g(10), g(60)];
+  G.join({ g: soon }, { id: 'x' });
+  G.join({ g: late }, { id: 'x' });
+  assert(m.starts.includes(Math.floor(soon.b.x.y) * 9 + Math.floor(soon.b.x.x)));
+  assert(soon.lit.some(Boolean));
+  assert(!late.b.x);
+}
 console.log('closest start seen:', minStart, 'steps from the exit\nPASS');
