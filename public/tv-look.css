@@ -267,6 +267,10 @@
 .look-full .arena {
   border-radius: 0;
 }
+/* As wide as the screen, so there's a bit less room than it's high */
+.look-cover .arena {
+  object-fit: cover;
+}
 /* Along the bottom they'd take the picture's room, so there they lie on it. */
 .look-full #chips {
   position: absolute;

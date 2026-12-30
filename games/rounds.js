@@ -6,12 +6,14 @@
 //   secret        true hides the clock while it's on, for when the end is a surprise
 //   grace         true waits a moment longer at the end, for texts and drawings that phones send at zero by themselves
 //   show          seconds for the reveal (6)
+//   screens(c)    how many screens the reveal has (1), each for that long: g.page counts them, 0, 1...
 //   begin(c)      a new round. g.n is its number, and g.gain is empty. May return how many seconds this one lasts
 //   during(c)     5 times a second while it's on
 //   over(c)       is everybody done? Then it ends early: allDone(c, p => p.id in c.g.votes)
 //   then(c)       it's over, or time is up: return seconds to go on with another step of the same round (g.step counts them: 0, 1...)
 //   end(c)        the round is over: give the points here, with award()
 //   tv(c), phone(c, p)   the screens while it's on, 3-2-1 included. The number of the round is added
+//   after(c)      see title. told(c, p) is the same for the phones: anything else than the points
 //   title(c)      above the scores afterwards, and after(c): anything more for the TV then, such as a drawing
 // All of it is kept in g, so a restart goes on where it was: n, total, step, secs, gain, and phase: 'ready', 'play' or 'reveal'.
 const { enter, breathe, betRound, late, pastGrace, secretly, who } = require('./lib'),
@@ -31,6 +33,7 @@ const rounds = ({
   secret = false,
   grace = false,
   show = 6,
+  screens = () => 1,
   begin = NOTHING,
   during = NOTHING,
   over = NOTHING,
@@ -38,6 +41,7 @@ const rounds = ({
   end = NOTHING,
   title = NOTHING,
   after = NOTHING,
+  told = NOTHING,
   tv,
   phone,
 }) => {
@@ -45,6 +49,7 @@ const rounds = ({
     c.g.secs = n;
     (secret ? secretly : enter)(c, 'play', n);
   };
+  const reveal = c => breathe(c, 'reveal', show, c.g.n >= c.g.total && c.g.page + 1 >= screens(c));
   function next(c) {
     const { g } = c;
     if (g.n >= g.total) return c.finish();
@@ -71,10 +76,14 @@ const rounds = ({
           return play(c, more);
         }
         end(c);
-        breathe(c, 'reveal', show, g.n >= g.total);
+        g.page = 0;
+        reveal(c);
       } else if (!late(c)) return;
       else if (g.phase === 'ready') play(c, g.secs);
-      else next(c);
+      else if (g.phase === 'reveal' && g.page + 1 < screens(c)) {
+        g.page++;
+        reveal(c);
+      } else next(c);
     },
     // Bets close when it starts, as these are over quickly and you can see who is winning.
     round: c => betRound(c.g.n, c.g.total, c.g.phase === 'reveal', false),
@@ -91,6 +100,7 @@ const rounds = ({
       return {
         title: got ? signed(got) : say('No points this round'),
         note: n < total ? say('Next round coming up') : say('Look at the TV!'),
+        ...told(c, p),
       };
     },
   };

@@ -29,9 +29,10 @@ const KEYS = {
   round: ['bar', 'chip', 'label', 'hidden'], // how it looks. bar: only the words, as always. label: a strip of paper
   roundAt: ['left', 'center'],
   clock: ['chip', 'round', 'label', 'bare'],
-  // full: the picture fills the screen, and round and clock lie on its corners. wide: nearly, with those on a strip above it, for when
+  // full: the picture fills the screen, and round and clock lie on its corners. cover: the same up to all edges, but a bit of its top and
+  // bottom is cut off (3% each, on most TVs). wide: nearly, with those on a strip above it, for when
   // something important may be in a corner
-  field: ['normal', 'full', 'wide'],
+  field: ['normal', 'full', 'wide', 'cover'],
   players: ['bottom', 'sides', 'hidden'], // sides: icons and points left and right of the picture
   answers: ['round', 'square', 'notes', 'clouds'],
   phone: dark, // the phone's page during this game: a dark color

@@ -12,6 +12,7 @@ function showLook(v) {
   });
   // The whole screen is for a picture. Other screens, such as the scores, keep their places.
   if ((l.field === 'full' || l.field === 'wide') && v.arena) cls.push('look-' + l.field);
+  if (l.field === 'cover' && v.arena) cls.push('look-full look-cover');
   if (l.players && v.arena) cls.push('look-players-' + l.players);
   if (v.arena) cls.push('look-arena');
   if (SCENES.indexOf(l.pattern) >= 0) cls.push('look-scene');
@@ -46,10 +47,11 @@ function drawPage(x, page, pattern) {
 // The same on a picture's canvas (960 x 540), just where it lies on the page: so the page goes on behind the game, and no edge shows.
 function pageUnder(x) {
   var r = $('main').querySelector('.arena').getBoundingClientRect(),
-    page = [].concat(look.page || '#1b6fa8');
+    page = [].concat(look.page || '#1b6fa8'),
+    high = look.field === 'cover' ? (r.width * 9) / 16 : r.height; // with what's cut off
   x.save();
-  x.scale(960 / (r.width || 960), 540 / (r.height || 540));
-  x.translate(-r.left, -r.top);
+  x.scale(960 / (r.width || 960), 540 / (high || 540));
+  x.translate(-r.left, -r.top - (r.height - high) / 2);
   x.scale(window.innerWidth / 1280, window.innerHeight / 720);
   drawPage(x, page, look.pattern);
   x.restore();

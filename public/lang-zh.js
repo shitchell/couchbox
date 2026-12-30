@@ -53,6 +53,7 @@ WORDS.zh = {
 
   // ---- play-controls.js
   'or the space bar': '或按空格键',
+  'Swap sides': '左右互换',
   unlimited: '不限量',
   '{n} left': '还剩 {n}',
   'Pull back to aim': '往后拉来瞄准',

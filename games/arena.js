@@ -11,6 +11,7 @@
 //   walls      at the edge people 'stop', or 'wrap': they come out on the other side
 //   back       what's under it: grass, water, night, sand, snow, ice, floor, road, sky, lava, or a color
 //   body       a picture to be, such as 'basket', instead of a ball
+//   names      how wide a name may be, where people are always close together: a longer one gets smaller, and then it's cut
 //   hint       the words on the joystick
 //   feel       of the joystick, if it should be another: { travel: 44, follow: true }. See stickForm in public/play-controls.js
 //   button     beside the joystick, for the other thumb: { label: say('Throw'), wait: 1, press(c, b) {} }. wait: seconds until it works
@@ -52,6 +53,7 @@ module.exports = ({
   walls = 'stop',
   back = 'grass',
   body,
+  names: nameRoom,
   hint,
   feel = {},
   button,
@@ -156,7 +158,7 @@ module.exports = ({
     tv: c => ({
       arena: true,
       count: c.g.phase === 'ready',
-      field: { w: W, h: H, r, back, body, kinds },
+      field: { w: W, h: H, r, back, body, kinds, ...(nameRoom && { names: nameRoom }) },
       who: c.players.map(p => ({ id: p.id, ...who(p) })),
     }),
     phone: (c, p) => ({

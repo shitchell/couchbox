@@ -207,15 +207,68 @@ CONTROLS.cards = {
   },
   asks: never,
 };
+// A picture for a button or above them: {picture: its name in pictures*.js}, or {svg: what goes in a 100 x 100 svg}. null if it has neither.
+function pictureOf(o) {
+  var e;
+  if (o.svg) {
+    e = el('span', 'pic');
+    e.innerHTML = '<svg viewBox="0 0 100 100" width="100%" height="100%">' + o.svg + '</svg>';
+    return e;
+  }
+  if (!o.picture || !PICTURES[o.picture]) return null;
+  e = el('canvas', 'pic');
+  e.width = e.height = 300;
+  paintPicture(e.getContext('2d'), o.picture, 150, 150, 245); // some stick out a little
+  return e;
+}
+// What came of pressing an option, on the button itself, in place of its label: o.flash: {n: another number for each press, text, good}.
+// The page is drawn again for all kinds of reasons, so each only moves, pops and hums once.
+var flashed = '';
+function flashOn(b, f) {
+  var id = gameUid + '|' + f.n;
+  b.className += f.good ? ' yes' : ' no';
+  if (id === flashed) return;
+  flashed = id;
+  b.className += ' now';
+  if (f.good) pop();
+  hum(f.good ? [30, 40, 60] : 25);
+}
+// With a picture on any of them they're large, two beside each other, and fill what's left of the screen: also for who can't read.
 CONTROLS.options = {
   form: function (m, list) {
+    var pics = null;
+    if (
+      list.some(function (o) {
+        return o.picture || o.svg;
+      })
+    )
+      put(m, (pics = el('div', 'pics')));
     list.forEach(function (o) {
-      var b = btn('opt', o.label, function () {
-        act({ pick: o.pick, q: o.q });
-      });
+      var b = btn('opt', o.flash ? o.flash.text : o.label, function () {
+          act({ pick: o.pick, q: o.q });
+        }),
+        pic = pictureOf(o);
+      if (pic) b.insertBefore(pic, b.firstChild);
       b.disabled = !!o.mine;
-      put(m, b);
+      if (o.dim) b.className += ' dim';
+      if (o.flash) flashOn(b, o.flash);
+      put(pics || m, b);
     });
+    if (pics)
+      fitted(function () {
+        var n = list.length,
+          cols,
+          rows;
+        fitHeight(pics);
+        cols = pics.offsetWidth > pics.offsetHeight * 1.3 ? n : Math.min(n, 2);
+        rows = Math.ceil(n / cols);
+        pics.classList.toggle('slim', pics.offsetWidth / cols < 130);
+        [].forEach.call(pics.children, function (b, i) {
+          var alone = i === n - 1 && n % cols === 1;
+          b.style.width = 'calc(' + (alone ? 100 : 100 / cols) + '% - ' + GAP + 'px)';
+          b.style.height = 'calc(' + 100 / rows + '% - ' + GAP + 'px)';
+        });
+      });
   },
 };
 CONTROLS.buttons = {
@@ -335,6 +388,7 @@ function draw(v) {
   lastTitle = v.title; // voting shouldn't jump the page
   if (v.title) put(m, el('h1', '', v.title));
   if (v.note && !v.picks) put(m, el('p', '', v.note));
+  if (v.show && (c = pictureOf(v.show))) put(m, put(el('div', 'shown'), c));
   if (v.news) put(m, el('p', 'news', v.news));
   if (v.drawing) {
     c = el('canvas', 'thumb');

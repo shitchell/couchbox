@@ -170,6 +170,10 @@ html[data-site]::after {
   width: 34rem;
   height: 34rem;
 }
+.bigpicture.wide {
+  width: 60rem;
+  height: 38.4rem; /* as its canvas: 1000 x 640 */
+}
 .half {
   width: 50%;
   padding: 0 var(--tv-space-5);
@@ -909,4 +913,9 @@ html[data-site]::after {
   background: var(--accent);
   border-radius: var(--frame-radius);
   cursor: pointer;
+}
+/* A field that goes all the way up may have something important at the top */
+.look-cover #quiet {
+  top: auto;
+  bottom: calc(var(--bar-height) + var(--frame-space-3));
 }

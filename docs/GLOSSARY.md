@@ -31,6 +31,7 @@ and keep **game** for one play-through: "15 game types", "we played 9 games".
 | Lights Out | a maze | 3 |
 | Hay Hop | a ride | 3 |
 | Tag, Catch It, Leap Frog | a round | 3, 3 and 5. In Tag, whoever has to catch the others is **it** |
+| Jeepney Crew | a round | 3, each at another **place** of one trip. An **order** is what a phone says the jeepney needs, a **piece** is what falls off, and a **group thing** (`events` in code) is what everybody does at once |
 | Tractor Time | a harvest | 3. A new **field** comes up whenever everything has been harvested, so one can have several |
 | Blast Radius | a battle | 2, each made of turns |
 | Paper Army | a round | Every army has had one turn. One battle is the whole game, so there's nothing to bet on per round |

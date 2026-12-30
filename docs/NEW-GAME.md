@@ -83,7 +83,8 @@ All of it is optional, and plain values, so it can be changed in a minute.
 | `scoring` | What counts, up to 4: `[{ n: '+50', what: say('a bite'), when }]` |
 | `thumb` | What your thumb does, shown on a small phone: `stick` `both` (a joystick and a button) `swipe` `tap` `type` `draw` `pick` `flick` `aim` `map` `cards` |
 | `shot` | `true` if there's a `shot-ID.jpg` in its pack's `public/`. `node test/shots.js ID` makes it. Not for a draft: it shows its icon |
-| `look` | How it looks on the TV: see below |
+| `poster` | `{ svg }`, 160 x 90: a drawing that explains the game. It takes turns with its picture |
+| `look` | How it looks on the TV: see below. What `tv(c)` returns as `look` goes over it, for another place in each round |
 
 `when: (options, c) => true` leaves a rule out unless it's true. `options` is what was chosen before the game: `when: o => o.coffee` for a switch, `when: o => o.speed === 'fast'` for a choice.
 
@@ -98,7 +99,7 @@ All of it is optional, and plain values, so it can be changed in a minute.
 | `font` | `normal` `hand` `book` `typed` `poster` |
 | `round` | `bar` (only words), `chip`, `label` (a yellow note), `hidden`. `roundAt`: `left` or `center` |
 | `clock` | `chip` `round` `label` `bare` |
-| `field` | `normal`; `full`: it fills the screen, with round and clock on its corners; `wide`: nearly, with those above it, for when something important can be in a corner |
+| `field` | `normal`; `full`: it fills the screen, with round and clock on its corners; `cover`: the same up to all four edges, but 3% of its top and bottom is cut off; `wide`: nearly, with those above it, for when something important can be in a corner |
 | `players` | `bottom`; `sides`: only icons and points, left and right of the field; `hidden` |
 | `phone` | `'#rrggbb'`, a dark one: the phone's page while this game is on |
 | `answers` | `round` `square` `notes` `clouds` |
@@ -125,7 +126,8 @@ All of it is optional, and plain values, so it can be changed in a minute.
 | `end(c)` | Give the points: `award(c, c.g.gain, id, 500)` |
 | `tv(c)`, `phone(c, p)` | The screens while it's on |
 | `title(c)` | Above the scores afterwards. `after(c)`: more for the TV then, such as `{ lines: [say('...')] }` or `{ drawing }` |
-| `show` | Seconds for that (6) |
+| `show` | Seconds for that (6). `screens(c)`: how many screens there are, each for so long; `c.g.page` is 0, 1... |
+| `told(c, p)` | What a phone says then, if it's something else than the points |
 | `secret` | True hides the clock, when nobody may know the end |
 | `grace` | True for typing and drawing: waits for what phones send at zero by themselves |
 
@@ -144,6 +146,7 @@ It also does "Round 2 of 3", "+500" on the phones, and bets on rounds. `played(c
 | `slip` | 0.5 is like ice. `solid: true`: people bump into each other |
 | `walls` | At the edge people `'stop'`, or `'wrap'`: they come out on the other side |
 | `body` | A picture to be: `'basket'`, `'car'`. Otherwise a ball with their face |
+| `names: 165` | How wide a name may be, where people are always close together: a longer one gets smaller, and then it's cut |
 | `hint` | The words on the joystick: `say('Push to swim')` |
 | `feel` | Of the joystick, if it should be another: `{ travel: 44, follow: true }`. Its center stays where the thumb came down until that's lifted; with `follow` it trails behind the thumb |
 | `button` | Beside the joystick, for the other thumb: `{ label: say('THROW!'), wait: 1, press(c, b) {} }`. See the recipe below |
@@ -185,7 +188,7 @@ A person `b` has `id` (for `c.byId(b.id)`), `x`, `y`, `vx`, `vy`, `look` (which 
 
 ### The TV without a field
 
-`tv(c)` returns any of: `title`, `lines: []`, `note`, `options: [{ text }]`, `drawing`, `rows: rows(c)` (the scores), `chips: chips(c, c.players, p => p.id in c.g.votes)` (who is done), and `big`: one thing for the whole screen, `{ color, picture, word, sound }`, also with an `svg`.
+`tv(c)` returns any of: `title`, `lines: []`, `note`, `options: [{ text }]`, `drawing`, `rows: rows(c)` (the scores), `chips: chips(c, c.players, p => p.id in c.g.votes)` (who is done), and `big`: one thing for the whole screen, `{ color, picture, word, sound }`, also with an `svg`. `wide: true` for one that's wider than it's high: nearly twice as large, but only from 24 to 88 of its 100 from top to bottom.
 
 ### The phone without a field
 
@@ -194,6 +197,7 @@ A person `b` has `id` (for `c.byId(b.id)`), `x`, `y`, `vx`, `vy`, `look` (which 
 | Control | What comes back |
 |---|---|
 | `options: choices(c, labels)` | `action(c, p, a)`: `picked(c, a, labels)` is which one, or -1 |
+| The same with pictures: `choices(c, labels).map((o, i) => ({ ...o, picture: NAMES[i] }))`, or `svg` | The same. Large buttons, for who can't read. `dim: true` makes one look off, though a press still counts. `flash: { n, text: say('YES!'), good: true }` on one shows there what came of pressing it, with another `n` each time |
 | `tap: { ...who(p), picture: 'hand' }` | `input(c, p, m)`: `m.tap` |
 | `swipe: { color: p.color }` | `input(c, p, m)`: `m.x` or `m.y` is 1 or -1 |
 | `buzz: 3` | Nothing: a light buzz whenever it's another number than before, up to a fifth of a second later. Count up for each |
@@ -201,7 +205,7 @@ A person `b` has `id` (for `c.byId(b.id)`), `x`, `y`, `vx`, `vy`, `look` (which 
 | `input: { key: asking(c), max: 40, placeholder: say('...') }` | `action`: `a.key === asking(c)`, and `text(a.text, 40)` |
 | `draw: { key: asking(c) }` | `action`: `a.key === asking(c)`, and `drawing(a.drawing)`, or null |
 
-Without any of these it's just a title and a note. If `action` returns a text (`return say('Draw something first!')`), that phone shows it for a moment.
+`show: { picture: 'cat' }` (or `svg`) puts one picture above any of these. Without any of these it's just a title and a note. If `action` returns a text (`return say('Draw something first!')`), that phone shows it for a moment.
 
 There's also `sling`, made for Blast Radius, so leave it. `map` and `poker` come with their games, in packs. For a game where nothing moves, `options` is the first choice, then `draw`, and `input` only when everybody can type. A control that doesn't exist yet can't be made in a draft: it's a form in `public/` and an answer in `bots/random.js` ([Controls to reuse](NOTES.md#controls-to-reuse)).
 
@@ -479,7 +483,7 @@ module.exports = ({ rounds, arena, say, award }) => {
 - **Somebody does nothing at all.** `over(c)` must not be the only end: `secs` always is one.
 - `c.now` goes on during a pause. Use `c.g.t` on a field, `played(c)` elsewhere. If you have to count from a moment you noted, note `c.g.pausedFor || 0` with it (ms of all pauses so far): what it has grown by since isn't time that passed. Don't work it out from `deadline`, as *Skip ahead* makes that 0.
 - Whole numbers for points: `Math.round`.
-- These names in `c.g` are taken by the room: `uid waiting ids phase deadline began banks draft breather ending noClock held asked purse side shop pairs betNews practice few fx part ownBank pausedFor`; by `rounds`: `n total step secs gain`; by a field: `t b o due made happened back left`.
+- These names in `c.g` are taken by the room: `uid waiting ids phase deadline began banks draft breather ending noClock held asked purse side shop pairs betNews practice few fx part ownBank pausedFor`; by `rounds`: `n total step secs gain page`; by a field: `t b o due made happened back left`.
 - `begin(c)` runs for every round. What has to last the whole game: `c.g.x = c.g.x || ...`.
 - `...field.parts` comes after `...rounds()`, and your own `input` or `action` after both.
 - **From 1 to 12 people play.** Put out more for more people: `field.every(c, 'x', 2 / (1 + field.people(c).length * 0.3))`, or a limit such as `4 + field.people(c).length`.

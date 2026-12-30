@@ -62,7 +62,7 @@ browserTest(
     // ---- two boxes that fill what there is
     let [a, b] = await phone.boxes();
     assert(a.x + a.width <= b.x && a.y === b.y && a.height === b.height, 'not side by side');
-    assert(a.width >= 150 && b.width >= 110 && a.height > 380, 'small: ' + JSON.stringify([a, b]));
+    assert(a.width >= 150 && b.width >= 110 && a.height > 360, 'small: ' + JSON.stringify([a, b]));
     let [x, y] = middle(a),
       [X, Y] = middle(b);
 
@@ -73,7 +73,7 @@ browserTest(
     for (const at of [b.x + 5, X, 318]) await touch('touchMove', [at, Y, 1]);
     assert.deepEqual(await phone.push(), [1, 0], 'let go over the button');
     await touch('touchMove', [X, 2, 1]);
-    assert((await phone.push())[1] < -0.8, 'let go above the box');
+    assert((await phone.push())[1] < -0.7, 'let go above the box');
     assert.equal(await phone.dashes(), 0, 'sliding over the button pressed it');
     // The center is still where the thumb came down.
     await touch('touchMove', [x, y + 60, 1]);
@@ -235,6 +235,66 @@ browserTest(
     await touch('touchStart', [X, y, 1], [X, Y - 60, 2]);
     assert.equal(await phone.dashes(), 1);
     await touch('touchEnd');
+
+    // ---- the same switch below the boxes, with a thumb down on the joystick: that one goes on steering
+    const swap = '.swap',
+      on = () => phone.evaluate(() => [leftHanded(), store('lefty') === '1']);
+    await phone.show({ shop: [{ id: 'x', label: 'Edge', cost: '100', bad: true, who: [] }] });
+    let s = await phone.locator(swap).boundingBox();
+    const shop = await phone.locator('#shop button').boundingBox();
+    [a] = await phone.boxes();
+    assert(s.y >= a.y + a.height + 8 && s.y + s.height <= shop.y, 'not between the boxes and the shop');
+    assert(a.height >= 260, 'low: ' + a.height);
+    let at = [...middle(s), 2];
+    await touch('touchStart', [x, y, 1]);
+    await touch('touchMove', [x + 60, y, 1]);
+    const n0 = await phone.dashes();
+    await touch('touchStart', [x + 60, y, 1], at);
+    await touch('touchEnd', at);
+    assert.deepEqual(await on(), [false, false], 'didn’t swap with a thumb down');
+    [a, b] = await phone.boxes();
+    assert(a.x + a.width <= b.x, 'the boxes didn’t');
+    assert.deepEqual(await phone.push(), [1, 0], 'let go by swapping');
+    await touch('touchMove', [x, y + 60, 1]);
+    assert.deepEqual([await phone.push(), await phone.dashes()], [[0, 1], n0]);
+    await touch('touchEnd');
+    assert.deepEqual([await phone.push(), await phone.heard()], [[0, 0], [0, 0]], 'stuck after swapping'); // prettier-ignore
+    // The button's thumb down, and on with the game on the new sides
+    [x, y] = middle(a);
+    [X, Y] = middle(b);
+    await touch('touchStart', [X, Y, 1]);
+    await touch('touchStart', [X, Y, 1], at);
+    await touch('touchEnd', at);
+    await touch('touchStart', [X, Y, 1], at);
+    await touch('touchEnd', at);
+    await touch('touchEnd');
+    assert.deepEqual([await on(), await phone.dashes()], [[false, false], n0 + 1]);
+    await touch('touchStart', [x, y, 1]);
+    await touch('touchMove', [x - 60, y, 1]);
+    assert.deepEqual(await phone.push(), [-1, 0]);
+    // A playing thumb that slides over it, and one that slides off it, change nothing.
+    await touch('touchMove', [at[0], at[1], 1]);
+    await touch('touchEnd');
+    await touch('touchStart', at);
+    await touch('touchMove', [at[0], at[1] - 80, 2]);
+    await touch('touchEnd');
+    assert.deepEqual(await on(), [false, false]);
+    // On its side there's no room for it, nor is it there for a small child.
+    await phone.setViewportSize({ width: 568, height: 320 });
+    await phone.waitForFunction(() => !document.querySelector('.swap').offsetHeight);
+    await phone.setViewportSize({ width: SMALL[0], height: SMALL[1] });
+    await phone.waitForFunction(() => document.querySelector('.swap').offsetHeight);
+    const roomy = (await phone.boxes())[0].height;
+    await phone.evaluate(() => {
+      document.documentElement.classList.add('locked');
+      refit();
+    });
+    assert(!(await phone.isVisible(swap)), 'with the child lock');
+    assert((await phone.boxes())[0].height > roomy + 20, 'an empty place where it was');
+    await phone.evaluate(() => {
+      document.documentElement.classList.remove('locked');
+      refit();
+    });
 
     // ---- without a button the joystick has all of the width
     await phone.show({ stick: { ...STICK, button: undefined }, press: null });

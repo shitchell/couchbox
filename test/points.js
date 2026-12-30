@@ -582,7 +582,8 @@ async function manyGames(game) {
       }
       before = S;
     };
-    // Somebody does something: that never changes a score by itself.
+    // Somebody does something: that never changes a score by itself, but for pressing what gives points at once.
+    const AT_ONCE = ['jeepney'];
     const still = (what, more) => {
       const scores = before.players.map(p => p.score).join();
       check(what, more);
@@ -637,7 +638,7 @@ async function manyGames(game) {
             const one = { v: c.view, name: c.me.name, send: c.say };
             play.answers(one);
             play.thumbs(one);
-            if (ownBank) check('answers');
+            if (ownBank || AT_ONCE.includes(game)) check('answers');
             else still('answers');
           }
         }

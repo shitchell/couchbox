@@ -463,6 +463,115 @@ canvas {
   user-select: none;
   -webkit-touch-callout: none;
 }
+/* Options with pictures on them. Their widths and heights are set in play.js, and fill this. */
+.pics {
+  display: flex;
+  flex-wrap: wrap;
+  height: 100vh;
+  margin: 0 calc(-1 * var(--phone-space-2)) var(--phone-space-3);
+}
+.pics button {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  margin: var(--phone-space-2);
+  padding: var(--phone-space-3);
+  touch-action: manipulation; /* two quick taps aren't a zoom */
+}
+.pic {
+  display: block;
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  background: none;
+  object-fit: contain;
+}
+.pic svg {
+  display: block;
+}
+/* It looks off, but a press still comes in: for when they shouldn't */
+.opt.dim {
+  opacity: var(--faded);
+}
+/* What came of pressing one (flashOn in play.js). The button itself keeps its size, or the page would be too wide for a moment */
+.opt.yes {
+  background: #2fbf5b; /* the green of a right answer */
+  color: #fff; /* on that green */
+  font-size: var(--phone-text-6);
+  line-height: 1;
+}
+.opt.no {
+  background: #ffc9c9; /* a pale red, so the picture stays clear */
+}
+.opt.yes.now {
+  position: relative;
+  z-index: 1;
+  animation: yes 0.55s ease-out;
+}
+.slim button {
+  padding: var(--phone-space-2);
+  font-size: var(--phone-text-1);
+}
+.slim .opt.yes {
+  font-size: var(--phone-text-4);
+}
+.opt.yes.now .pic {
+  animation: yay 0.55s;
+}
+.opt.no.now .pic {
+  animation: no 0.35s linear;
+}
+@keyframes yay {
+  0% {
+    transform: scale(0.4);
+  }
+  40% {
+    transform: rotate(-14deg);
+  }
+  70% {
+    transform: rotate(10deg);
+  }
+}
+@keyframes yes {
+  0% {
+    box-shadow: 0 0 0 0 var(--accent);
+  }
+  35% {
+    box-shadow: 0 0 0 14px var(--accent);
+  }
+  100% {
+    box-shadow: 0 0 0 40px transparent;
+  }
+}
+/* One picture above the controls, as what somebody says: v.show. Light, as many pictures have dark lines. */
+.shown {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 60%;
+  height: 23vh; /* the buttons need the rest */
+  margin: 0 auto var(--phone-space-5);
+  padding: var(--phone-space-3);
+  border-radius: var(--phone-radius-panel);
+  background: var(--paper);
+}
+.shown::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  margin-left: -9px; /* half of it */
+  border: 9px solid transparent;
+  border-top-width: 0;
+  border-bottom-color: var(--paper);
+}
+@media (prefers-reduced-motion: reduce) {
+  .opt.now,
+  .opt.now .pic {
+    animation: none !important;
+  }
+}
 .thumb {
   width: 60%;
   margin: 0 auto var(--phone-space-4);
@@ -704,6 +813,21 @@ html.lefty .thumbs {
 }
 html.lefty .thumbs > .stick {
   margin: 0 0 0 var(--phone-space-3);
+}
+/* Changes the sides. Quiet, and a bit away from where thumbs play */
+button.swap {
+  display: block;
+  width: auto;
+  min-height: 36px;
+  margin: 0 auto;
+  padding: 0 var(--phone-space-5);
+  background: none;
+  color: var(--faint);
+  font-size: var(--phone-text-2);
+}
+.swap svg {
+  margin-right: var(--phone-space-3);
+  vertical-align: middle;
 }
 /* Ready is one bright color in every game, and waiting is dark, so the corner of an eye is enough. */
 button.second {

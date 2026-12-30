@@ -22,6 +22,7 @@ No app store, no accounts. It runs on your own wifi from a laptop or even an And
 | Hay Hop | 1+ | One big button: your tractor drives, you jump it over the hay |
 | Tag | 2+ | Run! Whoever is caught is it |
 | Catch It | 1+ | Slide your basket: catch the cakes, dodge the bombs |
+| Jeepney Crew | 2+ | Yell what your jeepney needs: the button for it is on somebody else's phone |
 | Leap Frog | 1+ | Tap as soon as the frog is on the TV |
 | Scribble Swap | 1+ | Draw a little something, get somebody else's, and turn it into something new |
 | Points Poker | 1+ | Hold'em, five-card draw or blackjack, played with points won in the other games. Alone, it's blackjack |

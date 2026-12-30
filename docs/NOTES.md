@@ -292,7 +292,8 @@ Return these from `phone(c, player)`; each is drawn by the matching form in `pub
 | `input` | A text box. `key` must be unique to the question, so drafts aren't mixed up |
 | `draw` | A drawing pad. Unsent text and drawings are sent automatically at zero: use `pastGrace` to wait for them. Options, all in `drawForm`: `start` (somebody else's lines underneath, which stay), `turns` (a button that turns the page; the answer has `turn`, in quarter turns), `plain` (one pen), and `save` (every so many seconds what's there arrives with `part: 1`, so nothing is lost when a phone goes off or the host skips) |
 | `pictures` | Drawings, as large as they can be with all of them in view. A tap picks one. With `hearts`, every tap sends a heart, and three quick ones a super heart: `{heart: which, k, taps: how many in a row}` |
-| `options`, `buttons` | Big buttons. Include something like `q: g.n` and check it, or a double tap can answer the next question |
+| `options`, `buttons` | Big buttons. Include something like `q: g.n` and check it, or a double tap can answer the next question. An option may have a `picture` (a name from `public/pictures*.js`) or an `svg` (100 x 100): then they're large, two beside each other, and fill the screen. `flash: { n, text, good }` shows on the button what came of pressing it, in place of its label: `n` is another number for each press, `good` makes it green, with a pop. `dim: true` makes one look off that still sends |
+| `show` | Not a control: one picture above them, `{ picture }` or `{ svg }` |
 | `stick` | A joystick. Each game sets its feel with `travel`, `follow` and `full` (see `stickForm`): long and graded in Bumper Brawl, short and crisp in the maze. The center stays where the thumb came down until it's lifted, unless `follow` is on: then it trails behind the thumb. No game has that on now. With `button: { label }` there's **a button beside it** for the other thumb, and the two share the width: below |
 | `paper` | Paper Army's sheet. It stays on the page for the whole game, and what changes comes in `sheet`, which is in `APART` |
 | `swipe` | A pad that sends one direction per swipe, as `input(c, player, {x, y})` with one of them 1 or -1 |
@@ -303,7 +304,7 @@ Return these from `phone(c, player)`; each is drawn by the matching form in `pub
 **A joystick with a button beside it:** `stick: { ..., button: { label: say('DASH!') } }`, and `press: pressed(b, wait, off)` next to it in the phone's view. A press comes in as `{d: 1}`; `press(b, t, wait)` says whether it works
 (all in `games/lib.js`; `arena({ button })` does all of it). The finger that came down on the joystick steers until it's lifted, wherever it goes, also if the page is drawn again meanwhile; the button works with any other finger, the moment
 it comes down. What changes is only in `press`, which is in `APART`, so a joystick is never drawn again for it: `n` goes up each time it worked, `secs` is the wait. The phone starts the wait when it's pressed and doesn't ask
-first; if `n` doesn't go up within a second it takes that back. With a mouse the space bar is the button. Which side is which: a switch under Settings, This phone. `test/two-thumbs.js`
+first; if `n` doesn't go up within a second it takes that back. With a mouse the space bar is the button. Which side is which: Swap sides below the two boxes, if there's room, or the switch under Settings, This phone; it's one value. `test/two-thumbs.js`
 
 **A new control** is two things. `test/content.js` fails when one of them is missing:
 
@@ -352,6 +353,14 @@ On the phone nothing but a tap changes between Move and Fire: whoever thinks the
 
 In Snake Pit whoever's head is right beside a body goes faster (`slipstream` in `packs/arcade/games/snake.js`, `snake.slipstream` in `options.json`, in percent; 0 is off). So each snake has its own time until its next move (`wait`), and two hardly ever move at the
 same moment. `ranInto()` decides whose fault a crash is so that it comes to the same as when all move together. With it off they do.
+
+**Jeepney Crew** (`packs/philippines/games/jeepney.js`): all its numbers are in `TWEAK` at the top, and its `lib/` has the words, the drawings, the group things and the bot. Good to know:
+
+- To add something to yell, add a line to `THINGS` in `lib/jeepney-words.js`, and its translations. An order needs the noun of its button in every language, and one line of a phone. `test/jeepney.js` checks the length.
+- Two clocks: `played(c)` is the round's, and `time(c)` stands still during a group thing. Orders go by the second.
+- Drawings come with the view as svg. Only the large words on the TV are drawn by a script (`public/tv-jeepney.js`), as those need the TV's language.
+- Whose phone seems to have been put down (`sleeps`) is hardly asked, and costs nothing. Pressing anything, or an order of theirs that somebody pressed, says they're there.
+- A bot's phone says which of its buttons are `wanted`, as it can't hear anybody. What bots and small children need is over their heads on the TV.
 
 For options before a game (speed, edges, theme), use `games/setup.js` (`setup` in the kit), for the screens around them too: see [Options](#options). `packs/arcade/games/snake.js` is the shortest example, and
 `mindreader.js` has a list where any number can be on. Power-ups and sabotage: a game's own list, `exports.sells`, with what most need from `games/shop.js` (`flip` turns the controls around, `mono` leaves one color, `fx` keeps who has what).
@@ -595,7 +604,7 @@ Then `before.action(c, p, a)` and `before.tick(c)` while the phase is `setup`, a
 - **A `many` with more than 12 values** is a dropdown on the phone: a button that says what's chosen, which opens a sheet with a search and checkboxes (`public/play-list.js`). It works by itself. The search looks at the label in all our languages; `also`, `likely` and `none` (`games/types.js`)
   add other words to find a value by, what belongs on top, and what it says with nothing chosen. The values aren't in the views, as a view goes out with every tap: the phone asks for them when it opens the list (`games/lists.js`).
 - `label` can be left out when the values speak for themselves.
-- Drafts can't have options yet.
+- A draft can have them too, under its whole id: `setup('draft-NAME', ...)`. With `rounds()`: call `before.open(c)` at the end of `start`, and `before.tick(c)` instead of its tick while the phase is `setup`.
 
 ## Settings
 

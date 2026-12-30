@@ -178,6 +178,8 @@ const MOMENTS = {
   battle: { phase: 'turn', when: g => g.round >= 3, wait: 1500 },
   tag: { phase: 'play', after: 12 },
   catch: { phase: 'play', after: 12 },
+  // the carabao on the road. SHHH! is the one word that needs no translation
+  jeepney: { phase: 'play', when: g => g.event && g.event.kind === 'hush' && g.event.teased },
   frog: { phase: 'play', when: g => g.quick.out, wait: 1200 },
 };
 
