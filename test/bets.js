@@ -319,6 +319,7 @@ const ROUNDS = {
   maze: { open: 'reveal' },
   blast: { open: 'reveal' },
   snake: { open: 'reveal' },
+  farm: { open: 'done reveal' },
   telephone: null, // no rounds
   poker: null, // bets of its own
 };
@@ -455,7 +456,7 @@ const { seeded } = (() => {
 const oneOf = list => list[Math.floor(seeded() * list.length)];
 let settled = 0,
   restarts = 0;
-for (const game of ['trivia', 'fib', 'doodle', 'mindreader', 'comeback', 'oddone', 'brawl', 'snake'])
+for (const game of ['trivia', 'fib', 'doodle', 'mindreader', 'comeback', 'oddone', 'brawl', 'snake', 'farm'])
   for (const [finish, bots] of [
     [true, false],
     [false, false],

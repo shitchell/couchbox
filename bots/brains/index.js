@@ -4,6 +4,7 @@ module.exports = [
   require('./brawl'),
   require('./maze'),
   require('./snake'),
+  require('./farm'),
   require('./blast'),
   require('./poker'),
   require('./trivia'),

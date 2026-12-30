@@ -18,7 +18,7 @@ function paintPicture(x, name, X, Y, size, o, turn) {
 // takes an old TV's time.
 var stamps = {};
 var stampCount = 0;
-var STEPS = 90; // in a full circle
+var STEPS = 48; // in a full circle
 function stamp(x, name, X, Y, size, key, o, turn, flip) {
   var s = Math.round(size),
     way = turn ? ((Math.round((turn * STEPS) / 6.2832) % STEPS) + STEPS) % STEPS : 0,
@@ -41,6 +41,10 @@ function stamp(x, name, X, Y, size, key, o, turn, flip) {
     paintPicture(c, name, room / 2, room / 2, s, o, (way * 6.2832) / STEPS);
   }
   x.drawImage(cv, Math.round(X) - room / 2, Math.round(Y) - room / 2);
+}
+// Makes the next few directions of one ahead of time, such as during a countdown. n counts up from 0 with every call.
+function stampAhead(name, size, key, o, n) {
+  stamp({ drawImage: function () {} }, name, 0, 0, size, key, o, ((n % STEPS) * 6.2832) / STEPS);
 }
 // A player's icon, for in every frame: paintFace would work out the whole drawing again each time.
 function stampFace(x, who, X, Y, size) {

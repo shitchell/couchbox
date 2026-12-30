@@ -645,6 +645,14 @@ module.exports = {
   'Too late for that one': 'Huli na para diyan',
   'You can’t get them right now': 'Hindi puwede sa kanya ngayon',
 
+  // ---- games/farm.js: Tractor Time
+  'One big button. Even for the smallest farmers': 'Isang malaking button. Kahit para sa pinakabatang farmer',
+  'Tap to turn right.': 'Mag-tap para kumanan.',
+  'Harvest everything, and roll over the scarecrows. They love it!':
+    'Anihin lahat, at sagasaan ang mga scarecrow. Gusto nila ’yon!',
+  'You harvested it all!': 'Naani n’yo lahat!',
+  '{n} bales of hay and {m} silly scarecrows!': '{n} bale ng dayami at {m} makulit na scarecrow!',
+
   // ---- games/snake.js: Snake Pit
   Chill: 'Chill',
   Fast: 'Mabilis',

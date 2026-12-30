@@ -134,7 +134,7 @@ for (const tvToo of [true, false]) {
   close(secondsLeft(r, 20), 0, 8, 'after the pause');
 }
 // ---- games for one: fine alone, but not with nobody
-for (const game of ['maze', 'snake']) {
+for (const game of ['maze', 'snake', 'farm']) {
   const { r, tv, people } = playing(game, ['Ann']);
   assert.equal(secondsLeft(r, 20), null, 'alone');
   sit(people[0]);
@@ -232,7 +232,7 @@ for (const game of ['maze', 'snake']) {
 }
 
 // ---- nobody who has left is on the field, or in the way of the others
-for (const [game, field] of Object.entries({ brawl: 'b', blast: 'b', maze: 'b', snake: 's' })) {
+for (const [game, field] of Object.entries({ brawl: 'b', blast: 'b', maze: 'b', snake: 's', farm: 'v' })) {
   const { r, tv, people } = playing(game, ['Ann', 'Bob', 'Cy']),
     { id } = r.p('Cy');
   assert(r.g()[field][id], game);
@@ -243,14 +243,14 @@ for (const [game, field] of Object.entries({ brawl: 'b', blast: 'b', maze: 'b', 
   tv.ws.bufferedAmount = 0; // or it gets no frames
   r.frame(0.2);
   const f = tv.got.find(m => m.t === 'f').f;
-  assert.equal(f[field].length, 2, game + ' shows somebody who left');
+  assert.equal((f[field] || f.t).length, 2, game + ' shows somebody who left');
   // Coming back in the middle is fine.
   sit(people[2]);
   for (let i = 0; i < 20; i++) {
     r.frame(0.1);
     r.wait();
   }
-  if (game !== 'snake') assert.equal(people[2].view.title, 'You’re in!');
+  if (!['snake', 'farm'].includes(game)) assert.equal(people[2].view.title, 'You’re in!');
   r.skipTo(people[0], s => s.screen === 'final' || s.g.phase === 'reveal');
   r.wait();
 }

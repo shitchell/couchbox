@@ -1,4 +1,4 @@
-// Moving pictures: Bumper Brawl and Lights Out here; Blast Radius and Snake Pit have their own files. Positions arrive ~30 times a second and are smoothed between frames.
+// Moving pictures: Bumper Brawl and Lights Out here; Blast Radius, Snake Pit and the farm games have their own files. Positions arrive ~30 times a second and are smoothed between frames.
 var arena = null;
 var kept = null; // the arena from before a change of language: while paused, no new positions come
 
@@ -37,6 +37,7 @@ function openArena(v, m) {
     maze: v.maze ? prepMaze(v.maze) : null,
     war: v.war ? { z: v.war, fx: [], land: '', cv: null } : null,
     snake: v.snake ? prepSnake(v.snake) : null,
+    farm: v.farm ? prepFarm(v.farm) : null,
     a: kept && kept.b,
     b: kept && kept.b,
     at: 0,
@@ -55,6 +56,7 @@ function frame(f) {
     tone(55, 0.5, 0.03);
   }
   if (arena.snake) snakeMoved(arena.snake, arena.b, f);
+  if (arena.farm) farmMoved(arena.farm, f, arena.who);
   arena.a = arena.b || f;
   arena.b = f;
   arena.at = Date.now();
@@ -86,6 +88,10 @@ function paint(A) {
   requestAnimationFrame(function () {
     paint(A);
   });
+  if (A.farm) {
+    paintFarm(A);
+    return;
+  }
   if (!A.b) return;
   if (A.maze) {
     paintMaze(A);

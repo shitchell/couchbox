@@ -15,6 +15,7 @@ var ICONS = {
   blast: '<circle cx="20" cy="29" r="14"/><path d="M30 19l5-5M35 14c2-4 5-4 7-2M42 5v1M45 10v1M37 6v1"/>',
   poker: '<path d="M24 5C17 14 7 19 7 28a8.5 8.5 0 0 0 15 5.5L19 43h10l-3-9.5A8.5 8.5 0 0 0 41 28c0-9-10-14-17-23z"/>',
   snake: '<path d="M8 40h24a7 7 0 0 0 0-14H16a7 7 0 0 1 0-14h18"/><circle cx="37" cy="12" r="4"/>',
+  farm: '<circle cx="15" cy="32" r="10"/><circle cx="37" cy="36" r="6"/><path d="M15 32v.1M8 22V8h15v14h18v8M33 22V12"/>',
   clock: '<circle cx="24" cy="24" r="19"/><path d="M24 12v12l8 5"/>',
   // Points, and betting them. Tilted, so it isn't taken for "Surprise me".
   dice:
