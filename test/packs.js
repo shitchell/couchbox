@@ -113,7 +113,7 @@ function party(more) {
   );
   x.say(x.ann, { t: 'menu' });
   assert(!['snake', 'maze'].some(x.has));
-  assert.match(x.more(), /^Arcade: Snake Pit, .*Farm/);
+  assert.match(x.more(), /^Arcade: .*Snake Pit.*Farm/);
 }
 
 // ---- votes for what goes don't count, and there's nothing to wait for. One that has won already is played.

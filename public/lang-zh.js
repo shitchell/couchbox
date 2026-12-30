@@ -257,13 +257,10 @@ WORDS.zh = {
   'Your points and history are safe. This page tries again by itself.': '你的积分和战绩都在。这个页面会自动重试。',
   'Try again': '重试',
 
-  // ---- play-draw.js, and the pad's button in play-forms.js
-  'Drawing {n}': '第 {n} 幅画',
-  Yours: '你的',
+  // ---- the pad's button in play-forms.js
   Turn: '转一转',
 
   // ---- tv-arena.js, tv-blast.js
-  EXIT: '出口',
   RIP: '安息',
   'Turn {n}': '第 {n} 回合',
   'no wind': '无风',
@@ -314,6 +311,11 @@ WORDS.zh = {
   'Draw your battlefield! Everybody at once': '大家一起来画战场！',
   'POOF!': '噗！',
   'Very first turn: move or fire, not both': '第一个回合：移动或开火，只选一样',
+  'First turn: move or fire. Next turn, both!': '第一个回合只能选一样，下回合两样都行！',
+  'You’ve fired. You can still move': '已经开火了，还可以移动',
+  'Fired. Now out of the coffee, quick!': '开过火了。快离开咖啡！',
+  'All boxed in. Flick to fire!': '全被框住了。一划开火！',
+  'No moves left. Flick to fire!': '不能再移动了。一划开火！',
   'It’s boxed in! It can fire, but not move': '被框住了！能开火，不能移动',
   'Tap where your base goes': '点一下放你的基地',
   '{name} sets up an army': '{name}正在布阵',

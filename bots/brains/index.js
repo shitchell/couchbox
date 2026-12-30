@@ -6,8 +6,6 @@ const room = require('./room'),
   kit = require('../kit');
 const brains = [
   require('./brawl'),
-  require('./maze'),
-  require('./snake'),
   require('./blast'),
   require('./battle'),
   require('./poker'),
@@ -16,9 +14,7 @@ const brains = [
   require('./mindreader'),
   require('./bluff'),
   require('./comeback'),
-  require('./telephone'),
   require('./oddone'),
-  require('./scribble'),
 ];
 for (const [id, { brain }] of Object.entries(games))
   if (brain)

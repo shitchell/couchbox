@@ -133,6 +133,18 @@ function springy(t) {
   return t >= 1 ? 1 : 1 + Math.pow(2, -8 * t) * Math.sin((t * 8 - 0.75) * 2.09);
 }
 
+// ---- whole screens of a game that aren't an arena, such as cards on a table: SCREENS.deal = {...} is for a view with a field called deal.
+//   show(v, m)   fills m, the space between the round and the players. Called again whenever the view changes
+//   gone()       something else comes on the screen
+//   frame(f)     what frame() of the game sent
+//   wide         it needs the room that the players have at the bottom
+var SCREENS = {};
+var screenUp = null; // the one that's on
+function screenOf(v) {
+  for (var name in SCREENS) if (v[name]) return SCREENS[name];
+  return null;
+}
+
 // ---- rules for people who can't read: a moving picture on the rules screen. A game says demo: 'name', and its file has
 // DEMOS.name = {secs, start() -> state, paint(x, state, t)}, on 960 x 300. It starts over after so many seconds.
 var DEMOS = {};

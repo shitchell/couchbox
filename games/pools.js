@@ -171,6 +171,12 @@ exports.lines = (name, text) => {
     labels.lines(text, l => read(l.split('|')), key)
   );
 };
+// All questions of a kind, ours and those of packs: for games that take the same ones as another, as Doodle Telephone does.
+exports.pool = name => {
+  if (!Object.hasOwn(POOLS, name))
+    throw Error('There are no questions called ' + name + ', only ' + Object.keys(POOLS).join(', '));
+  return require('./' + POOLS[name].file);
+};
 // {question: its translation}, of what packs bring
 exports.translations = (name, lang) =>
   Object.fromEntries(brought[name].filter(x => x.in[lang]).map(x => [POOLS[name].key(x.item), x.in[lang]]));

@@ -185,8 +185,16 @@ function paperForm(m, z, first) {
   function usedUp() {
     if (mode === 'dash' && !v.left) return T('No moves left. Tap Fire or Done');
     if (mode === 'dash' && !mine().some(canMove)) return T('It’s boxed in! It can fire, but not move');
-    if (mode === 'fire' && v.shot) return T('Already fired. Tap Move or Done');
+    if (mode === 'fire' && v.shot) return v.half ? noFire() : T('Already fired. Tap Move or Done');
     return '';
+  }
+  // How to flick better is said for a moment: then it's again what can be done, and why something is grey
+  function hint(text) {
+    setTimeout(function () {
+      if (!text || said !== text || !document.body.contains(cv)) return;
+      said = '';
+      words();
+    }, 2500);
   }
   // Said in red, with a shake and a buzz
   function warn(text) {
@@ -196,6 +204,17 @@ function paperForm(m, z, first) {
     line.classList.remove('shaken');
     void line.offsetWidth; // or it wouldn't shake a second time
     shaken = true;
+  }
+  // Why Fire is grey in our own turn, or nothing when it isn't. In the very first turn of a battle a move costs the shot.
+  function noFire() {
+    if (!v.shot) return '';
+    if (v.half) return T('First turn: move or fire. Next turn, both!');
+    return soaking().length ? T('Fired. Now out of the coffee, quick!') : T('You’ve fired. You can still move');
+  }
+  // And the same for Move, while there's a shot left. (With neither the turn is over.)
+  function noMove() {
+    if (v.shot || mine().some(canMove)) return '';
+    return v.left ? T('All boxed in. Flick to fire!') : T('No moves left. Flick to fire!');
   }
   function words() {
     var mineNow = myTurn(v),
@@ -222,10 +241,15 @@ function paperForm(m, z, first) {
         : v.base
           ? T('{name} sets up an army', { name: name })
           : T('{name} places a piece', { name: name });
-    else if (flicking && v.half && !said && !v.shot) text = T('Very first turn: move or fire, not both');
-    else if (flicking && !said && mode === 'dash' && soaking().length) text = T('Out of the coffee, quick!');
+    else if (flicking && v.half && !said) text = noFire() || T('Very first turn: move or fire, not both');
+    else if (flicking && !said && mode === 'dash' && !v.shot && soaking().length) text = T('Out of the coffee, quick!');
     else if (flicking)
-      text = said || usedUp() || (mode === 'fire' ? T('Flick to fire!') : T('Flick to move, dash by dash'));
+      text =
+        said ||
+        usedUp() ||
+        noFire() ||
+        noMove() ||
+        (mode === 'fire' ? T('Flick to fire!') : T('Flick to move, dash by dash'));
     else if (v.doodles) text = T('You’re out! Doodle something in pencil');
     else text = v.said || (name ? T('{name}’s turn', { name: name }) : T('Get ready'));
     line.textContent = text;
@@ -263,7 +287,7 @@ function paperForm(m, z, first) {
     near = null;
     if (!z.map && (v.do === 'turn' || v.do === 'look') && mine().length) {
       board = null;
-      near = { x: 0, y: 0, w: W, h: H, k: Math.max(0.4, Math.min(0.55, W / 700)) };
+      near = { x: 0, y: 0, w: W, h: H, k: (Math.max(0.4, Math.min(0.55, W / 700)) * 28) / z.r };
       return;
     }
     if (!close) return;
@@ -271,7 +295,7 @@ function paperForm(m, z, first) {
       ? { x: board.w + 8, y: 0, w: W - board.w - 8, h: H }
       : { x: 0, y: board.h + 8, w: W, h: H - board.h - 8 };
     if (near.h < 60 || near.w < 100) near = null;
-    else near.k = Math.max(0.36, Math.min(0.5, near.w / 760));
+    else near.k = (Math.max(0.36, Math.min(0.5, near.w / 760)) * 28) / z.r; // a piece is as large on every size of paper
   }
   // The arrows' places, or nothing when there's only one piece. In the corners, where they hide the least of what's aimed at.
   // Something that starts on one is still a flick: only a tap goes to the next piece.
@@ -438,6 +462,7 @@ function paperForm(m, z, first) {
       if (!tap)
         said =
           why === 'crooked' ? T('Straighter! One quick flick') : why === 'slow' ? T('Faster! Flick it like a pen') : T('Longer! Flick across the paper'); // prettier-ignore
+      hint(said);
       return;
     }
     if (usedUp()) return warn(usedUp());
@@ -502,7 +527,7 @@ function paperForm(m, z, first) {
     if (S.B.todo.length || !loaded() || lesson || glide) paint();
     else {
       was = 0;
-      if (healthMoves(S) && !ticking) ticking = setTimeout(again, 50);
+      if ((healthMoves(S) || coffeeGrows(S)) && !ticking) ticking = setTimeout(again, healthMoves(S) ? 50 : 100);
     }
   }
   // Only a ring that goes round
@@ -675,7 +700,7 @@ function paperForm(m, z, first) {
   function spot(p) {
     var i,
       a,
-      far = v.base ? (z.base === 2 ? 68 : 88) : 0;
+      far = v.base ? ((z.base === 2 ? 68 : 88) * z.r) / 28 : 0;
     x.save();
     x.globalAlpha = 0.6;
     for (i = 0; i < (v.base ? z.base : 1); i++) {

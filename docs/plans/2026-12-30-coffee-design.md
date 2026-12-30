@@ -40,3 +40,5 @@ adjustable how long until the coffee starts spilling?" The numbers and the rest 
 - **It hurts at once:** "it should probably be immediately after they're caught in the spill zone that they start taking on damage". The four seconds that whoever was next had for themselves are gone. A piece loses health from the
   moment people see the spill get to it (`arrives` in `coffee.js`, with the same course of growing as on the screens), also before anybody's turn. The spill has one second to itself instead of 3, so whoever is next still has
   more than 4 seconds of health left when their turn starts: a second and a half to find the piece, and the four dashes it takes at most.
+- **Drip** is for "slowly expanding coffee at a steady rate (more like real coffee)": "you can still see the dashed outline for any new coffee spills that are about to appear on the page, but once the spill has occurred it just keeps
+  going at a steady rate." Its speed goes with How much each time, and is lower with more armies, whose rounds take longer. It stands still when health does, or a room that's asleep would drown.

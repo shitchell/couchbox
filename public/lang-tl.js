@@ -264,13 +264,10 @@ WORDS.tl = {
     'Ligtas ang points at history mo. Kusang susubok ulit ang page na ’to.',
   'Try again': 'Subukan ulit',
 
-  // ---- play-draw.js, and the pad's button in play-forms.js
-  'Drawing {n}': 'Drawing {n}',
-  Yours: 'Sa ’yo',
+  // ---- the pad's button in play-forms.js
   Turn: 'Iikot',
 
   // ---- tv-arena.js, tv-blast.js
-  EXIT: 'EXIT',
   RIP: 'RIP',
   'Turn {n}': 'Turn {n}',
   'no wind': 'walang hangin',
@@ -321,6 +318,11 @@ WORDS.tl = {
   'Draw your battlefield! Everybody at once': 'I-drawing ang battlefield! Sabay-sabay',
   'POOF!': 'POOF!',
   'Very first turn: move or fire, not both': 'Unang turn: galaw o tira, ’di pareho',
+  'First turn: move or fire. Next turn, both!': 'Unang turn: isa lang. Sa susunod, pareho na!',
+  'You’ve fired. You can still move': 'Nakatira ka na. Puwede pang gumalaw',
+  'Fired. Now out of the coffee, quick!': 'Nakatira na. Labas na sa kape, dali!',
+  'All boxed in. Flick to fire!': 'Nakakahon lahat. Pumitik para tumira!',
+  'No moves left. Flick to fire!': 'Wala nang galaw. Pumitik para tumira!',
   'It’s boxed in! It can fire, but not move': 'Nakakahon! Tira lang, bawal gumalaw',
   'Tap where your base goes': 'I-tap kung saan ang base mo',
   '{name} sets up an army': 'Nilalatag ni {name} ang army',

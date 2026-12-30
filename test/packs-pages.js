@@ -32,24 +32,33 @@ PAINTERS.pond = {
 };
 DEMOS.pond = { secs: 5, start: function () { return {}; }, paint: function (x) { x.fillStyle = 'var(--accent)'; x.fillRect(0, 0, 960, 300); } };
 window.packAt = PACK;
+SCREENS.raft = {
+  show: function (v, m) { put(m, el('div', 'raft', PADS + ' raft ' + v.raft.n)); },
+  gone: function () { window.sunk = (window.sunk || []).concat(PADS); },
+  frame: function (f) { window.rafting = PADS + (f.at > 0); },
+  wide: true
+};
 `;
 const PLAY_JS = word => `
 function form(m, v) {
   put(m, btn('splash', T('Jump in!') + ' ${word}', function () { act({ jump: v.n }); }));
 }
 CONTROLS.lily = { form: form };
+CONTROLS.fly = { form: function (m, v) { put(m, el('p', 'fly', v)); }, first: true };
 `;
+const CSS = color => `.raft { color: var(${color}); letter-spacing: 5px; }`;
 const GAME = `const deep = require('../lib/deep');
 module.exports = ({ say, enter, breathe, late }) => ({
   name: 'Toad Pond', min: 1, shot: true, demo: 'pond', icon: '<path d="M1 1h9"/>',
   rules: [say('Jump, toad!'), say('Again')],
+  answers: { lily: (v, { act, next }) => act({ jump: v.n + 0 * next() }) },
   brain: ({ clock }) => ({ steers: b => !!clock, steer: () => ({ tap: deep }) }),
   start: c => { c.g.t = 0; c.g.jumps = 0; enter(c, 'intro', 600); },
   tick: c => { if (late(c)) c.g.phase === 'intro' ? enter(c, 'play', 600) : c.finish(); },
   frame: (c, dt) => c.g.phase === 'play' ? { at: (c.g.t += dt) } : null,
-  tv: c => ({ kicker: say('Jump, toad!'), arena: true, pond: { deep }, who: [] }),
-  phone: c => ({ title: say('Jump, toad!'), lily: { n: 7 } }),
-  action: (c, p, a) => { if (a.jump === 7) c.g.jumps++; }
+  tv: c => c.g.raft ? { kicker: say('Again'), raft: { n: c.g.raft }, chips: [] } : ({ kicker: say('Jump, toad!'), arena: true, pond: { deep }, who: [] }),
+  phone: c => ({ title: say('Jump, toad!'), lily: { n: 7 }, fly: 'bzz', buttons: [{ label: 'ok', send: {} }] }),
+  action: (c, p, a) => { if (a.jump === 7) c.g.jumps++; if ('raft' in a) c.g.raft = a.raft; }
 });`;
 write('pond/pack.json', '{ "name": "Pond", "about": "Wet feet" }');
 write('pond/games/toad.js', GAME);
@@ -60,6 +69,8 @@ write(
 );
 write('pond/public/tv-pond.js', TV_JS('#00ff00'));
 write('pond/public/play-pond.js', PLAY_JS('one'));
+write('pond/public/tv-pond.css', CSS('--accent'));
+write('pond/public/play-pond.css', '.splash { letter-spacing: 7px; }');
 write('pond/public/lang-tl.js', "addWords('tl', { 'Jump in!': 'Talon!' });");
 fs.copyFileSync(path.join(ROOT, 'packs/playground/public/shot-tag.jpg'), path.join(dir, 'pond/public/shot-toad.jpg'));
 write('secret.js', 'secret');
@@ -68,23 +79,37 @@ fs.mkdirSync(path.join(dir, 'pond/public/more'));
 
 // ---- a bot plays it with the game's own brain
 {
-  const script = `const b = require('./bots/brains').of('toad'); console.log('RESULT' + JSON.stringify([b.length, b[1].games, b[1].steers({}), b[1].steer({})]));`,
+  const script = `const b = require('./bots/brains').of('toad'), sent = [];
+      require('./bots/random').answers({ v: { lily: { n: 7 } }, send: m => sent.push(m) });
+      console.log('RESULT' + JSON.stringify([b.length, b[1].games, b[1].steers({}), b[1].steer({}), sent]));`,
     { stdout } = spawnSync('node', ['-e', script], {
       cwd: ROOT,
       env: { ...process.env, PACKS: dir },
       encoding: 'utf8',
     });
-  assert.deepEqual(JSON.parse(/RESULT(.*)/.exec(stdout)[1]), [2, ['toad'], true, { tap: 3 }]);
+  assert.deepEqual(JSON.parse(/RESULT(.*)/.exec(stdout)[1]), [
+    2,
+    ['toad'],
+    true,
+    { tap: 3 },
+    [{ t: 'act', a: { jump: 7 } }],
+  ]);
 }
 
 // ---- npm run packs says what's there, and what an old TV couldn't read
 {
   const check = () =>
     spawnSync('node', ['check-packs.js', path.join(dir, 'pond')], { cwd: ROOT, encoding: 'utf8' }).stdout;
-  assert.match(check(), /for the TV and phones: lang-tl.js, play-pond.js, shot-toad.jpg, tv-pond.js\n[^]*READY\.$/m);
+  assert.match(
+    check(),
+    /for the TV and phones: lang-tl.js, play-pond.css, play-pond.js, shot-toad.jpg, tv-pond.css, tv-pond.js\n[^]*READY\.$/m
+  );
   write('pond/public/tv-new.js', 'const x = 1;');
   assert.match(check(), /NOT READY:\n- .*tv-new.js is too modern for an old TV/);
   fs.rmSync(path.join(dir, 'pond/public/tv-new.js'));
+  write('pond/public/tv-new.css', '.pond { display: flex; gap: 1vw; color: var(--accent); }');
+  assert.match(check(), /NOT READY:\n- .*tv-new.css is too modern for an old TV: gap:/);
+  fs.rmSync(path.join(dir, 'pond/public/tv-new.css'));
 }
 
 const ask = (server, where) =>
@@ -139,6 +164,8 @@ browserTest(
     await soon('the button on the phone', async () => (await button(phone)) === 'Talon! one');
     await soon('the TV to say so', () => tv.$eval('.later', e => getComputedStyle(e).opacity > 0.9).catch(() => false));
     assert.equal(await tv.$eval('#kicker', e => e.textContent), 'Talon, palaka!');
+    const order = await phone.$eval('#main', m => m.innerText.split(/\n+/).filter(Boolean));
+    assert.deepEqual(order.slice(-3), ['bzz', 'ok', 'Talon! one'], 'the order of the controls');
     await until(() => tries > 1, 'another try');
     await phone.click('.splash');
     await until(() => state().g.jumps === 1, 'the jump');
@@ -169,6 +196,47 @@ browserTest(
     // What games share: they're loaded again too
     write('pond/lib/deep.js', 'module.exports = 4;');
     await soon('the deeper pond', () => tv.evaluate(() => window.ponds.at(-1) === '#0000ff 4'));
+
+    // ---- a whole screen of its own, that's no arena
+    const raft = page => page.$$eval('.raft', l => l.map(e => e.textContent).join()),
+      sunk = () => tv.evaluate(() => (window.sunk || []).join()),
+      chips = () => tv.$eval('#chips', e => getComputedStyle(e).display);
+    assert.notEqual(await chips(), 'none');
+    await send({ t: 'act', a: { raft: 1 } });
+    await soon('the raft', async () => (await raft(tv)) === '#0000ff raft 1');
+    assert.equal(await chips(), 'none');
+    await soon('it to hear what moves', () => tv.evaluate(() => window.rafting === '#0000fftrue'));
+    const look = page => page.$eval('.raft', e => [getComputedStyle(e).color, getComputedStyle(e).letterSpacing]),
+      color1 = await look(tv);
+    assert.deepEqual([color1[0] === 'rgb(0, 0, 0)', color1[1]], [false, '5px'], 'its styles');
+    assert.equal(await phone.$eval('.splash', e => getComputedStyle(e).letterSpacing), '7px');
+    await send({ t: 'act', a: { raft: 2 } });
+    await soon('the change', async () => (await raft(tv)) === '#0000ff raft 2');
+    assert.equal(await sunk(), '', 'it’s still the same one');
+    write('pond/public/tv-pond.css', CSS('--page'));
+    await soon('new styles', async () => (await look(tv))[0] !== color1[0]);
+    assert.equal(await tv.evaluate(() => document.querySelectorAll('link[href*="tv-pond.css"]').length), 1, 'the old ones are gone'); // prettier-ignore
+    // Everything of the pack has a new address then, so the script came again too
+    await soon('the raft of the new version', async () => (await sunk()) === '#0000ff');
+    await tv.evaluate(() => (window.sunk = []));
+    write('pond/public/tv-pond.js', TV_JS('#ff0000'));
+    await soon('the new raft', async () => (await raft(tv)) === '#ff0000 raft 2');
+    assert.equal(await sunk(), '#0000ff', 'the old one had to clean up');
+    // One that comes now, and can't get the script yet
+    failing = true;
+    const tv3 = await open(TV, '/offline.html');
+    await tv3.route('**/tv-pond.js', r => (failing ? r.abort() : r.continue()));
+    await tv3.goto(server.url + '/tv?c=' + code);
+    await soon('the third TV to say so', () => tv3.$('.later'));
+    failing = false;
+    await soon('its raft', async () => (await raft(tv3)) === '#ff0000 raft 2' && !(await tv3.$('.later')));
+    await tv3.close();
+    await send({ t: 'act', a: { raft: 0 } });
+    await soon('the pond again', async () => (await color(tv)) === '255,0,0');
+    assert.equal(await sunk(), '#0000ff,#ff0000');
+    assert.notEqual(await chips(), 'none');
+    write('pond/public/tv-pond.js', TV_JS('#0000ff'));
+    await soon('the blue pond', async () => (await color(tv)) === BLUE);
 
     // ---- what may be asked for, and for how long it may be kept
     const now = await tv.evaluate(() => window.packAt),
