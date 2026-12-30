@@ -6,6 +6,7 @@
 const fs = require('fs'),
   path = require('path'),
   { games, options, optionsCheck, say } = require('./games');
+const { check } = require('./games/types');
 const words = process.argv.slice(2),
   stop = why => {
     console.error(why);
@@ -19,7 +20,7 @@ let S = { screen: 'menu', settings: {}, chosen: {}, players: [] },
   code = null;
 const only = [],
   assume = { players: {}, tv: { on: true } },
-  byHand = {}; // for whichever games are listed
+  byHand = { room: {}, options: {} }; // options: for whichever games are listed
 for (const w of words) {
   const [, name, value] = /^([\w.-]+)=(.*)$/s.exec(w) || [];
   if (name) {
@@ -30,8 +31,7 @@ for (const w of words) {
       // a word, such as snake
     }
     const [first, second] = name.split('.');
-    if (first === 'room' && options.known.room[second]) S.settings[second] = v;
-    else if (first === 'options' && second) byHand[second] = v;
+    if ((first === 'room' && options.known.room[second]) || (first === 'options' && second)) byHand[first][second] = v;
     else if (Object.hasOwn(options.ABOUT, name)) (assume[first] = assume[first] || {})[second] = v;
     else stop('There’s no ' + name + '. There’s room.*, options.*, ' + Object.keys(options.ABOUT).join(', '));
   } else if (w === 'room' || Object.hasOwn(games, w)) only.push(w);
@@ -42,12 +42,13 @@ for (const w of words) {
     const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
     S = {
       ...saved,
-      settings: { ...(saved.chosen ? saved.settings : options.onlyChosen(saved.settings)), ...S.settings },
+      settings: saved.chosen ? saved.settings : options.onlyChosen(saved.settings),
     };
     delete assume.tv.on;
   } else
     stop('What’s ' + w + '? A game (' + Object.keys(games).join(', ') + '), room, a room’s code, or players.count=8');
 }
+S.settings = { ...S.settings, ...byHand.room };
 // Without a room, four made-up people, or as many as asked for: games count them themselves too. In a room, whoever was there.
 const { count, people, bots = 0, locked = 0 } = assume.players,
   crowd = Array.from({ length: count ?? (people ?? 4 - bots) + bots }, (_, i) => ({
@@ -79,11 +80,17 @@ const WHY = {
 };
 function list(scope, title) {
   const defs = options.known[scope],
-    hand = scope !== 'room' && Object.keys(byHand).length ? { [scope]: { ...(S.chosen || {})[scope], ...byHand } } : {},
+    hand =
+      scope !== 'room' && Object.keys(byHand.options).length
+        ? { [scope]: { ...(S.chosen || {})[scope], ...byHand.options } }
+        : {},
     at = { ...c, S: { ...S, chosen: { ...S.chosen, ...hand } } },
     { about } = options.decide(at, scope === 'room' ? undefined : scope),
     wide = Math.max(...Object.keys(defs).map(k => k.length));
   console.log('\n' + scope + '  (' + title + ')');
+  for (const [key, v] of Object.entries(scope === 'room' ? byHand.room : byHand.options))
+    if (defs[key] && check(defs[key], v) === undefined)
+      console.log('  !! ' + key + ' can’t be ' + show(v) + ', only ' + options.range(defs[key]));
   for (const [key, def] of Object.entries(defs)) {
     const { value, there, shown, by, rule } = about[scope + '.' + key],
       is = v => [].concat(value).includes(v),
