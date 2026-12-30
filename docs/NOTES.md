@@ -460,7 +460,7 @@ and `npm run options -- ABCD` how it is in that room.
 |---|---|
 | `room.bets`, `room.level`... | The room's settings, as they really are. Their names are in `npm run options` |
 | `options.speed`... | The options of the game that's being chosen or played, or null for one that isn't there now. A choice that's called "2" is the number 2 |
-| `game.id` | The game that's on, such as `"snake"`, or null in between |
+| `game.id` | The game that's on, such as `"snake"`, also while its results are up, or null in between |
 | `players.count` | Who is playing, or would be if a game began now. Bots too, but nobody who is sitting out |
 | `players.people`, `players.bots` | The same, separately |
 | `players.locked` | How many people have the child lock on |

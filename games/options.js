@@ -68,7 +68,7 @@ exports.ABOUT = {
   'time.hour': 'on the server’s clock, 0 to 23',
   'time.day': 'mon, tue, wed, thu, fri, sat or sun',
   'questions.ratings': 'which ratings there are questions for, such as ["G", "PG", "PG-13"]',
-  'game.id': 'the game that’s on, or null',
+  'game.id': 'the game that’s on, also while its results are up, or null',
 };
 // A choice called "2" is a number here, as nobody can see that it isn't one.
 const plain = v => (Array.isArray(v) ? v.map(plain) : typeof v === 'string' && v && String(+v) === v ? +v : v);

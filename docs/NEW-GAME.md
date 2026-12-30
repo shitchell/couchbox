@@ -85,7 +85,7 @@ All of it is optional, and plain values, so it can be changed in a minute.
 | `shot` | `true` if there's a `public/shot-ID.jpg`. `node test/shots.js ID` makes it. Not for a draft: it shows its icon |
 | `look` | How it looks on the TV: see below |
 
-`when: (options, c) => true` leaves a rule out unless it's true. `options` is what was chosen before the game: `when: o => o.coffee === 'on'`.
+`when: (options, c) => true` leaves a rule out unless it's true. `options` is what was chosen before the game: `when: o => o.coffee` for a switch, `when: o => o.speed === 'fast'` for a choice.
 
 `look: { page: ['#8fd3f5', '#4f9a35'], pattern: 'hills', field: 'full' }`. What you leave out stays as in every game. A key or value that doesn't exist is ignored, and the log says so.
 
