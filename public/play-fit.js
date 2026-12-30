@@ -20,12 +20,13 @@ function roomFor(e, last) {
 function barHeight() {
   return typing ? 0 : $('bar').offsetHeight; // while typing it's at the top, and part of the page
 }
-function fitHeight(e, last) {
+// all: take everything there is, as no power-ups are sold in this game.
+function fitHeight(e, last, all) {
   var most, room;
   e.style.height = e.style.minHeight = '';
   most = e.offsetHeight; // what play.css would like
   room = roomFor(e, last);
-  if (room - SHOP > 180) room -= SHOP;
+  if (!all && room - SHOP > 180) room -= SHOP;
   e.style.minHeight = 0;
   e.style.height = Math.max(110, Math.min(most, room)) + 'px';
 }

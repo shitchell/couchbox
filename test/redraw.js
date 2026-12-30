@@ -35,6 +35,7 @@ const APART = {
 const CONTROLS = {
   stick: { color: '#e83e9c', travel: 60, hint: 'Push' },
   swipe: { color: '#e83e9c' },
+  tap: { color: '#e83e9c', icon: 'cat', picture: 'turn' },
   draw: { key: 'art1' },
   input: { key: 'lie1', max: 80, placeholder: 'Your fake answer' },
 };
@@ -220,6 +221,7 @@ browserTest(
           for (const [k, q] of [
             ['stick', '.stick:not(.swipe)'],
             ['swipe', '.swipe'],
+            ['tap', '.tap'],
             ['draw', 'canvas.pad'],
             ['input', 'textarea'],
             ['map', 'canvas.map'],

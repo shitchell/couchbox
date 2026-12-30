@@ -357,3 +357,8 @@ function paintFace(x, who, X, Y, size, wait) {
   if (img.complete && img.width) draw();
   else if (wait) img.addEventListener('load', draw);
 }
+// Calls fn once that player's icon can be drawn, if it can't yet. For pictures that aren't drawn all the time.
+function whenFace(who, fn) {
+  var img = faceImages[who.icon + who.color];
+  if (img && !(img.complete && img.width)) img.addEventListener('load', fn);
+}

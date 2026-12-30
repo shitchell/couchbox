@@ -542,6 +542,7 @@ function draw(v) {
     return;
   }
   put(m, t);
+  if (v.demo) put(m, showDemo(v.demo));
   (v.lines || []).forEach(function (l) {
     put(m, el('div', 'line', l));
   });

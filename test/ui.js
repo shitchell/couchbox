@@ -23,6 +23,7 @@ function botPlay(v, ws) {
       const k = Math.floor(Math.random() * 4);
       ws.say({ t: 'j', x: [1, 0, -1, 0][k], y: [0, 1, 0, -1][k] });
     }, 200);
+  if (v.tap && !ws.tapping) ws.tapping = setInterval(() => ws.say({ t: 'j', tap: 1 }), 300);
   const answer = () => {
     if (v.input) act({ key: v.input.key, text: (n++ + WORDY).slice(0, 80) });
     if (v.draw) act({ key: v.draw.key, drawing: [{ c: 1, p: [10, 10, 500, 900, 990, 20] }] });
@@ -95,6 +96,10 @@ browserTest(
         aboveFold(box, 'the swipe pad');
         await drag(p, [box.x + 150, box.y + 150], [box.x + 150 + (n++ % 2 ? 60 : -60), box.y + 150]);
         await p.mouse.up();
+      },
+      '.tap': async (p, box) => {
+        aboveFold(box, 'the big button');
+        await p.touchscreen.tap(box.x + 40 + ((n++ * 37) % 250), box.y + 40 + ((n * 53) % 300));
       },
       '.stick': async (p, box) => {
         const dash = await p.$('.dash');

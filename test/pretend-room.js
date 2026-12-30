@@ -124,10 +124,11 @@ function playAll(names, watch = () => {}) {
       else if (i % 5 === 0)
         for (const c of crowd) {
           if (Math.random() < 0.2) continue; // so waiting and running out of time come up too
-          const { input, stick, swipe, ...v } = c.view;
+          const { input, stick, swipe, tap, ...v } = c.view;
           if (input) c.act({ key: input.key, text: (n++ + ' ' + c.me.name + WORDY).slice(0, input.max) });
           play({ v, name: c.me.name, send: c.say });
           if (stick) c.say({ t: 'j', x: Math.random() - 0.5, y: Math.random() - 0.5 });
+          if (tap) c.say({ t: 'j', tap: 1 });
           if (swipe) c.say({ t: 'j', x: 0, y: Math.random() < 0.5 ? 1 : -1 });
         }
       r.frame(0.1);
