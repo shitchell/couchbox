@@ -1,6 +1,6 @@
 // Paper Army with "Moving: Draw", with a real finger: a dash is there while it's drawn, on the TV too, and becomes one that fits; misses say why
-// and cost nothing; Yes and No to a suggested one; drawing goes on while the line is slow; the page never scrolls; and the paper around the
-// piece is large enough to draw on, on every phone.
+// and cost nothing; Yes and No to a suggested one; drawing goes on while the line is slow; the page never scrolls; and there's room
+// around the piece to draw on, on every phone.
 const { assert, browserTest, choose, join, PHONE, shot, sleep, toucher, until } = require('./helpers');
 browserTest(
   async ({ state, tv, phone, bot, server, browser }) => {
@@ -191,12 +191,40 @@ browserTest(
     await until(() => g().men[next].x > old[0] + 45, 'the other piece');
     await settled();
 
-    // ---- firing is still a flick, from further away
+    // ---- a curve far longer than a dash becomes a dash that's just as curved, and that's what both screens have ink of
+    const start = [g().men[next].x, g().men[next].y],
+      arc = Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * 2.6; return [start[0] + 60 * Math.sin(a), start[1] - 60 + 60 * Math.cos(a)]; }), // prettier-ignore
+      count = dashes().length;
+    await draw(arc, { ms: 4 });
+    await until(() => dashes().length === count + 1, 'the long curve');
+    const way = dashes().at(-1).slice(3),
+      [ex, ey] = [way.at(-2) - way[0], way.at(-1) - way[1]],
+      bow = Math.max(...way.map((v, i) => (i % 2 ? 0 : Math.abs((v - way[0]) * ey - (way[i + 1] - way[1]) * ex) / (ex * ex + ey * ey)))); // prettier-ignore
+    assert(bow > 0.25, 'it was straightened: ' + bow + ' ' + way); // drawn: 0.37
+    await settled();
+    for (const page of [phone, tv]) {
+      const has = () => page.evaluate(p => {
+          const S = window.arena ? arena.battle.S : sheetForm.sheet(), k = S.B.scale;
+          if (S.B.todo.length) return -1;
+          let n = 0;
+          for (let i = 0; i < p.length; i += 2) {
+            const d = S.B.x.getImageData(p[i] * k - 2, p[i + 1] * k - 2, 5, 5).data;
+            for (let j = 0; j < d.length; j += 4) if (Math.max(d[j], d[j + 1], d[j + 2]) - Math.min(d[j], d[j + 1], d[j + 2]) > 90) { n++; break; }
+          }
+          return n / (p.length / 2);
+        }, way); // prettier-ignore
+      await until(async () => (await has()) >= 0, 'the ink of the curve');
+      assert((await has()) > 0.85, 'no ink along the curve: ' + (await has()));
+    }
+    await shot(phone, 'draw-curve');
+    await shot(tv, 'draw-curve-tv');
+
+    // ---- firing is still a flick, and the view stays as it is
     const close = (await on()).zoom;
     await phone.tap('.pens >> text=Fire');
     await phone.waitForSelector('text=Flick to fire!');
-    await phone.waitForFunction(k => sheetForm.state().zoom < k * 0.7, close);
     await settled();
+    assert.equal((await on()).zoom, close, 'the view jumps between Move and Fire');
     await phone.tap('.pens >> text=Move').catch(() => {});
 
     // ---- the TV that reloads has bent dashes too
@@ -246,7 +274,7 @@ browserTest(
         );
         const dash = Math.round(s.near.k * 64);
         console.log(`${width}x${height}${map ? ', map' : ''}: a dash is ${dash} px, the paper around it ${Math.round(s.near.w)}x${Math.round(s.near.h)}, the page ${s.over} too high`); // prettier-ignore
-        assert(dash >= 44, 'a dash is too small to draw');
+        assert(dash >= 23, 'a dash is too small to draw'); // as small as a flicked one: more paper to see was more important
         assert(Math.min(s.near.w, s.near.h) / 2 >= dash, 'a dash doesn’t fit');
       }
     assert.deepEqual(errors, []);

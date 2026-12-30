@@ -10,6 +10,7 @@
 // point of a line that's returned is, a few units apart. long: as long as a line gets.
 const { CELL, SIZE, W, H, cellAt, middle, dist, lengthOf, simplify, follow } = require('./paper');
 const SHORT = 0.3, // of long: a shorter one is made as long as this. Small steps are fine
+  MOST = 5, // times long: up to here a longer one becomes a smaller copy of itself, bends and all. A finger needs more room than a dash has
   STEP = 4, // between the points we work with
   SAME = 12; // this many places along two lines are compared
 
@@ -156,15 +157,26 @@ function fit(given, from, open, long) {
     away = Math.max(0, far - from.r);
   // Begun too far away: all of it moves, just as far as it has to.
   let want = away ? move(drawn, (x * away) / far, (y * away) / far) : drawn;
-  // Too long: the pen runs dry. What's left is where they drew it, and a longer line is often one that goes around something, which a
-  // smaller copy of it wouldn't. Too short: the same line, larger.
-  const l = reach(drawn);
-  if (l > 1.05 * long) want = first(want, (lengthOf(want) * long) / l);
-  if (l < SHORT * long) want = want.map((v, i) => want[i % 2] + ((v - want[i % 2]) * SHORT * long) / l);
-  // Whoever follows it starts in the middle of from.
-  const lead = dist(from.x, from.y, want[0], want[1]),
-    whole = [from.x, from.y, ...want],
-    free = clear(whole, open);
+  // Too long: the same line, smaller, so a curve stays one. If that's not free, as much of it as one dash has, where they drew it: a line
+  // that goes around something does so there, and a smaller copy of it wouldn't. Too short: the same line, larger.
+  const l = reach(drawn),
+    sized = to => q => q.map((v, i) => q[i % 2] + ((v - q[i % 2]) * to) / l),
+    // Whoever follows it starts in the middle of from.
+    lead = dist(from.x, from.y, want[0], want[1]),
+    isFree = q => clear([from.x, from.y, ...q], open);
+  let meant = drawn; // what the result is compared with: how long it was doesn't count, up to a point
+  if (l > 1.05 * long) {
+    const copy = sized(long);
+    if (l <= MOST * long) meant = copy(drawn);
+    if (isFree(copy(want))) want = copy(want);
+    else {
+      want = first(want, (lengthOf(want) * long) / l);
+      if (l <= MOST * long) meant = first(drawn, (lengthOf(drawn) * long) / l);
+    }
+  }
+  if (l < SHORT * long) want = sized(SHORT * long)(want);
+  const whole = [from.x, from.y, ...want],
+    free = isFree(want);
   let line = want;
   if (!free) {
     const way = first(around(whole, open), long + lead);
@@ -173,12 +185,12 @@ function fit(given, from, open, long) {
   line = tidy(line, open);
   const end = line.slice(-2),
     gone = dist(from.x, from.y, ...end),
-    off = difference(drawn, line, long),
+    off = difference(meant, line, long),
     // What did most of it?
     much = {
       place: away / long,
       wall: free ? 0 : difference(want, line, long),
-      long: Math.max(0, l / long - 1) / 2,
+      long: l > MOST * long ? l / long / 2 : 0,
       short: Math.max(0, SHORT - l / long) / 2,
     },
     why = Object.keys(much).reduce((a, b) => (much[b] > much[a] ? b : a));
@@ -249,4 +261,4 @@ function offer(given, from, open, long) {
   const line = tidy(first(ease(p, null, open), long), open);
   return dist(line[0], line[1], ...line.slice(-2)) < 0.35 * long ? null : line;
 }
-module.exports = { fit, offer, difference, clear, at, reach, SHORT };
+module.exports = { fit, offer, difference, clear, at, reach, SHORT, MOST };

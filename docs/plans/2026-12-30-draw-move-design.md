@@ -11,17 +11,19 @@ change does, in this order (`games/dash.js`):
 
 1. **Start:** anywhere on the piece is fine. A stroke that begins beside it is moved, as a whole, just as far as it has to.
 2. **Length:** its own length counts, without the trembling. The bit from the piece's middle to where the stroke begins is free, as gaps between dashes are on paper; so somebody who starts at the edge gets up to 28 units further than with a flick.
-   Too long is cut, not shrunk: what's left is where they drew it, and a longer line often goes around something, which a smaller copy wouldn't. The phone shows it while they draw: after one dash the ink gets pale. Small steps are
+   Up to five dashes long it becomes a smaller copy of itself, so a curve stays as curved; if there's no room for that, it's cut after one dash, where they drew it, as a longer line often goes around something. (First it was always cut, and above
+   1.7 dashes refused; the way we suggested then was nearly straight. Shaun: "I would love for drawn dashed lines to be able to be curved and generally follow whatever the user drew, not just a straight line out of the center".) Small steps are
    fine; below 0.3 of a dash it's made that long.
 3. **Walls, shapes, pieces, the edge:** if something is in the way, all ways through free paper are compared, step by step, and the one that stays closest to the stroke is taken. Where the stroke itself was fine, it's still that stroke. So one that
    clips a corner bends around it, and one along a wall slides along it. The whole piece has to fit, by the same rule as a flicked dash.
 
-**How different, in one number:** how far the two lines are from each other on average, from start to end, as a part of a dash. Place, length and direction are all in it. 35% is a line turned by 40 degrees, or 1.7 times as long, or begun a
+**How different, in one number:** how far the two lines are from each other on average, from start to end, as a part of a dash. Place and direction are in it, and length above five dashes or when something is in the way. 35% is a line turned by 40 degrees, or begun a
 third of a dash beside the piece. A dash of which hardly anything is left (a third) isn't made either: nobody wants to pay a whole one for that.
 
 **The suggestion** goes to where the last line ended, or as near to that as one can be, by the shortest way on foot. "No way through there" when that's no nearer than the piece is now. Drawing again is a No too.
 
-**On the phone:** in this mode the view is closer, so a dash is 45 to 100 px long on every phone, with room for one in every direction. To fire it goes back, as aiming needs the distance. The paper stays still under a finger, also when the piece
+**On the phone:** the view is the one for flicking, about 14 pieces wide on every size of paper. (First it was closer, so that a dash was 45 to 100 px long. Shaun: "on my turn, the phone mini viewport zooms in extra large so that I
+can't see much. I liked the spacing it had before".) The paper stays still under a finger, also when the piece
 still hops along the last dash. The next dash can be drawn before the answer to the last one has come. A line that begins on another own piece moves that one.
 
 | For later | Now | Saves | Likely | |

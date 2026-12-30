@@ -83,13 +83,14 @@ const KINDS = {
   curved: [open, m => stroke(m.x, m.y, way(), between(25, 62), { bend: between(-2, 2) }), 99, 100],
   shaky: [open, m => stroke(m.x, m.y, way(), between(25, 62), { shaky: 3 }), 98, 100],
   'too long by half': [open, m => stroke(m.x, m.y, way(), DASH * 1.5), 95, 100],
-  'three dashes in one': [open, m => stroke(m.x, m.y, way(), DASH * 3), 0, 0],
+  'long and curved': [open, m => stroke(m.x, m.y, way(), between(1.1, 4.5) * DASH, { bend: between(-2.4, 2.4) }), 95, 100],
+  'seven dashes in one': [open, m => stroke(m.x, m.y, way(), DASH * 7), 0, 0],
   'tiny (a fifth)': [open, m => stroke(m.x, m.y, way(), DASH / 5, { shaky: 0.5 }), 90, 100],
   'begins a bit off': [open, m => { const a = way(); return stroke(...by(m, a, R + 12), a + gauss() * 0.4, DASH); }, 75, 100],
   'begins far off': [open, m => { const a = way(); return stroke(...by(m, a, R + 60), a + gauss() * 0.4, DASH); }, 0, 2],
   'anywhere on the sheet': [() => true, m => stroke(m.x, m.y, way(), between(30, 62), { bend: gauss() * 0.4 }), 80, 100],
   'along a wall': [(x, y) => Math.abs(x - 700) < 48 && y > 280 && y < 560, m => stroke(m.x, m.y, (chance() < 0.5 ? 1 : -1) * 1.571 + gauss() * 0.2, 64), 97, 100],
-  'straight through a wall': [(x, y) => Math.abs(x - 700) < 50 && y > 280 && y < 560, m => stroke(m.x, m.y, m.x < 700 ? gauss() * 0.2 : 3.14 + gauss() * 0.2, 75), 0, 1],
+  'straight through a wall': [(x, y) => Math.abs(x - 700) < 50 && y > 280 && y < 560, m => stroke(m.x, m.y, m.x < 700 ? gauss() * 0.2 : 3.14 + gauss() * 0.2, 75), 0, 3],
   'past the end of a wall': [(x, y) => Math.abs(x - 700) < 45 && y > 645 && y < 680, m => stroke(m.x, m.y, m.x < 700 ? 0.2 : 2.94, 64), 70, 100],
   'in the narrow lane': [(x, y) => x > 1010 && x < 1170 && y > 330 && y < 348, m => stroke(m.x, m.y, (chance() < 0.5 ? 0 : 3.14) + gauss() * 0.2, 64), 95, 100],
   'into the narrow lane': [(x, y) => x > 925 && x < 945 && Math.abs(y - 339) < 25, m => stroke(m.x, m.y, Math.atan2(339 - m.y, 60), 64), 88, 100],
@@ -165,9 +166,28 @@ assert(offers > EACH, 'hardly ever a suggestion');
   // Its bend, to the same side
   const bent = make([1000, 600, 1015, 590, 1030, 586, 1045, 590, 1058, 600]);
   assert(bent.off < 0.05 && Math.min(...bent.line.filter((_, i) => i % 2)) < 590, JSON.stringify(bent));
-  // Too long: what's left is where they drew it
-  const long = make([1000, 600, 1050, 600, 1050, 650]).line;
-  assert(nearest([1000, 600, 1050, 600, 1050, 650], ...long.slice(-2)).d < 9 && long.at(-1) > 603, String(long));
+  // Too long: smaller, with the same shape, so just as bent for its length
+  const arc = (long, bend) => stroke(1000, 600, 2.5, long, { bend, shaky: 0 }),
+    bow = p => {
+      const n = p.length - 2,
+        [x, y] = [p[n] - p[0], p[n + 1] - p[1]];
+      return (
+        Math.max(...p.map((v, i) => (i % 2 ? 0 : Math.abs((v - p[0]) * y - (p[i + 1] - p[1]) * x)))) / (x * x + y * y)
+      );
+    };
+  for (const long of [0.9, 1.5, 2, 3, 4.5])
+    for (const bend of [-2.5, -1.5, -0.8, 0.8, 1.5, 2.5]) {
+      const p = arc(long * DASH, bend),
+        r = make(p);
+      assert(r.line && r.off < 0.1, long + ' dashes, bent by ' + bend + ': ' + JSON.stringify(r));
+      assert(Math.abs(bow(r.line) / bow(p) - 1) < 0.15, `${long} dashes: bent ${bow(r.line)} instead of ${bow(p)}`);
+    }
+  // A long one around the end of a wall goes where they drew it, as a smaller one would bump into the wall
+  const q = put(664, 700),
+    no = inWay(w.g, q),
+    round = [664, 700, 700, 702, 736, 690, 745, 640, 745, 590],
+    long = dash.fit(round, { x: 664, y: 700, r: R * 1.2 }, (x, y) => !no(x, y), DASH);
+  assert(long.off < 0.2 && nearest(round, ...long.line.slice(-2)).d < 9, JSON.stringify(long));
   // It fits, though it began at the side: untouched, and so is each wobble
   const odd = [1000, 622, 1010, 625, 1020, 619, 1030, 624, 1041, 620, 1050, 622];
   assert(same(odd, make(odd).line) && make(odd).off < 0.01, String(make(odd).line));

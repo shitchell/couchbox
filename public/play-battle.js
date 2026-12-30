@@ -20,7 +20,7 @@ function paperForm(m, z, first) {
     row = el('div', 'pair guns pens'),
     x = cv.getContext('2d'),
     dpr = Math.min(2, window.devicePixelRatio || 1),
-    S = battleSheet(z, z.draw ? 1.5 : 1, heard), // sharper, as it's seen from closer by to draw on
+    S = battleSheet(z, 1, heard),
     v = null,
     W = 0,
     H = 0,
@@ -358,7 +358,7 @@ function paperForm(m, z, first) {
     var wide = W / H > 1.75,
       close = myTurn(v) && v.do === 'turn',
       w = close ? (wide ? Math.min(W * 0.5, H * (z.w / z.h)) : W) : W,
-      h = close && !wide ? H * (z.draw ? 0.36 : 0.52) : H,
+      h = close && !wide ? H * 0.52 : H,
       k = Math.min(w / z.w, h / z.h);
     board = { w: z.w * k, h: z.h * k, k: k };
     board.x = close && wide ? 0 : (W - board.w) / 2;
@@ -379,10 +379,8 @@ function paperForm(m, z, first) {
     else near.k = (Math.max(0.36, Math.min(0.5, near.w / 760)) * 28) / z.r; // a piece is as large on every size of paper
     closer();
   }
-  // To draw a dash it has to be about as long as a finger's stroke, and there has to be room for nearly two of them in every direction.
+  // As much paper around a piece to draw a dash as to flick one: from closer by nobody sees where they are.
   function closer() {
-    if (near && drawing())
-      near.k = Math.max((0.7 * 28) / z.r, Math.min((1.6 * 28) / z.r, Math.min(near.w, near.h) / (3.8 * z.dash)));
     if (near && (!zoom || zoom.to !== near.k)) zoom = { k: zoom ? zoom.k : near.k, from: zoom ? zoom.k : near.k, to: near.k, at: Date.now() }; // prettier-ignore
   }
   // The arrows' places, or nothing when there's only one piece. In the corners, where they hide the least of what's aimed at.
@@ -830,7 +828,7 @@ function paperForm(m, z, first) {
       x.fillRect(b.x, b.y, b.w, b.h);
     }
     x.setTransform(dpr * k, 0, 0, dpr * k, ox * dpr, oy * dpr);
-    x.drawImage(S.B.cv, 0, 0);
+    x.drawImage(S.B.cv, 0, 0, z.w, z.h); // in the sheet's units, however many pixels it has
     paintCoffee(x, S, v.coffee);
     if (turning && man) {
       x.fillStyle = 'rgba(255,214,40,.6)';
@@ -879,10 +877,11 @@ function paperForm(m, z, first) {
       1e9
     );
   }
-  // A dash as it's being drawn. The pen runs dry after one: what's more is pale.
+  // A dash as it's being drawn. A longer line becomes a smaller one, up to z.most dashes. What's more than that is pale: it won't be one.
   function byHand(p, strong) {
     var path = inkPath(p, { smooth: true, steady: 1 }) /* as it is: the wobbles are the finger's */,
-      full = Math.max(1, Math.round((path.length * z.dash) / Math.max(z.dash, wayLong(p)))),
+      most = z.dash * (z.most || 1),
+      full = Math.max(1, Math.round((path.length * most) / Math.max(most, wayLong(p)))),
       color = v.who[v.me].color;
     x.save();
     x.globalAlpha = strong * 0.35;
