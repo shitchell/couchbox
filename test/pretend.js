@@ -69,6 +69,7 @@ run(async cleanup => {
           const { v, m: popUp, f, lang } = m;
           if (m.t === 'view' && !english && lang !== 'tl') return; // before it has chosen
           for (const [at, text] of texts({ v: undefined, view: v, popUp, f })) {
+            if (at.startsWith('.f.e') && /^[a-z]+[A-Z][a-z]+$/.test(text)) continue; // a sound, such as slideDown
             if (english) {
               seen.bot++;
               if (/[⟦⟧]/.test(text)) problems[at + ' for a bot: ' + text] = 1;

@@ -79,7 +79,11 @@ const HOST = ['Pause', 'Skip ahead', 'End game'].map(label => ({ label, send: { 
       ...base,
       title: 'Lick the ice cream!',
       show: { picture: 'iceCream' },
-      options: ['hand', 'iceCream', 'chicken', 'egg'].map((picture, pick) => ({ label: 'Ice cream', pick, picture })),
+      options: ['hand', 'iceCream', 'chicken', 'egg'].map((picture, pick) => ({
+        label: pick ? 'Ice cream' : 'Bentilador',
+        pick,
+        picture,
+      })),
     },
     'worst pictures, pressed': {
       ...base,

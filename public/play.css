@@ -473,7 +473,7 @@ canvas {
 .pics button {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  text-align: center;
   margin: var(--phone-space-2);
   padding: var(--phone-space-3);
   touch-action: manipulation; /* two quick taps aren't a zoom */
@@ -508,6 +508,10 @@ canvas {
   position: relative;
   z-index: 1;
   animation: yes 0.55s ease-out;
+}
+.slim button {
+  padding: var(--phone-space-2);
+  font-size: var(--phone-text-1);
 }
 .slim .opt.yes {
   font-size: var(--phone-text-4);
