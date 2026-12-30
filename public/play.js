@@ -180,6 +180,7 @@ function draw(v) {
   pad = null;
   stick = null;
   fitted(null);
+  document.documentElement.classList.toggle('onpaper', !!v.paper); // rows closer together: see play.css
   if (v.join) {
     if (joining) shown = '';
     else {

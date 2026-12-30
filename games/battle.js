@@ -48,7 +48,13 @@ const before = setup('battle', {
   pieces: { type: 'number', min: 2, max: 5, unit: n => say('{n} pieces each', { n }), default: 3 },
   shapes: { type: 'choice', values: SHAPES, default: '2' },
   placing: { type: 'choice', values: PLACING, default: 'base' },
-  map: { type: 'switch', label: say('Whole map on phones'), sub: say('Otherwise it’s only on the TV') },
+  map: {
+    type: 'switch',
+    label: say('Whole map on phones'),
+    sub: say('Otherwise it’s only on the TV'),
+    default: false,
+    was: true,
+  },
   coffee: { type: 'switch', label: say('Coffee Royale'), sub: say('Don’t get wet') },
   flavor: { type: 'choice', values: FLAVORS, default: 'spills', when: 'options.coffee' },
   every: {

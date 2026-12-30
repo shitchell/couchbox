@@ -458,6 +458,16 @@ function inCoffee(g, m) {
   assert.deepEqual([g.opt.every, g.opt.flavor], [null, null]);
   assert(!keys().includes('every') && !keys().includes('flavor') && keys().includes('coffee'));
 }
+// ---- what it is until somebody chooses: one tap for a base, and no map on phones. What a room has chosen before stays.
+{
+  const { decide } = require('../games/options'),
+    { games } = require('../games'),
+    of = (chosen, prefs) => decide({ games, S: { chosen: chosen && { battle: chosen }, prefs: { battle: prefs } }, settings: {}, players: [], g: {} }, 'battle').options; // prettier-ignore
+  assert.deepEqual([of({}).placing, of({}).map], ['base', false]);
+  assert.deepEqual([of({ map: true, placing: 'each' }).map, of({ placing: 'each' }).placing], [true, 'each']);
+  // Once, any tap kept everything as it was: there 'on' was no choice.
+  assert.deepEqual([of(null, { map: 'on', pieces: '4' }).map, of(null, { map: 'on', pieces: '4' }).pieces], [false, 4]); // prettier-ignore
+}
 // ---- one tap for a base: wherever that is on many drawn sheets, everybody is there, on free paper and in one bunch, not in a line
 {
   const { shape } = require('../bots/brains/battle')._,
