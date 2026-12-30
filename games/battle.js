@@ -7,9 +7,10 @@
 //   c man x y        a piece is placed          m man x y             it leaves this place, which is crossed out
 //   d man x y X Y    one dash of a move         s x y x y...          a shot
 //   x man            a piece goes poof          b man                 a box around it: frozen
-//   t from to        the coffee spreads         p x y x y...          a doodle in pencil, by somebody who's out
+//   t [before] [after]  coffee spreads (coffee.js)  p x y x y...          a doodle in pencil, by somebody who's out
 const { enter, breathe, late, shuffle, allDone, chips, who, award, note } = require('./lib');
 const { has } = require('./shop'),
+  coffee = require('./coffee'),
   paper = require('./paper'),
   say = require('./say'),
   setup = require('./setup');
@@ -30,7 +31,6 @@ const R = 28, // a piece
   TURN = [25, 10, 6], // the same
   CROWD = 7, // with this many people a round takes long, so the coffee comes sooner, after 3
   CALM = 5, // rounds before the first coffee, or two more than the pieces in an army if that's more, or as many as between spills
-  SPILL = 85, // how much further it comes when it does so every round. A rarer spill is a bigger one, or battles would take forever
   LULL = 6, // without coffee: after this many rounds in a row in which nobody lost a piece, the most pieces win
   WARNED = 2, // and it's said this many rounds before
   LATE = 3, // the last round somebody new can still bring an army
@@ -38,10 +38,6 @@ const R = 28, // a piece
   POINTS = { hit: 250, box: 100, outlast: 200, win: 750 };
 const OPTIONS = {
     pieces: Object.fromEntries([2, 3, 4, 5].map(n => [n, { label: String(n) }])),
-    coffee: { on: { label: say('Coffee Royale') }, off: { label: say('No coffee') } },
-    every: Object.fromEntries(
-      [1, 2, 3, 5].map(n => [n, { label: n > 1 ? say('Every {n} rounds', { n }) : say('Every round') }])
-    ),
     shapes: {
       1: { label: say('1 shape each') },
       2: { label: say('2 shapes each') },
@@ -49,8 +45,18 @@ const OPTIONS = {
     },
     placing: { base: { label: say('One tap for a base') }, each: { label: say('Place each piece') } },
     map: { on: { label: say('Whole map on phones') }, off: { label: say('Map only on the TV') } },
+    coffee: { on: { label: say('Coffee Royale') }, off: { label: say('No coffee') } },
+    // Each is called what it does: a ristretto is a "restricted" one, and a macchiato is "stained".
+    flavor: {
+      edges: { label: say('Ristretto'), sub: say('In from the edges') },
+      wander: { label: say('To Go'), sub: say('The dry part moves') },
+      spills: { label: say('Macchiato'), sub: say('Spills here and there') },
+    },
+    every: Object.fromEntries(
+      [1, 2, 3, 5].map(n => [n, { label: n > 1 ? say('Every {n} rounds', { n }) : say('Every round') }])
+    ),
   },
-  DEFAULTS = { pieces: '3', shapes: '2', placing: 'base', map: 'on', coffee: 'on', every: '1' };
+  DEFAULTS = { pieces: '3', shapes: '2', placing: 'base', map: 'on', coffee: 'on', flavor: 'spills', every: '1' };
 exports.name = 'Paper Army';
 exports.min = 2;
 exports.color = '#3d6b8f';
@@ -71,7 +77,9 @@ const royale = g => g.opt.coffee !== 'off',
   calm = g => Math.max(g.who.length < CROWD ? Math.max(CALM, g.size + 2) : 3, every(g)),
   // Does coffee come at the start of this round?
   spillsAt = (g, round) => royale(g) && round > calm(g) && (round - calm(g) - 1) % every(g) === 0,
-  spillOf = g => Math.round(SPILL * (1 + (every(g) - 1) * 0.35));
+  comesWithin = (g, rounds) => Array.from({ length: rounds }, (_, i) => g.round + 1 + i).some(r => spillsAt(g, r)),
+  // A rarer spill is a bigger one, or battles would take forever.
+  largeOf = g => 1 + (every(g) - 1) * 0.35;
 const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(Math.random() * 6.283);
 
 exports.start = c => setup.open(c, 'battle', OPTIONS, DEFAULTS);
@@ -109,7 +117,7 @@ function begin(c) {
     round: 0,
     turns: [],
     t: null,
-    coffee: 0,
+    coffee: { stains: [], times: 0, next: null }, // what's wet, how often it came, and what it does next
     lull: 0, // rounds in a row in which nobody has lost a piece
     winners: null,
     said: null,
@@ -212,7 +220,7 @@ function nextPlace(c) {
 function badSpot(g, w, x, y, near = g.near) {
   const { free } = sheetOf(g),
     i = cellAt(x, y);
-  if (i < 0 || !free.in[i] || Math.min(x, y, W - x, H - y) < g.coffee + R) return say('Not enough room there');
+  if (i < 0 || !free.in[i] || isWet(g, x, y)) return say('Not enough room there');
   for (const m of g.men) {
     if (m.s === 2) continue;
     const d = dist(m.x, m.y, x, y);
@@ -253,7 +261,7 @@ function placeBase(g, w, x, y) {
       isOpen = i => {
         if (!free.in[i]) return false;
         const [X, Y] = paper.middle(i);
-        if (Math.min(X, Y, W - X, H - Y) < g.coffee + R + 3) return false;
+        if (Math.min(X, Y, W - X, H - Y) < R + 3 || isWet(g, X, Y)) return false;
         return others.every(m => dist(m.x, m.y, X, Y) >= Math.max(2 * R + 12, m.w === w ? 0 : near));
       },
       open = i => (looked[i] = looked[i] || (isOpen(i) ? 1 : -1)) > 0;
@@ -356,24 +364,47 @@ function newRound(c) {
   if (!g.round) g.idle = {}; // the first turn is new to everybody
   g.round++;
   g.at = -1;
-  if (spillsAt(g, g.round)) {
-    spill(c);
-    return true;
-  }
+  if (spillsAt(g, g.round)) pour(g);
+  // It's announced as long before as there are rounds between spills, so nobody is ever surprised by it.
+  if (!g.coffee.next && comesWithin(g, every(g))) ahead(g);
+  if (soak(c)) return true;
   if (!royale(g) && g.round > 1 && lulled(c)) return true;
   g.at = 0;
   return false;
 }
-// Nobody can wait forever: from the edges inwards coffee soaks into the sheet, and whoever is still there when it comes.
-function spill(c) {
+// Is this in the coffee, or too close to it for a piece?
+const isWet = (g, x, y) =>
+  coffee.wet(g.coffee.stains, x, y) ||
+  (g.coffee.stains.length > 0 && [0, 1, 2, 3, 4, 5].some(k => coffee.wet(g.coffee.stains, x + R * Math.cos(k * 1.047), y + R * Math.sin(k * 1.047)))); // prettier-ignore
+function ahead(g) {
+  const { free } = sheetOf(g),
+    { stains, times } = g.coffee;
+  g.coffee.next = coffee.next(g.opt.flavor || 'edges', stains, times, largeOf(g), i => free.in[i]);
+}
+// Nobody can wait forever: coffee soaks into the sheet, more of it each time.
+function pour(g) {
+  if (!g.coffee.next) ahead(g);
+  for (const [before, after] of g.coffee.next) {
+    g.ink.push(['t', -1, before, after]);
+    const i = g.coffee.stains.findIndex(s => JSON.stringify(s) === JSON.stringify(before));
+    if (i < 0) g.coffee.stains.push(after);
+    else g.coffee.stains[i] = after;
+  }
+  g.coffee.times++;
+  g.coffee.next = null;
+  g.said = say('The coffee is spreading!');
+}
+// Every round starts with whoever stands in it. Returns whether there's something to see.
+function soak(c) {
   const g = c.g,
-    from = g.coffee;
-  g.coffee += spillOf(g);
-  g.ink.push(['t', -1, from, g.coffee]);
-  const wet = g.men.filter(m => m.s < 2 && Math.min(m.x, m.y, W - m.x, H - m.y) < g.coffee),
+    spilled = spillsAt(g, g.round),
+    wet = g.men.filter(m => m.s < 2 && coffee.wet(g.coffee.stains, m.x, m.y)),
     had = Object.fromEntries(armies(g).map(id => [id, men(g, id).length]));
-  g.said = wet.length ? say('The coffee got some!') : say('The coffee is spreading!');
-  if (!wet.length) return look(c, 1.6);
+  if (!wet.length) {
+    if (spilled) look(c, 3);
+    return spilled;
+  }
+  g.said = say('The coffee got some!');
   wet.forEach(m => poof(c, m));
   if (!armies(g).length) {
     // All at once: whoever had the most left.
@@ -382,7 +413,8 @@ function spill(c) {
       c,
       Object.keys(had).filter(id => had[id] === top)
     );
-  } else look(c, 2.8);
+  } else look(c, 4);
+  return true;
 }
 // Without coffee: when nobody gets anybody any more, it's over. Everybody hears so in time. Returns whether there's something to say.
 function lulled(c) {
@@ -666,7 +698,8 @@ function sheetFor(c, p) {
       who: g.who.map(x => who(c.byId(x))),
       do: g.phase,
       turn: id ? g.who.indexOf(id) : -1,
-      coffee: [g.coffee, spillsAt(g, g.round + 1) ? g.coffee + spillOf(g) : g.coffee], // and where it comes next round
+      // Where it goes next, and whether that's as soon as this round is over
+      coffee: g.coffee.next && { next: g.coffee.next, soon: spillsAt(g, g.round + 1) },
       said: g.said,
       round: g.round,
       won: g.winners ? g.winners.map(x => g.who.indexOf(x)) : null,
@@ -691,7 +724,8 @@ const described = opt =>
     say('{n} pieces each', { n: opt.pieces }),
     OPTIONS.shapes[opt.shapes].label,
     OPTIONS.placing[opt.placing].label,
-    OPTIONS.coffee[opt.coffee].label
+    OPTIONS.coffee[opt.coffee].label,
+    opt.coffee === 'off' ? '' : OPTIONS.flavor[opt.flavor].label
   );
 exports.tv = c => {
   const g = c.g;
@@ -718,7 +752,7 @@ exports.phone = (c, p) => {
       ? { title: exports.name, note: say('The host is choosing the armies') }
       : {
           title: say('How many pieces each?'),
-          picks: setup.picks(c, OPTIONS).filter(x => x.key !== 'every' || royale(g)),
+          picks: setup.picks(c, OPTIONS).filter(x => !['flavor', 'every'].includes(x.key) || royale(g)),
           note: say('With many players everybody gets fewer.'),
           buttons: [setup.go()],
         };
@@ -726,4 +760,4 @@ exports.phone = (c, p) => {
   const more = { map: g.opt.map !== 'off', base: bases(g) ? g.size : 0 };
   return { paper: { ...sizes, ...more }, sheet: sheetFor(c, p) };
 };
-exports._ = { R, DASH, DASHES, SHOT, FLICK, calm, spillsAt, LULL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere, placeBase }; // prettier-ignore
+exports._ = { R, DASH, DASHES, SHOT, FLICK, calm, every, spillsAt, isWet, LULL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere, placeBase }; // prettier-ignore

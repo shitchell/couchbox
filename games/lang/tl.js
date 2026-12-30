@@ -906,4 +906,10 @@ module.exports = {
   'Place each piece': 'Isa-isang ilagay',
   'Whole map on phones': 'Buong mapa sa phone',
   'Map only on the TV': 'Mapa sa TV lang',
+  Ristretto: 'Ristretto',
+  'To Go': 'To Go',
+  Macchiato: 'Macchiato',
+  'In from the edges': 'Mula sa gilid papasok',
+  'The dry part moves': 'Lumilipat ang tuyo',
+  'Spills here and there': 'Tapon dito, tapon doon',
 };

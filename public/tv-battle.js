@@ -23,8 +23,8 @@ function prepBattle(sizes, cv) {
     }
     if (what === 'down') tone(520, 0.06);
     if (what === 'coffee') {
-      tone(160, 0.5);
-      tone(120, 0.7, 0.2);
+      splashSound();
+      if (X !== null) fx.push({ x: X, y: Y, gone: 0, wet: true });
     }
   });
   // The table: planks, left and right of the sheet.
@@ -127,6 +127,7 @@ function paintBattle(A) {
   for (k = P.fx.length - 1; k >= 0; k--) {
     P.fx[k].gone += secs;
     if (P.fx[k].gone > 0.9) P.fx.splice(k, 1);
+    else if (P.fx[k].wet) paintSplash(x, P.fx[k]);
     else paintPoof(x, P.fx[k]);
   }
   if (v.do === 'place' && v.turn >= 0 && !tip) paintNear(x, S, v);
@@ -202,6 +203,48 @@ function paintPoof(x, f) {
   }
   x.restore();
 }
+// Coffee that hits the paper: drops that fly up and fall
+function paintSplash(x, f) {
+  var d = f.gone / 0.9,
+    i,
+    a,
+    r;
+  x.save();
+  x.fillStyle = 'rgba(96,52,14,' + (1 - d) * 0.85 + ')';
+  for (i = 0; i < 22; i++) {
+    a = i * 0.2856 + inkChance(i + f.x) * 0.3;
+    r = (90 + 190 * inkChance(i + f.y)) * Math.sqrt(d);
+    x.beginPath();
+    x.arc(
+      f.x + r * Math.cos(a),
+      f.y + r * Math.sin(a) - 60 * Math.sin(d * 3.14),
+      (4 + 11 * inkChance(i)) * (1 - d * 0.6),
+      0,
+      7
+    );
+    x.fill();
+  }
+  x.restore();
+}
+// Splash, and three glugs from the cup
+function splashSound() {
+  if (!ac || ac.state !== 'running') return;
+  puff(0.35, 3200, 500, 0.22);
+  [0.12, 0.34, 0.6].forEach(function (at, i) {
+    var t = ac.currentTime + at,
+      o = ac.createOscillator(),
+      g = ac.createGain();
+    o.frequency.setValueAtTime(150 + i * 25, t);
+    o.frequency.exponentialRampToValueAtTime(330 + i * 40, t + 0.13);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.exponentialRampToValueAtTime(0.16, t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+    o.connect(g);
+    g.connect(ac.destination);
+    o.start(t);
+    o.stop(t + 0.16);
+  });
+}
 // Who won, on a yellow note stuck to the sheet
 function paintNote(x, v) {
   var names = v.said || '',
@@ -228,39 +271,45 @@ function paintNote(x, v) {
   x.fillText(names, who ? 40 : 0, 18, who ? 440 : 530);
   x.restore();
 }
-// A silly explosion: a puff of noise, and a whistle that falls.
+// A puff of noise that gets duller: from and to in Hz
+function puff(secs, from, to, loud) {
+  var t = ac.currentTime,
+    n = Math.floor(ac.sampleRate * secs),
+    noise = ac.createBuffer(1, n, ac.sampleRate),
+    d = noise.getChannelData(0),
+    source = ac.createBufferSource(),
+    low = ac.createBiquadFilter(),
+    g = ac.createGain(),
+    i;
+  for (i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2);
+  source.buffer = noise;
+  low.type = 'lowpass';
+  low.frequency.setValueAtTime(from, t);
+  low.frequency.exponentialRampToValueAtTime(to, t + secs * 0.8);
+  g.gain.value = loud;
+  source.connect(low);
+  low.connect(g);
+  g.connect(ac.destination);
+  source.start(t);
+}
+// A silly explosion: a puff, and a whistle that falls.
 function poofSound() {
   if (!ac || ac.state !== 'running') return;
   try {
     var t = ac.currentTime,
-      n = Math.floor(ac.sampleRate * 0.5),
-      noise = ac.createBuffer(1, n, ac.sampleRate),
-      d = noise.getChannelData(0),
-      from = ac.createBufferSource(),
-      low = ac.createBiquadFilter(),
-      g = ac.createGain(),
       o = ac.createOscillator(),
-      g2 = ac.createGain(),
-      i;
-    for (i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2);
-    from.buffer = noise;
-    low.type = 'lowpass';
-    low.frequency.setValueAtTime(2400, t);
-    low.frequency.exponentialRampToValueAtTime(180, t + 0.4);
-    g.gain.value = 0.5;
-    from.connect(low);
-    low.connect(g);
-    g.connect(ac.destination);
-    from.start(t);
+      g = ac.createGain();
+    puff(0.5, 2400, 180, 0.5);
     o.type = 'square';
     o.frequency.setValueAtTime(900 + Math.random() * 300, t + 0.04);
     o.frequency.exponentialRampToValueAtTime(90, t + 0.5);
-    g2.gain.setValueAtTime(0.06, t + 0.04);
-    g2.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
-    o.connect(g2);
-    g2.connect(ac.destination);
+    g.gain.setValueAtTime(0.06, t + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+    o.connect(g);
+    g.connect(ac.destination);
     o.start(t + 0.04);
     o.stop(t + 0.56);
   } catch (e) {}
 }
+
 PAINTERS.paper = { prep: prepBattle, paint: paintBattle, live: battleLive, as: 'battle', early: true };

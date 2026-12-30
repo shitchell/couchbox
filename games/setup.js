@@ -1,5 +1,5 @@
 // The options screen before a game (Mind Reader, Pin Drop, Points Poker, Snake Pit). Choices are remembered for next time.
-// groups: {key: {value: {label, ...}}}. defaults: {key: value}, or {key: [values]} if any number of them can be on.
+// groups: {key: {value: {label, sub: what it does, in small print, ...}}}. defaults: {key: value}, or {key: [values]} if any number of them can be on.
 //
 // options.json has the last word on both, for whoever runs the server: {"snake": {"speed": {"default": "chill", "show": false}}}. default:
 // what it is until somebody chooses. show: false takes it off the options screen, and then it's always the default, also in a room that
@@ -101,7 +101,12 @@ exports.picks = (c, groups) =>
       return {
         key,
         many,
-        options: Object.keys(values).map(v => ({ v, label: values[v].label, on: many ? now.includes(v) : now === v })),
+        options: Object.keys(values).map(v => ({
+          v,
+          label: values[v].label,
+          sub: values[v].sub,
+          on: many ? now.includes(v) : now === v,
+        })),
       };
     });
 // For tick(c) while the phase is 'setup': the rules come next.

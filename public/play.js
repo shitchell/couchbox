@@ -34,9 +34,14 @@ function choices(o, list, pick) {
   row.setAttribute('role', 'group');
   row.setAttribute('aria-label', o.label);
   list.forEach(function (x) {
-    var b = btn('ghost' + (x.on ? ' on' : ''), x.label, function () {
-      pick(x, b);
-    });
+    var b = btn(
+      'ghost' + (x.on ? ' on' : ''),
+      x.label,
+      function () {
+        pick(x, b);
+      },
+      x.sub
+    );
     b.setAttribute('aria-pressed', x.on ? 'true' : 'false');
     put(row, b);
   });
