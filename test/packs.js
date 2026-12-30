@@ -169,6 +169,8 @@ function party(more) {
   using({ rules: [{ when: 'players.count > 1', set: { 'packs.arcade': false }, why: 'Too loud' }, { when: 'packs.arcade', default: { 'room.horns': false } }] }, x => {
     assert(!x.has('snake') && !/Arcade/.test(x.more()));
     assert.deepEqual([x.form('arcade').fixed, x.form('arcade').sub], [true, 'Too loud']);
+    x.say(x.ann, { t: 'start', game: 'snake' });
+    assert.equal(x.r.state().screen, 'menu', 'a rule locks it too');
     assert.equal(options.decide({ S: x.r.state() }).room.horns, false, 'alone: Arcade is on, so the rule about it holds');
     assert.deepEqual(wrong(), []);
   }); // prettier-ignore
