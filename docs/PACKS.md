@@ -29,11 +29,21 @@ Parts have a `|` between them. Look into `packs/usa/questions/` for many more ex
 | File | Game | A line | For example |
 |---|---|---|---|
 | `trivia.txt` | Brain Freeze | category, question, right answer, three wrong ones | `Animals\|How many arms does a starfish usually have?\|Five\|Four\|Six\|Ten` |
-| `mindreader.txt` | Mind Reader | category, something about somebody, four things it could be. `{P}` is their name | `At the Beach\|{P} at the beach\|In the water\|In the shade\|Building something\|Looking for food` |
+| `mindreader.txt` | Mind Reader | category, something about somebody, two to four things it could be. `{P}` is their name | `At the Beach\|{P} at the beach\|In the water\|In the shade\|Building something\|Looking for food` |
 | `fib.txt` | Fib Factory | a true and odd fact with a gap, what's in the gap, other ways to write that, two or more made-up answers to fill in. `;` between several | `The sand of one beach in Hawaii is ____.\|green\|olive green\|purple; blue; pink` |
 | `oddone.txt` | Odd One Out | two questions that are nearly the same: everybody gets the first, one person the second | `Name something you take to the beach.\|Name something you take to the pool.` |
 | `comeback.txt` | Comeback | something to be funny about | `The worst thing to hear from a lifeguard` |
 | `doodle.txt` | Doodle Bluff and Doodle Telephone | something to draw, with small letters | `a crab at the hairdresser` |
+
+### Good questions for Mind Reader
+
+One person picks what's true for them, and the others guess. The best moment is after it: "wait, why?"
+
+- **Only one answer can be true at once.** "How {P} eats a sandwich: cut in triangles, without the crust, with two hands" is out, as somebody can do all three. Three that go together never; two at most in one of eight questions. Often the question can fix it: *What matters most*, *The first thing {P} does*.
+- **Things people are half-seriously loyal to are great**: which way the toilet paper goes, the one good spoon, foods that mustn't touch. Be fond of it: everybody has one, and nobody is odd for theirs.
+- **Two or three answers are fine** when there are no more sensible ones. Or add a ridiculous one, for those who like to be silly: the toilet paper is *on the floor*. With fewer answers a right guess gives fewer points.
+- **One or two bright words** paint a picture: *the last, slightly burnt cookie*. Not in every question, or it becomes a habit.
+- About a person and not a thing, with a story behind each answer. All believable, and none that hurts.
 
 A category can be one that exists, or your own. Check facts before you write them down: somebody will argue.
 

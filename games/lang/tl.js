@@ -128,7 +128,7 @@ module.exports = {
   'You were the odd one out!': 'Ikaw pala ang naiiba!',
   'Found the odd one: +500': 'Nahuli ang naiiba: +500',
   '{name} fooled {n}: +{points}': '{n} ang naloko ni {name}: +{points}',
-  'Guessed right: +1000': 'Tamang hula: +1000',
+  'Guessed right: +{n}': 'Tamang hula: +{n}',
   'Nobody guessed it!': 'Walang nakahula!',
   'Vote is in!': 'Pasok na ang vote!',
 
@@ -615,7 +615,7 @@ module.exports = {
   'Every question is about one of you': 'Tungkol sa isa sa inyo ang bawat tanong',
   'That person secretly picks their honest answer': 'Palihim siyang pipili ng totoong sagot niya',
   'Everybody else: read their mind!': 'Ang iba: basahin ang isip niya!',
-  'guessing right': 'tamang hula',
+  'guessing right. Less with fewer answers': 'tamang hula. Mas maliit kapag mas kaunti ang sagot',
   'it’s about you: for each right guess': 'tungkol sa ’yo: bawat tamang hula',
   'Everybody gets the same question… except one of you': 'Pareho ang tanong ng lahat… maliban sa isa',
   'And the odd one out isn’t told!': 'At hindi niya alam na siya ’yon!',

@@ -3,7 +3,7 @@
 //     tl: ...                         below it, indented: the same in another language, without a category
 //   # ...                             a remark
 // file: where ours are. key: an item to the text that identifies it. texts: an item (or its translation) to all its texts, in one order.
-// answers: every way to write the right answer, for refusing fakes that happen to be true. parts: how many a line has, and with cats the first is its category. read, translated:
+// answers: every way to write the right answer, for refusing fakes that happen to be true. parts: how many a line has, and least: how few, where answers may be left out. With cats the first is its category. read, translated:
 // those parts to an item, and to its translation.
 // long: the most letters in a question. button: and in an answer, which has to fit on a phone's button. Answers are all texts but the
 // first, unless each of them is a question of its own (all).
@@ -32,7 +32,8 @@ const POOLS = {
     button: 44,
     key: x => x.q,
     texts: x => [x.q, ...x.opts],
-    parts: 6, // category | question | four options
+    parts: 6, // category | question | two to four options
+    least: 4,
     cats: true,
     read: ([cat, q, ...opts]) => ({ cat, q, opts }),
     translated: ([q, ...opts]) => ({ q, opts }),
@@ -92,7 +93,8 @@ exports.misfit = (name, x) => {
 // ---- what packs bring. Read with everything else in games/. A line that can't be used is left out, with a line in the log.
 const brought = Object.fromEntries(Object.keys(POOLS).map(name => [name, []])); // pool -> [{item, pack, label, in: {language: translation}}]
 function add(pack, name, file) {
-  const { parts, cats, read, translated, key } = POOLS[name],
+  const { parts, least = parts, cats, read, translated, key, texts } = POOLS[name],
+    many = least < parts ? least + ' to ' + parts : parts,
     all = brought[name];
   let last = null, // the question that translations belong to
     bad = false; // ...or it was left out, and so are they
@@ -104,10 +106,10 @@ function add(pack, name, file) {
       const [, lang, text] = /^\s+([a-z]{2}):\s*(.*)$/.exec(line) || [];
       if (lang) {
         const its = text.split('|').map(s => s.trim()),
-          many = parts - !!cats;
+          same = last && (least < parts ? texts(last.item).length : parts - !!cats); // as many as what it translates
         if (bad) return;
         if (!last) wrong('it translates nothing');
-        else if (its.length !== many) wrong('it has ' + its.length + ' parts, and should have ' + many);
+        else if (its.length !== same) wrong('it has ' + its.length + ' parts, and should have ' + same);
         else {
           const theirs = translated(its),
             why = exports.misfit(name, theirs);
@@ -120,7 +122,8 @@ function add(pack, name, file) {
       bad = true;
       const [, rest, label] = labels.split(line.trim()),
         its = rest.split('|').map(s => s.trim());
-      if (its.length !== parts) return wrong('it has ' + its.length + ' parts, and should have ' + parts);
+      if (its.length < least || its.length > parts)
+        return wrong('it has ' + its.length + ' parts, and should have ' + many);
       const item = read(its),
         why = exports.misfit(name, item);
       if (why) return wrong(why);

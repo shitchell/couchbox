@@ -103,7 +103,7 @@ for (const q of require('../games/trivia-questions'))
   assert(q.wrong.length === 3 && new Set([q.a, ...q.wrong]).size === 4, q.q);
 for (const x of require('../games/oddone-questions')) assert(x.length === 2 && x[0] !== x[1], x);
 for (const q of require('../games/mindreader-questions'))
-  assert(q.q.includes('{P}') && q.opts.length === 4 && new Set(q.opts).size === 4, q.q);
+  assert(q.q.includes('{P}') && [2, 3, 4].includes(q.opts.length) && new Set(q.opts).size === q.opts.length, q.q);
 // The scripts of a page share their names. If two have the same one, the later wins, and the other quietly does something else.
 for (const page of ['tv.html', 'play.html']) {
   const owner = {},

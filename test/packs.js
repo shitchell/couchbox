@@ -312,28 +312,30 @@ run(async cleanup => {
   );
   write(
     'office/questions/mindreader.txt',
-    'At Work|{P} at nine|Awake|Asleep|On the bus|In a meeting\nAt Work|{P} at ten|Awake\nAt Work|{P} at noon|Eating|Asleep|Asleep.|Out\nAt Work|{P} at two|A|B|C|An answer that is far too long for a button on a phone\n'
+    'At Work|{P} at nine|Awake|Asleep|On the bus|In a meeting\nAt Work|{P} at ten|Awake\nAt Work|{P} at noon|Eating|Asleep|Asleep.|Out\nAt Work|{P} at two|A|B|C|An answer that is far too long for a button on a phone\nAt Work|{P} and the office plant|Waters it|Talks to it\n  tl: Si {P} at ang halaman|Dinidiligan|Kinakausap\n  zh: {P}和绿植|浇水|聊天|无视\n'
   );
   write('office/questions/nope.txt', 'x');
   write('office/questions/snake.txt', 'x');
-  const script = `const p = require('./games'), l = require('./games/labels'), q = require('./games/comeback-prompts'), id = require('./seen').itemId;
+  const script = `const p = { ...require('./games'), pools: require('./games/pools') }, l = require('./games/labels'), q = require('./games/comeback-prompts'), id = require('./seen').itemId;
     const ann = { id: 'a', prefs: { lang: 'tl', from: [] } }, seen = {}, n = () => { let n = 0; for (let i = 0; i < 600; i++)
       n += l.packOf(p.items.pick({ S: {}, g: {}, here: [ann], host: ann, settings: {}, packs: { office: true }, memory: { of: () => seen } }, q)) === 'office'; return n / 600; };
     const out = { fresh: n() };
     for (const x of q) if (l.packOf(x) === 'office') seen[id(x)] = 1;
     const cat = p.options.known.mindreader.cats.values['At Work'];
-    console.log('RESULT' + JSON.stringify({ ...out, seen: n(), tl: p.say.render('tl', p.say.from('comeback', 'What the printer thinks of you')), rating: l.of('What the printer thinks of you').rating, when: cat.when }));`,
+    console.log('RESULT' + JSON.stringify({ ...out, seen: n(), tl: p.say.render('tl', p.say.from('comeback', 'What the printer thinks of you')), rating: l.of('What the printer thinks of you').rating, when: cat.when, two: p.pools.translations('mindreader', 'tl')['{P} and the office plant'] }));`,
     { stdout } = require('child_process').spawnSync('node', ['-e', script], { cwd: ROOT, env: { ...process.env, PACKS: dir }, encoding: 'utf8' }), // prettier-ignore
     got = JSON.parse(/RESULT(.*)/.exec(stdout)[1]);
   assert(got.fresh > 0.13 && got.fresh < 0.28, 'two new ones among 480 come up ' + got.fresh);
   assert(got.seen < 0.02, 'over and over: ' + got.seen);
+  assert.deepEqual(got.two, { q: 'Si {P} at ang halaman', opts: ['Dinidiligan', 'Kinakausap'] }, 'two answers');
   assert.deepEqual([got.tl, got.rating, got.when], ['Ang tingin sa iyo ng printer', 'PG', 'packs.office']);
   for (const what of [
     /line 7 is left out: it has 2 parts, and should have 1/,
-    /mindreader.txt, line 2 is left out: it has 3 parts, and should have 6/,
+    /mindreader.txt, line 2 is left out: it has 3 parts, and should have 4 to 6/,
     /nope.txt waits for a game called nope, which isn’t here/,
     /snake.txt has no effect: Snake Pit takes no questions/,
     /line 3 is left out: it has the same answer twice/,
+    /line 7 is left out: it has 4 parts, and should have 3/, // a translation has as many as the English
     /line 4 is left out: an answer is empty or longer than 44 letters: An answer that/,
     /as we have it: A terrible slogan/,
   ])
@@ -380,9 +382,9 @@ run(async cleanup => {
   assert(names().includes('Owl'), 'the one from before stays');
 
   // New questions, and they count at once
-  assert(form('office').sub.startsWith('3 questions'));
+  assert(form('office').sub.startsWith('4 questions'));
   write('office/questions/doodle.txt', 'a stapler on vacation\n');
-  await until(() => form('office').sub.startsWith('4 questions'), 'the new question');
+  await until(() => form('office').sub.startsWith('5 questions'), 'the new question');
 
   // Gone in the middle of its game, and back: the room is as it was
   ann.send({ t: 'start', game: 'owl' });

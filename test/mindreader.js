@@ -193,10 +193,47 @@ for (const n of [2, 3, 4, 5, 6, 9])
   items.delete(item.q);
   tl.pools = real;
 }
+// ---- two, three or four answers: on both screens, with points for how hard it is to guess, and bots that can answer
+for (const [many, right] of [
+  [2, 500],
+  [3, 750],
+  [4, 1000],
+]) {
+  const item = {
+      cat: 'Food',
+      q: '{P} and pineapple on pizza',
+      opts: ['Yes', 'No', 'Only the pineapple', 'On rice'].slice(0, many),
+    },
+    w = fakeGame({ players: ['a', 'b', 'c', 'd'], game: 'mindreader', S: { used: {} } }),
+    { all: ps, c } = w,
+    bot = require('../bots/brains/mindreader');
+  say.POOLS.mindreader.items.set(item.q, item);
+  Object.assign(c.g, { phase: 'ask', n: 1, order: ['a', 'b'], about: 'a', cat: 'Food', item: item.q, q: item.q, opts: item.opts, raw: true, votes: {}, gain: {} }); // prettier-ignore
+  assert.equal(english(G.tv(c)).options.length, many);
+  for (const p of ps) {
+    const v = english(G.phone(c, p));
+    assert.equal(v.options.length, many);
+    for (let i = 0; i < 20; i++) assert(bot.answer({ v, me: p, skill: 0.6 }).a.pick < many);
+  }
+  G.action(c, ps[3], { q: 1, pick: many });
+  assert(!('d' in c.g.votes), 'an answer that isn’t there');
+  [1, 1, 1, 0].forEach((pick, i) => G.action(c, ps[i], { q: 1, pick }));
+  w.now += 1e6;
+  G.tick(c);
+  assert.deepEqual(
+    ps.map(p => p.score),
+    [right, right, right, 0],
+    many + ' answers'
+  );
+  const { note, options } = english(G.tv(c));
+  assert(options[1].truth && options.length === many);
+  assert(note.includes('+' + right.toLocaleString('en-US')), note);
+  say.POOLS.mindreader.items.delete(item.q);
+}
 const n = {};
 QS.forEach(q => {
   n[q.cat] = (n[q.cat] || 0) + 1;
-  assert(q.q && q.opts.length === 4, q.q);
+  assert(q.q && q.opts.length >= 2 && q.opts.length <= 4, q.q);
 });
 console.log(QS.length, JSON.stringify(n));
 assert(Object.values(n).every(x => x >= 9));

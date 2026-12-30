@@ -41,7 +41,7 @@ exports.rules = [
   { text: say('Everybody else: read their mind!'), pic: 'brain' },
 ];
 exports.scoring = [
-  { n: '+1000', what: say('guessing right') },
+  { n: '+1000', what: say('guessing right. Less with fewer answers') },
   { n: '+500', what: say('it’s about you: for each right guess') },
 ];
 exports.thumb = 'pick';
@@ -71,6 +71,9 @@ exports.start = c => {
   before.open(c);
 };
 const subject = c => c.byId(c.g.about);
+// Guessing blindly is right half the time with two answers and a quarter of it with four. So a right guess is worth 500, 750 or 1000, and
+// on average a blind one earns the same whatever comes. Half of it goes to the one it's about.
+const worth = g => 250 * g.opts.length;
 // Who the next question is about, if there is one. People who left are skipped.
 const skipped = (c, id) => c.byId(id).sit || excused(c, c.byId(id)); // or it's a small child, who can't read it
 const next = c => c.g.order.slice(c.g.n).find(id => !skipped(c, id));
@@ -116,8 +119,8 @@ exports.tick = c => {
     if (g.truth !== null)
       for (const p of c.players)
         if (p.id !== g.about && g.votes[p.id] === g.truth) {
-          add(p.id, 1000);
-          add(g.about, 500);
+          add(p.id, worth(g));
+          add(g.about, worth(g) / 2);
         }
     breathe(c, 'reveal', 9, !next(c));
   } else if (g.phase === 'reveal' && late(c)) {
@@ -172,7 +175,11 @@ exports.tv = c => {
       : g.truth === null
         ? say('{name} never answered, so no points!', { name: s.name })
         : right
-          ? say.join('  ·  ', say('Guessed right: +1000'), say.join(': ', s.name, '+' + num(right * 500)))
+          ? say.join(
+              '  ·  ',
+              say('Guessed right: +{n}', { n: num(worth(g)) }),
+              say.join(': ', s.name, '+' + num((right * worth(g)) / 2))
+            )
           : say('Nobody guessed it!'),
     chips: rev ? null : chips(c, c.players, p => p.id in g.votes),
   };

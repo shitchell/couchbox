@@ -1,5 +1,6 @@
 const { lines } = require('./pools');
-// category | question | four options [label]. {P} is the person it's about. Options should all be believable, and none unkind.
+// category | question | two to four options [label]. {P} is the person it's about. Options should all be believable, none unkind, and no two
+// true at once. How to write good ones: docs/PACKS.md
 module.exports = lines(
   'mindreader',
   `Fun & Free Time|{P}'s idea of a great night out|Dinner somewhere nice|Live music or a show|Game night with friends|Canceling and staying home
