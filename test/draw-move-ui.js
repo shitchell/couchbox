@@ -191,6 +191,34 @@ browserTest(
     await until(() => g().men[next].x > old[0] + 45, 'the other piece');
     await settled();
 
+    // ---- a curve far longer than a dash becomes a dash that's just as curved, and that's what both screens have ink of
+    const start = [g().men[next].x, g().men[next].y],
+      arc = Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * 2.6; return [start[0] + 60 * Math.sin(a), start[1] - 60 + 60 * Math.cos(a)]; }), // prettier-ignore
+      count = dashes().length;
+    await draw(arc, { ms: 4 });
+    await until(() => dashes().length === count + 1, 'the long curve');
+    const way = dashes().at(-1).slice(3),
+      [ex, ey] = [way.at(-2) - way[0], way.at(-1) - way[1]],
+      bow = Math.max(...way.map((v, i) => (i % 2 ? 0 : Math.abs((v - way[0]) * ey - (way[i + 1] - way[1]) * ex) / (ex * ex + ey * ey)))); // prettier-ignore
+    assert(bow > 0.25, 'it was straightened: ' + bow + ' ' + way); // drawn: 0.37
+    await settled();
+    for (const page of [phone, tv]) {
+      const has = () => page.evaluate(p => {
+          const S = window.arena ? arena.battle.S : sheetForm.sheet(), k = S.B.scale;
+          if (S.B.todo.length) return -1;
+          let n = 0;
+          for (let i = 0; i < p.length; i += 2) {
+            const d = S.B.x.getImageData(p[i] * k - 2, p[i + 1] * k - 2, 5, 5).data;
+            for (let j = 0; j < d.length; j += 4) if (Math.max(d[j], d[j + 1], d[j + 2]) - Math.min(d[j], d[j + 1], d[j + 2]) > 90) { n++; break; }
+          }
+          return n / (p.length / 2);
+        }, way); // prettier-ignore
+      await until(async () => (await has()) >= 0, 'the ink of the curve');
+      assert((await has()) > 0.85, 'no ink along the curve: ' + (await has()));
+    }
+    await shot(phone, 'draw-curve');
+    await shot(tv, 'draw-curve-tv');
+
     // ---- firing is still a flick, and the view stays as it is
     const close = (await on()).zoom;
     await phone.tap('.pens >> text=Fire');

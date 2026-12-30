@@ -877,10 +877,11 @@ function paperForm(m, z, first) {
       1e9
     );
   }
-  // A dash as it's being drawn. The pen runs dry after one: what's more is pale.
+  // A dash as it's being drawn. A longer line becomes a smaller one, up to z.most dashes. What's more than that is pale: it won't be one.
   function byHand(p, strong) {
     var path = inkPath(p, { smooth: true, steady: 1 }) /* as it is: the wobbles are the finger's */,
-      full = Math.max(1, Math.round((path.length * z.dash) / Math.max(z.dash, wayLong(p)))),
+      most = z.dash * (z.most || 1),
+      full = Math.max(1, Math.round((path.length * most) / Math.max(most, wayLong(p)))),
       color = v.who[v.me].color;
     x.save();
     x.globalAlpha = strong * 0.35;
