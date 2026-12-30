@@ -151,16 +151,18 @@ function decide(c, game = live(c)) {
   const S = c.S || {},
     about = {},
     busy = new Set();
-  const lazy = scope =>
+  const lazy = (scope, as = plain) =>
     Object.defineProperties(
       {},
       Object.fromEntries(
-        Object.keys(known[scope]).map(key => [key, { enumerable: true, get: () => plain(valueOf(scope, key)) }])
+        Object.keys(known[scope]).map(key => [key, { enumerable: true, get: () => as(valueOf(scope, key)) }])
       )
     );
   // Conditions see what the others really are, so asking for one may decide others first.
   const world = look(c, game, lazy('room'), game ? lazy(game) : plainOptions((c.g || {}).opt)),
-    holds = when => matches(when, world);
+    holds = when => matches(when, world),
+    // For refuse(c, v): asking c itself for the settings would come back here, without an end.
+    asked = Object.create(c, { settings: { value: lazy('room', v => v) } });
   // Two that depend on each other: the one we were busy with counts as if nothing depended on anything.
   const valueOf = (scope, key) => {
     const at = scope + '.' + key;
@@ -199,7 +201,7 @@ function decide(c, game = live(c)) {
       const show = showOf(scope, key),
         shown = typeof show === 'string' && parses(show) ? holds(show) : show !== false,
         can = v => holds(own(def.values[v], 'when')),
-        possible = v => def.type !== 'choice' || (can(v) && !(def.refuse && def.refuse(c, v))),
+        possible = v => def.type !== 'choice' || (can(v) && !(def.refuse && def.refuse(asked, v))),
         reasons = [
           { by: 'set', ...rule('set', scope, key) },
           ...simply(scope, key, shown, rule('default', scope, key)),

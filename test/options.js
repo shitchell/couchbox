@@ -424,6 +424,22 @@ assert.deepEqual(problems(parts.games), []);
   assert.deepEqual([again.g().opt.coffee, again.g().opt.every, again.g().opt.pieces], [false, null, 4]);
   assert(!cats.includes('Travel') && cats.includes('Food'));
 }
+// ---- a game may refuse something because of a setting
+{
+  const { taste } = options.known.brew,
+    { refuse } = taste;
+  taste.refuse = (c, v) => (v === 'odd' && !c.settings.horns ? say('No') : null);
+  const x = room('brew').start();
+  x.set('taste', 'odd');
+  assert.equal(x.opt().taste, 'odd');
+  x.ann.say({ t: 'set', id: 'horns', value: false });
+  x.r.wait();
+  assert.equal(x.opt().taste, 'mild');
+  x.ann.error = null;
+  x.set('taste', 'odd');
+  assert.equal(x.ann.error, 'No');
+  taste.refuse = refuse;
+}
 use(shipped);
 delete parts.games.brew;
 assert(!logs.some(l => l.includes('!!')), logs.join('\n'));
