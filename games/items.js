@@ -2,11 +2,15 @@
 // - In one game: never twice, until the list runs out.
 // - Between games: whatever the people here have already seen is very unlikely, but not impossible.
 // An item is known by an id made from its text. key: how to get the text out of an item.
-const { itemId } = require('../seen'),
+const seen = require('../seen'),
   { shuffle } = require('./lib'),
   labels = require('./labels'),
   say = require('./say'),
+  packs = require('./packs'),
   people = require('./people');
+// The id of an item's text. Every pick asks for those of a whole pool, and there are only so many.
+const ids = new Map();
+const itemId = text => ids.get(text) || (ids.set(text, seen.itemId(text)), ids.get(text));
 // Labels come first, though: a question that needs another country or language isn't asked at all (fitting).
 const SEEN = 0.001,
   RECENT = 0.005,
@@ -23,8 +27,9 @@ exports.weight = weight;
 // it fails, and the room ends a game that keeps failing. test/content.js sees to it that plenty is left, in every category, for small children.
 const highest = c => c.settings.level || labels.STANDARD;
 const allowed = (c, all, key) => {
-  const list = all.filter(x => labels.within(labels.of(key(x)), highest(c)));
-  if (all.length && !list.length) throw Error('Nothing left to ask that’s rated ' + highest(c) + ' or below');
+  const list = all.filter(x => labels.within(labels.of(key(x)), highest(c)) && packs.asks(c, labels.packOf(key(x))));
+  if (all.length && !list.length)
+    throw Error('Nothing left to ask that’s rated ' + highest(c) + ' or below, in the packs that are on');
   return list;
 };
 // The ones that make sense for everybody here (see labels.js). When there are none, the rule about places gives way first and
@@ -54,11 +59,32 @@ function weigh(c, list, key) {
     });
   }
   const langs = people.everyLang(c);
-  return ids.map((id, i) => {
+  const weights = ids.map((id, i) => {
     const text = key(list[i]),
       missing = langs.filter(l => !say.has(l, text) && !labels.of(text).only.includes(l));
     return weight(viewers[i], viewers[i] && fresh[i] / viewers[i]) * UNTRANSLATED ** missing.length;
   });
+  return shared(c, weights, i => !viewers[i] && labels.packOf(key(list[i])));
+}
+// Lifts the questions of packs that would come up less than they should. packOf(i): the pack, if nobody here has seen that one.
+function shared(c, weights, packOf) {
+  const { wanted, most } = packs.shares(c),
+    sum = {}; // of each of those packs
+  if (!Object.keys(wanted).length) return weights;
+  const of = weights.map((w, i) => {
+      const pack = packOf(i);
+      if (!pack || !wanted[pack]) return null;
+      sum[pack] = (sum[pack] || 0) + w;
+      return pack;
+    }),
+    all = weights.reduce((a, b) => a + b, 0),
+    lift = Object.keys(sum).filter(p => sum[p] / all < wanted[p]),
+    others = all - lift.reduce((n, p) => n + sum[p], 0),
+    want = lift.reduce((n, p) => n + wanted[p], 0),
+    fits = Math.min(1, most / want);
+  if (!lift.length || others <= 0) return weights;
+  const by = Object.fromEntries(lift.map(p => [p, (wanted[p] * fits * others) / (1 - want * fits) / sum[p]]));
+  return weights.map((w, i) => w * (Object.hasOwn(by, of[i]) ? by[of[i]] : 1));
 }
 function draw(list, weights) {
   let r = Math.random() * weights.reduce((a, b) => a + b, 0);

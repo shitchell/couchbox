@@ -1,12 +1,5 @@
 // Simplified Chinese. English prompt | prompt.
-const lines = `The worst thing to find in your Christmas stocking|圣诞袜里最不想摸到的东西
-What Santa mutters when he gets stuck in the chimney|圣诞老人卡在烟囱里时，嘴里嘟囔着什么？
-A terrible name for a tenth reindeer|给第10只驯鹿起个特别烂的名字
-What the elves complain about at their union meeting|圣诞小精灵开工会大会，都在抱怨什么？
-The real reason Rudolph's nose is red|红鼻子驯鹿鲁道夫，鼻子发红的真正原因
-A rejected flavor of candy cane|一款没能上市的拐杖糖口味
-The worst Christmas gift to wrap|最难包装的圣诞礼物
-What the snowman does when nobody is looking|没人看着的时候，雪人都在干什么？
+const lines = `What the snowman does when nobody is looking|没人看着的时候，雪人都在干什么？
 A bad thing to say after opening a gift from your grandma|拆开奶奶送的礼物后，千万别说这句话
 The secret ingredient in the family recipe|咱家祖传菜谱里的秘密配料
 {P}'s autobiography would be called this|{P}的自传，书名应该叫什么？
@@ -69,7 +62,6 @@ The first thing {P} says after a long silence at dinner|饭桌上安静了好久
 The note left on the fridge by whoever ate the last pie|最后一块派被人偷吃了，那人在冰箱上留了张什么字条？
 Dear diary, today the cat finally|亲爱的日记，今天我家的猫终于
 What the turkey would say if it had one last request|感恩节的火鸡要是能提最后一个要求，它会说什么？
-What {P} shouts as the sled tips over|雪橇翻倒的那一刻，{P}大喊了什么？
 New house rule posted on the bathroom door|厕所门上新贴了一条家规，写的是什么？
 The excuse you give for skipping the holiday photo|不想拍节日全家福，你会找什么借口？
 What the cat would write in a review of your house|你家的猫给你家写了条点评，写的是什么？
@@ -89,7 +81,6 @@ Grandma's recipe card, with a note in the margin|奶奶的菜谱卡片，旁边�
 A dinosaur's excuse for missing the school play|恐龙没去看学校的演出，它的借口是什么？
 A job description for a sloth mascot at a family reunion|家庭聚会招聘树懒吉祥物，写一条岗位要求
 The message in a bottle from the family goldfish|家里的金鱼放了个漂流瓶，里面写着什么？
-What the mailbox would say about all those catalogs|信箱天天被塞满广告，它想说什么？
 The most important rule in a kids' treehouse|小朋友的树屋里，最重要的一条规矩
 A terrible name for a family vacation|给全家旅行起个特别烂的名字
 Finish this: The vet says the cat is|把话说完：兽医说，你家这只猫
@@ -105,7 +96,6 @@ What {P} would pack for a picnic on the moon|{P}去月球野餐，会带些什�
 A lullaby the family cat sings to the mouse it caught|家里的猫抓到了老鼠，给它唱了首什么摇篮曲？
 The weirdest thing Grandma keeps in her purse|奶奶包里最奇怪的东西
 Grandpa's favorite thing to say after a long nap|爷爷一觉睡醒，最爱说的一句话
-Something a kid puts on the list for the dog's Christmas present|小朋友替狗写圣诞礼物清单，会写上什么？
 The thing that goes wrong on every family road trip|全家自驾游，每次必出的状况
 What the wind whispers to the autumn leaves|秋天，风对落叶说了什么悄悄话？
 Bad news the cat delivers to {P} every morning|猫每天早上都要向{P}通报一个坏消息，是什么？
@@ -123,7 +113,6 @@ What the goldfish did this morning that nobody talks about|今天早上金鱼干
 The extra pie nobody wanted, reviewed by a kid|多出来一个没人想吃的派，请小朋友点评一下
 Why {P} got a second dog, in one sentence|用一句话解释，{P}为什么又养了一只狗
 Bunk bed assembly instructions, written by a parrot|鹦鹉写的上下铺安装说明
-A warning label for the gravy boat at Thanksgiving|感恩节的肉汁壶上，该贴什么警告？
 What a squirrel says to talk its way into the barbecue|松鼠想混进烧烤派对，它会怎么说？
 A cow's suggestion for the summer picnic menu|夏日野餐吃什么？奶牛提了个建议
 The wise words painted on a barn in the countryside|乡下的谷仓墙上，刷着一句什么至理名言？
@@ -146,7 +135,6 @@ The most dramatic thing a goldfish has ever said|金鱼说过的最戏精的一�
 Why {P} is still on the couch after the big meal|大餐吃完了，{P}为什么还瘫在沙发上？
 A headline from the local duck pond newsletter|本地鸭子池塘的周报，头条是什么？
 A spooky sound effect for a ghost who forgot his lines|有个鬼忘了词，只好临时发出一个什么吓人的声音？
-The secret to the perfect snow day, according to a dog|狗说，完美下雪天的秘诀是
 What Grandma would say about the Wi-Fi password|提到Wi-Fi密码，奶奶会说什么？
 Your childhood nickname, if it were a dinosaur|如果你小时候的外号是一种恐龙，会叫什么？
 A pet name the family gives the dog right after a bath|狗刚洗完澡，全家会管它叫什么？
@@ -158,13 +146,10 @@ The cafeteria menu item nobody has ever ordered twice|食堂里从来没人点�
 A tiny sign pinned to a snail's shell|蜗牛壳上别着一块小牌子，写着什么？
 What the lawn gnome whispers to the squirrel|花园小矮人对松鼠说了什么悄悄话？
 The idea that started the great cookout disaster|那场惨烈的烧烤事故，是从哪个主意开始的？
-Something {P} says after eating the whole Easter basket|{P}把整篮复活节糖果都吃光了，然后说了什么？
 The most honest thing the family dog has ever said|家里的狗说过的最诚实的一句话
 What the first snowflake tells the rest of the snowflakes|第一片雪花对其他雪花说了什么？
-What the lunch lady says when the milk runs out|牛奶发完了，食堂阿姨会说什么？
 A camping rule written by a bear|熊写的一条露营守则
 A dance move Dad invents at the wedding and refuses to explain|爸爸在婚礼上自创了一个舞步，还拒绝解释，是什么舞步？
-Write the sign the family hangs on the snow shovel|家里的雪铲上挂了块牌子，写的是什么？
 Name the family's new couch, the one nobody likes|家里的新沙发没一个人喜欢，给它起个名字
 Describe the family pet's first day at school|家里的宠物第一天上学，发生了什么？
 The fine print on {P}'s birthday party invitation|{P}的生日派对请柬上，最底下的小字写着什么？
@@ -296,20 +281,14 @@ The wizard's spell worked, but now {P} can't stop doing this|巫师的咒语生�
 An ancient prophecy about {P}|一则关于{P}的古老预言
 The spy decoded the top secret message. It said|间谍破解了绝密情报，上面写着
 {P} has a time machine and uses it only for this|{P}有一台时光机，却只用来干一件事
-What the Abominable Snowman wants for Christmas|喜马拉雅雪人想要什么圣诞礼物？
 What the star on top of the tree can see that you can't|圣诞树顶上的星星，能看见什么你看不见的东西？
-The nutcracker is sick of nuts. What does he want for dinner?|胡桃夹子吃腻了坚果，今天晚饭想吃什么？
-The Ghost of Christmas Lunch has come to warn you about this|“圣诞午餐之灵”来警告你一件事
 What Mrs. Claus does the minute the sleigh takes off|圣诞老人的雪橇一起飞，圣诞奶奶马上去干什么？
 The jack-o'-lantern saw everything on Halloween night. Such as?|万圣节那晚，南瓜灯什么都看见了，比如？
-What the groundhog says when we wake him up|土拨鼠被我们叫醒时，说了什么？
 Why the Easter Bunny hides the eggs instead of mailing them|复活节兔子为什么要把彩蛋藏起来，而不是直接寄快递？
 What a leprechaun really keeps in that pot|爱尔兰小矮妖的那口金罐子，里面到底装着什么？
 Cupid missed! Who just fell in love with a mailbox, and why?|丘比特射歪了！是谁爱上了一个信箱？为什么？
 Baby New Year's first tough decision|新年宝宝刚上任，第一个艰难的决定是什么？
 The Sugar Plum Fairy's real first name|糖梅仙子的真名叫什么？
-A note about {P} found in the elves' secret files|圣诞小精灵的机密档案里，有一条关于{P}的记录
-Santa's sleigh was pulled over. What did he tell the officer?|圣诞老人的雪橇被交警拦下了，他是怎么跟警察说的？
 What the partridge is really doing in that pear tree|圣诞歌里那只待在梨树上的鹧鸪，到底在上面干什么？
 The snowman's bucket list, item number one|雪人的遗愿清单，第一条是什么？
 The witch's broom is in the shop. What is she flying instead?|女巫的扫帚送去修了，她现在骑什么飞？
@@ -337,20 +316,11 @@ The warning printed on a jar of homemade pickles|自家腌的酸黄瓜，罐子�
 Bad advice from a goldfish|金鱼给你出的馊主意
 {P}'s review of their own cooking|{P}给自己做的菜写了条点评
 A sign at the gate of a very unusual farm|一座怪怪的农场，门口的牌子写着什么？
-The fine print at the bottom of Santa's naughty list|圣诞老人的淘气名单，最底下的小字写着什么？
-A store announcement on the day before Christmas|平安夜当天，商场里响起了什么广播？
-Headline from the North Pole Daily News|《北极日报》今天的头条
-A one-star review left by one of the reindeer|有只驯鹿留了条一星差评
 Terrible instructions for decorating a tree|一份糟糕透顶的圣诞树装饰说明
-The sign posted outside {P}'s gingerbread house|{P}的姜饼屋外面贴着什么告示？
-The slogan for the world's least popular eggnog|全世界最不受欢迎的蛋奶酒，广告语是什么？
-Bad advice for carving the Thanksgiving turkey|感恩节切火鸡，给个馊主意
 A news flash that would cancel Halloween|什么突发新闻，能让万圣节直接取消？
 The sign on a house that gives out the worst treats|万圣节发糖最抠门的那户人家，门口挂着什么牌子？
 An honest greeting card for New Year's Day|一张说大实话的元旦贺卡
 The label on a gift that nobody wants to open|礼物上贴着什么标签，会让谁都不想拆？
-A snow day announcement read by a very excited principal|下雪停课了，校长比学生还激动，他是怎么宣布的？
-The number one rule at {P}'s driving school for elves|{P}开了所小精灵驾校，头号校规是什么？
 A review of {P}'s snowman|给{P}堆的雪人写条点评
 Small print on a Valentine from a porcupine|豪猪送的情人节贺卡，角落里的小字写着什么？
 The sign at a summer camp where nothing goes right|一个事事不顺的夏令营，门口挂着什么牌子？
@@ -450,23 +420,6 @@ An evening news story that starts with a single meatball|一条晚间新闻，�
 Horrible advice for someone adopting their first parrot|有人第一次养鹦鹉，给个坑人的建议
 The sign at the finish line of a snail race|蜗牛赛跑，终点线上的牌子写着什么？
 A travel brochure for the inside of a sock drawer promises...|袜子抽屉一日游，宣传册上承诺了什么？
-What the titas whisper as soon as {P} leaves the reunion|家庭聚会上，{P}前脚刚走，七大姑八大姨就开始嘀咕什么？
-The videoke machine gives {P} a score of 12 and explains why|卡拉OK机只给{P}打了12分，还解释了原因
-The sign hanging inside {P}'s jeepney|{P}开了辆菲律宾吉普尼小巴，车里挂着什么牌子？
-Brownout! The lights come back on, and {P} is caught doing this|停电了！灯一亮，{P}被大家当场抓包，正在干什么？
-What's really inside the ice cream tub in the freezer|冰箱冷冻室里有个冰淇淋桶，里面装的到底是什么？
-What Nanay's tsinelas is thinking as it flies through the air|妈妈的拖鞋飞在半空中，它在想什么？
-Nine passengers, one tricycle. What the tricycle says|一辆三轮摩的挤了9个乘客，三轮车说了什么？
-What the barangay captain announces over the loudspeaker at 5 a.m.|早上5点，村长在大喇叭里喊了什么？
-The strangest thing anyone ever found in a balikbayan box|海外亲戚寄回来一个大包裹，里面翻出过的最离谱的东西是什么？
-The monito-monita theme is "something soft." The worst possible gift|圣诞节抽签换礼物，今年的主题是“软软的东西”，最糟糕的礼物是什么？
-{P} slept through simbang gabi on the ninth day. The excuse|菲律宾人圣诞节前要连续9天赶凌晨弥撒，{P}最后一天睡过头了，借口是什么？
-A new sign at the sari-sari store, for people who always ask for credit|总有人来小卖部赊账，老板新挂了块什么牌子？
-After years of hard work, the tabo finally speaks up|厕所里的水瓢辛苦了这么多年，终于开口说话了
-What to tell the carolers when "Patawad!" doesn't work anymore|唱圣诞歌讨红包的人又来了，说“下次吧”已经不管用了，还能说什么？
-The title of the teleserye starring {P}|{P}主演了一部狗血家庭剧，剧名叫什么？
-What the lechon would say to everyone lining up at the fiesta|大家排着队等着吃烤乳猪，烤乳猪想对他们说什么？
-Filipinos start celebrating Christmas in September. What Santa says about that|菲律宾人从9月就开始过圣诞节，圣诞老人对此有什么话说？
 A terrible thing to add to halo-halo, the Filipino dessert with everything in it|菲律宾甜品halo-halo什么料都往里加，但千万别加什么？
 The carabao, the hardworking Filipino water buffalo, finally gets a day off. Its plan|菲律宾水牛勤勤恳恳，终于放了一天假，它打算干什么？
 The note the neighbors leave after {P}'s karaoke night|{P}在家唱了一晚上卡拉OK，邻居留了张什么字条？

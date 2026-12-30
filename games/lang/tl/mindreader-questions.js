@@ -4,7 +4,6 @@ const lines = `{P}'s idea of a great night out|Ano ang masayang night out para k
 The movie type {P} would choose tonight|Anong klaseng movie ang pipiliin ni {P} ngayong gabi?|Comedy|Action|Nakakatakot|Nakakaiyak
 What {P} would do with a free day alone|Kung mag-isa si {P} at walang gagawin buong araw, ano'ng gagawin niya?|Matutulog|Maglilinis at mag-aayos ng gamit|Magtatrabaho sa isang project|Tatapusin ang isang buong series
 {P}'s reaction to a surprise party|Kapag may surprise party para kay {P}|Tuwang-tuwa|Naiiyak sa saya|Matagal na palang alam|Nagpaplano nang gumanti
-How {P} would spend a snow day|Kung walang pasok dahil sa snow, ano'ng gagawin ni {P}?|Gagawa ng snowman|Magkukumot lang|Magbe-bake|Magtatrabaho pa rin
 {P}'s ideal seat at the movies|Saan gustong umupo ni {P} kapag nanonood ng sine?|Sa gitnang-gitna|Sa likod|Sa tabi ng aisle|Sa sofa, sa bahay
 On a game show, {P} would|Kung sasali si {P} sa game show|Mananalo ng jackpot|Matataranta sa pinakamadaling tanong|Makikipagtalo sa host|Magiging paborito ng audience
 {P}'s favorite kind of game|Anong klaseng laro ang paborito ni {P}?|Trivia|Baraha o board games|Video games|Kahit ano, basta puwedeng mandaya
@@ -53,9 +52,6 @@ Given an empty Saturday and a cardboard box, {P} would|Walang gagawin si {P} sa 
 In a video game, {P} spends the most time|Ano'ng pinakamatagal gawin ni {P} sa video game?|Tapusin ang mga level|Ayusan ang character niya|Gumala at mag-explore|Magtanong kung alin ang pang-jump
 Family movie night: {P}'s most important job|Sa family movie night, ano ang pinakaimportanteng trabaho ni {P}?|Pumili ng movie|Gumawa ng popcorn|Angkinin ang pinakamagandang kumot|Ikuwento ang buong plot
 When {P} hears their favorite song in a store|Kapag narinig ni {P} sa store ang paborito niyang kanta|Sumasabay nang malakas|Pasimpleng sumasayaw|Hindi umaalis hangga't 'di tapos|Kunwari hindi niya alam
-{P} gets the videoke songbook. Then|Hawak na ni {P} ang songbook ng videoke. Ano'ng gagawin niya?|Pipindot agad, kabisado ang number|Kalahating oras maglilipat ng page|Magre-reserve ng sampung kanta|Ipipili ng kanta ang nahihiya
-The street game {P} would win|Saang larong kalye mananalo si {P}?|Patintero, walang makakalusot|Tumbang preso, asintado|Luksong baka, walang takot|Chinese garter, hanggang ulo
-In a teleserye, {P} would be|Kung nasa teleserye si {P}, ano siya?|Ang nawawalang kakambal|Ang mayamang lola na may sikreto|Ang best friend na puro patawa|Ang nagising na may amnesia
 The music is on, but the dance floor is empty. {P}|May tugtog na, pero wala pang sumasayaw. Ano'ng gagawin ni {P}?|Mauuna, mag-isa, walang hiya-hiya|Hihila ng tatlong kasama|Maghihintay na may mauna|Sasayaw habang nakaupo
 {P}'s perfect vacation|Ano ang perfect na bakasyon para kay {P}?|Nakahiga lang sa beach|Naglilibot sa malaking city|Nasa cabin sa bundok|Nagro-road trip nang walang plano
 On a long flight, {P} would be|Sa mahabang flight, ano'ng ginagawa ni {P}?|Tulog na bago pa lumipad|Nanonood ng movies|Nagbabasa|Kinakabahang nakatitig sa pakpak
@@ -69,7 +65,6 @@ The souvenir {P} always brings home|Anong souvenir ang laging iniuuwi ni {P}?|Re
 The place {P} would visit tomorrow for free|Kung libre ang biyahe bukas, saan pupunta si {P}?|Sa Europe|Sa Asia|Sa tropical na lugar|Sa malamig at liblib na lugar
 {P} on a hike is|Ano'ng ginagawa ni {P} kapag nagha-hiking?|Nauuna, ang layo na sa lahat|Pini-picture-an ang lahat ng makita|Tanong nang tanong kung malayo pa|Naghihintay na lang sa kotse
 {P}'s airport style|Ano ang style ni {P} sa airport?|Tatlong oras bago ang flight, nandoon na|Sakto lang ang dating|Tumatakbo papunta sa gate|Doon na nakatira sa food court
-{P}'s favorite road trip snack|Ano ang paboritong baon ni {P} sa road trip?|Beef jerky|Trail mix|Candy galing sa gas station|Higanteng chips na pang-share
 {P}'s first night in a hotel room|Unang gabi ni {P} sa hotel room. Ano'ng gagawin niya?|Pipindutin lahat ng button sa kuwarto|Aayusin agad ang lahat ng gamit|Matutulog nang pa-diagonal sa kama|Tatawag sa bahay: "Ang ganda dito!"
 {P}'s favorite seat on an airplane|Saan gustong umupo ni {P} sa eroplano?|Sa may bintana, palagi|Sa aisle, para makapag-unat|Kung saan humihinto ang snack cart|Kahit saan, basta tahimik
 The city {P} most wants to visit|Anong city ang pinakagustong puntahan ni {P}?|Paris|Tokyo|New York|Sydney
@@ -108,10 +103,6 @@ The night before a big trip, {P} is|Bukas na ang malaking trip! Ano'ng ginagawa 
 The tour guide asks for questions. {P}|"May tanong ba kayo?" sabi ng tour guide. Si {P}?|Mga isang dosena ang tanong|Itatanong kung saan ang lunch|Tahimik lang, magalang|Sampung minuto nang nawawala
 On a cruise, you'd find {P}|Nasa cruise ship kayo. Nasaan si {P}?|Nasa pool|Nasa buffet|Nag-aabang ng mga dolphin|Naliligaw, hinahanap ang kuwarto
 {P} wins a free trip but must pick right now|May libreng trip si {P}, pero pili na agad! Saan siya pupunta?|Sa lugar na maraming palm tree|Sa tour ng mga castle|Sa higanteng water park|Kung saan pinakamasarap ang pagkain
-{P}'s favorite seat in a jeepney|Saan ang paboritong upuan ni {P} sa jeep?|Sa harap, katabi ng driver|Sa likod ng driver, taga-abot ng bayad|Sa may pinto, mahangin|Kahit saan, basta makakaidlip
-Everyone is waiting for {P}'s pasalubong. It's|Hinihintay ng lahat ang pasalubong ni {P}. Ano ang dala niya?|Isang box ng matatamis kada bahay|Keychain para sa bawat pinsan|Dried mangoes, nangalahati na|"Ako! Ako ang pasalubong!"
-{P} packs a balikbayan box. It's mostly|Nag-iimpake si {P} ng balikbayan box. Ano'ng pinakamarami?|Chocolate, patong-patong|Sabon, shampoo at lotion|De-lata na pang-isang taon|Sapatos na may regalo pa sa loob
-{P} needs to get off the jeepney|Bababa na si {P} sa jeep. Paano siya pumapara?|"Para po!" na dinig hanggang kanto|Pabulong, kaya walang nakarinig|Kumakatok sa bubong, parang pro|Nahihiya, kaya lumalampas na lang
 The trip starts at 5 a.m. At 4:55, {P} is|5 a.m. ang alis. 4:55 na, kumusta si {P}?|Nasa kotse, naka-seat belt na|Nasa shower pa|Naghahanap ng kapares ng sapatos|Nagbabalot ng sandwich para sa lahat
 If {P} won a million dollars, the first thing to happen would be|Kung manalo si {P} ng isang milyong dolyar, ano ang una niyang gagawin?|Magbabayad ng mga utang at bill|Magbu-book ng bonggang trip|Bibili ng bahay|Walang pagsasabihan, as in wala
 {P}'s dream superpower|Anong superpower ang pangarap ni {P}?|Lumipad|Maging invisible|Magbasa ng isip|Magpahinto ng oras
@@ -155,8 +146,6 @@ If {P} had a pause button for the world, they would|Kung may pause button si {P}
 In a world with no screens, {P} would|Kung walang TV, phone o kahit anong screen, ano'ng gagawin ni {P}?|Magbabasa ng sandamakmak na libro|Tatambay sa labas buong araw|Mag-iimbento ng mga bagong laro|Tititig sa pader, umaasang may lalabas
 If {P} opened a shop, it would sell|Kung magbubukas ng tindahan si {P}, ano'ng ibebenta niya?|Candy|Mga libro|Mga halaman|Mga sosyal na medyas
 {P} gets to be in any movie. They choose to be|Puwedeng lumabas si {P} sa kahit anong movie. Ano'ng role ang pipiliin niya?|Ang bida|Ang nakakatawang kaibigan|Ang kontrabidang may astig na kapa|Extra na kumakain ng popcorn
-If {P} were a fantaserye hero, the power would come from|Kung bida si {P} sa fantaserye, saan galing ang powers niya?|Sa nilunok na mahiwagang bato|Sa tsinelas na umiilaw|Sa secret adobo ni lola|Sa pagsigaw ng sariling pangalan
-If {P} ran a sari-sari store|Kung may sari-sari store si {P}, ano'ng mangyayari?|May karatulang "Bukas na ang utang"|Si {P} ang uubos ng kalahati ng paninda|May libreng candy ang bawat bata|Magiging balitaan ng buong kalye
 If {P}'s slippers could talk, they'd say|Kung nakakapagsalita ang tsinelas ni {P}, ano'ng sasabihin?|"Nasaan na ang kapares ko?"|"Wala man lang tayong sosyal na lakad."|"Hugasan mo naman kami."|"Pinakamagandang paa sa bayan!"
 {P}'s biggest pet peeve|Ano ang pinakakinaiinisan ni {P}?|Mga malakas ngumuya|Mga taong late|Mga mabagal magmaneho|Mga hugasing naiwan sa lababo
 The chore {P} hates most|Anong gawaing-bahay ang pinakaayaw ni {P}?|Maghugas ng plato|Maglaba|Maglinis ng banyo|Magtapon ng basura
@@ -175,7 +164,6 @@ The hardest thing for {P} to give up for a month|Ano ang pinakamahirap iwasan na
 {P}'s way of making the bed|Paano magligpit ng kama si {P}?|Banat na banat, pati mga kanto|Bukol-bukol ang kumot, pero proud pa|Hindi nagliligpit, kama lang naman 'yan|Umaasang walang titingin
 {P} at the grocery store|Ano'ng ginagawa ni {P} sa grocery?|Binabasa ang bawat label|Itinatakbo ang cart|Nawawala agad ang listahan|Napapadpad sa mga cereal
 {P}'s sleeping position|Ano'ng puwesto ni {P} kapag tulog?|Parang starfish, nakabuka ang kamay at paa|Nakabaluktot na parang hipon|Nakalawit ang paa sa kama|Nakaupong parang meerkat
-{P} and coats|Kapag malamig at kailangang mag-jacket, ano'ng ginagawa ni {P}?|Isinasara ang zipper bago lumabas|Nasa kotse na bago maalalang malamig|Naka-jacket, pero laging bukas ang zipper|Nagpapasara ng zipper sa iba
 {P} and the morning alarm|Ano'ng ginagawa ni {P} kapag tumunog ang alarm sa umaga?|Unang tunog pa lang, bangon na|Nag-i-snooze nang tatlong beses o higit pa|Pinapatay ang alarm nang tulog pa rin|Tuloy ang tulog, walang naririnig
 When {P} is nervous, {P} usually|Ano'ng ginagawa ni {P} kapag kinakabahan?|Nagha-hum ng kanta|Nagpapatunog ng mga daliri|Ang bilis-bilis magsalita|Nagjo-joke kahit walang humihingi
 {P} and socks|Kumusta ang mga medyas ni {P}?|Laging magkapares|Sadyang magkaiba|Sino'ng may kailangan ng medyas?|Sampu ang nilabhan, isa ang bumalik
@@ -205,17 +193,11 @@ When assembling something from a box, {P}|Ano'ng ginagawa ni {P} kapag may ia-as
 {P} waves back at a stranger by mistake. Then they|Kumaway si {P}, pero hindi pala siya ang kinakawayan. Ano na?|Tatawanan na lang|Kunwari nag-aayos ng buhok|Kakaway pa rin, confident|Iisipin 'yun nang buong linggo
 {P}'s photo collection is mostly|Ano ang pinakamarami sa photos ni {P}?|Pamilya at mga kaibigan|Mga alagang hayop|Sunset at mga bulaklak|Malalabong litrato na napindot lang
 When someone else is driving, {P}|Ano'ng ginagawa ni {P} kapag iba ang nagda-drive?|Nag-e-enjoy sa view|Nagbibigay ng tips sa driver|Siya ang may hawak ng radyo|Tulog na after 2 minutes
-Self-checkout says "unexpected item." {P}|Ayaw gumana ng self-checkout kay {P}. Ano'ng gagawin niya?|Kalmadong maghihintay ng tutulong|Makikipagtalo sa machine|Aalisin lahat at uulit sa simula|Lilipat sa ibang pila
 The video call won't unmute. {P} will|Naka-mute si {P} sa video call at ayaw ma-unmute. Ano'ng gagawin niya?|Kalmadong aayusin|Magsasalita pa rin|Ikakaway ang mga kamay|Magha-hang up at susubok ulit
 {P} hums or sings the most while|Kailan pinakamadalas kumanta o mag-hum si {P}?|Habang naliligo|Habang nagluluto|Habang nasa kotse|Hindi kumakanta, sumisipol lang
 Asked where to eat, {P} usually says|"Saan tayo kakain?" Ano'ng laging sagot ni {P}?|Kahit saan, ikaw na'ng pumili|Doon sa dati|Sumubok naman tayo ng bago|Kahit saan, basta may fries
-{P} texts "On the way na!" That means|Nag-text si {P}: "On the way na!" Ano'ng ibig sabihin?|On the way na talaga|Papasok pa lang sa banyo|Namimili pa ng isusuot|Nakahiga pa, pero iniisip na
-There's an ice cream tub in the freezer. {P}|May lalagyan ng ice cream sa freezer. Ano'ng gagawin ni {P}?|Hindi magpapaloko, alam niyang isda 'yan|Maloloko na naman, tulad ng dati|Wala, siya ang naglagay ng isda diyan|Aalugin muna para sigurado
-Asked where something is, {P}|Kapag tinanong si {P} kung nasaan ang isang gamit|Ngunguso lang|"Ayun, sa tabi ng ano!"|Tatayo at hahanapin para sa 'yo|"Mata ang gamitin, 'wag bibig!"
-A mountain of tsinelas at the door after a party. {P}|Isang bundok ng tsinelas sa pinto pagkatapos ng party. Si {P}|Mahahanap agad ang kanya|Uuwing magkaiba ang suot|Ihihilera muna lahat nang maayos|Mas maganda ang maiuuwi, "nagkamali" lang
 {P} sees a sign that says "Wet paint"|May nakasulat na "Wet paint." Ano'ng gagawin ni {P}?|Iiwas nang malayo|Hahawakan, para makasiguro|Sasandal muna bago mabasa|Babalaan ang lahat ng dadaan
 The snack {P} can't resist|Anong snack ang hindi matanggihan ni {P}?|Chips|Chocolate|Keso|Maasim o gummy
-If {P} could only eat one cuisine forever|Kung isang klase ng pagkain na lang habambuhay, ano'ng pipiliin ni {P}?|Italian|Mexican|Chinese o Thai|Pagkaing American
 At a buffet, {P} goes straight for|Sa buffet, saan dumidiretso si {P}?|Sa mga ulam|Sa tinapay|Sa dessert muna|Iikot muna para magplano
 How {P} feels about pineapple on pizza|Ano'ng masasabi ni {P} sa pinya sa pizza?|Ang sarap!|Puwede na|Hinding-hindi puwede|Isang oras makikipagtalo tungkol diyan
 A restaurant gets {P}'s order wrong. {P} will|Mali ang dumating na order ni {P} sa restaurant. Ano'ng gagawin niya?|Magalang na ipapabalik|Kakainin pa rin|Sa bahay na lang magrereklamo|Mas magugustuhan pa 'yung maling order
@@ -223,7 +205,6 @@ A restaurant gets {P}'s order wrong. {P} will|Mali ang dumating na order ni {P} 
 {P}'s most likely midnight snack|Ano ang malamang na midnight snack ni {P}?|Cereal|Malamig na tirang pagkain|Kahit anong matamis|Wala, tulog na siya
 {P}'s pizza order|Anong pizza ang laging ino-order ni {P}?|Cheese lang|Pepperoni|'Yung nandoon na lahat ng toppings|'Yung kakaiba
 How {P} takes coffee|Anong timpla ng kape ang gusto ni {P}?|Black|May cream at asukal|Halos milkshake na|Hindi nagkakape, thanks
-The holiday food {P} waits for all year|Anong handa ang hinihintay ni {P} buong taon?|Turkey o main dish|Mga side dish|Pie|Mga tira kinabukasan
 How spicy does {P} like it?|Gaano kaanghang ang gusto ni {P}?|Walang anghang talaga|Konting anghang lang|Medyo maanghang|'Yung maiiyak ka sa anghang
 {P}'s favorite taco topping|Ano ang paboritong ilagay ni {P} sa taco?|Cheese|Sour cream|Hot sauce|Lahat, sabay-sabay
 {P}'s pancake style|Anong klaseng pancake ang gusto ni {P}?|Plain, may butter at syrup|May chocolate chips sa loob|Tambak ng fresh na prutas|May bacon sa tabi, siyempre
@@ -264,15 +245,8 @@ The drink {P} reaches for on a hot day|Ano'ng iniinom ni {P} kapag mainit ang pa
 There's one clean plate and it's tiny. {P}|Isa na lang ang malinis na plato, at ang liit pa. Ano'ng gagawin ni {P}?|Magpapabalik-balik sa pagkain|Tatambakan ng pagkain, parang bundok|Maghuhugas ng mas malaki|Sa tapat ng lababo na lang kakain
 {P} at a bake sale will|Ano'ng gagawin ni {P} sa bake sale?|Bibili ng isang brownie|Bibilhin ang buong tray|Hihingin ang recipe|Magvo-volunteer na tagatikim
 Ordering at a drive-through, {P}|Ano'ng ginagawa ni {P} kapag umo-order sa drive-thru?|Alam na alam na ang gusto|Nakatitig lang sa menu|Tatlong beses nagpapalit ng order|Nakakalimutan ang order ng iba
-How {P} eats halo-halo|Paano kumain ng halo-halo si {P}?|Hinahalo hanggang maging violet na sabaw|Inuuna ang ube at leche flan|Dahan-dahang hinuhukay, kada layer|Ipinamimigay ang beans
-{P}'s sawsawan of choice|Ano ang paboritong sawsawan ni {P}?|Toyo at calamansi|Suka na maraming bawang at sili|Bagoong, sa halos lahat|Banana ketchup, palagi
-{P}'s perfect silog breakfast|Aling silog ang almusal ni {P}?|Tapsilog|Longsilog|Tocilog|Dagdag na sinangag, kahit walang ulam
-At the street food cart, {P} goes for|Ano ang binibili ni {P} kapag may street food?|Fishball, sawsaw sa matamis-maanghang|Kwek-kwek na orange na orange|Isaw, bagong ihaw|Banana cue, dessert muna
-"Tahooo!" The taho vendor is outside. {P}|"Tahooo!" Nasa labas ang magtataho. Ano'ng gagawin ni {P}?|Tatakbo nang naka-pajama, may dalang baso|Hihingi ng dagdag na sago|Hihingi ng dagdag na arnibal|Sisigaw din ng "Tahooo!"
 How {P} eats a mango|Paano kumain ng mangga si {P}?|Naka-cubes, kinukutsara|Pati buto, tulo ang katas kahit saan|Hilaw pa, may asin o bagoong|Kapag may nagbalat para sa kanya
 There's plenty of rice left. {P}|Ang dami pang kanin! Ano'ng gagawin ni {P}?|Kukuha ng pangalawang plato|Pangatlong plato na, "konti lang"|Itatabi para isangag bukas|Busog na, pero hindi pa rin aalis sa mesa
-{P}'s favorite season|Ano ang paboritong season ni {P}?|Spring|Summer|Fall|Winter
-{P}'s favorite thing about Christmas|Ano ang pinakagusto ni {P} sa Pasko?|Pagkain|Magbigay ng regalo|Makatanggap ng regalo|Magkakasama ang lahat
 {P}'s ideal pet|Ano ang ideal na alaga para kay {P}?|Aso|Pusa|'Yung kakaiba|Halaman, hanggang doon lang
 {P}'s ideal weather|Anong panahon ang pinakagusto ni {P}?|Mainit at maaraw|Malamig at presko|Makulog na ulan, ang sarap magkumot|Snow
 The gift {P} would love most|Anong regalo ang pinakamagugustuhan ni {P}?|Gawang-kamay|Gadget|Experience, hindi gamit|Cash, please
@@ -311,7 +285,6 @@ The instrument {P} would love to play|Anong instrument ang gustong-gustong tugtu
 The word {P} loves to hear|Anong salita ang pinakamasarap sa tenga ni {P}?|Kainan na!|Congratulations|Bakasyon|Cancelled
 {P}'s favorite kind of movie ending|Anong klaseng ending ng movie ang paborito ni {P}?|Happily ever after|May nakakagulat na twist|Bongga at nakakatawang finale|Kahit ano, basta matapos na
 The gadget {P} would hate to lose|Anong gadget ang ayaw na ayaw mawala ni {P}?|Phone|Headphones|Remote ng TV|'Yung de-kuryenteng abrelata
-{P}'s favorite kind of weekend outing|Saan gustong mamasyal ni {P} kapag weekend?|Sa zoo|Sa farmers market|Sa library|Sa mga garage sale, baka may jackpot
 The movie character {P} would want as a buddy|Sinong movie character ang gustong maging tropa ni {P}?|Matalinong wizard|Hayop na nagsasalita|Matapang na superhero|Kuwelang robot
 The blanket {P} would choose|Aling kumot ang pipiliin ni {P}?|'Yung malaki at sobrang lambot|'Yung quilt na tinahi sa kamay|'Yung may manggas|Kung alin ang gamit mo ngayon
 The smell {P} loves most|Anong amoy ang pinakagusto ni {P}?|Bagong lutong cookies|Ulan|Bagong tabas na damo|Bagong-bagong box ng crayons
@@ -320,10 +293,6 @@ Which would {P} happily watch all afternoon?|Ano ang kayang panoorin ni {P} buon
 {P}'s favorite kind of mail|Ano ang pinakagustong matanggap ni {P} sa mail?|Card na sulat-kamay|Surprise na package|Postcard galing sa malayo|Catalog, para bilugan ang mga gusto niya
 The school subject {P} enjoys most|Ano ang paboritong subject ni {P} sa school?|Math|Art|Science|Lunch
 On a rainy day, {P}'s first choice is|Kapag umuulan, ano ang unang gustong gawin ni {P}?|Mag-movie marathon|Magbasa ng magandang libro|Mag-puzzle o maglaro|Magtampisaw sa tubig-ulan
-The creature from Lola's stories {P} would like to meet|Sino sa mga kuwento ni lola ang gustong makilala ni {P}?|Kapre, doon sa puno niya|Tikbalang, para makasakay|Diwata, para makahiling|Duwende, maliit pero bossy
-The ulam that makes {P} run to the table|Anong ulam ang nagpapatakbo kay {P} papunta sa mesa?|Sinigang na sobrang asim|Adobo, mas masarap kinabukasan|Kare-kare na may bagoong|Malutong na fried chicken
-The kind of OPM {P} turns up loud|Anong klaseng OPM ang nilalakasan ni {P}?|Hugot love songs|Pinoy rock noong '90s|P-pop, kabisado pati steps|Mga novelty song sa radyo ni lolo
-{P}'s favorite part of a Filipino school day|Ano ang paboritong parte ng school day ni {P}?|Flag ceremony, kamay sa dibdib|Recess, at ang baon|Pagtulong kay teacher|'Yung bell kapag uwian na
 {P}'s favorite button on the remote|Ano ang paboritong button ni {P} sa remote?|Volume up|Mute|Next episode|Off, tulugan na
 {P}'s role in the family|Ano ang role ni {P} sa pamilya?|Tagaplano|Komedyante|Tagapag-ayos ng away|Pasaway
 What {P} does at family gatherings|Ano'ng ginagawa ni {P} kapag may family reunion?|Nagluluto o tumutulong sa kusina|Nagkukuwento ng mga nangyari noon|Nakikipaglaro sa mga bata o pets|Nakakatulog sa sofa
@@ -371,85 +340,30 @@ Helping a friend move furniture, {P}|May kaibigang naglilipat ng mga gamit. Ano 
 With little kids around, {P} becomes|Ano ang papel ni {P} kapag may mga batang kasama?|Tagakuwento|Kabayo-kabayuhan|Tagabantay ng rules|Pinakamalaking bata sa lahat
 When plans get canceled, {P} tells friends|Hindi natuloy ang lakad. Ano'ng sasabihin ni {P} sa mga kaibigan niya?|Sayang naman! Sa ibang araw na lang|Okay lang, walang problema!|Sa isip lang: yes, buti na lang!|Dito na lang kayo sa bahay
 {P} gets a gift they don't like. Their face says|Hindi gusto ni {P} ang regalo sa kanya. Ano'ng sinasabi ng mukha niya?|Wow, ang ganda!|Ah... interesting...|Ngiting pinipilit kayanin|Nasa 'yo pa ba ang resibo?
-The titas are asking nosy questions again. {P}|Ang dami na namang tanong ng mga tita! Ano'ng gagawin ni {P}?|Sasagutin lahat nang nakangiti|Ililipat ang usapan sa pagkain|Tatakbo sa kusina para tumulong|Si {P} mismo ang nagtatanong
-The party is over and it's time to pack leftovers. {P}|Tapos na ang handaan, balutan na ng pagkain. Ano'ng gagawin ni {P}?|Ilalabas ang baong Tupperware|"'Wag na," tatlong beses, tapos oo rin|Ipagbabalot ang bawat bisita|Titingnan kung may lechon pa
-{P} in the family group chat at 6 a.m.|6 a.m. sa family group chat. Nasaan si {P}?|Nagse-send ng "Good morning" na may roses|Nagse-send ng picture ng almusal|Nagyayaya na ng lunch|Tulog pa, 87 na ang unread
-{P} gets a new Filipino nickname. It's|Bibigyan si {P} ng bagong palayaw. Ano'ng bagay?|'Yung inuulit, parang Ting-Ting|Pinagsamang pangalan nina lolo at lola|Pagkain, parang Siopao o Tocino|"Bunso," kahit ilang taon na
 The whole family gets matching T-shirts. {P}|May pare-parehong T-shirt ang buong pamilya. Si {P}|Ang nag-design|Isang linggo itong isusuot|Isusuot ito, pero tatakpan ng jacket|Hihingi ng mas malaki, pantulog
 {P}'s Halloween costume style|Ano ang Halloween costume style ni {P}?|Multong nakakumot lang, last minute|Bonggang gawa sa bahay|Binili lang, at proud siya|Ayaw mag-costume, tagabigay lang ng candy
-The Thanksgiving dish {P} volunteers to bring|Ano ang dadalhin ni {P} sa Thanksgiving dinner?|Tinapay galing sa bakery|Pie na wala namang humingi|Green bean casserole|Cooler na puno ng inumin
 {P}'s New Year's Eve plan|Ano ang plano ni {P} sa New Year's Eve?|9:30 pa lang, tulog na|Malaking party sa city|Fireworks sa harap ng bahay|Mag-countdown nang naka-pajama
-{P}'s favorite part of the Fourth of July|Ano ang paborito ni {P} sa Fourth of July?|Fireworks|Hot dog|Parade|Unang swimming ng taon
 {P}'s Valentine's Day tradition|Ano'ng laging ginagawa ni {P} tuwing Valentine's Day?|May chocolate para sa lahat|May card para sa buong klase|Pizza at movie|Tahimik na inuubos ang tirang candy
-The Easter basket {P} would fill|Ano ang ilalagay ni {P} sa Easter basket?|Chocolate eggs|Jelly beans|Kahit ano, basta may malaking ribbon|Kung ano'ng natira sa kusina
-{P}'s favorite Halloween candy|Ano ang paboritong Halloween candy ni {P}?|Chocolate bar|Gummy worms|Peanut butter cups|'Yung maliliit na kahon ng raisins
-{P}'s Thanksgiving nap spot|Saan umiidlip si {P} pagkatapos ng Thanksgiving dinner?|Sa recliner|Sa sofa|Sa ilalim ng mesa|Kahit saan, basta malapit sa pie
 On Halloween night, {P} would most likely be|Halloween night na! Nasaan si {P}?|Nasa pinto, namimigay ng candy|Nagti-trick-or-treat kasama ang barkada|Nanonood ng nakakatakot na movie|8 p.m. pa lang, nasa kama na
-{P}'s Christmas morning style|Ano ang style ni {P} sa umaga ng Pasko?|Nauuna pang magising sa lahat|Tanghali na ang gising, tapos kape|Isa-isa ang bukas ng regalo, ang bagal|Almusal nang naka-pajama, walang madalian
-On the day after Thanksgiving, {P} is|Kinabukasan ng Thanksgiving, ano'ng ginagawa ni {P}?|Nagsa-shopping na, madilim pa|Tirang handa ang almusal|Nanonood ng replay ng parade|Tulog pa rin kahit tanghali na
-{P}'s most likely holiday disaster|Ano ang malamang na palpak ni {P} sa holidays?|Masusunog ang tinapay|Hindi na mahahanap ang mga regalo|Makakalimutan ang cranberry sauce|Magtatago sa pantry
 The holiday lights {P} would put up|Anong Christmas lights ang ikakabit ni {P}?|Simpleng puti na kumukuti-kutitap|Lahat ng kulay, sabay-sabay|Patay-sindi, wild na wild|Isang linya lang, kawawa naman
 The holiday movie {P} watches every year|Anong Christmas movie ang pinapanood ni {P} taon-taon?|Classic na cartoon|Nakakakilig na love story|Action movie na maraming sabog|'Yung may nagsasalitang snowman
-The holiday {P} would celebrate on the moon|Kung nasa buwan si {P}, ano ang ise-celebrate niya roon?|Halloween|Thanksgiving|Birthday ng kahit sino|Lahat, sabay-sabay
-{P}'s favorite holiday cookie|Ano ang paboritong Christmas cookie ni {P}?|Gingerbread na hugis tao|Sugar cookie na may sprinkles|Peanut butter cookie na may chocolate|Sunog ang ilalim, pero kinain pa rin
-In Santa's workshop, {P} would be|Kung nagtatrabaho si {P} kay Santa, ano ang gagawin niya?|Gagawa ng laruan|Magbabalot ng regalo|Magpapakain sa mga reindeer|Titikim ng cookies
 {P} finds a present with their name on it, a week early|May nakitang regalo si {P} para sa kanya, isang linggo pa bago buksan|Maghihintay, ang bait-bait|Aalugin nang dahan-dahan|Sisilipin, tapos ibabalot ulit|Magpa-practice ng gulat na mukha
-{P} on Christmas Eve|Ano'ng ginagawa ni {P} sa gabi bago mag-Pasko?|Hindi makatulog sa excitement|Nagbabalot pa rin ng regalo|Nakikinig kung may reindeer sa bubong|8 p.m. pa lang, tulog na
-Which Halloween candy {P} trades away|Anong Halloween candy ang ipinapalit ni {P} sa iba?|Kahit anong maasim|Kahit anong may niyog|Licorice|Wala. Bawal hawakan ang candy niya!
-{P}'s job at Thanksgiving|Ano ang trabaho ni {P} sa Thanksgiving?|Tagaluto|Taga-ayos ng mesa|Tagatikim|Unang iidlip
 {P}'s New Year's resolution lasts|Gaano katagal ang New Year's resolution ni {P}?|Buong taon|Hanggang February|Mga tatlong araw|Hindi gumagawa ng ganyan si {P}
 At midnight on New Year's Eve, {P} is|Alas-dose na, New Year na! Ano'ng ginagawa ni {P}?|Sumisigaw ng countdown|Niyayakap ang lahat|Kinakalampag ang mga kaldero|Humihilik
 When the fireworks start, {P}|Ano'ng ginagawa ni {P} kapag may fireworks na?|Puro "Wow!" at "Ang ganda!"|Nagwawagayway ng lusis|Pinapakalma ang aso|Nagtatakip ng dalawang tainga
 {P} on April Fools' Day|Ano'ng nangyayari kay {P} tuwing April Fools' Day?|Siya ang pasimuno ng mga prank|Laging naloloko|Walang pinagkakatiwalaan|Nakakalimutan kung ano'ng araw na
 {P} on an egg hunt|Paano mag-egg hunt si {P}?|Mabilis at walang inuurungan|Tinutulungan ang maliliit na bata|Nahahanap ang itlog na last year pa|Kumakain habang naghahanap
-How early {P} is ready for holiday music|Para kay {P}, kailan puwede na ang Christmas songs?|Buong taon|Pagkatapos na pagkatapos ng Halloween|Pagkatapos ng Thanksgiving|December 24 na, wala nang mas maaga
 The ornament {P} loves most is|Anong Christmas ornament ang pinakapaborito ni {P}?|'Yung pinakaluma|'Yung pinakamakintab|'Yung gawa ng bata|'Yung nabasag ng pusa
 If {P} got a gift they already have|Niregaluhan si {P} ng bagay na mayroon na siya. Ano'ng gagawin niya?|Magkukunwaring tuwang-tuwa|Sasabihin niya, pero malumanay|Matutuwa, dalawa na!|Ireregalo pabalik next year
-{P} building a gingerbread house|Paano gumawa ng gingerbread house si {P}?|Sinusunod ang plano|Sobra-sobra ang frosting|Inuubos ang lahat ng candy sa bubong|Kinakain pati pinto
-What {P} would leave out for Santa|Ano ang iiwan ni {P} para kay Santa?|Cookies at gatas|Thank-you note|Carrots para sa mga reindeer|Listahan ng mga mali ni Santa
 A holiday invented by {P} would be all about|Kung mag-iimbento si {P} ng holiday, para saan ito?|Sa pajama|Sa pancake|Sa mga alagang hayop|Sa katahimikan
-{P} and an ugly holiday sweater|Ano ang masasabi ni {P} sa ugly Christmas sweater?|Marami siya niyan|Isusuot niya para sa picture|Puwede, basta umiilaw|Ano'ng ugly diyan?
 {P}'s holiday decorating style|Ano ang style ni {P} sa Christmas decorations?|Simple at maganda|Lahat ng ilaw sa tindahan|Mga gawang-kamay sa bahay|Last year pa, hindi na natanggal
 When does {P} start holiday shopping?|Kailan nagsisimulang mag-Christmas shopping si {P}?|Summer pa lang|Simula ng November|Mismong linggo ng Pasko|Last minute, sa gas station
-Stockings are stuffed! What does {P} dig for first?|Puno na ang Christmas stockings! Ano ang unang hahanapin ni {P}?|Candy|Maliliit na laruan|'Yung orange sa pinakadulo|Kung ano'ng nasa stocking mo
 {P} has a secret present hidden. Where?|May itinatagong regalo si {P}. Saan niya inilagay?|Sa pinakalikod ng cabinet|Sa ilalim ng kama|Sa sobrang tago, hindi na niya mahanap|Kitang-kita, tinakpan lang ng kumot
 After the big holiday meal, {P} will|Tapos na ang malaking handaan. Ano'ng gagawin ni {P}?|Iidlip|Maglalakad-lakad|Tutulong maghugas ng pinggan|Kukuha pa ng pangalawang plato
 Someone hands {P} a lit sparkler. {P}|May nag-abot kay {P} ng lusis na may sindi na. Ano'ng gagawin niya?|Isusulat ang pangalan niya sa hangin|Hahawakan nang malayo sa katawan|Mamimigay ng lusis sa lahat|Papalakpak na lang mula sa may pinto
-{P} finds a rock-hard jelly bean from last spring|May jelly bean na parang bato na, last Easter pa. Ano'ng gagawin ni {P}?|Kakainin pa rin|Itatapon|Itatago na parang antique|Iaalok sa kaibigan
-When carols start playing, {P}|Ano'ng ginagawa ni {P} kapag may tumugtog nang Christmas carols?|Todo-birit, kabisado ang lyrics|Humihimig lang|Nag-iimbento ng bagong lyrics|Nagtatanong kung masyado pang maaga
-Carving pumpkins, {P} makes|Umuukit si {P} ng mukha sa pumpkin. Ano'ng kinalabasan?|Classic na ngiting may malalaking ngipin|Detalyadong masterpiece|Tabingi, surprise!|Kalat lang, tapos sumuko na
-The turkey is running two hours late. {P}|Dalawang oras pang hihintayin ang turkey! Ano'ng gagawin ni {P}?|Maglalabas ng pampagana|Silip nang silip sa oven|Mag-aayang magbaraha|Uunahin ang pie
-Trick-or-treat candy rules: {P} will|Ano'ng ginagawa ni {P} sa candy galing sa trick-or-treat?|Tinitipid nang ilang buwan|Ipinapalit sa mga paborito niya|Inuubos sa isang gabi|Naniningil ng "tax" bilang magulang
-The gift exchange has one great prize. {P}|Isa lang ang magandang regalo sa exchange gift. Ano'ng gagawin ni {P}?|Aagawin, walang awa-awa|Hahayaang iba ang mag-enjoy|Magpaplano ng matalinong palitan|Kandila ang maiuuwi
 Hanging the outdoor lights, {P}|Nagkakabit ng Christmas lights sa labas si {P}. Paano?|Planadong-planado, parang engineer|Bahala na, kabit lang nang kabit|Isang oras nagtatanggal ng buhol|Tagahawak lang ng hagdan at tagapanood
-The holiday {P} would make twice a year|Kung si {P} ang masusunod, anong okasyon ang dalawang beses sa isang taon?|Pasko|Halloween|Thanksgiving|Sariling birthday
 A fruitcake arrives at the door. {P} will|May dumating na fruitcake sa bahay ni {P}. Ano'ng gagawin niya?|Masayang titikim ng isang slice|Ireregalo sa iba|Gagawing pangharang sa pinto|Magtatanong kung ano ba talaga 'yan
 Guessing what's in a wrapped box, {P} is|Magaling bang manghula si {P} kung ano'ng nasa loob ng regalo?|Laging tama|Ang layo ng hula|Patagong sumisilip|Ayaw manghula, gustong ma-surprise
-The first snow arrives. {P} will|Unang snow ng taon! Ano'ng gagawin ni {P}?|Tatakbo sa labas|Gagawa ng hot cocoa|Magpi-picture mula sa bintana|Magbibilang na ng araw hanggang spring
-It's September 1. {P}|September 1 na! Ano'ng ginagawa ni {P}?|Nagpapatugtog na ng Christmas songs|May Christmas tree na bago maghapunan|"Ang aga pa!" pero napapakanta na rin|Naglilista na ng mga may utang na regalo
-Nine mornings of simbang gabi. {P}|Siyam na araw ang simbang gabi. Kumusta si {P}?|Kumpleto ang siyam|Hanggang tatlo lang ang kaya|Sa huling araw lang, pero proud|Bibingka talaga ang habol
-{P}'s order at the stall after simbang gabi|Pagkatapos ng simbang gabi, ano'ng bibilhin ni {P}?|Bibingka, dagdagan ang itlog na maalat|Puto bumbong na maraming niyog|Mainit na salabat, malamig kasi|Tig-iisa ng lahat, take-out
-At noche buena, {P}'s plate fills up first with|Noche buena na! Ano ang unang pupuno sa plato ni {P}?|Hamon at queso de bola|Matamis na spaghetti na may hotdog|Lumpiang shanghai, isang bundok|Fruit salad, bago pa ang ulam
-Monito-monita theme: "something soft." {P} brings|Monito-monita, "something soft" ang theme. Ano'ng dala ni {P}?|Malambot na unan|Good morning towel|Isang bag ng marshmallows|Pandesal, mainit-init pa
-{P} gets a mug at monito-monita, again|Mug na naman ang nakuha ni {P} sa monito-monita!|Gustong-gusto pa rin|Idadagdag sa koleksyon ng mug|Ibabalot ulit para sa susunod na taon|Mug din ang iniregalo, kaya patas lang
-In a caroling group, {P} is the one who|Kapag nangangaroling, ano ang papel ni {P}?|Taga-kalansing ng mga tansan|Pinakamalakas kumanta, kulang sa lyrics|Seryosong tagahawak ng lata ng pera|Unang tumatakbo kapag may tumahol na aso
-Christmas Day, and the inaanaks are at the gate. {P}|Pasko na, nasa gate na ang mga inaanak. Ano'ng gagawin ni {P}?|Ilalabas ang mga bagong-bagong pera|Mamimigay ng candy at yakap|Pakakantahin muna ang bawat isa|Biglang "wala sa bahay"
-The parol {P} makes for the school contest|Anong klaseng parol ang ipapasa ni {P} sa school contest?|Capiz na pang-museum ang ganda|Kawayan at papel de hapon, classic|Puro recycled na straw at bote|'Yung buong pamilya talaga ang gumawa
-{P}'s noisemaker on New Year's Eve|Ano ang pampaingay ni {P} sa Bagong Taon?|Pinakamahabang torotot sa kalye|Kaldero ni lola at sandok|Mga latang nakatali sa bike|Sigaw lang, libre pa
-There must be 12 round fruits for New Year. {P}|Kailangan ng 12 bilog na prutas sa Bagong Taon. Ano'ng gagawin ni {P}?|Hahanapin ang lahat sa palengke|Bibilangin ang ubas hanggang 12|Maglalagay ng bola ng basketball sa mesa|Kakainin ang pampito bago mag-midnight
-{P}'s lucky outfit for media noche|Ano ang pampasuwerteng suot ni {P} sa media noche?|Polka dots mula ulo hanggang paa|Pajama, bilog naman ang butones|Pula, puno ng barya ang bulsa|Kung ano'ng malinis sa December 31
-On the day of the town fiesta, {P}|Kapag fiesta sa bayan, ano'ng ginagawa ni {P}?|Nakikikain sa limang bahay|Nagluluto para sa isandaang bisita|Sumusunod sa banda ng musiko|Umiidlip bago ang susunod na kainan
-In the Santacruzan parade, {P} would be|Ano si {P} sa Santacruzan?|Reyna Elena na kumakaway na parang artista|Escort na pawis na sa barong|Tagahawak ng arkong may bulaklak|Taga-picture sa gilid, 400 shots
-When the family spends Undas at the cemetery, {P}|Kapag Undas at nasa sementeryo ang pamilya, ano'ng ginagawa ni {P}?|May baong pagkain para sa tatlong pamilya|Gumagawa ng bola mula sa tunaw na kandila|Nagkukuwento ng nakakatakot|Naliligaw kakahanap ng puntod
-Everyone must dance at the Christmas party. {P}|May sayaw ang grupo sa Christmas party. Nasaan si {P}?|Siya ang choreographer|Nasa gitna, todo-ngiti|Nagtatago sa likod|Nagpapaturo pa, limang minuto na lang
-Jose Mari Chan starts playing at the mall. {P}|Jose Mari Chan na ang tugtog sa mall! Ano'ng reaksyon ni {P}?|Sumasabay, kabisado ang bawat salita|Kinikilabutan sa saya, Pasko na!|Biglang naaalala ang listahan ng regalo|Tinitingnan ang kalendaryo: August pa lang
-The fiesta game {P} would win|Saang palaro sa fiesta mananalo si {P}?|Palosebo, hanggang tuktok|Sack race, ang layo ng lamang|Hampas-palayok, kahit nakapiring|Pabitin, ang haba kasi ng kamay
-At Sinulog or Ati-Atihan, you'd find {P}|Kapag Sinulog o Ati-Atihan, nasaan si {P}?|Sumasayaw sa kalye buong araw|Nagpapapinta ng mukha|Naghahanap ng lechon|Nasa bintana, nanonood at nagpapaypay
-It's the Holy Week long weekend. {P} is|Long weekend ng Holy Week. Nasaan si {P}?|Sa beach, kasama ang buong Pilipinas|Sa bahay, ang tahimik ng city|Sa probinsya, kasama ang mga lola|Nasa traffic pa rin palabas ng city
-It's January and there's still queso de bola. {P}|January na, may queso de bola pa. Ano'ng gagawin ni {P}?|Ipapalaman sa pandesal|Ilalagay sa ensaymada|Pagugulungin sa sahig|Papapakin, hiwa nang hiwa
-{P}'s part in the Buwan ng Wika program|Ano ang papel ni {P} sa Buwan ng Wika?|Tumutula, todo ang drama|Nagti-tinikling, hindi naiipit|Rumarampa sa barong o baro't saya|May dala ng kakanin
-Waiting for noche buena at midnight, {P}|Naghihintay ng noche buena sa hatinggabi. Kumusta si {P}?|Gising na gising, nagbabaraha|Alas-diyes pa lang, tulog na sa sofa|Panay ang "tikim" sa hamon|"Anong oras na?" kada limang minuto
-Christmas Day means film festival movies. {P} picks|Pasko, at Metro Manila Film Festival na. Ano'ng panonoorin ni {P}?|'Yung comedy na kalog|'Yung horror, kahit Pasko|'Yung family drama, may baong tissue|'Yung may pinakamaikling pila
 In the Philippines, kids jump at midnight on New Year to grow taller. {P} would|Bagong Taon na, talon para tumangkad! Ano'ng gagawin ni {P}?|Tatalon nang pinakamataas sa lahat|Sa sofa tatalon, para mas tumangkad|Tatalon habang may hawak na pagkain|Uupo lang, "Matangkad na ako"
 On the holiday video call with faraway family, {P}|Kapag ka-video call ang mga kamag-anak sa Pasko, si {P}|Noo lang ang kita|Ipinapasa ang phone sa lahat|Ang lakas ng boses, kahit walang phone|Ipinapakita ang lahat ng handa
 The camera timer is set for the holiday photo. {P}|Naka-timer na ang camera para sa holiday picture. Ano'ng gagawin ni {P}?|Pipindot, sabay takbo|Pipikit, tulad ng dati|Hihirit ng "Isa pa, wacky naman!"|Ngunguya pa rin
@@ -464,7 +378,6 @@ At the top of a big drop ride, {P}|Nasa tuktok na ng drop ride, pabagsak na! Si 
 {P} walks onstage in front of a crowd|Umakyat si {P} sa stage, ang daming tao! Ano'ng gagawin niya?|Kakaway agad sa lahat|Malilimutan ang sasabihin, tapos tatawa|Sasayaw na lang nang nakakatawa|Manginginig, pero tatapusin nang bongga
 A mouse runs across the kitchen floor, and {P}|May dagang tumakbo sa kusina! Ano'ng gagawin ni {P}?|Tutuntong agad sa upuan|Kukuha ng walis|Kalmado lang, titingnan kung saan pumunta|Titili at isasara ang pinto
 The scariest movie {P} will watch|Gaano ka-scary na movie ang kayang panoorin ni {P}?|Kahit ano, basta may zombie|'Yung mababait ang multo|Mystery na may twist|Cartoons lang, please
-Facing a big pile of leaves, {P}|May malaking tambak ng tuyong dahon. Ano'ng gagawin ni {P}?|Magda-dive, una ang ulo|Tatalon habang sumisigaw|Isang paa muna, titingnan kung malalim|Tatayo lang sa gilid, gandang-ganda
 Asked to climb the tall tree, {P}|Pinapaakyat si {P} sa mataas na puno. Ano'ng gagawin niya?|Aakyat hanggang tuktok|Aakyat hanggang gitna, tapos kakaway|Hihingi ng hagdan|Masayang magbabantay sa baba
 A weird noise in the night. {P}|May kakaibang tunog sa gitna ng gabi. Ano'ng gagawin ni {P}?|Titingnan kung ano 'yon|Iba ang uutusang tumingin|Magtatago sa ilalim ng kumot|Tuloy lang ang hilik
 One night in a haunted house. {P} would|Isang gabi sa haunted house. Ano'ng gagawin ni {P}?|Maghahanap ng multo|Hindi matutulog buong gabi|Aalis pagkatapos ng 10 minutes|Sasabihan ang multo na 'wag maingay
@@ -495,9 +408,6 @@ Trying a food with tentacles, {P} would|May ulam na may galamay. Ano'ng gagawin 
 Riding a horse for the first time, {P}|First time sumakay ni {P} sa kabayo. Ano'ng gagawin niya?|Sisigaw ng "Takbo, kabayo!"|Uupo lang, hindi gagalaw|Lalambingin ang kabayo|Doon na lang sa pony ride
 A glass floor at the top of a tower? {P} will|Salamin ang sahig sa tuktok ng tower! Ano'ng gagawin ni {P}?|Tatalon-talon pa|Hahakbang nang dahan-dahan|Sa kisame lang titingin|Yayakap sa pinakamalapit na pader
 Who checks under the bed? {P} says|Sino ang sisilip sa ilalim ng kama? Sabi ni {P}|"Ako na'ng bahala"|"Tara, sabay tayo"|"Pusa ang papuntahin natin"|"Anong ilalim? Sa ibabaw ako natutulog"
-The ipis can fly! {P}|Lumilipad ang ipis! Ano'ng gagawin ni {P}?|Aasintahin ng tsinelas|Iiwan na ang bahay sa ipis|Tutuntong sa upuan at titili|Kalmadong huhulihin gamit ang tabo
-Someone hands {P} a warm balut|May nag-abot kay {P} ng mainit na balut. Ano'ng gagawin niya?|Hihigupin, aasinan at uubusin|Kakainin nang nakapikit|Sabaw lang ang iinumin|Magalang na ipapasa sa iba
-Walking past a big old balete tree at night, {P}|Gabi na, dadaan si {P} sa puno ng balete. Ano'ng gagawin niya?|Bubulong ng "Tabi-tabi po"|Tatakbo nang hindi lumilingon|Ikukuwento kung sino ang nakatira doon|Hihinto para mag-selfie
 The neighbor's rooster is staring at {P}. {P}|Tinititigan si {P} ng tandang ng kapitbahay. Ano'ng gagawin niya?|Makikipagtitigan|Tatawid sa kabilang kalye|Aalukin ng kanin|Uunahang tumilaok
 If {P} were a kind of sandwich|Kung sandwich si {P}, anong klase siya?|Peanut butter and jelly|Grilled cheese|Turkey sa rye bread|Ice cream sandwich
 If {P} were a kind of dinosaur|Kung dinosaur si {P}, alin siya?|T. rex|Triceratops|Friendly na brontosaurus|Stegosaurus na may malaking plate
@@ -527,7 +437,6 @@ If {P} were a cartoon sound effect|Anong cartoon sound effect si {P}?|Boing!|Zoo
 If {P} were a body of water|Kung anyong tubig si {P}, alin siya?|Kalmadong lawa|Ilog na rumaragasa|Malalim at asul na dagat|Puddle na paborito ng mga bata
 If {P} were a tool|Kung nasa toolbox si {P}, ano siya?|Martilyo|Metro na panukat|Duct tape|'Yung hindi mahanap ng kahit sino
 If {P} were a road sign|Kung road sign si {P}, ano'ng nakasulat?|Sige, todo bilis!|Dahan-dahan, enjoy the view|Scenic route|Ingat sa nahuhulog na bato
-If {P} were a reindeer on Santa's team|Kung reindeer ni Santa si {P}, nasaan siya?|Nasa unahan, siya ang leader|Nasa gitna, nakikipagdaldalan|Nasa likod, steady lang|Nagpapahinto kasi naiihi na
 If {P} were a balloon|Kung party balloon si {P}, alin siya?|Malaki at pula|Nakakatawang balloon animal|'Yung puno ng tubig|Malapit na sa ulap, nakawala na
 If {P} were a book on the shelf|Kung libro si {P}, anong klase siya?|Adventure na nakaka-excite|Libro ng jokes|Cookbook na puro mantsa|Encyclopedia, A to Z
 If {P} were a board game piece|Kung piyesa ng board game si {P}, alin siya?|'Yung race car|'Yung top hat|'Yung maliit na aso|'Yung nawala sa ilalim ng sofa
@@ -543,11 +452,6 @@ If {P} were a snack food|Kung snack si {P}, ano siya?|Malutong na pretzel|Malamb
 If {P} were a room in a house|Kung parte ng bahay si {P}, alin siya?|Kusinang mainit-init at masaya|Komportableng sala|Playroom na laging may naglalaro|Misteryosong attic
 If {P} were a kind of boat|Kung sasakyang pandagat si {P}, ano siya?|Mabilis na jet ski|Tahimik na canoe|Barko ng pirata|Higanteng inflatable na pato
 If {P} were a sea creature|Kung nakatira sa dagat si {P}, ano siya?|Dolphin na mahilig maglaro|Pagong na mabagal pero marunong|Hermit crab na mahiyain|Octopus na walong bagay ang ginagawa
-If {P} were a month of the year|Kung buwan ng taon si {P}, alin siya?|December, ang sarap magkumot|April, fresh na fresh|July, sobrang init|October, puro multo
-If {P} were a jeepney decoration|Kung dekorasyon ng jeep si {P}, ano siya?|Makintab na kabayo sa hood|Karatula ng pangalan ng buong pamilya|Makukulay na ilaw sa loob|Businang tumutugtog ng buong kanta
-If {P} were a merienda|Kung merienda si {P}, ano siya?|Turon, malutong sa labas, matamis sa loob|Pancit, mahaba at pang-share|Champorado na may tuyo, may surprise|Ginataan, mainit at halo-halo ang laman
-If {P} were something sold at a sari-sari store|Kung tinda sa sari-sari store si {P}, ano siya?|Sachet ng 3-in-1 coffee|Candy na pansukli|Yelo, handa sa kahit anong party|Katol, tahimik pero maaasahan
-If {P} were a Filipino fruit|Kung prutas si {P}, ano siya?|Mangga, paborito ng lahat|Durian, hindi mo malilimutan|Calamansi, maliit pero malakas ang dating|Rambutan, magulo ang buhok pero matamis
 If {P} were an umbrella|Kung payong si {P}, ano siya?|Malaki, kasya ang lahat|Maliit, pero laging nasa bag|Bumabaligtad kapag mahangin|'Yung laging naiiwan sa bus`;
 module.exports = Object.fromEntries(
   lines

@@ -1,7 +1,5 @@
 // Simplified Chinese. English | Chinese.
-const lines = `santa stuck in a chimney|卡在烟囱里的圣诞老人
-reindeer on strike|驯鹿集体罢工
-a snowman at the beach|在海边度假的雪人
+const lines = `a snowman at the beach|在海边度假的雪人
 grandma winning a wrestling match|奶奶赢了摔跤比赛
 a cat plotting revenge|一只正在策划复仇的猫
 a very sad sandwich|一个非常伤心的三明治
@@ -11,7 +9,6 @@ an octopus playing drums|打架子鼓的章鱼
 a ghost afraid of the dark|怕黑的鬼
 bigfoot getting a haircut|大脚怪理发
 a llama wedding|羊驼的婚礼
-an elf's day off|圣诞小精灵的休息日
 a potato in love|坠入爱河的土豆
 a penguin in a hot tub|泡热水浴缸的企鹅
 a vampire eating spaghetti|吃意大利面的吸血鬼
@@ -43,7 +40,6 @@ a banana slipping on a person|香蕉踩到人滑倒了
 dad fixing the sink|爸爸修水槽
 a sneaky meatloaf|鬼鬼祟祟的烤肉饼
 a hippo ballet|河马跳芭蕾
-a gingerbread man escaping|正在逃跑的姜饼人
 a flamingo with a broken leg|腿骨折的火烈鸟
 an elephant hiding|大象玩躲猫猫
 a goat doing taxes|山羊报税
@@ -184,7 +180,6 @@ shakespeare texting romeo|莎士比亚给罗密欧发短信
 a caveman discovering the microwave|原始人发现了微波炉
 king tut in a bouncy castle|图坦卡蒙玩充气城堡
 vikings on a pedal boat|踩脚踏船的维京人
-ben franklin flying a sandwich|富兰克林放飞三明治
 julius caesar in a food fight|凯撒大帝打食物大战
 beethoven with a kazoo|贝多芬吹卡祖笛
 a roman soldier on an escalator|坐自动扶梯的古罗马士兵
@@ -195,7 +190,6 @@ a pharaoh riding a camel backward|倒骑骆驼的法老
 queen victoria on a trampoline|维多利亚女王玩蹦床
 marie antoinette dropping her cake|玛丽王后的蛋糕掉地上了
 the statue of liberty with itchy feet|脚痒的自由女神像
-mount rushmore with hiccups|总统山集体打嗝
 the sphinx chasing a ball of yarn|狮身人面像追毛线球
 the eiffel tower wearing leg warmers|穿腿套的埃菲尔铁塔
 the leaning tower of pisa with a cane|拄拐杖的比萨斜塔
@@ -207,7 +201,6 @@ goldilocks testing toilets|金发姑娘挨个试马桶
 three little pigs in a hot air balloon|坐热气球的三只小猪
 pinocchio at airport security|匹诺曹过机场安检
 little red riding hood on a motorcycle|骑摩托车的小红帽
-the gingerbread house in the rain|淋雨的姜饼屋
 sleeping beauty hitting snooze|睡美人按掉闹钟继续睡
 a troll under a bunk bed|住在上下铺底下的巨怪
 the frog prince eating a fly at dinner|青蛙王子晚餐吃苍蝇
@@ -269,19 +262,13 @@ a samurai slicing a wedding cake|武士用刀切婚礼蛋糕
 a yeti selling ice cream|卖冰淇淋的雪怪
 a trojan horse full of puppies|装满小狗的特洛伊木马
 a marching band stuck in an elevator|困在电梯里的军乐队
-santa's sleigh pulled by chickens|一群鸡拉着圣诞老人的雪橇
-santa at the beach in a red swimsuit|圣诞老人穿红泳裤去海边
 mrs. claus driving a monster truck|圣诞奶奶开大脚怪兽卡车
-an elf stuck in the wrapping paper|被包装纸缠住的圣诞小精灵
 a snowman's nose eaten by a rabbit|兔子吃掉了雪人的鼻子
 an angel too heavy for the tree|太重了压弯圣诞树的天使
-a nutcracker with a broken tooth|崩了牙的胡桃夹子
-a reindeer in a middle airplane seat|坐飞机被夹在中间座位的驯鹿
 the easter bunny laying an egg|正在下蛋的复活节兔子
 an easter egg hiding from children|躲着小朋友的复活节彩蛋
 a chocolate bunny on a hot day|大热天里的巧克力兔子
 a turkey hiding inside a pumpkin|躲在南瓜里的火鸡
-a pilgrim with a shopping cart|推购物车的清教徒
 a turkey carving a tofu loaf|火鸡切素火鸡
 a jack-o'-lantern with braces|戴牙套的南瓜灯
 a black cat scared of a black cat|被黑猫吓到的黑猫
@@ -290,7 +277,6 @@ cupid with a plunger bow|拿马桶搋子当箭的丘比特
 a leprechaun at an atm|小矮妖在取款机取钱
 a leprechaun riding a corgi|骑柯基的小矮妖
 baby new year with a beard|长胡子的新年宝宝
-a dreidel that got too dizzy|转晕了的陀螺
 a firefighter afraid of candles|怕蜡烛的消防员
 a dentist with one giant tooth|只有一颗大牙的牙医
 a chef chased by a lobster|被龙虾追着跑的厨师
@@ -388,17 +374,11 @@ a superhero who forgot his pants|忘了穿裤子的超级英雄
 an ogre at a tea party|参加下午茶的食人魔
 a witch whose broom broke down|扫帚半路抛锚的女巫
 a skeleton with a lost bone|丢了一根骨头的骷髅
-santa using a moving van|圣诞老人开搬家货车送礼物
 a snowman working as a chef|当厨师的雪人
-an elf assembling a giant robot|圣诞小精灵组装巨型机器人
 a turkey disguised as a mailman|假扮成邮递员的火鸡
 a pumpkin driving a race car|开赛车的南瓜
 a leprechaun guarding one coin|只守着一枚金币的小矮妖
-a reindeer learning to parallel park|驯鹿学侧方停车
-a snowplow buried in snow|被雪埋住的铲雪车
-a parking ticket on santa's sleigh|圣诞老人的雪橇被贴罚单
 a beach lifeguard on a snow day|下雪天还在值班的海滩救生员
-a leaf pile swallowing a jogger|落叶堆吞掉了跑步的人
 a sunburned lobster at the pool|在泳池边晒伤的龙虾
 a kite flying a kid|风筝放小孩
 a crossing guard stopping a stampede|交通协管员拦住狂奔的兽群
@@ -407,16 +387,6 @@ a knight stuck in a revolving door|卡在旋转门里的骑士
 a surfer riding a wave of laundry|在脏衣服巨浪上冲浪
 an invisible man getting a haircut|隐形人理发
 a construction worker afraid of mud|怕泥巴的建筑工人
-a jeepney with way too many passengers|严重超载的菲律宾吉普尼
-a tabo with superpowers|拥有超能力的水瓢
-nanay's tsinelas chasing a kid by itself|妈妈的拖鞋自己追着小孩跑
-a carabao squeezed into the mrt|硬挤进地铁的水牛
-lola asleep in a balikbayan box|奶奶睡在快递大纸箱里
-a lechon running away from the fiesta|从宴席上逃跑的烤乳猪
-jose rizal singing videoke|菲律宾国父黎刹唱卡拉OK
-a manananggal looking for her legs|寻找自己下半身的菲律宾女吸血鬼
-walis tingting marrying walis tambo|竹扫帚和软扫帚结婚
-a parol bigger than the house|比房子还大的圣诞星星灯笼
 a rooster singing karaoke|公鸡唱卡拉OK
 a mango who thinks he's king|自以为是国王的芒果
 a water buffalo at a mud spa|水牛做泥浆浴

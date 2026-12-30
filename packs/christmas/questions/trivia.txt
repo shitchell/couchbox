@@ -1,0 +1,144 @@
+Christmas|How many reindeer pull Santa's sleigh, counting Rudolph?|9|8|10|12
+  tl: Ilan lahat ang reindeer na humihila sa sleigh ni Santa, kasama si Rudolph?|9|8|10|12
+  zh: 算上鲁道夫，一共有几头驯鹿给圣诞老人拉雪橇？|9|8|10|12
+Christmas|In "The Twelve Days of Christmas", what are there seven of?|Swans a-swimming|Geese a-laying|Maids a-milking|Lords a-leaping
+  tl: Sa kantang "The Twelve Days of Christmas", alin dito ang pito ang bilang?|Swans a-swimming|Geese a-laying|Maids a-milking|Lords a-leaping
+  zh: 圣诞歌《The Twelve Days of Christmas》里，数量是7的礼物是什么？|游水的天鹅|下蛋的鹅|挤奶的姑娘|蹦跶的老爷
+Christmas|What is the name of the Grinch's dog?|Max|Rex|Buddy|Spot
+  tl: Ano'ng pangalan ng aso ng Grinch?|Max|Rex|Buddy|Spot
+  zh: 格林奇养的狗叫什么名字？|Max|Rex|Buddy|Spot
+Christmas|Which country is traditionally credited with starting the Christmas tree tradition?|Germany|Norway|Canada|Russia
+  tl: Saang bansa raw nagsimula ang tradisyon ng Christmas tree?|Germany|Norway|Canada|Russia
+  zh: 一般认为，摆圣诞树的传统是从哪个国家开始的？|德国|挪威|加拿大|俄罗斯
+Christmas|In "Home Alone", where is Kevin's family flying for Christmas?|Paris|London|Miami|Rome
+  tl: Sa "Home Alone", saan magpa-Pasko ang pamilya ni Kevin?|Paris|London|Miami|Rome
+  zh: 《小鬼当家》里，凯文一家本来要飞去哪儿过圣诞？|巴黎|伦敦|迈阿密|罗马
+Christmas|Who wrote "A Christmas Carol"?|Charles Dickens|Mark Twain|Jane Austen|Hans Christian Andersen
+  tl: Sino'ng sumulat ng "A Christmas Carol"?|Charles Dickens|Mark Twain|Jane Austen|Hans Christian Andersen
+  zh: 《圣诞颂歌》是谁写的？|狄更斯|马克·吐温|简·奥斯汀|安徒生
+Christmas|What is Frosty the Snowman's nose made of?|A button|A carrot|A piece of coal|A candy cane [US]
+  tl: Ano ang ginamit na ilong ni Frosty the Snowman?|Butones|Carrot|Uling|Candy cane
+  zh: 雪人Frosty的鼻子是用什么做的？|一颗纽扣|一根胡萝卜|一块煤|一根拐杖糖
+Christmas|Which city gives London the big Christmas tree in Trafalgar Square each year?|Oslo|Stockholm|Berlin|Helsinki
+  tl: Aling city ang nagbibigay sa London ng malaking Christmas tree sa Trafalgar Square taon-taon?|Oslo|Stockholm|Berlin|Helsinki
+  zh: 伦敦特拉法加广场每年那棵大圣诞树，是哪座城市送的？|奥斯陆|斯德哥尔摩|柏林|赫尔辛基
+Christmas|In "Elf", what does Buddy pour on his spaghetti?|Maple syrup|Hot chocolate|Eggnog|Honey [US]
+  tl: Sa "Elf", ano'ng ibinubuhos ni Buddy sa spaghetti niya?|Maple syrup|Hot chocolate|Eggnog|Honey
+  zh: 《圣诞精灵》里，巴迪往意大利面上倒了什么？|枫糖浆|热巧克力|蛋奶酒|蜂蜜
+Christmas|Which Peanuts character recites the Christmas story in "A Charlie Brown Christmas"?|Linus|Snoopy|Lucy|Schroeder [US]
+  tl: Sino sa Peanuts ang nagkuwento ng unang Pasko sa "A Charlie Brown Christmas"?|Linus|Snoopy|Lucy|Schroeder
+  zh: 《查理·布朗的圣诞节》里，是哪个角色背出了圣诞故事？|莱纳斯|史努比|露西|施罗德
+Christmas|In "A Christmas Carol", what is Scrooge's first name?|Ebenezer|Edward|Thomas|Horace
+  tl: Sa "A Christmas Carol", ano ang first name ni Scrooge?|Ebenezer|Edward|Thomas|Horace
+  zh: 《圣诞颂歌》里的吝啬鬼斯克鲁奇，名字叫什么？|埃比尼泽|爱德华|托马斯|霍勒斯
+Christmas|In the ballet "The Nutcracker", what does the nutcracker turn into?|A prince|A reindeer|A penguin|A giant mouse
+  tl: Sa ballet na "The Nutcracker", nagiging ano ang nutcracker?|Prinsipe|Reindeer|Penguin|Higanteng daga
+  zh: 芭蕾舞剧《胡桃夹子》里，胡桃夹子最后变成了什么？|王子|驯鹿|企鹅|大老鼠
+Christmas|In which country was the carol Silent Night first sung?|Austria|Germany|Switzerland|Norway
+  tl: Saang bansa unang kinanta ang "Silent Night"?|Austria|Germany|Switzerland|Norway
+  zh: 《平安夜》这首歌最早是在哪个国家唱响的？|奥地利|德国|瑞士|挪威
+Christmas|What snack do many kids leave out for Santa on Christmas Eve?|Milk and cookies|Lemonade and pie|Tea and toast|Orange juice and bread
+  tl: Ano'ng meryenda ang iniiwan ng maraming bata para kay Santa sa Christmas Eve?|Gatas at cookies|Lemonade at pie|Tsaa at toast|Orange juice at tinapay
+  zh: 平安夜，很多小朋友会给圣诞老人留什么夜宵？|牛奶和曲奇|柠檬水和派|茶和吐司|橙汁和面包
+Christmas|The Christmas Truce of 1914 happened during which war?|World War I|Crimean War|Korean War|Vietnam War
+  tl: Saang giyera nangyari ang Christmas Truce noong 1914?|World War I|Crimean War|Korean War|Vietnam War
+  zh: 1914年的“圣诞节停战”发生在哪场战争期间？|第一次世界大战|克里米亚战争|朝鲜战争|越南战争
+Christmas|In the 1964 Rudolph TV special, where do unwanted toys live?|Island of Misfit Toys|Candy Cane Island|Tinsel Island|Icicle Isle [US]
+  tl: Sa Rudolph TV special noong 1964, saan nakatira ang mga laruang walang may gusto?|Island of Misfit Toys|Candy Cane Island|Tinsel Island|Icicle Isle
+  zh: 1964年的鲁道夫电视特辑里，没人要的玩具都住在哪儿？|怪玩具岛|拐杖糖岛|亮片岛|冰柱岛
+Christmas|In the carol "Deck the Halls", what do we deck the halls with?|Boughs of holly|Bags of popcorn|Balls of yarn|Bowls of cherries
+  tl: Sa kantang "Deck the Halls", ano ang pandekorasyon sa halls?|Boughs of holly|Bags of popcorn|Balls of yarn|Bowls of cherries
+  zh: 圣诞歌《Deck the Halls》里，大家用什么来装饰大厅？|冬青枝|一袋袋爆米花|毛线球|一碗碗樱桃
+Christmas|What plant do people hang in a doorway so others can kiss under it?|Mistletoe|Holly|Poinsettia|Ivy
+  tl: Anong halaman ang isinasabit sa may pinto para mag-kiss ang mga nasa ilalim nito?|Mistletoe|Holly|Poinsettia|Ivy
+  zh: 圣诞节在门口挂上哪种植物，站在下面的人就可以接吻？|槲寄生|冬青|一品红|常春藤
+Christmas|In "Miracle on 34th Street", what is the name of the girl who doubts Santa?|Susan Walker|Emily Parker|Lucy Carter|Mary Ellen Hale [US]
+  tl: Sa "Miracle on 34th Street", sino ang batang babaeng hindi naniniwala kay Santa?|Susan Walker|Emily Parker|Lucy Carter|Mary Ellen Hale
+  zh: 《34街的奇迹》里，那个不信圣诞老人的小女孩叫什么？|苏珊·沃克|艾米丽·帕克|露西·卡特|玛丽·艾伦·黑尔
+Christmas|How many times does the song "Jingle Bells" mention Christmas?|0|1|4|12
+  tl: Ilang beses binanggit ang salitang "Christmas" sa kantang "Jingle Bells"?|0|1|4|12
+  zh: 《铃儿响叮当》的英文原版歌词里，“Christmas”出现了几次？|0|1|4|12
+Christmas|Rudolph first appeared in a 1939 giveaway book from what kind of business?|A department store|A toothpaste company|A zoo|A railroad
+  tl: Unang lumabas si Rudolph sa librong ipinamigay noong 1939. Anong negosyo ang namigay?|Department store|Kumpanya ng toothpaste|Zoo|Kumpanya ng tren
+  zh: 红鼻子驯鹿鲁道夫最早出现在1939年的一本免费赠书里，送书的是什么商家？|百货公司|牙膏公司|动物园|铁路公司
+Christmas|In the cartoon movie "Klaus", what is Jesper's job?|Mailman|Toymaker|Reindeer trainer|Baker
+  tl: Sa cartoon movie na "Klaus", ano ang trabaho ni Jesper?|Kartero|Gumagawa ng laruan|Trainer ng reindeer|Panadero
+  zh: 动画片《克劳斯：圣诞节的秘密》里，杰斯珀是干什么的？|邮递员|玩具匠|驯鹿教练|面包师
+Christmas|What do Dutch children leave out for Sinterklaas to fill with treats?|Shoes|Hats|Buckets|Pillowcases
+  tl: Ano ang iniiwan ng mga batang Dutch para lagyan ni Sinterklaas ng treats?|Sapatos|Sombrero|Balde|Punda ng unan
+  zh: 荷兰小朋友会把什么摆出来，等圣尼古拉斯往里面塞好吃的？|鞋子|帽子|水桶|枕套
+Christmas|The real Good King Wenceslas came from what is now which country?|Czech Republic|Scotland|Norway|Spain
+  tl: Totoong tao si Good King Wenceslas. Ano na ngayon ang tawag sa bansa niya?|Czech Republic|Scotland|Norway|Spain
+  zh: 圣诞歌里的“好国王温塞斯拉斯”真有其人，他的老家在今天的哪个国家？|捷克|苏格兰|挪威|西班牙
+Christmas|Who is the voice of the Grinch in the 2018 cartoon movie?|Benedict Cumberbatch|Jim Carrey|Will Ferrell|Steve Carell
+  tl: Sino ang boses ng Grinch sa cartoon movie noong 2018?|Benedict Cumberbatch|Jim Carrey|Will Ferrell|Steve Carell
+  zh: 2018年的动画电影里，格林奇是谁配的音？|本尼迪克特·康伯巴奇|金·凯瑞|威尔·法瑞尔|史蒂夫·卡瑞尔
+Christmas|In "The Nightmare Before Christmas", what do they call Santa?|Sandy Claws|Spooky Klaus|Mister Jingles|The Red Baron
+  tl: Sa "The Nightmare Before Christmas", ano ang tawag nila kay Santa?|Sandy Claws|Spooky Klaus|Mister Jingles|The Red Baron
+  zh: 《圣诞夜惊魂》的英文原版里，大家管圣诞老人叫什么？|Sandy Claws|Spooky Klaus|Mister Jingles|The Red Baron
+Christmas|What season is it in Australia on Christmas Day?|Summer|Winter|Spring|Fall
+  tl: Anong season sa Australia kapag Christmas Day?|Summer|Winter|Spring|Fall
+  zh: 圣诞节那天，澳大利亚是什么季节？|夏天|冬天|春天|秋天
+Christmas|What is the special Canadian postal code for letters to Santa?|H0H 0H0|S4N 7A5|X1M 2S5|N0R 7H1
+  tl: Ano ang special na postal code sa Canada para sa mga sulat kay Santa?|H0H 0H0|S4N 7A5|X1M 2S5|N0R 7H1
+  zh: 在加拿大给圣诞老人写信，专用邮编是什么？|H0H 0H0|S4N 7A5|X1M 2S5|N0R 7H1
+Christmas|What gift does the boy choose from Santa in "The Polar Express"?|A sleigh bell|A toy train|A golden ticket|A puppy
+  tl: Sa "The Polar Express", anong regalo ang hiningi ng batang lalaki kay Santa?|Sleigh bell|Toy train|Golden ticket|Tuta
+  zh: 《极地特快》里，小男孩向圣诞老人要了什么礼物？|雪橇上的铃铛|玩具火车|金色车票|小狗
+Christmas|What is the name of the skeleton who takes over Christmas in a 1993 movie?|Jack Skellington|Oogie Boogie|Victor Van Dort|Beetlejuice
+  tl: Sino ang skeleton na umagaw sa Pasko sa isang movie noong 1993?|Jack Skellington|Oogie Boogie|Victor Van Dort|Beetlejuice
+  zh: 1993年有部电影，一具骷髅抢着要办圣诞节。他叫什么？|Jack Skellington|Oogie Boogie|Victor Van Dort|Beetlejuice
+Christmas|Who plays Scott Calvin, the dad who turns into Santa, in "The Santa Clause"?|Tim Allen|Robin Williams|Steve Martin|Jim Carrey [US]
+  tl: Sa "The Santa Clause", sino ang gumanap na Scott Calvin, ang daddy na naging Santa?|Tim Allen|Robin Williams|Steve Martin|Jim Carrey
+  zh: 电影《The Santa Clause》里，老爸斯科特·卡尔文变成了圣诞老人。他是谁演的？|蒂姆·艾伦|罗宾·威廉姆斯|史蒂夫·马丁|金·凯瑞
+Christmas|Which singer had a huge holiday hit with "All I Want for Christmas Is You"?|Mariah Carey|Whitney Houston|Celine Dion|Christina Aguilera
+  tl: Sinong singer ang nagpasikat ng "All I Want for Christmas Is You"?|Mariah Carey|Whitney Houston|Celine Dion|Christina Aguilera
+  zh: 每到圣诞就满大街放的《All I Want for Christmas Is You》，是谁唱的？|玛丽亚·凯莉|惠特妮·休斯顿|席琳·迪翁|克里斯蒂娜·阿奎莱拉
+Christmas|In "Home Alone 2", which city does Kevin end up in by mistake?|New York|Chicago|Boston|Los Angeles
+  tl: Sa "Home Alone 2", saang city napadpad si Kevin dahil maling eroplano ang nasakyan niya?|New York|Chicago|Boston|Los Angeles
+  zh: 《小鬼当家2》里，凯文坐错飞机，跑到了哪座城市？|纽约|芝加哥|波士顿|洛杉矶
+Christmas|Where did the poinsettia plant originally come from?|Mexico|Spain|Greece|India
+  tl: Saang bansa originally galing ang halamang poinsettia?|Mexico|Spain|Greece|India
+  zh: 圣诞节常见的一品红，老家在哪儿？|墨西哥|西班牙|希腊|印度
+Christmas|In the song "Jingle Bells", how many horses pull the open sleigh?|1|2|4|8
+  tl: Sa kantang "Jingle Bells", ilang kabayo ang humihila sa sleigh?|1|2|4|8
+  zh: 《铃儿响叮当》的英文原版里，拉雪橇的马有几匹？|1|2|4|8
+Christmas|In the carol, which "Good King" looked out on the Feast of Stephen?|Wenceslas|Arthur|Richard|Edward
+  tl: Sa Christmas carol, sinong "Good King" ang dumungaw noong Feast of Stephen?|Wenceslas|Arthur|Richard|Edward
+  zh: 有首英文圣诞歌唱道，一位“好国王”在圣斯德望日向外张望。他是谁？|温塞斯拉斯|亚瑟|理查|爱德华
+Christmas|How many Masses do you have to wake up for to complete Simbang Gabi?|9|7|12|5 [PH]
+  tl: Ilang beses kang gigising nang maaga para makumpleto ang Simbang Gabi?|9|7|12|5
+  zh: 菲律宾的Simbang Gabi要早起望弥撒，一共要起几次才算全勤？|9|7|12|5
+Christmas|Which purple treat sold outside church in December is steamed in bamboo tubes?|Puto bumbong|Bibingka|Kutsinta|Palitaw [PH]
+  tl: Aling kulay purple na kakanin sa labas ng simbahan ang niluluto sa kawayan tuwing Pasko?|Puto bumbong|Bibingka|Kutsinta|Palitaw
+  zh: 菲律宾12月的教堂门口，有种用竹筒蒸的紫色小吃，叫什么？|Puto bumbong|Bibingka|Kutsinta|Palitaw
+Christmas|Which city holds the Giant Lantern Festival every December?|San Fernando, Pampanga|Vigan, Ilocos Sur|Lucena, Quezon|Legazpi, Albay [PH]
+  tl: Saang city ginaganap ang Giant Lantern Festival tuwing December?|San Fernando, Pampanga|Vigan, Ilocos Sur|Lucena, Quezon|Legazpi, Albay
+  zh: 菲律宾每年12月的“巨型灯笼节”在哪座城市举办？|邦板牙省圣费尔南多|南伊罗戈省维甘|奎松省卢塞纳|阿尔拜省黎牙实比
+Christmas|It's September 1. Which singer is suddenly peeking out of all the memes?|Jose Mari Chan|Gary Valenciano|Martin Nievera|Ogie Alcasid [PH]
+  tl: September 1 na! Sinong singer ang biglang sumisilip sa lahat ng memes?|Jose Mari Chan|Gary Valenciano|Martin Nievera|Ogie Alcasid
+  zh: 9月1日一到，哪位歌手会突然在菲律宾人的表情包里探头探脑？|Jose Mari Chan|Gary Valenciano|Martin Nievera|Ogie Alcasid
+Christmas|The tune of "Ang Pasko Ay Sumapit" came from an older carol in which language?|Cebuano|Ilocano|Kapampangan|Bikolano [PH]
+  tl: Galing sa mas lumang kanta ang tono ng "Ang Pasko Ay Sumapit". Anong wika ang kantang 'yon?|Cebuano|Ilocano|Kapampangan|Bikolano
+  zh: 菲律宾圣诞歌《Ang Pasko Ay Sumapit》的曲子，来自一首用什么语言唱的老歌？|宿务语|伊洛卡诺语|邦板牙语|比科尔语
+Christmas|If you give the carolers nothing, they sing "Thank you, thank you, ang ____ ninyo!"|babarat|babait|gaganda|sisipag [PH]
+  tl: 'Pag wala kang binigay sa nangangaroling: "Thank you, thank you, ang ____ ninyo!"|babarat|babait|gaganda|sisipag
+  zh: 在菲律宾，你要是一毛钱都不给报佳音的人，他们会唱：“Thank you, thank you, ang ____ ninyo!”|babarat|babait|gaganda|sisipag
+Christmas|Kids going caroling make their own tambourine out of wire and what?|Flattened bottle caps|Old coins|Seashells|Shirt buttons [PH]
+  tl: Ano ang tinutuhog ng mga bata sa alambre para may pangkalansing sa caroling?|Pinitpit na tansan|Lumang barya|Kabibe|Butones ng damit
+  zh: 菲律宾小朋友去报佳音，会用铁丝和什么自己做铃鼓？|压扁的瓶盖|旧硬币|贝壳|衬衫扣子
+Christmas|What color is the wax on the queso de bola at Noche Buena?|Red|Green|Blue|White [PH]
+  tl: Ano ang kulay ng balat ng queso de bola sa Noche Buena?|Pula|Green|Blue|Puti
+  zh: 菲律宾平安夜大餐上的queso de bola奶酪球，外面那层蜡是什么颜色？|红色|绿色|蓝色|白色
+Christmas|On which day do Filipinos traditionally play "Na-Niños Inocentes ka!" pranks?|December 28|December 8|November 1|January 6 [PH]
+  tl: Kailan ka dapat mag-ingat sa mga mangungutang, kasi baka ma-"Niños Inocentes" ka?|December 28|December 8|November 1|January 6
+  zh: 菲律宾人传统上在哪天整蛊别人，然后大喊“Na-Niños Inocentes ka!”？|12月28日|12月8日|11月1日|1月6日
+Christmas|"Misa de Gallo", the Spanish name for a Christmas Mass, is named after which animal?|Rooster|Donkey|Sheep|Camel
+  tl: "Misa de Gallo" ang tawag sa isang Misa tuwing Pasko. Anong hayop 'yung "gallo"?|Tandang|Asno|Tupa|Camel
+  zh: 有种圣诞弥撒，西班牙语叫“Misa de Gallo”。这名字里藏着哪种动物？|公鸡|驴|绵羊|骆驼
+Christmas|Filipinos call the midnight Christmas feast "Noche Buena". What does that mean in Spanish?|Good night|Full table|Holy star|Big family
+  tl: Kumakain tayo tuwing Noche Buena, pero ano talaga ang ibig sabihin n'on sa Spanish?|Magandang gabi|Punong mesa|Banal na bituin|Malaking pamilya
+  zh: 菲律宾人管圣诞午夜大餐叫“Noche Buena”。这在西班牙语里是什么意思？|美好的夜晚|满满一桌|神圣的星星|一大家子
+Christmas|Filipinos hang a star called a "parol" at Christmas. Its name comes from the Spanish word for what?|Lantern|Angel|Window|Snowflake
+  tl: Galing sa Spanish na "farol" ang pangalan ng parol natin. Ano ang "farol"?|Lampara|Anghel|Bintana|Snowflake
+  zh: 菲律宾人圣诞节会挂一种叫“parol”的星星。这个词来自西班牙语里的什么？|灯笼|天使|窗户|雪花

@@ -1,0 +1,42 @@
+Name something people do at Christmas.|Name something people do on a birthday.
+  tl: Ano'ng ginagawa ng mga tao kapag Pasko?|Ano'ng ginagawa ng mga tao kapag may birthday?
+  zh: 说一件大家过圣诞节会做的事。|说一件大家过生日会做的事。
+What would you leave out for Santa?|What would you leave out for the reindeer?
+  tl: Ano'ng iiwan mo para kay Santa sa Christmas Eve?|Ano'ng iiwan mo para sa mga reindeer sa Christmas Eve?
+  zh: 平安夜你会给圣诞老人留点什么？|平安夜你会给驯鹿留点什么？
+What does Santa do on December 26?|What does Santa do all summer?
+  tl: Ano'ng ginagawa ni Santa kapag December 26?|Ano'ng ginagawa ni Santa kapag summer?
+  zh: 12月26日圣诞老人在干什么？|整个夏天圣诞老人在干什么？
+What Christmas song gets stuck in your head?|What Christmas song is played too often?
+  tl: Saang Christmas song ka laging nala-LSS?|Saang Christmas song ka sawang-sawa na?
+  zh: 哪首圣诞歌会在你脑子里循环？|哪首圣诞歌到处都在放，听都听腻了？
+What would you hang on a Christmas tree?|What would you hang on your front door?
+  tl: Ano'ng isasabit mo sa Christmas tree?|Ano'ng isasabit mo sa pinto ng bahay?
+  zh: 你会在圣诞树上挂什么？|你会在家门口挂什么？
+What do the elves do for fun?|What do penguins do for fun?
+  tl: Ano'ng ginagawa ng mga elf for fun?|Ano'ng ginagawa ng mga penguin for fun?
+  zh: 圣诞小精灵平时玩什么？|企鹅平时玩什么？
+When should Christmas decorations go up?|When should you start buying Christmas gifts?
+  tl: Kailan dapat magsimulang mag-decorate para sa Pasko?|Kailan dapat magsimulang bumili ng regalo para sa Pasko?
+  zh: 什么时候该摆出圣诞装饰？|什么时候该开始买圣诞礼物？
+How many cookies does Santa eat in one night?|How many elves work at the North Pole?
+  tl: Ilang cookies ang nakakain ni Santa sa isang gabi?|Ilang elf ang nagtatrabaho sa North Pole?
+  zh: 圣诞老人一晚上吃几块饼干？|北极有几个小精灵在上班？
+What would you find in Santa's pockets?|What would you find in Santa's fridge?
+  tl: Ano'ng makikita sa bulsa ni Santa?|Ano'ng makikita sa ref ni Santa?
+  zh: 圣诞老人的口袋里有什么？|圣诞老人的冰箱里有什么？
+Name something you'd find in a Christmas stocking.|Name something you'd find in an Easter basket. [US]
+  tl: Magbigay ng bagay na makikita sa Christmas stocking.|Magbigay ng bagay na makikita sa Easter basket.
+  zh: 说一样圣诞袜里会有的东西。|说一样复活节篮子里会有的东西。
+What food must be on the table at noche buena?|What food must be on the table at a barangay fiesta? [PH]
+  tl: Anong handa ang hindi puwedeng mawala sa noche buena?|Anong handa ang hindi puwedeng mawala sa fiesta?
+  zh: 菲律宾人的平安夜大餐，桌上必须有什么？|菲律宾的社区节庆，桌上必须有什么？
+What do you hope to get in monito-monita?|What do you always end up getting in monito-monita? [PH]
+  tl: Ano'ng gusto mong matanggap sa monito-monita?|Ano'ng lagi mo na lang natatanggap sa monito-monita?
+  zh: 圣诞节抽签互送礼物，你希望收到什么？|圣诞节抽签互送礼物，你最后总是收到什么？
+How many pesos should a ninong give at Christmas?|How many pesos should you bring to a night market? [PH]
+  tl: Magkano ang dapat ibigay ng ninong sa Pasko?|Magkano ang dapat dalhin sa night market?
+  zh: 圣诞节干爹该给几比索红包？|逛夜市该带几比索？
+What tells you that it's Christmas season in the Philippines?|What tells you that there's a fiesta in the barangay? [PH]
+  tl: Paano mo malalamang Christmas season na sa Pilipinas?|Paano mo malalamang may fiesta sa barangay?
+  zh: 在菲律宾，看到什么就知道圣诞季到了？|在菲律宾，看到什么就知道社区要过节了？

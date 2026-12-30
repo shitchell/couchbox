@@ -1,0 +1,84 @@
+What would you put in a balikbayan box?|What pasalubong would you bring home from a beach trip? [PH]
+  tl: Ano'ng ilalagay mo sa balikbayan box?|Ano'ng iuuwi mong pasalubong galing sa beach?
+  zh: 往菲律宾老家寄一大箱东西，你会装什么？|从海边玩回来，你会给大家带什么手信？
+What do you always haggle over at the palengke?|What do you only buy early in the morning at the palengke? [PH]
+  tl: Ano'ng lagi mong tinatawaran sa palengke?|Ano'ng binibili mo lang sa palengke kapag maaga pa?
+  zh: 在菲律宾的菜市场，你买什么一定要砍价？|在菲律宾的菜市场，什么东西你只赶早去买？
+What's the best thing in halo-halo?|What could you leave out of halo-halo? [PH]
+  tl: Ano'ng pinakamasarap na sahog sa halo-halo?|Anong sahog sa halo-halo ang okay lang kahit wala?
+  zh: 菲律宾刨冰halo-halo里，最好吃的是什么料？|菲律宾刨冰halo-halo里，哪种料不放也行？
+What's the best sawsawan for fish balls?|What's the best sawsawan for green mango? [PH]
+  tl: Ano'ng pinakamasarap na sawsawan ng fishball?|Ano'ng pinakamasarap na sawsawan ng manggang hilaw?
+  zh: 炸鱼蛋蘸什么酱最好吃？|青芒果蘸什么酱最好吃？
+Which Filipino singer would you invite to your birthday?|Which Filipino singer would you want as a ninong or ninang? [PH]
+  tl: Sinong Pinoy singer ang iimbitahin mo sa birthday mo?|Sinong Pinoy singer ang gusto mong maging ninong o ninang?
+  zh: 你想请哪位菲律宾歌手来你的生日会？|你想认哪位菲律宾歌手当干爹或干妈？
+Where in the Philippines would you go for a long weekend?|Where in the Philippines would you live when you're old? [PH]
+  tl: Saan sa Pilipinas mo gustong mag-long weekend?|Saan sa Pilipinas mo gustong tumira pagtanda mo?
+  zh: 放小长假，你想去菲律宾哪儿玩？|老了以后，你想住在菲律宾哪儿？
+How many cups of rice can you finish at an unli-rice place?|How many lumpiang shanghai can you sneak before the party starts? [PH]
+  tl: Ilang cup ng kanin ang kaya mong ubusin sa unli-rice?|Ilang lumpiang shanghai ang kaya mong ipuslit bago magsimula ang party?
+  zh: 在米饭无限续的餐馆，你能吃几碗饭？|聚会还没开始，你能偷吃几根菲式小春卷？
+At what age should you stop getting aguinaldo?|At what age can you ride a jeepney by yourself? [PH]
+  tl: Anong edad dapat tumigil manghingi ng aguinaldo?|Anong edad puwede nang mag-jeep nang mag-isa?
+  zh: 到了几岁就不该再拿圣诞红包了？|到了几岁可以自己坐吉普尼？
+What's the best merienda when it's raining hard?|What's the best thing to eat after simbang gabi? [PH]
+  tl: Ano'ng masarap na merienda kapag malakas ang ulan?|Ano'ng masarap kainin pagkatapos ng simbang gabi?
+  zh: 下大雨的时候，下午茶点吃什么最好？|圣诞前去完黎明弥撒，吃什么最好？
+Which Filipino street food do you always buy?|Which Filipino street food takes guts to try? [PH]
+  tl: Anong street food ang lagi mong binibili?|Anong street food ang kailangan ng lakas ng loob?
+  zh: 哪种菲律宾街头小吃你见了就买？|哪种菲律宾街头小吃得有胆子才敢吃？
+What always happens in a teleserye?|What always happens at a family reunion? [PH]
+  tl: Ano'ng laging nangyayari sa teleserye?|Ano'ng laging nangyayari sa family reunion?
+  zh: 菲律宾肥皂剧里总会发生什么？|家族聚会上总会发生什么？
+Which creature from Filipino stories would be great at basketball?|Which creature from Filipino stories would scare you the most? [PH]
+  tl: Sinong engkanto o halimaw sa kuwentong Pinoy ang magaling mag-basketball?|Sinong engkanto o halimaw sa kuwentong Pinoy ang pinakanakakatakot?
+  zh: 菲律宾传说里的哪种妖怪打篮球会很厉害？|菲律宾传说里的哪种妖怪最让你害怕？
+What would you use a tabo for on a desert island?|What would you use a kaldero for on a desert island? [PH]
+  tl: Ano'ng gagawin mo sa tabo kung nasa desert island ka?|Ano'ng gagawin mo sa kaldero kung nasa desert island ka?
+  zh: 在荒岛上，你会拿一个水瓢干什么？|在荒岛上，你会拿一口饭锅干什么？
+What did you always buy at the school canteen?|What was always in your baon? [PH]
+  tl: Ano'ng lagi mong binibili noon sa canteen ng school?|Ano'ng lagi mong baon noon sa school?
+  zh: 上学时你在小卖部总买什么？|上学时你自己带的饭里总有什么？
+What do you always order at Jollibee?|What do you always look for at a kiddie party? [PH]
+  tl: Ano'ng lagi mong ino-order sa Jollibee?|Ano'ng lagi mong hinahanap sa kiddie party?
+  zh: 去快乐蜂你总会点什么？|去小朋友的生日派对，你总会找什么？
+What Filipino food would you cook for a foreign guest?|What Filipino food would you dare a foreign guest to try? [PH]
+  tl: Anong pagkaing Pinoy ang iluluto mo para sa bisitang foreigner?|Anong pagkaing Pinoy ang ido-dare mong tikman ng bisitang foreigner?
+  zh: 招待外国客人，你会做哪道菲律宾菜？|想考验外国客人的胆量，你会让TA尝哪道菲律宾菜？
+What ulam can you cook without any help?|What ulam does nobody cook better than Lola? [PH]
+  tl: Anong ulam ang kaya mong lutuin nang walang tulong?|Anong ulam ang pinakamasarap kapag si Lola ang nagluto?
+  zh: 哪道下饭菜你能自己一个人搞定？|哪道下饭菜谁做都比不上奶奶？
+What fruit tree would you want in your yard?|What fruit tastes best with salt or bagoong? [PH]
+  tl: Anong prutas ang gusto mong may puno sa bakuran mo?|Anong prutas ang masarap isawsaw sa asin o bagoong?
+  zh: 你想在院子里种什么果树？|什么水果蘸盐或虾酱最好吃？
+What chichirya would you bring on a long bus ride?|What chichirya makes your fingers the messiest? [PH]
+  tl: Anong chichirya ang babaunin mo sa mahabang biyahe sa bus?|Anong chichirya ang pinakamadikit sa daliri?
+  zh: 坐长途大巴，你会带什么膨化零食？|什么膨化零食吃完手指最脏？
+How many hours could you last on a bus to the province?|How many hours could you last at a videoke party? [PH]
+  tl: Ilang oras ang kaya mo sa bus pauwi ng probinsya?|Ilang oras ang kaya mo sa videoke party?
+  zh: 坐大巴回乡下，你能撑几个小时？|在卡拉OK聚会上，你能撑几个小时？
+What larong kalye are you best at?|What larong kalye makes you the most tired? [PH]
+  tl: Sa anong larong kalye ka pinakamagaling?|Sa anong larong kalye ka pinakanapapagod?
+  zh: 哪种街头游戏你玩得最好？|哪种街头游戏最累人？
+What do you see on the wall in many Filipino homes?|What do you see around the driver in many jeepneys? [PH]
+  tl: Ano'ng madalas mong makita sa dingding ng bahay ng Pinoy?|Ano'ng madalas mong makita sa paligid ng driver ng jeep?
+  zh: 很多菲律宾人家的墙上会有什么？|很多吉普尼的驾驶座周围会有什么？
+What do you buy at the sari-sari store with 20 pesos?|What do you buy at the sari-sari store when there's no ulam? [PH]
+  tl: Ano'ng binibili mo sa sari-sari store kapag 20 pesos lang ang pera mo?|Ano'ng binibili mo sa sari-sari store kapag walang ulam?
+  zh: 揣着20比索去街角小卖店，你买什么？|家里没菜下饭了，去街角小卖店你买什么？
+Where would you take a balikbayan first?|Where would you film the big romantic scene of a teleserye? [PH; PG]
+  tl: Saan mo unang ipapasyal ang balikbayan?|Saan mo isu-shoot ang kilig scene ng teleserye?
+  zh: 海外菲律宾人回国，你第一站带TA去哪儿？|拍菲律宾肥皂剧的浪漫大戏，你会选在哪儿？
+Which famous Filipino would you want on your basketball team?|Which famous Filipino would you want as your bodyguard? [PH]
+  tl: Sinong sikat na Pinoy ang gusto mong ka-team sa basketball?|Sinong sikat na Pinoy ang gusto mong maging bodyguard?
+  zh: 你想让哪位菲律宾名人加入你的篮球队？|你想让哪位菲律宾名人当你的保镖？
+What would you name your own jeepney?|What would you name your own sari-sari store? [PH]
+  tl: Ano'ng ipapangalan mo sa sarili mong jeep?|Ano'ng ipapangalan mo sa sarili mong sari-sari store?
+  zh: 你会给自己的吉普尼起什么名字？|你会给自己的街角小卖店起什么名字？
+What kakanin could you finish all by yourself?|What kakanin looks the hardest to make? [PH]
+  tl: Anong kakanin ang kaya mong ubusin nang mag-isa?|Anong kakanin ang mukhang pinakamahirap gawin?
+  zh: 哪种菲律宾米糕你能一个人全吃光？|哪种菲律宾米糕看起来最难做？
+What's a very Filipino nickname for an uncle?|What's a very Filipino name for a dog? [PH]
+  tl: Ano'ng pinaka-Pinoy na nickname ng tito?|Ano'ng pinaka-Pinoy na pangalan ng aso?
+  zh: 菲律宾人会给叔叔起什么特别地道的外号？|菲律宾人会给狗起什么特别地道的名字？

@@ -8,7 +8,6 @@ How many hours of sleep do you need?|Ilang oras ng tulog ang kailangan mo?|Ilang
 What's a chore you hate?|Anong gawaing-bahay ang ayaw na ayaw mo?|Anong gawaing-bahay ang okay lang naman sa 'yo?
 Name a famous person you'd invite to dinner.|Sinong sikat ang gusto mong makasama sa dinner?|Sinong sikat ang gusto mong maging presidente?
 What's something you'd say to a dog?|Ano'ng sinasabi mo kapag may kaharap kang aso?|Ano'ng sinasabi mo kapag may kaharap kang baby?
-Name something people do at Christmas.|Ano'ng ginagawa ng mga tao kapag Pasko?|Ano'ng ginagawa ng mga tao kapag may birthday?
 What's a good name for a cat?|Ano'ng magandang pangalan para sa pusa?|Ano'ng magandang pangalan para sa bangka?
 What's something you'd bring to the beach?|Ano'ng dadalhin mo sa beach?|Ano'ng dadalhin mo sa camping?
 What's the worst thing to step on barefoot?|Ano'ng pinakaayaw mong matapakan nang nakapaa?|Ano'ng pinakaayaw mong maupuan?
@@ -36,7 +35,6 @@ How many pairs of shoes should a person own?|Ilang pares ng sapatos ang sapat na
 What's something that's better when it's cold?|Ano'ng mas masarap kapag malamig?|Ano'ng mas masarap kapag kinabukasan na?
 What would a ghost do in your house?|Ano'ng gagawin ng multo sa bahay mo?|Ano'ng gagawin ng raccoon sa bahay mo?
 Name something you'd find in a hotel room.|Magbigay ng bagay na makikita sa hotel room.|Magbigay ng bagay na palihim na inuuwi ng mga tao galing sa hotel.
-What's the best thing about winter?|Ano'ng pinakamasaya sa winter?|Ano'ng pinakamasaya sa pagiging bata?
 What's something you'd whisper?|Ano'ng sinasabi mo nang pabulong?|Ano'ng sinasabi mo nang pasigaw?
 Name something you'd find in a kitchen drawer.|Magbigay ng bagay na makikita sa drawer sa kusina.|Magbigay ng bagay na makikita sa drawer ng toolbox.
 What's the first thing you do when you get home?|Ano'ng una mong ginagawa pag-uwi mo sa bahay?|Ano'ng una mong ginagawa pagpasok mo sa hotel room?
@@ -46,7 +44,6 @@ Name something always found in a car's glovebox.|Magbigay ng bagay na laging nas
 What's a good thing to keep in a junk drawer?|Ano'ng magandang itabi sa drawer ng mga abubot?|Ano'ng magandang itabi sa school bag?
 Name a noise a house makes at night.|Magbigay ng tunog na maririnig sa bahay kapag gabi.|Magbigay ng tunog na maririnig sa tent kapag gabi.
 What's the best spot in the house for a nap?|Saan sa bahay pinakamasarap umidlip?|Saan sa kotse pinakamasarap umidlip?
-What do people store in the attic?|Ano'ng karaniwang nakatambak sa attic?|Ano'ng karaniwang nakatambak sa garahe?
 Name a thing you'd find on a front porch.|Magbigay ng bagay na makikita sa terrace.|Magbigay ng bagay na makikita sa picnic table.
 What's a good thing to hang on a wall?|Ano'ng magandang isabit sa dingding?|Ano'ng magandang idikit sa ref?
 What would you grab if the house was flooding?|Ano'ng dadamputin mo kung binabaha ang bahay?|Ano'ng dadamputin mo kung nakawala ang aso?
@@ -56,7 +53,6 @@ How many beds would your dream house have?|Ilan ang kama sa dream house mo?|Ilan
 Name a piece of furniture you'd want in a den.|Anong furniture ang gusto mo sa sala?|Anong furniture ang gusto mo sa treehouse?
 Name something you'd keep on a bedside table.|Magbigay ng bagay na ilalagay mo sa bedside table.|Magbigay ng bagay na ilalagay mo sa dining table.
 What's the best room for a sleepover?|Saang parte ng bahay masarap mag-sleepover?|Saang parte ng bahay masarap tumambay kapag umuulan?
-What's a sound a washing machine makes?|Ano'ng tunog ng washing machine?|Ano'ng tunog ng dishwasher?
 Name something that squeaks in a house.|Magbigay ng bagay na lumalangitngit sa bahay.|Magbigay ng bagay na lumalangitngit sa playground.
 What's the first thing you notice at your front door?|Ano'ng una mong napapansin sa pinto ng bahay mo?|Ano'ng una mong napapansin sa hotel room?
 Name something you'd find in a laundry room.|Magbigay ng bagay na makikita sa laundry room.|Magbigay ng bagay na makikita sa cabinet sa banyo.
@@ -66,7 +62,6 @@ How many chairs are around your dinner table?|Ilan ang upuan sa dining table mo?
 Name a rule your house has.|Magbigay ng isang rule sa bahay mo.|Magbigay ng isang rule sa school mo.
 Name a plant you can keep indoors.|Magbigay ng halaman na puwede sa loob ng bahay.|Magbigay ng halaman na puwedeng itanim sa garden.
 What's a good thing to keep in the car for emergencies?|Ano'ng magandang itabi sa kotse para sa emergency?|Ano'ng magandang itabi sa locker sa school?
-What's your favorite thing to do on a deck?|Ano'ng paborito mong gawin sa deck ng bahay?|Ano'ng paborito mong gawin sa bangka?
 Name a food that's fun to eat with your hands.|Anong pagkain ang masarap kainin nang nakakamay?|Anong pagkain ang masarap kainin nang nakatinidor?
 What's a good topping for pancakes?|Ano'ng masarap ilagay sa ibabaw ng pancake?|Ano'ng masarap ilagay sa ibabaw ng baked potato?
 What's the best thing to dip fries in?|Ano'ng pinakamasarap na sawsawan ng fries?|Ano'ng pinakamasarap na sawsawan ng chicken nuggets?
@@ -77,7 +72,6 @@ Name something you'd eat with a spoon.|Anong pagkain ang kinakain mo nang nakaku
 What's a food that tastes great cold?|Anong pagkain ang masarap kapag malamig?|Anong pagkain ang masarap kapag mainit-init pa?
 What's the best birthday cake flavor?|Ano'ng pinakamasarap na flavor ng birthday cake?|Ano'ng pinakamasarap na flavor ng pie?
 Name a cheese that goes on a sandwich.|Anong cheese ang masarap sa sandwich?|Anong cheese ang masarap sa pizza?
-Name a food you'd bring to a picnic.|Anong pagkain ang dadalhin mo sa picnic?|Anong pagkain ang dadalhin mo sa bake sale?
 What's a good lunchbox treat?|Ano'ng masarap na dessert na pambaon?|Ano'ng masarap na sandwich na pambaon?
 Name a bread that's good for toast.|Anong tinapay ang masarap i-toast?|Anong tinapay ang masarap isawsaw sa soup?
 What's a good thing to add to pancake batter?|Ano'ng masarap ihalo sa pancake mix?|Ano'ng masarap ihalo sa chili con carne?
@@ -117,7 +111,6 @@ What's a snack you loved after school?|Ano'ng paborito mong meryenda dati pag-uw
 What's something you collected as a kid?|Ano'ng kinokolekta mo noong bata ka?|Ano'ng palihim mong itinatago noong bata ka?
 What's a book you read a hundred times?|Anong libro ang paulit-ulit mong binabasa dati?|Anong laruan ang ilang oras mong nilalaro dati?
 What's a lullaby you remember?|Anong kantang pampatulog ang naaalala mo pa?|Anong nakakatawang kanta ang kinakanta mo sa kotse dati?
-What's something you did on a rainy day as a kid?|Ano'ng ginagawa mo kapag umuulan noong bata ka?|Ano'ng ginagawa mo kapag may snow noong bata ka?
 What's a playground toy?|Magbigay ng nilalaro ng mga bata sa playground.|Magbigay ng nilalaro ng mga bata habang naliligo.
 What's a fun thing to do at a sleepover?|Ano'ng masayang gawin kapag may sleepover?|Ano'ng masayang gawin kapag may birthday party?
 What's a candy you traded at school?|Anong candy ang pinakikipagpalit mo sa mga kaklase mo dati?|Anong sticker ang pinakikipagpalit mo sa mga kaklase mo dati?
@@ -140,7 +133,6 @@ What's a fun way to spend a Saturday?|Ano'ng masayang gawin kapag Sabado?|Ano'ng
 What's a good thing to say when you lose a game?|Ano'ng magandang sabihin kapag natalo ka sa laro?|Ano'ng magandang sabihin kapag nanalo ka sa laro?
 What's something you'd never eat for breakfast?|Ano'ng hinding-hindi mo kakainin sa almusal?|Ano'ng hinding-hindi mo kakainin sa tanghalian?
 What's a color that makes you happy?|Anong kulay ang nagpapasaya sa 'yo?|Anong kulay ang nagpapaantok sa 'yo?
-What's your favorite thing about autumn?|Ano'ng pinakagusto mo kapag autumn?|Ano'ng pinakagusto mo kapag spring?
 What's the best gift you ever got as a kid?|Ano'ng pinakamagandang regalong natanggap mo noong bata ka?|Ano'ng pinakamagandang regalong naibigay mo noong bata ka?
 What would you do with a free afternoon?|Ano'ng gagawin mo kung libre ka buong hapon?|Ano'ng gagawin mo kung libre ka buong weekend?
 What would you do if you could fly for a day?|Ano'ng gagawin mo kung kaya mong lumipad nang isang araw?|Ano'ng gagawin mo kung invisible ka nang isang araw?
@@ -189,7 +181,6 @@ What's the coziest thing in the world?|Ano'ng pinakamasarap yakapin sa buong mun
 What should be taught in every school?|Ano'ng dapat ituro sa lahat ng school?|Ano'ng natutunan mo nang walang nagtuturo?
 What's the best age to be?|Ano'ng pinakamasayang edad?|Ano'ng tamang edad para magka-phone?
 What's the best room in a house?|Anong parte ng bahay ang pinakamaganda?|Anong parte ng bahay ang pinakamabilis dumumi ulit?
-What's a perfect temperature outside?|Ano ang perfect na temperature sa labas?|Ano ang ibibigay mong score sa luto mo, out of 100?
 What's the hardest instrument to play?|Anong instrument ang pinakamahirap tugtugin?|Anong instrument ang nakakainis kung tinutugtog ng kapitbahay?
 What's the best way to eat a potato?|Ano'ng pinakamasarap na luto sa patatas?|Ano'ng pinakamasarap na luto sa itlog?
 What's the most useless thing in your house?|Ano'ng pinakawalang-silbing gamit sa bahay n'yo?|Ano'ng pinakalumang gamit sa bahay n'yo?
@@ -216,24 +207,11 @@ What's a little thing you're thankful for?|Anong maliit na bagay ang ipinagpapas
 On a scale of 1 to 10, how messy is your room?|Mula 1 hanggang 10, gaano kagulo ang kuwarto mo?|Mula 1 hanggang 10, gaano kaganda ang boses mo sa kantahan?
 How many times a day do you laugh?|Ilang beses kang tumatawa sa isang araw?|Ilang beses mong binubuksan ang ref sa isang araw?
 How many minutes can you sit perfectly still?|Ilang minuto mong kayang hindi gumalaw?|Ilang minuto mong kayang magtago ng sikreto?
-What Thanksgiving food would you fight for?|Anong pagkain sa Thanksgiving ang ipaglalaban mo?|Anong pagkain sa Thanksgiving ang okay lang kahit wala?
-What's the best part of Thanksgiving?|Ano'ng pinakamasaya sa Thanksgiving?|Ano'ng pinakamasaya kapag walang pasok dahil sa snow?
-What Halloween candy do you hope for?|Anong Halloween candy ang inaabangan mo?|Anong Halloween candy ang lagi mong ipinapalit sa iba?
 What's an easy last-minute Halloween costume?|Ano'ng madaling Halloween costume kapag biglaan?|Ano'ng nakakatawang Halloween costume para sa aso?
 Name something you'd see on Halloween night.|Magbigay ng bagay na makikita sa gabi ng Halloween.|Magbigay ng bagay na makikita sa lumang attic.
-What would you leave out for Santa?|Ano'ng iiwan mo para kay Santa sa Christmas Eve?|Ano'ng iiwan mo para sa mga reindeer sa Christmas Eve?
-What does Santa do on December 26?|Ano'ng ginagawa ni Santa kapag December 26?|Ano'ng ginagawa ni Santa kapag summer?
 What's the hardest gift to wrap?|Anong regalo ang pinakamahirap balutin?|Anong regalo ang pinakamahirap itago?
-What Christmas song gets stuck in your head?|Saang Christmas song ka laging nala-LSS?|Saang Christmas song ka sawang-sawa na?
-What would you hang on a Christmas tree?|Ano'ng isasabit mo sa Christmas tree?|Ano'ng isasabit mo sa pinto ng bahay?
-What do the elves do for fun?|Ano'ng ginagawa ng mga elf for fun?|Ano'ng ginagawa ng mga penguin for fun?
-When should Christmas decorations go up?|Kailan dapat magsimulang mag-decorate para sa Pasko?|Kailan dapat magsimulang bumili ng regalo para sa Pasko?
-How many cookies does Santa eat in one night?|Ilang cookies ang nakakain ni Santa sa isang gabi?|Ilang elf ang nagtatrabaho sa North Pole?
-What would you find in Santa's pockets?|Ano'ng makikita sa bulsa ni Santa?|Ano'ng makikita sa ref ni Santa?
-Name something you'd find in a Christmas stocking.|Magbigay ng bagay na makikita sa Christmas stocking.|Magbigay ng bagay na makikita sa Easter basket.
 What New Year's resolution never lasts?|Anong New Year's resolution ang hindi tumatagal?|Anong good habit ang mahirap simulan?
 How do you like to spend New Year's Eve?|Paano mo gustong i-celebrate ang New Year's Eve?|Paano mo gustong i-celebrate ang birthday mo?
-What does everybody bring to a Fourth of July cookout?|Ano'ng laging dala ng mga tao sa Fourth of July cookout?|Ano'ng laging dala ng mga tao sa potluck?
 What's a sweet Valentine's Day gift?|Ano'ng sweet na regalo para sa Valentine's Day?|Ano'ng sweet na regalo para sa Mother's Day?
 What's a good place to hide an Easter egg?|Saan magandang magtago ng Easter egg?|Saan magandang magtago kapag naglalaro ng taguan?
 What's a harmless April Fools' prank?|Ano'ng magandang prank sa April Fools' na walang masasaktan?|Ano'ng ginagawa ng mga bata kapag walang nakatingin?
@@ -273,13 +251,11 @@ Name something that looks better from far away.|Magbigay ng bagay na mas maganda
 What's a good reason to wake somebody up?|Ano'ng magandang dahilan para manggising ng tao?|Ano'ng magandang dahilan para tumawag sa kaibigan nang hatinggabi?
 What's the best superhero gadget?|Ano'ng pinakaastig na gadget ng superhero?|Ano'ng pinakaastig na gadget ng spy?
 What fairy tale character would be a fun neighbor?|Sinong fairy tale character ang masayang maging kapitbahay?|Sinong fairy tale character ang mahirap maging roommate?
-What would you order at a diner at midnight?|Ano'ng oorderin mo sa diner nang hatinggabi?|Ano'ng oorderin mo para sa breakfast in bed?
 Name a place where you have to be very quiet.|Magbigay ng lugar na dapat sobrang tahimik ka.|Magbigay ng lugar na sobrang tagal kang maghihintay.
 What country would you most like to visit for the food?|Anong bansa ang gusto mong puntahan para sa pagkain?|Anong bansa ang gusto mong puntahan para sa magagandang view?
 What's the first thing you pack for a trip?|Ano'ng una mong iniimpake kapag may trip?|Ano'ng lagi mong nakakalimutang iimpake kapag may trip?
 Name something you'd see at an airport.|Magbigay ng bagay na makikita sa airport.|Magbigay ng bagay na makikita sa istasyon ng tren.
 Name something you'd find in a classroom.|Magbigay ng bagay na makikita sa classroom.|Magbigay ng bagay na makikita sa office.
-How many countries would you like to visit?|Ilang bansa ang gusto mong puntahan?|Ilang US states na ang napuntahan mo?
 What time should school start in the morning?|Anong oras dapat ang simula ng klase sa umaga?|Anong oras mo gustong gumising kapag Sabado?
 How many hours is too long for a car ride?|Ilang oras na biyahe sa kotse ang sobrang tagal na?|Ilang oras na trabaho sa isang araw ang tamang-tama lang?
 Name a city with a famous landmark.|Magbigay ng city na may sikat na landmark.|Magbigay ng city na gusto mong tirhan nang isang buwan.
@@ -292,10 +268,8 @@ Name a job where you wear a uniform.|Magbigay ng trabahong naka-uniform.|Magbiga
 What's something you'd find on a teacher's desk?|Ano'ng makikita sa mesa ng teacher?|Ano'ng makikita sa backpack ng bata?
 What's the best field trip for a class?|Saan pinakamasayang mag-field trip ang isang klase?|Saan pinakamasayang pumunta kapag umuulan sa bakasyon?
 How many students make a good class size?|Ilang estudyante ang tamang-tama para sa isang klase?|Ilang tao ang tamang-tama para sa isang dinner party?
-What's a good temperature for a perfect vacation day?|Anong temperature ang perfect para sa araw ng bakasyon?|Anong temperature ang perfect para sa loob ng bahay?
 Name something you'd find at a hardware store.|Magbigay ng bagay na mabibili sa hardware.|Magbigay ng bagay na mabibili sa tindahan ng pang-arts and crafts.
 What would you ask a tour guide in Paris?|Ano'ng itatanong mo sa tour guide sa Paris?|Ano'ng itatanong mo sa tour guide sa Egypt?
-What's the best vacation spot in the summer?|Saan pinakamasarap magbakasyon kapag summer?|Saan pinakamasarap magbakasyon kapag winter?
 Name something you'd find on a cruise ship.|Magbigay ng bagay na makikita sa cruise ship.|Magbigay ng bagay na makikita sa malaking resort.
 How many suitcases do you need for a week away?|Ilang maleta ang kailangan mo para sa isang linggong bakasyon?|Ilang bag ng grocery ang kaya mong buhatin nang sabay-sabay?
 Name something a pilot needs to do their job.|Magbigay ng bagay na kailangan ng piloto sa trabaho niya.|Magbigay ng bagay na kailangan ng kapitan ng barko sa trabaho niya.
@@ -304,7 +278,6 @@ Name a landmark you'd like to see in person.|Magbigay ng landmark na gusto mong 
 What's the best number?|Ano'ng pinakamagandang number?|Anong number ang ilalagay mo sa jersey mo?
 What's the oldest age you would date?|Ilang taon ang pinakamatandang ide-date mo?|Ilang taon na ang lolo at lola mo?
 How old would you like to live to be?|Hanggang ilang taon mo gustong mabuhay?|Ilang taon pabalik ang gusto mong i-time travel?
-How many times a week should a school serve pizza?|Ilang beses sa isang linggo dapat may pizza sa school?|Ilang araw sa isang linggo dapat may recess sa labas?
 What homemade thing would sell best at a roadside stand?|Anong gawang-bahay ang siguradong mabenta sa tabi ng kalsada?|Anong gawang-bahay ang siguradong mabenta sa bake sale ng school?
 Name a place you'd go on a first trip to New York.|Magbigay ng lugar na pupuntahan mo sa unang trip mo sa New York.|Magbigay ng lugar na pupuntahan mo sa unang trip mo sa London.
 What's the most exciting way to get around on vacation?|Ano'ng pinaka-exciting na sakyan kapag nagbabakasyon?|Ano'ng pinaka-relaxing na sakyan kapag nagbabakasyon?
@@ -322,8 +295,6 @@ What's the best room in a school?|Ano'ng pinakamagandang kuwarto sa school?|Ano'
 Name something washed up or lying around on a beach.|Magbigay ng bagay na inanod o nakakalat sa beach.|Magbigay ng bagay na makikita sa gubat.
 What's the longest you'd wait in line for a ride?|Gaano katagal mo kayang pumila para sa isang ride?|Gaano katagal mo kayang maghintay ng mesa sa restaurant?
 What would be the coolest thing to see from a plane?|Ano'ng pinaka-astig na puwedeng matanaw mula sa eroplano?|Ano'ng pinaka-astig na puwedeng matanaw mula sa barko?
-Name a state you'd like to drive through.|Saang state sa US mo gustong mag-road trip?|Saang state sa US masarap ang pagkain?
-What's something you'd see at a theme park?|Ano'ng makikita mo sa theme park?|Ano'ng makikita mo sa perya?
 What's a good job for someone who loves talking?|Anong trabaho ang bagay sa taong madaldal?|Anong trabaho ang bagay sa taong mahilig sa hayop?
 What's a fun thing to do in a hotel?|Ano'ng masayang gawin sa hotel?|Ano'ng masayang gawin sa bahay ng lolo't lola?
 Name something you'd keep in your desk drawer.|Magbigay ng bagay na itatabi mo sa drawer ng desk mo.|Magbigay ng bagay na itatabi mo sa glove compartment ng kotse mo.
@@ -336,7 +307,6 @@ What's the perfect number of days for a vacation?|Ilang araw dapat ang perfect n
 Name a place where you'd never want to get lost.|Saang lugar mo pinakaayaw maligaw?|Saang lugar masayang maligaw?
 Name something you'd use to find your way somewhere.|Ano'ng ginagamit mo para malaman kung saan ang daan?|Ano'ng ginagamit mo para malaman kung anong oras na?
 What's the best thing to do at a rest stop?|Ano'ng pinakamagandang gawin kapag nag-stopover sa biyahe?|Ano'ng pinakamagandang gawin kapag may maikling break?
-How much should a really good souvenir cost, in dollars?|Mga ilang dollars dapat ang magandang souvenir?|Mga ilang dollars dapat ang magandang birthday card?
 What's a great place to hold a family reunion?|Saan magandang ganapin ang family reunion?|Saan magandang ganapin ang school dance?
 Name something you'd see on a road trip billboard.|Magbigay ng makikita mo sa billboard kapag nagro-road trip.|Magbigay ng makikita mo sa bulletin board ng school.
 What's the best smell in a new city?|Ano'ng pinakamasarap na amoy kapag nasa bagong lugar ka?|Ano'ng pinakamasarap na amoy kapag nasa canteen ka ng school?
@@ -345,7 +315,6 @@ What language would you like to learn?|Anong language ang gusto mong matutunan?|
 Name something a firefighter carries.|Ano'ng madalas bitbit ng bumbero?|Ano'ng madalas bitbit ng construction worker?
 Name something you'd find in a doctor's waiting room.|Magbigay ng bagay na makikita sa waiting room ng doktor.|Magbigay ng bagay na makikita sa barberya.
 What would be your dream job title?|Ano'ng job title ang pangarap mo?|Ano'ng superhero name ang gusto mo?
-Which season is best for a road trip?|Anong season pinakamasarap mag-road trip?|Anong season pinakamahirap pumasok sa school?
 How many floors should a dream hotel have?|Ilang floor dapat ang dream hotel mo?|Ilang kuwarto dapat ang dream house mo?
 Name a way to get across a river.|Magbigay ng paraan para makatawid sa ilog.|Magbigay ng paraan para makaakyat sa tuktok ng bundok.
 What's something you'd buy at a gas station?|Ano'ng bibilhin mo sa gas station?|Ano'ng bibilhin mo sa airport?
@@ -357,11 +326,8 @@ How many keys do you carry around?|Ilang susi ang lagi mong dala?|Ilang baso o m
 Name something that could make a school day better.|Ano'ng magpapasaya sa araw mo sa school?|Ano'ng magpapasaya sa mahabang flight mo?
 What would you give a talk about to a class of kids?|Tungkol saan ang talk mo sa klase ng mga bata?|Tungkol saan ang museum na itatayo mo?
 Name a job you could do in your pajamas.|Anong trabaho ang puwedeng gawin nang naka-pajama?|Anong trabaho ang siguradong nakakadumi?
-Name something you'd find at a ski lodge.|Magbigay ng bagay na makikita sa ski lodge.|Magbigay ng bagay na makikita sa campsite sa bundok.
 Name a school supply you loved getting new.|Anong school supply ang gustong-gusto mo kapag bago?|Anong school supply ang laging nauubos?
 What's a good thing to do while stuck in traffic?|Ano'ng magandang gawin habang naiipit sa traffic?|Ano'ng magandang gawin habang naghihintay ng bus?
-How many miles would you happily walk on vacation?|Ilang miles ang kaya mong lakarin kapag bakasyon?|Ilang laps sa pool ang kaya mong languyin?
-Name something a mail carrier sees every day.|Ano'ng nakikita ng kartero araw-araw?|Ano'ng nakikita ng school bus driver araw-araw?
 What's the best thing to see at an aquarium?|Ano'ng pinakamagandang makita sa aquarium?|Ano'ng pinakamagandang makita kapag nag-snorkeling?
 What country would you like to live in for a year?|Anong bansa ang gusto mong tirahan nang isang taon?|Anong bansa ang halos hindi mo kilala?
 Name something a farmer does before breakfast.|Ano'ng ginagawa ng magsasaka bago mag-almusal?|Ano'ng ginagawa ng panadero bago sumikat ang araw?
@@ -381,11 +347,9 @@ Name something you'd find in a lighthouse.|Magbigay ng bagay na makikita sa loob
 What's a great thing to do at recess?|Ano'ng masayang gawin kapag recess?|Ano'ng masayang gawin kapag may ihaw-ihaw ang pamilya?
 What would you want your office window to look out on?|Ano'ng gusto mong view sa bintana ng office mo?|Ano'ng gusto mong view sa bintana ng kuwarto mo?
 Name a vehicle you'd love to drive for a day.|Anong sasakyan ang gusto mong i-drive nang isang araw?|Anong sasakyan ang matatakot kang i-drive?
-Name a food you'd try in Italy.|Anong pagkain ang titikman mo sa Italy?|Anong pagkain ang titikman mo sa perya?
 How many times have you moved homes?|Ilang beses ka nang lumipat ng bahay?|Ilang school na ang napasukan mo?
 What's the funniest thing a boss could ban at work?|Ano'ng pinakanakakatawang puwedeng ipagbawal ng boss sa trabaho?|Ano'ng pinakanakakatawang puwedeng i-require ng school?
 Name a place with really long lines.|Magbigay ng lugar na laging mahaba ang pila.|Magbigay ng lugar na laging masakit upuan ang mga silya.
-What's something you'd find in a ranger station?|Magbigay ng bagay na makikita sa ranger station.|Magbigay ng bagay na makikita sa fire station.
 Name something you'd want in an emergency kit for a trip.|Ano'ng gusto mong nasa emergency kit kapag may biyahe?|Ano'ng gusto mong nasa bag mo kung ma-stranded ka sa isla?
 What's a good number of friends to travel with?|Ilang kaibigan ang sakto para sa isang trip?|Ilang tao ang sakto para sa isang board game?
 Name something a librarian says a lot.|Ano'ng laging sinasabi ng librarian?|Ano'ng laging sinasabi ng coach?
@@ -398,38 +362,6 @@ What's a good thing to shout from a mountaintop?|Ano'ng masarap isigaw sa tuktok
 Name something you'd see in a parade in your town.|Magbigay ng makikita mo sa parada sa bayan mo.|Magbigay ng makikita mo sa talent show sa school.
 What place in outer space would you like to visit?|Saan sa outer space mo gustong pumunta?|Saan sa ilalim ng dagat mo gustong pumunta?
 What's a place you loved going to as a kid?|Saan mo gustong-gustong pumunta noong bata ka?|Saan mo ipapasyal ang bisitang galing sa malayo?
-What would you put in a balikbayan box?|Ano'ng ilalagay mo sa balikbayan box?|Ano'ng iuuwi mong pasalubong galing sa beach?
-What do you always haggle over at the palengke?|Ano'ng lagi mong tinatawaran sa palengke?|Ano'ng binibili mo lang sa palengke kapag maaga pa?
-What's the best thing in halo-halo?|Ano'ng pinakamasarap na sahog sa halo-halo?|Anong sahog sa halo-halo ang okay lang kahit wala?
-What food must be on the table at noche buena?|Anong handa ang hindi puwedeng mawala sa noche buena?|Anong handa ang hindi puwedeng mawala sa fiesta?
-What do you hope to get in monito-monita?|Ano'ng gusto mong matanggap sa monito-monita?|Ano'ng lagi mo na lang natatanggap sa monito-monita?
-What's the best sawsawan for fish balls?|Ano'ng pinakamasarap na sawsawan ng fishball?|Ano'ng pinakamasarap na sawsawan ng manggang hilaw?
-Which Filipino singer would you invite to your birthday?|Sinong Pinoy singer ang iimbitahin mo sa birthday mo?|Sinong Pinoy singer ang gusto mong maging ninong o ninang?
-Where in the Philippines would you go for a long weekend?|Saan sa Pilipinas mo gustong mag-long weekend?|Saan sa Pilipinas mo gustong tumira pagtanda mo?
-How many cups of rice can you finish at an unli-rice place?|Ilang cup ng kanin ang kaya mong ubusin sa unli-rice?|Ilang lumpiang shanghai ang kaya mong ipuslit bago magsimula ang party?
-How many pesos should a ninong give at Christmas?|Magkano ang dapat ibigay ng ninong sa Pasko?|Magkano ang dapat dalhin sa night market?
-At what age should you stop getting aguinaldo?|Anong edad dapat tumigil manghingi ng aguinaldo?|Anong edad puwede nang mag-jeep nang mag-isa?
-What's the best merienda when it's raining hard?|Ano'ng masarap na merienda kapag malakas ang ulan?|Ano'ng masarap kainin pagkatapos ng simbang gabi?
-Which Filipino street food do you always buy?|Anong street food ang lagi mong binibili?|Anong street food ang kailangan ng lakas ng loob?
-What always happens in a teleserye?|Ano'ng laging nangyayari sa teleserye?|Ano'ng laging nangyayari sa family reunion?
-Which creature from Filipino stories would be great at basketball?|Sinong engkanto o halimaw sa kuwentong Pinoy ang magaling mag-basketball?|Sinong engkanto o halimaw sa kuwentong Pinoy ang pinakanakakatakot?
-What would you use a tabo for on a desert island?|Ano'ng gagawin mo sa tabo kung nasa desert island ka?|Ano'ng gagawin mo sa kaldero kung nasa desert island ka?
-What did you always buy at the school canteen?|Ano'ng lagi mong binibili noon sa canteen ng school?|Ano'ng lagi mong baon noon sa school?
-What do you always order at Jollibee?|Ano'ng lagi mong ino-order sa Jollibee?|Ano'ng lagi mong hinahanap sa kiddie party?
-What Filipino food would you cook for a foreign guest?|Anong pagkaing Pinoy ang iluluto mo para sa bisitang foreigner?|Anong pagkaing Pinoy ang ido-dare mong tikman ng bisitang foreigner?
-What ulam can you cook without any help?|Anong ulam ang kaya mong lutuin nang walang tulong?|Anong ulam ang pinakamasarap kapag si Lola ang nagluto?
-What fruit tree would you want in your yard?|Anong prutas ang gusto mong may puno sa bakuran mo?|Anong prutas ang masarap isawsaw sa asin o bagoong?
-What chichirya would you bring on a long bus ride?|Anong chichirya ang babaunin mo sa mahabang biyahe sa bus?|Anong chichirya ang pinakamadikit sa daliri?
-How many hours could you last on a bus to the province?|Ilang oras ang kaya mo sa bus pauwi ng probinsya?|Ilang oras ang kaya mo sa videoke party?
-What tells you that it's Christmas season in the Philippines?|Paano mo malalamang Christmas season na sa Pilipinas?|Paano mo malalamang may fiesta sa barangay?
-What larong kalye are you best at?|Sa anong larong kalye ka pinakamagaling?|Sa anong larong kalye ka pinakanapapagod?
-What do you see on the wall in many Filipino homes?|Ano'ng madalas mong makita sa dingding ng bahay ng Pinoy?|Ano'ng madalas mong makita sa paligid ng driver ng jeep?
-What do you buy at the sari-sari store with 20 pesos?|Ano'ng binibili mo sa sari-sari store kapag 20 pesos lang ang pera mo?|Ano'ng binibili mo sa sari-sari store kapag walang ulam?
-Where would you take a balikbayan first?|Saan mo unang ipapasyal ang balikbayan?|Saan mo isu-shoot ang kilig scene ng teleserye?
-Which famous Filipino would you want on your basketball team?|Sinong sikat na Pinoy ang gusto mong ka-team sa basketball?|Sinong sikat na Pinoy ang gusto mong maging bodyguard?
-What would you name your own jeepney?|Ano'ng ipapangalan mo sa sarili mong jeep?|Ano'ng ipapangalan mo sa sarili mong sari-sari store?
-What kakanin could you finish all by yourself?|Anong kakanin ang kaya mong ubusin nang mag-isa?|Anong kakanin ang mukhang pinakamahirap gawin?
-What's a very Filipino nickname for an uncle?|Ano'ng pinaka-Pinoy na nickname ng tito?|Ano'ng pinaka-Pinoy na pangalan ng aso?
 What song do you always sing at karaoke?|Anong kanta ang lagi mong kinakanta sa videoke?|Anong kanta ang dapat i-ban sa videoke?
 What do you reach for first when the power goes out?|Ano'ng una mong hinahanap kapag nag-brownout?|Ano'ng una mong hinahanap paggising mo?
 What do aunts and uncles always ask you at family parties?|Ano'ng laging tinatanong sa 'yo ng mga tito at tita sa party?|Ano'ng laging tinatanong sa 'yo ng tsismosong kapitbahay?

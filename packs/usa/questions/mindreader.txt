@@ -1,0 +1,87 @@
+Fun & Free Time|How {P} would spend a snow day|Building a snowman|Under a blanket|Baking something|Working anyway [US]
+  tl: Kung walang pasok dahil sa snow, ano'ng gagawin ni {P}?|Gagawa ng snowman|Magkukumot lang|Magbe-bake|Magtatrabaho pa rin
+  zh: 下大雪出不了门，{P}会怎么过|堆雪人|窝在被子里|烤点好吃的|照样干活
+Travel|{P}'s favorite road trip snack|Beef jerky|Trail mix|Gas station candy|A giant bag of chips to share [US]
+  tl: Ano ang paboritong baon ni {P} sa road trip?|Beef jerky|Trail mix|Candy galing sa gas station|Higanteng chips na pang-share
+  zh: 自驾路上，{P}最爱吃什么|牛肉干|混合坚果|加油站买的糖|一大包薯片，大家分
+Habits & Quirks|{P} and coats|Zips up before stepping outside|Forgets it's cold until the car|Wears one, but never zipped|Asks someone else to zip it [US]
+  tl: Kapag malamig at kailangang mag-jacket, ano'ng ginagawa ni {P}?|Isinasara ang zipper bago lumabas|Nasa kotse na bago maalalang malamig|Naka-jacket, pero laging bukas ang zipper|Nagpapasara ng zipper sa iba
+  zh: 天冷了，{P}和外套的关系是|出门前就拉好拉链|上了车才想起来冷|穿是穿了，从来不拉|让别人帮忙拉拉链
+Habits & Quirks|Self-checkout says "unexpected item." {P}|Calmly waits for help|Argues with the machine|Lifts everything and restarts|Switches to another lane [US]
+  tl: Ayaw gumana ng self-checkout kay {P}. Ano'ng gagawin niya?|Kalmadong maghihintay ng tutulong|Makikipagtalo sa machine|Aalisin lahat at uulit sa simula|Lilipat sa ibang pila
+  zh: 自助收银提示“物品异常”，{P}会|淡定等店员来|跟机器吵架|全拿起来重扫|换一台机器
+Food|If {P} could only eat one cuisine forever|Italian|Mexican|Chinese or Thai|Good old American [US]
+  tl: Kung isang klase ng pagkain na lang habambuhay, ano'ng pipiliin ni {P}?|Italian|Mexican|Chinese o Thai|Pagkaing American
+  zh: 一辈子只能吃一种菜系，{P}会选|意大利菜|墨西哥菜|中餐或泰国菜|地道的美式家常菜
+Food|The holiday food {P} waits for all year|The turkey or main dish|The sides|The pie|The leftovers [US]
+  tl: Anong handa ang hinihintay ni {P} buong taon?|Turkey o main dish|Mga side dish|Pie|Mga tira kinabukasan
+  zh: {P}一年到头最盼着哪样节日大餐|火鸡之类的主菜|配菜|派|第二天的剩菜
+Favorites|{P}'s favorite season|Spring|Summer|Fall|Winter [US]
+  tl: Ano ang paboritong season ni {P}?|Spring|Summer|Fall|Winter
+  zh: {P}最喜欢哪个季节|春天|夏天|秋天|冬天
+Favorites|{P}'s favorite kind of weekend outing|The zoo|A farmers market|The library|A yard sale treasure hunt [US]
+  tl: Saan gustong mamasyal ni {P} kapag weekend?|Sa zoo|Sa farmers market|Sa library|Sa mga garage sale, baka may jackpot
+  zh: 周末出门，{P}最喜欢去哪儿？|动物园|农贸市集|图书馆|去旧货摊淘宝
+Holidays|The Thanksgiving dish {P} volunteers to bring|Rolls from the bakery|A pie nobody asked for|Green bean casserole|The cooler full of drinks [US]
+  tl: Ano ang dadalhin ni {P} sa Thanksgiving dinner?|Tinapay galing sa bakery|Pie na wala namang humingi|Green bean casserole|Cooler na puno ng inumin
+  zh: 感恩节聚餐，{P}会主动带什么？|面包店买的小餐包|一个没人点的派|焗烤四季豆|装满饮料的冰桶
+Holidays|{P}'s favorite part of the Fourth of July|The fireworks|The hot dogs|The parade|The first swim of the year [US]
+  tl: Ano ang paborito ni {P} sa Fourth of July?|Fireworks|Hot dog|Parade|Unang swimming ng taon
+  zh: 美国国庆节，{P}最喜欢什么？|烟花|热狗|游行|今年第一次下水游泳
+Holidays|The Easter basket {P} would fill|Chocolate eggs|Jelly beans|Something with a big bow|Whatever is left in the pantry [US]
+  tl: Ano ang ilalagay ni {P} sa Easter basket?|Chocolate eggs|Jelly beans|Kahit ano, basta may malaking ribbon|Kung ano'ng natira sa kusina
+  zh: {P}会往复活节篮子里装什么？|巧克力蛋|软糖豆|系着大蝴蝶结的东西|柜子里剩什么装什么
+Holidays|{P}'s favorite Halloween candy|Chocolate bars|Gummy worms|Peanut butter cups|Those tiny boxes of raisins [US]
+  tl: Ano ang paboritong Halloween candy ni {P}?|Chocolate bar|Gummy worms|Peanut butter cups|'Yung maliliit na kahon ng raisins
+  zh: {P}最喜欢哪种万圣节糖果？|巧克力棒|虫虫软糖|花生酱巧克力杯|那种小盒葡萄干
+Holidays|{P}'s Thanksgiving nap spot|The recliner|The couch|Under the dining table|Anywhere near the pie [US]
+  tl: Saan umiidlip si {P} pagkatapos ng Thanksgiving dinner?|Sa recliner|Sa sofa|Sa ilalim ng mesa|Kahit saan, basta malapit sa pie
+  zh: 感恩节吃撑了，{P}会在哪儿打盹？|躺椅上|沙发上|餐桌底下|离派近的任何地方
+Holidays|On the day after Thanksgiving, {P} is|Shopping before sunrise|Eating leftovers for breakfast|Watching a parade replay|Still asleep at noon [US]
+  tl: Kinabukasan ng Thanksgiving, ano'ng ginagawa ni {P}?|Nagsa-shopping na, madilim pa|Tirang handa ang almusal|Nanonood ng replay ng parade|Tulog pa rin kahit tanghali na
+  zh: 感恩节第二天，{P}在干嘛？|天没亮就去抢购|拿剩菜当早餐|看游行重播|中午了还在睡
+Holidays|{P}'s most likely holiday disaster|Burning the rolls|Losing track of the gifts|Forgetting the cranberry sauce|Hiding in the pantry [US]
+  tl: Ano ang malamang na palpak ni {P} sa holidays?|Masusunog ang tinapay|Hindi na mahahanap ang mga regalo|Makakalimutan ang cranberry sauce|Magtatago sa pantry
+  zh: 过节时{P}最可能闯什么祸？|把面包烤糊|礼物放哪儿全忘了|忘了做蔓越莓酱|躲进储藏室不出来
+Holidays|The holiday {P} would celebrate on the moon|Halloween|Thanksgiving|Somebody's birthday|All of them at once [US]
+  tl: Kung nasa buwan si {P}, ano ang ise-celebrate niya roon?|Halloween|Thanksgiving|Birthday ng kahit sino|Lahat, sabay-sabay
+  zh: {P}会在月球上过什么节？|万圣节|感恩节|某个人的生日|所有节日一起过
+Holidays|Which Halloween candy {P} trades away|Anything sour|Anything with coconut|Licorice|None. Hands off [US]
+  tl: Anong Halloween candy ang ipinapalit ni {P} sa iba?|Kahit anong maasim|Kahit anong may niyog|Licorice|Wala. Bawal hawakan ang candy niya!
+  zh: {P}会把哪种万圣节糖换给别人？|酸的|椰子味的|甘草糖|一颗都不换，别碰
+Holidays|{P}'s job at Thanksgiving|Cooking|Setting the table|Taste testing|Starting the nap [US]
+  tl: Ano ang trabaho ni {P} sa Thanksgiving?|Tagaluto|Taga-ayos ng mesa|Tagatikim|Unang iidlip
+  zh: 感恩节那天，{P}负责什么？|做饭|摆餐具|试吃|带头打盹
+Holidays|How early {P} is ready for holiday music|All year round|The day after Halloween|After Thanksgiving|December 24, at most [US]
+  tl: Para kay {P}, kailan puwede na ang Christmas songs?|Buong taon|Pagkatapos na pagkatapos ng Halloween|Pagkatapos ng Thanksgiving|December 24 na, wala nang mas maaga
+  zh: 多早放圣诞歌，{P}能接受？|一年四季都行|万圣节第二天|感恩节之后|最早12月24日
+Holidays|{P} and an ugly holiday sweater|Has several|Wears it for the photo|Only if it lights up|What do you mean, ugly? [US]
+  tl: Ano ang masasabi ni {P} sa ugly Christmas sweater?|Marami siya niyan|Isusuot niya para sa picture|Puwede, basta umiilaw|Ano'ng ugly diyan?
+  zh: 说到丑丑的圣诞毛衣，{P}会？|有好几件|拍照时才穿|会发光的才穿|什么意思，哪里丑了？
+Holidays|{P} finds a rock-hard jelly bean from last spring|Eats it anyway|Tosses it|Saves it as a relic|Offers it to a friend [US]
+  tl: May jelly bean na parang bato na, last Easter pa. Ano'ng gagawin ni {P}?|Kakainin pa rin|Itatapon|Itatago na parang antique|Iaalok sa kaibigan
+  zh: {P}翻出一颗去年春天的软糖，硬得像石头，会？|照吃不误|扔掉|当文物收藏|请朋友吃
+Holidays|Carving pumpkins, {P} makes|A classic toothy grin|A detailed masterpiece|A lopsided surprise|A big mess, then gives up [US]
+  tl: Umuukit si {P} ng mukha sa pumpkin. Ano'ng kinalabasan?|Classic na ngiting may malalaking ngipin|Detalyadong masterpiece|Tabingi, surprise!|Kalat lang, tapos sumuko na
+  zh: {P}刻的南瓜灯是什么样的？|经典的龇牙笑脸|精雕细琢的杰作|歪歪扭扭的惊喜|弄得一团糟，然后放弃
+Holidays|The turkey is running two hours late. {P}|Puts out appetizers|Keeps peeking in the oven|Starts a card game|Eats pie first [US]
+  tl: Dalawang oras pang hihintayin ang turkey! Ano'ng gagawin ni {P}?|Maglalabas ng pampagana|Silip nang silip sa oven|Mag-aayang magbaraha|Uunahin ang pie
+  zh: 火鸡要晚两小时才能好，{P}会？|先端点小吃出来|不停去看烤箱|张罗大家打牌|先吃派
+Holidays|Trick-or-treat candy rules: {P} will|Ration it for months|Trade for favorites|Eat it all in one night|Collect a parent tax [US]
+  tl: Ano'ng ginagawa ni {P} sa candy galing sa trick-or-treat?|Tinitipid nang ilang buwan|Ipinapalit sa mga paborito niya|Inuubos sa isang gabi|Naniningil ng "tax" bilang magulang
+  zh: 万圣节要来的糖，{P}会怎么处理？|省着吃好几个月|拿去换自己爱吃的|一晚上吃光|收一笔“家长税”
+Holidays|The gift exchange has one great prize. {P}|Steals it without mercy|Lets someone else enjoy it|Plots a clever trade|Ends up with a candle [US]
+  tl: Isa lang ang magandang regalo sa exchange gift. Ano'ng gagawin ni {P}?|Aagawin, walang awa-awa|Hahayaang iba ang mag-enjoy|Magpaplano ng matalinong palitan|Kandila ang maiuuwi
+  zh: 交换礼物时有一件超级大奖，{P}会？|毫不留情地抢过来|让给别人开心|盘算一次妙招交换|最后抱回一根蜡烛
+Holidays|The holiday {P} would make twice a year|Christmas|Halloween|Thanksgiving|Their own birthday [US]
+  tl: Kung si {P} ang masusunod, anong okasyon ang dalawang beses sa isang taon?|Pasko|Halloween|Thanksgiving|Sariling birthday
+  zh: {P}想让哪个节一年过两次？|圣诞节|万圣节|感恩节|自己的生日
+Holidays|The first snow arrives. {P} will|Rush outside|Make hot cocoa|Take photos from the window|Start counting days to spring [US]
+  tl: Unang snow ng taon! Ano'ng gagawin ni {P}?|Tatakbo sa labas|Gagawa ng hot cocoa|Magpi-picture mula sa bintana|Magbibilang na ng araw hanggang spring
+  zh: 今年第一场雪来了，{P}会？|冲出门去|煮热可可|隔着窗户拍照|开始数日子盼春天
+Brave or Chicken?|Facing a big pile of leaves, {P}|Dives in headfirst|Jumps in with a big yell|Tests the depth with one foot|Stands at the edge and admires it [US]
+  tl: May malaking tambak ng tuyong dahon. Ano'ng gagawin ni {P}?|Magda-dive, una ang ulo|Tatalon habang sumisigaw|Isang paa muna, titingnan kung malalim|Tatayo lang sa gilid, gandang-ganda
+  zh: 面前有一大堆落叶，{P}会？|一头扎进去|大喊一声跳进去|先伸一只脚试试深浅|站在旁边欣赏
+If They Were a...|If {P} were a month of the year|Cozy December|Fresh April|Sizzling July|Spooky October [US]
+  tl: Kung buwan ng taon si {P}, alin siya?|December, ang sarap magkumot|April, fresh na fresh|July, sobrang init|October, puro multo
+  zh: 如果{P}是一个月份，会是？|温馨的12月|清新的4月|火辣的7月|阴森森的10月

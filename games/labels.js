@@ -59,10 +59,16 @@ exports.ratings = () => {
   return RATINGS.filter(r => there.has(r));
 };
 exports.of = text => known.get(text) || NONE;
+// Which pack a question came with (pools.js), or undefined: it's ours.
+const packs = new Map();
+exports.belongs = (text, pack) => packs.set(text, pack);
+exports.packOf = text => packs.get(text);
+// A line to [, what's before its label, the label]
+exports.split = line => /^(.*?)(?:\s*\[([^[\]]+)\])?$/.exec(line);
 // A pool written as lines. read: one line without its label to an item. key: an item to its question's text.
 exports.lines = (text, read = x => x, key = x => x) =>
   text.split('\n').map(line => {
-    const [, rest, label] = /^(.*?)(?:\s*\[([^[\]]+)\])?$/.exec(line),
+    const [, rest, label] = exports.split(line),
       item = read(rest);
     exports.mark(key(item), label);
     return item;

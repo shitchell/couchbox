@@ -10,23 +10,13 @@ const fs = require('fs'),
   path = require('path');
 const LANGUAGES = { en: 'English', tl: 'Taglish', zh: '简体中文' };
 
-// The pools: file, an item to the text that identifies it, and an item (or its translation) to all its texts, in one order.
-// answers: every way to write the right answer, for refusing fakes that happen to be true.
-const itself = x => x;
-const POOLS = {
-  trivia: { file: 'trivia-questions', key: x => x.q, texts: x => [x.q, x.a, ...x.wrong] },
-  mindreader: { file: 'mindreader-questions', key: x => x.q, texts: x => [x.q, ...x.opts] },
-  fib: { file: 'fib-facts', key: x => x.q, texts: x => [x.q, x.a, ...x.decoys], answers: x => [x.a, ...x.alts] },
-  oddone: { file: 'oddone-questions', key: x => x[0], texts: itself },
-  comeback: { file: 'comeback-prompts', key: itself, texts: x => [x] },
-  doodle: { file: 'doodle-prompts', key: itself, texts: x => [x], answers: x => [x] }, // Doodle Telephone's too
-};
+const { POOLS, translations } = require('./pools');
 const words = {}; // language -> {ui: {English: translation}, pools: {pool: {question: its translation}}}
 for (const lang of Object.keys(LANGUAGES).filter(l => l !== 'en')) {
   const pools = {};
   for (const [name, { file }] of Object.entries(POOLS)) {
     const f = path.join(__dirname, 'lang', lang, file + '.js');
-    pools[name] = fs.existsSync(f) ? require(f) : {}; // a language can do without some
+    pools[name] = Object.assign(fs.existsSync(f) ? require(f) : {}, translations(name, lang)); // a language can do without some
   }
   words[lang] = { ui: require('./lang/' + lang), pools };
 }

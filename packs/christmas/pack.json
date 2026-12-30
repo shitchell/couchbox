@@ -1,0 +1,7 @@
+{
+  "name": "Christmas",
+  "about": "From September to January",
+  "kit": 1,
+  "on": "time.month >= 9 || time.month == 1",
+  "share": 0
+}

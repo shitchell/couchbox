@@ -74,6 +74,7 @@ exports.ABOUT = {
   'tv.lang': 'its language',
   'time.hour': 'on the server’s clock, 0 to 23',
   'time.day': 'mon, tue, wed, thu, fri, sat or sun',
+  'time.month': '1 to 12',
   'questions.ratings': 'which ratings there are questions for, such as ["G", "PG", "PG-13"]',
   'game.id': 'the game that’s on, also while its results are up, or null',
 };
@@ -101,7 +102,11 @@ function look(c, game, room, options, packs) {
         return tvLang({ settings: room, host: c.host });
       },
     },
-    time: { hour: now.getHours(), day: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][now.getDay()] },
+    time: {
+      hour: now.getHours(),
+      month: now.getMonth() + 1,
+      day: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][now.getDay()],
+    },
     questions: { ratings: labels.ratings() },
     game: { id: game || (c.g && S.gameId) || null },
   };
@@ -283,7 +288,7 @@ exports.forms = (c, scope, { about } = decide(c, gameOf(scope))) => {
     const at = scope + '.' + key,
       { value, there, shown, fixed, can, rule } = about[at];
     if (!there || !shown) return [];
-    const under = /^(room|options)\.\w+$/.test(def.when),
+    const under = /^(room|options|packs)\.\w+$/.test(def.when),
       why = fixed && (rule.why || say('Set by this server'));
     return { key, ...(under && { under }), ...draw(def, value, { can, fixed, why, of: at }) };
   });
