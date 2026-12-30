@@ -51,6 +51,7 @@ const jobs = [
     'battle',
     'dash',
     'draw-move',
+    'battle-skill',
     'themes',
     'net',
     'units',

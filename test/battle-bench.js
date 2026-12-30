@@ -86,7 +86,8 @@ function wetPart(g) {
   return n / Math.ceil(SIZE / 13);
 }
 // A whole battle between bots of one skill. Returns who won, as a place in the order, and how it went.
-function battle(n, opt, skill = 0.6) {
+// Or between different ones: as(i) is {brain, skill} for the i-th player, lines what's drawn, placed(g) is called when all are there.
+function battle(n, opt, skill = 0.6, { as = () => ({}), lines, placed } = {}) {
   const w = world(n, opt),
     { g, c } = w,
     b = {
@@ -115,6 +116,7 @@ function battle(n, opt, skill = 0.6) {
       if (g.coffee && g.coffee.times > parts.length) parts.push(wetPart(g));
     };
   let first = null,
+    told = !placed,
     refused = 0,
     turns = 0,
     seq = 0;
@@ -123,21 +125,30 @@ function battle(n, opt, skill = 0.6) {
     if (g.ink) count(false);
     if (w.over || !g.who) continue;
     if (g.phase === 'turn' && first === null) first = g.t.id;
+    if (g.phase === 'turn' && !told) {
+      told = true;
+      placed(g);
+    }
     if (g.phase === 'turn' && seq !== g.n) {
       seq = g.n;
       turns++;
     }
     for (const p of w.ps) {
       b.v = G.phone(c, p);
-      const key = brain.asks(b);
+      const who = as(w.all.indexOf(p)),
+        mind = who.brain || brain,
+        key = mind.asks(b);
+      b.skill = who.skill || skill;
       if (!key) continue;
-      const [from, to] = brain.delay(b),
+      const [from, to] = mind.delay(b),
         id = key + p.id;
       due[id] = due[id] || w.secs() + from + Math.random() * (to - from);
       if (w.secs() < due[id]) continue;
       delete due[id];
       b.tries = asked[key + p.id] = (asked[key + p.id] || 0) + 1;
-      if (G.action(c, p, brain.answer(b).a)) refused++;
+      if (lines && g.phase === 'draw') {
+        if (lines.length && G.action(c, p, { line: lines.shift() })) refused++;
+      } else if (G.action(c, p, mind.answer(b).a)) refused++;
       count(true);
     }
   }
