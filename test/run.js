@@ -117,6 +117,7 @@ const jobs = [
           'profile-ui',
           'move-ui',
           'webapp',
+          'modal-center',
           'modal-scroll',
           'bar-fits',
           'bar-menu',
