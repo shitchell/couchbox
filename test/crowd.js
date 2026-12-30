@@ -39,12 +39,9 @@ run(async cleanup => {
     if (!done) {
       crowd.forEach((c, k) => {
         if ((i + k) % 9) return;
-        const { stick, swipe, tap, bet: _b, shop: _s, ...v } = c.view;
-        play({ v, name: c.me.name, send: c.say });
-        const a = Math.random() * 6.28;
-        if (stick) c.say({ t: 'j', x: Math.cos(a), y: Math.sin(a) });
-        if (swipe) c.say({ t: 'j', x: 0, y: Math.random() < 0.5 ? 1 : -1 });
-        if (tap && Math.random() < 0.3) c.say({ t: 'j', tap: 1, k: tap.key, ms: 200 + k * 30 });
+        play.answers({ v: c.view, name: c.me.name, send: c.say });
+        // Not all of them at once, or equally quick
+        play.thumbs({ v: c.view, send: m => c.say(m.ms ? { ...m, ms: 200 + k * 30 } : m) }, 500);
       });
       for (let f = 0; f < 6; f++) r.frame(0.033);
       if (phase === 'setup') crowd[0].act({ go: 1 });

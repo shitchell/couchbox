@@ -1,1 +1,1 @@
-{ "name": "Playground", "about": "Running and catching", "kit": 1, "games": ["catch", "frog"] }
+{ "name": "Playground", "about": "Running and catching", "version": "1.0", "games": ["catch", "frog"] }

@@ -3,7 +3,13 @@
 
 // A row of choices, each {v, label, sub: what it does, on, confirm: ask this first}. pick(choice, its button) is called with a tapped one.
 function choices(o, list, pick) {
-  var row = el('div', 'picks' + (o.many ? ' many' : ''));
+  // Four short ones, such as Off, On, Lots and Only, fit next to each other.
+  var four =
+      list.length === 4 &&
+      list.every(function (x) {
+        return !x.sub && x.label.length < 9;
+      }),
+    row = el('div', 'picks' + (o.many ? ' many' : four ? ' four' : ''));
   row.setAttribute('role', 'group');
   row.setAttribute('aria-label', o.label);
   list.forEach(function (x) {
@@ -106,3 +112,21 @@ function optionForm(o, send, name) {
   if (!o.label && !o.sub) return form;
   return put(el('div', 'choice'), o.label ? el('b', '', o.label) : null, o.sub ? el('small', '', o.sub) : null, form);
 }
+
+CONTROLS.picks = {
+  form: function (m, list, v) {
+    list.forEach(function (o) {
+      put(
+        m,
+        optionForm(
+          o,
+          function (value) {
+            act({ set: o.key, v: value });
+          },
+          v.title
+        )
+      );
+    });
+    if (v.note) put(m, el('p', '', v.note)); // below them, not under the title
+  },
+};

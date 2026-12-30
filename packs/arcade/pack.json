@@ -1,1 +1,1 @@
-{ "name": "Arcade", "about": "Quick thumbs", "kit": 1, "games": ["snake", "maze", "blast"] }
+{ "name": "Arcade", "about": "Quick thumbs", "version": "1.0", "games": ["snake", "maze"] }

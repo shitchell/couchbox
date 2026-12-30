@@ -1,1 +1,1 @@
-{ "name": "Farm", "about": "For small children", "kit": 1, "on": "room.level == 'G'", "games": ["farm", "hop"] }
+{ "name": "Farm", "about": "For small children", "version": "1.0", "on": "room.level == 'G'", "games": ["farm", "hop"] }

@@ -79,12 +79,13 @@ These leave on Ctrl-C. All bots leave after 10 minutes alone. `--claude` needs t
 
 - Each TV gets its own room and code, so several groups can play at once. Your points, icon and history stay on your phone and come with you.
 - To bring them to another phone or browser: tap your name, then **Settings** and **Move my player**. It shows a code to type there.
-- Not every game is on the menu at first: **More games**, on top of the host's menu, has those for small children. **Settings**, **Packs** switches groups of games on and off for your room.
+- Not every game is on the menu at first: **More games**, on top of the host's menu, has those for small children. **Settings**, **Packs** switches groups of games on and off for your room. Those with questions can also be **Lots** or **Only**.
 - Children playing, or only grown-ups? The host says so under **Settings**, **Suitable for**. It decides which questions come up and which typed words are hidden. For the phone a small child holds, tap the name and then **Child lock**: hold the lock for 3 seconds and let go to open it.
 - On a server with https, phones can install it: **Settings**, **Install Couchbox**. On an iPhone the app starts empty and asks for such a code; on Android you're the same player right away.
 - Made for home networks. Read [the notes](docs/NOTES.md#before-putting-it-on-a-public-server) before putting it on the internet.
 - Pin Drop uses OpenStreetMap, Wikimedia Commons and a free IP location lookup, which also guesses players' countries for better questions. Everything else works offline.
 - Works in TV browsers as old as Chrome 47.
+- Your own questions or games: [docs/PACKS.md](docs/PACKS.md).
 - How it's put together, tests, and adding a game: [docs/NOTES.md](docs/NOTES.md).
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Photos are credited in the game when shown.

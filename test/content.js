@@ -7,7 +7,7 @@ const css = require('../css'),
   { games } = require('../games'),
   { DEFAULTS } = require('../games/every-game'),
   { norm } = require('../games/lib'),
-  { POOLS } = require('../games/say'),
+  { POOLS, choices, misfit, questions } = require('../games/pools'),
   brains = require('../bots/brains');
 const publicFiles = fs.readdirSync(path.join(ROOT, 'public'));
 const file = f => fs.readFileSync(path.join(ROOT, 'public', f), 'utf8');
@@ -49,11 +49,12 @@ assert.equal(
 written.forEach(text =>
   assert.deepEqual(raw(text), [], 'use a variable from public/vars.css, or say in a comment on that line why not')
 );
-const packs = fs.readdirSync(path.join(ROOT, 'packs'));
+const packs = fs.readdirSync(path.join(ROOT, 'packs')),
+  missing = []; // what a new game still needs, all of it at once
 for (const [id, g] of Object.entries(games)) {
   for (const part of ['name', 'color', 'blurb', 'rules', 'start', 'tick', 'action', 'tv', 'phone'])
     assert(g[part] != null && g[part] !== DEFAULTS[part], id + ' has no ' + part);
-  assert(g.icon || new RegExp('^\\s*' + id + ':', 'm').test(file('icons.js')), id + ' has no icon');
+  if (!g.icon && !new RegExp('^\\s*' + id + ':', 'm').test(file('icons.js'))) missing.push(id + ' has no icon');
   // Or the room couldn't tell who has seen its questions.
   const code = fs.readFileSync(
     [path.join(ROOT, 'games', id + '.js'), ...packs.map(p => path.join(ROOT, 'packs', p, 'games', id + '.js'))].find(
@@ -77,14 +78,12 @@ for (const [doc, heading] of [
       .slice(2)
       .flatMap(row => row.split('|')[1].split(','))
       .map(s => s.trim());
-  assert.deepEqual(
-    listed.sort(),
-    Object.values(games)
-      .map(g => g.name)
-      .sort(),
-    'the table of games in ' + doc
-  );
+  const names = Object.values(games).map(g => g.name);
+  for (const x of names) if (!listed.includes(x)) missing.push(x + ' isn’t in the table of games in ' + doc);
+  for (const x of listed) if (!names.includes(x)) missing.push(doc + ' lists a game that isn’t there: ' + x);
+  assert(new Set(listed).size === listed.length, doc + ' lists one twice');
 }
+assert.deepEqual(missing, []);
 for (const f of require('../games/fib-facts')) {
   assert(f.q.includes('____'), f.q);
   for (const d of f.decoys) assert(![f.a, ...f.alts].some(x => norm(x) === norm(d)), f.q);
@@ -108,36 +107,42 @@ for (const page of ['tv.html', 'play.html']) {
   }
 }
 
+// Everything a phone can show has somebody who can answer it, or no bot and no test would ever get past it.
+{
+  const NOBODY = {
+      art: 'only to look at',
+      cards: 'the menu: bots/brains/room.js votes',
+      more: 'opens something on the phone itself',
+      picks: 'before a game: the host chooses, or leaves it as it is',
+      locate: 'where in the world: tests say TOWN',
+      silly: 'for small children, and nothing waits for it',
+    },
+    rows = [];
+  for (const f of publicFiles.filter(f => /^play.*\.js$/.test(f)))
+    for (const { expression: e } of acorn.parse(file(f), { ecmaVersion: 5 }).body)
+      if (e && e.type === 'AssignmentExpression' && e.left.object && e.left.object.name === 'CONTROLS')
+        rows.push(e.left.property.name);
+  assert.deepEqual(
+    rows.sort(),
+    [...require('../bots/random').CONTROLS, ...Object.keys(NOBODY)].sort(),
+    'CONTROLS in public/play*.js, and ANSWERS and THUMBS in bots/random.js'
+  );
+}
+
 // No question twice, in any language, and enough in each category that a few evenings in a row don't repeat them.
 const labels = require('../games/labels'),
   LANGS = fs.readdirSync(path.join(ROOT, 'games/lang')).filter(l => /^[a-z]{2}$/.test(l));
 const blanks = s => (s.match(/____/g) || []).length,
   names = s => (s.match(/\{\w+\}/g) || []).join();
-// What each pool in games/say.js may contain. long: the most letters in a question. button: and in an answer, which has to fit
-// on a phone's button. Answers are all of an item's texts but the first, unless every one is a question of its own (all).
-const LIMITS = {
-  trivia: { long: 120, button: 32 },
-  mindreader: { long: 90, button: 44 },
-  fib: { long: 160, button: 30 },
-  oddone: { long: 90, all: true }, // either of the two can be the one everybody gets
-  comeback: { long: 100 },
-  doodle: { long: 55 },
-};
-assert.deepEqual(Object.keys(LIMITS).sort(), Object.keys(POOLS).sort(), 'every pool needs its limits here');
 const local = (where, country) => !where.length || where.includes(country),
   spoken = ({ only, not }, lang) => (!only.length || only.includes(lang)) && !not.includes(lang);
 assert.deepEqual(labels.wrong, [], 'labels nobody can read');
-for (const [name, { long, button = 0, all }] of Object.entries(LIMITS)) {
-  const { file: pool, key, texts: whole } = POOLS[name],
-    texts = x => (all ? whole(x) : whole(x).slice(0, 1)), // what may be asked, none of it twice
-    options = x => (all ? [] : whole(x).slice(1)), // the same number in every language, and all different
+for (const [name, { file: pool, key }] of Object.entries(POOLS)) {
+  const texts = x => questions(name, x), // what may be asked, none of it twice
+    options = x => choices(name, x), // the same number in every language, and all different
     items = require('../games/' + pool),
     byKey = new Map(items.map(x => [key(x), x]));
-  const fits = (x, q) => {
-    for (const t of texts(x)) assert(t === t.trim() && t.length <= long, pool + ' has one too long: ' + t);
-    for (const o of options(x)) assert(o && o === o.trim() && o.length <= button, pool + ' has a long answer: ' + o);
-    assert(new Set(options(x).map(norm)).size === options(x).length, pool + ' has the same answer twice in ' + q);
-  };
+  const fits = (x, q) => assert.equal(misfit(name, x), null, pool + ': ' + q);
   const once = list => {
     const seen = new Set();
     for (const t of list.flatMap(texts)) {

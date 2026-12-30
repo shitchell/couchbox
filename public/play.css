@@ -807,6 +807,14 @@ html.tvtop:not(.typing) #over {
 .picks.many button {
   flex-basis: 40%;
 }
+.picks.four {
+  flex-wrap: nowrap;
+}
+.picks.four button {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: var(--phone-space-1);
+}
 .cards {
   display: flex;
   flex-wrap: wrap;
@@ -1289,6 +1297,7 @@ html.tvtop:not(.typing) #modal {
 }
 .choice small {
   display: block;
+  white-space: pre-line;
   color: var(--muted);
   font-size: var(--phone-text-2);
 }

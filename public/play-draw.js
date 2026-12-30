@@ -77,3 +77,6 @@ function artForm(m, a) {
   cv.width = cv.height = 600;
   put(m, paintArt(cv, a));
 }
+
+CONTROLS.art = { form: artForm, asks: never };
+CONTROLS.pictures = { form: picturesForm };

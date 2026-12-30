@@ -1,6 +1,6 @@
 {
   "name": "couchbox",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Living room party games: the TV shows the board, phones are the controllers",
   "main": "server.js",
@@ -9,6 +9,7 @@
     "bots": "node bots",
     "test": "node test/run.js",
     "options": "node options.js",
+    "packs": "node check-packs.js",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write ."
   },

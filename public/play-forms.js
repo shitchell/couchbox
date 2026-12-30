@@ -1,5 +1,14 @@
 // Phone screens you fill in: joining, writing, drawing, and setting the location.
 
+// Everything a page can have to do something with, by its name in the view (games/screens.js). Each file adds its own rows.
+// form(m, value, v): puts it in m. value is v[name], and v the whole view
+// asks(v): is it something to do now, that the bet sheet has to make way for (todoOf in play-bets.js)? Without it: always
+// draw() in play.js goes through them, and leaves out what has no row here.
+var CONTROLS = {};
+function never() {
+  return false;
+}
+
 var gameUid = null; // which game this is, so an old answer never turns up in a new one
 // Unsent work survives redraws, reloads and locked phones. draft(kind, key) reads it, draft(kind, key, value) saves it.
 function draft(kind, key, value) {
@@ -393,6 +402,10 @@ function locateForm(m, l) {
     l.note ? el('p', 'small', l.note) : null // what we do with it
   );
 }
+
+CONTROLS.input = { form: textForm };
+CONTROLS.draw = { form: drawForm };
+CONTROLS.locate = { form: locateForm };
 
 // Change your name, icon or color, any time.
 function openProfile() {

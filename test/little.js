@@ -43,8 +43,10 @@ function longest(game, locked, tot = () => {}, watch = () => {}, step = 200) {
     if (g.phase === 'setup') big[0].act({ go: 1 });
     else
       for (const c of big) {
-        play({ v: { ...c.view, stick: 0, swipe: 0, tap: 0, shop: 0 }, name: c.me.name, send: c.say });
-        if (c.view.tap) c.say({ t: 'j', tap: 1, k: c.view.tap.key, ms: 300 });
+        const one = { v: c.view, name: c.me.name, send: c.say };
+        play.bar({ ...one, v: { ...c.view, shop: 0 } });
+        play.answers(one);
+        play.thumbs(one);
       }
     tot(small);
     if (g.breather || g.phase === 'intro') big[0].say({ t: 'skip' });
@@ -63,9 +65,8 @@ for (const [game, most] of Object.entries(MOST)) {
     (g, small, r) => {
       const v = small.view,
         { id } = small.me,
-        controls = ['silly', 'draw', 'options', 'map', 'sling', 'stick', 'swipe', 'tap', 'pictures', 'paper'].filter(
-          k => v[k]
-        );
+        // Poker's cards and the room's buttons are there with nothing to do too.
+        controls = ['silly', ...play.CONTROLS].filter(k => v[k] && k !== 'poker' && k !== 'buttons');
       assert(!v.input, game + ' asks a small child to type');
       assert(controls.length || (v.poker && v.poker.stake), game + ' has nothing to press in ' + g.phase);
       controls.forEach(k => pressed.add(k));
@@ -101,7 +102,10 @@ for (const [game, most] of Object.entries(MOST)) {
   // And when the child presses whatever there is, it counts.
   const press = c => {
     assert(!c.view.input);
-    play({ v: { ...c.view, stick: 0, swipe: 0 }, name: 'Tot', send: c.say });
+    const one = { v: c.view, name: 'Tot', send: c.say };
+    play.bar(one);
+    play.answers(one);
+    play.thumbs(one);
     c.say({ t: 'silly' });
   };
   longest(game, true, press, undefined, 1000);

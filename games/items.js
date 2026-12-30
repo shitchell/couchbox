@@ -42,6 +42,32 @@ function fitting(c, list, key) {
     best = spoken.filter(x => knows(label(x)));
   return [best, spoken, list].find(l => l.length) || list;
 }
+// Is it new to at least half of the people here? Then one who knows a pack already doesn't keep it from the others.
+const fresh = c => {
+  const seen = c.here.filter(p => !p.bot).map(p => c.memory.of(p.id));
+  return text => seen.filter(s => s[itemId(text)]).length <= seen.length / 2;
+};
+// While packs are on "Only", nothing but theirs is asked, for as long as there are fresh ones. After that everything else comes too, as
+// hearing the same few all evening is worse.
+function only(c, list, key) {
+  const these = packs.only(c);
+  if (!these.length) return list;
+  const isNew = fresh(c),
+    left = list.filter(x => these.includes(labels.packOf(key(x))) && isNew(key(x)));
+  return left.length ? left : list;
+}
+// The same for the host to see: of these texts, how many would come now?
+exports.left = (c, texts) => {
+  const isNew = fresh(c),
+    knows = people.knows(c),
+    speaks = people.speaks(c);
+  return texts.filter(text => {
+    const label = labels.of(text);
+    return labels.within(label, highest(c)) && knows(label) && speaks(label) && isNew(text);
+  }).length;
+};
+// What can be asked next: the ones that weren't in this game yet.
+const open = (c, pool, key) => only(c, fitting(c, unasked(c, pool, key), key), key);
 function weigh(c, list, key) {
   const players = c.here.filter(p => !p.bot),
     ids = list.map(x => itemId(key(x))),
@@ -114,7 +140,7 @@ const oldest = (c, list, key = same) => {
 exports.oldest = oldest;
 exports.pick = (c, all, key = same) => {
   const list = allowed(c, all, key),
-    left = fitting(c, unasked(c, list, key), key),
+    left = open(c, list, key),
     x = left.length ? draw(left, weigh(c, left, key)) : oldest(c, fitting(c, list, key), key);
   mark(c, key(x));
   return x;
@@ -124,14 +150,14 @@ exports.pick = (c, all, key = same) => {
 // everybody has seen everything is as unlikely as its best question.
 exports.topics = (c, whole, key) => {
   const pool = allowed(c, whole, key),
-    free = fitting(c, unasked(c, pool, key), key),
+    free = open(c, pool, key),
     best = {},
     out = [];
   weigh(c, free, key).forEach((w, i) => (best[free[i].cat] = Math.max(best[free[i].cat] || 0, w)));
-  const open = Object.keys(best),
+  const some = Object.keys(best),
     all = [...new Set(pool.map(x => x.cat))],
     other = cat => cat !== c.g.cat;
-  let left = [open.filter(other), open, all.filter(other)].find(l => l.length) || all;
+  let left = [some.filter(other), some, all.filter(other)].find(l => l.length) || all;
   while (out.length < 3 && left.length) {
     const cat = draw(
       left,
@@ -145,7 +171,7 @@ exports.topics = (c, whole, key) => {
 // A question from that category, or from any other if it has nothing left (or is gone, after an update). Use the item's cat.
 exports.fromTopic = (c, whole, cat, key) => {
   const pool = allowed(c, whole, key),
-    left = fitting(c, unasked(c, pool, key), key),
+    left = open(c, pool, key),
     here = left.filter(x => x.cat === cat);
   return exports.pick(c, here.length ? here : left.length ? left : pool, key);
 };

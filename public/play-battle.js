@@ -720,3 +720,12 @@ function paperForm(m, z, first) {
     paint();
   });
 }
+
+CONTROLS.paper = {
+  form: function (m, z, v) {
+    paperForm(m, z, v.sheet); // then showSheet() keeps it up to date
+  },
+  asks: function (v) {
+    return sheetAsks(v.sheet);
+  },
+};

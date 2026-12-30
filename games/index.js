@@ -47,4 +47,4 @@ exports.packs = require('./packs');
 const { packs, games } = loader.load(exports.kit, Object.keys(listed));
 for (const id in listed) listed[id] = complete(listed[id]);
 exports.games = { __proto__: null, ...listed, ...games };
-exports.packs.use(packs, exports.games, loader.complain);
+exports.packs.use(packs, exports.games, loader.complain, loader.note);

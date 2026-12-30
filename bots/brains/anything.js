@@ -1,7 +1,8 @@
 // For a game that has no brain of its own: does something with whatever its phone shows, at a person's pace. So a new game can be
 // played against bots right away. In a game on a field (games/arena.js) it goes for what's good there and keeps away from what isn't.
 const press = require('../random');
-const KINDS = ['input', 'draw', 'map', 'sling', 'poker', 'options'],
+const KINDS = Object.keys(press.ANSWERS).filter(k => k !== 'buttons'), // those are often the room's
+  THUMBS = Object.keys(press.THUMBS),
   LOOK = 300, // how far it sees a danger, in the field's own measure
   moves = v => (v.buttons || []).filter(x => x.send && x.send.a && x.send.a.do),
   closest = (list, me) =>
@@ -33,18 +34,18 @@ module.exports = {
     return kind ? 'anything ' + kind + ' ' + v.title + JSON.stringify(v[kind]).slice(0, 80) : undefined;
   },
   answer(b) {
-    const out = [],
-      v = { ...b.v };
-    for (const k of ['stick', 'swipe', 'tap', 'bet', 'shop']) delete v[k]; // moving is for steer(), and room.js bets and buys
-    press({ v, name: b.me.name, send: m => out.push(m) });
+    const out = [];
+    press.answers({ v: b.v, name: b.me.name, send: m => out.push(m) }); // moving is for steer(), and room.js bets and buys
     return out;
   },
-  steers: ({ v }) => !!(v.stick || v.swipe || v.tap),
+  steers: ({ v }) => THUMBS.some(k => v[k]),
   steer(b) {
     const now = Date.now() * b.speed;
     if (now < (b.mem.turn || 0)) return;
     b.mem.turn = now + 300 + Math.random() * 900;
     if (b.v.tap) return { tap: 1, k: b.v.tap.key, ms: 200 + Math.round(Math.random() * 400) };
+    const other = THUMBS.find(k => b.v[k] && k !== 'stick' && k !== 'swipe'); // one we have no plan for
+    if (other) return press.THUMBS[other].move(b.v[other]);
     const to = wish(b),
       a = Math.random() * 6.28,
       way = to || { x: Math.cos(a), y: Math.sin(a) },
