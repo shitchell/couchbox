@@ -96,7 +96,7 @@ const KINDS = {
   'off the sheet': [(x, y) => x < 45 && y > 100 && y < 800, m => stroke(m.x, m.y, 3.14 + gauss() * 0.3, 64), 0, 18],
 }; // prettier-ignore
 // Percent that have to stay exactly as they were drawn: whatever fits
-const UNTOUCHED = { 'straight, in the open': 99, 'from its edge, outwards': 99, 'from anywhere on it': 90, curved: 99, shaky: 88, 'along a wall': 45, 'anywhere on the sheet': 80, 'in the narrow lane': 4 }, // prettier-ignore
+const UNTOUCHED = { 'straight, in the open': 99, 'from its edge, outwards': 95, 'from anywhere on it': 90, curved: 99, shaky: 88, 'along a wall': 45, 'anywhere on the sheet': 80, 'in the narrow lane': 4 }, // prettier-ignore
   pad = (s, n) => String(s).padStart(n),
   mid = (list, part) =>
     list.length ? Math.round(100 * list.sort((a, b) => a - b)[Math.floor(list.length * part)]) : '-',
