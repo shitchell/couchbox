@@ -6,6 +6,7 @@ const { ROOT } = require('./helpers'),
   vm = require('vm');
 const G = require('../games/battle'),
   brain = require('../bots/brains/battle'),
+  coffee = require('../games/coffee'),
   paper = require('../games/paper');
 const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(Math.random() * 6.283);
 
@@ -88,15 +89,12 @@ function aim(d, hand, n = 4000) {
   const shots = n - r.none;
   return { hit: r.hit / shots, box: r.box / shots, none: r.none / n };
 }
-// How many pieces the coffee got: those that went without a shot
-function soaked(g) {
-  let n = 0,
-    after = '';
-  for (const [kind] of g.ink) {
-    if (kind === 'x' && after !== 's') n++;
-    if (kind !== 'x' && kind !== 'b') after = kind;
-  }
-  return n;
+// How much of the sheet is wet
+const { SIZE, middle } = paper;
+function wetPart({ coffee: { stains } }) {
+  let n = 0;
+  for (let i = 0; i < SIZE; i += 13) if (coffee.wet(stains, ...middle(i))) n++;
+  return n / Math.ceil(SIZE / 13);
 }
 // A whole battle between bots of one skill. Returns who won, as a place in the order, and how it went.
 function battle(n, opt, skill = 0.6) {
@@ -111,12 +109,25 @@ function battle(n, opt, skill = 0.6) {
     },
     asked = {},
     due = {}; // when each of them has thought about it
+  // Who the coffee gets: whoever is gone without a shot right before that
+  let wet = 0,
+    seen = 0;
+  const parts = [], // how much was wet after each spill
+    count = fired => {
+      for (let shot = false; seen < g.ink.length; seen++) {
+        const [kind] = g.ink[seen];
+        if (kind === 's') shot = fired;
+        if (kind === 'x' && !shot) wet++;
+      }
+      if (g.coffee && g.coffee.times > parts.length) parts.push(wetPart(g));
+    };
   let first = null,
     refused = 0,
     turns = 0,
     seq = 0;
   while (!w.over) {
     w.wait(200);
+    if (g.ink) count(false);
     if (w.over || !g.who) continue;
     if (g.phase === 'turn' && first === null) first = g.t.id;
     if (g.phase === 'turn' && seq !== g.n) {
@@ -134,10 +145,11 @@ function battle(n, opt, skill = 0.6) {
       delete due[id];
       b.tries = asked[key + p.id] = (asked[key + p.id] || 0) + 1;
       if (G.action(c, p, brain.answer(b).a)) refused++;
+      count(true);
     }
   }
   const won = g.winners || [];
-  return { won, first: won.includes(first) ? 1 / won.length : 0, last: won.includes(g.order.at(-1)) ? 1 / won.length : 0, secs: w.secs(), rounds: g.round, tie: won.length !== 1, refused, turns, wet: soaked(g), g, ps: w.ps }; // prettier-ignore
+  return { won, first: won.includes(first) ? 1 / won.length : 0, last: won.includes(g.order.at(-1)) ? 1 / won.length : 0, secs: w.secs(), rounds: g.round, tie: won.length !== 1, refused, turns, wet, gone: g.men.filter(m => m.s === 2).length, parts, g, ps: w.ps }; // prettier-ignore
 }
 module.exports = { HANDS, thumb, world, aim, battle };
 
