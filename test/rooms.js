@@ -30,6 +30,9 @@ run(async cleanup => {
     await until(() => c.view || c.closed, 'a visitor');
     if (hello) c.say(hello);
     if (hello && hello.t === 'join') await until(() => c.me || c.errors.length || c.gone || c.closed, 'an answer'); // a busy machine takes its time
+    // A TV gets a room, unless it has to choose one or all are taken. Those are for the test to say.
+    if (hello && hello.t === 'tv')
+      await until(() => c.code || c.view.choose || c.errors.length || c.closed, 'a room', 3000).catch(() => {});
     await sleep(150);
     return c;
   };
