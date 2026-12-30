@@ -89,8 +89,45 @@ browserTest(
         await touch('touchEnd');
       },
       last = kind => g().ink.findLast(t => t[0] === kind);
-    await touch('touchStart', at(men()[2]));
-    await touch('touchEnd');
+    // Three ways to another piece, and the view glides there. Ours are above each other, so the arrows go by their number.
+    const which = () => phone.evaluate(() => sheetForm.chosen()),
+      tap = async (...p) => {
+        await touch('touchStart', p);
+        await touch('touchEnd');
+      },
+      arrow = i => phone.evaluate(i => [sheetForm.arrows()[i].x, sheetForm.arrows()[i].y], i),
+      arrived = () => phone.waitForFunction(() => sheetForm.view() && !sheetForm.view().gliding, null, { timeout: 3000 }),
+      own = g().men.flatMap((m, i) => (g().who[m.w] === id ? [i] : [])).sort((a, b) => g().men[a].x - g().men[b].x || a - b); // prettier-ignore
+    assert.equal(
+      await which(),
+      g().men.findIndex(m => g().who[m.w] === id)
+    );
+    const start = own.indexOf(await which()),
+      [rx, ry] = await arrow(1);
+    await phone.evaluate(() => {
+      window.seen = [];
+      const look = () => {
+        const v = sheetForm.view();
+        if (v) window.seen.push([v.x, v.y]);
+        if (window.seen.length < 400) requestAnimationFrame(look);
+      };
+      look();
+    });
+    await tap(box.x + rx, box.y + ry);
+    assert.equal(await which(), own[(start + 1) % 3], 'the right arrow');
+    await arrived();
+    const seen = await phone.evaluate(() => window.seen),
+      places = new Set(seen.map(String));
+    assert(places.size > 3, 'the view jumped: ' + [...places]);
+    const [lx, ly] = await arrow(0);
+    await tap(box.x + lx, box.y + ly);
+    await arrived();
+    assert.equal(await which(), own[start], 'the left arrow');
+    await tap(...at(men()[1]));
+    await arrived();
+    await tap(...at(men()[2]));
+    await arrived();
+    assert.equal(g().ink.filter(t => t[0] === 's').length, 0, 'a tap fired');
     await touch('touchStart', [x, y]);
     await touch('touchEnd');
     await phone.waitForSelector('text=Longer! Flick across the paper');

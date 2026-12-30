@@ -98,6 +98,7 @@ const jobs = [
           'redraw',
           'sling',
           'flick',
+          'battle-ui',
           'poker-ui',
           'blackjack-ui',
           'extras-ui',

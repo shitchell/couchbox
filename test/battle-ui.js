@@ -1,0 +1,146 @@
+// Paper Army's page on the phone, with made-up sheets: the buttons, switching pieces from close by, and what can't be done.
+const { assert, browserTest, PHONE, shot, sleep, toucher } = require('./helpers');
+const ME = { name: 'Mom', color: '#e83e9c', icon: 'cat' },
+  ZOE = { name: 'Zoe', color: '#2f7fff', icon: 'bear' },
+  PAPER = { w: 1440, h: 900, r: 28, dash: 64, shot: [150, 820], flick: [0.3, 2.6], line: 1900, doodle: 700 },
+  INK = [
+    ['c', 0, 0, 500, 400],
+    ['c', 1, 1, 1000, 420],
+    ['c', 0, 2, 380, 460],
+    ['c', 0, 3, 620, 460],
+  ],
+  SHEET = { e: 0, k: 1, ink: INK, who: [ME, ZOE], do: 'turn', turn: 0, me: 0, left: 5, shot: false, coffee: [0, 0] },
+  BOX = ['b', 0, 2];
+browserTest(
+  async ({ server, browser }) => {
+    const p = await (await browser.newContext(PHONE)).newPage(),
+      errors = [];
+    p.on('pageerror', e => errors.push(e.message));
+    await p.addInitScript(() => {
+      localStorage.flicked = '1';
+      window.sent = [];
+      window.buzz = [];
+      navigator.vibrate = x => window.buzz.push(x);
+      window.WebSocket = function () {
+        window.sock = this;
+        this.readyState = 1;
+        this.close = () => {};
+        this.send = x => window.sent.push(JSON.parse(x));
+      };
+      window.show = v => {
+        const m = { t: 'view', ver: 1, uid: 'g', lang: 'en', deadline: Date.now() + 9e4, now: Date.now(), v };
+        window.sock.onmessage({ data: JSON.stringify(m) });
+      };
+    });
+    await p.goto(server.url);
+    const show = (sheet = {}, paper = {}) =>
+      p.evaluate(v => window.show(v), { me: ME, score: '5', paper: { ...PAPER, ...paper }, sheet: { ...SHEET, ...sheet } }); // prettier-ignore
+    await show();
+    const touch = await toucher(p),
+      box = await (await p.$('.paper')).boundingBox(),
+      line = () => p.textContent('.paperline'),
+      on = () => p.textContent('.pens .on'),
+      grey = async () => (await p.$$eval('.pens button', all => all.filter(b => b.disabled).map(b => b.textContent))).join(), // prettier-ignore
+      which = () => p.evaluate(() => sheetForm.chosen()),
+      acts = () => p.evaluate(() => window.sent.filter(m => m.t === 'act').map(m => m.a)),
+      arrived = () => p.waitForFunction(() => sheetForm.view() && !sheetForm.view().gliding),
+      tap = async (x, y) => {
+        await touch('touchStart', [x, y]);
+        await touch('touchEnd');
+      },
+      arrow = async i => {
+        const a = await p.evaluate(i => sheetForm.arrows()[i], i);
+        return [box.x + a.x, box.y + a.y];
+      },
+      // Where a place on the paper is in the view from close by. x: the middle of it
+      close = async (x, y) => {
+        const { v, a, w } = await p.evaluate(() => ({
+          v: sheetForm.view(),
+          a: sheetForm.close(),
+          w: innerWidth,
+        }));
+        return [box.x + a.x + a.w / 2 + (x - v.x) * a.k, box.y + a.y + a.h / 2 + (y - v.y) * a.k];
+      },
+      flick = async (x, y, dx, dy) => {
+        await touch('touchStart', [x, y]);
+        for (let i = 1; i <= 3; i++) await touch('touchMove', [x + (dx * i) / 3, y + (dy * i) / 3]);
+        await touch('touchEnd');
+      };
+
+    // ---- it starts with moving, without a number; what's used up is grey
+    assert.deepEqual([await on(), await grey(), await line()], ['Move', '', 'Flick to move, dash by dash']);
+    assert.equal(await p.textContent('.pens'), 'MoveFireDone');
+    await show({ left: 0 });
+    assert.deepEqual([await on(), await grey()], ['Fire', 'Move'], 'the dashes are used up');
+    await show({ left: 2, shot: true });
+    assert.deepEqual([await on(), await grey()], ['Move', 'Fire'], 'fired');
+    await show();
+
+    // ---- the arrows: from left to right on the paper, round and round
+    await arrived();
+    assert.equal(await which(), 0);
+    for (const [i, to] of [
+      [1, 3],
+      [1, 2],
+      [1, 0],
+      [0, 2],
+      [0, 3],
+      [0, 0],
+    ]) {
+      // prettier-ignore
+      await tap(...(await arrow(i)));
+      assert.equal(await which(), to, 'arrow ' + i);
+      await arrived();
+    }
+    const [small] = await p.evaluate(() => sheetForm.arrows());
+    assert(small.r * 2 >= 44, 'too small for a thumb');
+    // ---- a tap on another of our own pieces close by, but not on an enemy or on nothing
+    await tap(...(await close(620, 460)));
+    assert.equal(await which(), 3);
+    await arrived();
+    await tap(...(await close(500, 400)));
+    assert.equal(await which(), 0);
+    await arrived();
+    await tap(...(await close(500, 560)));
+    assert.equal(await which(), 0);
+    assert(/^Longer/.test(await line()));
+    assert.deepEqual(await acts(), [], 'a tap did something');
+    // ---- what's flicked while the view is still on its way counts for the new piece, also when it starts on an arrow
+    const [x, y] = await arrow(1);
+    await tap(x, y);
+    await flick(x - 10, y - 5, -120, -60);
+    let all = await acts();
+    assert.equal(all.length, 1, 'that flick got lost: ' + (await line()));
+    assert.equal(all[0].dash.m, 3);
+    assert(Math.abs(all[0].dash.a - Math.atan2(-60, -120)) < 0.1);
+    await shot(p, 'battle-arrows');
+
+    // ---- a boxed-in piece: a warning and a buzz, and nothing is sent. It can fire.
+    await show({ ink: [...INK, BOX], k: 2 });
+    await sleep(100);
+    while ((await which()) !== 2) await tap(...(await arrow(1)));
+    await arrived();
+    await p.evaluate(() => (window.buzz = []));
+    const [cx, cy] = await close(380, 460);
+    await flick(cx, cy, 100, 40);
+    assert.equal(await line(), 'It’s boxed in! It can fire, but not move');
+    assert(await p.isVisible('.paperline.warn'));
+    assert.equal(await p.evaluate(() => window.buzz.length), 1);
+    assert.equal((await acts()).length, 1);
+    await shot(p, 'battle-boxed');
+    await p.tap('.pens >> text=Fire');
+    assert(!(await p.$('.paperline.warn')));
+    await flick(cx, cy, 100, 40);
+    all = await acts();
+    assert(all.length === 2 && all[1].fire.m === 2, 'it can’t fire');
+    // ---- a new turn starts with a piece that can move; when none can, with firing. One piece alone needs no arrows
+    await show({ ink: [...INK, BOX], k: 3 });
+    assert.deepEqual([await which(), await on()], [0, 'Move']);
+    await show({ ink: [...INK, BOX, ['b', 0, 0], ['b', 0, 3]], k: 4 });
+    assert.deepEqual([await on(), await grey()], ['Fire', 'Move']);
+    await show({ ink: [...INK, ['x', 0, 2], ['x', 0, 3]], k: 5, e: 1 });
+    await p.waitForFunction(() => sheetForm.arrows().length === 0);
+    assert.deepEqual(errors, []);
+  },
+  { secs: 60 }
+);
