@@ -1,6 +1,6 @@
 # Packs: design
 
-The owner decided what's quoted. The rest is Claude's, with Claude's reasons, and open to change. The riskiest parts were tried in a throwaway copy: see [What was tried](#what-was-tried). **Built so far: steps 1 to 3**, see [What's built](#whats-built). The owner has answered all eight questions at the end: see [His answers](#his-answers).
+The owner decided what's quoted. The rest is Claude's, with Claude's reasons, and open to change. The riskiest parts were tried in a throwaway copy: see [What was tried](#what-was-tried). **All of it is built**, but for the real questions of After Dark: see [What's built](#whats-built). The owner has answered all eight questions at the end: see [His answers](#his-answers).
 
 **What he asked for (2026-12-30).**
 
@@ -21,7 +21,7 @@ The owner decided what's quoted. The rest is Claude's, with Claude's reasons, an
 
 ## What's built
 
-Steps 1 to 3, 2026-12-30. How it works now is in [the notes](../NOTES.md#packs). The owner, the same day:
+Steps 1 to 5 and 7, 2026-12-30, and of step 6 the folders in `PACKS`; there's no word to type, as After Dark is for everybody to see. How it works now is in [the notes](../NOTES.md#packs). The owner, the same day:
 
 > "couchbox.shizzles.net should have all extensions/plugins/packs added; i'd just make sure the default enabled list is generally PG and generally kosher for standard peoples. i probably wouldn't have kids games enabled, either; i doubt the average user will be playing with their toddler. a host should always be able to flip those on"
 
@@ -32,7 +32,7 @@ What's different from the text below, or wasn't in it. All of it is Claude's:
 | **The Farm is off at first,** and on by itself at "Small children too" | His words. The others stay on: Tag, Catch It and Leap Frog are fun for grown-ups too |
 | `on` in `pack.json` can be a condition | The Farm needs one, and a rule with `default` would be stronger than what the server's file says about the pack |
 | **What a room has played stays on** | No room may lose a game. It's worked out each time from how often each game was played, so nothing had to be converted, and it holds when more games move into packs |
-| `games` in `pack.json` names games that are still in `games/` | All seven packs have their switch now, and he can still change what's in which. Only Tag has moved. The files move with step 5 |
+| `games` in `pack.json` names games that are still in `games/` | That was the way there. All of them lie whole in their packs now, but it still works |
 | *More games* on top of the host's menu | A switch in Settings is hard to find for who doesn't know there's something to find |
 | What's switched on while the menu is up goes first on phones | At the end of a long list nobody would see that it worked |
 | `PACKS` is there already | One line, and the tests need it. The word for private packs isn't |
@@ -73,14 +73,14 @@ And about packs that need others, which the text below says no to:
 
 ```
 packs/arcade/
-  pack.json              { "name": "Arcade", "about": "Quick thumbs", "rating": "G", "kit": 1 }
+  pack.json              { "name": "Arcade", "about": "Quick thumbs", "version": "1.0" }
   games/snake.js         module.exports = kit => ({ ... }), as drafts are
   public/tv-snake.js     how the TV draws it, in ES5
   public/apple.png       pictures and sounds
   lang/tl.js, zh.js      translations of its own texts
   options.json           where its options start, and rules
 packs/office/
-  pack.json              { "name": "Office", "about": "For people from work", "rating": "G", "kit": 1, "on": false }
+  pack.json              { "name": "Office", "about": "For people from work", "version": "1.0", "on": false }
   questions/mindreader.txt
   questions/comeback.txt
 ```
@@ -282,7 +282,7 @@ First: `feature/when`, `feature/looks`, `feature/settings-ui` and the ratings ar
 
 **Questions, no code.** *Beach Weekend*, on a phone or anywhere:
 
-1. A folder `beach` with `pack.json`: `{ "name": "Beach Weekend", "about": "Sand everywhere", "rating": "G", "kit": 1 }`
+1. A folder `beach` with `pack.json`: `{ "name": "Beach Weekend", "about": "Sand everywhere", "version": "1.0" }`
 2. In it `questions/mindreader.txt`:
    ```
    At the Beach|{P} at the beach|In the water all day|Under the umbrella|Building something huge|Looking for food
