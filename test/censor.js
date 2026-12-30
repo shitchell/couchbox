@@ -7,6 +7,7 @@ const own = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-censor-'))
 process.env.CENSOR = own;
 const { hide, rude } = require('../games/censor'),
   censor = require('../games/censor'),
+  labels = require('../games/labels'),
   stars = (t, level = 'PG-13') => hide(t, level, 'stars');
 
 for (const [text, shown] of [
@@ -67,10 +68,59 @@ Date.now = () => real() + 120000;
 assert(rude('fucking', 'PG') && !rude('frakking', 'G'));
 Date.now = real;
 
+// ---- names. What's also a real name passes as one, at every level, with what goes with a name. Nothing else does.
+for (const name of 'Dick,TITI,Bobo,Uncle Dick,Dick Cruz,Dick S.,dick 2,Tita Titi,Mr. Dick,Porntip,Porntip Lee,Ann Slutsky,Randy,Bong,Fanny,Willy,Dong,Bogart'.split(
+  ','
+))
+  for (const level of labels.RATINGS) {
+    assert(!rude(name, level, true), name);
+    assert.equal(hide(name, level, 'stars', 'en', true), name);
+  }
+for (const name of [
+  ...[
+    'Dick Head',
+    'Dickhead',
+    'Big Dick',
+    'Dick Sucker',
+    'Dick 69',
+    'D1ck',
+    'D i c k',
+    'Diiick',
+    'Dick 🍆',
+    'Dick/Head',
+    'My Titi',
+  ],
+  ...[
+    'Titi Ko',
+    'Dick Dick',
+    'Dick S Head',
+    'Uncle Fuck',
+    'Porntip Fuck',
+    'Porn Star',
+    'Ate Dick',
+    'Kike',
+    'Fucker',
+    'Dick, S',
+    'Titi mo',
+  ],
+])
+  assert(rude(name, 'PG', true), name + ' passes as a name');
+assert(rude('Dick', 'PG-13') && rude('titi', 'PG-13'), 'it passes in an answer too');
+assert.equal(hide('Dick', 'PG', 'stars', 'en', true), 'Dick');
+assert.equal(hide('Dick', 'PG', 'stars'), 'D***', 'what’s remembered of a name is used for other texts');
+// Whoever runs the server can add one, and take ours away.
+fs.writeFileSync(own, 'name cock\nR dick\nname two words\n');
+Date.now = () => real() + 180000;
+assert(!rude('Cock', 'PG', true) && rude('Dick', 'PG', true));
+assert.deepEqual(censor.wrong, ['name two words']);
+fs.rmSync(own);
+Date.now = () => real() + 240000;
+assert(rude('Cock', 'PG', true) && !rude('Dick', 'PG', true));
+Date.now = real;
+
 // ---- in a room
 const { open } = require('./pretend-room'),
   { english } = require('./helpers'),
-  labels = require('../games/labels'),
   items = require('../games/items'),
   decided = require('../games/options');
 const r = open('FUCK'), // a code can be anything, and has to stay readable
@@ -204,4 +254,71 @@ assert.equal(decided.noKids({ level: 'PG' }).level, 'G', 'a family room bets all
 assert.equal(decided.noKids({ level: 'PG' }, false).level, 'PG');
 for (const level of ['G', 'PG-13', 'R']) assert.equal(decided.noKids({ level }).level, level);
 assert.deepEqual(decided.noKids({ kids: false, horns: false }), { horns: false });
+
+// ---- somebody called Dick, in a room for children: his name is readable on every screen of every game, also next to another one, while
+// the same word in what people write isn't.
+{
+  const { games } = require('../games'),
+    r = open('BCDG'),
+    tv = r.tv(),
+    dick = r.join('Dick'),
+    titi = r.join('Titi'),
+    all = [dick, titi, r.join('Dong')];
+  r.wait();
+  assert.equal(all.filter(c => c.error).length, 0);
+  assert.match(r.join('Dick Head').error, /another name/);
+  dick.error = null;
+  dick.say({ t: 'profile', name: 'Dick Head' });
+  assert.match(english(dick.error), /another name/);
+  dick.say({ t: 'set', id: 'level', value: 'G' });
+  r.wait();
+  const seen = new Set(),
+    look = where => {
+      for (const c of [tv, ...all]) {
+        const text = see(c);
+        assert(
+          !/[DdTt]\*\*\*/.test(text),
+          where + ' has a name in stars: ' + (/.{60}[DdTt]\*\*\*.{30}/.exec(text) || [text])[0]
+        );
+        for (const [is] of text.matchAll(/Dick( & Titi| {2}\+\d|: \+\d)?/g)) seen.add(is.replace(/\d/, ''));
+      }
+    };
+  look('the menu');
+  for (const id of Object.keys(games)) {
+    dick.say({ t: 'menu' });
+    r.wait();
+    dick.say({ t: 'start', game: id });
+    r.wait();
+    for (let i = 0; r.state().screen === 'game' && i < 60; i++) {
+      for (const c of all) {
+        if (c.view.input) c.act({ key: c.view.input.key, text: 'Answer ' + c.me.name.length + i });
+        const o = (c.view.options || []).find(o => o.pick !== undefined && !o.mine && !o.off);
+        if (o) c.act({ pick: o.pick });
+      }
+      r.wait();
+      look(id);
+      dick.say(r.g() && r.g().phase === 'setup' ? { t: 'act', a: { go: 1 } } : { t: 'skip' });
+      r.wait();
+      look(id);
+    }
+    // Two winners at the end.
+    if (r.state().screen === 'final') look(id + ', the end');
+  }
+  console.log([...seen].join(', '));
+  assert(seen.has('Dick & Titi') && seen.has('Dick  +'), 'never saw names with something behind them: ' + [...seen]);
+  dick.say({ t: 'menu' });
+  r.wait();
+  dick.say({ t: 'start', game: 'comeback' });
+  r.skipTo(dick, s => s.g.phase === 'write');
+  let starred = false;
+  for (let i = 0; r.state().screen === 'game' && i < 60; i++) {
+    for (const c of all) if (c.view.input) c.act({ key: c.view.input.key, text: 'my dick, number ' + i + c.me.name });
+    r.wait();
+    starred = starred || /my d\*\*\*, number/.test(see(tv));
+    assert(!/my dick/.test(see(tv)));
+    dick.say({ t: 'skip' });
+    r.wait();
+  }
+  assert(starred, 'the word is fine in an answer now');
+}
 console.log('PASS');

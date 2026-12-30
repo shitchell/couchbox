@@ -3,7 +3,7 @@
 const setup = require('./setup'),
   say = require('./say'),
   { until } = require('./shop');
-const { award, chips, enter, breathe, betRound, late, note, scoreboard, who } = require('./lib');
+const { award, chips, enter, breathe, betRound, late, namesOf, note, scoreboard, who } = require('./lib');
 const W = 40,
   H = 22,
   ROUNDS = 2,
@@ -249,10 +249,10 @@ exports.tv = c => {
       note: setup.choosing(c),
     };
   if (g.phase === 'reveal') {
-    const names = g.best.ids.map(id => c.byId(id).name).join(' & ');
+    const names = namesOf(g.best.ids.map(c.byId));
     return {
       ...scoreboard(c, kicker),
-      title: names ? say('{names}, at {size} long!', { names, size: g.best.size }) : say('An empty pit!'),
+      title: g.best.ids.length ? say('{names}, at {size} long!', { names, size: g.best.size }) : say('An empty pit!'),
     };
   }
   return {
