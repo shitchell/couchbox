@@ -42,7 +42,7 @@ function stickForm(m, s, v) {
   noGestures(row || padEl);
   // The two boxes take all there is, but a host's buttons stay in view if that leaves enough.
   function keepButtons(e) {
-    var less = e.offsetHeight - $('ctl').offsetHeight - GAP;
+    var less = e.offsetHeight - $('ctl').offsetHeight - 3 * GAP;
     if ($('ctl').offsetHeight && less > 260) e.style.height = less + 'px';
   }
   function showBase() {

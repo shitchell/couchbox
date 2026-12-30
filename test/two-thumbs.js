@@ -165,7 +165,7 @@ browserTest(
 
     // ---- waiting and ready. Every number is the server's: n is how often it worked.
     await fresh();
-    await phone.evaluate(() => (felt.length = 0));
+    await phone.evaluate(() => (window.felt.length = 0));
     await touch('touchStart', [X, Y, 1]);
     await touch('touchEnd');
     assert(await phone.has('waiting'), 'the phone doesn’t show it at once');
@@ -174,9 +174,9 @@ browserTest(
     await phone.show({ press: { n: ++n, secs: 0.8 } }); // turbo
     await touch('touchStart', [X, Y, 1]); // too soon: it's sent, as the server decides, but nothing says it worked
     await touch('touchEnd');
-    assert.deepEqual(await phone.evaluate(() => felt), [25]);
+    assert.deepEqual(await phone.evaluate(() => window.felt), [25]);
     await phone.waitForFunction(() => !document.querySelector('.second.waiting'), null, { timeout: 1500 });
-    assert.deepEqual(await phone.evaluate(() => felt), [25, 12], 'no buzz when it’s ready');
+    assert.deepEqual(await phone.evaluate(() => window.felt), [25, 12], 'no buzz when it’s ready');
     await sleep(400);
     assert.notEqual(await color(), dark, 'looks the same');
     // It hadn't worked: ready again after a second, not after two.
@@ -211,7 +211,10 @@ browserTest(
     await phone.setViewportSize({ width: SMALL[0], height: SMALL[1] });
 
     // ---- left-handed: a switch for this phone
-    await phone.show({ you: { from: 'Canada', sit: { label: 'Leave game', send: { t: 'sit' } } }, settings: { mine: [], room: null } });
+    await phone.show({
+      you: { from: 'Canada', sit: { label: 'Leave game', send: { t: 'sit' } } },
+      settings: { mine: [], room: null },
+    });
     await phone.tap('#me');
     await phone.tap('#menu >> text=Settings');
     const name = '.switch:has-text("Joystick on the right")';
