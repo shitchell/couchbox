@@ -25,7 +25,8 @@ module.exports = [
     'Some of the ashes of Fredric Baur were buried in the container he designed: a ____.',
     'pringles can',
     'pringles|pringles tube|pringle can',
-    'thermos|cookie jar|soup can'
+    'thermos|cookie jar|soup can',
+    'not kids'
   ),
   f('The dot over a lowercase "i" is called a ____.', 'tittle', '', 'speckle|jot top|dinkus', 'only en'),
   f(
@@ -75,20 +76,23 @@ module.exports = [
     'The first item ever sold by scanning a UPC barcode, in 1974, was a pack of ____.',
     'chewing gum',
     'gum|wrigleys gum|juicy fruit|wrigley s gum',
-    'batteries|cigarettes|hot dogs'
+    'batteries|cigarettes|hot dogs',
+    'not kids'
   ),
   f(
     'In 1965, astronaut John Young got in trouble for smuggling a ____ into space.',
     'corned beef sandwich',
     'sandwich',
-    'harmonica|hamster|bottle of whiskey'
+    'harmonica|hamster|bottle of whiskey',
+    'not kids'
   ),
   f('Cap’n Crunch’s full name is Horatio ____ Crunch.', 'Magellan', '', 'Barnacle|Percival|Nelson', 'US'),
   f(
     'In 1386, the French town of Falaise put a ____ on trial for murder.',
     'pig',
     'sow|hog',
-    'scarecrow|goose|church bell'
+    'scarecrow|goose|church bell',
+    'not kids'
   ),
   f('The town of Rabbit Hash, Kentucky keeps electing a ____ as its mayor.', 'dog', 'dogs', 'rabbit|scarecrow|mule'),
   f(
@@ -126,7 +130,8 @@ module.exports = [
     'Every year near Gloucester, England, people throw themselves down a steep hill chasing a ____.',
     'wheel of cheese',
     'cheese|cheese wheel|round of cheese|cheese roll',
-    'greased pig|barrel of ale|giant egg'
+    'greased pig|barrel of ale|giant egg',
+    'not kids'
   ),
   f('Finland hosts the world championships of ____ carrying.', 'wife', 'wives|wife', 'moose|canoe|grandmother'),
   f(
@@ -277,7 +282,8 @@ module.exports = [
     'In Monowi, Nebraska, population 1, the only resident became mayor, bartender and ____.',
     'librarian',
     'the librarian|town librarian',
-    'sheriff|school principal|dogcatcher'
+    'sheriff|school principal|dogcatcher',
+    'not kids'
   ),
   f(
     'In La Paz, Bolivia, people dressed as ____ help pedestrians cross the street.',
@@ -578,7 +584,8 @@ module.exports = [
     'Zagreb, Croatia has a museum of broken ____.',
     'relationships',
     'relationship|hearts|romances',
-    'umbrellas|promises to mom|violins'
+    'umbrellas|promises to mom|violins',
+    'not kids'
   ),
   f(
     'New Delhi, India has a museum about the history of the ____.',
@@ -1180,7 +1187,13 @@ module.exports = [
     'the color white|colored white',
     'round|crunchy|older than him'
   ),
-  f('Mozart wrote a poem and held a funeral for his pet ____.', 'starling', 'bird|pet bird', 'snail|poodle|goldfish'),
+  f(
+    'Mozart wrote a poem and held a funeral for his pet ____.',
+    'starling',
+    'bird|pet bird',
+    'snail|poodle|goldfish',
+    'not kids'
+  ),
   f(
     'One comic concert piece from 1956 has solo parts for a floor polisher and three ____.',
     'vacuum cleaners',

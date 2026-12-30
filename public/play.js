@@ -167,6 +167,7 @@ function settingsModal(v) {
       },
       o.sub
     );
+    b.disabled = !!o.fixed;
     b.setAttribute('role', 'switch');
     b.setAttribute('aria-checked', o.on ? 'true' : 'false');
     return put(b, el('i', '', o.on ? T('ON') : T('OFF')));

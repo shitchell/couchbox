@@ -582,6 +582,10 @@ module.exports = {
   'All your points': 'Lahat ng points mo',
   'Only from this game': 'Mula lang sa game na ’to',
   'How good the next bot is': 'Gaano kagaling ang susunod na bot',
+  'Kids are playing': 'May mga batang naglalaro',
+  'No betting or mean tricks, and only questions that suit them':
+    'Walang pustahan o pananabotahe, at pambata lang ang mga tanong',
+  'Off while kids are playing': 'Naka-off habang may mga batang naglalaro',
   Sabotage: 'Sabotage',
   'Pay to mess with somebody': 'Magbayad para manggulo ng iba',
   'Power-ups': 'Power-ups',

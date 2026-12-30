@@ -14,7 +14,7 @@ Name something people do at Christmas.|Name something people do on a birthday.
 What's a good name for a cat?|What's a good name for a boat?
 What's something you'd bring to the beach?|What's something you'd bring camping?
 What's the worst thing to step on barefoot?|What's the worst thing to sit on?
-How old were you when you had your first crush?|How old is too old to trick-or-treat?
+How old were you when you had your first crush?|How old is too old to trick-or-treat? [not kids]
 Name a food you'd eat every day.|Name a food you hated as a kid.
 What would you buy first if you won the lottery?|What would you buy with a surprise $1,000?
 Name something that is always sticky.|Name something that always smells bad.
@@ -256,7 +256,7 @@ What's a nice thing to say about an ugly sweater?|What's a nice thing to say abo
 What do people say right before a bad idea?|What do people say right before a race?
 What would a parrot learn to say in your house?|What would you put on a sign by your front door?
 What advice would you give your younger self?|What advice would you give a new puppy owner?
-What's a cute nickname for a sweetheart?|What's a cute nickname for a hamster?
+What's a cute nickname for a sweetheart?|What's a cute nickname for a hamster? [not kids]
 What do people always say they'll do tomorrow?|What do people always do at the last minute?
 What should you never say to a chef?|What should you never say to a wizard?
 What question do little kids ask all the time?|What question do you ask your phone all the time?
@@ -304,7 +304,7 @@ Name something a pilot needs to do their job.|Name something a ship captain need
 What's a good thing to take on an airplane?|What's a good thing to take to a waiting room?
 Name a landmark you'd like to see in person.|Name a landmark you'd like to have in your backyard.
 What's the best number?|What number would you put on your sports jersey?
-What's the oldest age you would date?|How old are your grandparents?
+What's the oldest age you would date?|How old are your grandparents? [not kids]
 How old would you like to live to be?|How many years would you like to travel back in time?
 How many times a week should a school serve pizza?|How many days a week should school have recess outside? [US]
 What homemade thing would sell best at a roadside stand?|What homemade thing would sell best at a school bake sale?

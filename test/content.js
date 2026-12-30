@@ -173,6 +173,16 @@ for (const [name, { long, button = 0, all }] of Object.entries(LIMITS)) {
   };
   const us = depth('US', 'en'),
     ph = depth('PH', 'tl');
+  // [not kids] never gives way (fitting() in games/items.js), so it may only ever take a few.
+  const total = {},
+    left = {};
+  for (const x of items) {
+    const cat = x.cat || 'all';
+    total[cat] = (total[cat] || 0) + 1;
+    left[cat] = (left[cat] || 0) + !labels.of(key(x)).not.includes('kids');
+  }
+  for (const cat in total)
+    assert(left[cat] >= total[cat] * 0.9, pool + ' has only ' + left[cat] + ' for kids in ' + cat);
   for (const cat in us) {
     assert(
       Math.min(us[cat], ph[cat]) >= 25,

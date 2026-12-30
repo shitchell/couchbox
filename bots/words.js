@@ -170,7 +170,6 @@ selling shoes to a worm
 running from a balloon
 crying over a broken guitar
 riding a tiny bicycle
-on a first date with a fish
 baking a cake for the moon
 lifting weights at the beach
 asleep in a canoe`);

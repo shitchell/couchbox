@@ -17,6 +17,7 @@ const jobs = [
   ...[
     'content',
     'labels',
+    'kids',
     'say',
     'country',
     'bluff',

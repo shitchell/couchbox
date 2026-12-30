@@ -166,7 +166,7 @@ module.exports = function createRoom(options) {
       byId: id => player(id) || { id, name: '???', color: '#888888', icon: 'ghost', score: 0, prefs: {} },
       host: host(),
       lead: lead(),
-      settings: S.settings,
+      settings: parts.settings.now(S.settings),
       config,
       memory: { of: memory.of, saw },
       games: parts.games,
@@ -707,7 +707,7 @@ module.exports = function createRoom(options) {
     if (p.horn == null) p.horn = [...Array(HORNS).keys()].find(i => !S.players.some(x => x.horn === i)) || 0;
     t.n = now - t.at < COMBO_MS ? t.n + 1 : 1;
     t.at = now;
-    const n = S.settings.shake ? t.n : Math.min(t.n, 4); // the TV shakes from 5
+    const n = parts.settings.now(S.settings).shake ? t.n : Math.min(t.n, 4); // the TV shakes from 5
     toTvs({ t: 'horn', id: p.id, name: p.name, color: p.color, icon: p.icon, snd: p.horn, n });
   }
 
