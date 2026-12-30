@@ -1,0 +1,246 @@
+// Decides what every option is right now, and why: those of a game before it starts, and the room's settings. Everything that wants to know
+// asks decide(c). Whoever runs the server has a say in it with options.json. How to use it is in docs/NOTES.md (Options), and why it's like
+// this in docs/plans/2026-12-30-options-design.md.
+//
+// From the strongest reason to the weakest: a rule's "set", what somebody chose, a rule's "default", the default in options.json, ours.
+const fs = require('fs'),
+  path = require('path'),
+  say = require('./say'),
+  { ROOM, RULES } = require('./settings'),
+  { countriesOf, langOf, tvLang } = require('./people'),
+  { check, draw, only, range, standard } = require('./types'),
+  { matches, parse } = require('./when/expr'),
+  { explain } = require('./when/rules');
+const FILE = path.join(__dirname, 'options.json');
+const isObject = v => !!v && typeof v === 'object' && !Array.isArray(v),
+  own = (o, k) => (isObject(o) && Object.hasOwn(o, k) ? o[k] : undefined);
+
+// ---- options.json
+// Whatever can't be used is left out here, and options-check.js says so. A condition that can't be read doesn't hold.
+const parses = when => {
+  try {
+    return when == null || when === '' || !!parse(when); // none at all always holds
+  } catch {
+    return false;
+  }
+};
+const byOption = (rules, kind) => {
+  const found = new Map(); // 'snake.speed' -> the rules about it, in order
+  for (const r of rules)
+    for (const at of Object.keys(isObject(r[kind]) ? r[kind] : {})) found.set(at, [...(found.get(at) || []), r]);
+  return found;
+};
+const OURS = RULES.map(r => ({ ...r, n: 0 })); // n: its number in the file, from 1
+function clean(all) {
+  const { rules, ...options } = isObject(all) ? all : {},
+    list = (Array.isArray(rules) ? rules : [])
+      .map((r, i) => isObject(r) && { ...r, n: i + 1 })
+      .filter(r => r && parses(r.when));
+  return { options, rules: list, set: byOption([...list, ...OURS], 'set'), default: byOption(list, 'default') };
+}
+// Read again with everything else in games/ when it's saved.
+let raw = {},
+  broken = null; // why it can't be read at all
+try {
+  raw = JSON.parse(fs.readFileSync(FILE, 'utf8'));
+} catch (e) {
+  if (e.code !== 'ENOENT') broken = e.message;
+}
+let given = clean(raw);
+exports.file = () => ({ raw, broken, rules: given.rules });
+
+// ---- the options there are
+const known = Object.assign(Object.create(null), { room: Object.fromEntries(ROOM.map(({ id, ...def }) => [id, def])) });
+exports.known = known; // 'room' or a game's id -> {key: option}
+exports.add = (game, defs) => (known[game] = defs);
+
+// ---- what conditions can look at. Each has to be true at this moment and cost nothing. Anything else is null.
+exports.ABOUT = {
+  'players.count': 'who is playing, or would be if a game began now. Bots too',
+  'players.people': 'the same without the bots',
+  'players.bots': 'only the bots',
+  'players.locked': 'the people with the child lock on',
+  'players.languages': 'what they read, such as ["en", "tl"]',
+  'players.countries': 'where they are from, also as a guess, such as ["PH", "US"]',
+  'tv.on': 'whether a TV is showing this room',
+  'tv.lang': 'its language',
+  'time.hour': 'on the server’s clock, 0 to 23',
+  'time.day': 'mon, tue, wed, thu, fri, sat or sun',
+  'game.id': 'the game that’s on, or null',
+};
+// A choice called "2" is a number here, as nobody can see that it isn't one.
+const plain = v => (Array.isArray(v) ? v.map(plain) : typeof v === 'string' && v && String(+v) === v ? +v : v);
+function look(c, game, room, options) {
+  const { S = {} } = c,
+    between = S.screen && S.screen !== 'game',
+    playing = between ? (c.near || []).filter(p => !p.sit) : c.here || [],
+    people = playing.filter(p => !p.bot),
+    now = new Date(),
+    { assume = {} } = c; // for trying things out: {players: {count: 8}}
+  const all = {
+    players: {
+      count: playing.length,
+      people: people.length,
+      bots: playing.length - people.length,
+      locked: people.filter(p => p.little).length,
+      languages: [...new Set(people.map(langOf))],
+      countries: [...new Set(people.flatMap(countriesOf))],
+    },
+    tv: {
+      on: !!c.tv,
+      get lang() {
+        return tvLang({ settings: room, host: c.host });
+      },
+    },
+    time: { hour: now.getHours(), day: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][now.getDay()] },
+    game: { id: game || (c.g && S.gameId) || null },
+  };
+  for (const k of Object.keys(assume))
+    all[k] = Object.defineProperties({}, { ...Object.getOwnPropertyDescriptors(all[k] || {}), ...Object.getOwnPropertyDescriptors(assume[k]) }); // prettier-ignore
+  return { ...all, room, options };
+}
+exports.look = c => look(c, null, {}, {});
+
+// ---- what was chosen by hand: S.settings for the room, S.chosen[game] for a game. Only what somebody really tapped.
+// Until 2026-12-30 one tap kept all of a game's options (S.prefs), and a room kept every setting. What's the same as our default there
+// wasn't a choice, as far as we know, so it doesn't count, or a new default in options.json would never reach those rooms.
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+function fromOld(last, defs) {
+  const out = {};
+  for (const [key, def] of Object.entries(defs)) {
+    const not = own(own(last, 'not'), key);
+    if (def.type === 'many') {
+      if (Array.isArray(not) && not.length) out[key] = { not };
+    } else if (own(last, key) !== undefined && !same(own(last, key), standard(def))) out[key] = last[key];
+  }
+  return out;
+}
+const chosen = (S, scope) =>
+  scope === 'room' ? S.settings || {} : own(S.chosen, scope) || fromOld(own(S.prefs, scope), known[scope]);
+// For a room that was saved before that.
+exports.onlyChosen = settings =>
+  Object.fromEntries(
+    Object.entries(settings || {}).filter(([id, v]) => own(known.room, id) && !same(v, standard(known.room[id])))
+  );
+// Of a list that has everything at first we keep what was left out, so whatever an update adds is on.
+const isAll = def => def.type === 'many' && standard(def).length === Object.keys(def.values).length,
+  pack = (def, v) => (isAll(def) ? { not: Object.keys(def.values).filter(x => !v.includes(x)) } : v),
+  unpack = (def, v) =>
+    check(def, def.type === 'many' && Array.isArray(own(v, 'not')) ? Object.keys(def.values).filter(x => !v.not.includes(x)) : v); // prettier-ignore
+
+// ---- deciding
+// The game whose options can still change: only while they're being chosen.
+const live = ({ S, g }) => (S && g && g.phase === 'setup' && known[S.gameId] ? S.gameId : null);
+// {room: {id: value}, options: {key: value}, about: {'room.id' or 'game.key': how come}}
+// about: {value, there: its "when" holds, shown: people can see it, fixed: a rule says so, by: 'set', 'hand', 'default', 'file', 'start', 'ours',
+//   'when' or 'left' (nothing else was possible), rule: which one, can(v): is that value offered}
+function decide(c, game = live(c)) {
+  const S = c.S || {},
+    about = {},
+    busy = new Set();
+  const lazy = scope =>
+    Object.defineProperties(
+      {},
+      Object.fromEntries(
+        Object.keys(known[scope]).map(key => [key, { enumerable: true, get: () => plain(valueOf(scope, key)) }])
+      )
+    );
+  // Conditions see what the others really are, so asking for one may decide others first.
+  const world = look(c, game, lazy('room'), game ? lazy(game) : plainOptions((c.g || {}).opt)),
+    holds = when => matches(when, world);
+  // Two that depend on each other: the one we were busy with counts as if nothing depended on anything.
+  const valueOf = (scope, key) => {
+    const at = scope + '.' + key;
+    if (busy.has(at)) return simply(scope, key).find(x => x.value !== undefined).value;
+    return (about[at] = about[at] || one(scope, key)).value;
+  };
+  // Without looking at any condition. softly: what a rule's default says
+  const simply = (scope, key, shown = own(own(given.options, scope), key)?.show !== false, softly = {}) => {
+    const def = known[scope][key],
+      it = own(own(given.options, scope), key);
+    return [
+      { by: 'hand', value: shown ? unpack(def, own(chosen(S, scope), key)) : undefined },
+      { by: 'default', ...softly },
+      { by: 'file', value: check(def, own(it, 'default')) },
+      { by: 'start', value: scope === 'room' ? own(c.started, key) : undefined }, // see defaults in room.js
+      { by: 'ours', value: standard(def) },
+    ];
+  };
+  // The last rule about it that holds.
+  const rule = (kind, scope, key) => {
+    const at = scope + '.' + key,
+      spec = (given[kind].get(at) || [])
+        .map(r => ({ when: r.when, value: check(known[scope][key], r[kind][at]), r }))
+        .filter(x => x.value !== undefined),
+      i = explain(spec, world);
+    return i === null ? {} : { value: spec[i].value, rule: spec[i].r };
+  };
+  const one = (scope, key) => {
+    const at = scope + '.' + key,
+      def = known[scope][key];
+    busy.add(at);
+    try {
+      if (!holds(def.when)) return { value: null, there: false, shown: false, by: 'when' };
+      const show = own(own(given.options, scope), key)?.show,
+        shown = typeof show === 'string' && parses(show) ? holds(show) : show !== false,
+        can = v => holds(own(def.values[v], 'when')),
+        possible = v => def.type !== 'choice' || (can(v) && !(def.refuse && def.refuse(c, v))),
+        reasons = [
+          { by: 'set', ...rule('set', scope, key) },
+          ...simply(scope, key, shown, rule('default', scope, key)),
+        ].filter(x => x.value !== undefined);
+      const left = () => Object.keys(def.values).find(possible) ?? standard(def),
+        found = reasons.find(x => possible(x.value)) || { by: 'left', value: left() };
+      if (def.type === 'many') {
+        const some = found.value.filter(can);
+        found.value = some.length >= (def.least || 0) ? some : Object.keys(def.values).filter(can);
+      }
+      return { ...found, there: true, shown, fixed: found.by === 'set', can };
+    } finally {
+      busy.delete(at);
+    }
+  };
+  const all = scope => Object.fromEntries(Object.keys(known[scope]).map(key => [key, valueOf(scope, key)]));
+  const room = all('room');
+  return { room, options: game ? all(game) : (c.g || {}).opt, about };
+}
+const plainOptions = opt => Object.fromEntries(Object.entries(opt || {}).map(([k, v]) => [k, plain(v)]));
+exports.decide = decide;
+
+// Somebody chose this. Returns a text when they should know why not. scope: 'room' or a game.
+exports.choose = (c, scope, key, v) => {
+  const def = typeof key === 'string' && own(known[scope], key);
+  if (!def) return;
+  const { value, there, shown, fixed, can } = decide(c, scope === 'room' ? undefined : scope).about[scope + '.' + key];
+  if (!there || !shown || fixed) return; // it isn't on their phone, or not to be changed
+  const to = check(def, v, value);
+  if (to === undefined) {
+    const few = def.type === 'many' && Array.isArray(v) && only(v, def.values).length < def.least;
+    return few ? say('Keep at least one') : undefined;
+  }
+  if (def.type === 'choice') {
+    if (!can(to)) return;
+    const no = def.refuse && def.refuse(c, to);
+    if (no) return no;
+  }
+  const { S } = c;
+  if (scope === 'room') S.settings = { ...S.settings, [key]: to };
+  else S.chosen = { ...S.chosen, [scope]: { ...chosen(S, scope), [key]: pack(def, to) } };
+};
+// What a phone gets to draw, of everything that's there to see.
+exports.forms = (c, scope) => {
+  const { about } = decide(c, scope === 'room' ? undefined : scope);
+  return Object.entries(known[scope]).flatMap(([key, def]) => {
+    const { value, there, shown, fixed, can, rule } = about[scope + '.' + key];
+    if (!there || !shown) return [];
+    return { key, ...draw(def, value, { can, fixed, why: fixed && (rule.why || say('Set by this server')) }) };
+  });
+};
+exports.range = range;
+exports._ = {
+  use(options) {
+    raw = options;
+    broken = null;
+    given = clean(raw);
+  },
+};

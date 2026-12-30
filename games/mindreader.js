@@ -20,7 +20,15 @@ const say = require('./say'),
   { fromTopics } = require('./items');
 const QS = require('./mindreader-questions'),
   CATS = [...new Set(QS.map(x => x.cat))],
-  OPTIONS = { cats: Object.fromEntries(CATS.map(cat => [cat, { label: say.category(cat) }])) };
+  before = setup('mindreader', {
+    cats: {
+      type: 'many',
+      values: Object.fromEntries(CATS.map(cat => [cat, say.category(cat)])),
+      default: CATS,
+      least: 1,
+    },
+  });
+exports.options = before.options;
 exports.name = 'Mind Reader';
 exports.min = 2;
 exports.color = '#c2571a';
@@ -43,7 +51,7 @@ exports.start = c => {
   }
   c.g.order = o;
   c.g.n = 0;
-  setup.open(c, 'mindreader', OPTIONS, { cats: CATS });
+  before.open(c);
 };
 const subject = c => c.byId(c.g.about);
 // Who the next question is about, if there is one. People who left are skipped.
@@ -71,13 +79,13 @@ function ask(c) {
 }
 exports.action = (c, p, a) => {
   const g = c.g;
-  if (g.phase === 'setup') return setup.action(c, p, a, 'mindreader', OPTIONS);
+  if (g.phase === 'setup') return before.action(c, p, a);
   if (g.phase === 'ask' && a.q === g.n && valid(g.opts, a.pick) && !(p.id in g.votes)) g.votes[p.id] = a.pick;
 };
 exports.tick = c => {
   const g = c.g;
   if (g.phase === 'setup') {
-    setup.tick(c);
+    before.tick(c);
   } else if (g.phase === 'intro' || g.phase === 'scores') {
     if (late(c)) round(c);
   } else if (g.phase === 'choose') {
@@ -155,7 +163,7 @@ exports.phone = (c, p) => {
       ? { title: exports.name, note: say('The host is choosing the categories') }
       : {
           title: say('What should we ask about?'),
-          picks: setup.picks(c, OPTIONS),
+          picks: before.picks(c),
           buttons: [setup.go()],
         };
   const g = c.g,

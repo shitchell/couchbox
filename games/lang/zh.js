@@ -596,7 +596,8 @@ module.exports = {
   'Distances on my phone': '我手机上的距离单位',
   Automatic: '自动',
 
-  // ---- games/setup.js: the options before a game
+  // ---- games/options.js
+  'Set by this server': '由服务器设定',
   'Keep at least one': '至少留一个',
 
   // ---- games/shop.js: power-ups and sabotage. {who} is one player

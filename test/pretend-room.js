@@ -51,6 +51,7 @@ function open(code, options = {}) {
   }
   const r = {
     state: () => read(''),
+    settings: () => parts.options.decide({ S: read('') }).room, // what they are, as the state only has what was chosen
     g: () => read('').g,
     games: () => (fs.existsSync(file('.games')) ? read('.games') : []),
     p: name => read('').players.find(p => p.name === name),

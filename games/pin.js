@@ -86,10 +86,12 @@ const ABOUT = {
   normal: say('A bit of everything'),
   hard: say('Anything goes, no town names, 30 seconds'),
 };
-const OPTIONS = { theme: THEMES, level: LEVELS };
-exports.start = c => {
-  setup.open(c, 'pin', OPTIONS, { theme: 'all', level: 'normal' });
-};
+const before = setup('pin', {
+  theme: { type: 'choice', values: THEMES, default: 'all' },
+  level: { type: 'choice', values: LEVELS, default: 'normal' },
+});
+exports.options = before.options;
+exports.start = c => before.open(c);
 const nameOf = t => t.title || t.name; // photos have titles
 const ready = c => c.geo.fresh() && c.geo.picks !== c.g.oldPicks;
 function round(c) {
@@ -222,7 +224,7 @@ exports.action = (c, p, a) => {
       g.oldPicks = c.geo.picks;
       return enter(c, 'locate', 600);
     }
-    return setup.action(c, p, a, 'pin', OPTIONS);
+    return before.action(c, p, a);
   }
   if (g.phase === 'ask' && a.n === g.n && Array.isArray(a.pin) && !g.pins[p.id]) {
     const v = a.pin.slice(0, 2).map(x => Math.max(-10000, Math.min(10000, Math.round(+x) || 0)));
@@ -233,7 +235,7 @@ exports.tick = c => {
   const g = c.g,
     geo = c.geo;
   if (g.phase === 'setup') {
-    setup.tick(c);
+    before.tick(c);
   } else if (g.phase === 'intro') {
     if (late(c)) {
       if (ready(c)) round(c);
@@ -366,7 +368,7 @@ exports.phone = (c, p) => {
       ? { title: exports.name, note: say('The host is choosing what to play') }
       : {
           title: say('What should we find?'),
-          picks: setup.picks(c, OPTIONS),
+          picks: before.picks(c),
           note: say.join(
             '. ',
             ABOUT[g.opt.level],

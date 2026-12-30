@@ -627,7 +627,8 @@ module.exports = {
   'Distances on my phone': 'Distansya sa phone ko',
   Automatic: 'Automatic',
 
-  // ---- games/setup.js: the options before a game
+  // ---- games/options.js
+  'Set by this server': 'Naka-set na sa server',
   'Keep at least one': 'Mag-iwan ng kahit isa',
 
   // ---- games/shop.js: power-ups and sabotage. {who} is one player

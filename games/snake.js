@@ -21,7 +21,11 @@ const SPEEDS = {
     fast: { label: say('Fast'), ms: 85 },
   },
   EDGES = { wrap: { label: say('Wrap around') }, walls: { label: say('Walls') } },
-  OPTIONS = { speed: SPEEDS, edges: EDGES };
+  before = setup('snake', {
+    speed: { type: 'choice', values: SPEEDS, default: 'normal' },
+    edges: { type: 'choice', values: EDGES, default: 'wrap' },
+  });
+exports.options = before.options;
 exports.name = 'Snake Pit';
 exports.min = 1;
 exports.color = '#4d8b31';
@@ -34,7 +38,7 @@ exports.rules = [
 ];
 exports.start = c => {
   c.g.n = 0;
-  setup.open(c, 'snake', OPTIONS, { speed: 'normal', edges: 'wrap' });
+  before.open(c);
 };
 const cell = (x, y) => y * W + x,
   at = i => [i % W, Math.floor(i / W)],
@@ -195,12 +199,12 @@ exports.frame = (c, dt) => {
   };
 };
 exports.action = (c, p, a) => {
-  if (c.g.phase === 'setup') return setup.action(c, p, a, 'snake', OPTIONS);
+  if (c.g.phase === 'setup') return before.action(c, p, a);
 };
 exports.tick = c => {
   const g = c.g;
   if (g.phase === 'setup') {
-    setup.tick(c);
+    before.tick(c);
   } else if (g.phase === 'intro' || g.phase === 'reveal') {
     if (late(c)) round(c);
   } else if (g.phase === 'ready') {
@@ -251,7 +255,7 @@ exports.phone = (c, p) => {
       ? { title: exports.name, note: say('The host is choosing the speed and the edges') }
       : {
           title: say('How should it play?'),
-          picks: setup.picks(c, OPTIONS),
+          picks: before.picks(c),
           note: say('Wrap around: leave on the right, come back on the left.'),
           buttons: [setup.go()],
         };

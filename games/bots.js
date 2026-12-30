@@ -2,7 +2,7 @@
 const { who } = require('./lib'),
   { ROOM } = require('./settings'),
   say = require('./say');
-const SKILLS = ROOM.find(x => x.id === 'botSkill').options;
+const SKILLS = ROOM.find(x => x.id === 'botSkill').values;
 // What one is up to.
 function doing(c, p) {
   if (!c.connected(p)) return say('On its way…');
