@@ -624,10 +624,21 @@ function doodle(g, p, given) {
   g.ink.push(['p', g.who.indexOf(p.id), ...line]);
 }
 
+// A battle that was put to sleep before the coffee had flavors (2026-12-30) goes on with what it had.
+function upgrade(g) {
+  if (typeof g.coffee === 'object') return;
+  const box = m => m && ['b', m, m, W - m, H - m];
+  g.ink = g.ink.map(x => (x[0] === 't' ? ['t', -1, box(x[2]) || null, box(x[3])] : x));
+  g.coffee = { stains: g.coffee ? [box(g.coffee)] : [], times: 0, next: null };
+  g.opt = { ...DEFAULTS, flavor: 'edges', ...g.opt };
+  if (g.t) g.t.moved = g.t.moved || [];
+  g.e++; // screens start over
+}
 exports.tick = c => {
   const g = c.g,
     on = id => c.isOn(c.byId(id));
   if (g.phase === 'setup') return setup.tick(c);
+  if (g.who) upgrade(g);
   if (g.owed) pay(c);
   if (g.phase === 'intro') {
     if (late(c)) begin(c);

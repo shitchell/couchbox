@@ -400,6 +400,21 @@ function inCoffee(g, m) {
   assert(Math.max(...middles) - Math.min(...middles) > 200);
 }
 {
+  // One from before there were flavors, woken up again
+  const w = stage([[[300, 450]], [[1100, 450]]]), // prettier-ignore
+    { g } = w;
+  Object.assign(g, { coffee: 85, opt: { pieces: '3', shapes: '1' }, round: 7 });
+  g.ink.push(['t', -1, 0, 85]);
+  delete g.t.moved;
+  w.wait();
+  assert.deepEqual(g.ink.at(-1), ['t', -1, null, ['b', 85, 85, W - 85, H - 85]]);
+  assert(!w.act({ dash: { m: 0, a: 0, v: 1 } }));
+  for (let i = 0; !w.over; i++) {
+    assert(i < 9000);
+    w.wait(1000);
+  }
+}
+{
   // Walking into it is as bad as being where it comes: when the next round starts.
   const w = stage([[[300, 450], [300, 700]], [[1100, 450], [1100, 700]]]), // prettier-ignore
     { g } = w;
