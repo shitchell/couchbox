@@ -9,11 +9,23 @@ function commas(n) {
 }
 // Is there something to do on the page, and is it new? Anything else, such as "Locked in!", can stay covered.
 function todoOf(v) {
-  var kinds = ['input', 'draw', 'options', 'map', 'locate', 'stick', 'swipe', 'tap', 'sling', 'poker', 'picks'].filter(
-    function (k) {
+  var all = [
+      'input',
+      'draw',
+      'options',
+      'map',
+      'locate',
+      'stick',
+      'swipe',
+      'tap',
+      'sling',
+      'poker',
+      'picks',
+      'pictures',
+    ],
+    kinds = all.filter(function (k) {
       return k === 'poker' ? v.poker && (v.poker.turn || v.poker.draw) : v[k];
-    }
-  );
+    });
   return kinds.length ? kinds.join() + ' ' + (v.title || '') : '';
 }
 function drawPoints(v) {

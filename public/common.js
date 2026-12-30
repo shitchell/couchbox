@@ -64,21 +64,17 @@ function store(k, v) {
     return null;
   }
 }
-function strokes(cv, list, upto) {
-  // upto: how many points to draw, for the TV replay
-  var x = cv.getContext('2d'),
-    k = cv.width / 1000,
-    n = 0,
+// The lines of a drawing. k: pixels per unit. color: for all of them, instead of each its own. Returns true if upto cut it short.
+function penLines(x, k, list, width, color, upto) {
+  var n = 0,
     i,
     j,
     p;
-  x.fillStyle = '#fff';
-  x.fillRect(0, 0, cv.width, cv.height);
-  x.lineWidth = 12 * k;
+  x.lineWidth = width * k;
   x.lineCap = x.lineJoin = 'round';
   for (i = 0; i < list.length; i++) {
     p = list[i].p;
-    x.strokeStyle = INK[list[i].c] || INK[0];
+    x.strokeStyle = color || INK[list[i].c] || INK[0];
     x.beginPath();
     x.moveTo(p[0] * k, p[1] * k);
     x.lineTo(p[0] * k + 0.1, p[1] * k);
@@ -92,6 +88,42 @@ function strokes(cv, list, upto) {
     x.stroke();
   }
   return false;
+}
+// What somebody else began, in the middle of a drawing: a thick line that no pen here can make, with a glow behind it.
+function startGlow(x, k, start) {
+  penLines(x, k, start, 46, '#eadcfa'); // --start, much lighter
+}
+function startLines(x, k, start) {
+  penLines(x, k, start, 20, 'var(--start)');
+}
+// upto: how many points to draw, for the TV replay. start: what it was made from, turned the same way. It's always on top, so
+// it can't be drawn away.
+function strokes(cv, list, upto, start) {
+  var x = cv.getContext('2d'),
+    k = cv.width / 1000,
+    more;
+  x.fillStyle = '#fff';
+  x.fillRect(0, 0, cv.width, cv.height);
+  if (start) startGlow(x, k, start);
+  more = penLines(x, k, list, 12, null, upto);
+  if (start) startLines(x, k, start);
+  return more;
+}
+// The same drawing after n quarter turns of the page, clockwise.
+function turned(list, n) {
+  for (n = n || 0; n > 0; n--)
+    list = list.map(function (s) {
+      var p = [],
+        i;
+      for (i = 0; i < s.p.length; i += 2) p.push(1000 - s.p[i + 1], s.p[i]);
+      return { c: s.c, p: p };
+    });
+  return list;
+}
+// A whole picture as the server sends it: {drawing, turn, start: {drawing: before turning}}, each of them optional.
+function paintArt(cv, a) {
+  strokes(cv, a.drawing || [], null, a.start && turned(a.start.drawing, a.turn));
+  return cv;
 }
 // relabel(), which each page has, puts what's already on it in the new language.
 // Keeps one live connection; silence for 11s means it's dead. A new client version reloads the page.

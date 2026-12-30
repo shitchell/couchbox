@@ -692,6 +692,45 @@ module.exports = {
   'Crunch!': 'Bangga!',
   'You’ll be back in a moment.': 'Babalik ka rin maya-maya.',
 
+  // ---- games/scribble.js: Scribble Swap
+  '1 round': '1 round',
+  '2 rounds': '2 rounds',
+  '3 rounds': '3 rounds',
+  'A round per player': 'Isang round bawat player',
+  '1 minute': '1 minuto',
+  '2 minutes': '2 minuto',
+  '3 minutes': '3 minuto',
+  '5 minutes': '5 minuto',
+  'Deal at random': 'Random ang bigay',
+  'Take turns picking': 'Salitan sa pagpili',
+  'Turn each other’s scribbles into something else': 'Gawing ibang bagay ang guhit ng iba',
+  'Everybody draws a little something. Anything!': 'Lahat, mag-drawing ng kahit ano. Maliit lang!',
+  'Then you take turns picking one of the cards.': 'Tapos salitan kayong pipili ng card.',
+  'Then the cards are shuffled, and everybody gets somebody else’s.':
+    'Tapos babalasahin ang mga card, at gawa ng iba ang mapupunta sa inyo.',
+  'Turn the page, draw on it, and make it into something else.':
+    'Iikot ang papel, dagdagan ng drawing, at gawing ibang bagay.',
+  'We look at every one of them. Tap the heart if you like it!':
+    'Titingnan natin lahat. I-tap ang heart kung gusto n’yo!',
+  'This takes up to {n} minutes': 'Aabot ito nang hanggang {n} minuto',
+  'Draw something small. Anything!': 'Mag-drawing ng maliit. Kahit ano!',
+  'Somebody else will turn it into something': 'May ibang gagawa ng kung ano mula rito',
+  'What could these become?': 'Ano kaya ang magiging mga ’to?',
+  'Shuffling…': 'Binabalasa…',
+  'Everybody has one!': 'May card na ang lahat!',
+  '{name} gets this one': 'Kay {name} na ’to',
+  '{name} picks': 'Si {name} ang pipili',
+  'Make it into something else!': 'Gawin itong ibang bagay!',
+  'Turn the page around. Do you see something?': 'Iikot ang papel. May nakikita ba kayo?',
+  'Look what you made!': 'Tingnan n’yo ang mga gawa n’yo!',
+  '{name} made this': 'Gawa ito ni {name}',
+  '{who} drew the start': 'Si {who} ang nagsimula',
+  'Pick one!': 'Pumili ka ng isa!',
+  'You’re in the next round': 'Kasali ka na sa susunod na round',
+  'They’re drawing now': 'Nagdo-drawing pa sila',
+  'Draw some more': 'Mag-drawing pa',
+  'This one is yours!': 'Sa ’yo ’to!',
+
   // ---- games/telephone.js: Doodle Telephone
   'Write, draw, describe, disaster': 'Sulat, drawing, hula, sablay',
   'Write a silly sentence. The next person has to draw it.':

@@ -229,6 +229,11 @@ WORDS.tl = {
     'Ligtas ang points at history mo. Kusang susubok ulit ang page na ’to.',
   'Try again': 'Subukan ulit',
 
+  // ---- play-draw.js, and the pad's button in play-forms.js
+  'Drawing {n}': 'Drawing {n}',
+  'Give it a heart': 'Bigyan ng heart',
+  Turn: 'Iikot',
+
   // ---- tv-arena.js, tv-blast.js
   EXIT: 'EXIT',
   RIP: 'RIP',

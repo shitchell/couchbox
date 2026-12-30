@@ -25,6 +25,12 @@ const HOST = ['Pause', 'Skip ahead', 'End game'].map(label => ({ label, send: { 
   WORST = {
     'worst drawing': { ...base, title: LONG, draw: { key: 'a', mono: null } },
     'worst sabotaged drawing': { ...base, title: LONG, draw: { key: 'a', mono: 1 } },
+    'worst made from a start': {
+      ...base,
+      title: LONG,
+      draw: { key: 'b', turns: true, start: { drawing: [{ c: 0, p: [300, 300, 700, 700] }] } },
+    },
+    'worst start': { ...base, title: LONG, draw: { key: 'c', plain: true } },
     'worst map': {
       ...base,
       title: 'Where is the old water tower?',

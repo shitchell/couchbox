@@ -16,6 +16,7 @@ exports.games = {
   snake: require('./snake'),
   farm: require('./farm'),
   hop: require('./hop'),
+  scribble: require('./scribble'),
 };
 exports.screens = require('./screens');
 exports.menu = require('./menu');

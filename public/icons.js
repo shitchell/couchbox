@@ -18,11 +18,17 @@ var ICONS = {
   snake: '<path d="M8 40h24a7 7 0 0 0 0-14H16a7 7 0 0 1 0-14h18"/><circle cx="37" cy="12" r="4"/>',
   farm: '<circle cx="15" cy="32" r="10"/><circle cx="37" cy="36" r="6"/><path d="M15 32v.1M8 22V8h15v14h18v8M33 22V12"/>',
   hop: '<circle cx="24" cy="36" r="8"/><path d="M5 40C6 4 42 4 43 40M36 34l7 7 4-8"/><path d="M4 45h40"/>',
+  scribble:
+    '<path d="M6 12h22v28H6z"/><path d="M12 32c0-10 9-14 9-7s-7 5-4-3"/><path d="M34 9a13 13 0 0 1 8 13M42 22l-5-4M42 22l3-6"/>',
   clock: '<circle cx="24" cy="24" r="19"/><path d="M24 12v12l8 5"/>',
   // Points, and betting them. Tilted, so it isn't taken for "Surprise me".
   dice:
     '<g transform="rotate(-14 24 24)"><path d="M15 8h18a7 7 0 0 1 7 7v18a7 7 0 0 1-7 7H15a7 7 0 0 1-7-7V15a7 7 0 0 1 7-7z"/>' +
     '<path d="M16 16v.1M24 24v.1M32 32v.1" stroke-width="7.6"/></g>',
+  // On the drawing pad
+  undo: '<path d="M16 8L6 18l10 10"/><path d="M7 18h20a12 12 0 0 1 0 24H16"/>',
+  turn: '<path d="M8 24h18v18H8z"/><path d="M16 12h12a12 12 0 0 1 12 12v8M32 25l8 8 7-8"/>',
+  done: '<path d="M7 26l11 12L41 11" stroke-width="7"/>',
   random: '<path d="M8 8h32v32H8z"/><path d="M16 16v1M32 16v1M24 24v1M16 32v1M32 32v1" stroke-width="5"/>',
 };
 // own: what a game brought

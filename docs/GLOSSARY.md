@@ -35,6 +35,7 @@ and keep **game** for one play-through: "15 game types", "we played 9 games".
 | Points Poker | a hand | 6 or 12. Made of turns in Hold'em and Five-Card Draw; in blackjack everybody goes at once |
 | Doodle Bluff | a drawing | One per player |
 | Comeback | a round | 3. Rounds 1 and 2 are made of **matchups**: two people, one prompt (`matches` in code) |
+| Scribble Swap | a round | As many as there are players, or fewer. Everybody draws a **start**, and makes something out of somebody else's |
 | Doodle Telephone | a step | 5 steps build the **chains**, then we look at each chain |
 
 ## People
@@ -80,6 +81,14 @@ and keep **game** for one play-through: "15 game types", "we played 9 games".
 | **Decoy** | A wrong answer the game adds itself |
 | **Label** | Where a question makes sense: countries, or languages. Most have none |
 | **Fake** or **fib** | A wrong answer a player made up to fool the others |
+
+## Drawings
+
+| Word | Means |
+|---|---|
+| **Pad** | Where you draw on the phone |
+| **Start** | In Scribble Swap, the little something that somebody else drew. It stays visible in a color of its own |
+| **Turning the page** | A quarter turn of everything drawn so far |
 
 ## Languages
 

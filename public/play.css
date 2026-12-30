@@ -428,6 +428,62 @@ canvas {
   color: var(--text);
   font-size: var(--phone-text-3);
 }
+/* Below a drawing: a picture over a word on each button, and Done is the big one. */
+.tools .pair button {
+  flex: 1 1 0;
+  width: 0;
+  padding: var(--phone-space-3) var(--phone-space-2);
+  font-size: var(--phone-text-2);
+  line-height: 1.2;
+}
+.tools .pair .finish {
+  flex-grow: 1.7;
+  font-size: var(--phone-text-3);
+}
+.tools .icon {
+  display: block;
+  width: 26px;
+  height: 26px;
+  margin: 0 auto;
+}
+.tools .icon svg {
+  display: block;
+  stroke: currentColor;
+}
+.pictures {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 calc(-1 * var(--phone-space-2));
+}
+.pictures button {
+  width: calc(50% - 2 * var(--phone-space-2));
+  margin: var(--phone-space-2);
+  padding: 0;
+  background: none;
+}
+.pictures.many button {
+  width: calc(100% / 3 - 2 * var(--phone-space-2));
+}
+.pictures canvas {
+  margin: 0;
+}
+.bigheart {
+  background: var(--raised);
+  padding: var(--phone-space-6);
+}
+.bigheart .heart {
+  display: block;
+  width: 60%;
+  max-width: 220px;
+  height: auto;
+  margin: 0 auto;
+}
+.bigheart:disabled {
+  opacity: 1;
+}
+.bigheart.on .heart {
+  animation: pop 0.45s ease-out;
+}
 /* Looks like the link above it, and is as easy to hit as any button. On the join page it's the end of the page. */
 .quiet {
   width: auto;
@@ -896,13 +952,37 @@ html.tvtop:not(.typing) #modal {
 .beside .pair {
   display: block;
 }
-.beside .pair button {
+.beside .tools .pair button {
+  width: 100%;
   min-height: var(--phone-touch);
   padding: var(--phone-space-2);
   margin: var(--phone-space-2) 0 0;
 }
+/* It has to be low here, so only pictures, next to each other when there are two. Done keeps its word. */
+.beside .tools .two button.ghost {
+  display: inline-block;
+  width: calc(50% - var(--phone-space-1));
+}
+.beside .tools .two button.ghost + .ghost {
+  margin-left: var(--phone-space-2);
+}
+.beside .tools .ghost span + span {
+  position: absolute;
+  opacity: 0; /* for screen readers */
+}
+.beside .tools .pair .finish {
+  font-size: var(--phone-text-2);
+}
+.beside .tools .finish .icon {
+  display: inline-block;
+  vertical-align: middle;
+  width: 18px;
+  height: 18px;
+  margin-right: var(--phone-space-1);
+}
 @media (prefers-reduced-motion: reduce) {
-  .fav.pop .heart {
+  .fav.pop .heart,
+  .bigheart.on .heart {
     animation: none;
   }
 }

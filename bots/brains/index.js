@@ -16,6 +16,7 @@ const brains = [
   require('./comeback'),
   require('./telephone'),
   require('./oddone'),
+  require('./scribble'),
 ];
 module.exports = brains;
 // Who plays this game (an id, or null between games)? The first of these that recognizes a screen answers it.

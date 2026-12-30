@@ -49,6 +49,11 @@ module.exports = function play(c, speed = 1) {
   if (moves.length) c.send(moves[Math.floor(Math.random() * moves.length)].send);
   if (v.poker && v.poker.draw) act({ swap: [0, 2] });
   if (v.draw) act({ key: v.draw.key, drawing: [{ c: 1, p: [10, 10, 500, 900, 990, 20] }] });
+  if (v.pictures) {
+    const free = v.pictures.list.filter(x => !x.off);
+    act({ k: v.pictures.k, take: free[n++ % free.length].i });
+  }
+  if (v.heart && !v.heart.on && n++ % 2) act({ heart: v.heart.k });
   if (v.options) {
     const o = v.options.filter(x => !x.mine);
     if (!o.length) return; // the only answer is our own

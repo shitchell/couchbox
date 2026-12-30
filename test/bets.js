@@ -322,6 +322,7 @@ const ROUNDS = {
   hop: { open: 'done reveal' },
   farm: { open: 'done reveal' },
   telephone: null, // no rounds
+  scribble: null, // nobody is meant to win one
   poker: null, // bets of its own
 };
 assert.deepEqual(Object.keys(ROUNDS).sort(), Object.keys(parts.games).sort());
