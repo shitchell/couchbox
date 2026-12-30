@@ -122,6 +122,7 @@ browserTest(
     assert.equal(await did(), n);
     await p.tap('.pens >> text=Move');
     assert.equal(await on(), 'Move');
+    assert.equal(await line(), 'You’ve fired. You can still move');
     // The next turn starts with moving again
     await show({ k: 2, e: 7 });
     await p.tap('.pens >> text=Fire');
@@ -132,6 +133,37 @@ browserTest(
     assert.equal(await on(), 'Move');
     await show({ k: 1, e: 8 });
     await tap(...(await arrow(0)));
+    await arrived();
+    // The very first turn of a battle is a move or a shot. After the first dash Fire is grey: the line says why, and until when.
+    await show({ half: true });
+    assert.deepEqual([await grey(), await line()], ['', 'Very first turn: move or fire, not both']);
+    await show({ half: true, left: 4, shot: true });
+    assert.deepEqual([await grey(), await line()], ['Fire', 'First turn: move or fire. Next turn, both!']);
+    // On one line, also on a narrow phone and in the longest language
+    {
+      const was = p.viewportSize();
+      await p.setViewportSize({ width: 320, height: 568 });
+      for (const lang of ['en', 'tl', 'zh'])
+        for (const half of [true, false]) {
+          await p.evaluate(([v, lang]) => window.show(v, { lang }), [{ me: ME, score: '5', paper: PAPER, sheet: { ...SHEET, half, left: 4, shot: true } }, lang]); // prettier-ignore
+          if (lang !== 'en')
+            await p.waitForFunction(() => !/fire/.test(document.querySelector('.paperline').textContent));
+          const at = await p.$eval('.paperline', e => [e.className, e.scrollWidth - e.clientWidth, getComputedStyle(e).fontSize]); // prettier-ignore
+          assert(!/names/.test(at[0]) && at[1] <= 0, lang + ': ' + at);
+        }
+      await p.setViewportSize(was);
+    }
+    // Tapped just before the answer to the first dash came: nobody has fired yet, so it doesn't say so
+    await show({ k: 3, half: true });
+    await p.tap('.pens >> text=Fire');
+    await show({ k: 3, half: true, left: 4, shot: true });
+    n = await did();
+    await flick(...sheetAt, 100, 40);
+    assert.deepEqual(
+      [await did(), await on(), await line()],
+      [n, 'Fire', 'First turn: move or fire. Next turn, both!']
+    );
+    await show({ k: 1, e: 8 });
     await arrived();
     await p.evaluate(() => {
       window.sent = [];
