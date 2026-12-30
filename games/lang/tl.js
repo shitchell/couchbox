@@ -641,10 +641,6 @@ module.exports = {
   // ---- games/farm.js: Tractor Time
 
   // ---- games/hop.js: Hay Hop
-  'One big button: jump over the hay': 'Isang malaking button: talunan ang dayami',
-  'Somersaults don’t hurt a tractor!': 'Hindi nasasaktan ang tractor kahit mag-tumbling!',
-  'What a ride!': 'Ang saya ng biyahe!',
-  '{n} jumps and {m} somersaults!': '{n} talon at {m} tumbling!',
 
   // ---- games/tag.js, catch.js and frog.js
 
@@ -880,7 +876,6 @@ module.exports = {
   'Then find the truth. The last question counts double!': 'Tapos hanapin ang totoo. Doble ang huling tanong!',
   'the truth': 'ang totoo',
   'for each one you fool': 'bawat naloko mo',
-  'Tap to jump over the hay': 'I-tap para talunan ang dayami',
   'It’s dark. You only see what’s right around you': 'Madilim. Ang malapit lang sa ’yo ang kita mo',
   'But whatever anybody lights up stays lit': 'Pero ang nailawan ng kahit sino, mananatiling maliwanag',
   'Find the green exit before time runs out!': 'Hanapin ang green na exit bago maubos ang oras!',

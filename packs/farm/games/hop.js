@@ -2,8 +2,8 @@
 // in the straw that costs a moment, never the game. Made for a small child first: a press that's a bit early or a bit late still
 // counts, and it only gets faster for those who do well.
 // Lengths are in units: a tractor is about 100 long. How large that is on the TV depends on how many lanes there are.
-const say = require('./say'),
-  { award, betRound, breathe, chips, enter, late, scoreboard, who } = require('./lib');
+module.exports = ({ award, betRound, breathe, chips, enter, late, say, scoreboard, who }) => {
+const exports = {};
 const ROUNDS = 3,
   SECS = 40,
   STEP = 1 / 30,
@@ -24,6 +24,7 @@ const ROUNDS = 3,
 exports.name = 'Hay Hop';
 exports.min = 1;
 exports.color = '#c0562f';
+exports.icon = '<circle cx="24" cy="36" r="8"/><path d="M5 40C6 4 42 4 43 40M36 34l7 7 4-8"/><path d="M4 45h40"/>';
 exports.blurb = say('One big button: jump over the hay');
 exports.rules = [
   { text: say('Tap to jump over the hay'), pic: 'bale' },
@@ -41,6 +42,7 @@ exports.look = {
   phone: '#24491a',
 };
 exports.shot = true;
+exports.brain = require('../lib/hop-bot');
 exports.demo = 'hop';
 const random = (from, to) => from + Math.random() * (to - from),
   feel = ([slow, fast], b) => slow + ((fast - slow) * b.level) / LEVELS;
@@ -281,3 +283,5 @@ exports.phone = (c, p) => {
   return { tap: { ...who(p), picture: g.phase === 'play' ? 'jump' : 'toot' } };
 };
 exports._ = { ROUNDS, SECS, SPEED, EARLY, LATE, WIDE, TUMBLE, POINTS, LEVELS, step, next, height };
+return exports;
+};

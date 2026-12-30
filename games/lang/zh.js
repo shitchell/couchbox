@@ -627,10 +627,6 @@ module.exports = {
   // ---- games/farm.js: Tractor Time
 
   // ---- games/hop.js: Hay Hop
-  'One big button: jump over the hay': '一个大按钮：跳过干草捆',
-  'Somersaults don’t hurt a tractor!': '翻个跟头，拖拉机也不疼！',
-  'What a ride!': '开得真过瘾！',
-  '{n} jumps and {m} somersaults!': '跳了 {n} 次，翻了 {m} 个跟头！',
 
   // ---- games/tag.js, catch.js and frog.js
 
@@ -859,7 +855,6 @@ module.exports = {
   'Then find the truth. The last question counts double!': '然后找出真相。最后一题分数翻倍！',
   'the truth': '找到真相',
   'for each one you fool': '每骗到一个人',
-  'Tap to jump over the hay': '点一下，跳过草垛',
   'It’s dark. You only see what’s right around you': '一片漆黑，只看得见身边的地方',
   'But whatever anybody lights up stays lit': '但任何人照亮的地方会一直亮着',
   'Find the green exit before time runs out!': '在时间用完前找到绿色出口！',

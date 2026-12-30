@@ -7,4 +7,9 @@ module.exports = {
   'You harvested it all!': 'Naani n’yo lahat!',
   '{n} bales of hay and {m} silly scarecrows!': '{n} bale ng dayami at {m} makulit na scarecrow!',
   'Tap to turn right': 'I-tap para kumanan',
+  'One big button: jump over the hay': 'Isang malaking button: talunan ang dayami',
+  'Somersaults don’t hurt a tractor!': 'Hindi nasasaktan ang tractor kahit mag-tumbling!',
+  'What a ride!': 'Ang saya ng biyahe!',
+  '{n} jumps and {m} somersaults!': '{n} talon at {m} tumbling!',
+  'Tap to jump over the hay': 'I-tap para talunan ang dayami',
 };
