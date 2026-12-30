@@ -3,6 +3,8 @@ const {
   breathe,
   late,
   waiting,
+  waitFor,
+  allDone,
   betRound,
   shuffle,
   chips,
@@ -39,7 +41,7 @@ function choose(c) {
   const g = c.g;
   if (g.n >= ROUNDS) return c.finish();
   g.n++;
-  const on = c.players.filter(c.isOn),
+  const on = waitFor(c, c.players.filter(c.isOn)), // not a small child: categories have to be read
     low = Math.min(...(on.length ? on : c.players).map(p => p.score));
   g.picker = shuffle((on.length ? on : c.players).filter(p => p.score === low))[0].id;
   g.cats = topics(c, QS, x => x.q);
@@ -82,13 +84,13 @@ exports.tick = c => {
   } else if (g.phase === 'choose') {
     if (g.choice != null || late(c)) chosen(c);
   } else if (g.phase === 'wager') {
-    if (late(c) || c.here.every(p => p.id in g.wager)) {
+    if (late(c) || allDone(c, p => p.id in g.wager)) {
       c.players.forEach(p => {
         if (!(p.id in g.wager)) g.wager[p.id] = 0;
       });
       ask(c);
     }
-  } else if (g.phase === 'ask' && (late(c) || c.here.every(p => g.votes[p.id]))) {
+  } else if (g.phase === 'ask' && (late(c) || allDone(c, p => g.votes[p.id]))) {
     for (const p of c.players) {
       const v = g.votes[p.id];
       const bet = (g.wager || {})[p.id] || 0; // 0 for somebody who joined after the betting

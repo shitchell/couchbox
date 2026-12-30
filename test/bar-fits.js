@@ -34,6 +34,7 @@ const HOST = ['Pause', 'Skip ahead', 'End game'].map(label => ({ label, send: { 
     'worst stick': { ...base, stick: { color: '#e83e9c', travel: 60, dash: 1, hint: 'Push' } },
     'worst tall stick': { ...base, stick: { color: '#e83e9c', travel: 60, tall: 1, hint: 'Push' } },
     'worst swipe': { ...base, swipe: { color: '#e83e9c' } },
+    'worst silly': { ...base, title: 'Tap it!', silly: true },
     'worst sling': { ...base, sling: { k: 1, hp: 100, color: '#e83e9c', weapons } },
     'worst text': { ...base, title: LONG, input: { key: 'k', max: 80, placeholder: 'x' } },
   };
@@ -101,7 +102,7 @@ browserTest(
           // Controls that are held or swiped on, and what's used with them: all in view without scrolling.
           const parts = [
             ...document.querySelectorAll(
-              '.stick, .dash, .arms, .sling, .guns, .mapwrap, .mapwrap + button, .drawing > canvas, .tools'
+              '.stick, .silly, .dash, .arms, .sling, .guns, .mapwrap, .mapwrap + button, .drawing > canvas, .tools'
             ),
           ];
           for (const e of parts) {
@@ -114,7 +115,7 @@ browserTest(
             for (const o of parts)
               if (o !== e && !o.contains(e) && !e.contains(o) && hit(r, box(o)))
                 out.push(name + ' is on ' + o.className);
-            if (e.matches('.stick, .sling, .mapwrap, .drawing > canvas')) {
+            if (e.matches('.stick, .silly, .sling, .mapwrap, .drawing > canvas')) {
               if (r.height < 110 || r.width < 150) out.push(name + ' is only ' + r.width + ' x ' + r.height);
               const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
               if (!e.contains(top)) out.push(name + ' is under ' + (top && top.id));

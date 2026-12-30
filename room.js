@@ -34,6 +34,8 @@ const START_BANK = 2000,
   TAP_MS = 110, // fastest honking allowed
   COMBO_MS = 450, // taps closer together than this add up to bigger effects
   HORNS = 12,
+  SILLY_MS = 1500, // a small child's button does something on the TV this often
+  SILLY = 4, // kinds of it: see silly() in public/tv-effects.js
   MAX_BANK = 1e9,
   KEEP_GAMES = 200, // finished games a phone can still catch up on
   PAUSE_AFTER = 4000, // with nobody connected
@@ -107,6 +109,7 @@ module.exports = function createRoom(options) {
     removed = new Map(), // key or network of somebody the host removed -> until when. Never saved: no addresses
     clients = new Set(), // sockets: {pid} for a phone that joined, {tv: true} for a TV, {tv: true, peek: true} for one on top of a phone's page
     seen = Object.fromEntries(S.players.map(p => [p.id, Date.now()])), // last time connected; after a restart, give everyone time to come back
+    sillyAt = {}, // player id -> when their button last did something
     taps = {}, // player id -> {at, n}
     again = {}, // id of one of the host's bots -> how often we've asked for it again
     missing = {}, // ...and while it isn't there: {n, at} of those times
@@ -717,6 +720,14 @@ module.exports = function createRoom(options) {
     toTvs({ t: 'horn', id: p.id, name: p.name, color: p.color, icon: p.icon, snd: p.horn, n });
   }
 
+  function silly(p) {
+    const now = Date.now();
+    if (!p.little || now - (sillyAt[p.id] || 0) < SILLY_MS) return;
+    sillyAt[p.id] = now;
+    const { name, color, icon } = p;
+    toTvs({ t: 'silly', name, color, icon, kind: crypto.randomInt(SILLY), loud: S.settings.horns });
+  }
+
   // ---- sockets
   // Bots, and the extra screen they look at, always get English.
   const langOf = ws => {
@@ -733,6 +744,7 @@ module.exports = function createRoom(options) {
     const p = player(ws.pid);
     if (m.t === 'j') return p && stick(p, m); // joystick and horn: too frequent to redraw screens for
     if (m.t === 'horn') return p && honk(p);
+    if (m.t === 'silly') return p && silly(p);
     const can = table => Object.hasOwn(table, m.t);
     let error;
     if (!p) return;

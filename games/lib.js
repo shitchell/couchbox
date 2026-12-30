@@ -90,8 +90,26 @@ exports.stick = m => {
 };
 // Is i a real position in this list? (Phones can send anything.)
 exports.valid = (list, i) => Number.isInteger(i) && i >= 0 && i < list.length;
+// A phone with the child lock on (p.little) is never what everybody waits for, unless there's nobody else. Whoever holds it may not be
+// able to read. These are the ones to wait for, or to give something to do that needs reading.
+exports.waitFor = (c, list = c.here) => {
+  const big = list.filter(p => !p.little);
+  return big.length || c.here.some(p => !p.little) ? big : list;
+};
+exports.excused = (c, p) => !!p.little && c.here.some(q => !q.little);
+// Is everybody done who has to be? list: who that is about. grace: seconds that small children still get when only they are left, for what
+// they like doing, such as drawing. If all of it was up to them, they get 10: then nobody else has done anything yet.
+exports.allDone = (c, done, { list = c.here, grace = 0 } = {}) => {
+  const left = list.filter(p => !p.sit && !done(p)),
+    big = exports.waitFor(c, list);
+  if (big.some(p => left.includes(p))) return false;
+  if (!left.length) return true;
+  const secs = grace || (big.length ? 0 : 10);
+  if (secs) c.g.deadline = Math.min(c.g.deadline, c.now + (secs * 1000) / c.speed);
+  return !secs;
+};
 // Has the clock not run out, and is somebody here still to do this?
-exports.waiting = (c, done) => !exports.late(c) && c.here.some(p => !done(p));
+exports.waiting = (c, done) => !exports.late(c) && exports.waitFor(c).some(p => !done(p));
 // What a game's round(c) returns, for bets on rounds (see bets.js): which round people can bet on, and whether they can now.
 // over: round n is over and its points are given, so it's about the next. Before round 1 there's the bet on the whole game.
 exports.betRound = (n, total, over, open) => {

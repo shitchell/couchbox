@@ -406,6 +406,7 @@ function draw(v) {
   if (v.stick) stickForm(m, v.stick);
   if (v.sling) slingForm(m, v.sling);
   if (v.swipe) swipeForm(m, v.swipe);
+  if (v.silly) sillyForm(m, v.me);
   if (v.poker) pokerForm(m, v.poker);
   if (v.input) textForm(m, v.input);
   if (v.draw) drawForm(m, v.draw);

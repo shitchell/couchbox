@@ -33,6 +33,8 @@ WORDS.zh = {
   '{rank} of diamonds': '方块{rank}',
   '{rank} of clubs': '梅花{rank}',
 
+  'Make the TV do something silly': '让电视搞怪一下',
+
   // ---- play-lock.js: for the phone a small child holds
   'Child lock': '儿童锁',
   'For when a small child holds this phone': '小朋友拿着这部手机时用',

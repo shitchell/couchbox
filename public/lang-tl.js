@@ -33,6 +33,8 @@ WORDS.tl = {
   '{rank} of diamonds': '{rank} of diamonds',
   '{rank} of clubs': '{rank} of clubs',
 
+  'Make the TV do something silly': 'Magpatawa sa TV',
+
   // ---- play-lock.js: for the phone a small child holds
   'Child lock': 'Child lock',
   'For when a small child holds this phone': 'Kapag maliit na bata ang may hawak ng phone',

@@ -396,6 +396,104 @@ body {
     opacity: 0;
   }
 }
+/* A small child's button: see silly() in tv-effects.js */
+.silly .face {
+  position: absolute;
+  bottom: 1vw; /* just off the edge */
+  left: 0;
+  width: 7vw; /* easy to see, and smaller than an answer */
+  height: 7vw;
+}
+.hop .face {
+  animation: hop 2.4s linear both;
+}
+.roll .face {
+  animation: roll 2.4s linear both;
+}
+.rise .face {
+  animation: rise 2.2s ease-in-out both;
+}
+.rain .face {
+  top: 0;
+  bottom: auto;
+  width: 3.5vw; /* many of them */
+  height: 3.5vw;
+  animation: rain 1.6s ease-in both;
+}
+@keyframes hop {
+  0% {
+    transform: translate(-8vw, 0);
+  }
+  12.5%,
+  37.5%,
+  62.5%,
+  87.5% {
+    animation-timing-function: ease-in;
+  }
+  12.5% {
+    transform: translate(6vw, -9vw) scale(0.94, 1.08);
+  }
+  25% {
+    transform: translate(20vw, 0) scale(1.15, 0.85);
+    animation-timing-function: ease-out;
+  }
+  37.5% {
+    transform: translate(34vw, -9vw) scale(0.94, 1.08);
+  }
+  50% {
+    transform: translate(48vw, 0) scale(1.15, 0.85);
+    animation-timing-function: ease-out;
+  }
+  62.5% {
+    transform: translate(62vw, -9vw) scale(0.94, 1.08);
+  }
+  75% {
+    transform: translate(76vw, 0) scale(1.15, 0.85);
+    animation-timing-function: ease-out;
+  }
+  87.5% {
+    transform: translate(90vw, -9vw) scale(0.94, 1.08);
+  }
+  100% {
+    transform: translate(104vw, 0);
+  }
+}
+@keyframes roll {
+  0% {
+    transform: translate(104vw, 0) rotate(0);
+  }
+  100% {
+    transform: translate(-8vw, 0) rotate(-1830deg); /* as far as it rolls */
+  }
+}
+@keyframes rise {
+  0%,
+  100% {
+    transform: translate(0, 9vw);
+  }
+  25%,
+  40% {
+    transform: none;
+  }
+  50% {
+    transform: rotate(-20deg);
+  }
+  60% {
+    transform: rotate(20deg);
+  }
+  70%,
+  75% {
+    transform: none;
+  }
+}
+@keyframes rain {
+  0% {
+    transform: translate(0, -5vw);
+  }
+  100% {
+    transform: translate(0, 60vw) rotate(300deg);
+  }
+}
 .fleck {
   position: absolute;
   width: 1.1vw;

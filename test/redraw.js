@@ -35,6 +35,7 @@ const APART = {
 const CONTROLS = {
   stick: { color: '#e83e9c', travel: 60, hint: 'Push' },
   swipe: { color: '#e83e9c' },
+  silly: true,
   draw: { key: 'art1' },
   input: { key: 'lie1', max: 80, placeholder: 'Your fake answer' },
 };

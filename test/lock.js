@@ -5,7 +5,7 @@ const { assert, browserTest, join, menu, sleep, spills, toucher, until } = requi
 const GAMES = ['brawl', 'snake', 'doodle', 'trivia', 'blast', 'comeback'],
   FINE = ['join', 'act', 'j', 'horn', 'vote', 'silly', 'little'];
 browserTest(
-  async ({ phone: p, bot, state, server, open, code }) => {
+  async ({ phone: p, tv, bot, state, server, open, code }) => {
     await join(p, 'Kid'); // the host, so that everything is there to be pressed
     const others = ['Mom', 'Dad'].map(name =>
       bot(name, (v, ws) => {
@@ -62,6 +62,43 @@ browserTest(
       assert(!(await p.isVisible(q)), q + ' is still there');
     for (const q of ['#padlock', '#horn', '#me']) assert(await p.isVisible(q), q + ' is gone');
     await spy();
+
+    // ---- nothing to do, so there's their own face, and the TV does something silly
+    const face = await box('.silly');
+    assert(face.width > 250 && Math.abs(face.width - face.height) < 1, 'a small button: ' + JSON.stringify(face));
+    const onTv = () => tv.evaluate(() => document.querySelectorAll('#fx .silly').length);
+    assert.equal(await onTv(), 0);
+    await p.touchscreen.tap(face.left + 60, face.top + 60);
+    await tv.waitForSelector('#fx .silly .face');
+    assert(await p.evaluate(() => /wobble/.test(document.querySelector('.silly').className)));
+    for (const kind of [0, 1, 2, 3]) {
+      const seen = await tv.evaluate(async kind => {
+        clear($('fx'));
+        $('fx').removeChild = e => e.parentNode && Node.prototype.removeChild.call($('fx'), e); // that one is gone already
+        silly({ kind, color: '#e6194b', icon: 'ghost', name: 'Kid', loud: true });
+        let most = 0;
+        for (let i = 0; i < 22; i++) {
+          await new Promise(r => setTimeout(r, 100));
+          const { width: w, height: h } = $('fx').getBoundingClientRect();
+          const inside = [...document.querySelectorAll('#fx .silly .face')].filter(f => {
+            const r = f.getBoundingClientRect();
+            return (
+              (kind === 3 || r.top > h * 0.6) &&
+              r.width > 20 &&
+              r.left > -r.width / 2 &&
+              r.right < w + r.width / 2 &&
+              r.top < h - 5 &&
+              r.bottom > 5
+            );
+          });
+          most = Math.max(most, inside.length);
+        }
+        return most;
+      }, kind);
+      assert(seen >= (kind === 3 ? 4 : 1), 'nothing to see of kind ' + kind + ': ' + seen);
+    }
+    await sleep(700);
+    assert.equal(await onTv(), 0, 'it stays on the TV');
 
     // ---- a small child has the phone
     let taps = 0;

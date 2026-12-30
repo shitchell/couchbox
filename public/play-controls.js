@@ -312,3 +312,24 @@ function swipeForm(m, s) {
     if (e.pointerId === id) id = null;
   };
 }
+
+// For a small child with nothing to do (the child lock): their own face, as big as fits. Every tap wobbles it, and makes the TV do something
+// silly unless it's still at it.
+function sillyForm(m, who) {
+  var b = el('button', 'silly pad'),
+    n = 0;
+  b.type = 'button';
+  b.setAttribute('aria-label', T('Make the TV do something silly'));
+  put(b, face(who));
+  put(m, b);
+  noGestures(b);
+  fitted(function () {
+    fitWidth(b);
+    b.style.height = b.style.fontSize = b.style.width; // round, and the face with it
+  });
+  b.onpointerdown = function () {
+    b.className = 'silly pad wobble' + (++n % 2); // two alike, so that it starts again each time
+    if (navigator.vibrate) navigator.vibrate(15);
+    net.send({ t: 'silly' });
+  };
+}

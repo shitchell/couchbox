@@ -1,5 +1,5 @@
 const B = require('./bluff'),
-  { enter, breathe, late, betRound, shuffle, chips, drawing, pastGrace, scoreboard } = require('./lib');
+  { enter, breathe, late, betRound, shuffle, allDone, chips, drawing, pastGrace, scoreboard } = require('./lib');
 const { has } = require('./shop'),
   { pick } = require('./items'),
   say = require('./say');
@@ -59,7 +59,7 @@ exports.tick = c => {
   }
   if (g.phase === 'draw') {
     // Phones auto-send unfinished drawings at zero; the grace period lets them arrive.
-    if (c.here.every(p => g.art[p.id]) || pastGrace(c)) {
+    if (allDone(c, p => g.art[p.id], { grace: 8 }) || pastGrace(c)) {
       g.queue = shuffle(Object.keys(g.art));
       next(c);
     }
