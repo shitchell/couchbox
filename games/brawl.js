@@ -1,9 +1,9 @@
 // Real-time: server.js calls frame() ~30x/s and streams the result to the TV; phones send stick vectors to input().
-const { enter, breathe, betRound, late, who, rows, award, stick, note } = require('./lib');
+const { enter, breathe, betRound, late, who, rows, award, stick, looks, press, pressed, note } = require('./lib');
 const { flip, fx, has, until } = require('./shop'),
   say = require('./say');
 // A long, graded throw suits sliding around. See stickForm in public/play-controls.js.
-const STICK = { travel: 60, dash: true, hint: say('Drag anywhere here to roll') };
+const STICK = { travel: 60, button: { label: say('DASH!') }, hint: say('Drag anywhere here to roll') };
 const ROUNDS = 5,
   ACC = 1700,
   DRAG = 1.7,
@@ -27,7 +27,7 @@ exports.scoring = [
   { n: '+250', what: say('everyone you outlast') },
   { n: '+500', what: say('the last one standing') },
 ];
-exports.thumb = 'stick';
+exports.thumb = 'both';
 // On an ice floe: see look.js. The floe is round and in the middle, so nobody still in is ever in a corner.
 exports.look = {
   page: ['#2f9cc4', '#0d4a74'],
@@ -44,6 +44,7 @@ exports.start = c => {
 };
 const radius = t => (t < 10 ? 1000 : Math.max(140, 1000 - (t - 10) * 21));
 const size = c => (c.g.ids.length > 6 ? 78 : 100);
+const wait = (c, p) => (has(c, 'turbo', p.id) ? DASH_CD * 0.4 : DASH_CD);
 const alive = c => c.players.filter(p => c.g.b[p.id] && !c.g.b[p.id].out);
 function round(c) {
   const g = c.g;
@@ -64,6 +65,7 @@ function round(c) {
       vy: 0,
       ix: 0,
       iy: 0,
+      look: { x: -Math.cos(a), y: -Math.sin(a) }, // which way a dash goes: to the middle, until they push
       cd: 0,
       out: 0,
       by: null,
@@ -76,11 +78,9 @@ exports.input = (c, p, m) => {
   const b = c.g.b && c.g.b[p.id];
   if (!b || b.out) return;
   if (m.d) {
-    const l = Math.hypot(b.ix, b.iy);
-    if (c.g.phase === 'fight' && c.g.t >= b.cd && l > 0.2) {
-      b.vx += (b.ix / l) * DASH;
-      b.vy += (b.iy / l) * DASH;
-      b.cd = c.g.t + (has(c, 'turbo', p.id) ? DASH_CD * 0.4 : DASH_CD);
+    if (c.g.phase === 'fight' && b.look && press(b, c.g.t, wait(c, p))) {
+      b.vx += b.look.x * DASH;
+      b.vy += b.look.y * DASH;
       b.at = c.g.t;
     }
     return;
@@ -88,6 +88,7 @@ exports.input = (c, p, m) => {
   const v = stick(m);
   b.ix = v.x;
   b.iy = v.y;
+  looks(b, v);
 };
 const points = (c, id, n) => award(c, c.g.gain, id, n);
 // People who went over the edge carry on the way they were going, slowing down as they shrink away.
@@ -263,7 +264,7 @@ exports.phone = (c, p) => {
     };
   return g.b[p.id].out
     ? { title: say('SPLAT!'), note: more ? say('You’re out until the next round.') : say('Look at the TV!') }
-    : { stick: { color: p.color, ...STICK } };
+    : { stick: { color: p.color, ...STICK }, press: pressed(g.b[p.id], wait(c, p), g.phase !== 'fight') };
 };
 
 // ---- the shop

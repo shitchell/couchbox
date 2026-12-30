@@ -40,4 +40,43 @@ const notes = () => {
 assert.deepEqual(notes(), ['Next round coming up', 'You’re out until the next round.', 'You start next round.']);
 g.n = 5;
 assert.deepEqual(notes(), ['Look at the TV!', 'Look at the TV!', 'This is the last round, so enjoy the show.']);
+// The dash: which way, and how often.
+{
+  const w = fakeGame({ players: ['a', 'b'], game: 'brawl', now: 1 }),
+    { c, g } = w,
+    [a] = w.all,
+    dash = () => {
+      const { vx, vy } = g.b.a;
+      brawl.input(c, a, { d: 1 });
+      return [g.b.a.vx - vx, g.b.a.vy - vy].map(Math.round);
+    };
+  brawl.start(c);
+  brawl.tick(c);
+  Object.assign(g.b.a, { x: 0, y: 0 });
+  brawl.input(c, a, { x: 1, y: 0 });
+  assert.deepEqual(dash(), [0, 0], 'during 3-2-1');
+  assert.equal(brawl.phone(c, a).press.off, true);
+  g.phase = 'fight';
+  assert.deepEqual(brawl.phone(c, a).press, { n: 0, secs: 2, off: false });
+  brawl.input(c, a, { x: 0, y: 0 });
+  assert.deepEqual(dash(), [950, 0], 'the other thumb is up: the way it pushed last');
+  assert.deepEqual(brawl.phone(c, a).press, { n: 1, secs: 2, off: false });
+  brawl.input(c, a, { x: 0, y: -1 });
+  g.t = 1.8;
+  assert.deepEqual(dash(), [0, 0], 'too soon');
+  g.t = 1.9; // a message that was quicker than the one before it
+  assert.deepEqual(dash(), [0, -950]);
+  g.t = 3.8;
+  assert.deepEqual(dash(), [0, 0], 'being early makes the next wait shorter');
+  g.t = 4;
+  assert.deepEqual(dash(), [0, -950]);
+  brawl.sells.find(x => x.id === 'turbo').use(c, a);
+  assert.equal(brawl.phone(c, a).press.secs, 0.8);
+  // Somebody who hasn't touched the joystick yet dashes to the middle.
+  const b = g.b.b,
+    far = Math.hypot(b.x, b.y);
+  brawl.input(c, w.all[1], { d: 1 });
+  brawl.frame(c, 0.1);
+  assert(Math.hypot(b.x, b.y) < far - 50);
+}
 console.log('PASS');

@@ -93,6 +93,7 @@ module.exports = {
 
   // ---- games/brawl.js: Bumper Brawl
   'Drag anywhere here to roll': '在这里随便拖动来滚动',
+  'DASH!': '冲刺！',
   'Shove everyone off the platform': '把所有人都挤下平台',
   'Round {n} of {total}': '第 {n}/{total} 轮',
   '{name} is the last one standing!': '{name}坚持到了最后！',

@@ -56,7 +56,7 @@ WORDS.zh = {
   'Place bet': '下注',
 
   // ---- play-controls.js
-  'DASH!': '冲刺！',
+  'or the space bar': '或按空格键',
   unlimited: '不限量',
   '{n} left': '还剩 {n}',
   'Pull back to aim': '往后拉来瞄准',
@@ -191,6 +191,8 @@ WORDS.zh = {
   Remove: '移除',
   'This phone': '这部手机',
   'TV on top': '上方显示电视',
+  'Joystick on the right': '摇杆在右边',
+  'And the button beside it on the left': '旁边的按钮换到左边',
   'See the TV above your controls': '在操作区上方显示电视画面',
   Honk: '按喇叭',
   Paused: '已暂停',
@@ -327,6 +329,7 @@ WORDS.zh = {
 
   // ---- public/tv-splash.js: what your thumb does
   Steer: '控制方向',
+  'Two thumbs': '两个拇指',
   Swipe: '滑动',
   Tap: '点一下',
   Type: '打字',

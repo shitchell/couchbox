@@ -98,6 +98,7 @@ module.exports = {
 
   // ---- games/brawl.js: Bumper Brawl
   'Drag anywhere here to roll': 'Mag-drag kahit saan dito para gumulong',
+  'DASH!': 'DASH!',
   'Shove everyone off the platform': 'Itulak silang lahat hanggang mahulog',
   'Round {n} of {total}': 'Round {n} of {total}',
   '{name} is the last one standing!': 'Si {name} ang huling natira!',

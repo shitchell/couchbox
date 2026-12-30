@@ -297,6 +297,36 @@ function field(options, begin = () => {}) {
   assert(!x.c.g.b[cy.me.id]);
   assert.deepEqual(JSON.parse(JSON.stringify(x.c.g)), x.r.g(), 'plain');
 }
+// ---- a button beside the joystick
+{
+  const pressed = [],
+    button = { label: 'THROW!', wait: 1, press: (c, b) => pressed.push([b.id, b.look.x, b.look.y]) },
+    f = arena({ button, speed: 100 }),
+    w = start({ ...rounds({ total: 1, begin: f.begin, tv: f.tv, phone: f.phone }), ...f.parts }),
+    [ann, bob] = w.all,
+    me = w.id(0);
+  assert.deepEqual(ann.view.stick.button, { label: 'THROW!' });
+  assert.deepEqual(ann.view.press, { n: 0, secs: 1, off: true }, '3-2-1');
+  ann.say({ t: 'j', d: 1 });
+  while (w.r.g().phase !== 'play') w.r.wait();
+  assert.equal(pressed.length, 0, 'before the round');
+  assert.deepEqual(ann.view.press, { n: 0, secs: 1, off: false });
+  ann.say({ t: 'j', x: 0, y: -1 });
+  ann.say({ t: 'j', x: 0, y: 0 });
+  ann.say({ t: 'j', d: 1 });
+  ann.say({ t: 'j', d: 1 });
+  assert.deepEqual(pressed, [[me, 0, -1]], 'twice at once, or the wrong way');
+  w.r.wait();
+  assert.equal(ann.view.press.n, 1);
+  assert.equal(bob.view.press.n, 0);
+  w.c.g.t += 1;
+  f.freeze(w.c, w.c.g.b[me], 1);
+  ann.say({ t: 'j', d: 1 });
+  assert.equal(pressed.length, 1, 'while frozen');
+  w.c.g.t += 1;
+  ann.say({ t: 'j', d: 1 });
+  assert.equal(pressed.length, 2);
+}
 assert.deepEqual(
   logs.filter(l => l.startsWith('!!')),
   []
