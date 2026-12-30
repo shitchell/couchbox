@@ -1,6 +1,6 @@
 // Blackjack on real pages: alone, from the menu to the end with real taps, then a full table with bots. Looks at what's on the TV and
 // the phone as text and boxes: what overlaps, sticks out or is too small to read, and that the dealer's card is hidden until it's shown.
-const { assert, browserTest, crookedRows, join, menu, shot, sleep, spills, until } = require('./helpers');
+const { assert, bringTo, browserTest, crookedRows, join, menu, shot, sleep, spills, until } = require('./helpers');
 // Boxes on the TV: everything in view, nothing over anything else, and letters as tall as a couch needs.
 const tvProblems = page =>
   page.evaluate(() => {
@@ -89,8 +89,9 @@ browserTest(
             most.click();
             return +document.querySelector('[type=range] + button').textContent.replace(/\D/g, '');
           });
-          if (all === null || (state().g || {}).phase !== 'stake') continue;
-          assert.equal(all, g.stack[id], 'the whole stack can be bet');
+          const now = state().g || {};
+          if (all === null || now.phase !== 'stake' || now.n !== g.n) continue; // or it's another hand by now
+          assert.equal(all, g.stack[id], 'the whole stack can be bet: ' + JSON.stringify([g.stack, g.bought, g.h]));
           const placed = () => state().screen !== 'game' || state().g.h.bet[id] || state().g.phase !== 'stake'; // or it's over
           // Again if it was missed: a busy machine can take longer than a tap waits.
           for (let i = 0; i < 5 && !placed(); i++) {
@@ -110,7 +111,7 @@ browserTest(
           }
           await look(prefix + 'play');
           if (await phone.$('#main button:has-text("Take another card")')) {
-            const { n } = require('../games/blackjack')._.total(g.h.hole[id]);
+            const { n } = require('../packs/cards/lib/twenty-one').total(g.h.hole[id]);
             await tap('#main button:has-text("' + (n < 16 ? 'Take another card' : 'Stop here') + '")');
           }
         } else if (g.phase === 'dealer') await look(prefix + 'dealer');
@@ -160,6 +161,7 @@ browserTest(
     });
     for (const n of [1, 5, 8, 9, 12]) {
       const problems = await (async () => {
+        await bringTo(tv, 'tv', ['poker']);
         await tv.evaluate(n => {
           const seats = [];
           for (let i = 0; i < n; i++)

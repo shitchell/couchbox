@@ -9,8 +9,8 @@ What's next: [TODO.md](TODO.md). What words mean: [GLOSSARY.md](GLOSSARY.md). Wh
 | `server.js` | Pages, sockets, live code reloading, and which address goes on the TV |
 | `rooms.js` | All the rooms: finding, creating, offering nearby ones, limits, and clearing out old ones |
 | `room.js` | One room: players, screens, saving, and everything phones can ask for |
-| `games/*.js` | One file per game. `lib.js`, `setup.js` and `cards.js` are shared helpers |
-| `games/poker.js`, `blackjack.js`, `table.js` | Points Poker: the poker kinds, blackjack, and the chips they share |
+| `games/*.js` | One file per game. `lib.js` and `setup.js` are shared helpers |
+| `packs/cards/` | Points Poker: `games/poker.js` has the poker kinds, and `lib/` blackjack, the chips they share (`table.js`), what cards are worth and the bots |
 | `games/quick.js`, `public/clock.js` | Who pressed first, whatever their connection (see Who was quickest) |
 | `games/items.js` | Which question comes next: never twice in a game, and rarely one that people here have seen |
 | `games/pools.js` | The kinds of questions: where they are, how a line is read, and adding those of packs |
@@ -297,7 +297,6 @@ Return these from `phone(c, player)`; each is drawn by the matching form in `pub
 | `tap` | One big button that fills everything above the bar, with a picture instead of words: `tap: { ...who(player), picture: 'turn' }`, with a name from `public/pictures.js`. It sends `input(c, player, {tap: 1})` the moment it's touched. A flat hand counts once, and a finger next to a resting hand counts too. The phone answers by itself, with a movement of the picture, a pop and a buzz, as the server may be a quarter of a second away; so leave room for late presses too (`LATE` and `RESCUE` in `packs/farm/games/hop.js`). Also check `m.tap`, as a phone that disconnects sends `{x: 0, y: 0}` |
 | `sling` | The Blast Radius slingshot |
 | `silly` | A small child's big button. `screens.js` adds it by itself |
-| `poker` | Your cards and the table's. With `turn` or `draw` also poker's buttons; with `stake`, only a slider for a bet; `open` for cards that aren't secret |
 
 **A new control** is two things. `test/content.js` fails when one of them is missing:
 
@@ -439,10 +438,10 @@ Rounds that were over have paid their bets already. Poker's hand is played out f
 - **Secret bets** (a host's setting, on by default): until a round is over the TV gets only the number of bets, and a phone only its own. Keep it that way in what's
   *sent*, not just in what's drawn. `test/bets.js` checks.
 
-**Points Poker** (`games/table.js`): `g.stack` is what somebody has at the table, `g.bought` what of it came from their bank, `g.gift` what the house added. All of the bank can be
+**Points Poker** (`packs/cards/lib/table.js`): `g.stack` is what somebody has at the table, `g.bought` what of it came from their bank, `g.gift` what the house added. All of the bank can be
 brought and bet, so blinds go by the smallest stack too.
 
-- **Blackjack** (`games/blackjack.js`) is a kind of it (`KINDS` in `poker.js`): setup and rules are shared, and from the first hand on `poker.js` passes everything on. It's the one kind that works alone.
+- **Blackjack** (`packs/cards/lib/blackjack.js`) is a kind of it (`KINDS` in `poker.js`): setup and rules are shared, and from the first hand on `poker.js` passes everything on. It's the one kind that works alone.
 - What's won from the dealer is new points, so every rule there also has to keep it from being farmed: a hand counts once there are cards, also when the game is ended, and the house's 500 is a loan. The numbers are in
   [the design](plans/2026-12-26-blackjack-design.md), and `test/blackjack.js` plays enough hands to check them.
 - The dealer's second card is in the room's state from the start. Only what `shown` returns may be sent.

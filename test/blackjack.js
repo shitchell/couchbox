@@ -3,11 +3,10 @@
 const { assert, english } = require('./helpers'),
   { fakeGame } = require('./fake'),
   { logs, open } = require('./pretend-room'),
-  bj = require('../games/blackjack'),
-  table = require('../games/table'),
+  { blackjack: bj, table } = require('../games').games.poker._,
   { enter } = require('../games/lib'),
-  { basic } = require('../bots/blackjack'),
-  { total, natural, payback, dealerDraws } = bj._;
+  { basic } = require('../packs/cards/lib/blackjack-moves'),
+  { total, natural, payback, dealerDraws } = require('../packs/cards/lib/twenty-one');
 const H = s => s.split(' ');
 
 // ---- what cards add up to

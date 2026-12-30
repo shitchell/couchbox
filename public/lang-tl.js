@@ -27,10 +27,6 @@ WORDS.tl = {
   '{n} of {total}': '{n} of {total}',
 
   // ---- icons.js: cards, read aloud
-  '{rank} of spades': '{rank} of spades',
-  '{rank} of hearts': '{rank} of hearts',
-  '{rank} of diamonds': '{rank} of diamonds',
-  '{rank} of clubs': '{rank} of clubs',
 
   'Make the TV do something silly': 'Magpatawa sa TV',
 
@@ -48,6 +44,7 @@ WORDS.tl = {
   Unlocked: 'Na-unlock na',
 
   // ---- play-bets.js: your points in the bar, and the sheet for betting them
+  'Bet size': 'Laki ng bet',
   '{n} points. Place a bet': '{n} points. Mag-bet',
   '{n} points': '{n} points',
   'Could win {n}': 'Pag nanalo: +{n}',
@@ -123,32 +120,6 @@ WORDS.tl = {
   'A to Z': 'A hanggang Z',
   '{n} found': '{n} ang nahanap',
   'Nothing like “{text}”': 'Walang katulad ng “{text}”',
-
-  // ---- play-map.js: Pin Drop
-
-  // ---- play-poker.js: Points Poker
-  'Keep them all': 'Walang papalitan',
-  'Swap {n} cards': 'Magpalit ng {n} card',
-  'Swap 1 card': 'Magpalit ng 1 card',
-  'Up to 3 cards': 'Hanggang 3 card lang',
-  Fold: 'Fold',
-  'Fold anyway?': 'Fold pa rin?',
-  'You can check for free.': 'Puwede kang mag-check nang libre.',
-  'Call {n}': 'Call {n}',
-  'Check##poker': 'Check',
-  'All in! {n}': 'All in! {n}',
-  'Raise to {n}': 'Raise sa {n}',
-  'Bet {n}': 'Bet {n}',
-  'Bet size': 'Laki ng bet',
-  Min: 'Min',
-  'A quarter': 'Sangkapat',
-  Half: 'Kalahati',
-  'Half pot': 'Half pot',
-  Pot: 'Pot',
-  'All in': 'All in',
-  'Pot {n}': 'Pot {n}',
-  'Show my cards': 'Ipakita ang cards ko',
-  'Hide my cards': 'Itago ang cards ko',
 
   // ---- play-options.js
   'Keep at least one': 'Mag-iwan ng kahit isa',
@@ -259,7 +230,6 @@ WORDS.tl = {
   'Get ready': 'Maghanda na',
 
   // ---- tv.js
-  'D##the dealer': 'D',
   '+{n} more on your phone': '+{n} pa sa phone n’yo',
   'Scan, or go to': 'Mag-scan, o pumunta sa',
   'and enter': 'at i-enter ang',

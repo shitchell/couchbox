@@ -137,7 +137,7 @@ What else it can have is in `public/tv-moving.js`. A picture that should be as t
 
 What a painter or a control has to be is described on top of `public/tv-arena.js` and in [Controls to reuse](NOTES.md#controls-to-reuse).
 
-**Bots and tests** can't press a control of yours unless the game says how: `answers: { dig: (value, { act }) => act({ dig: value.spot }) }`, with what `phone()` gave as `dig` for `value`, or `dig: null` if it's only to look at.
+**Bots and tests** can't press a control of yours unless the game says how: `answers: { dig: (value, { act }) => act({ dig: value.spot }) }`, with what `phone()` gave as `dig` for `value`, or `dig: null` if it's only to look at. When it's only to look at now and then, such as while others have their turn, `onlyToSee: (c, p, view) => ['dig']` says so, and a small child's phone gets something to press meanwhile.
 
 **Bots** play a game they don't know at random. To teach them, the game has `brain: ({ clock, between }) => ({ steers: b => !!b.v.tap, steer: b => ({ tap: 1 }) })`; `packs/playground/lib/tag-bot.js` is a short one, and `bots/player.js` says what they can have.
 

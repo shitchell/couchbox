@@ -214,57 +214,6 @@ function fit() {
 
 window.addEventListener('resize', fit);
 
-function table(p, m) {
-  var t = el('div', 'table'),
-    b,
-    s = el('div', 'seats'),
-    i;
-  m.className = p.seats.length > 8 ? 'many' : '';
-  if (p.dealer) {
-    m.className += ' blackjack';
-    b = el('div', 'board');
-    p.dealer.cards.forEach(function (c) {
-      put(b, playing(c));
-    });
-    for (i = p.dealer.cards.length; i < 2; i++) put(b, playing('', 'ghosted'));
-    put(t, b);
-    put(b, el('span', 'sum', p.dealer.sum));
-  } else if (p.board) {
-    b = el('div', 'board');
-    for (i = 0; i < 5; i++) put(b, p.board[i] ? playing(p.board[i]) : playing('', 'ghosted'));
-    put(t, b);
-  }
-  if (p.pot) put(t, el('div', 'pot', T('Pot {n}', { n: p.pot })));
-  put(t, el('div', 'msg', p.msg));
-  p.seats.forEach(function (q) {
-    var e = el('div', 'seat' + (q.turn ? ' turn' : '') + (q.win ? ' win' : '') + (q.out ? ' gone' : '')),
-      top = el('div', 'top'),
-      said = el('div', 'said', q.said),
-      h = el(
-        'div',
-        'hand' + (q.cards && q.cards.length > 4 ? ' long' : '') + (q.cards && q.cards.length > 6 ? ' longer' : '')
-      );
-    e.style.background = q.color;
-    top.appendChild(
-      put(
-        put(el('span'), face(q), document.createTextNode(q.name)),
-        q.dealer ? el('span', 'btnd', T('D##the dealer')) : null
-      )
-    );
-    put(top, el('b', '', q.stack));
-    if (q.bet) said.insertBefore(el('span', 'bet', q.bet), said.firstChild);
-    if (q.cards)
-      q.cards.forEach(function (c) {
-        put(h, playing(c));
-      });
-    else for (i = 0; i < q.back; i++) put(h, playing(''));
-    if (q.sum) h.insertBefore(el('span', 'sum', q.sum), h.firstChild);
-    put(e, top, said, h);
-    put(s, e);
-  });
-  put(m, put(t, s));
-}
-
 var spin = null;
 
 // A heart, how many, and the faces of the first few who hearted it, overlapping. They sit in a notch cut out of the card's top
@@ -460,10 +409,6 @@ function draw(v) {
   }
   if (v.splash) {
     splash(v, m);
-    return;
-  }
-  if (v.poker) {
-    table(v.poker, m);
     return;
   }
   if (lacks) {

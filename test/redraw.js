@@ -209,6 +209,7 @@ browserTest(
     await p.show({ ...mixed, title: 'Newer' });
     assert.equal(await drawn(), 'Newer,Yes,control');
     assert.equal(await p.evaluate(v => todoOf(v), mixed), 'options,brandNew New');
+    await bringTo(p, 'play'); // the controls of packs
     assert.equal(await p.evaluate(v => todoOf(v), { ...base, poker: { hole: [] }, buttons: [{}] }), '');
     await begin({ ...base, drawing: [{ c: 1, p: [0, 0, 1000, 1000] }] });
     const picture = () => p.evaluate(() => document.querySelector('.thumb').toDataURL());
@@ -221,7 +222,6 @@ browserTest(
     assert(await kept());
 
     // ---- every game: while a control is the same, it's never drawn again, whatever changed around it
-    await bringTo(p, 'play'); // the controls of packs
     const held = {};
     for (const [who, views] of Object.entries(seen)) {
       const { again, counts } = await p.evaluate(views => {

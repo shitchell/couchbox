@@ -58,17 +58,6 @@ const ANSWERS = {
       else act({ k, done: 1 });
     }
   },
-  poker({ turn, stake, draw }, { act }) {
-    const x = Math.random();
-    if (turn)
-      act({
-        k: turn.k,
-        do: x < 0.1 && turn.owes ? 'fold' : x < 0.75 || !turn.raise ? 'call' : 'raise',
-        to: turn.min,
-      });
-    if (stake) act({ k: stake.k, bet: stake.min + Math.floor((x * (stake.max - stake.min)) / 3) });
-    if (draw) act({ swap: [0, 2] });
-  },
   // Only a game's own moves, as in blackjack. Others do things to the room.
   buttons(list, { send }) {
     const moves = list.filter(x => x.send && x.send.a && x.send.a.do);

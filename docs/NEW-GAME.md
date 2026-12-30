@@ -201,7 +201,7 @@ A person `b` has `id` (for `c.byId(b.id)`), `x`, `y`, `vx`, `vy`, and anything y
 
 Without any of these it's just a title and a note. If `action` returns a text (`return say('Draw something first!')`), that phone shows it for a moment.
 
-There's also `sling` (Blast Radius) and `poker`: made for their own game, so leave them. `map` is Pin Drop's own, in its pack. For a game where nothing moves, `options` is the first choice, then `draw`, and `input` only when everybody can type. A control that doesn't exist yet can't be made in a draft: it's a form in `public/` and an answer in `bots/random.js` ([Controls to reuse](NOTES.md#controls-to-reuse)).
+There's also `sling`, made for Blast Radius, so leave it. `map` and `poker` come with their games, in packs. For a game where nothing moves, `options` is the first choice, then `draw`, and `input` only when everybody can type. A control that doesn't exist yet can't be made in a draft: it's a form in `public/` and an answer in `bots/random.js` ([Controls to reuse](NOTES.md#controls-to-reuse)).
 
 ### More, for a game that has grown
 

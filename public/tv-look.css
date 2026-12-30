@@ -40,8 +40,7 @@
   color: var(--ink);
 }
 .look-text-dark .row,
-.look-text-dark .pill,
-.look-text-dark .seat {
+.look-text-dark .pill {
   color: var(--text);
 }
 .look-text-dark .tag {

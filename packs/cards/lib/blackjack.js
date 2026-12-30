@@ -1,10 +1,11 @@
 // Blackjack, one of the kinds of Points Poker (poker.js hands over to this file). Everybody plays the dealer, at the same time.
 // Why it's like this, and what a game can win or lose: docs/plans/2026-12-26-blackjack-design.md
 // Phases: stake (bets) -> play (hit, stand or double) -> dealer (one card at a time) -> show -> the next hand.
-const say = require('./say'),
-  table = require('./table');
-const { enter, breathe, late, shuffle, num, who, waitFor } = require('./lib'),
-  { deck } = require('./cards');
+const { deck } = require('./cards'),
+  { total, natural, bust, dealerDraws, payback } = require('./twenty-one');
+// table: from table.js, the same one that poker.js has
+module.exports = ({ breathe, enter, late, num, say, shuffle, waitFor, who }, table) => {
+const exports = {};
 const DECKS = 6, // new ones for every hand
   LEAST = 50, // the smallest bet, or the whole stack if that's less
   BET = 25, // seconds
@@ -12,26 +13,6 @@ const DECKS = 6, // new ones for every hand
   TURN_OVER = 1.8, // before the dealer shows the second card
   NEXT_CARD = 1.6,
   TWICE = 0.3; // a second tap within this many seconds is part of the first
-
-// ---- the rules
-// What cards add up to: {n, soft}. soft: with an ace that counts as 11 for now.
-function total(cards) {
-  const low = cards.reduce((sum, c) => sum + (c[0] === 'A' ? 1 : +c[0] || 10), 0), // T, J, Q and K aren't numbers
-    soft = low <= 11 && cards.some(c => c[0] === 'A');
-  return { n: soft ? low + 10 : low, soft };
-}
-const natural = cards => cards.length === 2 && total(cards).n === 21,
-  bust = cards => total(cards).n > 21,
-  dealerDraws = cards => total(cards).n < 17; // stands on every 17
-// What a hand gets back for its bet: 0 when it lost.
-function payback(bet, cards, dealer) {
-  if (bust(cards)) return 0;
-  if (natural(cards)) return natural(dealer) ? bet : bet + Math.round(bet * 1.5);
-  if (natural(dealer)) return 0;
-  const mine = total(cards).n,
-    theirs = total(dealer).n;
-  return theirs > 21 || mine > theirs ? 2 * bet : mine === theirs ? bet : 0;
-}
 
 // ---- one hand: g.h = {bet, pass, lent} while people bet, and then also
 // {order: who's in it, shoe, hole: their cards, done: who has finished, dealer: cards, open: how many of those show, net: won or lost}
@@ -343,4 +324,6 @@ exports.rules = [
   { text: say('Hit: another card. Stand: stop. Double: one last card, twice the bet'), pic: 'swap' },
   { text: say('Real points! Running low? Borrow 500, once'), pic: 'loan' },
 ];
-exports._ = { total, natural, bust, dealerDraws, payback, deal };
+exports._ = { deal };
+return exports;
+};

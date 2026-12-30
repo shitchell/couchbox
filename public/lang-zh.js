@@ -27,10 +27,6 @@ WORDS.zh = {
   '{n} of {total}': '{n}/{total}',
 
   // ---- icons.js: cards, read aloud
-  '{rank} of spades': '黑桃{rank}',
-  '{rank} of hearts': '红桃{rank}',
-  '{rank} of diamonds': '方块{rank}',
-  '{rank} of clubs': '梅花{rank}',
 
   'Make the TV do something silly': '让电视搞怪一下',
 
@@ -47,6 +43,7 @@ WORDS.zh = {
   Unlocked: '已解锁',
 
   // ---- play-bets.js: your points in the bar, and the sheet for betting them
+  'Bet size': '下注大小',
   '{n} points. Place a bet': '{n} 分，点这里下注',
   '{n} points': '{n} 分',
   'Could win {n}': '可赢 {n}',
@@ -122,32 +119,6 @@ WORDS.zh = {
   'A to Z': '全部',
   '{n} found': '找到 {n} 个',
   'Nothing like “{text}”': '没有找到“{text}”',
-
-  // ---- play-map.js: Pin Drop
-
-  // ---- play-poker.js: Points Poker
-  'Keep them all': '一张都不换',
-  'Swap {n} cards': '换 {n} 张牌',
-  'Swap 1 card': '换 1 张牌',
-  'Up to 3 cards': '最多 3 张',
-  Fold: '弃牌',
-  'Fold anyway?': '真的要弃牌？',
-  'You can check for free.': '你可以免费过牌。',
-  'Call {n}': '跟注 {n}',
-  'Check##poker': '过牌',
-  'All in! {n}': '全下！{n}',
-  'Raise to {n}': '加注到 {n}',
-  'Bet {n}': '下注 {n}',
-  'Bet size': '下注大小',
-  Min: '最小',
-  'A quarter': '四分之一',
-  Half: '一半',
-  'Half pot': '半个底池',
-  Pot: '底池',
-  'All in': '全下',
-  'Pot {n}': '底池 {n}',
-  'Show my cards': '亮出我的牌',
-  'Hide my cards': '盖住我的牌',
 
   // ---- play-options.js
   'Keep at least one': '至少留一个',
@@ -254,7 +225,6 @@ WORDS.zh = {
   'Get ready': '准备',
 
   // ---- tv.js
-  'D##the dealer': '庄',
   '+{n} more on your phone': '手机上还有 {n} 个',
   'Scan, or go to': '扫码，或打开',
   'and enter': '然后输入',

@@ -1,10 +1,8 @@
 // Points Poker: weighs how often its cards win against the price of staying in, with some bluffs and slow play.
 // Skill means judging both well; a weaker player misreads its cards and calls too much.
 // In blackjack: the best move there is, which a weaker player often doesn't know.
-const { KINDS } = require('../../games/poker')._,
-  say = require('../../games/say'),
-  { strength, swaps } = require('../holdings'),
-  { basic, naive, size } = require('../blackjack');
+const { strength, swaps } = require('./holdings'),
+  { basic, naive, size } = require('./blackjack-moves');
 const points = text => +String(text || 0).replace(/[^\d]/g, ''),
   clamp = (x, min, max) => Math.max(min, Math.min(max, x));
 
@@ -49,8 +47,7 @@ function blackjack({ v, chance, skill }) {
 const button = (v, key) => (v.buttons || []).find(x => x.send && x.send.a && x.send.a[key]),
   setup = v => v.picks && v.picks[0].key === 'kind' && button(v, 'go'),
   hand = b => (/Hand \d+/.exec((b.board.v && b.board.v.kicker) || '') || [])[0];
-module.exports = {
-  games: ['poker'],
+module.exports = () => ({
   asks(b) {
     const { v } = b;
     if (setup(v)) return 'poker setup';
@@ -71,7 +68,8 @@ module.exports = {
     if (v.poker.stake) return act({ k: v.poker.stake.k, bet: size(v.poker.stake, skill) });
     if (moves(v).stand) return blackjack(b);
     const { hole, board: table, turn } = v.poker,
-      kind = Object.values(KINDS).find(k => board.v.kicker.startsWith(say.render('en', k.label)));
+      // The TV has a place for shared cards, or it's Five-Card Draw
+      kind = { hole: hole.length, board: !!board.v.poker.board };
     if (v.poker.draw) {
       mem.drew = hand(b);
       const swap = swaps(hole);
@@ -88,4 +86,4 @@ module.exports = {
     return act({ k: turn.k, ...decide({ turn, win, others, pot, most }, skill) });
   },
   _: { decide, points },
-};
+});

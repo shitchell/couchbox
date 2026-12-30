@@ -84,7 +84,7 @@ function pokerForm(m, p) {
     clear(mine);
     p.hole.forEach(function (c, i) {
       if (!p.draw) {
-        put(mine, playing(hidden && !p.open ? '' : c));
+        put(mine, playingCard(hidden && !p.open ? '' : c));
         return;
       }
       var b = btn('', '', function () {
@@ -96,7 +96,7 @@ function pokerForm(m, p) {
         b.firstChild.className = 'pc' + (picked.indexOf(i) >= 0 ? ' pick' : '');
         go.textContent = swapLabel();
       });
-      put(mine, put(b, playing(c, picked.indexOf(i) >= 0 ? 'pick' : '')));
+      put(mine, put(b, playingCard(c, picked.indexOf(i) >= 0 ? 'pick' : '')));
     });
   }
   deal();
@@ -105,7 +105,7 @@ function pokerForm(m, p) {
     if (p.label) put(m, el('div', 'small', p.label));
     shared = el('div', 'shared');
     p.board.forEach(function (c) {
-      put(shared, playing(c));
+      put(shared, playingCard(c));
     });
     put(m, shared);
   }
@@ -172,6 +172,7 @@ function pokerForm(m, p) {
 
 CONTROLS.poker = {
   form: pokerForm,
+  first: true,
   asks: function (v) {
     return v.poker.turn || v.poker.draw;
   },

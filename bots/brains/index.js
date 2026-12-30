@@ -8,7 +8,6 @@ const brains = [
   require('./brawl'),
   require('./blast'),
   require('./battle'),
-  require('./poker'),
   require('./trivia'),
   require('./mindreader'),
   require('./bluff'),

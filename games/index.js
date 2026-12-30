@@ -12,7 +12,6 @@ const listed = {
   oddone: require('./oddone'),
   mindreader: require('./mindreader'),
   blast: require('./blast'),
-  poker: require('./poker'),
   battle: require('./battle'),
 };
 exports.screens = require('./screens');

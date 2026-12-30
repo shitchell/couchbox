@@ -1,7 +1,7 @@
 // What every kind of Points Poker shares: bringing points to the table, and taking them home.
 // g.stack: what each player has there. g.bought: how much of it came from their bank. g.gift: how much from the house.
-const say = require('./say'),
-  { num } = require('./lib');
+module.exports = ({ num, say }) => {
+const exports = {};
 exports.BUYS = {
   small: { label: say('Bring 1,000'), n: 1000 },
   mid: { label: say('Bring 3,000'), n: 3000 },
@@ -49,4 +49,6 @@ exports.settle = (c, lent) => {
     p.score = left - g.gift[p.id];
     p.bank = Math.min(MOST, Math.max(0, (p.bank || 0) + (lent ? Math.max(-bought, p.score) : left)));
   }
+};
+return exports;
 };

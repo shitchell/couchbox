@@ -1,13 +1,13 @@
 // Points Poker: Hold'em and Five-Card Draw, against each other. The third kind, blackjack, is in blackjack.js: from the first hand on,
 // everything here passes to it.
-const say = require('./say'),
-  setup = require('./setup'),
-  blackjack = require('./blackjack'),
-  table = require('./table');
-const { enter, breathe, late, excused, shuffle, namesOf, num, who } = require('./lib'),
-  { deck, best, called } = require('./cards'),
-  { tooFew } = require('./menu'),
+const { deck, best } = require('../lib/cards');
+module.exports = kit => {
+const { breathe, enter, excused, late, namesOf, num, say, setup, shuffle, tooFew, who } = kit,
+  table = require('../lib/table')(kit),
+  blackjack = require('../lib/blackjack')(kit, table),
+  called = require('../lib/called')(kit),
   { BUYS, LENS } = table;
+const exports = {};
 const KINDS = {
   holdem: { label: say('Texas Hold’em'), hole: 2, board: true, min: 2, max: 12, about: say('2 cards each, 5 shared') },
   draw: { label: say('Five-Card Draw'), hole: 5, min: 2, max: 8, about: say('5 cards each, swap up to 3') },
@@ -17,6 +17,7 @@ const TURN = 35;
 exports.name = 'Points Poker';
 exports.min = 1; // for blackjack: see KINDS
 exports.color = '#1b7f5c';
+exports.icon = '<path d="M24 5C17 14 7 19 7 28a8.5 8.5 0 0 0 15 5.5L19 43h10l-3-9.5A8.5 8.5 0 0 0 41 28c0-9-10-14-17-23z"/>';
 exports.needs = c => (c.g.h ? kind(c).min : 1);
 // A hand that has begun is played out, with whoever is gone folding: if bets went back, leaving would save a bad one.
 exports.playsOut = c => {
@@ -52,6 +53,21 @@ exports.look = {
   phone: '#0b4230',
 };
 exports.shot = true;
+exports.brain = require('../lib/poker-bot');
+// For tests, and bots that play anything
+exports.answers = {
+  poker({ turn, stake, draw }, { act }) {
+    const x = Math.random();
+    if (turn)
+      act({
+        k: turn.k,
+        do: x < 0.1 && turn.owes ? 'fold' : x < 0.75 || !turn.raise ? 'call' : 'raise',
+        to: turn.min,
+      });
+    if (stake) act({ k: stake.k, bet: stake.min + Math.floor((x * (stake.max - stake.min)) / 3) });
+    if (draw) act({ swap: [0, 2] });
+  },
+};
 const kind = c => KINDS[c.g.opt.kind] || KINDS.holdem,
   isBlackjack = c => c.g.opt.kind === 'blackjack',
   // While its hands are being played. The setup and the rules are the same for all kinds.
@@ -570,4 +586,6 @@ exports.phone = (c, p) => {
     },
   };
 };
-exports._ = { KINDS };
+exports._ = { KINDS, blackjack, called, table };
+return exports;
+};
