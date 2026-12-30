@@ -45,7 +45,7 @@ const PAPER = {
     me: 0,
     left: 5,
     shot: false,
-    coffee: [0, 0],
+    coffee: null,
   };
 // More than the games happened to show: long questions, everything in the shop, a host's buttons.
 const HOST = ['Pause', 'Skip ahead', 'End game'].map(label => ({ label, send: { t: label } })),

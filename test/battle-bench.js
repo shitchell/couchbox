@@ -44,7 +44,7 @@ function world(n, opt = {}) {
       ids: ps.map(p => p.id),
       phase: 'intro',
       deadline: 0,
-      opt: { pieces: '3', shapes: '1', placing: 'each', map: 'on', coffee: 'on', every: '1', ...opt },
+      opt: { pieces: '3', shapes: '1', placing: 'each', map: 'on', coffee: 'on', flavor: 'spills', every: '1', ...opt },
     },
     w = { ps, g, over: false };
   w.c = {
@@ -143,14 +143,14 @@ if (require.main === module) {
   const games = +process.argv[2] || 200;
   console.log('battles between equal bots: how often the first and the last in the order win');
   const usual = { shapes: '2', placing: 'base' }, // as it comes; coffee is on in world()
+    flavors = ['spills', 'wander', 'edges'].map(flavor => ({ ...usual, flavor })),
     tables = [
-      [2, usual],
+      ...flavors.map(o => [2, o]),
       [2, { ...usual, pieces: '5' }],
-      [2, { ...usual, placing: 'each' }],
+      [2, { ...usual, every: '3' }],
       [2, { ...usual, coffee: 'off' }],
       [3, usual],
-      [4, usual],
-      [4, { ...usual, coffee: 'off' }],
+      ...flavors.map(o => [4, o]),
       [8, usual],
     ];
   for (const [n, opt] of tables) {

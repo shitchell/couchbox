@@ -863,4 +863,10 @@ module.exports = {
   'Place each piece': '一个一个放',
   'Whole map on phones': '手机上显示全图',
   'Map only on the TV': '全图只在电视上',
+  Ristretto: 'Ristretto',
+  'To Go': 'To Go',
+  Macchiato: 'Macchiato',
+  'In from the edges': '从四边往里漫',
+  'The dry part moves': '干的地方会挪',
+  'Spills here and there': '这洒一点那洒一点',
 };
