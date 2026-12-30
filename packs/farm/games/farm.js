@@ -2,8 +2,8 @@
 // read, together with everybody else: nobody can lose, stop or get stuck, and whoever is behind quietly gets some help.
 // Places are in pixels of the TV's canvas (960 x 540). The field is a grid; each cell that's harvested is sent once, and with every
 // frame go two whole rows, so that a TV that comes in late, or missed something, has it all within a second.
-const say = require('./say'),
-  { award, betRound, breathe, chips, enter, late, scoreboard, who } = require('./lib');
+module.exports = ({ award, betRound, breathe, chips, enter, late, say, scoreboard, who }) => {
+const exports = {};
 const W = 960,
   H = 540,
   CELL = 15,
@@ -33,6 +33,7 @@ const W = 960,
 exports.name = 'Tractor Time';
 exports.min = 1;
 exports.color = '#d9822b';
+exports.icon = '<circle cx="15" cy="32" r="10"/><circle cx="37" cy="36" r="6"/><path d="M15 32v.1M8 22V8h15v14h18v8M33 22V12"/>';
 exports.blurb = say('One big button. Even for the smallest farmers');
 exports.rules = [
   { text: say('Tap to turn right'), pic: 'turn' },
@@ -50,6 +51,7 @@ exports.look = {
   phone: '#24491a',
 };
 exports.shot = true;
+exports.brain = require('../lib/farm-bot');
 exports.demo = 'farm'; // the same without words, drawn by the TV
 
 const random = (from, to) => from + Math.random() * (to - from),
@@ -513,3 +515,5 @@ exports.phone = (c, p) => {
   return { tap: { ...who(p), picture: g.phase === 'play' ? 'turn' : 'toot' } };
 };
 exports._ = { W, H, CELL, COLS, ROWS, ROUNDS, SECS, HIDING, UP, FLOPPED, LAUGHING, POINTS, BALE, step, width };
+return exports;
+};

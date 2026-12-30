@@ -68,7 +68,7 @@ browserTest(async ({ state, tv, phone, bot }) => {
   await shot(phone, 'farm-phone');
 
   // ---- a TV that reloads
-  const cells = p => p.evaluate(() => [farm.grown, farm.cells.join('')]);
+  const cells = p => p.evaluate(() => [arena.farm.grown, arena.farm.cells.join('')]);
   await shot(tv, 'farm');
   await tv.reload();
   await tv.waitForFunction(() => arena && arena.farm && arena.farm.now);

@@ -639,11 +639,6 @@ module.exports = {
   'You can’t get them right now': 'Hindi puwede sa kanya ngayon',
 
   // ---- games/farm.js: Tractor Time
-  'One big button. Even for the smallest farmers': 'Isang malaking button. Kahit para sa pinakabatang farmer',
-  'Harvest everything, and roll over the scarecrows. They love it!':
-    'Anihin lahat, at sagasaan ang mga scarecrow. Gusto nila ’yon!',
-  'You harvested it all!': 'Naani n’yo lahat!',
-  '{n} bales of hay and {m} silly scarecrows!': '{n} bale ng dayami at {m} makulit na scarecrow!',
 
   // ---- games/hop.js: Hay Hop
   'One big button: jump over the hay': 'Isang malaking button: talunan ang dayami',
@@ -880,7 +875,6 @@ module.exports = {
   'the real title': 'ang totoong title',
   'fooling somebody': 'bawat naloko mo',
   'your drawing is guessed': 'nahulaan ang drawing mo',
-  'Tap to turn right': 'I-tap para kumanan',
   'A strange but true fact, with a word missing': 'Kakaiba pero totoong fact, may kulang na salita',
   'Make up a fake answer that sounds real': 'Mag-imbento ng pekeng sagot na parang totoo',
   'Then find the truth. The last question counts double!': 'Tapos hanapin ang totoo. Doble ang huling tanong!',

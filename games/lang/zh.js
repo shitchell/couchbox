@@ -625,11 +625,6 @@ module.exports = {
   'You can’t get them right now': '现在不能对TA下手',
 
   // ---- games/farm.js: Tractor Time
-  'One big button. Even for the smallest farmers': '只有一个大按钮，再小的农夫也会玩',
-  'Harvest everything, and roll over the scarecrows. They love it!':
-    '把庄稼全收完，还可以从稻草人身上开过去，它们可喜欢了！',
-  'You harvested it all!': '全都收完啦！',
-  '{n} bales of hay and {m} silly scarecrows!': '{n} 捆干草，{m} 个搞笑稻草人！',
 
   // ---- games/hop.js: Hay Hop
   'One big button: jump over the hay': '一个大按钮：跳过干草捆',
@@ -859,7 +854,6 @@ module.exports = {
   'the real title': '找到真标题',
   'fooling somebody': '骗到一个人',
   'your drawing is guessed': '你的画被猜中',
-  'Tap to turn right': '点一下，向右转',
   'A strange but true fact, with a word missing': '一件奇怪的真事，缺一个词',
   'Make up a fake answer that sounds real': '编一个像真的假答案',
   'Then find the truth. The last question counts double!': '然后找出真相。最后一题分数翻倍！',

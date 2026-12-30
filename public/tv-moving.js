@@ -47,6 +47,22 @@ function burst(B, X, Y, n, o) {
     });
   }
 }
+// For when something is won: squares in all colors that come down from the top.
+function confetti(B) {
+  var i;
+  for (i = 0; i < 70; i++)
+    addBit(B, {
+      x: Math.random() * 960,
+      y: -20 - Math.random() * 160,
+      vx: (Math.random() - 0.5) * 60,
+      vy: 130 + Math.random() * 120,
+      g: 30,
+      life: 3.5,
+      size: 11,
+      color: INK[1 + (i % 5)],
+      shape: 'square',
+    });
+}
 // A text that pops up and floats away, such as +50.
 function floatNote(B, X, Y, text, color, size) {
   B.notes.push({ x: X, y: Math.max(85, Y), text: text, color: color, size: size || 26, age: 0 });
