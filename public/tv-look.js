@@ -71,7 +71,7 @@ function lampLight(x, dark) {
   x.fillStyle = g;
   x.fillRect(0, 0, 1280, 720);
 }
-var SCENES = ['hills', 'floes', 'meadow', 'lawn']; // with so much on them that letters need a shadow
+var SCENES = ['hills', 'floes', 'meadow', 'lawn', 'dusk']; // with so much on them that letters need a shadow
 // A piece of ice in the water, seen from above. The same one for the same seed.
 function iceFloe(x, X, Y, r, seed) {
   var pts = [],
@@ -297,5 +297,38 @@ var PATTERNS = {
         disc(x, i % 5 ? '#ffffff' : '#ffb3d9', X + Math.cos(j * 1.047) * r, Y + Math.sin(j * 1.047) * r, r * 0.62);
       disc(x, '#ffd23f', X, Y, r * 0.6);
     }
+  },
+  // Mountains in front of the setting sun: the page's second color is the sky just above them
+  dusk: function (x, night, glow) {
+    var g = x.createLinearGradient(0, 0, 0, 470),
+      i,
+      j,
+      Y;
+    g.addColorStop(0, night);
+    g.addColorStop(0.35, mix(night, glow, 0.35));
+    g.addColorStop(0.7, mix(night, glow, 0.8));
+    g.addColorStop(1, mix(glow, '#fff0b0', 0.6));
+    x.fillStyle = g;
+    x.fillRect(0, 0, 1280, 720);
+    for (i = 0; i < 40; i++)
+      disc(x, 'rgba(255,255,255,' + (0.2 + 0.5 * lookChance(i + 9)) + ')', 1280 * lookChance(i), 170 * lookChance(i + 0.5), 1 + 1.4 * lookChance(i + 2)); // prettier-ignore
+    disc(x, 'rgba(255,240,170,.22)', 900, 400, 150);
+    disc(x, 'rgba(255,240,170,.3)', 900, 400, 112);
+    disc(x, '#fff3b8', 900, 400, 78);
+    // Long clouds
+    for (i = 0; i < 7; i++)
+      disc(x, i % 2 ? 'rgba(255,205,170,.3)' : 'rgba(120,70,140,.28)', 1280 * lookChance(i + 60), 150 + i * 36, 130 + 90 * lookChance(i + 70), 9); // prettier-ignore
+    // Three rows of mountains, the nearest the darkest
+    [[440, 105, 105], [510, 90, 80], [610, 70, 64]].forEach(function (row, k) {
+      x.fillStyle = mix(mix(night, glow, 0.62 - k * 0.27), '#1d1238', 0.12 + k * 0.24);
+      x.beginPath();
+      x.moveTo(-10, 720);
+      for (j = 0; j * row[2] < 1400; j++) {
+        Y = row[0] + (j % 2 ? -1 : 1) * row[1] * (0.25 + 0.6 * lookChance(j + k * 17 + 2));
+        x.lineTo(j * row[2] - 10, Y);
+      }
+      x.lineTo(1400, 720);
+      x.fill();
+    }); // prettier-ignore
   },
 };

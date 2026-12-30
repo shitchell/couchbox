@@ -35,6 +35,13 @@ var SIGNS = (function () {
         scared: '<ellipse cy="12" rx="5" ry="6" fill="#1b1b2f"/>' }[mood] + '</g>'
     ); // prettier-ignore
   }
+  // turn: of its barrel, 0 is to the right
+  function tank(x, y, k, color, turn) {
+    return (
+      '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')"><path d="M0-4h30" transform="rotate(' + turn + ')" stroke="#1b1b2f" stroke-width="15" stroke-linecap="round"/><path d="M4-4h26" transform="rotate(' + turn + ')" stroke="#cbd0dc" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M-20 6a20 20 0 0 1 40 0z" fill="' + color + '"' + S + '/><rect x="-27" y="5" width="54" height="16" rx="8" fill="#4a4a57"' + S + '/><circle cx="-7" cy="-3" r="5" fill="#fff"/><circle cx="7" cy="-3" r="5" fill="#fff"/><circle cx="-6" cy="-3" r="2.5"/><circle cx="8" cy="-3" r="2.5"/></g>'
+    ); // prettier-ignore
+  }
   var sea = '<rect x="2" y="2" width="96" height="96" rx="14" fill="#2f9cc4"/>',
     sheet = '<path d="M20 10h60v80H20z" fill="#fff"' + S + '/>',
     pencil = '<g transform="rotate(45 60 40)"><path d="M50-4h20v62l-10 18-10-18z" fill="#ffd23f"' + S + '/><path d="M50 8h20" ' + N + '/></g>', // prettier-ignore
@@ -182,28 +189,6 @@ var SIGNS = (function () {
       '<path d="M22 6h50v88H22z" fill="#19c36b"' +
       S +
       '/><circle cx="60" cy="52" r="4" fill="#1b1b2f"/><path d="M80 50h16M88 42l9 8-9 8" ' +
-      N +
-      '/>',
-    sling:
-      '<path d="M10 18L46 54" stroke="#1b1b2f" stroke-width="5" stroke-dasharray="1 12" stroke-linecap="round"/><circle cx="66" cy="70" r="22" fill="#1b1b2f"/><path d="M80 54l10-10" ' +
-      N +
-      '/><circle cx="92" cy="40" r="6" fill="#ff8c2b"/><path d="M2 10l14 2-10 11z" fill="#ff8c2b"' +
-      S +
-      '/>',
-    volley:
-      '<path d="M8 90C12 40 40 14 72 18M92 90C90 60 76 40 48 34" ' +
-      N +
-      ' stroke-dasharray="9 10"/><circle cx="78" cy="20" r="11" fill="#1b1b2f"/><circle cx="42" cy="32" r="11" fill="#1b1b2f"/>',
-    wind:
-      '<path d="M6 36h52c18 0 16-24 2-22-7 1-9 7-7 12M6 54h74c18 0 16 26 2 24-7-1-9-6-7-11M6 72h42" ' +
-      N +
-      ' style="stroke:#2f7fff;stroke-width:8"/>',
-    water:
-      '<path d="M28 60a22 22 0 0 1 44 0z" fill="#a97845"' +
-      S +
-      '/><path d="M2 58q12-12 24 0t24 0 24 0 24 0v38H2z" fill="#2f9eff"' +
-      S +
-      '/><path d="M50 40V8M38 20L50 7l12 13" ' +
       N +
       '/>',
     cards: card(36, 50, -14, back) + card(64, 50, 12, '<g transform="scale(.42)">' + heart + '</g>'),
@@ -361,6 +346,23 @@ var SIGNS = (function () {
       ball(34, 62, 19, '#9b30d9', 'glad', 1) +
       ball(80, 64, 17, '#2fb35a', 'scared', -1) +
       '<path d="M31 22q22-18 42 6M75 12l-1 17-16-3" ' + N + ' style="stroke:#1b1b2f;stroke-width:12"/><path d="M31 22q22-18 42 6M75 12l-1 17-16-3" ' + N + ' style="stroke:#ffc414;stroke-width:7"/>', // prettier-ignore
+    // Blast Radius: pull back and it flies the other way, all at once, the wind, the water
+    tankAim:
+      '<path d="M50 44Q66 4 92 14" ' + N + ' stroke-dasharray="2 11" style="stroke:#d8343f;stroke-width:7"/>' +
+      tank(38, 58, 1.05, '#2f9eff', -50) +
+      '<path d="M30 66L12 86" stroke="#ff8c2b" stroke-width="7" stroke-linecap="round"/><path d="M6 76L6 94 24 94" ' + N + ' style="stroke:#ff8c2b;stroke-width:7"/>', // prettier-ignore
+    crossfire:
+      '<path d="M26 58Q44 8 76 26M74 58Q58 4 24 26" ' + N + ' stroke-dasharray="1 10"/>' +
+      '<circle cx="76" cy="28" r="9" fill="#1b1b2f"/><circle cx="24" cy="28" r="9" fill="#1b1b2f"/><path d="M50 2l4 10 10-3-4 9 9 5-10 3 2 10-9-6-7 7-1-10-10-1 7-7-5-8 10 1z" fill="#ff8c2b"' + S + '/>' +
+      tank(24, 72, 0.85, '#2f9eff', -60) + tank(76, 72, 0.85, '#ff5a7a', -120), // prettier-ignore
+    windy:
+      '<g fill="#fff"' + S + '><path d="M10 40a13 13 0 0 1 14-18 16 16 0 0 1 28 4 11 11 0 0 1-2 22H18a9 9 0 0 1-8-8z"/></g><path d="M22 33v1M34 33v1" ' + N + ' style="stroke-width:6"/><ellipse cx="42" cy="40" rx="4" ry="4.5" fill="#1b1b2f"/>' +
+      '<path d="M58 34h28M58 46h36M54 58h24" stroke="#2f7fff" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M8 92Q26 56 60 76" ' + N + ' stroke-dasharray="1 10"/><circle cx="74" cy="82" r="10" fill="#1b1b2f"/><path d="M88 74l8 8-8 8" ' + N + '/>', // prettier-ignore
+    flood:
+      '<path d="M14 98Q26 54 50 54T86 98z" fill="#8a5a2b"' + S + '/><path d="M26 66Q36 53 50 53T74 66" fill="none" stroke="#4caf50" stroke-width="8" stroke-linecap="round"/>' +
+      tank(50, 40, 0.85, '#ff7a59', -90) +
+      '<path d="M2 78q8-9 16 0t16 0 16 0 16 0 16 0 16 0v20H2z" fill="#2f9eff" opacity=".92"/><path d="M13 70V44M5 53l8-10 8 10M87 70V44M79 53l8-10 8 10" ' + N + ' style="stroke:#2f7fff;stroke-width:7"/>', // prettier-ignore
     // Coffee Royale: from the edges, a dry part that moves, spills
     coffeeEdges:
       '<path d="M6 6h88v88H6z" fill="#7a4a20"' +

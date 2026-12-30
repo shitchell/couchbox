@@ -202,6 +202,33 @@
   border: 0.06em solid var(--ink);
   border-radius: 0.1em;
 }
+/* A steel plate, and a bomb */
+.look-pattern-dusk.look-round-chip #kicker {
+  color: #ffd98a; /* in the evening sun */
+  background: #2c2345; /* steel */
+  border: 0.1em solid #ff9a5c; /* its edge in the sun */
+  border-radius: 0.2em;
+}
+.look-pattern-dusk.look-clock-round #timer {
+  position: relative;
+  color: var(--paper);
+  background: #26203a; /* a bomb */
+  border-color: #6b5f8f; /* where the light falls on it */
+}
+.look-pattern-dusk.look-clock-round #timer:after {
+  content: '';
+  position: absolute;
+  top: -0.36em;
+  right: 0.1em;
+  width: 0.42em;
+  height: 0.42em;
+  background: #ffb000; /* its fuse is burning */
+  border: 0.08em solid #ff5a3c; /* hot */
+  border-radius: 50%;
+}
+.look-pattern-dusk.look-clock-round #timer.low {
+  background: #c2202f; /* about to go off */
+}
 
 /* The picture fills the screen, down to the address. Round, bets and clock lie on its corners. */
 .look-full {
