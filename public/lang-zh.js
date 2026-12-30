@@ -257,7 +257,7 @@ WORDS.zh = {
   'Your points and history are safe. This page tries again by itself.': '你的积分和战绩都在。这个页面会自动重试。',
   'Try again': '重试',
 
-  // ---- play-draw.js, and the pad's button in play-forms.js
+  // ---- the pad's button in play-forms.js
   Turn: '转一转',
 
   // ---- tv-arena.js, tv-blast.js
