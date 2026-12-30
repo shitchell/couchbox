@@ -161,9 +161,17 @@ browserTest(
     await choose(phone, games[id].name);
     const began = Date.now(),
       LONG = id === 'battle' ? 300000 : 150000;
-    while (!(await tv.$('.bit'))) {
+    // Watched all the time, as one look can take a busy computer a while, and the winner may be gone by then.
+    let won = false;
+    tv.waitForSelector('.bit', { state: 'attached', timeout: LONG }).then(
+      () => (won = true),
+      () => {}
+    );
+    while (!won) {
       if (Date.now() - began > LONG)
-        throw Error('never saw a winner. The TV: ' + (await tv.evaluate(() => document.body.innerText)));
+        throw Error(
+          'never saw a winner. The TV: ' + (await tv.evaluate(() => document.body.innerText.replace(/\s+/g, ' ')))
+        );
       await checkTv();
       for (const p of [phone, second]) {
         await play(p);
