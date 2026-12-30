@@ -196,6 +196,7 @@ module.exports = function createRoom(options) {
       config,
       memory: { of: memory.of, saw },
       games: parts.games,
+      game: parts.games[S.gameId] || parts.NO_GAME, // the one that's on: see games/every-game.js for all it has
       geo: map,
       ...address(code),
       finish: few => still() && finish(few),
@@ -318,23 +319,23 @@ module.exports = function createRoom(options) {
   // and set them up (cards, a turn, a fairer starting score) with join(c, p).
   function letIn() {
     const g = running();
-    if (!g || (g.busy && g.busy(ctx()))) return;
+    if (!g || g.busy(ctx())) return;
     for (const id of S.g.waiting.splice(0)) {
       const p = player(id);
       if (!p || p.sit) continue;
       p.score = 0;
       S.g.ids.push(id);
       // Somebody it can't take is told that there's a game on, as before, and the others play.
-      if (g.join && !guard('join', () => g.join(ctx(), p))) S.g.ids.splice(S.g.ids.indexOf(id), 1);
+      if (!guard('join', () => g.join(ctx(), p))) S.g.ids.splice(S.g.ids.indexOf(id), 1);
       else parts.bets.joined(ctx(), p);
     }
   }
   // The end of a game that nobody has won. refund: what happens to the bets. Everybody keeps their points, whatever is wrong with the
   // game, and also when it isn't there any more.
   function callOff(refund) {
-    const g = game() || {},
-      ok = !g.abort || guard('abort', () => g.abort(ctx())),
-      c = { ...ctx(), games: { ...parts.games, [S.gameId]: g } };
+    const g = game() || parts.NO_GAME,
+      ok = guard('abort', () => g.abort(ctx())),
+      c = ctx();
     mend();
     if (!(S.g.ownBank || g.ownBank) || (ok && game())) {
       attempt('bets', () => refund(c));
@@ -436,8 +437,8 @@ module.exports = function createRoom(options) {
   // waits for somebody who dropped out.
   function tooFew() {
     const { g } = S,
-      { min, needs, playsOut } = game(),
-      need = needs ? needs(ctx()) : min, // of a game where it isn't always the same
+      { needs, playsOut } = game(),
+      need = needs(ctx()),
       seated = [...g.ids, ...g.waiting].map(player).filter(p => p && !p.sit), // those who wait to jump in will be playing soon
       over = g.deadline <= Date.now();
     g.held = false;
@@ -448,7 +449,7 @@ module.exports = function createRoom(options) {
     }
     fewSince = fewSince || Date.now();
     // Never in the middle of a reveal: the next round just doesn't come. If there was none to come, this game ends as it always does.
-    if ((g.breather && (g.ending || !over)) || (playsOut && playsOut(ctx()))) return 0;
+    if ((g.breather && (g.ending || !over)) || playsOut(ctx())) return 0;
     const patience = seated.length >= need ? DROPPED : g.breather ? 0 : LEFT;
     if (Date.now() - fewSince >= patience / speed) return need;
     g.held = g.breather && g.deadline > 0; // unless the host skips ahead
@@ -729,8 +730,7 @@ module.exports = function createRoom(options) {
   }
   function getUp(p) {
     p.sit = true;
-    const g = game();
-    if (g.leave) guard('leave', () => mayFail('leave', g.leave(ctx(), p)));
+    guard('leave', () => mayFail('leave', game().leave(ctx(), p)));
   }
   const forEveryone = {
     act(p, m) {
@@ -867,7 +867,7 @@ module.exports = function createRoom(options) {
   };
   function stick(p, m) {
     const g = game(); // even while paused, or letting go then would be missed (but no dashing or tapping)
-    if (g && g.input && inGame(p) && !(S.pausedAt && (m.d || m.tap))) g.input(ctx(), p, m);
+    if (g && inGame(p) && !(S.pausedAt && (m.d || m.tap))) g.input(ctx(), p, m);
   }
   function honk(p) {
     const now = Date.now(),

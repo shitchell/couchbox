@@ -17,10 +17,7 @@ const book = c => ({ odds: oddsNow(c), placed: {} });
 
 // ---- which book somebody can bet in right now
 exports.isOpen = c => !!c.S.bet && c.S.screen === 'game' && ['setup', 'intro'].includes(c.g.phase);
-const roundNow = c => {
-  const { round } = c.games[c.S.gameId];
-  return (round && round(c)) || null;
-};
+const roundNow = c => c.game.round(c) || null;
 // Rooms saved by older code have {draft, done}, with null for "no bet".
 const placedIn = b => {
   if (!b.placed) {
@@ -31,10 +28,7 @@ const placedIn = b => {
   return b.placed;
 };
 // Who a game lets this player bet on in this round, going by its mayBet(c, p, who).
-const allowed = (c, p, list) => {
-  const { mayBet } = c.games[c.S.gameId];
-  return mayBet ? list.filter(who => mayBet(c, p, who)) : list;
-};
+const allowed = (c, p, list) => list.filter(who => c.game.mayBet(c, p, who));
 // {id, book, size, list: who can be bet on, n: the round} or null.
 function offer(c, p) {
   const guest = p.sit || !c.g.ids.includes(p.id),
@@ -136,7 +130,7 @@ exports.open = c => {
   c.S.results = null;
   const worth =
     c.settings.bets &&
-    !c.games[c.S.gameId].ownBank &&
+    !c.game.ownBank &&
     runners(c).length > 1 &&
     c.near.some(p => points.usable(c, p) > 0);
   c.S.bet = worth ? book(c) : null;

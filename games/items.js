@@ -148,13 +148,11 @@ exports.rotate = (c, bucket, list, key = same) => {
 
 // Is something on the screens that's above the level now? The host has just gone down.
 exports.above = c => {
-  const { showing } = c.games[c.S.gameId];
-  return !!showing && c.here.some(p => showing(c, p).some(t => t && !labels.within(labels.of(t), highest(c))));
+  return c.here.some(p => c.game.showing(c, p).some(t => t && !labels.within(labels.of(t), highest(c))));
 };
 // Write down what everybody can see right now. The room calls this after every tick; games say what's up with showing(c, p).
 exports.remember = c => {
-  const { showing } = c.games[c.S.gameId];
-  if (!showing || !c.memory) return;
+  if (!c.memory) return;
   for (const p of c.here)
-    if (!p.bot) for (const text of showing(c, p)) if (text) c.memory.saw(p.id, itemId(text), c.now, c.g.began || 0);
+    if (!p.bot) for (const text of c.game.showing(c, p)) if (text) c.memory.saw(p.id, itemId(text), c.now, c.g.began || 0);
 };

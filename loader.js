@@ -78,7 +78,7 @@ exports.open = ({ files, kept, draft = false }) => {
 
   // The game as the rest of the program sees it: complete, marked, and with a time limit on its functions.
   function dress(id, made) {
-    const g = { action() {}, min: 1, blurb: '', rules: [], ...made, ...(draft && { draft }) };
+    const g = { ...made, ...(draft && { draft }) };
     g.name =
       g.name ||
       id
@@ -99,7 +99,7 @@ exports.open = ({ files, kept, draft = false }) => {
             throw e;
           }
         };
-    return g;
+    return require('./games/every-game').complete(g); // the one from the last time games/ was loaded
   }
   function read(id, file, kit) {
     const real = fs.realpathSync(file);
