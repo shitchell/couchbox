@@ -1,6 +1,6 @@
 # Packs: design
 
-The owner decided what's quoted. The rest is Claude's, with Claude's reasons, and open to change. Nothing of this is built. The riskiest parts were tried in a throwaway copy: see [What was tried](#what-was-tried).
+The owner decided what's quoted. The rest is Claude's, with Claude's reasons, and open to change. The riskiest parts were tried in a throwaway copy: see [What was tried](#what-was-tried). **Built so far: steps 1 and 2**, see [What's built](#whats-built).
 
 **What he asked for (2026-12-30).**
 
@@ -18,6 +18,26 @@ The owner decided what's quoted. The rest is Claude's, with Claude's reasons, an
 - **The host can switch every installed pack,** both ways, live, from their phone. The server's settings are where the switches start, unless one is locked there on purpose.
 - **Seven games stay in the core,** those that question packs can fill, and one for thumbs. Thirteen move into seven packs.
 - **Seven steps,** each of which works and can go live by itself. About 21k tokens of new code and tests; the games themselves are moved, not rewritten.
+
+## What's built
+
+Steps 1 and 2, 2026-12-30. How it works now is in [the notes](../NOTES.md#packs). The owner, the same day:
+
+> "couchbox.shizzles.net should have all extensions/plugins/packs added; i'd just make sure the default enabled list is generally PG and generally kosher for standard peoples. i probably wouldn't have kids games enabled, either; i doubt the average user will be playing with their toddler. a host should always be able to flip those on"
+
+What's different from the text below, or wasn't in it. All of it is Claude's:
+
+| | Why |
+|---|---|
+| **The Farm is off at first,** and on by itself at "Small children too" | His words. The others stay on: Tag, Catch It and Leap Frog are fun for grown-ups too |
+| `on` in `pack.json` can be a condition | The Farm needs one, and a rule with `default` would be stronger than what the server's file says about the pack |
+| **What a room has played stays on** | No room may lose a game. It's worked out each time from how often each game was played, so nothing had to be converted, and it holds when more games move into packs |
+| `games` in `pack.json` names games that are still in `games/` | All seven packs have their switch now, and he can still change what's in which. Only Tag has moved. The files move with step 5 |
+| *More games* on top of the host's menu | A switch in Settings is hard to find for who doesn't know there's something to find |
+| What's switched on while the menu is up goes first on phones | At the end of a long list nobody would see that it worked |
+| `PACKS` is there already | One line, and the tests need it. The word for private packs isn't |
+| Drafts have no switch | Who puts one there wants it now |
+| No `rating` in `pack.json` yet | Nothing would read it. It comes with question packs |
 
 ## 1. What a pack is
 

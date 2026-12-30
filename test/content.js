@@ -48,12 +48,18 @@ assert.equal(
 written.forEach(text =>
   assert.deepEqual(raw(text), [], 'use a variable from public/vars.css, or say in a comment on that line why not')
 );
+const packs = fs.readdirSync(path.join(ROOT, 'packs'));
 for (const [id, g] of Object.entries(games)) {
   for (const part of ['name', 'min', 'color', 'blurb', 'rules', 'start', 'tick', 'action', 'tv', 'phone'])
     assert(g[part] != null, id + ' has no ' + part);
   assert(g.icon || new RegExp('^\\s*' + id + ':', 'm').test(file('icons.js')), id + ' has no icon');
   // Or the room couldn't tell who has seen its questions.
-  const code = fs.readFileSync(path.join(ROOT, 'games', id + '.js'), 'utf8');
+  const code = fs.readFileSync(
+    [path.join(ROOT, 'games', id + '.js'), ...packs.map(p => path.join(ROOT, 'packs', p, 'games', id + '.js'))].find(
+      f => fs.existsSync(f)
+    ),
+    'utf8'
+  );
   if (/\b(pick|fromTopics?)\(/.test(code)) assert(g.showing, id + ' picks questions but has no showing(c, p)');
 }
 for (const id of brains.flatMap(b => b.games)) assert(games[id], 'a brain for a game that doesn’t exist: ' + id);

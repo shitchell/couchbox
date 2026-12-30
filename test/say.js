@@ -44,16 +44,23 @@ function collect(files, name) {
   return found;
 }
 const values = text => [...new Set([...text.matchAll(/\{(\w+)\}/g)].map(m => m[1]))].sort();
+const packs = fs.readdirSync(path.join(ROOT, 'packs')).map(p => 'packs/' + p);
 const pools = Object.values(say.POOLS).map(p => p.file),
   server = collect(
-    ['room.js', 'rooms.js', ...js('games'), ...js('geo')].filter(
-      f => f !== 'games/say.js' && !pools.some(p => f.endsWith(p + '.js'))
-    ),
+    [
+      'room.js',
+      'rooms.js',
+      ...js('games'),
+      ...packs.flatMap(p => (fs.existsSync(path.join(ROOT, p, 'games')) ? js(p + '/games') : [])),
+      ...js('geo'),
+    ].filter(f => f !== 'games/say.js' && !pools.some(p => f.endsWith(p + '.js'))),
     'say'
   );
 for (const p of pools)
   for (const { cat } of require('../games/' + p))
     if (cat) server[cat] = server[cat] || 'a category in games/' + p + '.js';
+for (const p of packs)
+  server[JSON.parse(fs.readFileSync(path.join(ROOT, p, 'pack.json'), 'utf8')).about] = p + '/pack.json';
 const pages = collect(
   js('public').filter(f => !/lang-/.test(f)),
   'T'

@@ -83,6 +83,17 @@ function setOpen(id, on, all) {
       .join(' ')
   );
 }
+// Settings, with this section open and at the top.
+function openSection(id) {
+  var open = store('sections') || '',
+    head;
+  if ((' ' + open + ' ').indexOf(' ' + id + ' ') < 0) store('sections', (open + ' ' + id).trim());
+  openModal(settingsModal);
+  head = $('modal').querySelector('[data-section="' + id + '"]');
+  if (!head) return;
+  head.scrollIntoView();
+  head.focus();
+}
 // What's set in a section, as pieces: {text, changed}. What isn't as usual comes first, as the line may be cut short.
 function summary(list) {
   function piece(o) {

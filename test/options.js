@@ -354,7 +354,10 @@ for (const [file, ...said] of [
   [{ rules: [{ when: 'options.speed', set: { 'brew.spill': 3 } }] }, 'there’s no options.speed in brew'],
   [{ rules: [{ when: 'options.rounds == "2"', set: { 'scribble.deal': 'pick' } }] }, 'options.rounds is never "2"'],
   [{ rules: [{ when: 'game.id in ["snek", "snake"]', set: { 'room.bets': false } }] }, 'game.id is never "snek"'],
-  [{ rules: [{ when: 'true', set: { bets: false } }] }, '"bets" should be "game.option" or "room.setting"'],
+  [
+    { rules: [{ when: 'true', set: { bets: false } }] },
+    '"bets" should be "game.option", "room.setting" or "packs.pack"',
+  ],
   [{ rules: [{ when: 'true' }] }, 'rule 1 has no "set" or "default"'],
   [{ rules: [{ when: 'true', sett: {} }] }, 'rule 1 has "sett"'],
 ]) {
@@ -536,7 +539,7 @@ assert(!logs.some(l => l.includes('!!')), logs.join('\n'));
   assert.equal(usual(), 'horns Off');
   // One from elsewhere, such as a pack: where it says, or at the end. A section without anything isn't there.
   const sections = () => x.ann.view.settings.sections.map(s => s.id).join();
-  assert.equal(sections(), 'people,bets,tricks,tv,bots');
+  assert.equal(sections(), 'people,packs,bets,tricks,tv,bots');
   known.room.zoo = { type: 'switch', label: say('Horns'), section: 'packs' };
   known.room.odd = { type: 'switch', label: say('Horns'), section: 'nowhere' };
   x.ann.say({ t: 'unset' });

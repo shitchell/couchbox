@@ -10,6 +10,7 @@ const { WebSocketServer } = require('ws'),
   QR = require('qrcode');
 const config = require('./config'),
   drafts = require('./drafts'),
+  packs = require('./packs'),
   css = require('./css'),
   tell = require('./tell'),
   openProblems = require('./problems'),
@@ -100,7 +101,7 @@ function onChange(dir, fn) {
 }
 watchdog.leaveOut(ROOMS, (id, why) => {
   log('last time,', id, 'stopped everything:', why);
-  drafts.leaveOut(id, why); // which does nothing if it isn't one
+  for (const from of [drafts, packs]) from.leaveOut(id, why); // which does nothing if it isn't one of theirs
 });
 loadGames();
 
@@ -144,9 +145,11 @@ onChange(GAMES, () => {
   if (loadGames()) keeper.restart(); // the host's bots use the questions and rules too
   rooms.reloaded();
 });
-// Drafts can be in a folder that isn't there yet, or is replaced as a whole, which fs.watch wouldn't tell us.
+// Drafts and packs can be in a folder that isn't there yet, or is replaced as a whole, which fs.watch wouldn't tell us.
 setInterval(() => {
-  if (!addDrafts()) return;
+  // A pack came, went or changed: all of games/ again, as its games are among those.
+  const other = packs.load(parts.kit).changed && loadGames();
+  if (!addDrafts() && !other) return;
   rooms.reloaded();
   rooms.flush();
 }, 1000);

@@ -46,7 +46,14 @@ async function skipTo(state, send, target, landed = () => {}) {
 // A copy of the whole program, for tests that change files under a running server: every other test's server would notice too.
 function copyOfUs() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-copy-'));
-  for (const f of ['bots', 'games', 'geo', 'public', ...fs.readdirSync(ROOT).filter(f => /\.(js|json)$/.test(f))])
+  for (const f of [
+    'bots',
+    'games',
+    'geo',
+    'packs',
+    'public',
+    ...fs.readdirSync(ROOT).filter(f => /\.(js|json)$/.test(f)),
+  ])
     fs.cpSync(path.join(ROOT, f), path.join(dir, f), { recursive: true });
   fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(dir, 'node_modules'));
   return { dir, remove: () => fs.rmSync(dir, { recursive: true, force: true }) };

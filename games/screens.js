@@ -11,6 +11,7 @@ const menu = require('./menu'),
   bots = require('./bots'),
   { mine } = require('./settings'),
   options = require('./options'),
+  packs = require('./packs'),
   short = c => c.url.replace(/^https?:\/\//, ''),
   // Why a game ended early.
   tooFew = ({ g }) =>
@@ -221,11 +222,11 @@ const view = (c, p, broken) => {
       buttons: isHost
         ? [
             { label: say('Back to menu'), send: { t: 'menu' } },
-            {
+            packs.isOn(c, c.S.gameId) && {
               label: say('Play {game} again', { game: c.games[c.S.gameId].name }),
               send: { t: 'start', game: c.S.gameId },
             },
-          ]
+          ].filter(Boolean)
         : [],
       kick,
     };

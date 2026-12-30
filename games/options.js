@@ -51,8 +51,15 @@ let given = clean(raw);
 exports.file = () => ({ raw, broken, rules: given.rules });
 
 // ---- the options there are
-const known = Object.assign(Object.create(null), { room: Object.fromEntries(ROOM.map(({ id, ...def }) => [id, def])) });
-exports.known = known; // 'room' or a game's id -> {key: option}
+const known = Object.assign(Object.create(null), {
+  room: Object.fromEntries(ROOM.map(({ id, ...def }) => [id, def])),
+  packs: {}, // a switch for each: games/packs.js
+});
+exports.known = known; // 'room', 'packs' or a game's id -> {key: option}
+// These are there all the time, whichever game is on.
+const ALWAYS = ['room', 'packs'];
+exports.ALWAYS = ALWAYS;
+const gameOf = scope => (ALWAYS.includes(scope) ? undefined : scope);
 exports.add = (game, defs) => (known[game] = defs);
 
 // ---- what conditions can look at. Each has to be true at this moment and cost nothing. Anything else is null.
@@ -72,7 +79,7 @@ exports.ABOUT = {
 };
 // A choice called "2" is a number here, as nobody can see that it isn't one.
 const plain = v => (Array.isArray(v) ? v.map(plain) : typeof v === 'string' && v && String(+v) === v ? +v : v);
-function look(c, game, room, options) {
+function look(c, game, room, options, packs) {
   const { S = {} } = c,
     between = S.screen && S.screen !== 'game',
     playing = between ? (c.near || []).filter(p => !p.sit) : c.here || [],
@@ -100,9 +107,9 @@ function look(c, game, room, options) {
   };
   for (const k of Object.keys(assume))
     all[k] = Object.defineProperties({}, { ...Object.getOwnPropertyDescriptors(all[k] || {}), ...Object.getOwnPropertyDescriptors(assume[k]) }); // prettier-ignore
-  return { ...all, room, options };
+  return { ...all, room, options, packs };
 }
-exports.look = c => look(c, null, {}, {});
+exports.look = c => look(c, null, {}, {}, {});
 
 // ---- what was chosen by hand: S.settings for the room, S.chosen[game] for a game. Only what somebody really tapped.
 // Until 2026-12-30 one tap kept all of a game's options (S.prefs), and a room kept every setting. What's the same as our default there
@@ -144,8 +151,8 @@ const isAll = def => def.type === 'many' && standard(def).length === Object.keys
 // ---- deciding
 // The game whose options can still change: only while they're being chosen.
 const live = ({ S, g }) => (S && g && g.phase === 'setup' && known[S.gameId] ? S.gameId : null);
-// {room: {id: value}, options: {key: value}, about: {'room.id' or 'game.key': how come}}
-// about: {value, there: its "when" holds, shown: people can see it, fixed: a rule says so, by: 'set', 'hand', 'default', 'file', 'start', 'ours',
+// {room: {id: value}, packs: {id: on}, options: {key: value}, about: {'room.id' or 'game.key': how come}}
+// about: {value, there: its "when" holds, shown: people can see it, fixed: a rule says so, by: 'set', 'hand', 'default', 'kept', 'file', 'start', 'ours',
 //   'when' or 'left' (nothing else was possible), rule: which one, can(v): is that value offered, usual: what it would be if nobody had
 //   chosen, if somebody has}
 function decide(c, game = live(c)) {
@@ -160,7 +167,7 @@ function decide(c, game = live(c)) {
       )
     );
   // Conditions see what the others really are, so asking for one may decide others first.
-  const world = look(c, game, lazy('room'), game ? lazy(game) : plainOptions((c.g || {}).opt)),
+  const world = look(c, game, lazy('room'), game ? lazy(game) : plainOptions((c.g || {}).opt), lazy('packs')),
     holds = when => matches(when, world);
   // Two that depend on each other: the one we were busy with counts as if nothing depended on anything.
   const valueOf = (scope, key) => {
@@ -169,15 +176,16 @@ function decide(c, game = live(c)) {
     return (about[at] = about[at] || one(scope, key)).value;
   };
   // Without looking at any condition. softly: what a rule's default says
-  const simply = (scope, key, shown = own(own(given.options, scope), key)?.show !== false, softly = {}) => {
+  const simply = (scope, key, shown = own(own(given.options, scope), key)?.show !== false, softly = {}, first) => {
     const def = known[scope][key],
       it = own(own(given.options, scope), key);
     return [
       { by: 'hand', value: shown ? unpack(def, own(chosen(S, scope), key)) : undefined },
       { by: 'default', ...softly },
+      { by: 'kept', value: shown && def.keep && def.keep(S) ? true : undefined },
       { by: 'file', value: check(def, own(it, 'default')) },
       { by: 'start', value: scope === 'room' ? own(c.started, key) : undefined }, // see defaults in room.js
-      { by: 'ours', value: standard(def) },
+      { by: 'ours', value: first ?? standard(def) },
     ];
   };
   // The last rule about it that holds.
@@ -201,7 +209,13 @@ function decide(c, game = live(c)) {
         possible = v => def.type !== 'choice' || (can(v) && !(def.refuse && def.refuse(c, v))),
         reasons = [
           { by: 'set', ...rule('set', scope, key) },
-          ...simply(scope, key, shown, rule('default', scope, key)),
+          ...simply(
+            scope,
+            key,
+            shown,
+            rule('default', scope, key),
+            def.defaultWhen ? holds(def.defaultWhen) : undefined
+          ),
         ].filter(x => x.value !== undefined);
       const left = () => Object.keys(def.values).find(possible) ?? standard(def);
       const strongest = list => {
@@ -219,16 +233,16 @@ function decide(c, game = live(c)) {
   };
   const all = scope => Object.fromEntries(Object.keys(known[scope]).map(key => [key, valueOf(scope, key)]));
   const room = all('room');
-  return { room, options: game ? all(game) : (c.g || {}).opt, about };
+  return { room, packs: all('packs'), options: game ? all(game) : (c.g || {}).opt, about };
 }
 const plainOptions = opt => Object.fromEntries(Object.entries(opt || {}).map(([k, v]) => [k, plain(v)]));
 exports.decide = decide;
 
-// Somebody chose this. Returns a text when they should know why not. scope: 'room' or a game.
+// Somebody chose this. Returns a text when they should know why not. scope: 'room', 'packs' or a game.
 exports.choose = (c, scope, key, v) => {
   const def = typeof key === 'string' && own(known[scope], key);
   if (!def) return;
-  const { value, there, shown, fixed, can } = decide(c, scope === 'room' ? undefined : scope).about[scope + '.' + key];
+  const { value, there, shown, fixed, can } = decide(c, gameOf(scope)).about[scope + '.' + key];
   if (!there || !shown || fixed) return; // it isn't on their phone, or not to be changed
   const to = check(def, v, value);
   if (to === undefined) {
@@ -248,15 +262,18 @@ exports.choose = (c, scope, key, v) => {
 exports.forget = (c, { section, id }) => {
   // One that isn't there now goes along: it would be back, still changed, with what it belongs to. What the server hides stays.
   const { about } = decide(c),
+    gone = key => (key === id || section === 'packs') && about[key].shown,
     these = Object.keys(known.room).filter(key => {
       const { there, shown } = about['room.' + key];
       return (shown || !there) && (key === id || sectionOf(known.room[key]) === section);
     });
   c.S.settings = Object.fromEntries(Object.entries(c.S.settings || {}).filter(([key]) => !these.includes(key)));
+  for (const key of Object.keys(chosen(c.S, 'packs')))
+    if (about['packs.' + key] && gone('packs.' + key)) delete c.S.chosen.packs[key];
 };
 // What a phone gets to draw, of everything that's there to see. under: it's only there while another one is on, so it belongs to that.
 exports.forms = (c, scope) => {
-  const { about } = decide(c, scope === 'room' ? undefined : scope);
+  const { about } = decide(c, gameOf(scope));
   return Object.entries(known[scope]).flatMap(([key, def]) => {
     const at = scope + '.' + key,
       { value, there, shown, fixed, can, rule } = about[at];
@@ -266,16 +283,22 @@ exports.forms = (c, scope) => {
     return { key, ...(under && { under }), ...draw(def, value, { can, fixed, why, of: at }) };
   });
 };
+// What the host tapped in Settings. Packs are in there too, as packs.farm.
+exports.set = (c, id, v) => {
+  const [, pack] = (typeof id === 'string' && /^packs\.(\w+)$/.exec(id)) || [];
+  return pack ? exports.choose(c, 'packs', pack, v) : exports.choose(c, 'room', id, v);
+};
 // The same for Settings, where they have a section, and say when they aren't as usual.
 exports.settings = c => {
   const { about } = decide(c),
-    forms = exports.forms(c, 'room').map(({ key, ...form }) => {
-      const def = known.room[key],
-        { value, usual, can } = about['room.' + key],
+    all = ALWAYS.flatMap(scope => exports.forms(c, scope).map(form => ({ scope, ...form }))),
+    forms = all.map(({ scope, key, ...form }) => {
+      const def = known[scope][key],
+        { value, usual, can } = about[scope + '.' + key],
         changed = usual !== undefined && !same(usual, value);
       return {
-        id: key,
-        section: sectionOf(def),
+        id: scope === 'room' ? key : scope + '.' + key,
+        section: scope === 'room' ? sectionOf(def) : scope,
         short: def.short,
         ...form,
         ...(changed && { usual: text(def, usual, can) }),

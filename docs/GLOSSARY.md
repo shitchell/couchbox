@@ -132,10 +132,11 @@ and keep **game** for one play-through: "15 game types", "we played 9 games".
 | **Sabotage** | Something you buy to bother somebody else |
 | **Shop** | Where both are sold, during a game |
 | **Heart** | Marks a game type as one of your favorites. **Vote** is for what to play next, right now |
-| **Level** (Suitable for) | A setting of the host's: how grown-up it may get, by the same ratings as the questions. For children there are no bets, sabotage or shaking either |
+| **Level** (Suitable for) | A setting of the host's: how grown-up it may get, by the same ratings as the questions. A room starts at PG. With small children (G) there are no bets, sabotage or shaking either, and the Farm is on |
 | **Censor** (Rude words people type) | What happens to words above the level: stars, a silly word, not sent, or nothing |
 | **Child lock** | On the phone a small child holds: only the game works, and nobody waits for it. In code that player is `little` |
 | **Option** | Something a game can be set to before it starts, such as the speed. The room's **settings** are the same thing for everything at once. See `npm run options` |
+| **Pack** | Games that belong together and are switched on and off as one, such as the Farm. What's in no pack is the **core** |
 | **Rule** | In `options.json`: what options are when something holds, such as more than six players. (For players, "the rules" are the "How to play" screen) |
 | **Condition** | The "when" of a rule or an option: `players.count > 6` |
 | **Horn** | The honk button. Everyone has their own sound |

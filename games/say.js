@@ -45,6 +45,8 @@ say.upper = text => ({ $upper: text });
 say.in = (lang, text) => ({ $in: lang, text });
 // The name of a category. They're in the pools, so the tests look for their translations there.
 say.category = name => say(name);
+// The same for what a pack is about: that's in its pack.json.
+say.about = text => say(text);
 const isText = v =>
   typeof v === 'string' ||
   (!!v && ['$say', '$from', '$join', '$upper', '$in', '$region'].some(k => Object.hasOwn(v, k)));

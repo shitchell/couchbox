@@ -10,6 +10,7 @@
 // label and sub (small print below it) are optional. A value can be just its label, if there's nothing else to say about it. More that
 // any of them can have:
 //   section, short   where it is in Settings, and its name in the line that sums that up: see SECTIONS in settings.js
+//   defaultWhen   of a switch: an expression. At first it's on while that's true, instead of default
 //   when          an expression: it's only there, and only counts, while that's true. Otherwise it's null. See docs/NOTES.md, Options
 //   refuse(c, v)  the reason why it can't be that right now, or null. It's still shown, and a tap on it says why
 // And a value: { label, sub, when }: only offered while that's true. confirm: {title, note, yes}: the phone asks before it sends that.
