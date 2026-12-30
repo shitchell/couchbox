@@ -38,5 +38,5 @@ adjustable how long until the coffee starts spilling?" The numbers and the rest 
 - **19% and 3% per second:** 5.3 seconds instead of 3.3, and drying in proportion.
 - **Bots** walk around walls towards the others. They used to wait behind them, which made battles look as if they needed the coffee.
 - **It hurts at once:** "it should probably be immediately after they're caught in the spill zone that they start taking on damage". The four seconds that whoever was next had for themselves are gone. A piece loses health from the
-  moment people see the spill get to it (`arrives` in `coffee.js`, with the same course of growing as on the screens), also before anybody's turn. The spill has 1.5 seconds to itself instead of 3, so whoever is next still has
-  more than 3 seconds of health left when their turn starts.
+  moment people see the spill get to it (`arrives` in `coffee.js`, with the same course of growing as on the screens), also before anybody's turn. The spill has one second to itself instead of 3, so whoever is next still has
+  more than 4 seconds of health left when their turn starts: a second and a half to find the piece, and the four dashes it takes at most.
