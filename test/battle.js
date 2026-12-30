@@ -146,7 +146,7 @@ function stage(places, lines = []) {
   assert.deepEqual([w.g.men[0].x, w.g.t.left], [300, 1], 'a second piece moved');
   const ways = w.g.ink.filter(x => x[0] === 'd').map(([, , , x, y, X, Y]) => dist(x, y, X, Y));
   assert(ways.length === 4 && ways.every(d => Math.abs(d - DASH) < DASH * 0.2), ways.join());
-  assert.equal(w.g.ink.filter(x => x[0] === 'old').length, 1, 'the old place is crossed out once');
+  assert.equal(w.g.ink.filter(x => x[0] === 'o').length, 1, 'the old place is crossed out once');
 }
 {
   const w = stage([[[500, 450]], [[900, 850]]], [[560, 300, 560, 600]]); // prettier-ignore
