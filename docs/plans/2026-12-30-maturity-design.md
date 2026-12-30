@@ -100,7 +100,7 @@ What's stored stays as typed. So answers are still compared and scored rightly, 
 | `ceiling` in config.json | Not built | Without a pack there's nothing above PG-13 to hold back, and a rule in `options.json` can already fix the level. With packs |
 | A button to take an answer off the TV | Not built | Every game shows answers in its own way, so it's bigger than it looked. *Skip ahead* works. A good next step |
 | Categories, packs and games above the level not listed | Categories in Brain Freeze and Mind Reader are never picked when nothing in them is left. The rest comes with packs | There are none yet |
-| History and the rules page | Nothing to hide: neither shows questions | |
+| History and the rules page | History shows no questions. The TV forgets its pictures of games when the level goes down | People's drawings are on them |
 | A label nobody can read stops the server | The question is left out, with a line in the log | The owner's phone takes updates during a party. The tests are strict instead |
 
 **Known gaps.** Place names on Pin Drop's map are plain text, so a "Dick Street" gets stars. A draft game's own texts are too. A name that was fine at another party is only hidden, not refused, or that person couldn't join. Going back to a version from before this forgets that children were playing.

@@ -28,144 +28,6 @@ function act(a) {
   return net.send({ t: 'act', a: a });
 }
 
-function mySetting(v, id) {
-  return ((v.settings || {}).mine || []).filter(function (o) {
-    return o.id === id;
-  })[0];
-}
-function fromModal(v) {
-  var o = mySetting(v, 'from'),
-    form =
-      o &&
-      toggles(o, o.options, function (value) {
-        net.send({ t: 'prefer', id: o.id, value: value });
-      });
-  return o ? { title: o.label, note: o.sub, buttons: [form] } : null;
-}
-
-// For the host: where one player is from.
-function placeModal(id) {
-  return function (v) {
-    var p = ((v.settings || {}).people || []).filter(function (x) {
-      return x.id === id;
-    })[0];
-    if (!p) return null;
-    return {
-      title: T('Where is {name} from?', { name: p.name }),
-      note: p.where,
-      buttons: [
-        toggles({ label: p.name }, p.options, function (from) {
-          net.send({ t: 'place', id: id, from: from });
-        }),
-        p.fixed &&
-          btn('ghost', T('Back to automatic'), function () {
-            net.send({ t: 'place', id: id });
-          }),
-      ],
-    };
-  };
-}
-function personRow(p) {
-  return put(
-    el('div', 'rival'),
-    put(
-      btn('', '', function () {
-        openModal(placeModal(p.id), settingsModal);
-      }),
-      face(p),
-      put(el('span', 'who'), el('b', '', p.name), el('small', '', p.where))
-    )
-  );
-}
-
-// For the host: the bots in the room, and adding more. skill: the setting for the next one, drawn.
-function botSettings(bots, skill) {
-  var parts = [
-    put(
-      el('div', 'choice'),
-      el('b', '', T('Bots')),
-      el('small', '', T('For practice: games with a bot give no points or wins, and aren\u2019t in your history.')),
-      bots.news ? el('small', 'news', bots.news) : null
-    ),
-  ];
-  bots.list.forEach(function (p) {
-    var remove = btn('', T('Remove'), function () {
-      net.send({ t: 'kick', id: p.id });
-    });
-    remove.setAttribute('aria-label', T('Remove {name}?', { name: p.name }));
-    parts.push(
-      put(el('div', 'botrow'), face(p), put(el('span', 'who'), el('b', '', p.name), el('small', '', p.note)), remove)
-    );
-  });
-  return parts.concat(
-    skill,
-    btn('', T('Add a bot'), function () {
-      net.send({ t: 'addBot' });
-    })
-  );
-}
-
-// Everyone gets their own settings; the host also gets the room's. The server decides who may change what.
-function settingsModal(v) {
-  if (!v.settings) return null;
-  function item(o, type) {
-    return optionForm(o, function (value) {
-      if (type === 'full') return full.toggle();
-      if (type === 'tvtop') {
-        tvOnTop(value);
-        return drawModal();
-      }
-      net.send({ t: type, id: o.id, value: value });
-    });
-  }
-  var parts = [],
-    people = v.settings.people || [];
-  v.settings.mine.forEach(function (o) {
-    parts.push(item(o, 'prefer'));
-  });
-  // Kept here, and not brought along to another phone.
-  parts.push(el('h2', '', T('This phone')));
-  if (full.can()) parts.push(item({ type: 'switch', label: T('Full screen'), on: full.on() }, 'full'));
-  parts.push(
-    item({ type: 'switch', label: T('TV on top'), sub: T('See the TV above your controls'), on: tvOnTop() }, 'tvtop')
-  );
-  parts.push(
-    btn(
-      'ghost',
-      T('Move my player'),
-      function () {
-        openMove(settingsModal);
-      },
-      T('To another phone or browser, or from there')
-    )
-  );
-  if (webapp.can()) parts.push(webapp.button());
-  if (v.settings.room) {
-    parts.unshift(el('h2', '', T('Just for me')));
-    parts.push(el('h2', '', T('For everyone (host only)')));
-    // Two of them have something of ours next to them. The server may have hidden either: then that comes at the end.
-    var bots = function (skill) {
-        parts = parts.concat(botSettings(v.settings.bots, skill));
-        bots = null;
-      },
-      from = function () {
-        if (people.length) parts.push(put(el('div', 'choice'), el('b', '', T('Where everyone\u2019s from'))));
-        people.forEach(function (p) {
-          parts.push(personRow(p));
-        });
-        from = null;
-      };
-    v.settings.room.forEach(function (o) {
-      if (o.id === 'botSkill') return bots(item(o, 'set'));
-      parts.push(item(o, 'set'));
-      if (o.id === 'places') from();
-    });
-    if (from) from();
-    if (bots) bots(null);
-  }
-  return { title: T('Settings'), buttons: parts };
-}
-
 function sabotageModal(itemId) {
   return function (v) {
     var item = (v.shop || []).filter(function (x) {
@@ -191,7 +53,7 @@ function sabotageModal(itemId) {
 // What a button from the server or in the menu does: open something here, or send its message.
 function follow(b) {
   if (b.open === 'profile') openProfile();
-  else if (b.open === 'from') openModal(fromModal);
+  else if (b.open === 'from') openFrom();
   else net.send(b.send);
 }
 // "Are you sure?", as the latest view asks it. It closes when that button is gone or no longer asks.
@@ -266,6 +128,10 @@ function draw(v) {
   var m, c;
   me = v.me || {};
   colors = v.colors || [];
+  // The game's own page: games/look.js. The bar has to cover what scrolls below it, so it can't be see-through.
+  [document.documentElement, document.body, $('bar')].forEach(function (e) {
+    e.style.backgroundColor = v.page || '';
+  });
   clear($('me'));
   if (v.me) {
     put($('me'), face(v.me), el('b', '', v.me.name));
@@ -474,6 +340,7 @@ var net = connect(rejoin, function (msg) {
   if (msg.t === 'err') toast(msg.m, 'bad');
   if (msg.t === 'say') toast(msg.m);
   if (msg.t === 'late') betWasLate();
+  if (msg.t === 'values') gotValues(msg);
   if (msg.t === 'played') keep.addGames(msg.games, msg.room);
   if (msg.t === 'seen') keep.addSeen(msg.items);
   if (msg.t === 'me') {

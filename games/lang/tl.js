@@ -54,14 +54,6 @@ module.exports = {
   Dirt: 'Lupa',
   Teleport: 'Teleport',
   'Aim, fire, and blow up the hill': 'Mag-aim, tumira, at pasabugin ang burol',
-  'Pick a weapon, then pull back like a slingshot to aim.':
-    'Pumili ng weapon, tapos hilahin na parang tirador para mag-aim.',
-  'Everyone aims together, then every shot flies at once!':
-    'Sabay-sabay mag-aim, tapos sabay-sabay ang lipad ng mga tira!',
-  'Watch the wind. After a few turns, the water starts rising.':
-    'Bantayan ang hangin. Pagkalipas ng ilang turn, tataas na ang tubig.',
-  'Score for damage, knockouts, and outlasting everyone else.':
-    'May points sa damage, sa knockout, at kung mas magtatagal kayo kaysa sa iba.',
   'Pull back on the pad to aim first': 'Hilahin mo muna ang pad para mag-aim',
   'Battle {n} of {total}': 'Battle {n} of {total}',
   '{name} wins the battle!': 'Panalo si {name} sa battle!',
@@ -107,13 +99,6 @@ module.exports = {
   // ---- games/brawl.js: Bumper Brawl
   'Drag anywhere here to roll': 'Mag-drag kahit saan dito para gumulong',
   'Shove everyone off the platform': 'Itulak silang lahat hanggang mahulog',
-  'Your phone is a joystick. Roll around and shove people off!':
-    'Joystick ang phone n’yo. Gumulong-gulong at itulak ang iba hanggang mahulog!',
-  'Hit DASH for a burst of speed. It recharges in 2 seconds.':
-    'Pindutin ang DASH para biglang bumilis. Puwede ulit after 2 seconds.',
-  'The platform shrinks, so don’t get comfortable.': 'Lumiliit ang platform, kaya huwag pakampante.',
-  '250 per knockout, 250 per person you outlast, 500 for last one standing.':
-    '250 bawat knockout, 250 sa bawat matatanggal bago kayo, 500 sa huling natira.',
   'Round {n} of {total}': 'Round {n} of {total}',
   '{name} is the last one standing!': 'Si {name} ang huling natira!',
   'Nobody survived that!': 'Walang natira!',
@@ -153,10 +138,6 @@ module.exports = {
   // ---- games/comeback.js: Comeback
   '(stunned silence)': '(natulala na lang)',
   'Funniest answer wins the vote': 'Pinakanakakatawang sagot ang panalo sa vote',
-  'You’ll get two silly prompts on your phone.': 'May dalawang kalokohang prompt na lalabas sa phone n’yo.',
-  'Someone else is secretly answering the same ones.': 'May iba pang palihim na sumasagot sa parehong prompt.',
-  'Everyone else votes for the funniest answer.': 'Ang iba ang magvo-vote sa pinakanakakatawang sagot.',
-  'Round 2 is worth double, then one prompt for everybody!': 'Doble ang Round 2, tapos iisang prompt para sa lahat!',
   'Round {n}': 'Round {n}',
   'Everybody round': 'Round ng lahat',
   'Answer the prompts on your phone!': 'Sagutin ang mga prompt sa phone n’yo!',
@@ -172,12 +153,6 @@ module.exports = {
 
   // ---- games/doodle.js: Doodle Bluff
   'Draw badly, then fool everyone': 'Mag-drawing nang pangit, tapos lokohin ang lahat',
-  'Everyone gets a weird secret thing to draw on their phone.':
-    'Bawat isa, may kakaibang secret na ido-drawing sa phone.',
-  'For each drawing, everyone else invents a fake title.': 'Sa bawat drawing, mag-iimbento ang iba ng pekeng title.',
-  'Spot the real title for 1000. Fool someone with yours for 500.':
-    '1000 kapag nahulaan n’yo ang totoong title. 500 kapag may naloko ang title n’yo.',
-  'Artists score 1000 for everyone who guesses right.': 'May 1000 ang artist sa bawat makakahula nang tama.',
   'Drawn by {name}': 'Drawing ni {name}',
   'What is this?': 'Ano ’to?',
   'Draw something first!': 'Mag-drawing ka muna!',
@@ -190,11 +165,6 @@ module.exports = {
 
   // ---- games/fib.js: Fib Factory
   'Strange true facts, made-up answers': 'Kakaibang totoong facts, imbentong sagot',
-  'You’ll see a strange but true fact with a blank in it.': 'May lalabas na kakaiba pero totoong fact na may blangko.',
-  'Invent a believable fake answer on your phone.': 'Mag-imbento sa phone ng pekeng sagot na kapani-paniwala.',
-  'Find the truth for 1000 points.': '1000 points kapag nahanap n’yo ang totoo.',
-  'Get 500 for every person who falls for your fib. The last question counts double!':
-    'May 500 sa bawat taong maloloko n’yo. Doble ang last question!',
   'Double points!': 'Double points!',
   'Fact {n} of {total}': 'Fact {n} of {total}',
   'Next fact coming up': 'Next fact na',
@@ -205,14 +175,6 @@ module.exports = {
   // ---- games/maze.js: Lights Out
   'Drag anywhere here to move': 'Mag-drag kahit saan dito para gumalaw',
   'Find your way out of a dark maze': 'Hanapin ang daan palabas ng madilim na maze',
-  'You’re all lost in the same dark maze. The exit is glowing green.':
-    'Naliligaw kayong lahat sa iisang madilim na maze. ’Yong umiilaw na green ang exit.',
-  'Your phone is a joystick. You can only see what’s right around you…':
-    'Joystick ang phone n’yo. Ang nasa paligid n’yo lang ang kita n’yo…',
-  '…but anything someone lights up stays lit, for everybody.':
-    '…pero kapag may nailawan ang isa, maliwanag na ’yon para sa lahat.',
-  'The faster you get out, the more you score. Run out of time and you get nothing!':
-    'Mas mabilis makalabas, mas maraming points. Pag naubusan ng oras, wala!',
   'Maze {n} of {total}': 'Maze {n} of {total}',
   '{name} got out first!': 'Si {name} ang unang nakalabas!',
   'Nobody made it out!': 'Walang nakalabas!',
@@ -237,11 +199,6 @@ module.exports = {
 
   // ---- games/mindreader.js: Mind Reader
   'How well do you know each other?': 'Gaano n’yo kakilala ang isa’t isa?',
-  'Every question is about one of you.': 'Bawat tanong, tungkol sa isa sa inyo.',
-  'That person secretly picks their honest answer.': 'Palihim niyang pipiliin ang totoong sagot niya.',
-  'Everyone else guesses what they picked, for 1000 points.': 'Huhulaan ng iba ang pinili niya, para sa 1000 points.',
-  'The person it’s about gets 500 for every right guess. So no lying!':
-    'May 500 siya sa bawat tamang hula. Kaya bawal magsinungaling!',
   '{n} of {total} categories': '{n} sa {total} na category',
   'All categories': 'Lahat ng category',
   '{n} of {total}': '{n} of {total}',
@@ -262,14 +219,6 @@ module.exports = {
 
   // ---- games/oddone.js: Odd One Out
   'One of you got a different question': 'May isa sa inyong iba ang tanong',
-  'Everyone secretly answers the same question… except one person.':
-    'Palihim na sasagutin ng lahat ang parehong tanong… maliban sa isa.',
-  'The odd one out gets a slightly different question, and isn’t told!':
-    'Medyo iba ang tanong sa kanya, at hindi niya alam!',
-  'See the answers on the TV, argue about it, then vote on your phone.':
-    'Tingnan ang mga sagot sa TV, magtalo-talo, tapos mag-vote sa phone.',
-  'Catch them for 500. The odd one scores 500 for everyone they fool.':
-    '500 kapag nahuli n’yo ang naiiba. May 500 naman siya sa bawat maloloko niya.',
   'Answer the question on your phone': 'Sagutin ang tanong sa phone n’yo',
   'Don’t read it out loud. Somebody’s is different!': 'Huwag basahin nang malakas. May isang iba ang tanong!',
   'Who got a different question?': 'Sino’ng iba ang tanong?',
@@ -283,31 +232,17 @@ module.exports = {
   'You were asked: {question} Compare that with the TV!': 'Ang tanong sa ’yo: {question} Ikumpara mo sa nasa TV!',
 
   // ---- games/people.js: where players are from
-  'United States': 'America',
-  Philippines: 'Pilipinas',
-  Canada: 'Canada',
-  Mexico: 'Mexico',
-  'United Kingdom': 'UK',
-  Ireland: 'Ireland',
-  Australia: 'Australia',
-  'New Zealand': 'New Zealand',
-  Japan: 'Japan',
-  Singapore: 'Singapore',
-  India: 'India',
-  Germany: 'Germany',
   '{place} (a guess)': '{place} (hula lang)',
   'Not set': 'Wala pa',
+  'Our guess': 'Hula namin',
+
+  // ---- games/types.js: long lists
+  None: 'Wala',
+  'All of them': 'Lahat',
+  '{some} and {n} more': '{some} at {n} pa',
 
   // ---- games/pin.js: Pin Drop
   'How well do you know this town?': 'Gaano n’yo kakabisado ang lugar na ’to?',
-  'We’ll name a local street or place, or show a local photo.':
-    'Magbibigay kami ng kalye o lugar dito, o magpapakita ng photo.',
-  'Drop a pin where you think it is on your phone’s map.':
-    'I-pin sa mapa sa phone n’yo kung nasaan ’yon sa tingin n’yo.',
-  'Pinch to zoom, tap to place the pin, then lock it in.':
-    'Mag-pinch para mag-zoom, mag-tap para ilagay ang pin, tapos i-lock na.',
-  'Closer is worth more, up to 1000. Too far away is worth nothing!':
-    'Mas malapit, mas maraming points, hanggang 1000. Pag sobrang layo, wala!',
   '(street)': '(kalye)',
   '(university)': '(university)',
   '(college)': '(college)',
@@ -405,12 +340,6 @@ module.exports = {
   '12 hands': '12 hand',
   'Last one standing': 'Matira ang matibay',
   'Bet the points you’ve won': 'I-bet ang mga napanalunan n’yong points',
-  'You’re betting real points: whatever you’ve won in the other games.':
-    'Totoong points ang ibe-bet n’yo: lahat ng napanalunan n’yo sa ibang games.',
-  'Your cards are on your phone. Keep them hidden!': 'Nasa phone n’yo ang cards n’yo. Huwag ipasilip!',
-  'Check, call, raise or fold when it’s your turn. The best five cards win.':
-    'Check, call, raise o fold pag turn n’yo na. Panalo ang pinakamagandang limang card.',
-  'Running low? The house will spot you 500.': 'Kinakapos na? Sagot na ng house ang 500.',
   'small blind': 'small blind',
   'big blind': 'big blind',
   'all in': 'all in',
@@ -468,15 +397,6 @@ module.exports = {
   // ---- games/blackjack.js: blackjack, in Points Poker
   Blackjack: 'Blackjack',
   'Everybody against the dealer, closest to 21': 'Lahat kontra sa dealer, palapitan sa 21',
-  'Everybody plays the dealer: get closer to 21, without going over.':
-    'Lahat kayo kontra sa dealer: palapitan sa 21, pero huwag lalampas.',
-  'Picture cards count as 10, an ace as 1 or 11.': '10 ang bilang ng J, Q at K, at 1 o 11 ang ace.',
-  'On your phone: hit for another card, stand to stop, or double your bet for exactly one more.':
-    'Sa phone n’yo: hit para sa isa pang card, stand kung tama na, o double ang bet para sa isang card na lang.',
-  'An ace with a 10 or a picture is blackjack, and pays one and a half times your bet.':
-    'Ace na may kasamang 10, J, Q o K: blackjack ’yan, at isa’t kalahating beses ng bet n’yo ang panalo.',
-  'You’re betting real points. Out of them? The house lends you 500, once.':
-    'Totoong points ang ibe-bet n’yo. Naubusan? Papahiramin kayo ng house ng 500, isang beses lang.',
   'The hand on the table still counts: everybody stands.': 'Bilang pa rin ang hand na nasa table: stand ang lahat.',
   'The house wins!': 'Panalo ang house!',
   '{low} or {high}': '{low} o {high}',
@@ -593,7 +513,8 @@ module.exports = {
   'Only from this game': 'Mula lang sa game na ’to',
   'How good the next bot is': 'Gaano kagaling ang susunod na bot',
   'Tap it!': 'Pindutin mo!',
-  'Who’s playing?': 'Sino’ng mga naglalaro?',
+  'Suitable for': 'Para kanino',
+  'Rude words': 'Bastos na salita',
   'Decides which questions come up, and which words are hidden':
     'Dito nakabase kung anong tanong ang lalabas at anong salita ang itatago',
   'Small children too': 'May maliliit na bata',
@@ -615,6 +536,19 @@ module.exports = {
   'Leave them': 'Hayaan lang',
   'Pick another name for this group': 'Pumili ng ibang pangalan para sa grupong ’to',
   'Not with that word. Try it another way': 'Huwag gamitin ang salitang ’yan. Subukan mo sa ibang paraan',
+  'Who’s playing': 'Sino’ng naglalaro',
+  Packs: 'Packs',
+  'Bets and points': 'Bets at points',
+  'Tricks and noise': 'Kalokohan at ingay',
+  'The TV': 'Ang TV',
+  Bots: 'Mga bot',
+  Other: 'Iba pa',
+  Places: 'Lugar',
+  Skill: 'Galing',
+  'To spend': 'Pwedeng gastusin',
+  Distances: 'Distansya',
+  On: 'On',
+  Off: 'Off',
   'Off while kids are playing': 'Naka-off habang may mga batang naglalaro',
   Sabotage: 'Sabotage',
   'Pay to mess with somebody': 'Magbayad para manggulo ng iba',
@@ -682,7 +616,6 @@ module.exports = {
 
   // ---- games/farm.js: Tractor Time
   'One big button. Even for the smallest farmers': 'Isang malaking button. Kahit para sa pinakabatang farmer',
-  'Tap to turn right.': 'Mag-tap para kumanan.',
   'Harvest everything, and roll over the scarecrows. They love it!':
     'Anihin lahat, at sagasaan ang mga scarecrow. Gusto nila ’yon!',
   'You harvested it all!': 'Naani n’yo lahat!',
@@ -690,7 +623,6 @@ module.exports = {
 
   // ---- games/hop.js: Hay Hop
   'One big button: jump over the hay': 'Isang malaking button: talunan ang dayami',
-  'Tap to jump over the hay.': 'Mag-tap para talunan ang dayami.',
   'Somersaults don’t hurt a tractor!': 'Hindi nasasaktan ang tractor kahit mag-tumbling!',
   'What a ride!': 'Ang saya ng biyahe!',
   '{n} jumps and {m} somersaults!': '{n} talon at {m} tumbling!',
@@ -700,8 +632,6 @@ module.exports = {
   'it!': 'taya!',
   'fast!': 'bilis!',
   'Whoever has the yellow ring is it. Run away!': 'Kung sino’ng may dilaw na bilog, siya ang taya. Takbo!',
-  '10 points for every second you aren’t caught.': '10 points sa bawat segundong hindi ka nahuhuli.',
-  'If you’re it, catch somebody: 50 points.': 'Kung ikaw ang taya, manghuli ka: 50 points.',
   '{name} is it!': 'Si {name} ang taya!',
   'Catch the good stuff, dodge the bombs': 'Saluhin ang masarap, iwasan ang bomba',
   'Slide your basket to catch what falls.': 'I-slide ang basket mo para saluhin ang nahuhulog.',
@@ -724,13 +654,6 @@ module.exports = {
   'Wrap around': 'Tagusan',
   Walls: 'May pader',
   'Eat, grow, and cut each other off': 'Kumain, humaba, at magharangan',
-  'Swipe on your phone to turn. You can keep your finger down.':
-    'Mag-swipe sa phone para lumiko. Puwedeng hindi iangat ang daliri.',
-  'Eat to grow: 50 points a bite, and 200 for gold.': 'Kumain para humaba: 50 points bawat kagat, at 200 sa gold.',
-  'If somebody crashes into you, you get 250. They’re back in 3 seconds.':
-    'Pag may bumangga sa inyo, may 250 kayo. Babalik siya after 3 seconds.',
-  'The longest snake at the end of each round gets 500 more.':
-    'May dagdag na 500 ang pinakamahabang snake sa dulo ng bawat round.',
   '{names}, at {size} long!': '{names}, {size} ang haba!',
   'An empty pit!': 'Walang laman ang pit!',
   'The host is choosing the speed and the edges': 'Pinipili ng host ang bilis at ang mga gilid',
@@ -753,13 +676,6 @@ module.exports = {
   'Take turns picking': 'Salitan sa pagpili',
   'Turn each other’s scribbles into something else': 'Gawing ibang bagay ang guhit ng iba',
   'Everybody draws a little something. Anything!': 'Lahat, mag-drawing ng kahit ano. Maliit lang!',
-  'Then you take turns picking one of the cards.': 'Tapos salitan kayong pipili ng card.',
-  'Then the cards are shuffled, and everybody gets somebody else’s.':
-    'Tapos babalasahin ang mga card, at gawa ng iba ang mapupunta sa inyo.',
-  'Turn the page, draw on it, and make it into something else.':
-    'Iikot ang papel, dagdagan ng drawing, at gawing ibang bagay.',
-  'Tap the drawings you like to send a heart. Three quick taps: a super heart!':
-    'I-tap ang mga drawing na gusto n’yo para magpadala ng heart. Tatlong mabilis na tap: super heart!',
   'This takes up to {n} minutes': 'Aabot ito nang hanggang {n} minuto',
   'Draw something small. Anything!': 'Mag-drawing ng maliit. Kahit ano!',
   'Somebody else will turn it into something': 'May ibang gagawa ng kung ano mula rito',
@@ -780,13 +696,6 @@ module.exports = {
 
   // ---- games/telephone.js: Doodle Telephone
   'Write, draw, describe, disaster': 'Sulat, drawing, hula, sablay',
-  'Write a silly sentence. The next person has to draw it.':
-    'Sumulat ng kalokohang sentence. Ido-drawing ito ng susunod.',
-  'The person after that describes the drawing, and so on.':
-    'Ide-describe naman ng kasunod niya ang drawing, at tuloy-tuloy na.',
-  'Then we watch how badly it all went wrong.': 'Tapos papanoorin natin kung gaano katindi ang sablay.',
-  'Vote for the best moment in each chain: 500 points a vote.':
-    'I-vote ang best moment sa bawat chain: 500 points bawat vote.',
   'no idea what that was': 'ewan kung ano ’yon',
   '{name}’s drawing': 'Drawing ni {name}',
   '{name}’s blank page': 'Blangkong papel ni {name}',
@@ -811,10 +720,6 @@ module.exports = {
 
   // ---- games/trivia.js: Brain Freeze
   'Fast trivia, loser picks the topic': 'Mabilisang trivia, ang kulelat ang pipili ng topic',
-  'Whoever is in last place picks the category.': 'Ang kulelat ang pipili ng category.',
-  'Answer on your phone. Faster answers score more!': 'Sumagot sa phone. Mas mabilis, mas maraming points!',
-  'Right answers are worth 500 to 1000 points.': '500 hanggang 1000 points ang bawat tamang sagot.',
-  'Ten questions, and the last one is worth the most.': 'Sampung tanong, at pinakamalaki ang points sa last.',
   'Last question: place your wagers!': 'Last question: tumaya na kayo!',
   'Last question: DOUBLE points!': 'Last question: DOUBLE points!',
   'Question {n} of {total}': 'Question {n} of {total}',
@@ -877,14 +782,6 @@ module.exports = {
 
   // ---- games/battle.js: Paper Army
   'Draw a battlefield, then flick your pen': 'Mag-drawing ng battlefield, tapos pitikin ang pen',
-  'Everybody draws on the same sheet. Closed shapes are filled in, and lines are walls.':
-    'Sabay-sabay mag-drawing sa iisang papel. Kinukulayan ang saradong shape, at pader ang mga linya.',
-  'Take turns placing your army. Then, each turn: move, fire, or both.':
-    'Salitan sa paglagay ng army. Tapos, sa bawat turn: gumalaw, tumira, o pareho.',
-  'Flick your phone like a pen. Through a piece: poof! Only its edge: boxed in, so it can’t move.':
-    'Pumitik sa phone na parang pen. Kapag tumagos sa piece: poof! Kapag gilid lang: nakakahon, kaya hindi na makagalaw.',
-  'The last army standing wins. Don’t wait too long, or the coffee gets you.':
-    'Panalo ang huling army na nakatayo. ’Wag masyadong magtagal, baka abutan kayo ng kape.',
   '{n} pieces each': '{n} piece bawat isa',
   '1 shape each': '1 shape bawat isa',
   '2 shapes each': '2 shape bawat isa',
@@ -919,7 +816,6 @@ module.exports = {
   'No coffee': 'Walang kape',
   'Every {n} rounds': 'Kada {n} round',
   'Every round': 'Kada round',
-  'The last army standing wins.': 'Panalo ang huling army na nakatayo.',
   'Nobody hits anything! {n} more rounds, and the most pieces win':
     'Walang tumatama! {n} round na lang, panalo ang may pinakamaraming piece',
   'Last round! Then the most pieces win': 'Last round na! Panalo ang may pinakamaraming piece',
@@ -934,4 +830,105 @@ module.exports = {
   'In from the edges': 'Mula sa gilid papasok',
   'The dry part moves': 'Lumilipat ang tuyo',
   'Spills here and there': 'Tapon dito, tapon doon',
+
+  // ---- the rules on the TV: games/splash.js
+  'Draw the battlefield together. Lines are walls': 'Sabay-sabay i-drawing ang battlefield. Pader ang mga linya',
+  'Place your army. Then, each turn: move, fire, or both':
+    'Ilagay ang army mo. Tapos kada turn: gumalaw, tumira, o pareho',
+  'Hit a piece: poof! Only its edge: boxed in': 'Tinamaan ang piyesa: poof! Gilid lang: nakakahon na',
+  'Coffee! After a few rounds it comes in from the edges': 'Kape! After ilang round, papasok ito mula sa gilid',
+  'Coffee! After a few rounds only one part stays dry, and it moves':
+    'Kape! After ilang round, isang parte na lang ang tuyo, at gumagalaw pa',
+  'Coffee! After a few rounds it spills here and there': 'Kape! After ilang round, matatapon ito kung saan-saan',
+  'The last army standing wins': 'Panalo ang huling army na nakatayo',
+  'a hit': 'bawat tama',
+  'boxing one in': 'pagkahon sa isa',
+  'everyone you outlast': 'bawat naunahan mong maubos',
+  winning: 'pagkapanalo',
+  'You all play against the dealer': 'Kayong lahat laban sa dealer',
+  'Get close to 21, not over. An ace is 1 or 11': 'Lumapit sa 21, huwag lumampas. 1 o 11 ang alas',
+  'Hit: another card. Stand: stop. Double: one last card, twice the bet':
+    'Hit: isa pa. Stand: tama na. Double: isa na lang, doble ang taya',
+  'Real points! Running low? Borrow 500, once': 'Totoong points! Paubos na? Umutang ng 500, isang beses',
+  'Pick a weapon, and pull back to aim': 'Pumili ng weapon, tapos hilahin para umasinta',
+  'Then all shots fly at once!': 'Tapos sabay-sabay ang lipad ng mga tira!',
+  'Watch the wind': 'Bantayan ang hangin',
+  'After a few turns the water rises': 'After ilang turn, tataas ang tubig',
+  'Shove everybody off the platform!': 'Itulak ang lahat palabas ng platform!',
+  'DASH for a burst of speed': 'DASH para biglang bumilis',
+  'The platform keeps shrinking…': 'Paliit nang paliit ang platform…',
+  'a knockout': 'bawat napatumba',
+  'the last one standing': 'huling nakatayo',
+  'Finish two silly prompts': 'Tapusin ang dalawang kalokohang prompt',
+  'Somebody else secretly gets the same ones': 'May iba pang palihim na sumasagot sa parehong prompt',
+  'Everybody else votes for the funnier answer': 'Boboto ang iba sa mas nakakatawa',
+  'Round 2 counts double, then one prompt for everybody!': 'Doble ang round 2, tapos isang prompt para sa lahat!',
+  'Draw the weird secret thing on your phone': 'I-drawing ang kakaibang sikreto sa phone mo',
+  'Invent fake titles for the others’ drawings': 'Mag-imbento ng pekeng title para sa drawing ng iba',
+  'Then find the real title': 'Tapos hanapin ang totoong title',
+  'the real title': 'ang totoong title',
+  'fooling somebody': 'bawat naloko mo',
+  'your drawing is guessed': 'nahulaan ang drawing mo',
+  'Tap to turn right': 'I-tap para kumanan',
+  'A strange but true fact, with a word missing': 'Kakaiba pero totoong fact, may kulang na salita',
+  'Make up a fake answer that sounds real': 'Mag-imbento ng pekeng sagot na parang totoo',
+  'Then find the truth. The last question counts double!': 'Tapos hanapin ang totoo. Doble ang huling tanong!',
+  'the truth': 'ang totoo',
+  'everyone you fool': 'bawat naloko mo',
+  'Tap to jump over the hay': 'I-tap para talunan ang dayami',
+  'It’s dark. You only see what’s right around you': 'Madilim. Ang malapit lang sa ’yo ang kita mo',
+  'But whatever anybody lights up stays lit': 'Pero ang nailawan ng kahit sino, mananatiling maliwanag',
+  'Find the green exit before time runs out!': 'Hanapin ang green na exit bago maubos ang oras!',
+  'Every question is about one of you': 'Tungkol sa isa sa inyo ang bawat tanong',
+  'That person secretly picks their honest answer': 'Palihim siyang pipili ng totoong sagot niya',
+  'Everybody else: read their mind!': 'Ang iba: basahin ang isip niya!',
+  'guessing right': 'tamang hula',
+  'it’s about you: everyone who’s right': 'tungkol sa ’yo: bawat tamang hula',
+  'Everybody gets the same question… except one of you': 'Pareho ang tanong ng lahat… maliban sa isa',
+  'And the odd one out isn’t told!': 'At hindi niya alam na siya ’yon!',
+  'Look at all the answers, argue, and vote': 'Tingnan ang mga sagot, magtalo, tapos bumoto',
+  'catching the odd one': 'nahuli ang naiiba',
+  'the odd one: everyone fooled': 'ang naiiba: bawat naloko',
+  'We name a place in town, or show a photo': 'May lugar o photo kaming ipapakita',
+  'Drop a pin where you think it is, and lock it in': 'I-pin kung nasaan sa tingin mo, tapos i-lock in',
+  'The closer, the better. Too far is worth nothing!': 'Mas malapit, mas mataas. Walang points ang sobrang layo!',
+  'at most': 'pinakamataas',
+  '2 cards on your phone, 5 on the TV': '2 cards sa phone mo, 5 sa TV',
+  '5 cards on your phone. Swap up to 3': '5 cards sa phone mo. Palitan ang hanggang 3',
+  'Check, call, raise or fold': 'Check, call, raise o fold',
+  'The best five cards win': 'Panalo ang pinakamagandang limang card',
+  'Real points! Running low? You get 500': 'Totoong points! Paubos na? May 500 ka',
+  'Everybody gets somebody else’s': 'Mapupunta sa ’yo ang drawing ng iba',
+  'Take turns picking one of the cards': 'Salitan kayong pipili ng card',
+  'Turn it around, and make it into something else': 'Ikutin, at gawing ibang bagay',
+  'Tap the drawings you love: a heart! Three quick taps: a super heart':
+    'I-tap ang gusto mong drawing: heart! Tatlong mabilis na tap: super heart',
+  'a finished drawing': 'natapos na drawing',
+  'a heart': 'bawat heart',
+  'a super heart': 'bawat super heart',
+  'Pictures of your games': 'Mga picture ng laro ninyo',
+  'On the rules, next time. They never leave the TV': 'Sa rules, sa susunod. Hindi umaalis sa TV',
+  'Eat to grow': 'Kumain para humaba',
+  'Don’t run into anybody. You’d be out for 3 seconds': 'Huwag bumangga sa iba. 3 segundo kang wala',
+  'Out on one side, back in on the other': 'Labas sa isang gilid, pasok sa kabila',
+  'Stay away from the walls, too': 'Umiwas din sa mga pader',
+  'a bite': 'bawat kagat',
+  gold: 'ginto',
+  'they crash into you': 'bumangga sila sa ’yo',
+  'the longest snake': 'pinakamahabang ahas',
+  'If you’re it, catch somebody!': 'Kung ikaw ang taya, manghuli ka!',
+  'each second you’re free': 'bawat segundong malaya ka',
+  'catching somebody': 'bawat nahuli',
+  'Write a silly sentence': 'Magsulat ng nakakatawang sentence',
+  'The next person draws it': 'Ido-drawing ito ng susunod',
+  'The one after that says what they see, and so on': 'Sasabihin ng kasunod kung ano ang nakikita niya, at tuloy-tuloy',
+  'Then watch how wrong it all went, and vote': 'Tapos panoorin kung gaano kamali, at bumoto',
+  'a vote': 'bawat boto',
+  'Whoever is last picks the category': 'Ang nasa huli ang pipili ng category',
+  'Answer fast! Faster is worth more': 'Bilisan ang sagot! Mas mabilis, mas malaki',
+  'Ten questions, and the last one is worth the most': 'Sampung tanong, at pinakamalaki ang huli',
+  'a right answer': 'tamang sagot',
+  'each bit of damage': 'bawat bawas na buhay',
+  'the faster, the more': 'mas mabilis, mas marami',
+  'an ace with a 10 or picture: blackjack!': 'alas na may kasamang 10 o may mukha: blackjack!',
 };

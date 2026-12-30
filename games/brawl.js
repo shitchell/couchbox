@@ -18,11 +18,17 @@ exports.min = 2;
 exports.color = '#00a5a5';
 exports.blurb = say('Shove everyone off the platform');
 exports.rules = [
-  say('Your phone is a joystick. Roll around and shove people off!'),
-  say('Hit DASH for a burst of speed. It recharges in 2 seconds.'),
-  say('The platform shrinks, so don’t get comfortable.'),
-  say('250 per knockout, 250 per person you outlast, 500 for last one standing.'),
+  { text: say('Shove everybody off the platform!'), pic: 'shove' },
+  { text: say('DASH for a burst of speed'), pic: 'dash' },
+  { text: say('The platform keeps shrinking…'), pic: 'shrink' },
 ];
+exports.scoring = [
+  { n: '+250', what: say('a knockout') },
+  { n: '+250', what: say('everyone you outlast') },
+  { n: '+500', what: say('the last one standing') },
+];
+exports.thumb = 'stick';
+exports.shot = true;
 exports.start = c => {
   c.g.n = 0;
 };

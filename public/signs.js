@@ -1,0 +1,362 @@
+// Small pictures for the rules on the TV: what goes in a 100 x 100 svg. S: a thick dark line around it. Used by name, as pic in a game's rules.
+// PICTURES (pictures.js) can be used the same way.
+var SIGNS = (function () {
+  var S = ' stroke="#1b1b2f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"',
+    N = S + ' fill="none"';
+  function bubble(x, y, w, h, color) {
+    return (
+      '<path d="M' + (x + 10) + ' ' + y + 'h' + (w - 20) + 'q10 0 10 10v' + (h - 20) + 'q0 10-10 10h-' + (w - 38) +
+      'l-12 14v-14q-16 0-16-10v-' + (h - 20) + 'q0-10 10-10z" fill="' + color + '"' + S + '/>'
+    ); // prettier-ignore
+  }
+  function man(x, y, color) {
+    return (
+      '<path d="M' + (x - 17) + ' ' + (y + 38) + 'c0-26 34-26 34 0z" fill="' + color + '"' + S + '/>' +
+      '<circle cx="' + x + '" cy="' + y + '" r="12" fill="' + color + '"' + S + '/>'
+    ); // prettier-ignore
+  }
+  function card(x, y, turn, inside) {
+    return (
+      '<g transform="translate(' + x + ' ' + y + ') rotate(' + turn + ')"><rect x="-19" y="-27" width="38" height="54" rx="6" fill="#fff"' + S + '/>' +
+      (inside || '') + '</g>'
+    ); // prettier-ignore
+  }
+  var sheet = '<path d="M20 10h60v80H20z" fill="#fff"' + S + '/>',
+    pencil = '<g transform="rotate(45 60 40)"><path d="M50-4h20v62l-10 18-10-18z" fill="#ffd23f"' + S + '/><path d="M50 8h20" ' + N + '/></g>', // prettier-ignore
+    heart =
+      '<path d="M0 26C-24 8-30-2-26-14c4-11 20-12 26 0 6-12 22-11 26 0 4 12-2 22-26 40z" fill="#ff3b5c"' + S + '/>',
+    back = '<path d="M-10-17h20v34h-20z" fill="#9b30d9"/>';
+  return {
+    write:
+      sheet +
+      '<path d="M32 30h36M32 46h36M32 62h18" ' +
+      N +
+      '/><g transform="translate(28 26) scale(.75)">' +
+      pencil +
+      '</g>',
+    pencil: '<path d="M8 84c14-26 22 14 34-8s16 10 26 4" ' + N + '/>' + pencil,
+    versus: man(28, 34, '#ff7a59') + man(72, 34, '#2f9eff') + '<path d="M54 40l-8 14h9l-7 14" ' + N + '/>',
+    vote:
+      '<path d="M14 48h72v42H14z" fill="#2f9eff"' +
+      S +
+      '/><path d="M34 48h32" ' +
+      N +
+      '/><path d="M36 10h28v38H36z" fill="#fff"' +
+      S +
+      '/><path d="M43 27l6 7 10-13" ' +
+      N +
+      '/>',
+    double:
+      '<path d="M50 4l12 14 18-3 1 18 16 9-10 15 6 17-18 4-5 18-17-6-15 10-9-16-18-2 4-18L3 50l14-12-3-18 19-1z" fill="#ffd23f"' +
+      S +
+      '/><path d="M28 40l18 24M46 40L28 64M56 46c0-10 18-8 16 2-2 7-12 10-16 16h18" ' +
+      N +
+      '/>',
+    mask:
+      '<path d="M8 26c26-10 58-10 84 0 2 34-10 50-26 50-9 0-10-12-16-12s-7 12-16 12C18 76 6 60 8 26z" fill="#9b30d9"' +
+      S +
+      '/><path d="M22 44c6-6 14-6 18 1-6 6-13 6-18-1zM60 45c4-7 12-7 18-1-5 7-12 7-18 1z" fill="#fff"' +
+      S +
+      '/>',
+    search:
+      '<path d="M62 62l28 28" stroke="#1b1b2f" stroke-width="15" stroke-linecap="round"/><path d="M64 64l24 24" stroke="#ff8c2b" stroke-width="7" stroke-linecap="round"/><circle cx="42" cy="42" r="31" fill="#cdeffd"' +
+      S +
+      '/><path d="M29 43l10 11 18-23" ' +
+      N +
+      ' style="stroke:#2f9e6b;stroke-width:8"/>',
+    blank:
+      bubble(8, 12, 84, 62, '#fff') +
+      '<path d="M20 32h26M20 54h14M66 54h14" ' +
+      N +
+      '/><path d="M58 24h22v16H58z" fill="#ffd23f"' +
+      S +
+      '/>',
+    last:
+      '<path d="M6 60h28v30H6zM34 34h32v56H34zM66 48h28v42H66z" fill="#cbbdf5"' +
+      S +
+      '/><path d="M6 60h28v30H6z" fill="#ffd23f"' +
+      S +
+      '/>' +
+      '<circle cx="20" cy="40" r="11" fill="#ff7a59"' +
+      S +
+      '/>',
+    fast: '<path d="M58 4L20 56h24L36 96l42-56H52z" fill="#ffd23f"' + S + '/>',
+    shove:
+      '<path d="M4 84h54" ' +
+      N +
+      '/><circle cx="32" cy="56" r="24" fill="#2f9eff"' +
+      S +
+      '/><circle cx="76" cy="42" r="18" fill="#ff7a59"' +
+      S +
+      '/><path d="M80 72l8 12M66 70l2 14M94 60l5 8" ' +
+      N +
+      '/>',
+    dash: '<circle cx="66" cy="50" r="26" fill="#ff7a59"' + S + '/><path d="M6 32h30M2 50h30M6 68h30" ' + N + '/>',
+    shrink:
+      '<ellipse cx="50" cy="54" rx="45" ry="32" fill="#cdeffd"' +
+      S +
+      ' stroke-dasharray="9 10"/><ellipse cx="50" cy="54" rx="22" ry="15" fill="#7fd8ff"' +
+      S +
+      '/><path d="M12 22l14 13M20 36l7 0 0-8M88 22L74 35M80 36h-7v-8" ' +
+      N +
+      '/>',
+    talk:
+      bubble(6, 10, 62, 44, '#fff') +
+      '<path d="M18 26h36M18 38h22" ' +
+      N +
+      '/>' +
+      '<g transform="translate(6 34)">' +
+      bubble(34, 6, 56, 38, '#ffd23f') +
+      '</g>',
+    oops:
+      '<circle cx="50" cy="50" r="42" fill="#ffd23f"' +
+      S +
+      '/><path d="M26 34l16 8-16 8M74 34l-16 8 16 8" ' +
+      N +
+      '/><path d="M28 62h44c0 28-44 28-44 0z" fill="#fff"' +
+      S +
+      '/>',
+    odd:
+      man(22, 20, '#2f9eff') +
+      man(78, 20, '#2f9eff') +
+      '<g transform="translate(0 32)">' +
+      man(50, 22, '#ff3b5c') +
+      '</g>',
+    puzzled:
+      '<circle cx="44" cy="58" r="36" fill="#ffd23f"' +
+      S +
+      '/><path d="M32 52v1M56 52v1" ' +
+      N +
+      ' style="stroke-width:9"/><path d="M32 76c8-8 16-8 24-2" ' +
+      N +
+      '/><path d="M72 22c0-16 22-14 22 0 0 9-10 9-10 18M84 54v1" ' +
+      N +
+      ' style="stroke-width:8"/>',
+    place:
+      '<path d="M46 40h9v54h-9z" fill="#a97845"' +
+      S +
+      '/><path d="M10 12h64l16 16-16 16H10z" fill="#2f9e6b"' +
+      S +
+      '/><path d="M24 28h36" stroke="#fff" stroke-width="7" stroke-linecap="round"/>',
+    pin:
+      '<ellipse cx="50" cy="88" rx="24" ry="7" fill="#1b1b2f" opacity=".25"/><path d="M50 88C30 60 22 50 22 34a28 28 0 0 1 56 0c0 16-8 26-28 54z" fill="#e6007a"' +
+      S +
+      '/><circle cx="50" cy="34" r="10" fill="#fff"' +
+      S +
+      '/>',
+    target:
+      '<circle cx="50" cy="50" r="42" fill="#fff"' +
+      S +
+      '/><circle cx="50" cy="50" r="28" fill="#ff3b5c"' +
+      S +
+      '/><circle cx="50" cy="50" r="13" fill="#fff"' +
+      S +
+      '/><circle cx="50" cy="50" r="4" fill="#1b1b2f"/>',
+    you:
+      man(20, 30, '#cbbdf5') +
+      man(80, 30, '#cbbdf5') +
+      '<g transform="translate(50 46) scale(1.45) translate(-50 -34)">' +
+      man(50, 26, '#ffd23f') +
+      '</g>',
+    secret:
+      '<path d="M28 46v-14a22 22 0 0 1 44 0v14" ' +
+      N +
+      ' style="stroke-width:9"/><rect x="16" y="44" width="68" height="48" rx="9" fill="#ffd23f"' +
+      S +
+      '/><circle cx="50" cy="64" r="6" fill="#1b1b2f"/><path d="M50 66v12" ' +
+      N +
+      '/>',
+    brain:
+      '<path d="M50 20C38 2 14 14 18 32 2 38 4 62 20 66c2 20 24 24 30 10 6 14 28 10 30-10 16-4 18-28 2-34C86 14 62 2 50 20z" fill="#ff9fc4"' +
+      S +
+      '/><path d="M50 20v56M32 34c6 0 10 4 9 10M68 34c-6 0-10 4-9 10M30 60c6-2 10-1 12 4M70 60c-6-2-10-1-12 4" ' +
+      N +
+      '/>',
+    dark:
+      '<rect x="4" y="4" width="92" height="92" rx="14" fill="#141031"/><circle cx="50" cy="52" r="30" fill="#efe6c8"/><circle cx="50" cy="52" r="12" fill="#ff7a59"' +
+      S +
+      '/><path d="M22 34h28M50 82v14M74 40v30" stroke="#6b3fd4" stroke-width="6" stroke-linecap="round"/>',
+    lamp:
+      '<path d="M50 14a27 27 0 0 1 15 50v10H35V64a27 27 0 0 1 15-50z" fill="#ffe873"' +
+      S +
+      '/><path d="M38 84h24M43 94h14M8 40H2M98 40h-6M18 12l-5-5M82 12l5-5" ' +
+      N +
+      '/>',
+    exit:
+      '<path d="M22 6h50v88H22z" fill="#19c36b"' +
+      S +
+      '/><circle cx="60" cy="52" r="4" fill="#1b1b2f"/><path d="M80 50h16M88 42l9 8-9 8" ' +
+      N +
+      '/>',
+    sling:
+      '<path d="M10 18L46 54" stroke="#1b1b2f" stroke-width="5" stroke-dasharray="1 12" stroke-linecap="round"/><circle cx="66" cy="70" r="22" fill="#1b1b2f"/><path d="M80 54l10-10" ' +
+      N +
+      '/><circle cx="92" cy="40" r="6" fill="#ff8c2b"/><path d="M2 10l14 2-10 11z" fill="#ff8c2b"' +
+      S +
+      '/>',
+    volley:
+      '<path d="M8 90C12 40 40 14 72 18M92 90C90 60 76 40 48 34" ' +
+      N +
+      ' stroke-dasharray="9 10"/><circle cx="78" cy="20" r="11" fill="#1b1b2f"/><circle cx="42" cy="32" r="11" fill="#1b1b2f"/>',
+    wind:
+      '<path d="M6 36h52c18 0 16-24 2-22-7 1-9 7-7 12M6 54h74c18 0 16 26 2 24-7-1-9-6-7-11M6 72h42" ' +
+      N +
+      ' style="stroke:#2f7fff;stroke-width:8"/>',
+    water:
+      '<path d="M28 60a22 22 0 0 1 44 0z" fill="#a97845"' +
+      S +
+      '/><path d="M2 58q12-12 24 0t24 0 24 0 24 0v38H2z" fill="#2f9eff"' +
+      S +
+      '/><path d="M50 40V8M38 20L50 7l12 13" ' +
+      N +
+      '/>',
+    cards: card(36, 50, -14, back) + card(64, 50, 12, '<g transform="scale(.42)">' + heart + '</g>'),
+    raise:
+      '<path d="M10 66v14c0 14 46 14 46 0V66z" fill="#e8454f"' +
+      S +
+      '/><path d="M10 48v16c0 14 46 14 46 0V48z" fill="#fff"' +
+      S +
+      '/><ellipse cx="33" cy="46" rx="23" ry="10" fill="#e8454f"' +
+      S +
+      '/><path d="M80 82V28M66 42l14-15 14 15" ' +
+      N +
+      ' style="stroke:#2f9e6b;stroke-width:9"/>',
+    best:
+      card(18, 58, -22, '') +
+      card(34, 50, -11, '') +
+      card(50, 47, 0, '') +
+      card(66, 50, 11, '') +
+      card(82, 58, 22, '<g transform="scale(.42)">' + heart + '</g>'),
+    swap:
+      card(26, 50, -8, back) +
+      card(74, 50, 8, '<g transform="scale(.42)">' + heart + '</g>') +
+      '<path d="M34 14c12-9 24-8 34 0M69 3v12H57M66 88c-12 8-24 7-34-1M31 98V86h12" ' +
+      N +
+      '/>',
+    aces:
+      card(34, 50, -10, '<path d="M-9 14L0-14 9 14M-6 5H6" ' + N + '/>') +
+      card(66, 50, 10, '<path d="M-9-10v22M8-10a7 11 0 1 0 .1 0z" ' + N + '/>'),
+    dealer:
+      '<path d="M26 40h48v10c0 34-48 34-48 0z" fill="#ffd9b0"' +
+      S +
+      '/><path d="M20 40h60" ' +
+      N +
+      '/><path d="M28 14h44v26H28z" fill="#1b7f5c"' +
+      S +
+      '/><path d="M42 54v1M58 54v1M42 66c6 4 10 4 16 0" ' +
+      N +
+      '/><path d="M36 88l14-7 14 7v8l-14-6-14 6z" fill="#d4183d"' +
+      S +
+      '/>',
+    loan:
+      '<path d="M10 46L50 14l40 32z" fill="#d4183d"' +
+      S +
+      '/><path d="M18 46h64v44H18z" fill="#fff"' +
+      S +
+      '/><circle cx="50" cy="67" r="15" fill="#ffd23f"' +
+      S +
+      '/><path d="M50 60v14" ' +
+      N +
+      '/>',
+    snake:
+      '<path d="M14 84h50a15 15 0 0 0 0-30H36a15 15 0 0 1 0-30h32" fill="none" stroke="#1b1b2f" stroke-width="23" stroke-linecap="round"/><path d="M14 84h50a15 15 0 0 0 0-30H36a15 15 0 0 1 0-30h32" fill="none" stroke="#5cb85c" stroke-width="14" stroke-linecap="round"/><circle cx="70" cy="21" r="4" fill="#1b1b2f"/><path d="M80 24h14" stroke="#ff3b5c" stroke-width="5" stroke-linecap="round"/>',
+    crash:
+      '<path d="M4 62h40" fill="none" stroke="#1b1b2f" stroke-width="23" stroke-linecap="round"/><path d="M4 62h40" fill="none" stroke="#2f9eff" stroke-width="14" stroke-linecap="round"/><path d="M76 96V6" stroke="#1b1b2f" stroke-width="23" stroke-linecap="round"/><path d="M76 96V6" stroke="#ff7a59" stroke-width="14" stroke-linecap="round"/><path d="M56 26l3 18 16-8-8 17 14 10-17 4 2 17-13-12-12 11 1-17-15-3 13-11z" fill="#ffd23f"' +
+      S +
+      '/>',
+    wrap:
+      '<rect x="20" y="16" width="60" height="68" rx="6" fill="#cdeffd"' +
+      S +
+      '/><path d="M58 50h36M84 39l11 11-11 11M4 50h30" ' +
+      N +
+      ' style="stroke:#2f9e6b;stroke-width:9"/>',
+    wall:
+      '<path d="M8 20h84v62H8z" fill="#e0703f"' +
+      S +
+      '/><path d="M8 41h84M8 61h84M36 20v21M66 20v21M22 41v20M52 41v20M80 41v20M36 61v21M66 61v21" ' +
+      N +
+      '/>',
+    deal: card(24, 60, -24, back) + card(50, 48, 0, back) + card(76, 60, 24, back),
+    choose:
+      card(24, 62, -8, back) +
+      card(76, 62, 8, back) +
+      '<g transform="translate(0 -12)">' +
+      card(50, 46, 0, '<path d="M-9 1l7 8L10-8" ' + N + '/>') +
+      '</g>',
+    turnpage:
+      '<path d="M18 26h40v58H18z" fill="#fff"' +
+      S +
+      '/><path d="M28 70c2-26 20-24 18-10s-14 6-8-6" ' +
+      N +
+      '/><path d="M64 16a32 32 0 0 1 28 34M80 42l12 10 6-14" ' +
+      N +
+      ' style="stroke:#9b30d9;stroke-width:8"/>',
+    heart: '<g transform="translate(50 47) scale(1.55)">' + heart + '</g>',
+    field:
+      sheet +
+      '<path d="M34 40c-6-18 22-24 26-8s-20 22-26 8z" fill="#cbbdf5"' +
+      S +
+      '/><path d="M36 74l26-14" ' +
+      N +
+      ' style="stroke:#d8343f;stroke-width:7"/>',
+    army:
+      '<circle cx="28" cy="34" r="17" fill="#2f9eff"' +
+      S +
+      '/><circle cx="66" cy="26" r="17" fill="#2f9eff"' +
+      S +
+      '/><circle cx="44" cy="72" r="17" fill="#2f9eff"' +
+      S +
+      '/><path d="M66 66h26M82 55l11 11-11 11" ' +
+      N +
+      '/>',
+    flick:
+      '<path d="M8 92L58 42" ' +
+      N +
+      ' style="stroke:#d8343f;stroke-width:8"/><path d="M68 4l5 16 15-7-5 16 15 7-16 5 3 17-14-9-11 12-3-16-17 1 12-13-11-12 17 0z" fill="#ff8c2b"' +
+      S +
+      '/>',
+    boxed:
+      '<rect x="14" y="14" width="72" height="72" fill="none"' +
+      S +
+      ' stroke-width="7"/><circle cx="50" cy="50" r="22" fill="#2f9eff"' +
+      S +
+      '/><path d="M42 42l16 16M58 42L42 58" ' +
+      N +
+      '/>',
+    trophy:
+      '<path d="M28 10h44v24c0 32-44 32-44 0z" fill="#ffd23f"' +
+      S +
+      '/><path d="M28 18H10c0 20 8 26 20 26M72 18h18c0 20-8 26-20 26M50 58v18M32 90h36l-6-14H38z" fill="none"' +
+      S +
+      '/>',
+    // Coffee Royale: from the edges, a dry part that moves, spills
+    coffeeEdges:
+      '<path d="M6 6h88v88H6z" fill="#7a4a20"' +
+      S +
+      '/><path d="M30 28q20-6 40 2 6 20-1 40-20 6-40-1-6-20 1-41z" fill="#fff"/><path d="M12 50h12M88 50H76M50 12v10M50 88V78" stroke="#fff" stroke-width="6" stroke-linecap="round"/>',
+    coffeeMoves:
+      '<path d="M6 6h88v88H6z" fill="#7a4a20"' +
+      S +
+      '/><path d="M14 18q18-6 34 1 5 18 0 34-17 5-34-1-5-17 0-34z" fill="#fff" opacity=".45"/><path d="M50 46q18-6 34 1 5 18 0 34-17 5-34-1-5-17 0-34z" fill="#fff"/><path d="M34 38l22 20M57 46v13H44" ' +
+      N +
+      '/>',
+    coffeeSpills:
+      '<path d="M8 8h84v84H8z" fill="#fff"' +
+      S +
+      '/><path d="M34 16c18-4 26 10 20 24s-26 12-30 0 0-22 10-24zM70 50c14-2 18 10 14 20s-18 12-24 2 0-20 10-22z" fill="#7a4a20"/><circle cx="32" cy="70" r="8" fill="#7a4a20"/><circle cx="74" cy="28" r="5" fill="#7a4a20"/>',
+  };
+})();
+// It as an element. For PICTURES too, and a number if there's neither: rules without a picture.
+function sign(name, n) {
+  var box = el('span', 'sign'),
+    cv;
+  if (name && owns(SIGNS, name))
+    box.innerHTML = '<svg viewBox="0 0 100 100" width="100%" height="100%">' + SIGNS[name] + '</svg>';
+  else if (name && (owns(PICTURES, name) || owns(AVATARS, name))) {
+    cv = el('canvas');
+    cv.width = cv.height = 200;
+    paintLater(cv, { picture: name, who: { color: '#2f9eff', icon: 'cat' } }); // who drives it, if it needs somebody
+    put(box, cv);
+  } else put(box, el('b', '', n));
+  return box;
+}

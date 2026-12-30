@@ -16,6 +16,9 @@ What's next: [TODO.md](TODO.md). What words mean: [GLOSSARY.md](GLOSSARY.md). Wh
 | `games/people.js`, `labels.js` | Where players are from and what they read, and which questions that rules out |
 | `seen.js` | What each player has seen, in `rooms/CODE.seen.json` |
 | `games/screens.js` | What each TV and phone should see right now, as plain data |
+| `games/splash.js`, `public/tv-splash.js`, `signs.js` | The rules before a game (see The rules screen) |
+| `games/look.js`, `public/tv-look.js` | How a game looks on the TV: what `exports.look` can say, and doing it |
+| `public/tv-shots.js` | Pictures of this room's own games, for its rules |
 | `games/points.js` | How much each player can bet and spend right now |
 | `games/menu.js`, `bets.js`, `shop.js`, `settings.js` | Voting and hearts, bets, power-ups and sabotage, host switches |
 | `games/options.js`, `types.js`, `setup.js`, `options.json` | What every option of a game and every setting is right now, and why: see [Options](#options) |
@@ -30,6 +33,7 @@ What's next: [TODO.md](TODO.md). What words mean: [GLOSSARY.md](GLOSSARY.md). Wh
 | `public/tv*.js`, `public/play*.js` | Draw whatever `screens.js` describes. `common.*`, `icons.js` and `avatars.js` are used by both |
 | `public/vars.css`, `css.js` | Shared colors and sizes, and filling them in (see Styles) |
 | `public/play-lock.js` | The child lock |
+| `public/play-settings.js`, `play-list.js`, `play-options.js` | Settings and their sections, choosing from a long list, and the form of every type of option |
 | `public/play-menu.js`, `play-fit.js`, `play-tv.js` | The menu under your name, what fits above the bar and the keyboard, and the TV on top of the page |
 | `public/fullscreen.js` | Full screen: the TV's button, the switch on phones, and going back after a reload |
 | `public/keep.js`, `public/history.js` | What the phone remembers, and working out how you've done against people |
@@ -98,7 +102,7 @@ It only costs its own room that game, whatever it does. `test/broken.js` has one
 
 Why it is the way it is, and what isn't built: [the design](plans/2026-12-29-kids-design.md).
 
-- **"Who's playing?"** (`level`, the host's) is how grown-up it may get: G, PG, PG-13, R or NC-17. At G and PG a rule at the end of `games/settings.js` switches betting and mean tricks off, over what the host has chosen: read `c.settings`, never `S.settings`.
+- **"Suitable for"** (`level`, the host's) is how grown-up it may get: G, PG, PG-13, R or NC-17. At G and PG a rule at the end of `games/settings.js` switches betting and mean tricks off, over what the host has chosen: read `c.settings`, never `S.settings`.
 - **Only questions up to that level come up**, and that never gives way. The ratings are labels in the pools, such as `[PG-13]`; what belongs where is in `labels.js`. In a game, always pick through `games/items.js`, or it isn't checked. A game with questions needs `showing(c, p)`: with it, one that's on is skipped when the level goes down.
 - **What people type** goes through `games/censor.js` on its way to a screen, never in what's kept. That's done in `say.render`, for every plain string: so send our own texts with `say()`, and give a field that isn't for reading a name in `UNREAD` there. The words are in `games/censor/*.txt`. Whoever runs the server can add or allow some in `censor.txt`, next to `config.json`: how is at the top of `censor.js`. Why all this is as it is: [the design](plans/2026-12-30-maturity-design.md).
 - **The child lock** (`public/play-lock.js`) is kept on the phone, and the server knows it as `p.little`. While it's on, `net.send` only lets the messages in `FINE` through. A new
@@ -167,7 +171,7 @@ Most questions need none. A question's id and translation go by its text without
 - On top of that, a question that isn't translated for somebody here is 100 times less likely, but still beats one that's been seen.
 
 A player's countries come from the first of these that's known: what the host picked for them in this room, their own "Where I'm from" (it travels with their phone),
-a guess from their internet address, their browser's region (`en-US`). A guess is never saved to the phone. The countries offered are a list in `games/people.js`.
+a guess from their internet address, their browser's region (`en-US`). A guess is never saved to the phone. All countries can be picked. A guess is on top of the list and says so, but isn't ticked. Their names come with Node (`say.region('PH')`), in every language.
 
 **The guess** (`geo/country.js`) asks get.geojs.io, or ipwho.is when that fails, which country a network is in. They get the player's address with the end cut off
 (`203.0.113.0`, or the first 48 bits of an IPv6 one), and nothing else. For phones on the server's own network they get one question, from the server itself. The answers are kept in
@@ -202,6 +206,17 @@ in a rule, and has no fallback. It can use the ones above it. A name that doesn'
   also em, % and vh. Without a comment it refuses a color, or a margin, padding, corner or letter size in px, rem or vw.
 - If two numbers have to match, or something is used in several places for the same reason, make a variable.
 
+## The rules screen, and looks
+
+What a game can say about both is in [NEW-GAME.md](NEW-GAME.md), and it's the same for games that aren't drafts: `exports.rules`, `scoring`, `thumb`, `shot`, `look`.
+
+- **A new sign** for a rule is a line in `public/signs.js`; **a new pattern** one in `PATTERNS` in `tv-look.js`, and its name in `KEYS` in `games/look.js`; **a new way for round, clock or answers** a class in `tv-look.css`, named after key and value.
+- **`node test/shots.js [game]`** makes the pictures that come with us, from pretend rooms. Do it again when a game looks different. Phones never load them.
+- **Pictures of real games** (`tv-shots.js`): after 9 seconds of a game on a canvas, and then every 25, the TV keeps a small copy: 3 per game, 24 in all. They have names and drawings on them, so they stay in the TV's
+  browser tab (sessionStorage). The server never sees them, so there's nothing to limit there. They go when the TV shows another room, the tab closes, or the host switches off *Pictures of your games*. `v.snap` says which game may be kept.
+- **The handwriting** is a font we bring along (`hand.woff`, Patrick Hand, Latin letters only), as no TV has one. Its license has to stay beside it.
+- `test/looks.js` shows every game's rules and field with 2 and 12 people on a real TV page, and measures that nothing covers anything.
+
 ## Adding a game
 
 **A small new game, or one that has to be there in a few minutes:** [NEW-GAME.md](NEW-GAME.md). It's one file, made of parts (`games/rounds.js`, `games/arena.js`), and can be played as a **draft** before anything else is done.
@@ -214,7 +229,7 @@ Copy a small one, such as `oddone.js`, and list it in `games/index.js`. It needs
 - `join(c, player)` if a newcomer needs setting up, including a fair starting score if 0 isn't one; `busy(c)` while nobody can join
 - `leave(c, player)` if walking out needs handling; `abort(c)` if ending early does, and `endNote(c)` if the host should know what that does
 - `needs(c)` if how many people it needs depends on something (without it, that's `min`), and `playsOut(c)` while it mustn't be ended for having too few, such as in the middle of a hand
-- `rulesNow(c)` if the rules depend on what was chosen before the game; `nobodyWon(c)` for the title if everybody can lose
+- `rulesNow(c)` if the rules depend on what was chosen before the game and a `when` on each (see The rules screen) isn't enough; `nobodyWon(c)` for the title if everybody can lose
 
 `c` is described in `ctx()` in `room.js`. Wait for `c.here`, not `c.players`, or people who left hold everyone up, and put only them on a field. Never use anything from `action` as a key or
 number unchecked: see `valid` and `stick` in `lib.js`. `award` gives points and `note` records how two players did with each other, for their history.
@@ -386,7 +401,7 @@ brought and bet, so blinds go by the smallest stack too.
 
 ## Options
 
-What a game can be set to before it starts, and the room's settings. Both work the same. Why it's like this: [the design](plans/2026-12-30-options-design.md).
+What a game can be set to before it starts, and the room's settings. Both work the same. Why it's like this: [the design](plans/2026-12-30-options-design.md), and [Settings in sections](plans/2026-12-30-settings-sections-design.md).
 
 ### For whoever runs the server: `games/options.json`
 
@@ -451,6 +466,11 @@ Then `before.action(c, p, a)` and `before.tick(c)` while the phase is `setup`, a
 
 - The types are `switch`, `choice`, `many` and `number`. What each can have is at the top of `games/types.js`, and how a phone draws them in `public/play-options.js`. A setting in `games/settings.js` is the same, with an `id`.
 - **`when`**: it's only on the phone, and only counts, while that holds. **Otherwise it's `null`**, so look at what it depends on first. A value can have a `when` too.
+- **A setting of the room has a `section`**, one of `SECTIONS` in `games/settings.js`, and is listed there in that order. Without one, or with one that doesn't exist, it's under "Other". A new section is one line there, and is only on the phone when it has something in it: `packs` is waiting for the first.
+  The line that sums up a section is made from its options, with `short` as a shorter name for one (`''` for only its value). What isn't as usual comes first, in yellow. "Usual" is what it would be if nobody had chosen, so rules and `options.json` count. `{t: 'unset', section}` or `{t: 'unset', id}` goes back to that.
+- An option whose `when` is just another one (`room.horns`, `options.coffee`) is drawn as belonging to that. So what a pack can be set to goes right below its switch, with `when: 'room.<the switch>'`.
+- **A `many` with more than 12 values** is a dropdown on the phone: a button that says what's chosen, which opens a sheet with a search and checkboxes (`public/play-list.js`). It works by itself. The search looks at the label in all our languages; `also`, `likely` and `none` (`games/types.js`)
+  add other words to find a value by, what belongs on top, and what it says with nothing chosen. The values aren't in the views, as a view goes out with every tap: the phone asks for them when it opens the list (`games/lists.js`).
 - `label` can be left out when the values speak for themselves.
 - Drafts can't have options yet.
 

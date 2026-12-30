@@ -25,7 +25,22 @@ exports.name = 'Hay Hop';
 exports.min = 1;
 exports.color = '#c0562f';
 exports.blurb = say('One big button: jump over the hay');
-exports.rules = [say('Tap to jump over the hay.'), say('Somersaults don’t hurt a tractor!')];
+exports.rules = [
+  { text: say('Tap to jump over the hay'), pic: 'bale' },
+  { text: say('Somersaults don’t hurt a tractor!'), pic: 'tractorSide' },
+];
+exports.thumb = 'tap';
+// Out in the fields: see look.js
+exports.look = {
+  page: ['#ffc78a', '#5b9a35'],
+  pattern: 'hills',
+  round: 'chip',
+  clock: 'round',
+  field: 'full',
+  players: 'sides',
+  phone: '#24491a',
+};
+exports.shot = true;
 exports.demo = 'hop';
 const random = (from, to) => from + Math.random() * (to - from),
   feel = ([slow, fast], b) => slow + ((fast - slow) * b.level) / LEVELS;

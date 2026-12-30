@@ -764,6 +764,11 @@ module.exports = function createRoom(options) {
       const v = parts.settings.check(parts.settings.MINE, m.id, m.value);
       if (v !== undefined) p.prefs[m.id] = v;
     },
+    // A long list was opened on this phone: here's what's in it (games/lists.js).
+    values(p, m, ws) {
+      const list = parts.lists.of(ctx(), p, m.of, langOf(ws));
+      if (list) send(ws, { t: 'values', of: m.of, lang: langOf(ws), list });
+    },
     // The child lock went on or off on this phone (public/play-lock.js), so nobody waits for this player: see waitFor() in lib.js.
     little(p, m) {
       if (!p.bot) p.little = m.on === true;
@@ -805,6 +810,10 @@ module.exports = function createRoom(options) {
     },
     set(p, m) {
       return parts.options.choose(ctx(), 'room', m.id, m.value);
+    },
+    // Back to usual: a section of the settings ({section}), or one of them ({id}).
+    unset(p, m) {
+      parts.options.forget(ctx(), m);
     },
     // Where a player is from, in this room. No list: forget that, and go back to what they said or our guess.
     place(p, m) {

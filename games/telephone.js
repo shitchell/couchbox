@@ -24,11 +24,14 @@ exports.min = 3;
 exports.color = '#e83e9c';
 exports.blurb = say('Write, draw, describe, disaster');
 exports.rules = [
-  say('Write a silly sentence. The next person has to draw it.'),
-  say('The person after that describes the drawing, and so on.'),
-  say('Then we watch how badly it all went wrong.'),
-  say('Vote for the best moment in each chain: 500 points a vote.'),
+  { text: say('Write a silly sentence'), pic: 'write' },
+  { text: say('The next person draws it'), pic: 'pencil' },
+  { text: say('The one after that says what they see, and so on'), pic: 'talk' },
+  { text: say('Then watch how wrong it all went, and vote'), pic: 'oops' },
 ];
+exports.scoring = [{ n: '+500', what: say('a vote') }];
+exports.thumb = 'draw';
+exports.shot = true;
 // chain i is handled at step s by ids[(i + s) % n], so nobody ever gets their own previous step (small groups do come back around to a chain). Even steps write, odd steps draw.
 exports.start = c => {
   const g = c.g;

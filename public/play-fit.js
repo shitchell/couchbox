@@ -57,7 +57,7 @@ function isTyping() {
     width = window.innerWidth,
     now = Math.min(window.innerHeight, v ? v.height * v.scale : Infinity),
     e = document.activeElement,
-    text = e && (e.tagName === 'TEXTAREA' || (e.tagName === 'INPUT' && e.type !== 'range'));
+    text = e && (e.tagName === 'TEXTAREA' || (e.tagName === 'INPUT' && !/^(range|checkbox)$/.test(e.type)));
   if (!text) tallest[width] = Math.max(tallest[width] || 0, now);
   if (!text) return false;
   if (!tallest[width]) return typing; // turned with the keyboard up: it still is
@@ -70,13 +70,25 @@ function measure() {
     document.documentElement.classList.toggle('typing', typing);
     if (typing) document.activeElement.scrollIntoView({ block: 'center' }); // with the question above it and the button below
   }
+  fitSheet();
   fitTv();
   sizeMenu();
   if (refit) refit();
 }
+// Where the keyboard lies over the page, a sheet ends above it.
+function fitSheet() {
+  var v = window.visualViewport,
+    under = typing && v && v.scale < 1.01 ? window.innerHeight - v.offsetTop - v.height : 0;
+  $('modal').style.bottom = under > 1 ? under + 'px' : '';
+  // On its side, or with the TV on top: a long list needs the room more than its title does.
+  $('modal').classList.toggle('low', typing || $('modal').clientHeight < 460);
+}
 // Once everything has loaded: play.js calls it.
 function watchScreen() {
   window.addEventListener('resize', measure);
-  if (window.visualViewport) window.visualViewport.addEventListener('resize', measure);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', measure);
+    window.visualViewport.addEventListener('scroll', fitSheet); // an iPhone moves the page up a bit
+  }
   measure();
 }

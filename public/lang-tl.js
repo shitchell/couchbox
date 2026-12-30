@@ -127,6 +127,15 @@ WORDS.tl = {
   'Your points and history stay with you.': 'Hindi mawawala ang points at history mo.',
   Leave: 'Umalis',
 
+  // ---- play-list.js: choosing from a long list
+  Search: 'Maghanap',
+  Clear: 'Burahin',
+  Done: 'Tapos na',
+  Likely: 'Malamang',
+  'A to Z': 'A hanggang Z',
+  '{n} found': '{n} ang nahanap',
+  'Nothing like “{text}”': 'Walang katulad ng “{text}”',
+
   // ---- play-map.js: Pin Drop
   'Tap the map to drop your pin': 'I-tap ang mapa para ilagay ang pin mo',
   '© OpenStreetMap contributors': '© OpenStreetMap contributors',
@@ -166,10 +175,16 @@ WORDS.tl = {
   'Back to automatic': 'Balik sa automatic',
   ON: 'ON',
   OFF: 'OFF',
+  Me: 'Ako',
+  On: 'On',
+  Off: 'Off',
+  '{setting}: {value}': '{setting}: {value}',
+  'Usually: {value}': 'Kadalasan: {value}',
+  'All of these back to usual': 'Ibalik lahat ’to sa dati',
+  'Nobody yet': 'Wala pa',
   'Just for me': 'Para sa akin lang',
   'For everyone (host only)': 'Para sa lahat (host lang)',
   'Where everyone’s from': 'Taga-saan ang bawat isa',
-  Bots: 'Mga bot',
   'For practice: games with a bot give no points or wins, and aren’t in your history.':
     'Pang-practice lang: pag may bot sa game, walang points o panalo, at wala ’yon sa history mo.',
   'Add a bot': 'Magdagdag ng bot',
@@ -280,7 +295,6 @@ WORDS.tl = {
   'Rub it out': 'Burahin',
   Move: 'Galaw',
   Fire: 'Tira',
-  Done: 'Tapos na',
   'Draw {n} shapes with your finger': 'Mag-drawing ng {n} shape',
   'Draw a shape with your finger': 'Mag-drawing ng isang shape',
   'Nice! Waiting for the others…': 'Ayos! Hinihintay pa ang iba…',
@@ -307,4 +321,17 @@ WORDS.tl = {
   'It’s boxed in! It can fire, but not move': 'Nakakahon! Tira lang, bawal gumalaw',
   'Tap where your base goes': 'I-tap kung saan ang base mo',
   '{name} sets up an army': 'Nilalatag ni {name} ang army',
+
+  // ---- public/tv-splash.js: what your thumb does
+  Steer: 'Imaneho',
+  Swipe: 'I-swipe',
+  Tap: 'I-tap',
+  Type: 'Mag-type',
+  Draw: 'Mag-drawing',
+  Choose: 'Pumili',
+  Flick: 'Pitikin',
+  'Pull back': 'Hilahin',
+  'Drop a pin': 'Mag-pin',
+  'Secret!': 'Sikreto!',
+  'From your last game': 'Mula sa huling laro ninyo',
 };

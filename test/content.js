@@ -18,7 +18,7 @@ const unknown = [],
 for (const f of publicFiles.filter(f => /\.(css|js)$/.test(f)))
   assert(f === 'vars.css' || !/var\(\s*--/.test(sent(f)), f + ' has a variable css.js can’t fill in: ' + unknown);
 assert(!unknown.length, 'no such variable: ' + unknown);
-for (const f of ['tv.css', 'common.css'])
+for (const f of ['tv.css', 'tv-splash.css', 'tv-look.css', 'common.css'])
   assert(
     !/\bgap:|clamp\(|inset:|var\(|grid|aspect-ratio|min\(|calc\((?:[^()]|\([^()]*\))*calc\(/.test(sent(f)),
     f + ' is too modern for the TV'

@@ -26,11 +26,16 @@ exports.min = 3;
 exports.color = '#5a6acf';
 exports.blurb = say('One of you got a different question');
 exports.rules = [
-  say('Everyone secretly answers the same question… except one person.'),
-  say('The odd one out gets a slightly different question, and isn’t told!'),
-  say('See the answers on the TV, argue about it, then vote on your phone.'),
-  say('Catch them for 500. The odd one scores 500 for everyone they fool.'),
+  { text: say('Everybody gets the same question… except one of you'), pic: 'odd' },
+  { text: say('And the odd one out isn’t told!'), pic: 'puzzled' },
+  { text: say('Look at all the answers, argue, and vote'), pic: 'vote' },
 ];
+exports.scoring = [
+  { n: '+500', what: say('catching the odd one') },
+  { n: '+500', what: say('the odd one: everyone fooled') },
+];
+exports.thumb = 'type';
+exports.shot = true;
 exports.start = c => {
   c.g.n = 0;
   c.g.past = [];

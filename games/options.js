@@ -6,9 +6,9 @@
 const fs = require('fs'),
   path = require('path'),
   say = require('./say'),
-  { ROOM, RULES } = require('./settings'),
+  { ROOM, RULES, SECTIONS, sectionOf } = require('./settings'),
   { countriesOf, langOf, tvLang } = require('./people'),
-  { check, draw, only, range, standard } = require('./types'),
+  { check, draw, only, range, standard, text } = require('./types'),
   labels = require('./labels'),
   { matches, parse } = require('./when/expr'),
   { explain } = require('./when/rules');
@@ -144,7 +144,8 @@ const isAll = def => def.type === 'many' && standard(def).length === Object.keys
 const live = ({ S, g }) => (S && g && g.phase === 'setup' && known[S.gameId] ? S.gameId : null);
 // {room: {id: value}, options: {key: value}, about: {'room.id' or 'game.key': how come}}
 // about: {value, there: its "when" holds, shown: people can see it, fixed: a rule says so, by: 'set', 'hand', 'default', 'file', 'start', 'ours',
-//   'when' or 'left' (nothing else was possible), rule: which one, can(v): is that value offered}
+//   'when' or 'left' (nothing else was possible), rule: which one, can(v): is that value offered, usual: what it would be if nobody had
+//   chosen, if somebody has}
 function decide(c, game = live(c)) {
   const S = c.S || {},
     about = {},
@@ -200,12 +201,15 @@ function decide(c, game = live(c)) {
           { by: 'set', ...rule('set', scope, key) },
           ...simply(scope, key, shown, rule('default', scope, key)),
         ].filter(x => x.value !== undefined);
-      const left = () => Object.keys(def.values).find(possible) ?? standard(def),
-        found = reasons.find(x => possible(x.value)) || { by: 'left', value: left() };
-      if (def.type === 'many') {
+      const left = () => Object.keys(def.values).find(possible) ?? standard(def);
+      const strongest = list => {
+        const found = list.find(x => possible(x.value)) || { by: 'left', value: left() };
+        if (def.type !== 'many') return found;
         const some = found.value.filter(can);
-        found.value = some.length >= (def.least || 0) ? some : Object.keys(def.values).filter(can);
-      }
+        return { ...found, value: some.length >= (def.least || 0) ? some : Object.keys(def.values).filter(can) };
+      };
+      const found = strongest(reasons);
+      if (found.by === 'hand') found.usual = strongest(reasons.filter(x => x.by !== 'hand')).value;
       return { ...found, there: true, shown, fixed: found.by === 'set', can };
     } finally {
       busy.delete(at);
@@ -238,14 +242,46 @@ exports.choose = (c, scope, key, v) => {
   if (scope === 'room') S.settings = { ...S.settings, [key]: to };
   else S.chosen = { ...S.chosen, [scope]: { ...chosen(S, scope), [key]: pack(def, to) } };
 };
-// What a phone gets to draw, of everything that's there to see.
+// Forgets what was chosen in a section of Settings, or for one option of it, so that it's as usual again.
+exports.forget = (c, { section, id }) => {
+  // One that isn't there now goes along: it would be back, still changed, with what it belongs to. What the server hides stays.
+  const { about } = decide(c),
+    these = Object.keys(known.room).filter(key => {
+      const { there, shown } = about['room.' + key];
+      return (shown || !there) && (key === id || sectionOf(known.room[key]) === section);
+    });
+  c.S.settings = Object.fromEntries(Object.entries(c.S.settings || {}).filter(([key]) => !these.includes(key)));
+};
+// What a phone gets to draw, of everything that's there to see. under: it's only there while another one is on, so it belongs to that.
 exports.forms = (c, scope) => {
   const { about } = decide(c, scope === 'room' ? undefined : scope);
   return Object.entries(known[scope]).flatMap(([key, def]) => {
-    const { value, there, shown, fixed, can, rule } = about[scope + '.' + key];
+    const at = scope + '.' + key,
+      { value, there, shown, fixed, can, rule } = about[at];
     if (!there || !shown) return [];
-    return { key, ...draw(def, value, { can, fixed, why: fixed && (rule.why || say('Set by this server')) }) };
+    const under = /^(room|options)\.\w+$/.test(def.when),
+      why = fixed && (rule.why || say('Set by this server'));
+    return { key, ...(under && { under }), ...draw(def, value, { can, fixed, why, of: at }) };
   });
+};
+// The same for Settings, where they have a section, and say when they aren't as usual.
+exports.settings = c => {
+  const { about } = decide(c),
+    forms = exports.forms(c, 'room').map(({ key, ...form }) => {
+      const def = known.room[key],
+        { value, usual, can } = about['room.' + key],
+        changed = usual !== undefined && !same(usual, value);
+      return {
+        id: key,
+        section: sectionOf(def),
+        short: def.short,
+        ...form,
+        ...(changed && { usual: text(def, usual, can) }),
+      };
+    });
+  // The bots, and where people are from, are always there.
+  const sections = SECTIONS.filter(s => ['bots', 'people'].includes(s.id) || forms.some(f => f.section === s.id));
+  return { forms, sections };
 };
 exports.range = range;
 exports._ = {

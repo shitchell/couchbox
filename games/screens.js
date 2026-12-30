@@ -6,9 +6,11 @@ const menu = require('./menu'),
   points = require('./points'),
   say = require('./say'),
   people = require('./people'),
+  splash = require('./splash'),
+  look = require('./look'),
   bots = require('./bots'),
-  { MINE, show } = require('./settings'),
-  { forms } = require('./options'),
+  { mine } = require('./settings'),
+  options = require('./options'),
   short = c => c.url.replace(/^https?:\/\//, ''),
   // Why a game ended early.
   tooFew = ({ g }) =>
@@ -24,8 +26,10 @@ exports.tv = (c, broken) => {
   const v = board(c);
   if (!['game', 'final'].includes(c.S.screen)) return v;
   const { bets: n, chips } = bets.tv(c);
-  return { ...v, bets: n, chips: v.chips || (chips.length ? chips : null) };
+  return { ...v, tame: TAME[c.settings.level], bets: n, chips: v.chips || (chips.length ? chips : null) };
 };
+// How far down the level is: when it goes down, the TV forgets its pictures of games (public/tv-shots.js).
+const TAME = { 'NC-17': 0, R: 1, 'PG-13': 2, PG: 3, G: 4 };
 const board = c => {
   if (c.S.screen === 'lobby')
     return {
@@ -75,6 +79,7 @@ const board = c => {
         };
       }),
       party: !c.g.few,
+      look: look.clean(c.S.gameId, c.games[c.S.gameId].look),
       lines: [
         ...(c.g.few ? [tooFew(c)] : []),
         ...(c.g.few && !c.g.practice && !c.games[c.S.gameId].ownBank
@@ -93,17 +98,17 @@ const board = c => {
     };
   }
   const g = c.games[c.S.gameId];
-  if (c.g.phase === 'intro')
-    return {
-      kicker: say('How to play'),
-      title: g.name,
-      lines: g.rulesNow ? g.rulesNow(c) : g.rules,
-      legend: g.legend, // pictures with a word or number: also for them, and simpler
-      demo: g.demo, // for who can't read them: see DEMOS in public/tv-moving.js
-      note: bets.isOpen(c) ? say('Who’s going to win? Tap the points on your phone to bet') : null,
-      foot: bar(c),
-    };
-  return { ...g.tv(c), ...held(c), foot: bar(c) };
+  if (c.g.phase === 'intro') {
+    const betting = bets.isOpen(c) ? say('Who’s going to win? Tap the points on your phone to bet') : null;
+    return { ...splash.tv(c, c.S.gameId, g, betting), foot: bar(c) };
+  }
+  return {
+    ...g.tv(c),
+    ...held(c),
+    look: look.clean(c.S.gameId, g.look),
+    snap: c.settings.snaps && !c.S.pausedAt ? c.S.gameId : c.settings.snaps ? undefined : false, // pictures of it: public/tv-shots.js
+    foot: bar(c),
+  };
 };
 // For a phone with the child lock on: when there's nothing on it for somebody who can't read or type, there's a big button that makes the TV
 // do something silly. Whatever isn't in this list is a control, so new ones are never taken away.
@@ -138,12 +143,15 @@ exports.phone = (c, p, broken) => {
         : null,
     },
   };
+  const room = isHost ? options.settings(c) : null;
   v.settings = {
-    mine: show(MINE, p.prefs),
-    room: isHost ? forms(c, 'room').map(({ key, ...form }) => ({ id: key, ...form })) : null,
+    mine: mine(c, p),
+    room: room ? room.forms : null,
+    sections: room ? room.sections : null, // of what's in room
     people: isHost ? people.list(c) : null,
     bots: isHost ? bots.show(c) : null,
   };
+  if (play && !broken) v.page = (look.clean(c.S.gameId, c.games[c.S.gameId].look) || {}).phone;
   if (play && !broken && c.g.phase !== 'intro' && !c.S.pausedAt) v.shop = shop.list(c, p);
   v.colors = c.colors.map(color => ({ color, taken: c.all.some(x => x !== p && x.color === color) }));
   v.horn = c.settings.horns;

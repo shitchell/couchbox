@@ -26,11 +26,13 @@ exports.min = 2;
 exports.color = '#2f7fff';
 exports.blurb = say('Fast trivia, loser picks the topic');
 exports.rules = [
-  say('Whoever is in last place picks the category.'),
-  say('Answer on your phone. Faster answers score more!'),
-  say('Right answers are worth 500 to 1000 points.'),
-  say('Ten questions, and the last one is worth the most.'),
+  { text: say('Whoever is last picks the category'), pic: 'last' },
+  { text: say('Answer fast! Faster is worth more'), pic: 'fast' },
+  { text: say('Ten questions, and the last one is worth the most'), pic: 'double' },
 ];
+exports.scoring = [{ n: '+500–1000', what: say('a right answer') }];
+exports.thumb = 'pick';
+exports.shot = true;
 exports.start = c => {
   c.g.n = 0;
 };

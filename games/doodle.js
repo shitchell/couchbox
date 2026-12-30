@@ -9,11 +9,17 @@ exports.min = 3;
 exports.color = '#f58231';
 exports.blurb = say('Draw badly, then fool everyone');
 exports.rules = [
-  say('Everyone gets a weird secret thing to draw on their phone.'),
-  say('For each drawing, everyone else invents a fake title.'),
-  say('Spot the real title for 1000. Fool someone with yours for 500.'),
-  say('Artists score 1000 for everyone who guesses right.'),
+  { text: say('Draw the weird secret thing on your phone'), pic: 'pencil' },
+  { text: say('Invent fake titles for the others’ drawings'), pic: 'mask' },
+  { text: say('Then find the real title'), pic: 'search' },
 ];
+exports.scoring = [
+  { n: '+1000', what: say('the real title') },
+  { n: '+500', what: say('fooling somebody') },
+  { n: '+1000', what: say('your drawing is guessed') },
+];
+exports.thumb = 'draw';
+exports.shot = true;
 exports.start = c => {
   c.g.secret = {};
   c.g.art = {};

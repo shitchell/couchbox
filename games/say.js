@@ -38,17 +38,29 @@ const say = (text, values) => ({ $say: text, ...(values ? { with: values } : {})
 say.from = (pool, item, text = item, values) => ({ $from: pool, item, text, ...(values ? { with: values } : {}) });
 // Separate texts next to each other: say.join('  ·  ', a, b). Not for pieces of a sentence. Empty ones are left out.
 say.join = (between, ...parts) => ({ $join: parts.filter(Boolean), between });
+// A country or place by its two letters, such as 'PH'. The names come with Node, so they need no translation.
+say.region = code => ({ $region: code });
 say.upper = text => ({ $upper: text });
 // A text in this language, whatever the reader's own: say.in('en', say('Left')).
 say.in = (lang, text) => ({ $in: lang, text });
 // The name of a category. They're in the pools, so the tests look for their translations there.
 say.category = name => say(name);
 const isText = v =>
-  typeof v === 'string' || (!!v && ['$say', '$from', '$join', '$upper', '$in'].some(k => Object.hasOwn(v, k)));
+  typeof v === 'string' ||
+  (!!v && ['$say', '$from', '$join', '$upper', '$in', '$region'].some(k => Object.hasOwn(v, k)));
 
 // For tests: a made-up language that puts brackets around everything that would have been translated.
 const PRETEND = process.env.PRETEND === '1',
   bracket = s => '⟦' + s + '⟧';
+// What people call them, where that isn't what Intl says. Taglish has the English ones otherwise.
+const CALLED = { tl: { US: 'America', PH: 'Pilipinas', GB: 'UK' } },
+  SHORT = ['HK', 'MO', 'MM', 'PS'], // "Hong Kong SAR China" and such
+  displays = {};
+function regionName(lang, code) {
+  const names = style =>
+    (displays[lang + style] ??= new Intl.DisplayNames([lang === 'tl' ? 'en' : lang], { type: 'region', style }));
+  return own(CALLED[lang] || {}, code) || names(SHORT.includes(code) ? 'short' : 'long').of(code);
+}
 const plain = text => text.replace(/##.*$/, '');
 // Fields nobody reads: ids, colors, addresses, what a button sends back. The room's code could be anything.
 const UNREAD = new Set(
@@ -76,6 +88,10 @@ function render(lang, v, typed) {
       .filter(Boolean)
       .join(v.between);
   if (Object.hasOwn(v, '$in')) return render(v.$in, v.text, typed);
+  if (Object.hasOwn(v, '$region')) {
+    const name = regionName(lang, v.$region);
+    return PRETEND && lang !== 'en' ? bracket(name) : name;
+  }
   if (Object.hasOwn(v, '$upper')) return String(render(lang, v.$upper, typed)).toUpperCase();
   if (typeof v.$say === 'string' || typeof v.$from === 'string') {
     const pretend = PRETEND && lang !== 'en',
@@ -96,6 +112,7 @@ function render(lang, v, typed) {
 
 module.exports = Object.assign(say, {
   LANGUAGES,
+  regionName,
   POOLS,
   words,
   render,

@@ -229,7 +229,7 @@ async function main() {
       place = (from, by = host) => by.say({ t: 'place', id, from }),
       // what the host reads, and what Ann reads under "Where I'm from"
       shown = () => [
-        host.view.settings.people.find(p => p.id === id).where,
+        host.view.settings.people.find(p => p.id === id).from.text,
         ann.view.buttons.find(b => b.open === 'from').sub,
       ],
       both = text => [text, text];
@@ -259,7 +259,7 @@ async function main() {
     assert.deepEqual(countries(r, 'Ann'), ['CA'], 'the host’s choice beats theirs');
     assert.deepEqual(shown(), both('Canada'));
     const listed = host.view.settings.people.find(p => p.id === id);
-    assert(listed.fixed && listed.options.filter(o => o.on).every(o => o.v === 'CA'));
+    assert(listed.fixed && listed.from.on.join() === 'CA');
 
     // Only the host, and only real countries
     place(['JP'], ann);
@@ -287,6 +287,21 @@ async function main() {
     assert.deepEqual(countries(r, 'Ann'), ['US'], 'and back to the guess');
     place([]);
     assert.deepEqual(shown(), ['Not set', undefined], 'the host can say we don’t know');
+    // What others have said helps the next one choose. A guess about somebody stays between them and the host.
+    const top = c => {
+      c.say({ t: 'values', of: 'mine.from' });
+      return c.got
+        .filter(x => x.t === 'values')
+        .pop()
+        .list.filter(x => x.top)
+        .map(x => x.v);
+    };
+    const dee = r.join('Dee', { net: 'nowhere', region: 'NO' });
+    from(host, 'KR');
+    assert(top(ann).includes('KR') && !top(ann).includes('NO'), 'a guess about Dee: ' + top(ann));
+    assert.equal(top(dee)[0], 'NO', 'the guess about herself');
+    from(host);
+    dee.leave();
     // Phones are only told to keep what their owner chose, or it would go to other rooms as their choice.
     const kept = c => c.got.filter(m => m.t === 'me').map(m => m.me);
     assert.deepEqual(new Set(kept(ann).map(me => me.prefs.from.join())), new Set(['', 'PH,US']));

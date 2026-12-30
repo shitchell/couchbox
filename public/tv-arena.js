@@ -13,12 +13,16 @@ var kept = null; // the arena from before a change of language: while paused, no
 function fitPicture(m) {
   var e = m.querySelector('.map, .photo, .arena, .half canvas'),
     h = m.clientHeight,
-    w = h;
+    w = h,
+    room;
   if (!e) return;
   document.documentElement.style.fontSize = '1vw'; // fit() starts there too
   e.style.width = '';
-  if (e.className === 'arena') w = Math.min(m.clientWidth, (h * 16) / 9);
-  else if (e.className === 'photo') w = 0;
+  if (e.className === 'arena') {
+    room = m.clientWidth - 2 * parseFloat(getComputedStyle(m).paddingLeft); // players may be on the sides
+    w = Math.min(room, (h * 16) / 9);
+    h = Math.min(h, (w * 9) / 16);
+  } else if (e.className === 'photo') w = 0;
   else if (e.className !== 'map') w = h = Math.min(e.clientWidth, h);
   if (w) e.style.width = w + 'px';
   e.style.height = h + 'px';

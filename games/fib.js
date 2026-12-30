@@ -9,11 +9,16 @@ exports.min = 2;
 exports.color = '#9b30d9';
 exports.blurb = say('Strange true facts, made-up answers');
 exports.rules = [
-  say('You’ll see a strange but true fact with a blank in it.'),
-  say('Invent a believable fake answer on your phone.'),
-  say('Find the truth for 1000 points.'),
-  say('Get 500 for every person who falls for your fib. The last question counts double!'),
+  { text: say('A strange but true fact, with a word missing'), pic: 'blank' },
+  { text: say('Make up a fake answer that sounds real'), pic: 'mask' },
+  { text: say('Then find the truth. The last question counts double!'), pic: 'search' },
 ];
+exports.scoring = [
+  { n: '+1000', what: say('the truth') },
+  { n: '+500', what: say('everyone you fool') },
+];
+exports.thumb = 'type';
+exports.shot = true;
 exports.start = c => {
   c.g.n = 0;
 };

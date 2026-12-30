@@ -35,5 +35,6 @@ exports.labels = require('./labels');
 exports.censor = require('./censor');
 exports.say = require('./say');
 exports.people = require('./people');
+exports.lists = require('./lists');
 exports.kit = require('./kit'); // what draft games are given: see drafts.js
 exports.INTRO = require('./lib').INTRO;

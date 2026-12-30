@@ -199,8 +199,10 @@ async function join(phone, name) {
   await phone.click('text=Join');
   await phone.waitForSelector('#me:not(:empty)');
 }
-// Something from the menu under your name.
+// Something from the menu under your name. In Settings all sections are open then.
+const SECTIONS = ['me', 'phone', ...require('../games/settings').SECTIONS.map(s => s.id)].join(' ');
 async function menu(phone, item) {
+  await phone.evaluate(all => store('sections', all), SECTIONS);
   await phone.click('#me');
   await phone.click('.menu >> text=' + item);
 }
@@ -318,7 +320,7 @@ const spills = page =>
     document.querySelectorAll('#main *, #ctl *, #shop *, #modal *, #bar *').forEach(e => {
       const r = e.getBoundingClientRect(),
         what = (e.className || e.tagName) + ': ' + e.textContent.slice(0, 40);
-      if (!r.width || e.closest('svg')) return;
+      if (!r.width || e.closest('svg, .head small')) return; // the line in a section of Settings is cut short on purpose
       if (r.left < -1 || r.right > wide + 1) out.push('off the page: ' + what);
       if (e.matches('button, .sheet, a, h1, p, .fact, .hint') && e.scrollWidth > e.clientWidth + 1)
         out.push('too wide for its box: ' + what);

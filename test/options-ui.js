@@ -54,7 +54,7 @@ browserTest(async ({ phone, bot, state }) => {
   await phone.tap('text=Close');
 
   // Who's playing: grown-ups are asked twice, and nothing is sent before that.
-  const level = v => phone.locator('.choice:has-text("Who’s playing?") button:has-text("' + v + '")');
+  const level = v => phone.locator('.choice:has-text("Suitable for") button:has-text("' + v + '")');
   await menu(phone, 'Settings');
   await level('Children from about 8').tap();
   await until(() => state().settings.level === 'PG', 'the level');

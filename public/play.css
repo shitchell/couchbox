@@ -1263,6 +1263,263 @@ html.tvtop:not(.typing) #modal {
   margin-top: var(--phone-space-2);
   margin-bottom: 0;
 }
+/* Settings, in sections that open and close (play-settings.js) */
+.section {
+  margin-bottom: var(--phone-space-3);
+  border-radius: var(--phone-radius);
+  background: var(--raised);
+}
+.section h3 {
+  font-size: inherit;
+}
+.head {
+  position: relative;
+  margin: 0;
+  padding: var(--phone-space-4) 40px var(--phone-space-4) var(--phone-space-4); /* room for the arrow */
+  background: none;
+  color: var(--text);
+  text-align: left;
+}
+.head small {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.head .changed {
+  color: var(--accent);
+  font-weight: bold;
+}
+.head::after,
+.dropdown::after {
+  content: '';
+  position: absolute;
+  right: var(--phone-space-5);
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -8px; /* the middle of the turned square */
+  border: solid currentColor;
+  border-width: 0 var(--phone-line) var(--phone-line) 0;
+  transform: rotate(45deg);
+}
+.section.open .head::after {
+  margin-top: -3px; /* and of the one that points up */
+  transform: rotate(-135deg);
+}
+.section.open {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--raised);
+}
+.section .body {
+  padding: 0 var(--phone-space-4) var(--phone-space-2);
+}
+.section.open .head small {
+  display: none; /* it's all there, below */
+}
+.item.under {
+  margin-left: var(--phone-space-5);
+}
+.item.changed {
+  border-left: var(--phone-line) solid var(--accent);
+  padding-left: calc(var(--phone-space-3) - var(--phone-line));
+  margin-left: calc(-1 * var(--phone-space-3)); /* so that what's in it stays in line with the others */
+  margin-bottom: var(--phone-space-4);
+}
+.item.changed.under {
+  margin-left: var(--phone-space-3);
+}
+.item > :first-child {
+  margin-bottom: var(--phone-space-2);
+}
+.item .usual {
+  margin: 0;
+  text-align: left;
+  font-size: var(--phone-text-2);
+  color: var(--accent);
+}
+.section .reset {
+  min-height: var(--phone-touch);
+  background: none;
+  color: var(--accent);
+  padding: var(--phone-space-4);
+  margin: 0;
+}
+/* A long list, closed (play-list.js): what's chosen, and an arrow down */
+.dropdown {
+  position: relative;
+  text-align: left;
+  font-weight: normal;
+  background: var(--paper);
+  color: var(--page);
+  padding: var(--phone-space-4) 40px var(--phone-space-4) var(--phone-space-4); /* room for the arrow */
+  margin: var(--phone-space-2) 0 var(--phone-space-3);
+}
+/* ...and open: as tall as there's room for, so that only the rows scroll */
+.sheet.long {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  text-align: left;
+  outline: none;
+}
+.sheet.long > * {
+  flex: none;
+}
+.sheet.long h1,
+.sheet.long p {
+  margin: 0 0 var(--phone-space-2);
+}
+.sheet.long > .rows {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0 calc(-1 * var(--phone-space-3)) var(--phone-space-3);
+}
+.finder {
+  display: flex;
+  margin: var(--phone-space-3) 0 var(--phone-space-2);
+}
+.field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.field input {
+  margin: 0;
+  padding: var(--phone-space-4) 48px var(--phone-space-4) var(--phone-space-4); /* room for the cross */
+}
+.wipe {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--phone-touch);
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: var(--page);
+  font-size: var(--phone-text-5);
+}
+.field input:placeholder-shown + .wipe {
+  display: none;
+}
+.enough {
+  display: none;
+  width: auto;
+  margin: 0 0 0 var(--phone-space-3);
+  padding: 0 var(--phone-space-4);
+}
+.sheet.long .chosen {
+  margin: var(--phone-space-1) 0 var(--phone-space-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--phone-text-3);
+}
+.sheet.long .chosen.some {
+  color: var(--accent);
+  font-weight: bold;
+}
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0; /* for screen readers */
+}
+.rows h2 {
+  margin: var(--phone-space-3) var(--phone-space-3) var(--phone-space-2);
+  font-size: var(--phone-text-2);
+  color: var(--faint);
+}
+.tick {
+  display: flex;
+  align-items: center;
+  min-height: 48px; /* a bit more than a thumb needs, as there are others right above and below */
+  padding: var(--phone-space-2) var(--phone-space-3);
+  border-radius: var(--phone-radius);
+}
+.tick:active {
+  background: var(--raised);
+}
+.tick:focus-within {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.tick span {
+  flex: 1;
+  min-width: 0;
+}
+.tick small {
+  margin-left: var(--phone-space-3);
+  color: var(--faint);
+  font-size: var(--phone-text-2);
+}
+.tick input {
+  position: relative;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin: 0 var(--phone-space-4) 0 0;
+  padding: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none; /* the row has it */
+  background: none;
+  border: 2px solid var(--faint);
+  border-radius: 7px; /* a checkbox's */
+}
+.tick input:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.tick input:checked::after {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 2px;
+  width: 8px;
+  height: 14px;
+  border: solid var(--page);
+  border-width: 0 var(--phone-line) var(--phone-line) 0;
+  transform: rotate(40deg);
+}
+.nothing {
+  padding: var(--phone-space-5) var(--phone-space-3);
+}
+/* The keyboard leaves little, so only the search and what it finds. The clock is back when it's gone. */
+html.typing #modal.long {
+  top: 0;
+  z-index: 9;
+  padding: calc(var(--phone-space-3) + env(safe-area-inset-top)) var(--phone-space-3) 0;
+}
+#modal.long.low {
+  padding-top: var(--phone-space-3);
+  padding-bottom: var(--phone-space-3);
+}
+.low .sheet.long > h1,
+.low .sheet.long > h1 + p,
+.low .sheet.long > button {
+  display: none; /* its Done is next to the search */
+}
+.low .sheet.long {
+  padding: var(--phone-space-2) var(--phone-space-4) 0;
+}
+.low .sheet.long > .rows {
+  margin-bottom: 0;
+}
+.low .enough {
+  display: block;
+}
+.sheet.long .extra button {
+  min-height: var(--phone-touch);
+  padding: var(--phone-space-3);
+  margin: 0 0 var(--phone-space-2);
+}
+html.typing .extra {
+  display: none;
+}
 /* - 3 rounds + */
 .stepper {
   display: flex;
