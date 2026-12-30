@@ -368,6 +368,22 @@ for (const [many, right] of [
   say.POOLS.mindreader.items.delete(item.q);
   tl.pools = real;
 }
+// Comeback has them too, besides its own {P}: somebody who isn't writing, or Santa
+{
+  const PROMPTS = require('../games/comeback-prompts'),
+    all = PROMPTS.splice(0),
+    text = 'What {O} whispered to {P}',
+    { c, g } = fakeGame({ players: ['Ann', 'Bob', 'Cy', 'Di'], game: 'comeback', S: { used: {} } });
+  PROMPTS.push(text);
+  g.round = 1;
+  c.now = 1e6;
+  games.comeback.start(c);
+  games.comeback.tick(c);
+  assert.equal(g.phase, 'write');
+  for (const p of c.players) assert.match(english(games.comeback.phone(c, p)).title, /^What (Ann|Bob|Cy|Di) whispered to (Ann|Bob|Cy|Di)$/); // prettier-ignore
+  for (const m of g.matches) assert(m.people.O[0].name !== m.who);
+  PROMPTS.splice(0, 1, ...all);
+}
 const n = {};
 QS.forEach(q => {
   n[q.cat] = (n[q.cat] || 0) + 1;

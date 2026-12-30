@@ -72,6 +72,9 @@ textarea {
   box-sizing: border-box;
   line-height: 0;
 }
+.opt .face {
+  margin-right: 0.4em; /* somebody as an answer: their name is next to it */
+}
 .heart {
   display: inline-block;
   width: 1em;
