@@ -6,43 +6,60 @@ var stick = null;
 // follow: the center trails behind the thumb, so turning around takes a flick instead of a trip back across the pad. Without it, it stays
 // where the thumb came down until it's lifted. No game uses it now: people like a center that stays
 // full: any real push is full speed (otherwise a small push is slow)
-// dash, tall, hint: a dash button, a taller pad, and the words on it
+// tall, hint: a taller pad, and the words on it
+// button: {label}. A button beside it, for the other thumb: see besideForm. Without it the joystick has the whole width
 // Wherever the thumb lands is the center.
 var DEAD = 5; // pixels that don't count as a push
-function stickForm(m, s) {
+// The finger (or mouse) that came down on the joystick. It steers until it's lifted, wherever it goes, also when the page is drawn again
+// below it. id: which one. o: the center, on the page, or null: wherever it is when it moves next. sure: it has moved since the page was
+// drawn or put aside. If not, we may have missed it being lifted, so it doesn't steer until it moves, and another may take over.
+var thumb = null;
+function stickForm(m, s, v) {
   var padEl = el('div', 'stick pad'),
     base = el('div', 'base'),
     knob = el('div', 'knob'),
-    dash = el('button', 'dash', T('DASH!')),
-    id = null,
-    o, // the center, on the page
+    row = s.button && el('div', 'thumbs'),
     R = s.travel,
-    SHOWN = 60; // how far the knob moves on screen at full push
-  stick = { x: 0, y: 0, sent: '' };
+    SHOWN = 60, // how far the knob moves on screen at full push
+    wide = window.innerWidth;
+  stick = { x: 0, y: 0, sent: '', move: move, rest: rest };
+  if (thumb) thumb.sure = false;
   knob.style.background = s.color;
   put(base, knob);
   put(padEl, base, el('div', 'hint', s.hint));
-  put(m, padEl, s.dash ? dash : null);
-  if (s.tall) padEl.classList.add('tall');
+  if (s.tall && !row) padEl.classList.add('tall');
+  put(m, row ? put(row, padEl, besideForm(s.button, v.press)) : padEl);
   fitted(function () {
-    fitHeight(padEl, s.dash && dash);
+    // Turned on its side: where the center was means nothing now.
+    if (thumb && window.innerWidth !== wide) {
+      thumb.o = null;
+      rest();
+    }
+    wide = window.innerWidth;
+    fitHeight(row || padEl);
+    if (row) keepButtons(row);
   });
-  noGestures(padEl);
-  noGestures(dash);
+  noGestures(row || padEl);
+  // The two boxes take all there is, but a host's buttons stay in view if that leaves enough.
+  function keepButtons(e) {
+    var less = e.offsetHeight - $('ctl').offsetHeight - GAP;
+    if ($('ctl').offsetHeight && less > 260) e.style.height = less + 'px';
+  }
   function showBase() {
     var r = padEl.getBoundingClientRect();
-    base.style.left = o[0] - r.left + 'px';
-    base.style.top = o[1] - r.top + 'px';
+    base.style.left = thumb.o[0] - r.left + 'px';
+    base.style.top = thumb.o[1] - r.top + 'px';
   }
   function move(e) {
-    var x = e.clientX - o[0],
-      y = e.clientY - o[1],
+    if (!thumb.sure) holdPointer(padEl, e);
+    thumb.sure = true;
+    if (!thumb.o) thumb.o = [e.clientX, e.clientY];
+    var x = e.clientX - thumb.o[0],
+      y = e.clientY - thumb.o[1],
       far = Math.sqrt(x * x + y * y),
       push = far < DEAD ? 0 : s.full ? 1 : Math.min(1, far / R);
-    if (s.follow && far > R) {
-      o = [e.clientX - (x / far) * R, e.clientY - (y / far) * R];
-      showBase();
-    }
+    if (s.follow && far > R) thumb.o = [e.clientX - (x / far) * R, e.clientY - (y / far) * R];
+    showBase();
     x = far ? (x / far) * push : 0;
     y = far ? (y / far) * push : 0;
     knob.style.transform = 'translate(' + x * SHOWN + 'px,' + y * SHOWN + 'px)';
@@ -50,33 +67,181 @@ function stickForm(m, s) {
     stick.y = Math.round(y * 100) / 100;
     sendStick();
   }
+  function rest() {
+    knob.style.transform = '';
+    stick.x = stick.y = 0;
+    sendStick(true);
+  }
   padEl.onpointerdown = function (e) {
-    if (id !== null) return;
-    id = e.pointerId;
-    holdPointer(padEl, e);
-    o = [e.clientX, e.clientY];
-    showBase();
+    if (e.button > 0) return;
+    if (thumb && thumb.sure && !e.isPrimary) return; // the first of all fingers: then the one we knew is gone
+    thumb = { id: e.pointerId, o: null, sure: false };
     move(e);
   };
-  padEl.onpointermove = function (e) {
-    if (e.pointerId === id) move(e);
-  };
-  padEl.onpointerup =
-    padEl.onpointercancel =
-    padEl.onlostpointercapture =
-      function (e) {
-        if (e.pointerId !== id) return;
-        id = null;
-        knob.style.transform = '';
-        stick.x = stick.y = 0;
-        sendStick(true);
-      };
-  dash.onpointerdown = function (e) {
-    e.preventDefault();
-    sendStick(true); // the dash goes the way we're pushing now
-    net.send({ t: 'j', d: 1 });
-  };
 }
+// On the window, and not on the joystick: that may be another one by the time the thumb moves or is lifted.
+(function () {
+  function rest() {
+    if (stick && stick.rest) stick.rest();
+  }
+  function lifted(e) {
+    if (!thumb || (e && e.pointerId !== thumb.id)) return;
+    thumb = null;
+    rest();
+  }
+  // Something else came up, such as a call. If the thumb is still there, it goes on when it moves.
+  function aside() {
+    if (!thumb) return;
+    thumb.sure = false;
+    rest();
+  }
+  function noneLeft(e) {
+    if (!e.touches.length) lifted();
+  }
+  window.addEventListener('pointermove', function (e) {
+    if (!thumb || e.pointerId !== thumb.id) return;
+    if (e.pointerType === 'mouse' && !e.buttons) return lifted(e); // let go outside the window
+    if (stick && stick.move) stick.move(e);
+  });
+  window.addEventListener('pointerup', lifted);
+  window.addEventListener('pointercancel', lifted);
+  document.addEventListener('touchend', noneLeft, true);
+  document.addEventListener('touchcancel', noneLeft, true);
+  window.addEventListener('blur', aside);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) aside();
+  });
+})();
+
+// The button beside the joystick. It sends {d: 1} the moment a finger comes down on it. b: {label}, which stays the same, or the page would
+// be drawn again. What changes is in the view's own press: {n: how often it has worked, secs: how long until it works again, off: it does
+// nothing now}, from lib.js. The phone starts the wait by itself: the press and the end of the wait take equally long to arrive, so that's
+// exactly right. If n doesn't go up, it hadn't worked after all.
+var beside = null, // the one on the page: {press, show}
+  hits = { n: null, from: 0, until: 0, pressed: 0, timer: null }; // pressed: when, while the server hasn't said that it worked
+function hum(ms) {
+  if (navigator.vibrate) navigator.vibrate(ms);
+}
+function besideForm(b, state) {
+  var e = el('button', 'second pad'),
+    fill = el('div', 'fill'),
+    up;
+  e.type = 'button';
+  put(e, fill, el('span', '', b.label), el('small', '', T('or the space bar')));
+  function mark(name, on) {
+    e.classList.toggle(name, on);
+  }
+  function again(name) {
+    mark(name, false);
+    void e.offsetWidth;
+    mark(name, true);
+  }
+  function paint() {
+    var now = Date.now(),
+      left = hits.until - now;
+    mark('waiting', left > 0);
+    mark('off', !!state.off);
+    fill.style.transition = 'none';
+    fill.style.transform = 'scaleY(' + (left > 0 ? (now - hits.from) / (hits.until - hits.from) : 1) + ')';
+    if (left <= 0) return;
+    void fill.offsetWidth;
+    fill.style.transition = 'transform ' + left + 'ms linear';
+    fill.style.transform = 'none';
+  }
+  function ready(quiet) {
+    clearTimeout(hits.timer);
+    hits.until = 0;
+    if (!beside) return;
+    beside.paint();
+    if (quiet || beside.off()) return;
+    beside.again('ready');
+    hum(12);
+  }
+  function wait(from) {
+    var now = Date.now(),
+      left = from + state.secs * 1000 - now;
+    clearTimeout(hits.timer);
+    hits.from = from;
+    hits.until = now + left;
+    if (left <= 0) return ready();
+    paint();
+    hits.timer = setTimeout(
+      function () {
+        // Nothing heard for a second: it didn't work, or the line is slow. Then the wait comes back when we do hear.
+        if (!hits.pressed || Date.now() >= hits.until - 30) return ready();
+        ready(true);
+      },
+      Math.min(left, hits.pressed ? 1000 : left)
+    );
+  }
+  function show(now) {
+    var was = hits.n;
+    state = now || { n: 0, secs: 0 };
+    hits.n = state.n;
+    if (was !== null && state.n > was) {
+      was = hits.pressed;
+      hits.pressed = 0;
+      wait(was && Date.now() - was < 3000 ? was : Date.now());
+    } else if (state.n < was) {
+      hits.pressed = 0; // a new round
+      ready(true);
+    } else paint();
+  }
+  function press() {
+    sendStick(true); // it goes the way we're pushing now
+    net.send({ t: 'j', d: 1 });
+    mark('down', true);
+    clearTimeout(up);
+    up = setTimeout(function () {
+      mark('down', false);
+    }, 160); // long enough to see
+    if (state.off || net.paused()) return;
+    if (Date.now() < hits.until) return again('no');
+    hum(25);
+    hits.pressed = Date.now();
+    wait(hits.pressed);
+  }
+  e.onpointerdown = function (ev) {
+    ev.preventDefault();
+    if (ev.button > 0) return;
+    holdPointer(e, ev);
+    press();
+  };
+  // Not from a finger or a mouse: Enter, or something that reads the page aloud
+  e.onclick = function (ev) {
+    if (!ev.detail) press();
+  };
+  beside = {
+    press: press,
+    show: show,
+    paint: paint,
+    again: again,
+    off: function () {
+      return state.off;
+    },
+  };
+  show(state);
+  return e;
+}
+function showPress(press) {
+  if (beside) beside.show(press);
+}
+// For who steers with a mouse. It wins from a button that was clicked before, or the space bar would press Skip ahead again.
+['keydown', 'keyup'].forEach(function (what) {
+  document.addEventListener(what, function (e) {
+    if (!beside || e.key !== ' ' || modal || menuOpen || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    e.preventDefault();
+    if (what === 'keydown' && !e.repeat) beside.press();
+  });
+});
+// For who would rather steer with their right thumb: a switch in the settings, for this phone only.
+function leftHanded(on) {
+  if (on !== undefined) store('lefty', on ? '1' : null);
+  on = store('lefty') === '1';
+  document.documentElement.classList.toggle('lefty', on);
+  return on;
+}
+leftHanded();
 
 var armed = 'rocket';
 

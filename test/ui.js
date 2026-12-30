@@ -110,9 +110,9 @@ browserTest(
         await p.touchscreen.tap(box.x + 40 + ((n++ * 37) % 250), box.y + 40 + ((n * 53) % 300));
       },
       '.stick': async (p, box) => {
-        const dash = await p.$('.dash');
+        const dash = await p.$('.second');
         if (dash) aboveFold(await dash.boundingBox(), 'the dash button');
-        await drag(p, [box.x + 150, box.y + 120], [box.x + 210, box.y + 120]);
+        await drag(p, [box.x + 80, box.y + 100], [box.x + 140, box.y + 100]);
         await sleep(150);
         const { g } = state();
         if (g && g.b && Object.values(g.b).some(b => b.ix === 1 && b.iy === 0)) did.steered = (did.steered || 0) + 1;

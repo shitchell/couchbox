@@ -157,7 +157,7 @@ function rules() {
     SOUNDS = [...names('tv-sounds.js', /^ {2}(\w+): \{/gm), ...names('tv-sounds.js', /^SOUNDS\.(\w+)/gm), 'silly'],
     BACKS = names('tv-field.js', /^ {2}(\w+): \['#/gm);
   const PHONE =
-      'title note news drawing picks map stick swipe tap sling poker input draw options buttons locate chips me score kick ctl page you settings shop colors horn bet favs cards'.split(
+      'title note news drawing picks map stick swipe tap sling poker input draw options buttons locate chips me score kick ctl page you settings shop colors horn bet favs cards press'.split(
         ' '
       ),
     BOARD =

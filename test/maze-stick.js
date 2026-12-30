@@ -40,7 +40,7 @@ browserTest(
     assert(swept().iy < -0.98, 'swept to the top but pointing ' + swept().ix + ', ' + swept().iy);
     await touch('touchEnd');
     // Follow the shortest route by thumb, using only the phone page.
-    assert(!(await phone.$('.dash')), 'no dash in the maze');
+    assert(!(await phone.$('.second')), 'no button in the maze');
     const M = require('../games/maze')._,
       s = await (await phone.$('.stick')).boundingBox(),
       o = [s.x + 150, s.y + 170];
