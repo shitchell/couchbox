@@ -246,7 +246,7 @@ and until `test/breathers.js` knows its phases and `test/bets.js` its rounds (se
 
 Wrap every text in `say()` (see Languages), and add its Taglish and Chinese to `games/lang/tl.js` and `zh.js`: `test/say.js` wants both.
 
-If it has questions, add the pool to `POOLS` in `say.js` and how long they may be to `LIMITS` in `test/content.js`, and choose them with `pick(c, list, key)` from `items.js` (`key` gives the text that identifies one;
+If it has questions, add the pool to `POOLS` in `games/pools.js`, with how long they may be, and choose them with `pick(c, list, key)` from `items.js` (`key` gives the text that identifies one;
 `topics` and `fromTopic` if players choose a category each round, `fromTopics` if they tick some before the game), and export `showing(c, player)`: the pool's
 texts that player can see right now, on the TV or their phone. The room records who saw what from that, so newcomers, people who left and secret prompts work
 out by themselves. `test/items.js` plays every game that has `showing`.

@@ -7,7 +7,7 @@ const css = require('../css'),
   { games } = require('../games'),
   { DEFAULTS } = require('../games/every-game'),
   { norm } = require('../games/lib'),
-  { POOLS } = require('../games/say'),
+  { POOLS, choices, misfit, questions } = require('../games/pools'),
   brains = require('../bots/brains');
 const publicFiles = fs.readdirSync(path.join(ROOT, 'public'));
 const file = f => fs.readFileSync(path.join(ROOT, 'public', f), 'utf8');
@@ -113,31 +113,15 @@ const labels = require('../games/labels'),
   LANGS = fs.readdirSync(path.join(ROOT, 'games/lang')).filter(l => /^[a-z]{2}$/.test(l));
 const blanks = s => (s.match(/____/g) || []).length,
   names = s => (s.match(/\{\w+\}/g) || []).join();
-// What each pool in games/say.js may contain. long: the most letters in a question. button: and in an answer, which has to fit
-// on a phone's button. Answers are all of an item's texts but the first, unless every one is a question of its own (all).
-const LIMITS = {
-  trivia: { long: 120, button: 32 },
-  mindreader: { long: 90, button: 44 },
-  fib: { long: 160, button: 30 },
-  oddone: { long: 90, all: true }, // either of the two can be the one everybody gets
-  comeback: { long: 100 },
-  doodle: { long: 55 },
-};
-assert.deepEqual(Object.keys(LIMITS).sort(), Object.keys(POOLS).sort(), 'every pool needs its limits here');
 const local = (where, country) => !where.length || where.includes(country),
   spoken = ({ only, not }, lang) => (!only.length || only.includes(lang)) && !not.includes(lang);
 assert.deepEqual(labels.wrong, [], 'labels nobody can read');
-for (const [name, { long, button = 0, all }] of Object.entries(LIMITS)) {
-  const { file: pool, key, texts: whole } = POOLS[name],
-    texts = x => (all ? whole(x) : whole(x).slice(0, 1)), // what may be asked, none of it twice
-    options = x => (all ? [] : whole(x).slice(1)), // the same number in every language, and all different
+for (const [name, { file: pool, key }] of Object.entries(POOLS)) {
+  const texts = x => questions(name, x), // what may be asked, none of it twice
+    options = x => choices(name, x), // the same number in every language, and all different
     items = require('../games/' + pool),
     byKey = new Map(items.map(x => [key(x), x]));
-  const fits = (x, q) => {
-    for (const t of texts(x)) assert(t === t.trim() && t.length <= long, pool + ' has one too long: ' + t);
-    for (const o of options(x)) assert(o && o === o.trim() && o.length <= button, pool + ' has a long answer: ' + o);
-    assert(new Set(options(x).map(norm)).size === options(x).length, pool + ' has the same answer twice in ' + q);
-  };
+  const fits = (x, q) => assert.equal(misfit(name, x), null, pool + ': ' + q);
   const once = list => {
     const seen = new Set();
     for (const t of list.flatMap(texts)) {
