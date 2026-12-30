@@ -1,0 +1,347 @@
+// Paper Army's sheet, on the TV and on phones: turns the list of what was drawn (g.ink in games/battle.js, which says what each item
+// is) into ink, and keeps the pieces, which stay on top because they move.
+var OLD_INK = '#3b3a4a'; // for crosses and boxes: nobody's own color
+
+// on(what, x, y): called when something happens that you should hear or see: 'poof', 'box', 'dash', 'down', 'coffee'
+function battleSheet(sizes, scale, on) {
+  return {
+    z: sizes,
+    B: inkBoard(sizes.w, sizes.h, scale),
+    on: on || function () {},
+    e: null, // which sheet this is: it starts over when somebody rubs something out
+    n: 0, // how many items we have
+    men: [], // {w, x, y, s: 1 boxed in, 2 gone, grown: 0 to 1}
+    who: [],
+    crossOut: null, // the place a piece has just left
+    shot: null, // the latest, which goes over the pieces
+    wet: 0, // how far the coffee is,
+    dry: 0, // and how much of that is on the paper already
+    given: {}, // whose lines have been here already, as they were drawn
+  };
+}
+// What the server says the sheet is now. New items draw themselves, unless this is the first we see of it.
+function battleNews(S, v) {
+  var first = S.e === null,
+    again = !first && (S.e !== v.e || v.ink.length < S.n),
+    i;
+  S.who = v.who;
+  if (again) {
+    inkClear(S.B);
+    S.n = 0;
+    S.men = [];
+    S.shot = S.crossOut = null;
+    S.wet = S.dry = 0;
+  }
+  S.e = v.e;
+  for (i = S.n; i < v.ink.length; i++) battleItem(S, v.ink[i]);
+  S.n = v.ink.length;
+  if (first || again) {
+    var on = S.on;
+    S.on = function () {};
+    inkFinish(S.B);
+    S.on = on;
+    S.shot = null;
+  }
+}
+function battleItem(S, t) {
+  var B = S.B,
+    z = S.z,
+    R = z.r,
+    kind = t[0],
+    who = S.who[t[1]],
+    color = who ? who.color : OLD_INK;
+  function man() {
+    return S.men[t[2]];
+  }
+  if (kind === 'l') {
+    inkLine(B, t.slice(2), { color: color, width: 6.5, smooth: true, speed: S.given[t[1]] ? 0 : 1500 });
+    if (S.given[t[1]])
+      inkWait(B, 0, null, function () {
+        delete S.given[t[1]];
+      });
+  }
+  if (kind === 'h') {
+    var all = 0;
+    t.slice(2).forEach(function (p) {
+      for (var i = 2; i < p.length; i += 2) all += Math.abs(p[i] - p[i - 2]) + Math.abs(p[i + 1] - p[i - 1]);
+    });
+    t.slice(2).forEach(function (p) {
+      inkLine(B, p, { color: color, width: 4.5, speed: Math.max(2600, all / 1.3) });
+    });
+  }
+  if (kind === 'p')
+    inkLine(B, t.slice(2), { color: paler(color), width: 3, smooth: true, speed: S.given[t[1]] ? 0 : 900 });
+  if (kind === 'c') {
+    S.men[t[2]] = { w: t[1], x: t[3], y: t[4], s: 0, grown: 0 };
+    inkWait(
+      B,
+      0.4,
+      function (part) {
+        man().grown = part;
+        var a = -1.5 + part * 6.6;
+        return { x: man().x + R * Math.cos(a), y: man().y + R * Math.sin(a), color: color, speed: 700 };
+      },
+      function () {
+        S.on('down', man().x, man().y);
+      }
+    );
+  }
+  if (kind === 'm')
+    inkWait(B, 0, null, function () {
+      paintMan(B.x, S, { w: t[1], x: t[3], y: t[4], s: 2, grown: 1 });
+      S.crossOut = [t[3], t[4]];
+    });
+  if (kind === 'd') {
+    var dx = t[5] - t[3],
+      dy = t[6] - t[4],
+      l = Math.sqrt(dx * dx + dy * dy) || 1,
+      gap = Math.min(11, l / 4);
+    inkWait(B, 0, null, function () {
+      S.shot = null;
+      S.on('dash', t[3], t[4]);
+    });
+    inkLine(B, [t[3] + (dx / l) * gap, t[4] + (dy / l) * gap, t[5] - (dx / l) * gap, t[6] - (dy / l) * gap], {
+      color: color,
+      width: 5.5,
+      speed: 420,
+    });
+    // The piece hops after the pen.
+    inkWait(
+      B,
+      0.13,
+      function (part) {
+        man().x = t[3] + dx * part;
+        man().y = t[4] + dy * part - Math.sin(part * 3.14) * 9;
+      },
+      function () {
+        if (S.crossOut) cross(S.crossOut[0], S.crossOut[1], color, true);
+        S.crossOut = null;
+      }
+    );
+  }
+  if (kind === 's') {
+    var o = { color: color, width: 5.5, smooth: true, steady: 0.5, flick: true, speed: 2300 },
+      path = inkPath(t.slice(2), o);
+    inkWait(B, 0, null, function () {
+      S.shot = { path: path, o: o, now: B.todo[0] };
+    });
+    inkLine(B, t.slice(2), o);
+  }
+  if (kind === 'x')
+    inkWait(B, 0, null, function () {
+      var m = man();
+      if (!m) return;
+      m.s = 2;
+      m.grown = 1;
+      paintMan(B.x, S, m); // it's part of the paper now
+      if (S.shot) inkPart(B.x, S.shot.path, S.shot.o, 0, S.shot.path.length);
+      S.on('poof', m.x, m.y);
+      smoke(m.x, m.y - R * 0.6);
+      cross(m.x, m.y, OLD_INK);
+    });
+  if (kind === 'b')
+    inkWait(B, 0, null, function () {
+      var m = man(),
+        r = R + 10;
+      if (!m) return;
+      S.on('box', m.x, m.y);
+      first([
+        [
+          [
+            m.x - r,
+            m.y - r,
+            m.x + r,
+            m.y - r + 2,
+            m.x + r - 1,
+            m.y + r,
+            m.x - r - 1,
+            m.y + r - 1,
+            m.x - r + 1,
+            m.y - r - 4,
+          ],
+          { color: OLD_INK, width: 5, speed: 900 },
+        ],
+      ]);
+      m.s = 1;
+    });
+  if (kind === 't') {
+    inkWait(
+      B,
+      1.3,
+      function (part) {
+        if (!part) return;
+        S.wet = t[2] + (t[3] - t[2]) * part;
+      },
+      function () {
+        S.wet = S.dry = t[3];
+        paintCoffee(B.x, S, t[2], t[3]);
+      }
+    );
+    S.on('coffee', 0, 0);
+  }
+  // Before whatever else is waiting: this belongs to what has just been drawn. What's called last goes first.
+  function first(lines) {
+    var rest = B.todo.splice(0);
+    lines.forEach(function (l) {
+      inkLine(B, l[0], l[1]);
+    });
+    B.todo = B.todo.concat(rest);
+  }
+  function cross(x, y, ink, light) {
+    var r = R * (light ? 0.8 : 1.15),
+      o = { color: ink, width: light ? 4.5 : 7, speed: light ? 1000 : 700 };
+    first([
+      [[x - r, y - r, x + r, y + r], o],
+      [[x + r, y - r, x - r, y + r], o],
+    ]);
+  }
+  // Three curls that rise from it
+  function smoke(x, y) {
+    var curls = [];
+    [-14, 6, 20].forEach(function (off, i) {
+      var p = [],
+        k,
+        a;
+      for (k = 0; k <= 14; k++) {
+        a = k * 0.75 + i;
+        p.push(x + off + Math.sin(a) * (3 + k * 0.7), y - 6 - k * (3.4 + i * 0.6) + Math.cos(a) * 3);
+      }
+      curls.push([p, { color: '#8b8a94', width: 3.2, smooth: true, speed: 900 }]);
+    });
+    first(curls);
+  }
+}
+// A color as a pencil would give it.
+function paler(color) {
+  var n = parseInt(color.slice(1), 16);
+  return (
+    'rgb(' +
+    [n >> 16, (n >> 8) & 255, n & 255]
+      .map(function (v) {
+        return Math.round(v * 0.55 + 235 * 0.45);
+      })
+      .join() +
+    ')'
+  );
+}
+
+// A player's icon in ink: their color, on nothing.
+var inkFaces = {};
+function paintInkFace(x, who, X, Y, size) {
+  var key = who.icon + who.color,
+    img = inkFaces[key];
+  if (!img) {
+    img = inkFaces[key] = new Image();
+    img.src =
+      'data:image/svg+xml;charset=utf-8,' +
+      encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="' +
+          who.color.replace(/[^#\w]/g, '') +
+          '">' +
+          (owns(AVATARS, who.icon) ? AVATARS[who.icon] : AVATARS.ghost).replace(/class="k"/g, 'fill="#fbf5e4"') +
+          '</svg>'
+      );
+  }
+  if (img.complete && img.width) x.drawImage(img, X - size / 2, Y - size / 2, size, size);
+  return img.complete;
+}
+// One piece: a circle in ink around the player's icon. Gone ones are faded, for under their cross. o: {mine: solid, so you find it,
+// lit: highlighted}
+function paintMan(x, S, m, o) {
+  var who = S.who[m.w],
+    R = S.z.r,
+    i,
+    a,
+    r,
+    done = m.grown == null ? 1 : m.grown;
+  if (!who || !done) return true;
+  o = o || {};
+  x.save();
+  if (o.lit) {
+    x.fillStyle = 'rgba(255,214,40,.55)'; // a highlighter
+    x.beginPath();
+    x.arc(m.x, m.y, R * 1.55, 0, 7);
+    x.fill();
+  }
+  if (m.s === 2) x.globalAlpha = 0.4;
+  else {
+    x.fillStyle = o.mine ? who.color : 'rgba(255,252,240,.72)';
+    x.globalAlpha = done;
+    x.beginPath();
+    x.arc(m.x, m.y, R, 0, 7);
+    x.fill();
+    x.globalAlpha = 1;
+  }
+  // Twice around, not quite on the same line, as people do
+  x.strokeStyle = o.mine ? OLD_INK : who.color;
+  x.lineWidth = 4.5;
+  x.lineCap = x.lineJoin = 'round';
+  x.beginPath();
+  for (i = 0; i <= 44 * done; i++) {
+    a = -1.5 + (i / 44) * 7.6;
+    r = R + 1.6 * inkWave(m.w * 13 + 5, i / 5);
+    x[i ? 'lineTo' : 'moveTo'](m.x + r * Math.cos(a), m.y + r * Math.sin(a));
+  }
+  x.stroke();
+  if (done > 0.6) {
+    if (o.mine) paintFace(x, who, m.x, m.y, R * 1.45);
+    else paintInkFace(x, who, m.x, m.y, R * 1.45);
+  }
+  x.restore();
+}
+// The edge of the coffee, m from the sides
+function coffeeEdge(x, S, m) {
+  var w = S.z.w,
+    h = S.z.h,
+    p = [],
+    i,
+    a,
+    b,
+    n = 120;
+  for (i = 0; i < n; i++) {
+    a = (i / n) * 4;
+    b = m + (m ? 13 * inkWave(77, i * 0.7) + 7 * inkWave(31, i * 1.9) : 0);
+    var t = a % 1,
+      W = w - 2 * m,
+      H = h - 2 * m;
+    p.push(a < 1 ? [m + W * t, b] : a < 2 ? [w - b, m + H * t] : a < 3 ? [w - m - W * t, h - b] : [b, h - m - H * t]);
+  }
+  p.forEach(function (q, i) {
+    x[i ? 'lineTo' : 'moveTo'](q[0], q[1]);
+  });
+  x.closePath();
+}
+function paintCoffee(x, S, from, to) {
+  x.save();
+  x.fillStyle = 'rgba(122,72,24,.42)';
+  x.beginPath();
+  if (from) coffeeEdge(x, S, from);
+  else x.rect(0, 0, S.z.w, S.z.h);
+  coffeeEdge(x, S, to);
+  x.fill('evenodd');
+  x.strokeStyle = 'rgba(92,48,12,.5)'; // coffee dries darkest at its edge
+  x.lineWidth = 5;
+  x.beginPath();
+  coffeeEdge(x, S, to);
+  x.stroke();
+  x.restore();
+}
+// Everything that isn't finished ink, over the sheet. x is in the sheet's units. o: {me: my place in who, lit: whose pieces are
+// highlighted, coffee: [now, next]}
+function paintOver(x, S, o) {
+  if (o.coffee && o.coffee[1] > S.wet && S.wet >= o.coffee[0]) {
+    x.save();
+    x.strokeStyle = 'rgba(122,72,24,.75)';
+    x.lineWidth = 4;
+    if (x.setLineDash) x.setLineDash([16, 16]);
+    x.beginPath();
+    coffeeEdge(x, S, o.coffee[1]);
+    x.stroke();
+    x.restore();
+  }
+  if (S.wet > S.dry) paintCoffee(x, S, S.dry, S.wet);
+  S.men.forEach(function (m) {
+    if (m && m.s < 2) paintMan(x, S, m, { mine: o.me === m.w, lit: o.lit === m.w });
+  });
+  if (S.shot && S.shot.now) inkPart(x, S.shot.path, S.shot.o, Math.ceil(S.z.r / 6), S.shot.now.i); // from its edge, or it hides the face
+}

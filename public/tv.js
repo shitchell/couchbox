@@ -482,12 +482,13 @@ function draw(v) {
   clearInterval(spin);
   arena = board = null;
   document.body.style.background = (v.big && v.big.color) || '';
-  $('chips').style.display = v.menu ? 'none' : ''; // the menu has its own place for them
+  $('chips').style.display = v.menu || v.art || v.deal ? 'none' : ''; // the menu has its own place for them, and pictures need the room
   $('kicker').textContent = v.kicker || '';
   clear($('foot'));
   if (v.foot) put($('foot'), el('span', '', v.foot.url), el('b', '', v.foot.code));
   m.className =
     (v.reveal ? 'reveal ' : '') + (v.drawing || v.lobby ? 'side ' : '') + (n > 6 ? 'many' : n === 2 ? 'duo' : '');
+  if (!v.deal) noCards();
   if (v.choose) {
     chooseRoom(v.choose, m);
     return;
@@ -506,6 +507,14 @@ function draw(v) {
   }
   if (v.arena) {
     openArena(v, m);
+    return;
+  }
+  if (v.deal) {
+    showCards(v, m);
+    return;
+  }
+  if (v.art) {
+    showArt(v, m);
     return;
   }
   if (v.lobby) {
@@ -657,12 +666,16 @@ var net = connect(openTv, function (msg) {
   if (msg.t !== 'view') return;
   var v = msg.v,
     c = v.chips,
+    hearts = v.hearts,
     chipsKey = JSON.stringify(c),
+    sheet = v.sheet, // changes with every stroke, and is drawn onto what's there (tv-battle.js)
     key,
     again = false;
   delete v.chips;
+  delete v.hearts;
   showBets(v.bets || 0);
   delete v.bets;
+  delete v.sheet;
   key = JSON.stringify(v);
   // Chips change constantly; redraw the rest only when it really changed so animations don't restart.
   if (key !== prev) {
@@ -680,6 +693,8 @@ var net = connect(openTv, function (msg) {
     } else if (v.big && v.big.sound) sound(v.big.sound);
     else tone(440, 0.12);
   }
+  if (hearts) giveHearts(hearts);
+  if (sheet && arena && arena.battle) battleTv(arena, sheet);
   if (again || chipsKey !== prevChips) chips(c, v.menu);
   prevChips = chipsKey;
   // Somebody new can start another row: then there's less room for the rest.

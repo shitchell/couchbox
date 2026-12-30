@@ -16,7 +16,7 @@ When a word has a plain everyday meaning and a Couchbox meaning, this is the Cou
 | **Breather** | A phase with nothing to do but look. The clock is hidden | The answer after a round, the scores in between |
 
 **"Game" can also mean Pin Drop or Snake Pit as such.** Usually it's obvious ("pick a game"). When it isn't, say **game type** for the kind of game
-and keep **game** for one play-through: "13 game types", "we played 9 games".
+and keep **game** for one play-through: "15 game types", "we played 9 games".
 
 ### What each game type calls its rounds
 
@@ -29,10 +29,14 @@ and keep **game** for one play-through: "13 game types", "we played 9 games".
 | Odd One Out | a round | 6 |
 | Bumper Brawl, Snake Pit | a round | 5 and 2 |
 | Lights Out | a maze | 3 |
+| Hay Hop | a ride | 3 |
+| Tractor Time | a harvest | 3. A new **field** comes up whenever everything has been harvested, so one can have several |
 | Blast Radius | a battle | 2, each made of turns |
+| Paper Army | a round | Every army has had one turn. One battle is the whole game, so there's nothing to bet on per round |
 | Points Poker | a hand | 6 or 12. Made of turns in Hold'em and Five-Card Draw; in blackjack everybody goes at once |
 | Doodle Bluff | a drawing | One per player |
 | Comeback | a round | 3. Rounds 1 and 2 are made of **matchups**: two people, one prompt (`matches` in code) |
+| Scribble Swap | a round | As many as there are players, or fewer. Everybody draws a **start**, and makes something out of somebody else's |
 | Doodle Telephone | a step | 5 steps build the **chains**, then we look at each chain |
 
 ## People
@@ -78,6 +82,14 @@ and keep **game** for one play-through: "13 game types", "we played 9 games".
 | **Decoy** | A wrong answer the game adds itself |
 | **Label** | Where a question makes sense: countries, or languages. Or that it's not for kids. Most have none |
 | **Fake** or **fib** | A wrong answer a player made up to fool the others |
+
+## Drawings
+
+| Word | Means |
+|---|---|
+| **Pad** | Where you draw on the phone |
+| **Start** | In Scribble Swap, the little something that somebody else drew. It stays visible in a color of its own |
+| **Turning the page** | A quarter turn of everything drawn so far |
 
 ## Languages
 

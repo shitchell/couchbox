@@ -278,4 +278,4 @@ function rank(drawing, titles, eyes = 1) {
     .sort((a, b) => b.fit - a.fit)
     .map(x => x.title);
 }
-module.exports = { draw, rank };
+module.exports = { draw, rank, strokes };

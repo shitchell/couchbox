@@ -250,12 +250,14 @@ Return these from `phone(c, player)`; each is drawn by the matching form in `pub
 | Field | What the player gets |
 |---|---|
 | `input` | A text box. `key` must be unique to the question, so drafts aren't mixed up |
-| `draw` | A drawing pad. Unsent text and drawings are sent automatically at zero: use `pastGrace` to wait for them |
+| `draw` | A drawing pad. Unsent text and drawings are sent automatically at zero: use `pastGrace` to wait for them. Options, all in `drawForm`: `start` (somebody else's lines underneath, which stay), `turns` (a button that turns the page; the answer has `turn`, in quarter turns), `plain` (one pen), and `save` (every so many seconds what's there arrives with `part: 1`, so nothing is lost when a phone goes off or the host skips) |
+| `pictures` | Drawings to pick one from with a tap |
+| `heart` | One very big heart to give |
 | `options`, `buttons` | Big buttons. Include something like `q: g.n` and check it, or a double tap can answer the next question |
 | `map` | A map to drop a pin on |
 | `stick` | A joystick. Each game sets its feel with `travel`, `follow`, `full` and `dash` (see `stickForm`): long and graded in Bumper Brawl, short and crisp in the maze |
 | `swipe` | A pad that sends one direction per swipe, as `input(c, player, {x, y})` with one of them 1 or -1 |
-| `tap` | One big button that fills everything above the bar, with a picture instead of words: `tap: { ...who(player), picture: 'turn' }`, with a name from `public/pictures.js`. It sends `input(c, player, {tap: 1})` the moment it's touched. A flat hand counts once, and a finger next to a resting hand counts too. Also check `m.tap`, as a phone that disconnects sends `{x: 0, y: 0}` |
+| `tap` | One big button that fills everything above the bar, with a picture instead of words: `tap: { ...who(player), picture: 'turn' }`, with a name from `public/pictures.js`. It sends `input(c, player, {tap: 1})` the moment it's touched. A flat hand counts once, and a finger next to a resting hand counts too. The phone answers by itself, with a movement of the picture, a pop and a buzz, as the server may be a quarter of a second away; so leave room for late presses too (`LATE` and `RESCUE` in `hop.js`). Also check `m.tap`, as a phone that disconnects sends `{x: 0, y: 0}` |
 | `sling` | The Blast Radius slingshot |
 | `silly` | A small child's big button. `screens.js` adds it by itself |
 | `poker` | Your cards and the table's. With `turn` or `draw` also poker's buttons; with `stake`, only a slider for a bet; `open` for cards that aren't secret |
@@ -278,6 +280,11 @@ None of these know about a game, and none need files or emoji.
 - **Sounds** (`public/tv-sounds.js`): `sound('boing')`, and `silly()` for a slapstick one that's never the same twice in a row. A new one is a line of notes in `SOUNDS`.
 - **Moving** (`public/tv-moving.js`): `between` and `glide` between two frames from the server, `burst` and `floatNote` for flying bits and numbers, `springy` for what pops up, `outlined` text.
 - **Rules for who can't read:** `exports.demo = 'name'`, and a `DEMOS.name` in the game's own file: a small moving picture above the rules.
+
+**Drawings on the TV:** `cardTable` in `public/tv-deal.js` lays out cards with any picture on them, with whose they are, and can flip, shuffle and deal them off the bottom edge, or give one to somebody.
+`public/tv-art.js` uses it for a view's `deal`, and plays back a drawing with its start for `art`. Put a drawing's numbers in a field called `drawing`, or `say.js` goes through all of them, and
+ask `drawing(d, most)` in `lib.js` for a smaller copy when many are on screen at once. Something that changes while a drawing is up, such as `hearts`, is taken out of the view before `tv.js` compares it, or the drawing starts over.
+
 
 ### Things that have bitten us
 

@@ -155,6 +155,8 @@ function textForm(m, i) {
   };
 }
 
+// d: {key, mono: only this color, start: {drawing}: what somebody else began, which stays and can't be undone, turns: with a button that
+// turns the page, plain: one pen, the one that starts are shown in, save: send what's there every so many seconds, as "part"}
 function drawForm(m, d) {
   var cv = el('canvas', 'pad'),
     box = el('div', 'drawing'),
@@ -162,11 +164,71 @@ function drawForm(m, d) {
     inks = el('div', 'inks'),
     list = draft('art', d.key) || [],
     ink = draft('ink', d.key) || 0,
-    cur = null;
+    turns = (d.turns && draft('turn', d.key)) || 0, // quarter turns so far. list is turned already
+    start = d.start && turned(d.start.drawing, turns),
+    cur = null,
+    moving = null, // the page is turning or arriving
+    saving = null;
   cv.width = cv.height = 800;
+  function paint() {
+    if (d.plain) strokes(cv, [], null, list);
+    else strokes(cv, list, null, start);
+  }
   function redraw() {
-    strokes(cv, list);
+    paint();
     draft('art', d.key, list);
+  }
+  function send(part) {
+    clearTimeout(saving);
+    saving = null;
+    act({ drawing: list, key: d.key, turn: turns || undefined, part: part });
+  }
+  // Something changed: soon the server has it too, in case the phone goes off or the host skips ahead.
+  function keep() {
+    if (d.save && !saving)
+      saving = setTimeout(function () {
+        saving = null;
+        if (document.body.contains(cv) && !(pad && pad.sent)) send(1);
+      }, d.save * 1000);
+  }
+  // Paints the page in between, k going from 0 to 1. Drawing on it ends that at once.
+  function glide(ms, between) {
+    var began = Date.now(),
+      mine = (moving = {});
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ms = 0;
+    (function step() {
+      var k = (Date.now() - began) / ms;
+      if (mine !== moving) return;
+      if (cur || !(k < 1) || !document.body.contains(cv)) {
+        moving = null;
+        paint();
+        return;
+      }
+      between(1 - (1 - k) * (1 - k));
+      requestAnimationFrame(step);
+    })();
+  }
+  function turnPage() {
+    var before = el('canvas'),
+      x = cv.getContext('2d');
+    if (cur) return;
+    paint(); // still turning from the last tap
+    before.width = before.height = 800;
+    before.getContext('2d').drawImage(cv, 0, 0);
+    list = turned(list, 1);
+    start = start && turned(start, 1);
+    turns = (turns + 1) % 4;
+    draft('art', d.key, list);
+    draft('turn', d.key, turns);
+    keep();
+    glide(280, function (k) {
+      x.fillStyle = '#fff';
+      x.fillRect(0, 0, 800, 800);
+      x.translate(400, 400);
+      x.rotate((k * Math.PI) / 2);
+      x.drawImage(before, -400, -400);
+      x.setTransform(1, 0, 0, 1, 0, 0);
+    });
   }
   function at(e) {
     var r = cv.getBoundingClientRect();
@@ -178,7 +240,7 @@ function drawForm(m, d) {
     holdPointer(cv, e);
     cur = { id: e.pointerId, s: { c: ink, p: at(e) } };
     list.push(cur.s);
-    strokes(cv, list);
+    paint();
   };
   cv.onpointermove = function (e) {
     if (!cur || e.pointerId !== cur.id) return;
@@ -188,22 +250,22 @@ function drawForm(m, d) {
       x = cv.getContext('2d');
     if (Math.abs(p[0] - s[n - 2]) + Math.abs(p[1] - s[n - 1]) < 4) return;
     s.push(p[0], p[1]);
-    x.beginPath();
-    x.moveTo(s[n - 2] * 0.8, s[n - 1] * 0.8);
-    x.lineTo(p[0] * 0.8, p[1] * 0.8);
-    x.stroke();
+    if (d.plain) return paint();
+    penLines(x, 0.8, [{ c: cur.s.c, p: s.slice(n - 2) }], 12);
+    if (start) startLines(x, 0.8, start); // it stays on top
   };
   cv.onpointerup = cv.onpointercancel = function (e) {
     if (cur && e.pointerId === cur.id) {
       cur = null;
       redraw();
+      keep();
     }
   };
   if (d.mono != null) {
     ink = d.mono;
     put(inks, el('p', '', T('Sabotaged! One color only.')));
     inks.style.color = INK[ink];
-  } else
+  } else if (!d.plain)
     INK.forEach(function (c, i) {
       var b = btn(i === ink ? 'on' : '', '', function () {
         ink = i;
@@ -214,17 +276,26 @@ function drawForm(m, d) {
       b.setAttribute('aria-label', T('Color {n}', { n: i + 1 }));
       put(inks, b);
     });
+  // With a picture on each, for whoever can't read yet.
+  function tool(cls, id, label, fn) {
+    var b = btn(cls, '', fn);
+    return put(b, icon(id), el('span', '', label));
+  }
   put(
     tools,
-    inks,
+    d.plain ? null : inks,
     put(
-      el('div', 'pair'),
-      btn('ghost', T('Undo'), function () {
+      el('div', 'pair' + (d.turns ? ' two' : '')),
+      tool('ghost', 'undo', T('Undo'), function () {
+        if (cur) return;
         list.pop();
+        moving = null;
         redraw();
+        keep();
       }),
-      btn('', T('Done!'), function () {
-        act({ drawing: list, key: d.key });
+      d.turns ? tool('ghost', 'turn', T('Turn'), turnPage) : null,
+      tool('finish', 'done', T('Done!'), function () {
+        send();
       })
     )
   );
@@ -233,10 +304,23 @@ function drawForm(m, d) {
     fitDrawing(box, cv, tools);
   });
   redraw();
+  if (start && !list.length && !turns)
+    // It has just left the TV at the bottom, so here it comes in at the top.
+    glide(550, function (k) {
+      var x = cv.getContext('2d');
+      x.fillStyle = '#fff';
+      x.fillRect(0, 0, 800, 800);
+      x.translate(400, 400 - 900 * (1 - k));
+      x.rotate((1 - k) * -2);
+      x.translate(-400, -400);
+      startGlow(x, 0.8, start);
+      startLines(x, 0.8, start);
+      x.setTransform(1, 0, 0, 1, 0, 0);
+    });
   pad = {
     sent: false,
     send: function () {
-      if (list.length) act({ drawing: list, key: d.key });
+      if (list.length || turns) send();
     },
   };
 }

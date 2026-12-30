@@ -237,6 +237,11 @@ WORDS.zh = {
   'Your points and history are safe. This page tries again by itself.': '你的积分和战绩都在。这个页面会自动重试。',
   'Try again': '重试',
 
+  // ---- play-draw.js, and the pad's button in play-forms.js
+  'Drawing {n}': '第 {n} 幅画',
+  'Give it a heart': '送一颗爱心',
+  Turn: '转一转',
+
   // ---- tv-arena.js, tv-blast.js
   EXIT: '出口',
   RIP: '安息',
@@ -258,4 +263,33 @@ WORDS.zh = {
   'with its own code': '有自己的房间码',
   'Sound is off: click, or press OK': '声音已关闭：点一下，或按 OK 键',
   PAUSED: '已暂停',
+
+  // ---- battle-sheet.js, tv-battle.js, play-battle.js: Paper Army
+  'Rub it out': '擦掉',
+  Move: '移动',
+  Fire: '开火',
+  Done: '完成',
+  'Move ({n})': '移动（{n}）',
+  'Draw {n} shapes with your finger': '用手指画 {n} 个图形',
+  'Draw a shape with your finger': '用手指画一个图形',
+  'Nice! Waiting for the others…': '不错！等等其他人…',
+  'You’re watching this one': '这局你先观战',
+  'Your army comes with the next round': '下一轮你的队伍就上场',
+  'Tap where a piece goes ({n} left)': '点一下放小兵的位置（还剩 {n} 个）',
+  'Tap where your piece goes': '点一下放小兵的位置',
+  '{name} places a piece': '{name}正在放小兵',
+  'Flick to fire!': '一划开火！',
+  'Flick to move, dash by dash': '划一下走一步',
+  'You’re out! Doodle something in pencil': '你出局了！用铅笔涂鸦吧',
+  '{name}’s turn': '轮到{name}',
+  'Straighter! One quick flick': '直一点！快速一划',
+  'Faster! Flick it like a pen': '快一点！像弹笔一样',
+  'Longer! Flick across the paper': '长一点！在纸上划过去',
+  'A closed shape is filled in.': '封闭的图形会涂满。',
+  'An open line is a wall.': '没封闭的线就是墙。',
+  'Red is too close to an enemy.': '红色区域离敌人太近。',
+  'Your pieces are the solid ones.': '实心的是你的小兵。',
+  'Stay away from the coffee!': '离咖啡远点！',
+  'Draw your battlefield! Everybody at once': '大家一起来画战场！',
+  'POOF!': '噗！',
 };

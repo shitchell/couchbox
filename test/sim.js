@@ -79,7 +79,8 @@ run(
         }
         await until(() => tv.v.party, game + ' finishes', 90000);
         assert(
-          ['maze', 'blast', 'poker', 'pin', 'snake'].includes(game) ||
+          ['maze', 'blast', 'poker', 'pin', 'snake', 'farm', 'hop'].includes(game) ||
+            (lazy && ps.length === 1 && game === 'scribble') ||
             (lazy && game === 'doodle') /* so few guesses that nobody scores 45% of the time */ ||
             tv.v.rows[0].score > 0,
           'nobody scored'
@@ -105,8 +106,19 @@ run(
             tv.frames > 50 && tv.views.filter(v => /wins the battle|standoff|survived/.test(v.title)).length === 2,
             'battles'
           );
+        } else if (game === 'battle') {
+          const { ink } = server.state().g || { ink: [] };
+          assert(
+            tv.views.some(v => v.sheet && v.sheet.do === 'turn') && tv.views.some(v => v.sheet && v.sheet.won),
+            'a battle, and who won'
+          );
+          assert(ink.some(x => x[0] === 's') && ink.some(x => x[0] === 'd'), 'shots and dashes');
         } else if (game === 'snake') {
           assert(tv.frames > 50 && tv.views.filter(v => / long!|empty pit/.test(v.title)).length === 2, 'snake rounds');
+        } else if (game === 'farm') {
+          assert(tv.frames > 50 && tv.views.filter(v => /silly scarecrows/.test(v.title)).length === 3, 'harvests');
+        } else if (game === 'hop') {
+          assert(tv.frames > 50 && tv.views.filter(v => /somersaults!$/.test(v.title)).length === 3, 'rides');
         } else if (game === 'poker') {
           assert(
             (lazy && ps.length === 1) /* blackjack, without a single bet */ ||
@@ -116,6 +128,17 @@ run(
           const b = server.state().players.map(p => p.bank);
           assert(b.every(x => x >= 0));
           console.log('     banks', b.join(' '));
+        } else if (game === 'scribble') {
+          const all = tv.views.filter(v => v.art);
+          assert(
+            tv.views.filter(v => v.deal && v.deal.step === 2).length >= 3 &&
+              (all.length >= 3 || (lazy && ps.length === 1)),
+            'cards and drawings'
+          );
+          assert(
+            all.every(v => v.art.start.drawing.length),
+            'made from nothing'
+          );
         } else if (game === 'pin') {
           const r = tv.views.filter(v => v.reveal);
           assert(

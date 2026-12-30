@@ -5,7 +5,10 @@ const brains = [
   require('./brawl'),
   require('./maze'),
   require('./snake'),
+  require('./farm'),
+  require('./hop'),
   require('./blast'),
+  require('./battle'),
   require('./poker'),
   require('./trivia'),
   require('./pin'),
@@ -14,6 +17,7 @@ const brains = [
   require('./comeback'),
   require('./telephone'),
   require('./oddone'),
+  require('./scribble'),
 ];
 module.exports = brains;
 // Who plays this game (an id, or null between games)? The first of these that recognizes a screen answers it.

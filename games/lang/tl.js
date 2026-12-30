@@ -660,6 +660,21 @@ module.exports = {
   'Too late for that one': 'Huli na para diyan',
   'You can’t get them right now': 'Hindi puwede sa kanya ngayon',
 
+  // ---- games/farm.js: Tractor Time
+  'One big button. Even for the smallest farmers': 'Isang malaking button. Kahit para sa pinakabatang farmer',
+  'Tap to turn right.': 'Mag-tap para kumanan.',
+  'Harvest everything, and roll over the scarecrows. They love it!':
+    'Anihin lahat, at sagasaan ang mga scarecrow. Gusto nila ’yon!',
+  'You harvested it all!': 'Naani n’yo lahat!',
+  '{n} bales of hay and {m} silly scarecrows!': '{n} bale ng dayami at {m} makulit na scarecrow!',
+
+  // ---- games/hop.js: Hay Hop
+  'One big button: jump over the hay': 'Isang malaking button: talunan ang dayami',
+  'Tap to jump over the hay.': 'Mag-tap para talunan ang dayami.',
+  'Somersaults don’t hurt a tractor!': 'Hindi nasasaktan ang tractor kahit mag-tumbling!',
+  'What a ride!': 'Ang saya ng biyahe!',
+  '{n} jumps and {m} somersaults!': '{n} talon at {m} tumbling!',
+
   // ---- games/snake.js: Snake Pit
   Chill: 'Chill',
   Fast: 'Mabilis',
@@ -681,6 +696,45 @@ module.exports = {
   'One more round!': 'Isang round pa!',
   'Crunch!': 'Bangga!',
   'You’ll be back in a moment.': 'Babalik ka rin maya-maya.',
+
+  // ---- games/scribble.js: Scribble Swap
+  '1 round': '1 round',
+  '2 rounds': '2 rounds',
+  '3 rounds': '3 rounds',
+  'A round per player': 'Isang round bawat player',
+  '1 minute': '1 minuto',
+  '2 minutes': '2 minuto',
+  '3 minutes': '3 minuto',
+  '5 minutes': '5 minuto',
+  'Deal at random': 'Random ang bigay',
+  'Take turns picking': 'Salitan sa pagpili',
+  'Turn each other’s scribbles into something else': 'Gawing ibang bagay ang guhit ng iba',
+  'Everybody draws a little something. Anything!': 'Lahat, mag-drawing ng kahit ano. Maliit lang!',
+  'Then you take turns picking one of the cards.': 'Tapos salitan kayong pipili ng card.',
+  'Then the cards are shuffled, and everybody gets somebody else’s.':
+    'Tapos babalasahin ang mga card, at gawa ng iba ang mapupunta sa inyo.',
+  'Turn the page, draw on it, and make it into something else.':
+    'Iikot ang papel, dagdagan ng drawing, at gawing ibang bagay.',
+  'We look at every one of them. Tap the heart if you like it!':
+    'Titingnan natin lahat. I-tap ang heart kung gusto n’yo!',
+  'This takes up to {n} minutes': 'Aabot ito nang hanggang {n} minuto',
+  'Draw something small. Anything!': 'Mag-drawing ng maliit. Kahit ano!',
+  'Somebody else will turn it into something': 'May ibang gagawa ng kung ano mula rito',
+  'What could these become?': 'Ano kaya ang magiging mga ’to?',
+  'Shuffling…': 'Binabalasa…',
+  'Everybody has one!': 'May card na ang lahat!',
+  '{name} gets this one': 'Kay {name} na ’to',
+  '{name} picks': 'Si {name} ang pipili',
+  'Make it into something else!': 'Gawin itong ibang bagay!',
+  'Turn the page around. Do you see something?': 'Iikot ang papel. May nakikita ba kayo?',
+  'Look what you made!': 'Tingnan n’yo ang mga gawa n’yo!',
+  '{name} made this': 'Gawa ito ni {name}',
+  '{who} drew the start': 'Si {who} ang nagsimula',
+  'Pick one!': 'Pumili ka ng isa!',
+  'You’re in the next round': 'Kasali ka na sa susunod na round',
+  'They’re drawing now': 'Nagdo-drawing pa sila',
+  'Draw some more': 'Mag-drawing pa',
+  'This one is yours!': 'Sa ’yo ’to!',
 
   // ---- games/telephone.js: Doodle Telephone
   'Write, draw, describe, disaster': 'Sulat, drawing, hula, sablay',
@@ -778,4 +832,38 @@ module.exports = {
   Holidays: 'Holidays',
   'Brave or Chicken?': 'Matapang o Duwag?',
   'If They Were a...': 'Kung Isa Siyang...',
+
+  // ---- games/battle.js: Paper Army
+  'Draw a battlefield, then flick your pen': 'Mag-drawing ng battlefield, tapos pitikin ang pen',
+  'Everybody draws on the same sheet. Closed shapes are filled in, and lines are walls.':
+    'Sabay-sabay mag-drawing sa iisang papel. Kinukulayan ang saradong shape, at pader ang mga linya.',
+  'Take turns placing your army. Then, each turn: move, fire, or both.':
+    'Salitan sa paglagay ng army. Tapos, sa bawat turn: gumalaw, tumira, o pareho.',
+  'Flick your phone like a pen. Through a piece: poof! Only its edge: boxed in, so it can’t move.':
+    'Pumitik sa phone na parang pen. Kapag tumagos sa piece: poof! Kapag gilid lang: nakakahon, kaya hindi na makagalaw.',
+  'The last army standing wins. Don’t wait too long, or the coffee gets you.':
+    'Panalo ang huling army na nakatayo. ’Wag masyadong magtagal, baka abutan kayo ng kape.',
+  '{n} pieces each': '{n} piece bawat isa',
+  '1 shape each': '1 shape bawat isa',
+  '2 shapes each': '2 shape bawat isa',
+  'That’s too small. Draw something bigger!': 'Ang liit niyan. Lakihan mo pa!',
+  'That’s too big. Leave room for the armies!': 'Ang laki niyan. Magtira ng space para sa mga army!',
+  'That would wall off a part of the sheet. Try it somewhere else!':
+    'Mapapaderan niyan ang isang parte ng papel. Sa iba mo subukan!',
+  'Not enough room there': 'Walang sapat na space diyan',
+  'That’s too close to somebody else': 'Masyadong malapit sa iba',
+  'The coffee got some!': 'May inabutan ang kape!',
+  'The coffee is spreading!': 'Kumakalat ang kape!',
+  '{name} got {n} at once!': 'Naka-{n} si {name} sa isang tira!',
+  '{name} got one of {who}’s!': 'Natamaan ni {name} ang isa kay {who}!',
+  'Just the edge: boxed in!': 'Gilid lang: nakakahon!',
+  'Stopped!': 'Naharang!',
+  'Missed!': 'Sablay!',
+  '{name} waits': 'Naghihintay si {name}',
+  'Something’s in the way': 'May nakaharang',
+  'Flick a bit faster': 'Bilisan mo pa ang pitik',
+  'It’s boxed in: it can only fire': 'Nakakahon ’yan: tumira lang ang kaya',
+  'The host is choosing the armies': 'Pinipili ng host ang mga army',
+  'How many pieces each?': 'Ilang piece bawat isa?',
+  'With many players everybody gets fewer.': 'Kapag maraming player, mas konti ang sa bawat isa.',
 };

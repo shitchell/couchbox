@@ -629,6 +629,21 @@ module.exports = {
   'Too late for that one': '这个来不及用了',
   'You can’t get them right now': '现在不能对TA下手',
 
+  // ---- games/farm.js: Tractor Time
+  'One big button. Even for the smallest farmers': '只有一个大按钮，再小的农夫也会玩',
+  'Tap to turn right.': '点一下，向右转。',
+  'Harvest everything, and roll over the scarecrows. They love it!':
+    '把庄稼全收完，还可以从稻草人身上开过去，它们可喜欢了！',
+  'You harvested it all!': '全都收完啦！',
+  '{n} bales of hay and {m} silly scarecrows!': '{n} 捆干草，{m} 个搞笑稻草人！',
+
+  // ---- games/hop.js: Hay Hop
+  'One big button: jump over the hay': '一个大按钮：跳过干草捆',
+  'Tap to jump over the hay.': '点一下，跳过干草捆。',
+  'Somersaults don’t hurt a tractor!': '翻个跟头，拖拉机也不疼！',
+  'What a ride!': '开得真过瘾！',
+  '{n} jumps and {m} somersaults!': '跳了 {n} 次，翻了 {m} 个跟头！',
+
   // ---- games/snake.js: Snake Pit
   Chill: '悠闲',
   Fast: '快速',
@@ -648,6 +663,42 @@ module.exports = {
   'One more round!': '再来一轮！',
   'Crunch!': '咔嚓！',
   'You’ll be back in a moment.': '你马上就复活。',
+
+  // ---- games/scribble.js: Scribble Swap
+  '1 round': '1 轮',
+  '2 rounds': '2 轮',
+  '3 rounds': '3 轮',
+  'A round per player': '每人一轮',
+  '1 minute': '1 分钟',
+  '2 minutes': '2 分钟',
+  '3 minutes': '3 分钟',
+  '5 minutes': '5 分钟',
+  'Deal at random': '随机发牌',
+  'Take turns picking': '轮流挑选',
+  'Turn each other’s scribbles into something else': '把别人的涂鸦变成别的东西',
+  'Everybody draws a little something. Anything!': '每人随便画一点小东西，画什么都行！',
+  'Then you take turns picking one of the cards.': '然后大家轮流挑一张卡片。',
+  'Then the cards are shuffled, and everybody gets somebody else’s.': '然后洗牌，每人拿到一张别人画的。',
+  'Turn the page, draw on it, and make it into something else.': '转一转纸，接着画，把它变成别的东西。',
+  'We look at every one of them. Tap the heart if you like it!': '最后一张一张看。喜欢就点爱心！',
+  'This takes up to {n} minutes': '最多要 {n} 分钟',
+  'Draw something small. Anything!': '画个小东西，什么都行！',
+  'Somebody else will turn it into something': '会有别人把它变成别的东西',
+  'What could these become?': '这些能变成什么呢？',
+  'Shuffling…': '洗牌中…',
+  'Everybody has one!': '每人都有一张了！',
+  '{name} gets this one': '这张归{name}',
+  '{name} picks': '{name}来挑',
+  'Make it into something else!': '把它变成别的东西！',
+  'Turn the page around. Do you see something?': '把纸转一转，看出什么了吗？',
+  'Look what you made!': '看看你们的作品！',
+  '{name} made this': '这是{name}的作品',
+  '{who} drew the start': '开头是{who}画的',
+  'Pick one!': '挑一张！',
+  'You’re in the next round': '下一轮就有你了',
+  'They’re drawing now': '他们正在画',
+  'Draw some more': '再画一会儿',
+  'This one is yours!': '这张是你的！',
 
   // ---- games/telephone.js: Doodle Telephone
   'Write, draw, describe, disaster': '写一写、画一画、猜一猜、全乱套',
@@ -739,4 +790,37 @@ module.exports = {
   Holidays: '节日',
   'Brave or Chicken?': '勇敢还是胆小？',
   'If They Were a...': '如果TA是……',
+
+  // ---- games/battle.js: Paper Army
+  'Draw a battlefield, then flick your pen': '画一个战场，然后弹笔开火',
+  'Everybody draws on the same sheet. Closed shapes are filled in, and lines are walls.':
+    '大家在同一张纸上画。封闭的图形会涂满，线条就是墙。',
+  'Take turns placing your army. Then, each turn: move, fire, or both.':
+    '轮流摆放自己的小兵。之后每回合：移动、开火，或者都来。',
+  'Flick your phone like a pen. Through a piece: poof! Only its edge: boxed in, so it can’t move.':
+    '在手机上像弹笔一样一划。穿过小兵：噗！只碰到边：被框住，动不了。',
+  'The last army standing wins. Don’t wait too long, or the coffee gets you.':
+    '最后剩下的队伍获胜。别拖太久，不然咖啡会漫过来。',
+  '{n} pieces each': '每人 {n} 个小兵',
+  '1 shape each': '每人 1 个图形',
+  '2 shapes each': '每人 2 个图形',
+  'That’s too small. Draw something bigger!': '太小了，画大一点！',
+  'That’s too big. Leave room for the armies!': '太大了，给小兵留点地方！',
+  'That would wall off a part of the sheet. Try it somewhere else!': '这样会把纸的一部分隔开，换个地方画吧！',
+  'Not enough room there': '那里地方不够',
+  'That’s too close to somebody else': '离别人太近了',
+  'The coffee got some!': '咖啡淹到小兵了！',
+  'The coffee is spreading!': '咖啡漫开了！',
+  '{name} got {n} at once!': '{name}一下干掉 {n} 个！',
+  '{name} got one of {who}’s!': '{name}干掉了{who}的一个小兵！',
+  'Just the edge: boxed in!': '只碰到边：框住了！',
+  'Stopped!': '被挡住了！',
+  'Missed!': '没打中！',
+  '{name} waits': '{name}按兵不动',
+  'Something’s in the way': '有东西挡着',
+  'Flick a bit faster': '再划快一点',
+  'It’s boxed in: it can only fire': '它被框住了，只能开火',
+  'The host is choosing the armies': '房主正在选队伍规模',
+  'How many pieces each?': '每人几个小兵？',
+  'With many players everybody gets fewer.': '人多的时候，每人会少一些。',
 };
