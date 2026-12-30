@@ -187,6 +187,7 @@ We only ask when a player hasn't said and the host hasn't either. `IP_LOOKUP` se
 - `npm test` runs everything (about 3 minutes, up to 20 at once and 7 of them in a browser); `npm test -- quick` skips the real browsers; `npm test -- sling poker` runs matches.
   Browser tests need a Chromium: Playwright's is found by itself, or set `CHROME`.
 - `npm run lint` and `npm run format`.
+- A test of one game's rules without a room: `fakeGame({ n: 3, game: 'maze' })` in `test/fake.js` gives a `c` with everything a real one has, and a clock and people to play with. `npm test -- fake` compares the two, so add to it whatever you add to `ctx()`. With a room, but without a server: `test/pretend-room.js`.
 - Saving a file in `games/`, or a folder in it, swaps the rules in place, and `public/` reloads every screen without losing drafts or scores. Other files need a
   restart, and so does a new player icon in `public/avatars.js`: phones offer it at once, but `room.js` reads the list when it starts and ignores a choice it doesn't know. If a save doesn't load, the old code keeps running and the log shows `!!`.
 - While people are playing, work in a second copy and move it over between games.
@@ -234,6 +235,8 @@ Copy a small one, such as `oddone.js`, and list it in `games/index.js`, and in t
 - `leave(c, player)` if walking out needs handling; `abort(c)` if ending early does, and `endNote(c)` if the host should know what that does
 - `needs(c)` if how many people it needs depends on something (without it, that's `min`), and `playsOut(c)` while it mustn't be ended for having too few, such as in the middle of a hand
 - `rulesNow(c)` if the rules depend on what was chosen before the game and a `when` on each (see The rules screen) isn't enough; `nobodyWon(c)` for the title if everybody can lose
+
+All that a game may have, and what goes for one that leaves it out, is in `games/every-game.js`. The rest of the code just asks `c.game`, without looking whether it's there.
 
 `c` is described in `ctx()` in `room.js`. Wait for `c.here`, not `c.players`, or people who left hold everyone up, and put only them on a field. Never use anything from `action` as a key or
 number unchecked: see `valid` and `stick` in `lib.js`. `award` gives points and `note` records how two players did with each other, for their history.
