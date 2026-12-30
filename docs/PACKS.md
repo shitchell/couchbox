@@ -113,10 +113,11 @@ PAINTERS.crab = {
 };
 ```
 
-- `tv*.js` is loaded by the TV, `play*.js` by phones (`CONTROLS.dig = { form: ... }`), any other `.js` by both. That happens when a game of the pack begins, while the rules are up.
+- `tv*.js` is loaded by the TV, `play*.js` by phones (`CONTROLS.dig = { form: ... }`), any other `.js` by both. The same goes for styles, `tv*.css` and `play*.css`. That happens when a game of the pack begins, while the rules are up.
 - They can use everything that our own scripts in `public/` have, such as `el`, `put`, `T`, `stamp` and `burst`. What's in yours is yours alone: two packs can both have a `prep`. Only what you put into `PAINTERS`, `SCREENS`, `DEMOS` or `CONTROLS` is seen by others.
-- The TV may be from 2017: no `const`, no `=>`. The check says so.
-- Colors such as `var(--accent)` work in a script too.
+- The TV may be from 2017: no `const`, no `=>`. The check says so. In styles no `gap`, `grid` or `clamp()`.
+- Styles are for the whole page, so name them after your game: `.crab-pit`, not `.pit`.
+- Colors and sizes such as `var(--accent)` are in `public/vars.css`, and work in a script too.
 - Texts are `T('Dig!')`, and their translations go in `public/lang-tl.js`: `addWords('tl', { 'Dig!': 'Hukay!' });`
 - Save it while the game is on, and the TV draws on with the new one.
 - No folders inside `public/`.

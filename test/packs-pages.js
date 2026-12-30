@@ -45,6 +45,7 @@ function form(m, v) {
 }
 CONTROLS.lily = { form: form };
 `;
+const CSS = color => `.raft { color: var(${color}); letter-spacing: 5px; }`;
 const GAME = `const deep = require('../lib/deep');
 module.exports = ({ say, enter, breathe, late }) => ({
   name: 'Toad Pond', min: 1, shot: true, demo: 'pond', icon: '<path d="M1 1h9"/>',
@@ -66,6 +67,8 @@ write(
 );
 write('pond/public/tv-pond.js', TV_JS('#00ff00'));
 write('pond/public/play-pond.js', PLAY_JS('one'));
+write('pond/public/tv-pond.css', CSS('--accent'));
+write('pond/public/play-pond.css', '.splash { letter-spacing: 7px; }');
 write('pond/public/lang-tl.js', "addWords('tl', { 'Jump in!': 'Talon!' });");
 fs.copyFileSync(path.join(ROOT, 'packs/playground/public/shot-tag.jpg'), path.join(dir, 'pond/public/shot-toad.jpg'));
 write('secret.js', 'secret');
@@ -87,10 +90,16 @@ fs.mkdirSync(path.join(dir, 'pond/public/more'));
 {
   const check = () =>
     spawnSync('node', ['check-packs.js', path.join(dir, 'pond')], { cwd: ROOT, encoding: 'utf8' }).stdout;
-  assert.match(check(), /for the TV and phones: lang-tl.js, play-pond.js, shot-toad.jpg, tv-pond.js\n[^]*READY\.$/m);
+  assert.match(
+    check(),
+    /for the TV and phones: lang-tl.js, play-pond.css, play-pond.js, shot-toad.jpg, tv-pond.css, tv-pond.js\n[^]*READY\.$/m
+  );
   write('pond/public/tv-new.js', 'const x = 1;');
   assert.match(check(), /NOT READY:\n- .*tv-new.js is too modern for an old TV/);
   fs.rmSync(path.join(dir, 'pond/public/tv-new.js'));
+  write('pond/public/tv-new.css', '.pond { display: flex; gap: 1vw; color: var(--accent); }');
+  assert.match(check(), /NOT READY:\n- .*tv-new.css is too modern for an old TV: gap:/);
+  fs.rmSync(path.join(dir, 'pond/public/tv-new.css'));
 }
 
 const ask = (server, where) =>
@@ -185,9 +194,19 @@ browserTest(
     await soon('the raft', async () => (await raft(tv)) === '#0000ff raft 1');
     assert.equal(await chips(), 'none');
     await soon('it to hear what moves', () => tv.evaluate(() => window.rafting === '#0000fftrue'));
+    const look = page => page.$eval('.raft', e => [getComputedStyle(e).color, getComputedStyle(e).letterSpacing]),
+      color1 = await look(tv);
+    assert.deepEqual([color1[0] === 'rgb(0, 0, 0)', color1[1]], [false, '5px'], 'its styles');
+    assert.equal(await phone.$eval('.splash', e => getComputedStyle(e).letterSpacing), '7px');
     await send({ t: 'act', a: { raft: 2 } });
     await soon('the change', async () => (await raft(tv)) === '#0000ff raft 2');
     assert.equal(await sunk(), '', 'it’s still the same one');
+    write('pond/public/tv-pond.css', CSS('--page'));
+    await soon('new styles', async () => (await look(tv))[0] !== color1[0]);
+    assert.equal(await tv.evaluate(() => document.querySelectorAll('link[href*="tv-pond.css"]').length), 1, 'the old ones are gone'); // prettier-ignore
+    // Everything of the pack has a new address then, so the script came again too
+    await soon('the raft of the new version', async () => (await sunk()) === '#0000ff');
+    await tv.evaluate(() => (window.sunk = []));
     write('pond/public/tv-pond.js', TV_JS('#ff0000'));
     await soon('the new raft', async () => (await raft(tv)) === '#ff0000 raft 2');
     assert.equal(await sunk(), '#0000ff', 'the old one had to clean up');

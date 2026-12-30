@@ -36,7 +36,8 @@ console.log = (...a) =>
         .replace(/^!! packs: |^packs: |^!! /, '')
     )
   ); // the first is the time
-const packs = require('./packs'),
+const css = require('./css'),
+  packs = require('./packs'),
   { explain } = require('./needs'),
   { version } = require('./package.json'),
   { games, labels, options, optionsCheck, say } = require('./games'),
@@ -109,6 +110,12 @@ if (pack.pages) {
     } catch (e) {
       todo.push(path.join(files, 'public', f) + ' is too modern for an old TV, or has a mistake: ' + e.message);
     }
+  const vars = css.read(fs.readFileSync(path.join(__dirname, 'public/vars.css'), 'utf8'), () => {});
+  for (const f of pack.pages.files.filter(f => f.endsWith('.css') && !f.startsWith('play'))) {
+    const text = fs.readFileSync(path.join(files, 'public', f), 'utf8'),
+      [what] = css.MODERN.exec(css.fill(text, vars, () => {})) || [];
+    if (what) todo.push(path.join(files, 'public', f) + ' is too modern for an old TV: ' + what);
+  }
 }
 // What the log says about this one, by its folder or its games
 const its = [...pack.games, ...packs.gameFiles(id)],
