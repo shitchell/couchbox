@@ -62,6 +62,7 @@ function battleTv(A, v) {
   P.v = v;
   P.still = P.rings = false;
   $('kicker').textContent = battleTitle(v);
+  $('kicker').classList.toggle('long', $('kicker').offsetWidth > innerWidth * 0.28);
 }
 function battleTitle(v) {
   var name = v.turn >= 0 ? v.who[v.turn].name : '';
