@@ -127,6 +127,8 @@ const jobs = [
           'longer',
           'scribble-ui',
           'options-ui',
+          'list-ui',
+          'settings-ui',
         ].map(t => job('touch ' + t, [t], {}, true)),
       ]),
 ].filter(j => quick || !words.length || words.some(w => j.name.includes(w)));
