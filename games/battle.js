@@ -28,7 +28,7 @@ const R = 28, // a piece
   DRAW = 50, // seconds
   PLACE = 12,
   TURN = 20,
-  CALM = 5, // rounds before the coffee
+  CALM = 5, // rounds before the coffee, or two more than the pieces in an army if that's more
   SPILL = 85, // how much further it comes each round
   LATE = 3, // the last round somebody new can still bring an army
   DOODLES = 5,
@@ -48,6 +48,7 @@ exports.rules = [
   say('Flick your phone like a pen. Through a piece: poof! Only its edge: boxed in, so it can’t move.'),
   say('The last army standing wins. Don’t wait too long, or the coffee gets you.'),
 ];
+const calm = g => Math.max(CALM, g.size + 2);
 const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(Math.random() * 6.283);
 
 exports.start = c => setup.open(c, 'battle', OPTIONS, DEFAULTS);
@@ -77,7 +78,7 @@ const men = (g, id) => g.men.filter(m => g.who[m.w] === id && m.s < 2),
 function begin(c) {
   const g = c.g;
   Object.assign(g, { who: [], ink: [], men: [], left: {}, doodles: {}, gain: {}, ev: [], late: [] });
-  Object.assign(g, { e: 0, seq: 1, round: 0, turns: [], t: null, coffee: 0, winners: null, said: null, owed: [] });
+  Object.assign(g, { e: 0, n: 1, round: 0, turns: [], t: null, coffee: 0, winners: null, said: null, owed: [] });
   g.size = armySize(g, c.here.length);
   g.shapes = shapesEach(g, c.here.length);
   c.here.forEach(p => enlist(g, p.id));
@@ -166,7 +167,7 @@ function placing(c, ids) {
 }
 function nextPlace(c) {
   const g = c.g;
-  g.seq++;
+  g.n++;
   if (!g.turns.length) return look(c, 1.5);
   enter(c, 'place', PLACE);
 }
@@ -216,7 +217,7 @@ function look(c, secs) {
 function nextTurn(c) {
   const g = c.g;
   if (armies(g).length < 2 && !g.late.length) return over(c);
-  g.seq++;
+  g.n++;
   g.said = null;
   if (!g.order) g.order = g.who.slice();
   for (;;) {
@@ -225,7 +226,8 @@ function nextTurn(c) {
     } else g.at++;
     const id = g.order[g.at];
     if (id && men(g, id).length) {
-      g.t = { id, left: DASHES, shot: false, mover: null };
+      // Going first is worth something, so that turn is only half a one: a move or a shot.
+      g.t = { id, left: DASHES, shot: false, mover: null, half: g.round === 1 && g.at === 0 };
       return enter(c, 'turn', TURN);
     }
   }
@@ -241,7 +243,7 @@ function newRound(c) {
   }
   g.round++;
   g.at = -1;
-  if (g.round > CALM && spill(c)) return true;
+  if (g.round > calm(g) && spill(c)) return true;
   g.at = 0;
   return false;
 }
@@ -285,14 +287,14 @@ function poof(c, m, by) {
   for (const other of armies(g)) owe(g, other, POINTS.outlast);
 }
 const endTurn = (c, secs) => {
-  c.g.seq++;
+  c.g.n++;
   look(c, secs);
 };
 // Is there anything left to do in this turn?
 function goOn(c, secs) {
   const g = c.g,
     { t } = g,
-    canMove = t.mover === null ? men(g, t.id).some(m => !m.s) : t.left > 0 && !t.shot;
+    canMove = t.left > 0 && men(g, t.id).some(m => !m.s && (t.mover === null || g.men[t.mover] === m));
   if (armies(g).length < 2 && !g.late.length) endTurn(c, secs);
   else if (t.shot && !canMove) endTurn(c, secs);
 }
@@ -393,7 +395,7 @@ exports.action = (c, p, a) => {
     return;
   }
   if (a.pencil) return doodle(g, p, a.pencil);
-  if (a.k !== g.seq || current(g) !== p.id) return;
+  if (a.k !== g.n || current(g) !== p.id) return;
   const w = g.who.indexOf(p.id);
   if (g.phase === 'place') {
     const [x, y] = Array.isArray(a.at) ? a.at : [];
@@ -417,14 +419,16 @@ exports.action = (c, p, a) => {
   if (a.fire) {
     if (t.shot) return;
     t.shot = true;
+    if (t.mover !== null || t.half) t.left = 0; // a move is made in one go, before or after the shot
     return goOn(c, shoot(c, m, f.a, f.v));
   }
   if (m.s) return say('It’s boxed in: it can only fire');
-  if (!t.left || (t.mover !== null && (t.shot || t.mover !== f.m))) return;
+  if (!t.left || (t.mover !== null && t.mover !== f.m)) return;
   const no = dash(g, m, f.a);
   if (no) return no;
   t.mover = f.m;
   t.left--;
+  if (t.half) t.shot = true;
   goOn(c, 0.8);
 };
 // What somebody is drawing right now, for the TVs only. It isn't kept: the finished line comes as an action.
@@ -493,7 +497,7 @@ function over(c, winners = armies(c.g)) {
       : winners.length
         ? say('{names} tie!', { names: winners.map(id => c.byId(id).name).join(' & ') })
         : say('Nobody survived!');
-  g.seq++;
+  g.n++;
   breathe(c, 'reveal', 5, true);
 }
 exports.leave = (c, p) => {
@@ -516,17 +520,17 @@ function sheetFor(c, p) {
     w = p ? g.who.indexOf(p.id) : -1,
     v = {
       e: g.e,
-      k: g.seq,
+      k: g.n,
       ink: g.ink,
       who: g.who.map(x => who(c.byId(x))),
       do: g.phase,
       turn: id ? g.who.indexOf(id) : -1,
-      coffee: g.round >= CALM ? [g.coffee, g.coffee + SPILL] : [0, 0],
+      coffee: g.round >= calm(g) ? [g.coffee, g.coffee + SPILL] : [0, 0],
       said: g.said,
       round: g.round,
       won: g.winners ? g.winners.map(x => g.who.indexOf(x)) : null,
     };
-  if (g.phase === 'turn') Object.assign(v, { left: g.t.left, shot: g.t.shot, mover: g.t.mover });
+  if (g.phase === 'turn') Object.assign(v, { left: g.t.left, shot: g.t.shot, mover: g.t.mover, half: g.t.half });
   if (g.phase === 'place') Object.assign(v, { near: g.near, todo: g.turns.filter(x => x === id).length });
   if (!p) return v;
   return {
@@ -571,4 +575,4 @@ exports.phone = (c, p) => {
         };
   return { paper: sizes, sheet: sheetFor(c, p) };
 };
-exports._ = { R, DASH, DASHES, SHOT, FLICK, CALM, SPILL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere }; // prettier-ignore
+exports._ = { R, DASH, DASHES, SHOT, FLICK, calm, SPILL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere }; // prettier-ignore

@@ -84,6 +84,7 @@ const jobs = [
           'swipe',
           'redraw',
           'sling',
+          'flick',
           'poker-ui',
           'blackjack-ui',
           'extras-ui',

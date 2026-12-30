@@ -432,6 +432,7 @@ browserTest(
       ['blast', 'aim', '.sling'],
       ['maze', 'run', '.stick'],
       ['snake', 'play', '.swipe'],
+      ['battle', 'turn', '.paper'],
       ['poker', 'bet', '.mycards'],
       ['poker', 'stake', '[type=range]', 'blackjack'],
       ['poker', 'play', '.mycards', 'blackjack'],

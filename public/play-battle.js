@@ -16,7 +16,7 @@ function sheetAsks(v) {
 function paperForm(m, z, first) {
   var cv = el('canvas', 'pad paper'),
     line = el('p', 'paperline'),
-    row = el('div', 'pair guns'),
+    row = el('div', 'pair guns pens'),
     x = cv.getContext('2d'),
     dpr = Math.min(2, window.devicePixelRatio || 1),
     S = battleSheet(z, 1, heard),
@@ -46,7 +46,7 @@ function paperForm(m, z, first) {
     done = btn('ghost', T('Done'), function () {
       act({ done: 1, k: v.k });
     });
-  put(m, line, cv, put(row, rub, move, fire, done));
+  put(m, line, cv, row);
   sheetForm = { cv: cv, news: news };
 
   function heard(what) {
@@ -63,7 +63,7 @@ function paperForm(m, z, first) {
   }
   function canMove(i) {
     var man = S.men[i];
-    return v.left > 0 && !!man && !man.s && (v.mover === null || (v.mover === i && !v.shot));
+    return v.left > 0 && !!man && !man.s && (v.mover === null || v.mover === i);
   }
   function news(now) {
     var before = v && v.ink.length;
@@ -103,9 +103,6 @@ function paperForm(m, z, first) {
     words();
     paint();
   }
-  function show(b, on) {
-    b.style.display = on ? '' : 'none';
-  }
   function words() {
     var mineNow = myTurn(v),
       name = v.turn >= 0 ? v.who[v.turn].name : '',
@@ -127,18 +124,18 @@ function paperForm(m, z, first) {
           ? T('Tap where a piece goes ({n} left)', { n: v.todo })
           : T('Tap where your piece goes')
         : T('{name} places a piece', { name: name });
+    else if (flicking && v.half && !said && !v.shot) text = T('Very first turn: fire, or only move');
     else if (flicking) text = said || (mode === 'fire' ? T('Flick to fire!') : T('Flick to move, dash by dash'));
     else if (v.doodles) text = T('You’re out! Doodle something in pencil');
     else text = v.said || (name ? T('{name}’s turn', { name: name }) : T('Get ready'));
     line.textContent = text;
     line.className = 'paperline' + (sheetAsks(v) ? ' on' : '');
-    show(rub, v.do === 'draw' && v.drawn > 0);
-    show(move, flicking);
-    show(fire, flicking);
-    show(done, flicking);
-    row.style.visibility = flicking || (v.do === 'draw' && v.drawn > 0) ? '' : 'hidden';
-    if (!flicking && v.do !== 'draw') show(done, true); // it keeps its place, so the sheet doesn't jump
-    if (v.do === 'draw' && !v.drawn) show(done, true);
+    var buttons = flicking ? [move, fire, done] : v.do === 'draw' && v.drawn ? [rub] : [];
+    clear(row);
+    (buttons.length ? buttons : [done]).forEach(function (b) {
+      put(row, b);
+    });
+    row.style.visibility = buttons.length ? '' : 'hidden'; // it keeps its place, so the sheet doesn't jump
     if (!flicking) return;
     move.textContent = T('Move ({n})', { n: v.left });
     move.className = 'ghost' + (mode === 'dash' ? ' on' : '');

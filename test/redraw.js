@@ -224,6 +224,7 @@ browserTest(
             ['input', 'textarea'],
             ['map', 'canvas.map'],
             ['sling', 'canvas.sling'],
+            ['paper', 'canvas.paper'],
           ]) {
             if (!v[k]) continue;
             now[k] = { json: JSON.stringify(v[k]), e: document.querySelector(q) };
@@ -240,7 +241,7 @@ browserTest(
       for (const k in counts) held[k] = (held[k] || 0) + counts[k];
     }
     console.log('updates with the same control up:', JSON.stringify(held));
-    assert(held.stick > 20 && held.swipe > 5, 'too few updates to say anything'); // how many of the others is up to chance
+    assert(held.stick > 20 && held.swipe > 5 && held.paper > 20, 'too few updates to say anything'); // how many of the others is up to chance
     assert.deepEqual([...new Set(problems)], []);
   },
   { secs: 100 }

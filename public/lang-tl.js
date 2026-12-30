@@ -278,4 +278,5 @@ WORDS.tl = {
   'Stay away from the coffee!': 'Umiwas sa kape!',
   'Draw your battlefield! Everybody at once': 'I-drawing ang battlefield! Sabay-sabay',
   'POOF!': 'POOF!',
+  'Very first turn: fire, or only move': 'Unang-unang turn: tumira, o gumalaw lang',
 };
