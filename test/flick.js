@@ -13,6 +13,7 @@ browserTest(
     await phone.tap('.switch:has-text("Whole map on phones")'); // off by default, and we tap on it
     await until(() => state().g.opt.map === true, 'the map');
     await phone.tap('text=Let’s go!');
+    await sleep(800); // sooner after the last tap it would count as a double one
     await phone.tap('text=Skip ahead');
     await phone.waitForSelector('.paper', { timeout: 9000 });
     const touch = await toucher(phone),
