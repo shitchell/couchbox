@@ -4,6 +4,8 @@ var prevDone = 0;
 var prevChips = '';
 var chipsHeight = 0; // when everything was last made to fit
 var replay = null;
+var shownView = null; // the view that #main shows
+var lacks = false; // ...without its picture, as the script for that isn't here yet
 var lastSec = null;
 
 // Capitals and digits sit in the middle of their line in some fonts and sizes but not in others, and the TV has its own font.
@@ -505,6 +507,8 @@ function draw(v) {
   clearInterval(replay);
   clearInterval(spin);
   arena = board = null;
+  shownView = v;
+  lacks = !!v.arena && !painterOf(v);
   $('chips').style.display = v.menu || v.deal || v.field ? 'none' : ''; // the menu has its own place for them, and pictures need the room
   $('kicker').textContent = v.kicker || '';
   clear($('foot'));
@@ -530,6 +534,10 @@ function draw(v) {
   }
   if (v.map || v.photo) {
     place(v, m);
+    return;
+  }
+  if (lacks) {
+    put(m, el('div', 'note later', T('One moment…')));
     return;
   }
   if (v.arena) {
@@ -663,6 +671,14 @@ function sayShown(mark) {
     });
   });
 }
+// A game's scripts have come, or a new version of them (common.js): for what needs them now. The rules don't, so they stay as they are.
+function scriptsHere() {
+  if (!lacks && !arena) return;
+  kept = arena;
+  draw(shownView);
+  kept = null;
+  fit();
+}
 function relabel() {
   prev = '';
   kept = arena;
@@ -720,6 +736,8 @@ var net = connect(openTv, function (msg) {
   watchShots(v.snap, v.tame);
   delete v.snap;
   delete v.tame;
+  bring(v.scripts);
+  delete v.scripts;
   mark = v.mark;
   delete v.mark;
   key = JSON.stringify(v);

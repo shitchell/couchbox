@@ -43,6 +43,14 @@ async function skipTo(state, send, target, landed = () => {}) {
   }
 }
 
+// Where a game's own files are: in its pack, or here
+const homeOf = id =>
+  fs
+    .readdirSync(path.join(ROOT, 'packs'))
+    .map(p => path.join(ROOT, 'packs', p))
+    .find(dir => fs.existsSync(path.join(dir, 'games', id + '.js'))) || ROOT;
+const pictureOf = id => path.join(homeOf(id), 'public', 'shot-' + id + '.jpg');
+
 // A copy of the whole program, for tests that change files under a running server: every other test's server would notice too.
 function copyOfUs() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-copy-'));
@@ -359,11 +367,13 @@ module.exports = {
   choose,
   copyOfUs,
   findChrome,
+  homeOf,
   ipService,
   join,
   menu,
   MAP_DIR,
   PHONE,
+  pictureOf,
   ROOT,
   run,
   shot,

@@ -1,9 +1,7 @@
 // Hay Hop: presses when the next bale is near, and all of them are often too early or too late, so that a small child can win too.
-const { between, clock, gauss } = require('../moving');
 const TOUCH = 46, // from games/hop.js: half of WIDE
   AIM = 0.22; // seconds before touching
-module.exports = {
-  games: ['hop'],
+module.exports = ({ between, clock, gauss }) => ({
   steers: b => !!(b.v.tap && b.board.v && b.board.v.hop),
   steer(b) {
     const { f, at, v } = b.board,
@@ -28,4 +26,4 @@ module.exports = {
     m.done = true;
     return { tap: 1 };
   },
-};
+});

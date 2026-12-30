@@ -47,6 +47,22 @@ function burst(B, X, Y, n, o) {
     });
   }
 }
+// For when something is won: squares in all colors that come down from the top.
+function confetti(B) {
+  var i;
+  for (i = 0; i < 70; i++)
+    addBit(B, {
+      x: Math.random() * 960,
+      y: -20 - Math.random() * 160,
+      vx: (Math.random() - 0.5) * 60,
+      vy: 130 + Math.random() * 120,
+      g: 30,
+      life: 3.5,
+      size: 11,
+      color: INK[1 + (i % 5)],
+      shape: 'square',
+    });
+}
 // A text that pops up and floats away, such as +50.
 function floatNote(B, X, Y, text, color, size) {
   B.notes.push({ x: X, y: Math.max(85, Y), text: text, color: color, size: size || 26, age: 0 });
@@ -120,26 +136,29 @@ function springy(t) {
 // ---- rules for people who can't read: a moving picture on the rules screen. A game says demo: 'name', and its file has
 // DEMOS.name = {secs, start() -> state, paint(x, state, t)}, on 960 x 300. It starts over after so many seconds.
 var DEMOS = {};
+// It may come with a pack's script (bring() in common.js), a moment later than the rules.
 function showDemo(name) {
   var cv = el('canvas', 'demo'),
-    d = DEMOS[name],
     x = cv.getContext('2d'),
-    began = Date.now(),
-    state = d.start(),
-    last = 0;
+    d = null,
+    began,
+    state,
+    last;
   cv.width = 960;
   cv.height = 300;
   function next() {
     var t = (Date.now() - began) / 1000;
     if (cv.parentNode && !document.body.contains(cv)) return; // another screen
-    if (t > d.secs) {
+    requestAnimationFrame(next);
+    if (!d || t > d.secs) {
+      d = owns(DEMOS, name) ? DEMOS[name] : null;
+      if (!d) return;
       began = Date.now();
       t = last = 0;
       state = d.start();
     }
     d.paint(x, state, t, t - last);
     last = t;
-    requestAnimationFrame(next);
   }
   next();
   return cv;
