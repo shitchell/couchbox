@@ -529,7 +529,7 @@ function drown(c) {
     );
     return true;
   }
-  if (men(g, g.t.id).length && (armies(g).length > 1 || g.late.length)) return false;
+  if (!nothingLeft(g)) return false;
   endTurn(c, 2.5);
   return true;
 }
@@ -583,13 +583,15 @@ const endTurn = (c, secs) => {
   c.g.n++;
   look(c, secs);
 };
-// Is there anything left to do in this turn?
+// Is there nothing left to do in this turn, or in this battle?
+function nothingLeft(g) {
+  const { t } = g,
+    mine = men(g, t.id),
+    canMove = t.left > 0 && mine.some(m => !m.s);
+  return !mine.length || (armies(g).length < 2 && !g.late.length) || (t.shot && !canMove);
+}
 function goOn(c, secs) {
-  const g = c.g,
-    { t } = g,
-    canMove = t.left > 0 && men(g, t.id).some(m => !m.s);
-  if (armies(g).length < 2 && !g.late.length) endTurn(c, secs);
-  else if (t.shot && !canMove) endTurn(c, secs);
+  if (nothingLeft(c.g)) endTurn(c, secs);
 }
 
 // How long and in which direction a flick goes: a is its angle, v the finger's speed in px per ms.

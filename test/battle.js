@@ -549,6 +549,13 @@ function inCoffee(g, m) {
   assert(!G.action(w.c, w.ps[0], { k, fire: { m: 0, a: 0, v: 2 } }));
   assert.deepEqual(w.g.ink.slice(length).map(x => x[0]), ['x'], 'a shot from a piece that’s gone'); // prettier-ignore
   assert.equal(w.g.phase, 'look');
+  // Or the last one that could still move, after the shot: nobody waits for the clock
+  w = puddle([PUDDLE], {}, 'p0');
+  w.g.men[1].s = 1;
+  assert(!w.act({ fire: { m: 1, a: Math.PI / 2, v: 1 } }));
+  assert.equal(w.g.phase, 'turn', 'the other one can still move');
+  w.wait(3400);
+  assert.deepEqual([w.g.men[0].s, w.g.phase], [2, 'look']);
   // The last but one army: that's the end, and the other one has won
   w = puddle();
   w.g.men[1].s = 2;
