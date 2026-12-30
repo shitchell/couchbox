@@ -98,6 +98,10 @@
   box-shadow: 0 var(--frame-space-2) var(--frame-space-4) var(--shade);
   transform: rotate(-1.5deg);
 }
+/* A wide one that's as crooked would stick out of the screen at its end */
+.look-round-label #kicker.long {
+  transform: rotate(-0.3deg);
+}
 .look-roundAt-center #kicker {
   margin: 0 auto;
 }

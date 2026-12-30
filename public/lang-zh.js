@@ -52,7 +52,7 @@ WORDS.zh = {
   'Place bet': '下注',
 
   // ---- play-controls.js
-  'DASH!': '冲刺！',
+  'or the space bar': '或按空格键',
   unlimited: '不限量',
   '{n} left': '还剩 {n}',
   'Pull back to aim': '往后拉来瞄准',
@@ -149,6 +149,8 @@ WORDS.zh = {
   Remove: '移除',
   'This phone': '这部手机',
   'TV on top': '上方显示电视',
+  'Joystick on the right': '摇杆在右边',
+  'And the button beside it on the left': '旁边的按钮换到左边',
   'See the TV above your controls': '在操作区上方显示电视画面',
   Honk: '按喇叭',
   Paused: '已暂停',
@@ -255,8 +257,15 @@ WORDS.zh = {
   'No moves left. Tap Fire or Done': '步数用完了，请点“开火”或“好了”',
   'Already fired. Tap Move or Done': '已经开过火了，请点“移动”或“好了”',
   'Flick to move, dash by dash': '划一下走一步',
+  No: '不是',
+  Yes: '对',
+  'Trying to go here?': '是想去这里吗？',
+  'Draw one dash, from your piece': '从你的小兵画一小段',
   'You’re out! Doodle something in pencil': '你出局了！用铅笔涂鸦吧',
   '{name}’s turn': '轮到{name}',
+  '{name}’s turn, then coffee!': '轮到{name}，然后咖啡就来！',
+  '{name}’s turn. Coffee after {who}’s!': '轮到{name}。{who}之后漫咖啡！',
+  'Coffee is coming to your pieces: move them!': '咖啡要漫到你的小兵了，快移开！',
   'Straighter! One quick flick': '直一点！快速一划',
   'Faster! Flick it like a pen': '快一点！像弹笔一样',
   'Longer! Flick across the paper': '长一点！在纸上划过去',
@@ -280,6 +289,7 @@ WORDS.zh = {
 
   // ---- public/tv-splash.js: what your thumb does
   Steer: '控制方向',
+  'Two thumbs': '两个拇指',
   Swipe: '滑动',
   Tap: '点一下',
   Type: '打字',

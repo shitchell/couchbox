@@ -115,6 +115,7 @@ var colors = []; // [{color, taken}]
 var APART = [
   'scripts',
   'sheet',
+  'press',
   'me',
   'you',
   'score',
@@ -304,11 +305,15 @@ function draw(v) {
   if (v.join && nearCode) fillNear(v.near);
   if (!v.join) nearCode = null;
   var key = mainPart(v);
-  if (key === shown) return showSheet(v.sheet);
+  if (key === shown) {
+    showPress(v.press);
+    return showSheet(v.sheet);
+  }
   shown = key;
   lacks = !ready;
   pad = null;
   stick = null;
+  beside = null;
   fitted(null);
   document.documentElement.classList.toggle('onpaper', !!v.paper); // rows closer together: see play.css
   if (v.join) {

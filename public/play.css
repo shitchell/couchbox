@@ -662,10 +662,97 @@ html.tvtop:not(.typing) #over {
     transform: scale(1.04) rotate(-7deg);
   }
 }
-.dash {
-  font-size: var(--phone-text-5);
-  padding: var(--phone-space-6);
+/* A joystick and a button side by side, one for each thumb. They take all the room there is (stickForm). */
+.thumbs {
+  display: flex;
+  height: 100vh;
+  min-height: 220px;
+  margin-bottom: var(--phone-space-4);
   touch-action: none;
+}
+/* On its side a phone is held at both ends, so they go all the way there. */
+@media (orientation: landscape) and (max-height: 500px) {
+  html:not(.tvtop) .thumbs {
+    margin-left: calc(50% - var(--phone-half) + var(--phone-space-4) + env(safe-area-inset-left));
+    margin-right: calc(50% - var(--phone-half) + var(--phone-space-4) + env(safe-area-inset-right));
+  }
+}
+html.lefty .thumbs {
+  flex-direction: row-reverse;
+}
+.thumbs > * {
+  flex: 1 1 0;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+}
+.thumbs > .stick {
+  flex-grow: 1.4;
+  margin-right: var(--phone-space-3);
+}
+html.lefty .thumbs > .stick {
+  margin: 0 0 0 var(--phone-space-3);
+}
+/* Ready is one bright color in every game, and waiting is dark, so the corner of an eye is enough. */
+button.second {
+  position: relative;
+  overflow: hidden;
+  padding: var(--phone-space-3);
+  border-radius: var(--phone-radius-panel);
+  background: var(--accent);
+  color: var(--ink);
+  font-size: var(--phone-text-5);
+}
+button.second.waiting,
+button.second.off {
+  background: var(--panel);
+  color: var(--faint);
+}
+button.second:active {
+  opacity: 1;
+}
+.second.down {
+  transform: scale(0.95);
+}
+.second.ready {
+  animation: again 0.35s;
+}
+.second.no {
+  animation: no 0.3s;
+}
+@keyframes again {
+  30% {
+    transform: scale(1.06);
+    background: var(--paper);
+  }
+}
+.second > .fill {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--raised);
+  transform-origin: bottom;
+}
+.second.waiting > .fill {
+  display: block;
+}
+.second > span,
+.second > small {
+  position: relative; /* above .fill */
+  display: block;
+  overflow-wrap: break-word;
+}
+.second > small {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .second > small {
+    display: block;
+  }
 }
 #horn {
   display: none;

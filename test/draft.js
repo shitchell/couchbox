@@ -159,7 +159,7 @@ function rules() {
   const CONTROLS = [...play.CONTROLS, 'picks'],
     PHONE = [
       ...CONTROLS,
-      ...'title note news drawing locate chips me score kick ctl page you settings shop colors horn bet favs cards'.split(
+      ...'title note news drawing locate chips me score kick ctl page you settings shop colors horn bet favs cards press'.split(
         ' '
       ),
     ],

@@ -5,12 +5,14 @@
 // that joins or reloads gets the whole battle. Every item starts with [kind, whose (a place in g.who), ...]:
 //   l x y x y...     a line of a shape          h [x y...] [x y...]   strokes that fill in what became enclosed
 //   c man x y        a piece is placed          m man x y             it leaves this place, which is crossed out
-//   d man x y X Y    one dash of a move         s x y x y...          a shot
+//   d man x y ... X Y  one dash of a move. Two points: flicked. More: as somebody drew it, from anywhere on the piece. It ends at X Y
+//   s x y x y...     a shot
 //   x man            a piece goes poof          b man                 a box around it: frozen
 //   t [before] [after]  coffee spreads (coffee.js)  p x y x y...          a doodle in pencil, by somebody who's out
 const { enter, breathe, late, shuffle, allDone, chips, who, award, namesOf, note } = require('./lib');
 const { fx, has } = require('./shop'),
   coffee = require('./coffee'),
+  sketch = require('./dash'),
   paper = require('./paper'),
   say = require('./say'),
   setup = require('./setup');
@@ -36,7 +38,8 @@ const MEDIUM = {
   PLACE = [12, 6, 4], // the first time, after they let one pass without touching their phone, after two or more
   TURN = [25, 10, 6], // the same
   CROWD = 7, // with this many people a round takes long, so the coffee comes sooner, after 3
-  CALM = 5, // rounds before the first coffee if the host hasn't set that, or two more than the pieces in an army if that's more, or as many as between spills
+  CALM = 5, // rounds before the first coffee if the host hasn't set that, or two more than the pieces in an army if that's more
+  BETWEEN = 1.4, // rounds from one spill to the next when it comes in every round: see plan(). So much more comes each time
   FARTHER = 2, // and so many more on large paper, where it takes longer to meet
   LULL = 6, // without coffee: after this many rounds in a row in which nobody lost a piece, the most pieces win
   WARNED = 2, // and it's said this many rounds before
@@ -44,6 +47,9 @@ const MEDIUM = {
   DRAIN = 19, // of a piece in coffee, whoever's turn it is: gone after a bit more than 5 seconds
   DRIES = 3, // what a dry one gets back: a dip costs something for the next few turns
   SPLASH = 1, // seconds a new spill has for itself. It grows a bit longer than that, but whoever is next has pieces to save
+  // Drawing dashes instead of flicking them. In options.json as battle.differs and battle.tries.
+  DIFFERS = 35, // percent: a dash that fits and is further than this from what somebody drew isn't made. See difference() in dash.js
+  TRIES = 3, // after so many of those in a row we ask whether they mean this one
   LATE = 3, // the last round somebody new can still bring an army
   DOODLES = 5,
   DRIP = 180, // how many px a stain that never stops grows in a usual round, with as much coffee as there can be
@@ -68,10 +74,11 @@ const SHAPES = { 1: say('1 shape each'), 2: say('2 shapes each'), 3: say('3 shap
     large: say('Large'),
   },
   PLACING = { base: say('One tap for a base'), each: say('Place each piece') },
+  MOVING = { flick: say('Flick'), draw: say('Draw') },
   // Each is called what it does: a ristretto is a "restricted" one, and a macchiato is "stained".
   FLAVORS = {
+    wander: { label: say('Regular'), sub: say('The dry part moves') },
     edges: { label: say('Ristretto'), sub: say('In from the edges') },
-    wander: { label: say('To Go'), sub: say('The dry part moves') },
     spills: { label: say('Macchiato'), sub: say('Spills here and there') },
     drip: { label: say('Drip'), sub: say('It never stops growing') },
   },
@@ -83,6 +90,7 @@ const before = setup('battle', {
   shapes: { type: 'choice', values: SHAPES, default: '2' },
   size: { type: 'choice', label: say('Paper'), values: PAPERS, default: 'medium' },
   placing: { type: 'choice', values: PLACING, default: 'base' },
+  moving: { type: 'choice', label: say('Moving'), values: MOVING, default: 'flick' },
   opening: { type: 'choice', label: say('The first player’s very first turn'), values: OPENINGS, default: 'half' },
   map: {
     type: 'switch',
@@ -138,6 +146,25 @@ const before = setup('battle', {
     show: false,
     when: 'options.coffee',
   },
+  differs: {
+    type: 'number',
+    label: say('A drawn dash can differ by'),
+    min: 5,
+    max: 100,
+    unit: n => say('{n}%', { n }),
+    default: DIFFERS,
+    show: false,
+    when: "options.moving == 'draw'",
+  },
+  tries: {
+    type: 'number',
+    label: say('Misses before we suggest a dash'),
+    min: 1,
+    max: 10,
+    default: TRIES,
+    show: false,
+    when: "options.moving == 'draw'",
+  },
 });
 exports.options = before.options;
 exports.name = 'Paper Army';
@@ -150,6 +177,7 @@ const isOn = v => v !== false && v !== 'off',
 exports.rules = [
   { text: say('Draw the battlefield together. Lines are walls'), pic: 'field' },
   { text: say('Place your army. Then, each turn: move, fire, or both'), pic: 'army' },
+  { text: say('To move, draw up to 5 short dashes, one at a time'), pic: 'dashes', when: o => o.moving === 'draw' },
   { text: say('Hit a piece: poof! Only its edge: boxed in'), pic: 'flick' },
   {
     text: say('Coffee! It comes in from the edges and drains your pieces. Get out!'),
@@ -197,12 +225,11 @@ const royale = g => isOn(g.opt.coffee),
   calm = g =>
     +g.opt.first ||
     Math.max(g.who.length < CROWD ? Math.max(CALM, g.size + 2) : 3, every(g)) + (g.opt.size === 'large' ? FARTHER : 0),
-  // Does coffee come at the start of this round? Not when there's nothing left to spill it on.
-  spillsAt = (g, round) => royale(g) && !g.coffee.all && round > calm(g) && (round - calm(g) - 1) % every(g) === 0,
-  comesWithin = (g, rounds) => Array.from({ length: rounds }, (_, i) => g.round + 1 + i).some(r => spillsAt(g, r)),
   // A rarer spill is a bigger one, or battles would take forever. And a cup goes less far on larger paper, where it takes longer to meet.
   muchOf = g =>
-    (coffee.AMOUNTS[g.opt.amount] || coffee.AMOUNTS.normal) * (1 + (every(g) - 1) * 0.35) * (SIZES[g.opt.size] || 1);
+    (coffee.AMOUNTS[g.opt.amount] || coffee.AMOUNTS.normal) *
+    (every(g) > 1 ? 1 + (every(g) - 1) * 0.35 : BETWEEN) *
+    (SIZES[g.opt.size] || 1);
 // Drip: how fast it grows, in px per second. The same in each round of a battle, but slower with more armies, whose rounds take longer.
 const USUAL = 9, // seconds of a turn
   drip = g => (g.opt.flavor === 'drip' ? (DRIP * muchOf(g)) / (USUAL * Math.max(2, g.who.length)) : 0);
@@ -472,6 +499,10 @@ function nextTurn(c) {
   g.n++;
   g.said = null;
   if (!g.order) g.order = g.who.slice();
+  if (g.t && !g.t.over) {
+    g.t.over = true;
+    if (royale(g) && hadTurn(c)) return;
+  }
   for (;;) {
     if (!g.round || g.at >= g.order.length - 1) {
       if (newRound(c)) return; // something else comes first
@@ -485,6 +516,58 @@ function nextTurn(c) {
     }
   }
 }
+// ---- when coffee comes. "make sure the coffee outline is shown after a random player goes, and then fills in after everyone has had a turn":
+// whoever is next after a spill can save their pieces first, so that has to be somebody else each time.
+// g.coffee.plan: after whose turn the next outline appears, {id, round}. g.coffee.wait: once it's there, who still has their one turn before it
+// fills in, the last of them being whoever it appeared after. g.coffee.last: who that was the time before.
+// Everybody who still has pieces, in the order of their turns after this one's, who comes last
+function turnsAfter(g, id) {
+  const at = g.order.indexOf(id);
+  return [...g.order.slice(at + 1), ...g.order.slice(0, at + 1)].filter(x => men(g, x).length);
+}
+const pickOne = list => list[Math.floor(Math.random() * list.length)];
+// Every so many rounds, at another place in the round. With coffee in every round the last one has only just filled in, so the next outline
+// takes a few more turns: at most half a round of them.
+function plan(g, id) {
+  const { last, times } = g.coffee,
+    all = turnsAfter(g, id),
+    others = all.filter(x => x !== last);
+  if (times && every(g) === 1) {
+    const to = pickOne(others.slice(0, Math.max(2, Math.floor(all.length / 2))));
+    return { id: to, round: g.round + (g.order.indexOf(to) > g.at ? 0 : 1) };
+  }
+  return { id: pickOne(others), round: times ? g.round + every(g) - 1 : calm(g) };
+}
+// Somebody's turn is over. Does coffee come now? Returns whether the phase has changed.
+function hadTurn(c) {
+  const g = c.g,
+    { id } = g.t,
+    k = g.coffee;
+  if (drip(g)) k.all = coffee.everywhere(stainsAt(g));
+  if (k.all) return false; // there's nothing left to spill it on
+  if (k.next) {
+    // Those who are gone have no turn to wait for.
+    k.wait = (k.wait || turnsAfter(g, id)).filter(x => x !== id && men(g, x).length);
+    if (k.wait.length) return false;
+    const caught = new Set(g.men.filter(m => inCoffee(g, m))),
+      steps = pour(g);
+    k.plan = k.all ? null : plan(g, id);
+    look(c, SPLASH);
+    splash(c, steps, caught);
+    return true;
+  }
+  k.plan = k.plan || plan(g, id);
+  // At their place or right after it, if they're gone by now. Not after the same one as last time.
+  if (id !== k.last && (g.round > k.plan.round || (g.round === k.plan.round && g.at >= g.order.indexOf(k.plan.id)))) {
+    ahead(g);
+    k.wait = turnsAfter(g, id);
+    k.last = id;
+    k.plan = null;
+  }
+  return false;
+}
+// Who has the last turn before the coffee, as a place in g.who, or -1
+const lastBefore = g => g.who.indexOf((g.coffee.wait || []).filter(x => men(g, x).length).at(-1));
 // Returns whether the phase has changed.
 function newRound(c) {
   const g = c.g;
@@ -497,18 +580,6 @@ function newRound(c) {
   if (!g.round) g.idle = {}; // the first turn is new to everybody
   g.round++;
   g.at = -1;
-  if (drip(g)) g.coffee.all = coffee.everywhere(stainsAt(g));
-  const spilled = spillsAt(g, g.round);
-  const caught = new Set(g.men.filter(m => inCoffee(g, m))),
-    steps = spilled && pour(g);
-  // It's announced as long before as there are rounds between spills, so nobody is ever surprised by it. The first one
-  // may be sooner than that: then it's announced as the battle starts.
-  if (!g.coffee.next && comesWithin(g, every(g))) ahead(g);
-  if (spilled) {
-    look(c, SPLASH);
-    splash(c, steps, caught);
-    return true;
-  }
   if (!royale(g) && g.round > 1 && lulled(c)) return true;
   g.at = 0;
   return false;
@@ -787,15 +858,20 @@ function shoot(c, m, a, v) {
 }
 // One dash. Returns why not, if it can't be drawn at all.
 function dash(c, m, a) {
-  const g = c.g,
-    sheet = sheetOf(g),
-    { R, DASH } = dims(g),
+  const { DASH } = dims(c.g),
     long = DASH * (1 + Math.max(-0.12, Math.min(0.12, gauss() * 0.06))),
     b = a + gauss() * 0.05,
     line = [m.x, m.y, m.x + Math.cos(b) * long, m.y + Math.sin(b) * long],
+    { p } = paper.follow(line, inWay(c.g, m));
+  return walk(c, m, [m.x, m.y, ...p.slice(-2).map(Math.round)]);
+}
+// What a piece bumps into: (x, y) => is it in the way there?
+function inWay(g, m) {
+  const sheet = sheetOf(g),
+    { R } = dims(g),
     room = sheet.room[cellAt(m.x, m.y)],
     others = g.men.filter(q => q !== m && q.s < 2).map(q => ({ q, d: dist(q.x, q.y, m.x, m.y) }));
-  const { p } = paper.follow(line, (x, y) => {
+  return (x, y) => {
     const i = cellAt(x, y);
     // Never into anything. Away from it is always fine, also when it's already too close.
     if (i < 0 || (sheet.room[i] < R + 3 && sheet.room[i] <= Math.min(room, R + 3))) return true;
@@ -803,18 +879,61 @@ function dash(c, m, a) {
       const now = dist(q.x, q.y, x, y);
       return now < 2 * R + 4 && now < d;
     });
-  });
-  const x = Math.round(p.at(-2)),
-    y = Math.round(p.at(-1));
-  if (dist(x, y, m.x, m.y) < 12) return say('Something’s in the way');
+  };
+}
+// A piece goes along a line, which starts at it. Returns why not, if that's no way at all.
+function walk(c, m, line) {
+  const g = c.g,
+    [x, y] = line.slice(-2);
+  if (dist(x, y, m.x, m.y) < 0.18 * dims(g).DASH) return say('Something’s in the way');
   const w = m.w,
     n = g.men.indexOf(m);
   if (!g.t.moved.includes(n)) g.ink.push(['o', w, n, m.x, m.y]);
-  g.ink.push(['d', w, n, m.x, m.y, x, y]);
+  g.ink.push(['d', w, n, ...line]);
   settle(c); // up to here it was where it was
   Object.assign(m, { x, y });
   flow(c);
 }
+// One dash as somebody drew it, or as near to that as there's room for. If that's something else than what they drew, it isn't made and
+// costs nothing. g.t.miss: {n: how many so far in this turn, row: how many in a row, m: which piece, say: why, offer: a dash they may mean}
+const HINTS = {
+  place: say('Start at your piece'),
+  wall: say('Something’s in the way. Go around it'),
+  long: say('One short dash at a time'),
+  short: say('Draw it a bit longer'),
+  back: say('Draw it away from your piece'),
+};
+function draw(c, m, given) {
+  const g = c.g,
+    { t } = g,
+    { R, DASH } = dims(g),
+    stop = inWay(g, m),
+    ways = [
+      given,
+      { x: m.x, y: m.y, r: R * 1.2 }, // its edge is as thick as a pen, and so is a fingertip
+      (x, y) => !stop(x, y),
+      DASH,
+    ],
+    { line, off, why } = sketch.fit(...ways);
+  g.ev = g.ev.filter(e => e[0] !== m.w); // TVs would get the rest of the finger's line after what came of it
+  if (line && off * 100 <= (g.opt.differs || DIFFERS)) return walk(c, m, line);
+  const { n = 0, row = 0 } = t.miss || {};
+  t.miss = { n: n + 1, row: row + 1, m: g.men.indexOf(m), say: HINTS[why] };
+  if (t.miss.row < (g.opt.tries || TRIES)) return MISSED;
+  t.miss.offer = sketch.offer(...ways);
+  t.miss.row = 0;
+  if (!t.miss.offer) t.miss.say = say('No way through there. Try somewhere else');
+  return MISSED;
+}
+const MISSED = 'missed',
+  // The dash we've suggested, if the way is still free
+  offered = (c, m) => {
+    const { offer } = c.g.t.miss,
+      stop = inWay(c.g, m);
+    return offer[0] === m.x && offer[1] === m.y && sketch.clear(offer, (x, y) => !stop(x, y))
+      ? walk(c, m, offer)
+      : say('Something’s in the way');
+  };
 
 exports.action = (c, p, a) => {
   const g = c.g;
@@ -844,8 +963,13 @@ exports.action = (c, p, a) => {
     g.said = say('{name} waits', { name: p.name });
     return endTurn(c, 1);
   }
-  const f = a.fire || a.dash;
-  if (!f || !Number.isFinite(f.a) || !Number.isFinite(f.v)) return;
+  const offer = t.miss && t.miss.offer;
+  if (a.no) return void (offer && delete t.miss.offer);
+  if (a.yes && !offer) return;
+  // Bots flick in any case.
+  const drawn = g.opt.moving === 'draw' && a.draw,
+    f = a.yes ? { m: t.miss.m } : a.fire || a.dash || drawn;
+  if (!f || (f !== drawn && !a.yes && !(Number.isFinite(f.a) && Number.isFinite(f.v)))) return;
   const m = Number.isInteger(f.m) ? g.men[f.m] : null;
   if (!m || m.w !== w || m.s === 2) return;
   if (f.v < FLICK[0]) return say('Flick a bit faster');
@@ -857,8 +981,9 @@ exports.action = (c, p, a) => {
   }
   if (m.s) return say('It’s boxed in: it can only fire');
   if (!t.left) return;
-  const no = dash(c, m, f.a);
-  if (no) return no;
+  const no = a.yes ? offered(c, m) : f === drawn ? draw(c, m, f.p) : dash(c, m, f.a);
+  if (no) return no === MISSED ? undefined : no;
+  if (t.miss) Object.assign(t.miss, { row: 0, say: null, offer: null });
   if (!t.moved.includes(f.m)) t.moved.push(f.m); // the dashes can go to several pieces
   t.left--;
   if (t.half) t.shot = true;
@@ -870,15 +995,17 @@ exports.input = (c, p, m) => {
   if (m.hi && g.who && current(g) === p.id && g.idle[p.id] && !late(c)) return awake(c, p.id);
   if (!g.who || !Array.isArray(m.p) || !Number.isInteger(m.n)) return;
   const w = g.who.indexOf(p.id);
-  if (w < 0 || g.ev.length > 60 || !(g.phase === 'draw' ? g.left[p.id] > 0 : mayDoodle(g, p.id))) return;
+  if (w < 0 || g.ev.length > 60 || !(g.phase === 'draw' ? g.left[p.id] > 0 : mayDoodle(g, p.id) || sketches(g, p.id)))
+    return;
   const at = m.p.slice(0, 80).map((v, i) => Math.max(0, Math.min(i % 2 ? H : W, Math.round(+v) || 0)));
-  if (at.length % 2 === 0) g.ev.push([w, m.n, g.phase === 'draw' ? 0 : 1, ...at]);
+  if (at.length % 2 === 0) g.ev.push([w, m.n, g.phase === 'draw' ? 0 : sketches(g, p.id) ? 2 : 1, ...at]);
 };
 exports.frame = c => {
   const g = c.g;
   if (!g.ev || !g.ev.length) return null;
   return { live: g.ev.splice(0) };
 };
+const sketches = (g, id) => g.phase === 'turn' && g.t.id === id && g.t.left > 0 && g.opt.moving === 'draw';
 // Out of the game, but not out of ink: small doodles in pencil, which are in nobody's way.
 const mayDoodle = (g, id) =>
   ['turn', 'look'].includes(g.phase) && !men(g, id).length && !g.late.includes(id) && (g.doodles[id] || 0) < DOODLES;
@@ -995,8 +1122,12 @@ function sheetFor(c, p) {
       who: g.who.map(x => who(c.byId(x))),
       do: g.phase,
       turn: id ? g.who.indexOf(id) : -1,
-      // Where it goes next, and whether that's as soon as this round is over
-      coffee: g.coffee.next && { next: g.coffee.next, soon: spillsAt(g, g.round + 1) },
+      // Where it goes next, after whose turn (a place in who), and whether that's the one that's going on
+      coffee: g.coffee.next && {
+        next: g.coffee.next,
+        after: lastBefore(g),
+        soon: id !== null && g.who[lastBefore(g)] === id,
+      },
       health: healthFor(c),
       // For stains that grow by themselves: how much time had passed for them at that moment, and how fast they are, per ms
       brew: drip(g) ? { at: g.flow ? since(g) : 0, t: g.brew || 0, speed: drip(g), per: c.speed / 1000 } : null,
@@ -1004,7 +1135,8 @@ function sheetFor(c, p) {
       round: g.round,
       won: g.winners ? g.winners.map(x => g.who.indexOf(x)) : null,
     };
-  if (g.phase === 'turn') Object.assign(v, { left: g.t.left, shot: g.t.shot, half: g.t.half });
+  if (g.phase === 'turn')
+    Object.assign(v, { left: g.t.left, shot: g.t.shot, half: g.t.half, missed: (g.t.miss || {}).n || 0 });
   if (g.phase === 'place')
     Object.assign(v, { near: g.near, base: bases(g), todo: g.turns.filter(x => x === id).length });
   if (!p) return v;
@@ -1013,6 +1145,7 @@ function sheetFor(c, p) {
     me: w,
     draws: g.phase === 'draw' ? g.left[p.id] || 0 : 0,
     drawn: g.phase === 'draw' && w >= 0 ? g.shapes - g.left[p.id] : 0,
+    miss: (g.phase === 'turn' && g.t.id === p.id && g.t.miss) || null,
     waits: g.late.includes(p.id),
     doodles: mayDoodle(g, p.id) ? DOODLES - (g.doodles[p.id] || 0) : 0,
     gain: g.gain[p.id] || 0,
@@ -1024,6 +1157,7 @@ const described = opt =>
     say('{n} pieces each', { n: opt.pieces }),
     SHAPES[opt.shapes],
     PLACING[opt.placing],
+    opt.moving === 'draw' ? say('Draw to move') : '',
     opt.coffee ? say('Coffee Royale') : say('No coffee'),
     opt.coffee ? FLAVORS[opt.flavor].label : ''
   );
@@ -1057,10 +1191,10 @@ exports.phone = (c, p) => {
           buttons: [setup.go()],
         };
   // map: whether the whole sheet is on the phone too while people play; base: how many pieces a tap places
-  const more = { map: isOn(g.opt.map), base: bases(g) ? g.size : 0 };
+  const more = { map: isOn(g.opt.map), draw: g.opt.moving === 'draw', base: bases(g) ? g.size : 0 };
   return { paper: { ...sizes(g), ...more }, sheet: sheetFor(c, p) };
 };
-exports._ = { stainsAt, drip, ahead, hard, DRAIN, DRIES, SPLASH, ...MEDIUM, dims, DASHES, FLICK, calm, every, spillsAt, isWet, LULL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere, placeBase }; // prettier-ignore
+exports._ = { inWay, DIFFERS, TRIES, stainsAt, drip, ahead, hard, DRAIN, DRIES, SPLASH, ...MEDIUM, dims, DASHES, FLICK, calm, every, isWet, LULL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere, placeBase }; // prettier-ignore
 
 // ---- the shop
 // Has pieces left, and the battle is on

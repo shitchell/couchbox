@@ -16,10 +16,10 @@ const any = k => Math.floor(Math.random() * k);
 const THUMBS = {
   stick: {
     every: 800,
-    move({ dash }) {
+    move({ button }) {
       const a = Math.random() * 6.28,
         push = { t: 'j', x: Math.cos(a), y: Math.sin(a) };
-      return dash ? [push, { t: 'j', d: 1 }] : [push];
+      return button ? [push, { t: 'j', d: 1 }] : [push];
     },
   },
   swipe: {

@@ -13,7 +13,7 @@ browserTest(
     await phone.waitForSelector('.stick');
     // How far a thumb travels to turn around after a full push.
     const pad = await (await phone.$('.stick')).boundingBox(),
-      from = [pad.x + 180, pad.y + 150];
+      from = [pad.x + 90, pad.y + 150];
     await touch('touchStart', from);
     for (let i = 10; i <= 110; i += 10) await touch('touchMove', [from[0] + i, from[1]]);
     let travel = 0;
@@ -51,13 +51,13 @@ browserTest(
     const id = state().players[0].id,
       me = () => frames.of(id);
     const s = await (await phone.$('.stick')).boundingBox(),
-      d = await (await phone.$('.dash')).boundingBox();
+      d = await (await phone.$('.second')).boundingBox();
     // steer toward the center so we stay on the platform
     const a = me(),
       l = Math.hypot(a[1], a[2]),
       ux = -a[1] / l,
       uy = -a[2] / l,
-      o = [s.x + 150, s.y + 150],
+      o = [s.x + 90, s.y + 150],
       to = [o[0] + ux * 60, o[1] + uy * 60];
     await touch('touchStart', o);
     await touch('touchMove', to);
@@ -71,7 +71,7 @@ browserTest(
       'toward thumb direction; input length',
       Math.hypot(i1.ix, i1.iy).toFixed(2)
     );
-    await touch('touchStart', to, [d.x + 100, d.y + 30]);
+    await touch('touchStart', to, [d.x + 60, d.y + 30]);
     await sleep(120);
     const m2 = me();
     console.log('dash with 2nd thumb while steering:', m2[4] ? 'FIRED' : 'NOT FIRED');
