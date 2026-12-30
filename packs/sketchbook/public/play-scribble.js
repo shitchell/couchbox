@@ -78,5 +78,5 @@ function artForm(m, a) {
   put(m, paintArt(cv, a));
 }
 
-CONTROLS.art = { form: artForm, asks: never };
+CONTROLS.art = { form: artForm, asks: never, first: true };
 CONTROLS.pictures = { form: picturesForm };

@@ -335,7 +335,7 @@ while it grows; when it will get to a piece is worked out ahead (`flow`). Screen
 
 On the phone nothing but a tap changes between Move and Fire: whoever thinks there's one more move left mustn't fire with it. `usedUp()` in `play-battle.js` says why a flick does nothing.
 
-For options before a game (speed, edges, theme), use `games/setup.js`, for the screens around them too: see [Options](#options). `snake.js` is the shortest example, and
+For options before a game (speed, edges, theme), use `games/setup.js` (`setup` in the kit), for the screens around them too: see [Options](#options). `packs/arcade/games/snake.js` is the shortest example, and
 `mindreader.js` has a list where any number can be on. Power-ups and sabotage: a game's own list, `exports.sells`, with what most need from `games/shop.js` (`flip` turns the controls around, `mono` leaves one color, `fx` keeps who has what).
 Anything moving on the TV that needs a drawing of its own gets a `public/tv-*.js`, which adds itself to `PAINTERS` (described at the top of `tv-arena.js`).
 
@@ -363,8 +363,8 @@ None of these know about a game, and none need files or emoji.
 - **Moving** (`public/tv-moving.js`): `between` and `glide` between two frames from the server, `burst` and `floatNote` for flying bits and numbers, `springy` for what pops up, `outlined` text.
 - **Rules for who can't read:** `exports.demo = 'name'`, and a `DEMOS.name` in the game's own file: a small moving picture above the rules.
 
-**Drawings on the TV:** `cardTable` in `public/tv-deal.js` lays out cards with any picture on them, with whose they are, and can flip, shuffle and deal them off the bottom edge, or give one to somebody.
-`public/tv-art.js` uses it for a view's `deal`; with `plays` the drawings draw themselves, all at once, from their start. Put a drawing's numbers in a field called `drawing`, or `say.js` goes through all of them, and
+**Drawings on the TV:** `cardTable` in `packs/sketchbook/public/tv-scribble.js` lays out cards with any picture on them, with whose they are, and can flip, shuffle and deal them off the bottom edge, or give one to somebody.
+The same file uses it for a view's `deal`; with `plays` the drawings draw themselves, all at once, from their start. Put a drawing's numbers in a field called `drawing`, or `say.js` goes through all of them, and
 ask `drawing(d, most)` in `lib.js` for a smaller copy when many are on screen at once. While drawings are up, neither the TV's view nor a phone's may change, or all of them are sent again: Scribble Swap sends
 hearts to the TV through `frame()`, and a phone remembers by itself what it gave.
 
@@ -507,7 +507,7 @@ A pack is a folder in `packs/` with a `pack.json`. **How to make one is in [PACK
 - **Games that lie in the pack** (`packs/playground/games/tag.js`) are written as drafts are, `module.exports = kit => ({ ... })`, and are loaded while the server runs. The id is the file's name. Those that `games` names are still in `games/`, with their scripts in `public/`.
 - **Scripts and pictures** lie in the pack's `public/` (`pack-pages.js`, [how to write them](PACKS.md#what-else-a-pack-can-bring)). A game's views have `scripts`, the addresses it needs; `bring()` in `public/common.js` loads those that aren't here yet, and tries again every second for as long as they're wanted.
   Nothing waits for them: the TV shows the rules meanwhile, and "One moment…" in place of the field if they're later than that, and phones go on. The version in the address is a hash of all that's in the folder (and of `vars.css`), so it may be kept for a year; a new version is loaded over the old one, and no page starts again.
-  In a script of ours, don't name things that only a pack's script defines, and remember that `PAINTERS`, `DEMOS` and `CONTROLS` may still lack them.
+  In a script of ours, don't name things that only a pack's script defines, and remember that `PAINTERS`, `SCREENS`, `DEMOS` and `CONTROLS` may still lack them.
 - **Their texts** in other languages are in the pack's `lang/` and in `public/lang-xx.js`, for its scripts. `test/say.js` wants each text once: in the pack, or in ours if we say it too.
 - **How bots play it** is the game's `brain`, and what several games of a pack share is in its `lib/`: both are loaded again with it.
 - **Questions** are text in the pack's `questions/`, a file for each pool of `games/pools.js`: `packs/usa/questions/trivia.txt`. A line is a question in the same shape as in our own file, with its label, and its translations are below it, indented (`  tl: ...`). They take effect a second after they're saved. A line that can't be used is left out, and the log says which and why.

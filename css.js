@@ -16,4 +16,6 @@ function read(text, unknown) {
     vars.set(name, fill(value.trim(), vars, unknown));
   return vars;
 }
-module.exports = { fill, read };
+// What the TV may not know either. In styles with the values put in.
+const MODERN = /\bgap:|clamp\(|inset:|var\(|grid|aspect-ratio|min\(|calc\((?:[^()]|\([^()]*\))*calc\(/;
+module.exports = { fill, MODERN, read };

@@ -15,22 +15,30 @@ const file = f => fs.readFileSync(path.join(ROOT, 'public', f), 'utf8');
 for (const f of publicFiles.filter(f => f.endsWith('.js'))) acorn.parse(file(f), { ecmaVersion: 5 });
 // The same for scripts in packs. What they do on a page is up to test/ui.js and looks.js.
 const packs = fs.readdirSync(path.join(ROOT, 'packs')),
-  packFiles = packs.flatMap(p => gamesIn(path.join(ROOT, 'packs', p, 'public')));
+  packFiles = packs.flatMap(p => gamesIn(path.join(ROOT, 'packs', p, 'public'))),
+  packStyles = packs
+    .map(p => path.join(ROOT, 'packs', p, 'public'))
+    .filter(d => fs.existsSync(d))
+    .flatMap(d => fs.readdirSync(d).map(f => path.join(d, f)))
+    .filter(f => f.endsWith('.css'));
 for (const f of packFiles) acorn.parse(fs.readFileSync(f, 'utf8'), { ecmaVersion: 5 });
 // What the browsers get: css.js has put in the values of the variables.
 const unknown = [],
   vars = css.read(file('vars.css'), name => unknown.push('vars.css: ' + name)),
   sent = f => css.fill(file(f), vars, name => unknown.push(f + ': ' + name));
-for (const f of packFiles) css.fill(fs.readFileSync(f, 'utf8'), vars, name => unknown.push(f + ': ' + name));
+const filled = f => css.fill(fs.readFileSync(f, 'utf8'), vars, name => unknown.push(f + ': ' + name));
+[...packFiles, ...packStyles].forEach(filled);
 for (const f of publicFiles.filter(f => /\.(css|js)$/.test(f)))
   assert(f === 'vars.css' || !/var\(\s*--/.test(sent(f)), f + ' has a variable css.js can’t fill in: ' + unknown);
 assert(!unknown.length, 'no such variable: ' + unknown);
 for (const f of ['tv.css', 'tv-splash.css', 'tv-look.css', 'common.css'])
-  assert(
-    !/\bgap:|clamp\(|inset:|var\(|grid|aspect-ratio|min\(|calc\((?:[^()]|\([^()]*\))*calc\(/.test(sent(f)),
-    f + ' is too modern for the TV'
-  );
-const written = publicFiles.filter(f => /\.css$/.test(f) && f !== 'vars.css').map(file);
+  assert(!css.MODERN.test(sent(f)), f + ' is too modern for the TV');
+for (const f of packStyles.filter(f => !path.basename(f).startsWith('play')))
+  assert(!css.MODERN.test(filled(f)), f + ' is too modern for the TV');
+const written = [
+  ...publicFiles.filter(f => /\.css$/.test(f) && f !== 'vars.css').map(file),
+  ...packStyles.map(f => fs.readFileSync(f, 'utf8')),
+];
 for (const name of vars.keys())
   assert(
     [
@@ -110,10 +118,9 @@ for (const page of ['tv.html', 'play.html']) {
   }
 }
 
-// Everything a phone can show has somebody who can answer it, or no bot and no test would ever get past it.
+// Everything a phone can show, also what comes with a pack, has somebody who can answer it, or no bot and no test would ever get past it.
 {
   const NOBODY = {
-      art: 'only to look at',
       cards: 'the menu: bots/brains/room.js votes',
       more: 'opens something on the phone itself',
       picks: 'before a game: the host chooses, or leaves it as it is',
@@ -121,14 +128,17 @@ for (const page of ['tv.html', 'play.html']) {
       silly: 'for small children, and nothing waits for it',
     },
     rows = [];
-  for (const f of publicFiles.filter(f => /^play.*\.js$/.test(f)))
-    for (const { expression: e } of acorn.parse(file(f), { ecmaVersion: 5 }).body)
+  const scripts = [...publicFiles.map(f => path.join(ROOT, 'public', f)), ...packFiles];
+  for (const f of scripts.filter(f => /^play.*\.js$/.test(path.basename(f))))
+    for (const { expression: e } of acorn.parse(fs.readFileSync(f, 'utf8'), { ecmaVersion: 5 }).body)
       if (e && e.type === 'AssignmentExpression' && e.left.object && e.left.object.name === 'CONTROLS')
         rows.push(e.left.property.name);
+  for (const { answers } of Object.values(games))
+    for (const k in answers) if (!answers[k]) NOBODY[k] = 'its game says so';
   assert.deepEqual(
     rows.sort(),
     [...require('../bots/random').CONTROLS, ...Object.keys(NOBODY)].sort(),
-    'CONTROLS in public/play*.js, and ANSWERS and THUMBS in bots/random.js'
+    'CONTROLS in public/play*.js, and ANSWERS and THUMBS in bots/random.js, or answers in a game of the pack'
   );
 }
 
