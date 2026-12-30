@@ -7,6 +7,12 @@ const ICON = '<path d="M7 41l22-22"/><path d="M34 5v8M34 21v2M25 14h2M39 14h4M41
 const WAIT = 20,
   SHOW = 3.5;
 const on = c => c.all.filter(c.isOn),
+  // Who decides when it starts: not a small child (the child lock), unless there's nobody else.
+  deciders = c => {
+    const list = on(c),
+      big = list.filter(p => !p.little);
+    return big.length ? big : list;
+  },
   isGame = (c, id) => typeof id === 'string' && !!c.games[id], // phones can send anything
   okay = (c, id) => id === 'random' || (isGame(c, id) && on(c).length >= c.games[id].min);
 const fansOf = (c, id) => c.around.filter(p => p.favs.includes(id));
@@ -31,7 +37,7 @@ exports.vote = (c, p, id) => {
   if (m.result) return;
   if (!okay(c, id)) return isGame(c, id) ? exports.tooFew(c.games[id].min) : undefined;
   m.votes[p.id] = id;
-  if (!m.deadline) m.deadline = c.now + (WAIT * 1000) / c.speed;
+  if (!m.deadline && deciders(c).includes(p)) m.deadline = c.now + (WAIT * 1000) / c.speed;
 };
 // Is the countdown running, so there's something to skip? It starts with the first vote.
 exports.waiting = c => !!c.S.menu && !!c.S.menu.deadline && !c.S.menu.result;
@@ -65,7 +71,7 @@ exports.tick = c => {
   const m = c.S.menu;
   if (!m) return exports.open(c);
   if (m.result) return c.now >= m.deadline ? m.result.id : undefined;
-  if (m.deadline && (c.now >= m.deadline || (on(c).length && on(c).every(p => m.votes[p.id])))) exports.decide(c);
+  if (m.deadline && (c.now >= m.deadline || (on(c).length && deciders(c).every(p => m.votes[p.id])))) exports.decide(c);
 };
 const cards = (c, order) => [
   ...order.map(id => {

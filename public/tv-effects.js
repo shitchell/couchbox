@@ -97,3 +97,34 @@ function fleck(fx, x, color) {
     fx.removeChild(e);
   }, 1150);
 }
+
+// A small child pressed their big button (sillyForm in play-controls.js). It stays near the edge, small and short, as others are reading.
+// kind: hops along, rolls by, peeks up, or rains. loud: horns are on. The horns that go with them, in horns.js: boing, slide whistle, duck, cat.
+var SILLY = [
+  { cls: 'hop', horn: 4 },
+  { cls: 'roll', horn: 2 },
+  { cls: 'rise', horn: 1 },
+  { cls: 'rain', horn: 11, n: 9 },
+];
+function silly(m) {
+  var kind = SILLY[m.kind] || SILLY[0],
+    fx = $('fx'),
+    box = el('div', 'silly ' + kind.cls),
+    i,
+    f;
+  if (fx.querySelectorAll('.silly').length > 4) return;
+  for (i = 0; i < (kind.n || 1); i++) {
+    f = face(m);
+    if (kind.cls !== 'hop' && kind.cls !== 'roll') f.style.left = 6 + Math.random() * 80 + 'vw';
+    if (kind.n) f.style.animationDelay = i * 0.09 + 's';
+    put(box, f);
+  }
+  put(fx, box);
+  setTimeout(function () {
+    fx.removeChild(box);
+  }, 2600);
+  if (m.loud && ac && ac.state === 'running')
+    try {
+      playHorn(ac, ac.destination, kind.horn).gain.value = 0.5; // softer than a real one: there may be many
+    } catch (e) {}
+}

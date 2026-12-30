@@ -4,6 +4,8 @@ const {
 
   late,
   waiting,
+  excused,
+  allDone,
   betRound,
   shuffle,
   chips,
@@ -45,11 +47,12 @@ exports.start = c => {
 };
 const subject = c => c.byId(c.g.about);
 // Who the next question is about, if there is one. People who left are skipped.
-const next = c => c.g.order.slice(c.g.n).find(id => !c.byId(id).sit);
+const skipped = (c, id) => c.byId(id).sit || excused(c, c.byId(id)); // or it's a small child, who can't read it
+const next = c => c.g.order.slice(c.g.n).find(id => !skipped(c, id));
 function round(c) {
   const g = c.g;
   if (g.n >= g.order.length) return c.finish();
-  while (g.n < g.order.length && c.byId(g.order[g.n]).sit) g.order.splice(g.n, 1);
+  while (g.n < g.order.length && skipped(c, g.order[g.n])) g.order.splice(g.n, 1);
   if (g.n >= g.order.length) return c.finish(); // skip people who left
   g.about = g.order[g.n++];
   ask(c);
@@ -79,7 +82,7 @@ exports.tick = c => {
     if (late(c)) round(c);
   } else if (g.phase === 'choose') {
     ask(c); // older code had the subject pick a category here
-  } else if (g.phase === 'ask' && (late(c) || c.here.every(p => p.id in g.votes))) {
+  } else if (g.phase === 'ask' && (late(c) || allDone(c, p => p.id in g.votes))) {
     g.truth = g.about in g.votes ? g.votes[g.about] : null;
     const add = (id, n) => award(c, g.gain, id, n);
     if (g.truth !== null)

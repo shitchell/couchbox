@@ -17,6 +17,8 @@ var ICONS = {
   poker: '<path d="M24 5C17 14 7 19 7 28a8.5 8.5 0 0 0 15 5.5L19 43h10l-3-9.5A8.5 8.5 0 0 0 41 28c0-9-10-14-17-23z"/>',
   snake: '<path d="M8 40h24a7 7 0 0 0 0-14H16a7 7 0 0 1 0-14h18"/><circle cx="37" cy="12" r="4"/>',
   clock: '<circle cx="24" cy="24" r="19"/><path d="M24 12v12l8 5"/>',
+  lock: '<path d="M10 22h28v20H10z" fill="#fff"/><path d="M15 21v-6a9 9 0 0 1 18 0v6"/>',
+  unlock: '<path d="M10 22h28v20H10z" fill="#fff"/><path d="M15 21v-6a9 9 0 0 1 17-4"/>',
   // Points, and betting them. Tilted, so it isn't taken for "Surprise me".
   dice:
     '<g transform="rotate(-14 24 24)"><path d="M15 8h18a7 7 0 0 1 7 7v18a7 7 0 0 1-7 7H15a7 7 0 0 1-7-7V15a7 7 0 0 1 7-7z"/>' +

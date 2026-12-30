@@ -28,6 +28,7 @@ What's next: [TODO.md](TODO.md). What words mean: [GLOSSARY.md](GLOSSARY.md). Wh
 | `net.js` | Picking an address, and spotting phones on the TV's network |
 | `public/tv*.js`, `public/play*.js` | Draw whatever `screens.js` describes. `common.*`, `icons.js` and `avatars.js` are used by both |
 | `public/vars.css`, `css.js` | Shared colors and sizes, and filling them in (see Styles) |
+| `public/play-lock.js` | The child lock |
 | `public/play-menu.js`, `play-fit.js`, `play-tv.js` | The menu under your name, what fits above the bar and the keyboard, and the TV on top of the page |
 | `public/fullscreen.js` | Full screen: the TV's button, the switch on phones, and going back after a reload |
 | `public/keep.js`, `public/history.js` | What the phone remembers, and working out how you've done against people |
@@ -92,6 +93,18 @@ It only costs its own room that game, whatever it does. `test/broken.js` has one
   out of memory. It has the phone's localStorage, so a peek never writes there. A proxy that sends `X-Frame-Options: DENY` breaks it; `SAMEORIGIN` is fine.
 - `test/bar-fits.js` measures every screen of every game in six sizes, with and without the TV on top.
 
+## When children play
+
+Why it is the way it is, and what isn't built: [the design](plans/2026-12-29-kids-design.md).
+
+- **"Kids are playing"** (the host's settings) lies over other settings: read `c.settings`, which is `now(S.settings)` in `games/settings.js`, never `S.settings`, for anything it could switch off.
+- **`[not kids]`** in a pool keeps a question away while it's on, and never gives way. When to use it is in `labels.js`.
+- **The child lock** (`public/play-lock.js`) is kept on the phone, and the server knows it as `p.little`. While it's on, `net.send` only lets the messages in `FINE` through. A new
+  message that belongs to a game has to go in there. A button in `v.buttons` stays only if it sends an `act`.
+- **Nobody waits for a locked phone.** In a game, ask `allDone(c, p => ...)` from `lib.js` instead of `c.here.every(...)`: with `grace` they get a few seconds more to finish a drawing. Use `waitFor(c)`
+  when you pick somebody for something that has to be read. `test/little.js` checks how long each phase waits: add a new game's there.
+- **When there's nothing on it for them,** `forLittle` in `screens.js` shows the big button instead (`silly`). It goes by what a view has, so a new control works by itself.
+
 ## Installed as an app
 
 Over https (or on localhost) phones can put Couchbox on their home screen. At home on plain http nothing changes. Why it is the way it is, and what iPhones and Android do: [the design](plans/2026-12-26-webapp-design.md).
@@ -143,7 +156,7 @@ The TV's language is the host's unless they pick one. Pages from before this, an
 
 ### Which questions fit the people here
 
-Labels at the end of a line in a pool, read by `games/labels.js`: `[US PH]` for people from those countries, `[only tl]` for wordplay in one language, `[not tl]`.
+Labels at the end of a line in a pool, read by `games/labels.js`: `[US PH]` for people from those countries, `[only tl]` for wordplay in one language, `[not tl]`, `[not kids]` (see When children play).
 Most questions need none. A question's id and translation go by its text without the label. `fitting()` in `games/items.js` applies them each time something is picked:
 
 - **Places:** fine if somebody playing is from one of them, or everybody is, as the host chooses. People whose country we don't know, and bots, don't count.
@@ -244,6 +257,7 @@ Return these from `phone(c, player)`; each is drawn by the matching form in `pub
 | `swipe` | A pad that sends one direction per swipe, as `input(c, player, {x, y})` with one of them 1 or -1 |
 | `tap` | One big button that fills everything above the bar, with a picture instead of words: `tap: { ...who(player), picture: 'turn' }`, with a name from `public/pictures.js`. It sends `input(c, player, {tap: 1})` the moment it's touched. A flat hand counts once, and a finger next to a resting hand counts too. Also check `m.tap`, as a phone that disconnects sends `{x: 0, y: 0}` |
 | `sling` | The Blast Radius slingshot |
+| `silly` | A small child's big button. `screens.js` adds it by itself |
 | `poker` | Your cards and the table's. With `turn` or `draw` also poker's buttons; with `stake`, only a slider for a bet; `open` for cards that aren't secret |
 
 A new control needs its form in `draw()` in `public/play.js`, a size that fits (see The phone's page, and add it to `test/bar-fits.js`), and a place in `todoOf` in `public/play-bets.js`, so the bet sheet gets out of its way. Any change to what a phone gets redraws its main

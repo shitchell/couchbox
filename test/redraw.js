@@ -36,6 +36,7 @@ const CONTROLS = {
   stick: { color: '#e83e9c', travel: 60, hint: 'Push' },
   swipe: { color: '#e83e9c' },
   tap: { color: '#e83e9c', icon: 'cat', picture: 'turn' },
+  silly: true,
   draw: { key: 'art1' },
   input: { key: 'lie1', max: 80, placeholder: 'Your fake answer' },
 };

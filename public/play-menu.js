@@ -15,6 +15,13 @@ function itemsOf(v) {
       },
     },
     v.you.sit, // Sit out, Leave game or Jump in
+    {
+      label: T('Child lock'),
+      sub: T('For when a small child holds this phone'),
+      open: function () {
+        openModal(lockModal);
+      },
+    },
     { label: T('History'), open: openHistory },
     {
       label: T('Settings'),
@@ -71,6 +78,7 @@ function menuButtons() {
 }
 function openMenu() {
   var list = el('div', 'menu');
+  if (lock.on()) return;
   if (modal) return closeModal(); // a tap next to a sheet closes it, on the bar too
   if (!menuItems.length) return;
   menuOpen = true;

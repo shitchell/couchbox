@@ -1,7 +1,7 @@
 const setup = require('./setup'),
   say = require('./say'),
   { distance, radius } = require('./units');
-const { enter, breathe, late, waiting, betRound, chips, who, pastGrace, scoreboard } = require('./lib'),
+const { enter, breathe, late, waiting, allDone, betRound, chips, who, pastGrace, scoreboard } = require('./lib'),
   { mark, oldest, rotate, unasked } = require('./items');
 const ROUNDS = 8,
   PLAN = ['street', 'place', 'photo', 'street', 'photo', 'place', 'photo', 'street'];
@@ -249,7 +249,7 @@ exports.tick = c => {
     if (ready(c)) round(c);
     else if (geo.state !== 'loading') enter(c, 'locate', 600);
   } else if (g.phase === 'ask') {
-    if (!c.here.every(p => g.pins[p.id]) && !pastGrace(c)) return;
+    if (!allDone(c, p => g.pins[p.id]) && !pastGrace(c)) return;
     for (const p of c.players) {
       const v = g.pins[p.id];
       if (!v) continue;

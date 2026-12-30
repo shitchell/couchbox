@@ -1,5 +1,5 @@
 // Views are plain objects; public/tv.js and public/play.js draw whichever fields are present.
-const { who, rows, num } = require('./lib');
+const { who, rows, num, excused } = require('./lib');
 const menu = require('./menu'),
   bets = require('./bets'),
   shop = require('./shop'),
@@ -103,8 +103,21 @@ const board = c => {
     };
   return { ...g.tv(c), ...held(c), foot: bar(c) };
 };
+// For a phone with the child lock on: when there's nothing on it for somebody who can't read or type, there's a big button that makes the TV
+// do something silly. Whatever isn't in this list is a control, so new ones are never taken away.
+const WORDS = ['me', 'score', 'ctl', 'kick', 'title', 'note', 'news', 'drawing', 'input', 'favs', 'buttons', 'poker'];
+const forLittle = (c, p, v) => {
+  const there = x => x && (!Array.isArray(x) || x.length > 0),
+    { turn, draw, stake } = v.poker || {},
+    own = (v.buttons || []).some(b => b.send && b.send.t === 'act'); // the game's, not the room's
+  // Their turn in poker passes by itself, if others are playing.
+  if (own || stake || ((turn || draw) && !excused(c, p)) || Object.keys(v).some(k => there(v[k]) && !WORDS.includes(k)))
+    return v;
+  return { me: v.me, score: v.score, ctl: v.ctl, title: say('Tap it!'), silly: true };
+};
 exports.phone = (c, p, broken) => {
-  const v = view(c, p, broken),
+  const all = view(c, p, broken),
+    v = p.little && !broken ? forLittle(c, p, all) : all,
     isHost = c.host === p,
     play = c.S.screen === 'game';
   const playing = play && c.g.ids.includes(p.id) && !p.sit;

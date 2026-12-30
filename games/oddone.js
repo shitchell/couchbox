@@ -3,6 +3,8 @@ const {
     breathe,
     late,
     waiting,
+    waitFor,
+    allDone,
     betRound,
     text,
     chips,
@@ -42,9 +44,11 @@ function round(c) {
   g.item = pair[0]; // stands for both of them
   g.real = pair[flip];
   g.fake = pair[1 - flip];
-  // Random, but never the same person three times running.
+  // Random, but never the same person three times running, nor a small child who can't read the question.
   const [a, b] = g.past.slice(-2),
-    pool = (c.here.length > 1 ? c.here : c.players).filter(p => !(a === b && p.id === a));
+    pool = [waitFor(c), c.here, c.players]
+      .find((l, i) => l.length > 1 || i === 2)
+      .filter(p => !(a === b && p.id === a));
   g.odd = pool[Math.floor(Math.random() * pool.length)].id;
   g.past.push(g.odd);
   g.ans = {};
@@ -69,8 +73,8 @@ exports.tick = c => {
   if (g.phase === 'intro' || g.phase === 'scores') {
     if (late(c)) round(c);
   } else if (g.phase === 'write') {
-    if (c.here.every(p => g.ans[p.id]) || pastGrace(c)) enter(c, 'vote', 75);
-  } else if (g.phase === 'vote' && (late(c) || c.here.every(p => g.votes[p.id]))) {
+    if (allDone(c, p => g.ans[p.id]) || pastGrace(c)) enter(c, 'vote', 75);
+  } else if (g.phase === 'vote' && (late(c) || allDone(c, p => g.votes[p.id]))) {
     const add = (id, n) => award(c, g.gain, id, n);
     for (const p of c.players) {
       if (p.id === g.odd || !g.votes[p.id]) continue;

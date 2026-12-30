@@ -33,6 +33,20 @@ WORDS.zh = {
   '{rank} of diamonds': '方块{rank}',
   '{rank} of clubs': '梅花{rank}',
 
+  'Make the TV do something silly': '让电视搞怪一下',
+
+  // ---- play-lock.js: for the phone a small child holds
+  'Child lock': '儿童锁',
+  'For when a small child holds this phone': '小朋友拿着这部手机时用',
+  'Only the game and the horn will work. To unlock: hold the lock for 3 seconds, then let go.':
+    '只有游戏和喇叭能用。解锁：按住锁 3 秒，然后松手。',
+  'You’re the host: Pause and End game are hidden until you unlock.': '你是房主：解锁之前看不到“暂停”和“结束游戏”。',
+  'Lock in full screen': '全屏并锁定',
+  Lock: '锁定',
+  'Now let go': '可以松手了',
+  'Hold the lock for 3 seconds, then let go': '按住锁 3 秒，然后松手',
+  Unlocked: '已解锁',
+
   // ---- play-bets.js: your points in the bar, and the sheet for betting them
   '{n} points. Place a bet': '{n} 分，点这里下注',
   '{n} points': '{n} 分',

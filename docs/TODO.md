@@ -15,6 +15,7 @@ From a code review on 2026-12-26, best value first.
 
 ## Later
 
+- Shorter games, and two players on one tablet: numbers and costs are in [the design](plans/2026-12-29-kids-design.md).
 - Accounts, so points and history don't live on one phone.
 - A native speaker's look at the Taglish. Fib Factory first: a missing synonym lets somebody type the real answer as a fake.
 - Moderation of names and drawings, before a server is open to many strangers.

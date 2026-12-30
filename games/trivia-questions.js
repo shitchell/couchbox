@@ -134,7 +134,7 @@ Music|"Piano" is short for "pianoforte". What does that mean in Italian?|Soft-lo
 Music|Which boy band sang "I Want It That Way"?|Backstreet Boys|NSYNC|98 Degrees|New Kids on the Block
 Music|Who is known as the King of Pop?|Michael Jackson|Prince|Justin Timberlake|George Michael
 Music|Which girl group had a 1996 hit with "Wannabe"?|Spice Girls|Destiny's Child|TLC|The Bangles
-Music|Who sang "Like a Virgin" and "Material Girl"?|Madonna|Cyndi Lauper|Tina Turner|Janet Jackson
+Music|Who sang "Like a Virgin" and "Material Girl"?|Madonna|Cyndi Lauper|Tina Turner|Janet Jackson [not kids]
 Music|Which singer first recorded "...Baby One More Time"?|Britney Spears|Christina Aguilera|Jessica Simpson|Mandy Moore
 Music|Which band is famous for the stadium stomp-and-clap song "We Will Rock You"?|Queen|AC/DC|Kiss|Journey
 Music|On a drum kit, what is the "hi-hat"?|A pair of cymbals|The biggest drum|A set of chimes|A cowbell
@@ -434,7 +434,7 @@ Sports & Games|How many small squares make up each falling piece in Tetris?|4|3|
 Sports & Games|Hidilyn Diaz won the Philippines' first Olympic gold medal in which sport?|Weightlifting|Boxing|Swimming|Taekwondo [PH]
 Sports & Games|Carlos Yulo won two golds at the 2024 Olympics: floor exercise and what?|Vault|Rings|Pommel horse|High bar [PH]
 Sports & Games|Manny Pacquiao won world boxing titles in how many weight divisions?|8|3|5|12 [PH]
-Sports & Games|"Never say die!" Robert Jaworski was the playing coach of which PBA team?|Ginebra|Alaska|Purefoods|Shell [PH]
+Sports & Games|"Never say die!" Robert Jaworski was the playing coach of which PBA team?|Ginebra|Alaska|Purefoods|Shell [PH; not kids]
 Sports & Games|In the PBA of the 1970s, which team was Crispa's fiercest rival?|Toyota|Alaska|Purefoods|Red Bull [PH]
 Sports & Games|Efren "Bata" Reyes is a legend in which game?|Billiards|Bowling|Chess|Darts [PH]
 Sports & Games|You're playing langit-lupa. How do you stay safe from the "it"?|Climb onto something high|Lie flat on the ground|Close your eyes|Stand on one foot [PH]
@@ -484,7 +484,7 @@ Holidays & Traditions|In Mexico, what do children hit with a stick to get candy 
 Holidays & Traditions|On which day are people famous for playing harmless pranks?|April 1|March 1|May 1|June 1
 Holidays & Traditions|Which song do English speakers traditionally sing at midnight on New Year's?|Auld Lang Syne|Danny Boy|Greensleeves|Amazing Grace
 Holidays & Traditions|In which US city is Mardi Gras most famously celebrated?|New Orleans|Nashville|Savannah|San Antonio [US]
-Holidays & Traditions|Which German city hosts the original Oktoberfest?|Munich|Berlin|Hamburg|Frankfurt
+Holidays & Traditions|Which German city hosts the original Oktoberfest?|Munich|Berlin|Hamburg|Frankfurt [not kids]
 Holidays & Traditions|Which city throws the MassKara Festival, with all the smiling masks?|Bacolod|Cebu City|Baguio|Zamboanga City [PH]
 Holidays & Traditions|In the Pahiyas Festival, houses are decorated with colorful kiping. What is kiping made of?|Rice|Plastic|Seashells|Candle wax [PH]
 Holidays & Traditions|What fills the floats at Baguio's Panagbenga Festival?|Flowers|Fish|Lanterns|Coconuts [PH]
