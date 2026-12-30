@@ -142,7 +142,7 @@ browserTest(
           // Controls that are held or swiped on, and what's used with them: all in view without scrolling.
           const parts = [
             ...document.querySelectorAll(
-              '.stick, .tap, .silly, .second, .arms, .sling, .paper, .guns, .mapwrap, .mapwrap + button, .drawing > canvas, .tools'
+              '.stick, .tap, .silly, .second, .swap, .arms, .sling, .paper, .guns, .mapwrap, .mapwrap + button, .drawing > canvas, .tools'
             ),
           ];
           for (const e of parts) {

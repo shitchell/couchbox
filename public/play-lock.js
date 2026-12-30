@@ -45,6 +45,7 @@ var lock = (function () {
     if (on === shown) return;
     shown = on;
     document.documentElement.classList.toggle('locked', on);
+    if (refit) refit(); // some buttons come or go
     cancel();
     if (on) {
       net.send({ t: 'little', on: true }); // the server may not know, after joining with a name

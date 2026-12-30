@@ -9,7 +9,8 @@ var stick = null;
 // tall, hint: a taller pad, and the words on it
 // button: {label}. A button beside it, for the other thumb: see besideForm. Without it the joystick has the whole width
 // Wherever the thumb lands is the center.
-var DEAD = 5; // pixels that don't count as a push
+var DEAD = 5, // pixels that don't count as a push
+  LEAST = 260; // how tall the two boxes stay, before other buttons get room
 // The finger (or mouse) that came down on the joystick. It steers until it's lifted, wherever it goes, also when the page is drawn again
 // below it. id: which one. o: the center, on the page, or null: wherever it is when it moves next. sure: it has moved since the page was
 // drawn or put aside. If not, we may have missed it being lifted, so it doesn't steer until it moves, and another may take over.
@@ -19,6 +20,7 @@ function stickForm(m, s, v) {
     base = el('div', 'base'),
     knob = el('div', 'knob'),
     row = s.button && el('div', 'thumbs'),
+    swap = row && swapButton(),
     R = s.travel,
     SHOWN = 60, // how far the knob moves on screen at full push
     wide = window.innerWidth;
@@ -28,7 +30,7 @@ function stickForm(m, s, v) {
   put(base, knob);
   put(padEl, base, el('div', 'hint', s.hint));
   if (s.tall && !row) padEl.classList.add('tall');
-  put(m, row ? put(row, padEl, besideForm(s.button, v.press)) : padEl);
+  put(m, row ? put(row, padEl, besideForm(s.button, v.press)) : padEl, swap);
   fitted(function () {
     // Turned on its side: where the center was means nothing now.
     if (thumb && window.innerWidth !== wide) {
@@ -36,14 +38,21 @@ function stickForm(m, s, v) {
       rest();
     }
     wide = window.innerWidth;
-    fitHeight(row || padEl);
-    if (row) keepButtons(row);
+    if (!row) return fitHeight(padEl);
+    // Where there's little room the boxes need it more: the settings have the same switch. The child lock hides it (play.css).
+    swap.style.display = '';
+    fitHeight(row, swap.offsetHeight ? swap : null);
+    keepButtons(row);
+    if (!swap.offsetHeight || row.offsetHeight >= LEAST) return;
+    swap.style.display = 'none';
+    fitHeight(row);
+    keepButtons(row);
   });
   noGestures(row || padEl);
   // The two boxes take all there is, but a host's buttons stay in view if that leaves enough.
   function keepButtons(e) {
     var less = e.offsetHeight - $('ctl').offsetHeight - 3 * GAP;
-    if ($('ctl').offsetHeight && less > 260) e.style.height = less + 'px';
+    if ($('ctl').offsetHeight && less > LEAST) e.style.height = less + 'px';
   }
   function showBase() {
     var r = padEl.getBoundingClientRect();
@@ -235,13 +244,42 @@ function showPress(press) {
   });
 });
 // For who would rather steer with their right thumb: a switch in the settings, for this phone only.
+// And a button right below the two boxes. A thumb that's down at that moment keeps what it has until it's lifted.
+var lefty = store('lefty') === '1'; // kept here too: a phone with full storage can still swap
 function leftHanded(on) {
-  if (on !== undefined) store('lefty', on ? '1' : null);
-  on = store('lefty') === '1';
-  document.documentElement.classList.toggle('lefty', on);
-  return on;
+  if (on !== undefined) {
+    lefty = on;
+    store('lefty', on ? '1' : null);
+  }
+  document.documentElement.classList.toggle('lefty', lefty);
+  return lefty;
 }
 leftHanded();
+function swapButton() {
+  var b = el('button', 'swap other pad'),
+    icon = el('span');
+  b.type = 'button';
+  icon.innerHTML =
+    '<svg viewBox="0 0 24 16" width="24" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h19M17 1l4 4-4 4M22 11H3M7 7l-4 4 4 4"/></svg>'; // prettier-ignore
+  put(b, icon, el('span', '', T('Swap sides')));
+  function swap() {
+    leftHanded(!lefty);
+  }
+  // No click: a browser gives none to a finger while another one is down. On lifting it, so that a thumb that slips can slide off.
+  noGestures(b);
+  b.onpointerdown = function (e) {
+    holdPointer(b, e);
+  };
+  b.onpointerup = function (e) {
+    var r = b.getBoundingClientRect();
+    if (e.button > 0 || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+    swap();
+  };
+  b.onclick = function (e) {
+    if (!e.detail) swap(); // a key
+  };
+  return b;
+}
 
 var armed = 'rocket';
 

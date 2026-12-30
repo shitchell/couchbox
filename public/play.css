@@ -705,6 +705,21 @@ html.lefty .thumbs {
 html.lefty .thumbs > .stick {
   margin: 0 0 0 var(--phone-space-3);
 }
+/* Changes the sides. Quiet, and a bit away from where thumbs play */
+button.swap {
+  display: block;
+  width: auto;
+  min-height: 36px;
+  margin: 0 auto;
+  padding: 0 var(--phone-space-5);
+  background: none;
+  color: var(--faint);
+  font-size: var(--phone-text-2);
+}
+.swap svg {
+  margin-right: var(--phone-space-3);
+  vertical-align: middle;
+}
 /* Ready is one bright color in every game, and waiting is dark, so the corner of an eye is enough. */
 button.second {
   position: relative;

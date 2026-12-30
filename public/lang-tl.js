@@ -54,6 +54,7 @@ WORDS.tl = {
 
   // ---- play-controls.js
   'or the space bar': 'o ang space bar',
+  'Swap sides': 'Pagpalitin',
   unlimited: 'unlimited',
   '{n} left': '{n} pa',
   'Pull back to aim': 'Hilahin para mag-aim',
