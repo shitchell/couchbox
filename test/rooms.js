@@ -29,6 +29,7 @@ run(async cleanup => {
     });
     await until(() => c.view || c.closed, 'a visitor');
     if (hello) c.say(hello);
+    if (hello && hello.t === 'join') await until(() => c.me || c.errors.length || c.gone || c.closed, 'an answer'); // a busy machine takes its time
     await sleep(150);
     return c;
   };
