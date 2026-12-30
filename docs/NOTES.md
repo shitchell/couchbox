@@ -241,8 +241,16 @@ All that a game may have, and what goes for one that leaves it out, is in `games
 
 `c` is described in `ctx()` in `room.js`. Wait for `c.here`, not `c.players`, or people who left hold everyone up, and put only them on a field. Never use anything from `action` as a key or
 number unchecked: see `valid` and `stick` in `lib.js`. `award` gives points and `note` records how two players did with each other, for their history.
-`npm test` picks the new game up by itself, and fails until it's in README's table and in the glossary's, has its icon and its texts in every language,
-and until `test/breathers.js` knows its phases and `test/bets.js` its rounds (see below). If things move in it, tell `test/sim.js` how to see that a round was played. None of these three for a game made with `rounds()`.
+`npm test` picks the new game up by itself, also when it lies in a pack, and fails until it's in README's table and in the glossary's, and has its icon and its texts in every language.
+The tests themselves need no change if it does the usual. The lists in them are for games that don't, and for those we had before:
+
+| Test | What's usual | If it isn't |
+|---|---|---|
+| `breathers` | `reveal`, `scores` and `done` are breathers, any other phase has a clock, and the game ends with a breather | `PHASES` |
+| `bets` | without `round(c)`, no bets on rounds. With it: open in those breathers when a round follows, and at most in the first phase after them. If it has `frame`, not even there | `ROUNDS` |
+| `sim` | with `frame`, things moved. With `round(c)`, the TV's kicker said "Round 1 of 3" (or "Pin 1 of 8") for every round, while it was on and in the breather after it | `SPECIAL` |
+
+`sim` doesn't mind if bots at random score nothing in a new game. If they always should, say `scores: true` in `SPECIAL`.
 
 Wrap every text in `say()` (see Languages), and add its Taglish and Chinese to `games/lang/tl.js` and `zh.js`: `test/say.js` wants both.
 
@@ -260,13 +268,14 @@ Facts in Brain Freeze and Fib Factory need checking by somebody who didn't write
 
 - **A phase starts with `enter(c, phase, secs)` when somebody has something to do, or with `breathe(c, phase, secs, last)` when there's only something to
   look at,** such as a reveal or the scores. Screens hide the clock then. `last` is true when no round follows: that one takes `lastBreather` seconds at
-  most, so say it wherever the winner comes next. Add the phases to `test/breathers.js`.
+  most, so say it wherever the winner comes next. Call it `reveal`, `scores` or `done`, or add it to `PHASES` in `test/breathers.js`.
 - **Bets on rounds are opt-in:** export `round(c)`, which returns `{n, open}` (which round can be bet on, and whether it can be now) or null. `betRound` in
   `lib.js` does that for most games. A round is open from the breather before it until everybody has locked in, or until it starts if things move. The points
   have to be given when the breather begins, because that's when `bets.js` pays out.
 - **Not everybody may bet on everything:** export `mayBet(c, player, target)` too. Ask of every phase: can this player decide who wins the round, or do they know
   something others don't? If refusing would give a secret away (the odd one out isn't told they are), close that phase for everybody instead.
-- Add the answer to `ROUNDS` in `test/bets.js`, which plays every game and checks when bets are open and for whom.
+- `test/bets.js` plays every game and checks when bets are open and for whom. It takes the game's own word for who may, so if `mayBet` keeps a secret, or bets stay
+  open for longer than the first phase, add the answer to `ROUNDS` there as a second opinion.
 
 ### Controls to reuse
 

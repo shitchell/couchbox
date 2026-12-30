@@ -6,10 +6,123 @@ const { assert, copyOfUs, run, sleep, startServer, TOWN, until } = require('./he
   connect = require('../bots/client'),
   play = require('../bots/random');
 const { games } = require('../games'),
+  { DEFAULTS } = require('../games/every-game'),
   SPEED = 20,
   ONLY = process.argv[2];
 assert(!ONLY || Object.hasOwn(Object(games), ONLY), 'no such game: ' + ONLY);
 let server;
+
+// ---- was it really played? Any game: things moved if it has frame(), and if it has round(), each round it says there is was seen,
+// first with something to do and then with how it went. That takes "Round 2 of 3", or "Pin 2 of 8", in the TV's kicker.
+function played(game, tv) {
+  const { frame, round } = games[game],
+    total = tv.rounds.length ? tv.rounds.at(-1).total : 0;
+  // How many come depends on how busy this computer is: Tag has 160 here, and had 39 on one with other tests running.
+  if (frame) assert(tv.frames > 10, game + ': nothing moved, ' + tv.frames + ' frames');
+  if (round === DEFAULTS.round) return 'no rounds to count';
+  assert(total, game + ' has round(), but the TV never said "Round 1 of 3" or so in its kicker');
+  for (let n = 1; n <= total; n++)
+    for (const over of [false, true])
+      assert(
+        tv.rounds.some(r => r.n === n && r.over === over),
+        game + ': round ' + n + ' of ' + total + (over ? ' had no breather after it' : ' was never played')
+      );
+  return total + ' rounds';
+}
+// What's special about a game. w: {game, tv, views: what was on the TV, ps, lazy: one of them does nothing or left, alone}.
+// One that isn't here is held to the above, and random bots may score nothing in it.
+// scores: somebody has to have points at the end, or a function of w that says whether.
+// check(w): instead of the above, for what a round looks like in it and how many there have to be.
+const times = (w, re) => w.views.filter(v => re.test(v.title)).length,
+  moved = (w, re, n, what) => assert(w.tv.frames > 50 && times(w, re) === n, what),
+  votes = w =>
+    assert(
+      w.views.some(v => v.reveal && v.options.some(o => o.voters.length)),
+      'no answers were shown'
+    ),
+  tables = n => w => {
+    played(w.game, w.tv);
+    assert(w.views.filter(v => v.rows && /^Round/.test(v.kicker)).length >= n, 'rounds');
+  };
+const SPECIAL = {
+  comeback: { scores: true, check: votes },
+  doodle: { scores: w => !w.lazy, check: votes }, // with one idle so few guesses that nobody scores 45% of the time
+  fib: { scores: true, check: votes },
+  trivia: { scores: true, check: votes },
+  oddone: { scores: true, check: votes },
+  mindreader: { scores: true, check: votes },
+  telephone: {
+    scores: true,
+    check(w) {
+      assert(
+        w.views.some(v => /^Step 5 of 5/.test(v.kicker)) &&
+          w.views.filter(v => v.reveal).every(v => v.options.length === 5),
+        'chain length'
+      );
+      votes(w);
+    },
+  },
+  brawl: { scores: true, check: w => moved(w, /standing|survived/, 5, 'brawl rounds/frames') },
+  maze: { check: w => moved(w, /got out first|Nobody made/, 3, 'maze rounds') },
+  blast: { check: w => moved(w, /wins the battle|standoff|survived/, 2, 'battles') },
+  snake: { check: w => moved(w, / long!|empty pit/, 2, 'snake rounds') },
+  farm: { check: w => moved(w, /silly scarecrows/, 3, 'harvests') },
+  hop: { check: w => moved(w, /somersaults!$/, 3, 'rides') },
+  tag: { check: tables(3) },
+  catch: { check: tables(3) },
+  frog: { check: tables(5) },
+  battle: {
+    scores: true,
+    check({ views }) {
+      const { ink } = server.state().g || { ink: [] };
+      assert(
+        views.some(v => v.sheet && v.sheet.do === 'turn') && views.some(v => v.sheet && v.sheet.won),
+        'a battle, and who won'
+      );
+      assert(ink.some(x => x[0] === 's') && ink.some(x => x[0] === 'd'), 'shots and dashes');
+    },
+  },
+  poker: {
+    check({ views, lazy, alone }) {
+      assert(
+        (lazy && alone) /* blackjack, without a single bet */ ||
+          views.some(v => v.poker && /wins|split|dealer has|dealer goes/.test(v.poker.msg)),
+        'poker hands'
+      );
+      const b = server.state().players.map(p => p.bank);
+      assert(b.every(x => x >= 0));
+      console.log('     banks', b.join(' '));
+    },
+  },
+  scribble: {
+    scores: w => !(w.lazy && w.alone),
+    check({ views, lazy, alone }) {
+      const all = views.filter(v => v.deal && v.deal.plays);
+      assert(
+        views.filter(v => v.deal && v.deal.step === 2).length >= 3 && (all.length >= 3 || (lazy && alone)),
+        'cards and drawings'
+      );
+      assert(
+        all.every(v => v.deal.cards.every(c => c.start.drawing.length)),
+        'made from nothing'
+      );
+    },
+  },
+  pin: {
+    check({ views, ps }) {
+      const r = views.filter(v => v.reveal);
+      assert(
+        r.length === 8 &&
+          r.every(v => v.rows.length === ps.length && (v.map.pts || v.map.lines)) &&
+          views.some(v => v.photo),
+        'pin rounds'
+      );
+      console.log('     targets:', r.map(v => v.title).join(' | '));
+    },
+  },
+};
+for (const id in SPECIAL) assert(games[id], 'no such game any more: ' + id);
+
 function client(o) {
   const url = 'http://127.0.0.1:' + server.port;
   const c = connect({
@@ -22,6 +135,8 @@ function client(o) {
           json = JSON.stringify(v);
         if (json !== c.last) c.views.push(m.v);
         c.last = json;
+        const [, n, total] = /(\d+) of (\d+)/.exec(m.v.kicker) || [];
+        if (n) c.rounds.push({ n: +n, total: +total, over: m.breather });
         if (c.lazy || c.tv) return;
         if (m.v.locate) c.send(TOWN);
         play(c, SPEED);
@@ -30,7 +145,7 @@ function client(o) {
       error: text => c.errs.push(text),
     },
   });
-  return Object.assign(c, { tv: o.tv, views: [], errs: [], frames: 0 });
+  return Object.assign(c, { tv: o.tv, views: [], rounds: [], errs: [], frames: 0 });
 }
 run(
   async cleanup => {
@@ -54,6 +169,7 @@ run(
       for (const lazy of process.env.SIT ? ['leaves'] : [false, true]) {
         ps[ps.length - 1].lazy = lazy === true;
         tv.views = [];
+        tv.rounds = [];
         await until(host, 'host menu');
         host().send({ t: 'start', game });
         await until(() => !tv.v.party && !tv.v.menu, 'started');
@@ -78,81 +194,11 @@ run(
           console.log('ok   hot swap + restart mid-game, at', seen);
         }
         await until(() => tv.v.party, game + ' finishes', 90000);
-        assert(
-          ['maze', 'blast', 'poker', 'pin', 'snake', 'farm', 'hop', 'tag', 'catch', 'frog'].includes(game) ||
-            (lazy && ps.length === 1 && game === 'scribble') ||
-            (lazy && game === 'doodle') /* so few guesses that nobody scores 45% of the time */ ||
-            tv.v.rows[0].score > 0,
-          'nobody scored'
-        ); // bots at random often score nothing in these; their own tests cover scoring
-        if (game === 'telephone')
-          assert(
-            tv.views.some(v => /^Step 5 of 5/.test(v.kicker)) &&
-              tv.views.filter(v => v.reveal).every(v => v.options.length === 5),
-            'chain length'
-          );
-        if (game === 'brawl')
-          assert(
-            tv.frames > 50 && tv.views.filter(v => /standing|survived/.test(v.title)).length === 5,
-            'brawl rounds/frames'
-          );
-        else if (game === 'maze') {
-          assert(
-            tv.frames > 50 && tv.views.filter(v => /got out first|Nobody made/.test(v.title)).length === 3,
-            'maze rounds'
-          );
-        } else if (game === 'blast') {
-          assert(
-            tv.frames > 50 && tv.views.filter(v => /wins the battle|standoff|survived/.test(v.title)).length === 2,
-            'battles'
-          );
-        } else if (game === 'battle') {
-          const { ink } = server.state().g || { ink: [] };
-          assert(
-            tv.views.some(v => v.sheet && v.sheet.do === 'turn') && tv.views.some(v => v.sheet && v.sheet.won),
-            'a battle, and who won'
-          );
-          assert(ink.some(x => x[0] === 's') && ink.some(x => x[0] === 'd'), 'shots and dashes');
-        } else if (['tag', 'catch', 'frog'].includes(game)) {
-          // games made with rounds()
-          assert(!games[game].frame || tv.frames > 50, 'nothing moved');
-          assert(tv.views.filter(v => v.rows && /^Round/.test(v.kicker)).length >= (game === 'frog' ? 5 : 3), 'rounds');
-        } else if (game === 'snake') {
-          assert(tv.frames > 50 && tv.views.filter(v => / long!|empty pit/.test(v.title)).length === 2, 'snake rounds');
-        } else if (game === 'farm') {
-          assert(tv.frames > 50 && tv.views.filter(v => /silly scarecrows/.test(v.title)).length === 3, 'harvests');
-        } else if (game === 'hop') {
-          assert(tv.frames > 50 && tv.views.filter(v => /somersaults!$/.test(v.title)).length === 3, 'rides');
-        } else if (game === 'poker') {
-          assert(
-            (lazy && ps.length === 1) /* blackjack, without a single bet */ ||
-              tv.views.some(v => v.poker && /wins|split|dealer has|dealer goes/.test(v.poker.msg)),
-            'poker hands'
-          );
-          const b = server.state().players.map(p => p.bank);
-          assert(b.every(x => x >= 0));
-          console.log('     banks', b.join(' '));
-        } else if (game === 'scribble') {
-          const all = tv.views.filter(v => v.deal && v.deal.plays);
-          assert(
-            tv.views.filter(v => v.deal && v.deal.step === 2).length >= 3 &&
-              (all.length >= 3 || (lazy && ps.length === 1)),
-            'cards and drawings'
-          );
-          assert(
-            all.every(v => v.deal.cards.every(c => c.start.drawing.length)),
-            'made from nothing'
-          );
-        } else if (game === 'pin') {
-          const r = tv.views.filter(v => v.reveal);
-          assert(
-            r.length === 8 &&
-              r.every(v => v.rows.length === ps.length && (v.map.pts || v.map.lines)) &&
-              tv.views.some(v => v.photo),
-            'pin rounds'
-          );
-          console.log('     targets:', r.map(v => v.title).join(' | '));
-        } else assert(tv.views.some(v => v.reveal && v.options.some(o => o.voters.length)));
+        const w = { game, tv, views: tv.views, ps, lazy, alone: ps.length === 1 },
+          { scores, check } = SPECIAL[game] || {};
+        assert(!(typeof scores === 'function' ? scores(w) : scores) || tv.v.rows[0].score > 0, 'nobody scored');
+        if (check) check(w);
+        else console.log('    ', played(game, tv));
         console.log(
           'ok  ',
           game,
