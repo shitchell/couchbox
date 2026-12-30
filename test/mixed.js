@@ -62,13 +62,20 @@ browserTest(
         m => send(phone, m),
         g => !['setup', 'intro'].includes(g.phase)
       );
-      for (let i = 0; state().g.phase !== phase; i++) {
+      for (let i = 0; !state().pausedAt; i++) {
         assert(i < 150, game + ' never got to ' + phase);
+        if (state().g.phase === phase) {
+          await send(phone, { t: 'pause' });
+          await until(() => state().pausedAt, 'the pause');
+          if (state().g.phase === phase) break;
+          // Too late: the bot was the only one who had to answer.
+          await send(phone, { t: 'pause' });
+          await until(() => !state().pausedAt, 'the end of the pause');
+        }
         await answer(phone, 'Ann');
         await answer(bea, 'Bea');
         await sleep(100);
       }
-      await send(phone, { t: 'pause' });
       const look = async () => {
         await sleep(400);
         // Odd One Out repeats your question in the TV's language, to compare it with.
