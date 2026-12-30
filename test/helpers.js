@@ -46,7 +46,14 @@ async function skipTo(state, send, target, landed = () => {}) {
 // A copy of the whole program, for tests that change files under a running server: every other test's server would notice too.
 function copyOfUs() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-copy-'));
-  for (const f of ['bots', 'games', 'geo', 'public', ...fs.readdirSync(ROOT).filter(f => /\.(js|json)$/.test(f))])
+  for (const f of [
+    'bots',
+    'games',
+    'geo',
+    'packs',
+    'public',
+    ...fs.readdirSync(ROOT).filter(f => /\.(js|json)$/.test(f)),
+  ])
     fs.cpSync(path.join(ROOT, f), path.join(dir, f), { recursive: true });
   fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(dir, 'node_modules'));
   return { dir, remove: () => fs.rmSync(dir, { recursive: true, force: true }) };
@@ -206,8 +213,16 @@ async function menu(phone, item) {
   await phone.click('#me');
   await phone.click('.menu >> text=' + item);
 }
-// From the join screen to the rules of a game, as the host.
+// What the host's phone sends so that this game is on the menu, if it's one that isn't always.
+function switchOn(id) {
+  const pack = require('../games').packs.of(id);
+  return pack && { t: 'set', id: 'packs.' + pack, value: true };
+}
+// From the join screen to the rules of a game, as the host. game: its name
 async function choose(phone, game) {
+  const { games } = require('../games'),
+    on = switchOn(Object.keys(games).find(id => games[id].name === game));
+  if (on) await phone.evaluate(m => net.send(m), on);
   await phone.click('text=Choose a game');
   await phone.click('.gcard:has-text("' + game + '")');
   await phone.click('text=Skip ahead');
@@ -273,10 +288,16 @@ async function bare(page, plain = []) {
     window.painted = {};
     return out.join('\n');
   });
-  const { games } = require('../games'),
+  const { games, packs } = require('../games'),
     { LANGUAGES } = require('../games/say'),
     whole = [...Object.keys(require('../public/avatars')), 'A', 'K', 'Q', 'J', 'H'], // cards, and the letter tv.js measures
-    names = ['Couchbox', ...Object.values(LANGUAGES), ...Object.values(games).map(g => g.name), ...plain];
+    names = [
+      'Couchbox',
+      ...Object.values(LANGUAGES),
+      ...Object.values(games).map(g => g.name),
+      ...packs.names(),
+      ...plain,
+    ];
   let s = found;
   for (let before; before !== s;) s = (before = s).replace(/⟦[^⟦⟧]*⟧/g, ' '); // one inside another, too
   for (const name of names) s = s.split(name).join(' ');
@@ -350,6 +371,7 @@ module.exports = {
   skipTo,
   sleep,
   startServer,
+  switchOn,
   toucher,
   TOWN,
   TV,

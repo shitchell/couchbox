@@ -28,7 +28,8 @@ What's next: [TODO.md](TODO.md). What words mean: [GLOSSARY.md](GLOSSARY.md). Wh
 | `files.js`, `tell.js`, `limits.js` | Writing state files safely, sending to a socket, and "at most n of these per window" |
 | `moves.js` | "Move my player": holds a player under a code until another phone types it |
 | `keys.js`, `ledger.js` | Which id belongs to a key, and which room gave a player which points |
-| `drafts.js` | Loading draft games from `games/drafts/` and the folder in `DRAFTS`, while the server runs, and keeping a bad one from doing harm |
+| `loader.js`, `drafts.js` | Loading a game from a file of its own while the server runs, and keeping a bad one from doing harm. Drafts are in `games/drafts/` and the folder in `DRAFTS` |
+| `packs/`, `packs.js`, `games/packs.js` | Games that are switched on and off together: what's in each pack, loading them, and which are on in a room. See [Packs](#packs) |
 | `config.js` | What `config.json` can set, and the defaults |
 | `net.js` | Picking an address, and spotting phones on the TV's network |
 | `public/tv*.js`, `public/play*.js` | Draw whatever `screens.js` describes. `common.*`, `icons.js` and `avatars.js` are used by both |
@@ -105,7 +106,7 @@ It only costs its own room that game, whatever it does. `test/broken.js` has one
 
 Why it is the way it is, and what isn't built: [the design](plans/2026-12-29-kids-design.md).
 
-- **"Suitable for"** (`level`, the host's) is how grown-up it may get: G, PG, PG-13, R or NC-17. At G and PG a rule at the end of `games/settings.js` switches betting and mean tricks off, over what the host has chosen: read `c.settings`, never `S.settings`.
+- **"Suitable for"** (`level`, the host's) is how grown-up it may get: G, PG, PG-13, R or NC-17. A room starts at PG (`STANDARD` in `labels.js`). At G, for small children, a rule at the end of `games/settings.js` switches betting and mean tricks off, over what the host has chosen: read `c.settings`, never `S.settings`.
 - **Only questions up to that level come up**, and that never gives way. The ratings are labels in the pools, such as `[PG-13]`; what belongs where is in `labels.js`. In a game, always pick through `games/items.js`, or it isn't checked. A game with questions needs `showing(c, p)`: with it, one that's on is skipped when the level goes down.
 - **What people type** goes through `games/censor.js` on its way to a screen, never in what's kept. That's done in `say.render`, for every plain string: so send our own texts with `say()`, and give a field that isn't for reading a name in `UNREAD` there. The words are in `games/censor/*.txt`. Whoever runs the server can add or allow some in `censor.txt`, next to `config.json`: how is at the top of `censor.js`. Why all this is as it is: [the design](plans/2026-12-30-maturity-design.md).
 - **The child lock** (`public/play-lock.js`) is kept on the phone, and the server knows it as `p.little`. While it's on, `net.send` only lets the messages in `FINE` through. A new
@@ -225,7 +226,7 @@ What a game can say about both is in [NEW-GAME.md](NEW-GAME.md), and it's the sa
 **A small new game, or one that has to be there in a few minutes:** [NEW-GAME.md](NEW-GAME.md). It's one file, made of parts (`games/rounds.js`, `games/arena.js`), and can be played as a **draft** before anything else is done.
 What follows is for a game that's written by hand, and for what a draft still needs to become a real one.
 
-Copy a small one, such as `oddone.js`, and list it in `games/index.js`. It needs `name, min, color, blurb, rules`, an `icon` (what goes in a 48 x 48 svg drawn in lines, as in `public/icons.js`), and:
+Copy a small one, such as `oddone.js`, and list it in `games/index.js`, and in the `pack.json` of [the pack](#packs) it belongs to. It needs `name, min, color, blurb, rules`, an `icon` (what goes in a 48 x 48 svg drawn in lines, as in `public/icons.js`), and:
 
 - `start(c)`, `tick(c)` (5 times a second), `action(c, player, message)`, `tv(c)`, `phone(c, player)`
 - `frame(c, seconds)` and `input(c, player, stick)` if things move: `frame` runs about 30 times a second and returns what the TV should draw, or null for no news
@@ -451,6 +452,23 @@ Saving it is enough, no restart. A mistake in it is in the log (`!! options.json
 **`npm run options`** lists every option with its type, what it can be, what it is and why, and ends with what's wrong in the file. `npm run options -- battle players.count=8` shows what would happen with eight people,
 and `npm run options -- ABCD` how it is in that room.
 
+### Packs
+
+A pack is a folder in `packs/` with a `pack.json`. Everything is installed, and a pack's switch says whether its games are on the menu. Games in no pack are the core and always there. The design, and what isn't built: [here](plans/2026-12-30-packs-design.md).
+
+```json
+{ "name": "Farm", "about": "For small children", "kit": 1, "on": "room.level == 'G'", "games": ["farm", "hop"] }
+```
+
+- **Another name, or a game in another pack:** change `name` or `games` in these files. That's the only place. A new `about` needs its translations in `games/lang/`. Don't rename the folder: that's the id, and what hosts chose goes by it.
+- **`on`** is what it is at first: `true`, `false` or a condition. New rooms get what suits everybody; the Farm comes by itself when the host says that small children are playing.
+- **The host** has a switch for each in Settings, Packs, and a button for those that are off on top of the menu. It counts for that room. A game that's on when its pack goes off is played to the end.
+- **What a room has played stays on its menu** (`keep`), whatever is usual, until its host switches it off. So a game can move into a pack that's off, and nobody loses it.
+- **In `options.json`** packs are a scope like `room`: `"packs": { "cards": { "default": false } }` has it off at first, with `"show": false` too it's off for good, and rules can say `packs.cards`. From strong to weak: `set`, the host, a rule's `default`, played here, the file's `default`, `pack.json`.
+  `npm run options -- packs` lists them.
+- **Games that lie in the pack** (`packs/playground/games/tag.js`) are written as drafts are, `module.exports = kit => ({ ... })`, and are loaded while the server runs. The id is the file's name. Those that `games` names are still in `games/`, with their scripts in `public/`.
+- **More packs from elsewhere:** `PACKS=/some/folder:/another`, folders with packs in them. Their games are programs, so only from people you'd give the server to.
+
 ### Conditions
 
 `==  !=  <  <=  >  >=`, `&&  ||  !`, `in` with a list or a range (`players.count in 3..6`, `"tl" in players.languages`), and `=~` for a pattern. `!` goes over a whole comparison: `!players.count == 5` is "not five". All of it is in
@@ -459,6 +477,7 @@ and `npm run options -- ABCD` how it is in that room.
 | Name | What it is right now |
 |---|---|
 | `room.bets`, `room.level`... | The room's settings, as they really are. Their names are in `npm run options` |
+| `packs.farm`... | Whether that pack is on in this room |
 | `options.speed`... | The options of the game that's being chosen or played, or null for one that isn't there now. A choice that's called "2" is the number 2 |
 | `game.id` | The game that's on, such as `"snake"`, or null in between |
 | `players.count` | Who is playing, or would be if a game began now. Bots too, but nobody who is sitting out |
@@ -487,7 +506,7 @@ Then `before.action(c, p, a)` and `before.tick(c)` while the phase is `setup`, a
 
 - The types are `switch`, `choice`, `many` and `number`. What each can have is at the top of `games/types.js`, and how a phone draws them in `public/play-options.js`. A setting in `games/settings.js` is the same, with an `id`.
 - **`when`**: it's only on the phone, and only counts, while that holds. **Otherwise it's `null`**, so look at what it depends on first. A value can have a `when` too.
-- **A setting of the room has a `section`**, one of `SECTIONS` in `games/settings.js`, and is listed there in that order. Without one, or with one that doesn't exist, it's under "Other". A new section is one line there, and is only on the phone when it has something in it: `packs` is waiting for the first.
+- **A setting of the room has a `section`**, one of `SECTIONS` in `games/settings.js`, and is listed there in that order. Without one, or with one that doesn't exist, it's under "Other". A new section is one line there, and is only on the phone when it has something in it. `packs` is filled by [the packs](#packs).
   The line that sums up a section is made from its options, with `short` as a shorter name for one (`''` for only its value). What isn't as usual comes first, in yellow. "Usual" is what it would be if nobody had chosen, so rules and `options.json` count. `{t: 'unset', section}` or `{t: 'unset', id}` goes back to that.
 - An option whose `when` is just another one (`room.horns`, `options.coffee`) is drawn as belonging to that. So what a pack can be set to goes right below its switch, with `when: 'room.<the switch>'`.
 - **A `many` with more than 12 values** is a dropdown on the phone: a button that says what's chosen, which opens a sheet with a search and checkboxes (`public/play-list.js`). It works by itself. The search looks at the label in all our languages; `also`, `likely` and `none` (`games/types.js`)

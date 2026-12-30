@@ -374,7 +374,7 @@ module.exports = {
     // Writes down what it's told, and does nothing, as these games aren't drafts.
     fs.appendFileSync(
       path.join(root, 'drafts.js'),
-      "exports.leaveOut = (id, why) => require('fs').appendFileSync(process.env.ROOMS + '/left-out.txt', id + ' ' + why + '\\n');"
+      "module.exports.leaveOut = (id, why) => require('fs').appendFileSync(process.env.ROOMS + '/left-out.txt', id + ' ' + why + '\\n');"
     );
     const s = await startServer({ WATCHDOG: '2' }, root);
     cleanup.push(s.stop);

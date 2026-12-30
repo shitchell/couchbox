@@ -4,6 +4,7 @@
 // MINE ones belong to one player, on every device they play on: read them as player.prefs.<id>.
 const say = require('./say'),
   { check, draw, only, standard } = require('./types'),
+  { STANDARD } = require('./labels'),
   { FROM } = require('./people');
 // The sections of Settings, in order. An option says in its section which one it's in; one without, or with one that isn't here, comes in the
 // last. Only those with something in them are shown. The page adds the bots, and where everybody is from (public/play-settings.js).
@@ -36,12 +37,12 @@ exports.ROOM = [
     sub: say('Decides which questions come up, and which words are hidden'),
     values: {
       G: { label: say('Small children too'), sub: say('No betting or mean tricks') },
-      PG: { label: say('Children from about 8'), sub: say('No betting or mean tricks') },
+      PG: { label: say('Everybody'), sub: say('Fine for the whole family') },
       'PG-13': { label: say('Teenagers and up') },
       R: { label: say('Only grown-ups'), sub: say('Rude words are fine'), confirm: GROWN_UPS },
       'NC-17': { label: say('Grown-ups, no limits'), when: '"NC-17" in questions.ratings', confirm: GROWN_UPS },
     },
-    default: 'PG-13',
+    default: STANDARD,
   },
   {
     id: 'censor',
@@ -164,14 +165,14 @@ exports.MINE = [
     values: { auto: say('Automatic'), imperial: say('Miles'), metric: say('Kilometers') },
   },
 ];
-// These are off while children are playing. The host's own choices stay saved below that, and are back afterwards. It's
+// These are off while small children are playing (G). At PG, which is where a room starts, only questions and words are milder. The host's own choices stay saved below that, and are back afterwards. It's
 // a rule like the ones in options.json, but it comes after those, so that none of them can switch betting on again by accident.
 const NOT_FOR_KIDS = ['sabotage', 'bets', 'roundBets', 'shake'];
 exports.RULES = [
   {
-    when: 'room.level in ["G", "PG"]',
+    when: 'room.level == "G"',
     set: Object.fromEntries(NOT_FOR_KIDS.map(id => ['room.' + id, false])),
-    why: say('Off while kids are playing'),
+    why: say('Off while small children are playing'),
   },
 ];
 exports.defaults = list => Object.fromEntries(list.map(item => [item.id, standard(item)]));

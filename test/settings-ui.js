@@ -15,15 +15,46 @@ browserTest(async ({ phone, open, state, code }) => {
 
   // ---- the host's: all closed, and hardly more than one screen
   await show(phone);
-  assert.deepEqual(await names(phone), ['me', 'phone', 'people', 'bets', 'tricks', 'tv', 'bots']);
+  assert.deepEqual(await names(phone), ['me', 'phone', 'people', 'packs', 'bets', 'tricks', 'tv', 'bots']);
   assert.deepEqual(await opened(phone), []);
   assert.equal(await phone.locator('.sheet .switch, .sheet .choice').count(), 0);
   const height = await phone.evaluate(() => document.querySelector('.sheet').offsetHeight);
-  assert(height < 760, 'long: ' + height);
+  assert(height < 830, 'long: ' + height);
   assert.equal(await line(phone, 'me'), 'English · United States (a guess) · Distances: Automatic');
   assert.match(await line(phone, 'bets'), /^To spend: All your points · Side bets: On · /);
   assert.equal(await line(phone, 'bots'), 'Nobody yet');
   await shot(phone, 'settings');
+
+  // ---- games for small children, from the menu: two taps, and they're there. The button goes when there's nothing more
+  await phone.tap('text=Close');
+  await phone.evaluate(() => net.send({ t: 'menu' }));
+  await phone.waitForSelector('.cards');
+  assert.equal(await kid.locator('.more').count(), 0);
+  assert.equal(await phone.locator('.gcard:has-text("Tractor Time")').count(), 0);
+  assert.match(await phone.locator('.more').textContent(), /^More gamesFarm: Tractor Time, Hay Hop$/);
+  const above = await phone.evaluate(() => {
+    const at = s => document.querySelector(s).getBoundingClientRect();
+    return [at('.more').bottom <= at('.gcell').top, at('.more').bottom < innerHeight, at('.more').height >= 44];
+  });
+  assert.deepEqual(above, [true, true, true], 'it isn’t easy to find');
+  await phone.tap('.more');
+  assert.deepEqual(await opened(phone), ['packs']);
+  const farm = phone.locator('.sheet .switch:has-text("Farm")');
+  assert(
+    await farm.evaluate(b => b.getBoundingClientRect().top > 0 && b.getBoundingClientRect().bottom < innerHeight),
+    'the switch isn’t to be seen'
+  );
+  await shot(phone, 'settings-packs');
+  await farm.tap();
+  await phone.waitForSelector('.item.changed:has-text("Farm")');
+  assert.deepEqual(state().chosen.packs, { farm: true });
+  await phone.tap('text=Close');
+  await kid.waitForSelector('.gcard:has-text("Tractor Time")');
+  assert.match(await phone.locator('.gcell').first().textContent(), /Tractor Time|Hay Hop/);
+  assert.equal(await phone.locator('.more').count(), 0);
+  await show(phone);
+  await tap(phone, 'packs');
+  assert.deepEqual(await opened(phone), []);
 
   // ---- what isn't as usual comes first, in color. Something chosen that's as usual anyway doesn't
   await set('roundBets', false);
@@ -56,9 +87,9 @@ browserTest(async ({ phone, open, state, code }) => {
   await show(phone);
   assert.deepEqual(await opened(phone), ['bets', 'tricks']);
   // That children are playing is somebody's choice, but what it switches off isn't
-  await set('level', 'PG');
+  await set('level', 'G');
   await phone.waitForSelector('[data-section=people] .changed');
-  assert.deepEqual(await yellow('people'), ['Children from about 8']);
+  assert.deepEqual(await yellow('people'), ['Small children too']);
   assert.equal(await phone.locator('.item.changed').count(), 0);
   await tap(phone, 'people');
   await phone.waitForSelector('.rival:has-text("Kid")');
@@ -86,5 +117,5 @@ browserTest(async ({ phone, open, state, code }) => {
   }
   await kid.evaluate(() => net.send({ t: 'unset', section: 'people' }));
   await kid.evaluate(() => net.send({ t: 'set', id: 'horns', value: false }));
-  assert.equal(state().settings.level, 'PG', 'somebody else changed the host’s settings');
+  assert.equal(state().settings.level, 'G', 'somebody else changed the host’s settings');
 });

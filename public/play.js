@@ -54,6 +54,7 @@ function sabotageModal(itemId) {
 function follow(b) {
   if (b.open === 'profile') openProfile();
   else if (b.open === 'from') openFrom();
+  else if (b.open === 'packs') openSection(b.open);
   else net.send(b.send);
 }
 // "Are you sure?", as the latest view asks it. It closes when that button is gone or no longer asks.
@@ -232,6 +233,18 @@ function draw(v) {
     );
   });
   if (v.picks && v.note) put(m, el('p', '', v.note));
+  if (v.more)
+    put(
+      m,
+      btn(
+        'ghost other more',
+        v.more.label,
+        function () {
+          follow(v.more);
+        },
+        v.more.sub
+      )
+    );
   if (v.cards) {
     c = el('div', 'cards');
     v.cards.forEach(function (g) {

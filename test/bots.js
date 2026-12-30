@@ -1,6 +1,6 @@
 // Usage: [KIND=blackjack] node test/bots.js <game>. One person (who presses things at random) and three bots play a whole game.
 // Checks that the bots answer every kind of question the game asks, with nothing refused over and over and no errors.
-const { assert, run, startServer, TOWN, until } = require('./helpers'),
+const { assert, run, startServer, switchOn, TOWN, until } = require('./helpers'),
   connect = require('../bots/client'),
   play = require('../bots/random'),
   startBots = require('../bots/bots'),
@@ -55,6 +55,7 @@ run(async cleanup => {
       return send(m);
     };
   }
+  if (switchOn(id)) me.send(switchOn(id));
   me.send({ t: 'menu' });
   await until(() => me.v.cards, 'the menu');
   me.send({ t: 'vote', game: id }); // the bots should agree right away, not after the 20 second countdown

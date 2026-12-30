@@ -1,5 +1,7 @@
-// Add a game: drop a file here and list it. Saving any file in games/ goes live immediately. (A draft game isn't listed: see drafts.js.)
-exports.games = {
+// Add a game: drop a file here and list it. Saving any file in games/ goes live immediately. (A draft game isn't listed: see drafts.js.
+// Nor is one that lies in a pack: see packs.js.)
+const loader = require('../packs');
+const listed = {
   __proto__: null,
   comeback: require('./comeback'),
   doodle: require('./doodle'),
@@ -18,7 +20,6 @@ exports.games = {
   hop: require('./hop'),
   scribble: require('./scribble'),
   battle: require('./battle'),
-  tag: require('./tag'),
   catch: require('./catch'),
   frog: require('./frog'),
 };
@@ -36,6 +37,11 @@ exports.censor = require('./censor');
 exports.say = require('./say');
 exports.people = require('./people');
 exports.lists = require('./lists');
-exports.kit = require('./kit'); // what draft games are given: see drafts.js
+exports.kit = require('./kit'); // what drafts and the games of packs are given: see loader.js
 exports.INTRO = require('./lib').INTRO;
 exports.skipping = require('./lib').skipping;
+// Now everything else is fine, so these can be made anew with this kit.
+exports.packs = require('./packs');
+const { packs, games } = loader.load(exports.kit, Object.keys(listed));
+exports.games = { __proto__: null, ...listed, ...games };
+exports.packs.use(packs, exports.games, loader.complain);

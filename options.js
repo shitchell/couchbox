@@ -1,7 +1,7 @@
 // `npm run options`: every option that games have before they start, and the room's settings: what each can be, what it is now, and why. And
 // what's wrong with games/options.json, which is where to change that (docs/NOTES.md, Options). Saving it is enough: no restart.
-//   npm run options -- snake room                      only these
-//   npm run options -- battle players.count=8          what if there were eight? room.level=PG and options.pieces=5 are as if chosen by hand
+//   npm run options -- snake room packs                only these. packs: which are on (packs.js)
+//   npm run options -- battle players.count=8          what if there were eight? room.level=G and options.pieces=5 are as if chosen by hand
 //   npm run options -- ABCD                            as it is in that room, with what people chose there
 const fs = require('fs'),
   path = require('path'),
@@ -20,7 +20,7 @@ let S = { screen: 'menu', settings: {}, chosen: {}, players: [] },
   code = null;
 const only = [],
   assume = { players: {}, tv: { on: true } },
-  byHand = { room: {}, options: {} }; // options: for whichever games are listed
+  byHand = { room: {}, packs: {}, options: {} }; // options: for whichever games are listed
 for (const w of words) {
   const [, name, value] = /^([\w.-]+)=(.*)$/s.exec(w) || [];
   if (name) {
@@ -31,10 +31,11 @@ for (const w of words) {
       // a word, such as snake
     }
     const [first, second] = name.split('.');
-    if ((first === 'room' && options.known.room[second]) || (first === 'options' && second)) byHand[first][second] = v;
+    if ((options.ALWAYS.includes(first) && options.known[first][second]) || (first === 'options' && second))
+      byHand[first][second] = v;
     else if (Object.hasOwn(options.ABOUT, name)) (assume[first] = assume[first] || {})[second] = v;
-    else stop('There’s no ' + name + '. There’s room.*, options.*, ' + Object.keys(options.ABOUT).join(', '));
-  } else if (w === 'room' || Object.hasOwn(games, w)) only.push(w);
+    else stop('There’s no ' + name + '. There’s room.*, packs.*, options.*, ' + Object.keys(options.ABOUT).join(', '));
+  } else if (options.ALWAYS.includes(w) || Object.hasOwn(games, w)) only.push(w);
   else if (/^[A-Z]{4}$/.test(w)) {
     code = w;
     const file = path.join(process.env.ROOMS || path.join(__dirname, 'rooms'), w + '.json');
@@ -46,9 +47,12 @@ for (const w of words) {
     };
     delete assume.tv.on;
   } else
-    stop('What’s ' + w + '? A game (' + Object.keys(games).join(', ') + '), room, a room’s code, or players.count=8');
+    stop(
+      'What’s ' + w + '? A game (' + Object.keys(games).join(', ') + '), room, packs, a room’s code, or players.count=8'
+    );
 }
 S.settings = { ...S.settings, ...byHand.room };
+S.chosen = { ...S.chosen, packs: { ...(S.chosen || {}).packs, ...byHand.packs } };
 // Without a room, four made-up people, or as many as asked for: games count them themselves too. In a room, whoever was there.
 const { count, people, bots = 0, locked = 0 } = assume.players,
   crowd = Array.from({ length: count ?? (people ?? 4 - bots) + bots }, (_, i) => ({
@@ -72,6 +76,7 @@ const { count, people, bots = 0, locked = 0 } = assume.players,
 const WHY = {
   ours: () => '',
   start: () => 'as the server was started',
+  kept: () => 'played in this room before',
   file: () => 'default in options.json',
   hand: () => (code ? 'chosen in this room' : 'as if chosen by hand'),
   default: r => 'default of rule ' + r.n + ': ' + (r.when || 'always'),
@@ -80,15 +85,16 @@ const WHY = {
 };
 function list(scope, title) {
   const defs = options.known[scope],
+    always = options.ALWAYS.includes(scope),
     hand =
-      scope !== 'room' && Object.keys(byHand.options).length
+      !always && Object.keys(byHand.options).length
         ? { [scope]: { ...(S.chosen || {})[scope], ...byHand.options } }
         : {},
     at = { ...c, S: { ...S, chosen: { ...S.chosen, ...hand } } },
-    { about } = options.decide(at, scope === 'room' ? undefined : scope),
+    { about } = options.decide(at, always ? undefined : scope),
     wide = Math.max(...Object.keys(defs).map(k => k.length));
   console.log('\n' + scope + '  (' + title + ')');
-  for (const [key, v] of Object.entries(scope === 'room' ? byHand.room : byHand.options))
+  for (const [key, v] of Object.entries(always ? byHand[scope] : byHand.options))
     if (defs[key] && check(defs[key], v) === undefined)
       console.log('  !! ' + key + ' can’t be ' + show(v) + ', only ' + options.range(defs[key]));
   for (const [key, def] of Object.entries(defs)) {
@@ -114,12 +120,13 @@ function list(scope, title) {
 }
 const wanted = id => !only.length || only.includes(id);
 if (wanted('room')) list('room', 'Settings, for everyone');
+if (wanted('packs')) list('packs', 'Settings, Packs');
 for (const [id, game] of Object.entries(games)) if (wanted(id) && game.options) list(id, en(game.name));
 console.log('\n[ ] is what it is now.' + (code ? '' : ' "shown" is on the host’s phone, and can be changed there.'));
 
 // ---- conditions, and what's wrong
 const world = options.look(c);
-console.log('\nIn conditions: room.*, options.* (of the game that’s being chosen), and these, which are now');
+console.log('\nIn conditions: room.*, packs.*, options.* (of the game that’s being chosen), and these, which are now');
 for (const [name, about] of Object.entries(options.ABOUT)) {
   const [first, second] = name.split('.');
   console.log('  ' + name.padEnd(18) + show(world[first][second] ?? null).padEnd(8) + ' ' + about);

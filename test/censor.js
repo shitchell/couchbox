@@ -80,6 +80,8 @@ const ann = r.join('Ann'),
   bob = r.join('Bob'),
   cy = r.join('Cy');
 r.wait();
+assert.match(r.join('Shitface').error, /another name/, 'a room starts at PG');
+set(ann, 'level', 'PG-13');
 assert.match(see(tv), /"code":"FUCK"/);
 assert.match(r.join('Fucker').error, /another name/);
 assert(!rename(bob, 'Shitface')); // all right among teenagers
@@ -177,8 +179,11 @@ const away = hours => {
   return r.settings().level;
 };
 assert.equal(away(2), 'R');
-assert.equal(away(7), 'PG-13');
+assert.equal(away(7), 'PG');
 // "Kids are playing" from before there were levels.
-assert.equal(decided.decide({ S: { settings: decided.noKids({ kids: true }) } }).room.level, 'PG');
+assert.equal(decided.decide({ S: { settings: decided.noKids({ kids: true }) } }).room.level, 'G');
+assert.equal(decided.noKids({ level: 'PG' }).level, 'G', 'a family room bets all of a sudden');
+assert.equal(decided.noKids({ level: 'PG' }, false).level, 'PG');
+for (const level of ['G', 'PG-13', 'R']) assert.equal(decided.noKids({ level }).level, level);
 assert.deepEqual(decided.noKids({ kids: false, horns: false }), { horns: false });
 console.log('PASS');

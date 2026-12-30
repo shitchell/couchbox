@@ -16,6 +16,7 @@
 //   only en, only tl   the answer or the joke is lost in translation. Not for a saying that can be quoted and asked about
 // Pools keep their shape: labels are looked up by the question's text, of(text).
 const RATINGS = ['G', 'PG', 'PG-13', 'R', 'NC-17'],
+  STANDARD = 'PG', // how grown-up it may get, unless the host says otherwise
   fresh = () => ({ where: [], only: [], not: [], rating: 'G' });
 const known = new Map(),
   NONE = fresh();
@@ -48,6 +49,7 @@ exports.mark = (text, label) => {
   }
 };
 exports.RATINGS = RATINGS;
+exports.STANDARD = STANDARD;
 // Is it all right where nothing above this rating may be shown?
 exports.within = (label, highest) => !label.broken && RATINGS.indexOf(label.rating) <= RATINGS.indexOf(highest);
 // The ratings there are questions for.

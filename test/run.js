@@ -66,6 +66,7 @@ const jobs = [
     'seen',
     'practice',
     'drafts',
+    'packs',
     'parts',
     'guide',
     'small-games',

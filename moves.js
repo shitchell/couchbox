@@ -10,7 +10,7 @@
 const { randomInt } = require('crypto'),
   AVATARS = require('./public/avatars'),
   { isObject } = require('./files'),
-  { isTheirs } = require('./keys'),
+  { hearts, isTheirs } = require('./keys'),
   { clean: cleanSeen, newest } = require('./seen'),
   ledgers = require('./ledger'),
   limiter = require('./limits'),
@@ -82,7 +82,7 @@ function game(g) {
 }
 // What a phone sent, made again from only what belongs in it, or null when it isn't a player. The other phone trusts this, keeps it
 // and brings it to every room, and anybody could make something up and hand out its code.
-function clean(json, { games, settings }) {
+function clean(json, { settings }) {
   const all = JSON.parse(json);
   if (!isObject(all) || !isObject(all.me) || !isTheirs(all.me)) return null;
   const { me } = all,
@@ -104,7 +104,7 @@ function clean(json, { games, settings }) {
       color: isColor(me.color) ? me.color : '#888888',
       bank,
       wins: count(me.wins),
-      favs: Array.isArray(me.favs) ? [...new Set(me.favs.slice(0, 100))].filter(id => own(games, id)) : [],
+      favs: hearts(me.favs),
       prefs,
       ledger: ledgers.read(me.ledger, bank) || undefined,
     },
@@ -134,7 +134,7 @@ function pack(sent, parts) {
   }
 }
 
-// parts: from games/index.js, for what the settings and games are; now: for tests
+// parts: from games/index.js, for what the settings are; now: for tests
 module.exports = function openMoves({ parts, now = Date.now }) {
   const tickets = new Set(), // {who, giver, parts, bytes, until}, then also token and code, then taker and next instead of code
     wrong = limiter(WRONG, WINDOW),

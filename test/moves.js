@@ -304,7 +304,7 @@ const WRONG_CODE = LETTERS[0].repeat(LENGTH),
         ...all.me,
         rev: 2 ** 53 - 1,
         prefs: { lang: odd, junk: 'x'.repeat(5e5) },
-        favs: ['x'.repeat(5e5), 'toString', 'maze'],
+        favs: ['x'.repeat(5e5), 'toString', 'maze', 'crab'],
       },
       seen: Object.fromEntries(Array.from({ length: 40000 }, (_, i) => [(i + 0x10000000).toString(16), i + 1])),
       told: rooms,
@@ -319,7 +319,7 @@ const WRONG_CODE = LETTERS[0].repeat(LENGTH),
         { ...g, game: '__proto__ ' },
       ],
     });
-  assert.deepEqual([got.me.prefs, got.me.favs, got.me.rev < 1e10], [{}, ['maze'], true]);
+  assert.deepEqual([got.me.prefs, got.me.favs, got.me.rev < 1e10], [{}, ['maze', 'crab'], true]);
   assert.deepEqual([Object.keys(got.seen).length, Object.keys(got.told).length], [8000, 500]);
   assert(
     JSON.stringify([got.me, got.seen]).length < 300000,

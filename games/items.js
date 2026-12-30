@@ -21,8 +21,7 @@ const weight = (viewers, freshness) => SEEN ** viewers * RECENT ** freshness;
 exports.weight = weight;
 // What may be asked at the level the host picked (the settings' "level"). Unlike everything below this never gives way: with nothing left
 // it fails, and the room ends a game that keeps failing. test/content.js sees to it that plenty is left, in every category, for small children.
-const STANDARD = 'PG-13';
-const highest = c => c.settings.level || STANDARD;
+const highest = c => c.settings.level || labels.STANDARD;
 const allowed = (c, all, key) => {
   const list = all.filter(x => labels.within(labels.of(key(x)), highest(c)));
   if (all.length && !list.length) throw Error('Nothing left to ask that’s rated ' + highest(c) + ' or below');
