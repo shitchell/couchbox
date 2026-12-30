@@ -17,6 +17,8 @@ const MOST = {
   pin: { ask: 1 },
   blast: { aim: 7 },
   poker: { bet: 1, draw: 1 },
+  scribble: { start: 1, make: 33 },
+  battle: { draw: 11 },
 };
 let made = 0;
 // Plays a game. locked: the fourth player's phone is. tot: what they do with each view. Returns the longest each phase took, in seconds.
@@ -57,7 +59,7 @@ for (const [game, most] of Object.entries(MOST)) {
     (g, small, r) => {
       const v = small.view,
         { id } = small.me,
-        controls = ['silly', 'draw', 'options', 'map', 'sling', 'stick', 'swipe'].filter(k => v[k]);
+        controls = ['silly', 'draw', 'options', 'map', 'sling', 'stick', 'swipe', 'tap', 'pictures', 'heart', 'paper'].filter(k => v[k]);
       assert(!v.input, game + ' asks a small child to type');
       assert(controls.length || (v.poker && v.poker.stake), game + ' has nothing to press in ' + g.phase);
       controls.forEach(k => pressed.add(k));

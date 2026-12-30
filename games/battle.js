@@ -8,7 +8,7 @@
 //   d man x y X Y    one dash of a move         s x y x y...          a shot
 //   x man            a piece goes poof          b man                 a box around it: frozen
 //   t from to        the coffee spreads         p x y x y...          a doodle in pencil, by somebody who's out
-const { enter, breathe, late, shuffle, chips, who, award, note } = require('./lib');
+const { enter, breathe, late, shuffle, allDone, chips, who, award, note } = require('./lib');
 const { has } = require('./shop'),
   paper = require('./paper'),
   say = require('./say'),
@@ -488,7 +488,7 @@ exports.tick = c => {
     if (late(c)) begin(c);
   } else if (g.phase === 'draw') {
     // When everybody is done, a moment to look at it, or to rub something out after all.
-    if (c.here.every(p => !g.left[p.id] || !c.isOn(p))) g.deadline = Math.min(g.deadline, c.now + 2500 / c.speed);
+    if (allDone(c, p => !g.left[p.id] || !c.isOn(p), { grace: 8 })) g.deadline = Math.min(g.deadline, c.now + 2500 / c.speed);
     if (late(c)) {
       g.order = shuffle(c.here.map(p => p.id).filter(id => g.who.includes(id)));
       placing(c, g.order);
