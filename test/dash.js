@@ -156,6 +156,10 @@ assert(offers > EACH, 'hardly ever a suggestion');
   );
   for (const p of [null, [], [1000, 600], 'x', [1000, 600, 'a', {}], [1000, 600, NaN, 1], [0, 0, 1e9, 1e9], Array(5000).fill(3), [1000, 600, 1001, 600]])
     assert.equal(make(p).line, null); // prettier-ignore
+  // A scribble across the whole sheet, as long as a phone can send one, takes no time
+  const t = performance.now();
+  make(Array.from({ length: 1200 }, (_, i) => (i % 2 ? (i % 4) * 200 : (i % 8) * 170)));
+  assert(performance.now() - t < 200, 'a scribble took ' + (performance.now() - t) + ' ms');
 }
 // ---- on sheets that bots drew, with pieces close together: whatever is drawn, nobody ever walks over ink or another piece
 {

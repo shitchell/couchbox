@@ -132,14 +132,15 @@ function tidy(p, open) {
   return follow(p.map(Math.round), (x, y) => !open(x, y)).p.map(Math.round);
 }
 
-function read(given) {
+// long: what's far beyond that is only looked at up to there, or a scribble across the sheet would take seconds.
+function read(given, long) {
   if (!Array.isArray(given) || given.length < 4 || given.length > 1200) return null;
   const p = given.slice(0, given.length & ~1).map(Number);
   if (!p.every((v, i) => v > -W && v < 2 * (i % 2 ? H : W))) return null;
-  return lengthOf(p) < 8 ? null : steady(p);
+  return lengthOf(p) < 8 ? null : steady(first(p, 8 * long));
 }
 function fit(given, from, open, long) {
-  const drawn = read(given);
+  const drawn = read(given, long);
   if (!drawn) return { line: null, off: 1, why: 'short' };
   const x = from.x - drawn[0],
     y = from.y - drawn[1],
@@ -202,9 +203,12 @@ function walk(X, Y, open, until) {
   return far;
 }
 function offer(given, from, open, long) {
-  const drawn = read(given);
+  const drawn = read(given, long);
   if (!drawn) return null;
-  const [X, Y] = drawn.slice(-2).map((v, i) => Math.max(0, Math.min((i ? H : W) - 1, v))),
+  const [X, Y] = given
+      .slice(0, given.length & ~1)
+      .slice(-2)
+      .map((v, i) => Math.max(0, Math.min((i ? H : W) - 1, v))),
     start = cellAt(from.x, from.y),
     // The cell we're in counts as open, or a piece that's already too close to something would never get away.
     far = walk(X, Y, (x, y) => cellAt(x, y) === start || open(x, y), start),
