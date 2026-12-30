@@ -49,6 +49,7 @@ const jobs = [
     'regressions',
     'safely',
     'broken',
+    'fetch-drafts',
     'geo-limits',
     'limits',
     'moves',
