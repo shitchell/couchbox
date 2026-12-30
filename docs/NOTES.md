@@ -486,7 +486,9 @@ Then `before.action(c, p, a)` and `before.tick(c)` while the phase is `setup`, a
   The country guess uses the same lookup (see Languages), and both send the address with its end cut off.
 - **Nominatim** (searching a place, and naming one) allows one request a second, so everything for it goes through `nominatim()` in `geo/index.js`: one line for the whole server, and
   no more than 20 waiting. Maps in memory: a few lines each, and the long lists of the ones used lately, up to 15 MB; the rest is read from `geo-cache/` when needed.
-- On a phone: `bash termux.sh`, on wifi or as a hotspot.
+- On a phone: `bash termux.sh`, on wifi or as a hotspot. `bash termux.sh dev` switches to the newest `dev` branch and stays there, `bash termux.sh main` goes back. Both use the same rooms (a copy from just before
+  the switch is in `rooms-before-switch/`). Without internet it uses what the phone has.
+- A second site beside the real one, for trying things: set `SITE_LABEL=dev` in its environment. That word (up to 12 plain letters) is then at the top of the TV, in the phone's menu, and in the name of the page and the installed app.
 
 ## Before putting it on a public server
 
