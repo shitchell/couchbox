@@ -227,7 +227,8 @@ run(async cleanup => {
   await show({ ...game, v: { ...rules('tag').v, splash: { ...rules('tag').v.splash, rules: [{ text: 'Run' }] } } });
   assert((await srcs()).every(x => x.startsWith('data:')) && (await srcs()).length === 1);
   await show({ ...game, v: { ...rules('catch').v, splash: { ...rules('catch').v.splash, rules: [{ text: 'Catch' }], legend: null } } }); // prettier-ignore
-  assert.deepEqual(await srcs(), ['/shot-catch.jpg']);
+  assert.deepEqual(await srcs(), [rules('catch').v.splash.shot]);
+  assert.match((await srcs())[0], /^\/p\/playground\/\w+\/shot-catch\.jpg$/);
   // Two or three of them: there's always one to see.
   for (const n of [2, 3]) {
     await page.evaluate(n => {

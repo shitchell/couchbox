@@ -4,7 +4,7 @@ var prevDone = 0;
 var prevChips = '';
 var chipsHeight = 0; // when everything was last made to fit
 var replay = null;
-var drawn = null; // the view that #main shows
+var shownView = null; // the view that #main shows
 var lacks = false; // ...without its picture, as the script for that isn't here yet
 var lastSec = null;
 
@@ -495,7 +495,7 @@ function draw(v) {
   clearInterval(replay);
   clearInterval(spin);
   arena = board = null;
-  drawn = v;
+  shownView = v;
   lacks = !!v.arena && !painterOf(v);
   $('chips').style.display = v.menu || v.deal || v.field ? 'none' : ''; // the menu has its own place for them, and pictures need the room
   $('kicker').textContent = v.kicker || '';
@@ -663,7 +663,7 @@ function sayShown(mark) {
 function scriptsHere() {
   if (!lacks && !arena) return;
   kept = arena;
-  draw(drawn);
+  draw(shownView);
   kept = null;
   fit();
 }
