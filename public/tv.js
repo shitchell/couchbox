@@ -482,7 +482,7 @@ function draw(v) {
   clearInterval(spin);
   arena = board = null;
   document.body.style.background = (v.big && v.big.color) || '';
-  $('chips').style.display = v.menu || v.deal ? 'none' : ''; // the menu has its own place for them, and pictures need the room
+  $('chips').style.display = v.menu || v.deal || v.field ? 'none' : ''; // the menu has its own place for them, and pictures need the room
   $('kicker').textContent = v.kicker || '';
   clear($('foot'));
   if (v.foot) put($('foot'), el('span', '', v.foot.url), el('b', '', v.foot.code));
@@ -559,6 +559,7 @@ function draw(v) {
   }
   put(m, t);
   if (v.demo) put(m, showDemo(v.demo));
+  if (v.legend) put(m, legend(v.legend));
   if (v.big) showBig(m, v.big);
   (v.lines || []).forEach(function (l) {
     put(m, el('div', 'line', l));

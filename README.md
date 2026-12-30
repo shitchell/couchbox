@@ -20,6 +20,9 @@ No app store, no accounts. It runs on your own wifi from a laptop or even an And
 | Snake Pit | 1+ | Swipe to steer, eat to grow, cut each other off |
 | Tractor Time | 1+ | One big button turns your tractor: harvest the field, roll over giggling scarecrows. For small children too |
 | Hay Hop | 1+ | One big button: your tractor drives, you jump it over the hay |
+| Tag | 2+ | Run! Whoever is caught is it |
+| Catch It | 1+ | Slide your basket: catch the cakes, dodge the bombs |
+| Leap Frog | 1+ | Tap as soon as the frog is on the TV |
 | Scribble Swap | 1+ | Draw a little something, get somebody else's, and turn it into something new |
 | Points Poker | 1+ | Hold'em, five-card draw or blackjack, played with points won in the other games. Alone, it's blackjack |
 

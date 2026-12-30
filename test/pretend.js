@@ -16,14 +16,14 @@ assert(Object.hasOwn(Object(games), id), 'usage: node test/pretend.js ' + Object
 const HIDDEN = new Set(
   (
     't id uid icon color colors key code url qr lang v set photo drawing send open game items me token wave kind ' +
-    'cards board mine weapon snd q hole picture demo order svg sound field kinds back body k gameId game do type'
+    'cards board mine weapon snd q hole picture demo order svg shape sound field kinds back body k gameId game do type'
   ).split(' ')
 );
 const names = ['Qann', 'Qbob', 'Qcy', 'Qbot'],
   PLAIN = [
     /Q(ann|bob|cy|bot) says \d+/gi, // typed
     new RegExp(names.join('|'), 'gi'),
-    ...Object.values(games).map(g => new RegExp(g.name, 'g')),
+    ...Object.values(games).map(g => new RegExp('\\b' + g.name + '\\b', 'g')),
     new RegExp(Object.values(say.LANGUAGES).join('|'), 'g'), // each called the same in all of them
     /\b\d[\d.,]* ?(mi|km|ft|m)\b/g,
     /, [^⟦⟧]*Wikimedia Commons/g, // a photo's license

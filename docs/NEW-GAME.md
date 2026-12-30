@@ -71,11 +71,13 @@ module.exports = ({ rounds, arena, say }) => {
 };
 ```
 
-`module.exports = kit => ({ ... })`: a draft gets everything as its argument and uses no `require`, so it works from any folder. What a game is: `name` (plain text, 16 letters at most), `min` players, `rules` (2 to 4 short ones), and if you like `blurb`, `color: '#rrggbb'`, `icon` (what goes in a 48 x 48 svg, drawn with lines: `'<circle cx="24" cy="24" r="19"/>'`).
+`module.exports = kit => ({ ... })`: a draft gets everything as its argument and uses no `require`, so it works from any folder. What a game is: `name` (plain text, 16 letters at most), `min` players, `rules` (2 to 4 short ones), and if you like `legend: [{ picture: 'bee', word: '−30' }]` (pictures above the rules, for those who can't read them), `blurb`, `color: '#rrggbb'`, `icon` (what goes in a 48 x 48 svg, drawn with lines: `'<circle cx="24" cy="24" r="19"/>'`).
 
 **The state is `c.g`, and only plain things go in there:** numbers, texts, lists, `{}`. It's saved all the time, and a restart goes on with it. No `let` at the top for what changes: all rooms share that. No timers.
 
-**`c`** is what every function gets: `c.g`; `c.here` (who plays now: wait for these), `c.players` (also those who left); each has `id`, `name`, `color`, `icon`, `score`; `c.byId(id)`.
+**`c`** is what every function gets: `c.g`; `c.here` (who plays now), `c.players` (also those who left); each has `id`, `name`, `color`, `icon`, `score`; `c.byId(id)`.
+
+**`say('...')`** goes around every text people read, with values as `say('{name} wins', { name })`. For a draft plain English is all it needs. Names, numbers and signs (`'+20'`, `'!'`) go without.
 
 ## The parts
 
@@ -88,7 +90,7 @@ module.exports = ({ rounds, arena, say }) => {
 | `ready` | Seconds of 3-2-1 (3), or 0 |
 | `begin(c)` | A new round. `c.g.n` is its number, `c.g.gain` is empty. May return other seconds |
 | `during(c)` | 5 times a second while it's on |
-| `over(c)` | True: it ends early, for instance when everybody has answered |
+| `over(c)` | True: it ends early. When everybody has answered: `allDone(c, p => p.id in c.g.votes)`. That doesn't wait for a phone with the child lock on; `{ grace: 8 }` gives those 8 seconds more |
 | `then(c)` | It's over, or time is up: return seconds for another step of the same round, or nothing. `c.g.step` counts them: 0, 1... |
 | `end(c)` | Give the points: `award(c, c.g.gain, id, 500)` |
 | `tv(c)`, `phone(c, p)` | The screens while it's on |
@@ -116,32 +118,35 @@ It also does "Round 2 of 3", "+500" on the phones, and bets on rounds. `played(c
 | `place(c, p, i, n)` | Where person `i` of `n` starts: `{ x, y }`. By itself in a ring |
 | `kinds` | What else there is, by name. Below |
 
-A kind: `{ r: 30, picture: 'apple' }`. Instead of `picture` also `word: 'A'` (or a number), `shape: 'ball' 'box' 'star' 'ring' 'cloud'` with a `color`, or `svg`: a drawing of your own on 100 x 100, facing right. `good: true` and `bad: true` tell bots what to go for. `walls`: `'gone'` (once out of sight), `'bounce'`, `'stop'`, `'wrap'`. `falls: 500` pulls it down. `secs: 5`: gone after that. `solid: true`: people can't walk through it.
+A kind: `{ r: 30, picture: 'apple' }`. Instead of `picture` also `word: 'A'` (or a number), `shape: 'ball' 'box' 'star' 'ring' 'cloud'` with a `color`, or `svg`: a drawing of your own, only what goes inside a 100 x 100 svg, as with `icon`: `'<circle cx="50" cy="50" r="40" fill="#f80"/>'`. Draw it facing right: it's mirrored when it moves left, and never turned. `good: true` and `bad: true` tell bots what to go for. `walls`: `'gone'` (once out of sight), `'bounce'`, `'stop'`, `'wrap'`. `falls: 500` pulls it down. `secs: 5`: gone after that. `solid: true`: people can't walk through it.
 
 | Things | |
 |---|---|
-| `field.add(c, 'apple', { x, y, vx, vy })` | Somewhere free, if you don't say where. Returns it. You can keep your own values on it |
+| `field.add(c, 'apple', { x, y, vx, vy })` | Somewhere free, if you don't say where. Returns it. `word: 3` writes something on it, `size: 2` makes it bigger. You can keep your own values on it too, under other names than `id kind x y vx vy born gone size faint word turns` |
 | `field.drop(c, 'apple', 300)` | From above, falling |
 | `field.cross(c, 'car', 300)` | From one side to the other |
-| `field.every(c, 'word', 1.5)` | True about every 1.5 seconds. A different word for each use |
-| `field.things(c, 'apple')`, `field.people(c)` | Lists. `o.gone = true` takes a thing away |
+| `field.every(c, 'word', 1.5)` | True at the start of a round, and then about every 1.5 seconds. A different word for each use |
+| `field.things(c, 'apple')`, `field.people(c)` | Lists. `o.gone = true` takes a thing away, at once. `o.kind = 'thief'` turns it into another kind |
+| `field.on(c, o)` | Who stands on it, for places to be. Give that kind `under: true`, so it's drawn below the people |
 | `field.collect(c, 'apple', (b, o) => ...)` | For each one that somebody touches, and then it's gone |
 | `field.touching(c, o)` | The people who touch it, closest first. `field.touch(a, b)`: do these two? |
 | `field.nearest(list, a)`, `field.far(a, b)` | The closest one (or undefined!), and how far |
-| `field.chase(o, b, 200)`, `flee(o, b, 200)`, `wander(c, o, 150)` | In every step. `head(o, x, y, 200)` goes one way |
+| `field.chase(o, b, 200)`, `flee(o, b, 200)`, `wander(c, o, 150)` | In every step. `head(o, x, y, 200)` goes one way. What flees or wanders needs `walls: 'stop'` or `'bounce'`, or it runs off the field; at a wall it slides along, so it can be cornered |
 | `field.bounce(o, b)` | Off somebody, like a ball |
 | `field.somewhere(c)` | `{ x, y }` where nobody is |
+
+A person `b` has `id` (for `c.byId(b.id)`), `x`, `y`, `vx`, `vy`, and anything you put on it, under other names than `ix iy kick stuck`. `field.begin` starts everybody afresh, so nothing of that lasts longer than a round.
 
 | People | |
 |---|---|
 | `field.score(c, b, 20)` | Points, shown over their head. Also negative, but never below what this round gave |
-| `field.freeze(c, b, 1.5)` | Can't move or be touched, and blinks. 3 seconds at most |
-| `field.push(b, from)` | A bump |
+| `field.freeze(c, b, 1.5)` | Can't move by themselves or be touched, and blinks. 3 seconds at most. They're still in `people()` and `nearest()`: `field.frozen(c, b)` tells |
+| `field.push(b, from)` | A bump, also for who's frozen |
 | `b.ring = true` or a color, `b.size = 1.5`, `b.speed = 700`, `b.faint = true` | How they look and move, until you change it back |
 | `b.holds = 'apple'`, `b.tag = 3` | Carries one of a kind (`null`: nothing). A number under them |
 | `c.g.b[id]` | Somebody by their id. **Undefined when they have left** |
 
-`field.sound(c, 'pop')`, `field.burst(c, o, '#ffd23f')` for flying bits, and `field.float(c, o, '+1')` for a number that floats up.
+`field.countdown(c, secs)` in every step warns with a large 3, 2, 1 before something happens. `field.backdrop(c, 'lava')` changes the background. `field.sound(c, 'pop')`, `field.burst(c, o, '#ffd23f')` for flying bits, and `field.float(c, o, '+1')` for a number or sign that floats up.
 
 **Pictures:** apple banana cake sandwich pizzaSlice iceCream cookie cheese egg coin star heart gem gift balloon key ball snowball basket, duck fish shark mouse bee spider frog cat dog chicken, bomb ghost monster fire rock mud cactus stop, tree flower cloud car rocket, crown hat hand bale scarecrow. And the players' icons, white on a `color`: bunny bear paw owl robot alien skull ufo moon sun bolt flame leaf pizza cone note.
 **Sounds:** pop ding boom zap tick crunch whistle quack sad, boing splat honk raspberry spring bonk slideDown slideUp whistleFall, giggle laugh cluck splash thud bump hop toot hooray, and `silly` for a random one.
@@ -163,6 +168,8 @@ A kind: `{ r: 30, picture: 'apple' }`. Instead of `picture` also `word: 'A'` (or
 | `input: { key: asking(c), max: 40, placeholder: say('...') }` | `action`: `a.key === asking(c)`, and `text(a.text, 40)` |
 | `draw: { key: asking(c) }` | `action`: `a.key === asking(c)`, and `drawing(a.drawing)`, or null |
 
+Without any of these it's just a title and a note. If `action` returns a text (`return say('Draw something first!')`), that phone shows it for a moment.
+
 There's also `map` (Pin Drop), `sling` (Blast Radius) and `poker`: made for their own game, so leave them. For a game where nothing moves, `options` is the first choice, then `draw`, and `input` only when everybody can type.
 
 ## Recipes
@@ -173,7 +180,7 @@ The phone measures how long it took from what it showed. `key` has to change whe
 
 ```js
 // The cat sleeps... and when the mouse is there, everybody grabs.
-module.exports = ({ rounds, say, award, who, reaction, played }) => ({
+module.exports = ({ rounds, say, allDone, award, who, reaction, played }) => ({
   ...rounds({
     total: 4,
     ready: 0,
@@ -186,7 +193,7 @@ module.exports = ({ rounds, say, award, who, reaction, played }) => ({
     during: c => {
       if (!c.g.since && played(c) > c.g.at) c.g.since = c.now;
     },
-    over: c => c.here.every(p => p.id in c.g.ms),
+    over: c => allDone(c, p => p.id in c.g.ms),
     end: c =>
       Object.keys(c.g.ms)
         .sort((a, b) => c.g.ms[a] - c.g.ms[b])
@@ -211,7 +218,7 @@ module.exports = ({ rounds, say, award, who, reaction, played }) => ({
 ### Answer: everybody picks one
 
 ```js
-module.exports = ({ rounds, say, award, choices, picked, shuffle, chips }) => {
+module.exports = ({ rounds, say, allDone, award, choices, picked, shuffle, chips }) => {
   const ALL = [
     [say('Which one is bigger?'), [say('An elephant'), say('A blue whale')], 1],
     [say('What do pandas eat?'), [say('Bamboo'), say('Pizza'), say('Mice')], 0],
@@ -227,7 +234,7 @@ module.exports = ({ rounds, say, award, choices, picked, shuffle, chips }) => {
       c.g.order = c.g.order || shuffle(ALL.map((_, i) => i)); // once: never the same one twice
       c.g.votes = {};
     },
-    over: c => c.here.every(p => p.id in c.g.votes),
+    over: c => allDone(c, p => p.id in c.g.votes),
     end: c => Object.keys(c.g.votes).forEach(id => c.g.votes[id] === now(c)[2] && award(c, c.g.gain, id, 500)),
     title: c => now(c)[1][now(c)[2]],
     tv: c => ({
@@ -260,7 +267,7 @@ module.exports = ({ rounds, say, award, choices, picked, shuffle, chips }) => {
 Two steps in one round: `then` gives the seconds for the second. This is also how to vote about anything else.
 
 ```js
-module.exports = ({ rounds, say, award, choices, picked, drawing, asking, shuffle, chips }) => {
+module.exports = ({ rounds, say, allDone, award, choices, picked, drawing, asking, shuffle, chips }) => {
   const THINGS = [say('A monster that is nice'), say('The best sandwich'), say('A very silly hat')];
   const game = rounds({
     total: 2,
@@ -271,7 +278,7 @@ module.exports = ({ rounds, say, award, choices, picked, drawing, asking, shuffl
       c.g.order = c.g.order || shuffle(THINGS.map((_, i) => i));
       Object.assign(c.g, { art: {}, votes: {}, list: [] });
     },
-    over: c => c.here.every(p => p.id in (c.g.step ? c.g.votes : c.g.art)),
+    over: c => allDone(c, p => p.id in (c.g.step ? c.g.votes : c.g.art), { grace: c.g.step ? 0 : 10 }),
     then: c => {
       c.g.list = c.g.list.length ? c.g.list : Object.keys(c.g.art);
       return !c.g.step && c.g.list.length > 1 ? 25 : 0;
@@ -308,6 +315,14 @@ module.exports = ({ rounds, say, award, choices, picked, drawing, asking, shuffl
   };
 };
 ```
+
+### Secrets: everybody chooses, and then it all comes out
+
+The same as Answer, but the TV says nothing until the round is over: `chips` only shows who is done. What everybody took goes in `after(c)`: `{ lines: [...] }`, or with faces: `{ rows: null, options: labels.map((text, i) => ({ text, voters: votersFor(c, c.g.votes, i) })) }`, where `rows: null` leaves out the scores for once. A big number or picture while people think: `big: { picture: 'cookie', word: 12 }`.
+
+### Places to be, and a moment when it counts
+
+Kinds with `under: true` to stand on, `field.on(c, o)` for who is there, and `field.countdown(c, c.g.next - c.g.t)` so that everybody sees it coming. Then look who's in the right place, and make new ones. That's musical chairs, islands and a tide, or "the floor is lava" (`field.backdrop(c, 'lava')`).
 
 ### Teams, by hand
 
@@ -366,9 +381,11 @@ module.exports = ({ rounds, arena, say, award }) => {
 - **Somebody does nothing at all.** `over(c)` must not be the only end: `secs` always is one.
 - `c.now` goes on during a pause. Use `c.g.t` on a field, `played(c)` elsewhere.
 - Whole numbers for points: `Math.round`.
-- These names in `c.g` are taken by the room: `uid waiting ids phase deadline began banks draft breather ending noClock held asked purse side shop pairs betNews practice few fx`; by `rounds`: `n total step secs gain`; by a field: `t b o due made happened`.
+- These names in `c.g` are taken by the room: `uid waiting ids phase deadline began banks draft breather ending noClock held asked purse side shop pairs betNews practice few fx`; by `rounds`: `n total step secs gain`; by a field: `t b o due made happened back left`.
 - `begin(c)` runs for every round. What has to last the whole game: `c.g.x = c.g.x || ...`.
 - `...field.parts` comes after `...rounds()`, and your own `input` or `action` after both.
+- **From 1 to 12 people play.** Put out more for more people: `field.every(c, 'x', 2 / (1 + field.people(c).length * 0.3))`, or a limit such as `4 + field.people(c).length`.
+- Bots only know that a kind is good or bad, not when.
 - A field shows 70 things at most. `every()` with a limit is better: `field.things(c, 'x').length < 12`.
 - An arrow function that should return an object needs `({ ... })`, and `begin` shouldn't return a number by accident: that's the seconds.
 - A game with a countdown to a surprise needs `secret: true`.

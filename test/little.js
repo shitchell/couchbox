@@ -41,7 +41,11 @@ function longest(game, locked, tot = () => {}, watch = () => {}, step = 200) {
     took[g.phase] = Math.max(took[g.phase] || 0, (Date.now() - since) / 1000);
     watch(g, small, r);
     if (g.phase === 'setup') big[0].act({ go: 1 });
-    else for (const c of big) play({ v: { ...c.view, stick: 0, swipe: 0, shop: 0 }, name: c.me.name, send: c.say });
+    else
+      for (const c of big) {
+        play({ v: { ...c.view, stick: 0, swipe: 0, tap: 0, shop: 0 }, name: c.me.name, send: c.say });
+        if (c.view.tap) c.say({ t: 'j', tap: 1, k: c.view.tap.key, ms: 300 });
+      }
     tot(small);
     if (g.breather || g.phase === 'intro') big[0].say({ t: 'skip' });
     r.frame(0.1);
@@ -89,6 +93,23 @@ for (const [game, most] of Object.entries(MOST)) {
     c.say({ t: 'silly' });
   };
   longest(game, true, press, undefined, 1000);
+}
+
+// ---- Leap Frog: until the frog is there everybody waits, and then a small child gets 2 seconds more
+{
+  let since = 0,
+    most = 0;
+  longest(
+    'frog',
+    true,
+    () => {},
+    (g, small) => {
+      since = g.phase === 'play' && g.since;
+      if (since) most = Math.max(most, (Date.now() - since) / 1000);
+      assert(small.view.tap || small.view.silly, 'nothing to press in ' + g.phase);
+    }
+  );
+  assert(most > 1.5 && most < 4, 'waited ' + most + 's for them');
 }
 
 // ---- who's waited for
