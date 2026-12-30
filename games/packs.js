@@ -121,6 +121,15 @@ exports.address = (game, file) => {
   const { base, files } = (owner[game] && all[owner[game]].pages) || { files: [] };
   return (files.includes(file) ? base : '/') + file;
 };
+// For the log: "Arcade 1.0, USA 1.0 (127 questions)"
+exports.summary = () =>
+  Object.values(all)
+    .filter(p => !p.no)
+    .map(({ name, version, texts }) => {
+      const n = Object.values(texts).flat().length;
+      return name + (version ? ' ' + version : '') + (n ? ' (' + n + ' questions)' : '');
+    })
+    .join(', ');
 exports.names = () => Object.values(all).map(p => p.name);
 // Can the host start it? Also when its pack is off, as they could switch it on, unless whoever runs the server says it stays off.
 exports.canStart = (c, game) => {

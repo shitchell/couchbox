@@ -94,7 +94,8 @@ const brought = Object.fromEntries(Object.keys(POOLS).map(name => [name, []])); 
 function add(pack, name, file) {
   const { parts, cats, read, translated, key } = POOLS[name],
     all = brought[name];
-  let last = null; // the question that translations belong to
+  let last = null, // the question that translations belong to
+    bad = false; // ...or it was left out, and so are they
   fs.readFileSync(file, 'utf8')
     .split(/\r?\n/)
     .forEach((line, i) => {
@@ -104,6 +105,7 @@ function add(pack, name, file) {
       if (lang) {
         const its = text.split('|').map(s => s.trim()),
           many = parts - !!cats;
+        if (bad) return;
         if (!last) wrong('it translates nothing');
         else if (its.length !== many) wrong('it has ' + its.length + ' parts, and should have ' + many);
         else {
@@ -115,6 +117,7 @@ function add(pack, name, file) {
         return;
       }
       last = null;
+      bad = true;
       const [, rest, label] = labels.split(line.trim()),
         its = rest.split('|').map(s => s.trim());
       if (its.length !== parts) return wrong('it has ' + its.length + ' parts, and should have ' + parts);
@@ -127,6 +130,7 @@ function add(pack, name, file) {
         return wrong('it’s there already');
       }
       all.push(last);
+      bad = false;
     });
 }
 // Files with questions for a game we don't have, or that takes none: {pack, pool, file}. That's no mistake: the game may be in a pack that
@@ -152,10 +156,10 @@ exports.filled = (name, ours) => {
       packs.complain('questions of ' + pack + ', left out as we have it: ' + text);
       continue;
     }
-    labels.mark(text, label);
+    labels.mark(text, label, pack);
     labels.belongs(text, pack);
     ours.push(item);
-    x.used = true;
+    x.used = !labels.of(text).broken;
   }
   return ours;
 };

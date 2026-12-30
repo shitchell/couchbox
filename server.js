@@ -62,6 +62,7 @@ function loadGames() {
     real = parts.games;
     addDrafts();
     log('games loaded:', Object.keys(parts.games).join(', '));
+    log('packs:', parts.packs.summary());
     for (const what of parts.optionsCheck.problems(parts.games)) log('!! options.json:', what); // and it goes on without that
     return true;
   } catch (e) {

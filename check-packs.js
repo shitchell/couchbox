@@ -26,12 +26,15 @@ process.on('exit', () => fs.rmSync(rooms, { recursive: true, force: true }));
 // Everything that loading them has to say, instead of a server's log
 const said = [],
   { log } = console;
+const brief = s => s.replace(/\n {4}at .*/g, ''); // where in our own code it was noticed helps nobody here
 console.log = (...a) =>
   said.push(
-    a
-      .slice(1)
-      .join(' ')
-      .replace(/^!! packs: |^packs: |^!! /, '')
+    brief(
+      a
+        .slice(1)
+        .join(' ')
+        .replace(/^!! packs: |^packs: |^!! /, '')
+    )
   ); // the first is the time
 const packs = require('./packs'),
   { explain } = require('./needs'),
@@ -109,8 +112,10 @@ if (pack.pages) {
 }
 // What the log says about this one, by its folder or its games
 const its = [...pack.games, ...packs.gameFiles(id)],
-  about = s => s.includes(files + path.sep) || its.some(g => s.startsWith(g + ' ')) || s.startsWith('pack.json of ' + id + ',') || s.startsWith(pack.name + ' has a game') || labels.wrong.includes(s); // prettier-ignore
-todo.push(...said.filter(s => about(s) && !todo.includes(s) && !s.includes(' waits for a game called ')));
+  about = s => s.includes(files + path.sep) || its.some(g => s.startsWith(g + ' ')) || s.startsWith('pack.json of ' + id + ',') || s.startsWith(pack.name + ' has a game') || s.startsWith('questions of ' + id + ','); // prettier-ignore
+todo.push(
+  ...[...said, ...labels.wrong].filter(s => about(s) && !todo.includes(s) && !s.includes(' waits for a game called '))
+);
 for (const s of said.filter(s => s.includes(files + path.sep) && s.includes(' waits for a game called ')))
   log('  ' + s);
 if (!questionsOf(id).length && !its.length && !pack.pages) log('  Nothing in it does anything here yet.');
