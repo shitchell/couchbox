@@ -195,6 +195,7 @@ We only ask when a player hasn't said and the host hasn't either. `IP_LOOKUP` se
 - A test of one game's rules without a room: `fakeGame({ n: 3, game: 'maze' })` in `test/fake.js` gives a `c` with everything a real one has, and a clock and people to play with. `npm test -- fake` compares the two, so add to it whatever you add to `ctx()`. With a room, but without a server: `test/pretend-room.js`.
 - Saving a file in `games/`, or a folder in it, swaps the rules in place, and `public/` reloads every screen without losing drafts or scores. Other files need a
   restart, and so does a new player icon in `public/avatars.js`: phones offer it at once, but `room.js` reads the list when it starts and ignores a choice it doesn't know. If a save doesn't load, the old code keeps running and the log shows `!!`.
+- **An update under a running server** (`updated.js`): when one of those other files is another, nothing new is taken in any more, not even from `games/`, `packs/` and `public/`, as the new ones there may need it. Everything stays as it was until a restart, and the log and the host's menu say so. Where something starts the server again, it ends by itself (code 75) as soon as nobody is in a game: `termux.sh` says that with `RESTARTS=1`, and a systemd service is recognized, so it needs `Restart=always` or `on-failure`. `RESTARTS=0` switches it off. While git changes files (`.git/index.lock`) the server waits.
 - While people are playing, work in a second copy and move it over between games.
 - **Full screen** works on plain http too, but not on an iPhone (only videos can), so it isn't offered there. Nor on an iPad as a controller: swiping down ends it.
   Installed as an app there's no browser around it on an iPhone either: see Installed as an app.
@@ -324,6 +325,12 @@ to have screens start over. `node test/battle-bench.js` shows how often people h
 count by themselves. The coffee isn't ink: all stains are drawn as one puddle, on a canvas of its own, so there's one border and nothing left of older ones.
 The host chooses when it starts (`first`, 0 is automatic), how often it comes (`every`) and how much (`amount`: `AMOUNTS` in `coffee.js`). A plan for where it goes next is thrown away when an army couldn't get out in one turn (`hard` in `battle.js`) or
 when it would cut the dry part in pieces (`islands` in `coffee.js`), as people on two islands can't fight each other. A dozen tries, then the best of them.
+
+Paper sizes: the sheet has the same units on every size, and what's on it is larger or smaller. `dims(g)` in `battle.js` says how large (`R`, `DASH`, `SHOT`...), screens and bots get that as `paper.r`, `paper.dash` and `paper.shot`. A cup of coffee goes less far on
+large paper, and starts later there.
+
+In Drip each stain has a sixth number: the moment from which it grows by itself, on the clock `g.brew`, which runs whenever health does. `at()` in `coffee.js` and `stainsNow()` in `battle-sheet.js` say how large it is now, so nothing is sent
+while it grows; when it will get to a piece is worked out ahead (`flow`). Screens draw it as often as they can afford.
 
 On the phone nothing but a tap changes between Move and Fire: whoever thinks there's one more move left mustn't fire with it. `usedUp()` in `play-battle.js` says why a flick does nothing.
 

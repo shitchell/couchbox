@@ -175,6 +175,7 @@ WORDS.tl = {
     'Isang beses lang gagana, sa loob ng 10 minutes. Huwag ipakita sa iba: magiging ikaw ang mag-type nito.',
   'Code from the other phone': 'Code galing sa kabilang phone',
   'One moment…': 'Sandali lang…',
+  'Still nothing? Restart the Couchbox server': 'Wala pa rin? I-restart ang Couchbox server',
   'Bring my player here': 'Dalhin dito ang player ko',
   'You’re {name} here already': 'Ikaw na si {name} dito',
   'Take over the points and history from the other phone?': 'Kunin ang points at history galing sa kabilang phone?',

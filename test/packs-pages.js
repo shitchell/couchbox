@@ -146,6 +146,19 @@ browserTest(
     await until(() => state().players.length, 'Ann');
     await send({ t: 'prefer', id: 'lang', value: 'tl' });
 
+    // ---- a server that knows nothing of a game's scripts, as it's older than they are: the TV says so, and never just stays empty
+    const odd = await tv.evaluate(() => {
+      draw({ kicker: 'x', arena: true, worms: {}, who: [], chips: [] });
+      return [!!arena, $('main').children.length, $('main').querySelectorAll('.later').length];
+    });
+    assert.deepEqual(odd, [false, 2, 2]);
+    // The same for a whole screen of a pack's, such as poker's table
+    const table = await tv.evaluate(() => {
+      draw({ kicker: 'x', shells: { seats: [] }, chips: [] });
+      return $('main').querySelectorAll('.later').length;
+    });
+    assert.equal(table, 2);
+
     // ---- the menu has its icon before any script is here
     await send({ t: 'menu' });
     await soon('the icon', () => phone.$$eval('.gcard svg', l => l.some(e => e.innerHTML.includes('M1 1h9'))));

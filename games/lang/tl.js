@@ -301,6 +301,8 @@ module.exports = {
   'No betting or mean tricks': 'Walang pustahan at walang pang-aasar',
   Everybody: 'Lahat',
   // Packs: what each is about, and more of them on the menu
+  'Couchbox was updated. Restart the server for the new version':
+    'May bagong bersyon ng Couchbox. I-restart ang server para magamit ito',
   'More games': 'Iba pang laro',
   '{n} questions': '{n} tanong',
   'Needs {pack}': 'Kailangan ng {pack}',
@@ -508,6 +510,14 @@ module.exports = {
   'The first player’s very first turn': 'Pinakaunang turn ng mauuna',
   'Move or fire': 'Galaw o tira',
   'A whole turn': 'Buong turn',
+  Drip: 'Drip',
+  'It never stops growing': 'Hindi tumitigil sa paglaki',
+  'Coffee! Every spill keeps growing and drains your pieces. Get out!':
+    'Kape! Lumalaki nang lumalaki ang bawat tapon, at nauubos ang piyesang nakababad. Labas!',
+  Paper: 'Papel',
+  Small: 'Maliit',
+  Medium: 'Katamtaman',
+  Large: 'Malaki',
   'First coffee': 'Unang kape',
   'More coffee': 'Dagdag na kape',
   'How much each time': 'Gaano karami bawat buhos',

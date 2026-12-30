@@ -291,6 +291,7 @@ module.exports = {
   'No betting or mean tricks': '不押注，不捣乱',
   Everybody: '所有人',
   // Packs: what each is about, and more of them on the menu
+  'Couchbox was updated. Restart the server for the new version': 'Couchbox 已更新。重启服务器就能用新版本',
   'More games': '更多游戏',
   '{n} questions': '{n} 道题',
   'Needs {pack}': '需要 {pack}',
@@ -493,6 +494,14 @@ module.exports = {
   'The first player’s very first turn': '先手玩家的第一个回合',
   'Move or fire': '移动或开火',
   'A whole turn': '完整回合',
+  Drip: 'Drip',
+  'It never stops growing': '会一直漫开',
+  'Coffee! Every spill keeps growing and drains your pieces. Get out!':
+    '咖啡来了！每一滩都会越漫越大，泡着的小兵会掉血，快出来！',
+  Paper: '纸张',
+  Small: '小',
+  Medium: '中',
+  Large: '大',
   'First coffee': '第一次漫咖啡',
   'More coffee': '之后多久漫一次',
   'How much each time': '每次漫多少',
