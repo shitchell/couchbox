@@ -93,6 +93,26 @@ browserTest(
     assert.deepEqual([await on(), await grey()], ['Fire', 'Move'], 'the dashes are used up');
     await show({ left: 2, shot: true });
     assert.deepEqual([await on(), await grey()], ['Move', 'Fire'], 'fired');
+    assert.equal(await line(), 'You’ve fired. You can still move');
+    // The very first turn of a battle is a move or a shot. After the first dash Fire is grey: the line says why, and until when.
+    await show({ half: true });
+    assert.deepEqual([await grey(), await line()], ['', 'Very first turn: move or fire, not both']);
+    await show({ half: true, left: 4, shot: true });
+    assert.deepEqual([await grey(), await line()], ['Fire', 'First turn: move or fire. Next turn, both!']);
+    // On one line, also on a narrow phone and in the longest language
+    {
+      const was = p.viewportSize();
+      await p.setViewportSize({ width: 320, height: 568 });
+      for (const lang of ['en', 'tl', 'zh'])
+        for (const half of [true, false]) {
+          await p.evaluate(([v, lang]) => window.show(v, { lang }), [{ me: ME, score: '5', paper: PAPER, sheet: { ...SHEET, half, left: 4, shot: true } }, lang]); // prettier-ignore
+          if (lang !== 'en')
+            await p.waitForFunction(() => !/fire/.test(document.querySelector('.paperline').textContent));
+          const at = await p.$eval('.paperline', e => [e.className, e.scrollWidth - e.clientWidth, getComputedStyle(e).fontSize]); // prettier-ignore
+          assert(!/names/.test(at[0]) && at[1] <= 0, lang + ': ' + at);
+        }
+      await p.setViewportSize(was);
+    }
     await show();
 
     // ---- a tie of many with long names, on a narrow phone: all of it can be read, and the sheet hardly moves
