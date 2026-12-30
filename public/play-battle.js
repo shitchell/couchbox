@@ -185,7 +185,7 @@ function paperForm(m, z, first) {
   function usedUp() {
     if (mode === 'dash' && !v.left) return T('No moves left. Tap Fire or Done');
     if (mode === 'dash' && !mine().some(canMove)) return T('It’s boxed in! It can fire, but not move');
-    if (mode === 'fire' && v.shot) return T('Already fired. Tap Move or Done');
+    if (mode === 'fire' && v.shot) return v.half ? noFire() : T('Already fired. Tap Move or Done');
     return '';
   }
   // Said in red, with a shake and a buzz
@@ -196,6 +196,11 @@ function paperForm(m, z, first) {
     line.classList.remove('shaken');
     void line.offsetWidth; // or it wouldn't shake a second time
     shaken = true;
+  }
+  // Why Fire is grey in our own turn, or nothing when it isn't. In the very first turn of a battle a move costs the shot.
+  function noFire() {
+    if (!v.shot) return '';
+    return v.half ? T('First turn: move or fire. Next turn, both!') : T('You’ve fired. You can still move');
   }
   function words() {
     var mineNow = myTurn(v),
@@ -222,10 +227,10 @@ function paperForm(m, z, first) {
         : v.base
           ? T('{name} sets up an army', { name: name })
           : T('{name} places a piece', { name: name });
-    else if (flicking && v.half && !said && !v.shot) text = T('Very first turn: move or fire, not both');
+    else if (flicking && v.half && !said) text = noFire() || T('Very first turn: move or fire, not both');
     else if (flicking && !said && mode === 'dash' && soaking().length) text = T('Out of the coffee, quick!');
     else if (flicking)
-      text = said || usedUp() || (mode === 'fire' ? T('Flick to fire!') : T('Flick to move, dash by dash'));
+      text = said || usedUp() || noFire() || (mode === 'fire' ? T('Flick to fire!') : T('Flick to move, dash by dash'));
     else if (v.doodles) text = T('You’re out! Doodle something in pencil');
     else text = v.said || (name ? T('{name}’s turn', { name: name }) : T('Get ready'));
     line.textContent = text;
