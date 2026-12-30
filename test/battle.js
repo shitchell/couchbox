@@ -437,9 +437,9 @@ function inCoffee(g, m) {
         let stains = [],
           n = 0;
         const dry = () => {
-          let k = 0;
-          for (let i = 0; i < paper.SIZE; i += 13) if (!coffee.wet(stains, ...paper.middle(i))) k++;
-          return k / (paper.SIZE / 13);
+          let k = 0; // as fine as spills() looks itself: a coarser grid misses a thin rim
+          for (let i = 0; i < paper.SIZE; i += 7) if (!coffee.wet(stains, ...paper.middle(i))) k++;
+          return k / (paper.SIZE / 7);
         };
         let before = 1;
         for (; before > 0; n++) {
@@ -460,6 +460,15 @@ function inCoffee(g, m) {
         (times[what] = times[what] || []).push(n);
       }
   console.log('times until everything is wet:', Object.entries(times).map(([k, l]) => k + ' ' + Math.min(...l) + '-' + Math.max(...l)).join(', ')); // prettier-ignore
+  // A stain under another one doesn't grow: nobody would see a thing, after a warning and a splash.
+  const under = [['c', 600, 450, 420, 1], ['c', 600, 450, 60, 2], ['c', 500, 400, 50, 3]]; // prettier-ignore
+  for (let i = 0; i < 100; i++) {
+    const then = coffee.after(
+      under,
+      coffee.next('spills', under, 3, 0.4, () => true)
+    );
+    assert(Array.from({ length: paper.SIZE / 7 }, (_, i) => paper.middle(i * 7)).some(p => coffee.wet(then, ...p) && !coffee.wet(under, ...p)), 'an empty spill'); // prettier-ignore
+  }
   // The first spills land anywhere on the sheet, as often in the middle of it as they should, and only on free paper
   const all = () => true,
     first = Array.from({ length: 400 }, () => coffee.next('spills', [], 0, 0.4, all)[0]),
