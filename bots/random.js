@@ -37,7 +37,7 @@ module.exports = function play(c, speed = 1) {
     act({ fire: 1, k: v.sling.k, weapon: w[n++ % w.length].id, x: Math.cos(a) * 0.7, y: Math.sin(a) * 0.7 });
   }
   if (v.paper && v.sheet) {
-    const { k, do: what, draws, turn, me, left, shot, mover, ink, doodles } = v.sheet,
+    const { k, do: what, draws, turn, me, left, shot, ink, doodles } = v.sheet,
       flick = m => ({ m, a: Math.random() * 6.28, v: 0.5 + Math.random() * 2 }),
       at = (w, h) => [Math.round(Math.random() * w), Math.round(Math.random() * h)];
     if (draws || (doodles && Math.random() < 0.1))
@@ -47,7 +47,7 @@ module.exports = function play(c, speed = 1) {
       const gone = ink.filter(x => x[0] === 'x').map(x => x[2]),
         [m] = ink.filter(x => x[0] === 'c' && x[1] === me && !gone.includes(x[2])).map(x => x[2]);
       if (!shot) act({ k, fire: flick(m) });
-      else if (left > 3 && Math.random() < 0.8) act({ k, dash: flick(mover === null ? m : mover) });
+      else if (left > 3 && Math.random() < 0.8) act({ k, dash: flick(m) });
       else act({ k, done: 1 });
     }
   }

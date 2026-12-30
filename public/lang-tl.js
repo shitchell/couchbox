@@ -276,7 +276,6 @@ WORDS.tl = {
   Move: 'Galaw',
   Fire: 'Tira',
   Done: 'Tapos na',
-  'Move ({n})': 'Galaw ({n})',
   'Draw {n} shapes with your finger': 'Mag-drawing ng {n} shape',
   'Draw a shape with your finger': 'Mag-drawing ng isang shape',
   'Nice! Waiting for the others…': 'Ayos! Hinihintay pa ang iba…',
@@ -299,5 +298,8 @@ WORDS.tl = {
   'Stay away from the coffee!': 'Umiwas sa kape!',
   'Draw your battlefield! Everybody at once': 'I-drawing ang battlefield! Sabay-sabay',
   'POOF!': 'POOF!',
-  'Very first turn: fire, or only move': 'Unang-unang turn: tumira, o gumalaw lang',
+  'Very first turn: move or fire, not both': 'Unang turn: galaw o tira, ’di pareho',
+  'It’s boxed in! It can fire, but not move': 'Nakakahon! Tira lang, bawal gumalaw',
+  'Tap where your base goes': 'I-tap kung saan ang base mo',
+  '{name} sets up an army': 'Nilalatag ni {name} ang army',
 };

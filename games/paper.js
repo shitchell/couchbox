@@ -183,6 +183,25 @@ function largest(sheet, need) {
   return { in: best.seen, share: best.n / SIZE, of: all ? best.n / all : 0 };
 }
 
+// How far it is from (x, y) to every cell on foot, going only through open ones: a list of cells, the nearest first.
+function around(x, y, open) {
+  const from = cellAt(x, y),
+    seen = new Uint8Array(SIZE),
+    queue = from < 0 || !open(from) ? [] : [from];
+  if (queue.length) seen[from] = 1;
+  for (let k = 0; k < queue.length; k++) {
+    const i = queue[k],
+      u = i % COLS,
+      next = [u ? i - 1 : -1, u < COLS - 1 ? i + 1 : -1, i - COLS, i + COLS < SIZE ? i + COLS : -1];
+    for (const j of next)
+      if (j >= 0 && !seen[j] && open(j)) {
+        seen[j] = 1;
+        queue.push(j);
+      }
+  }
+  return queue;
+}
+
 // Slanted strokes, back and forth like somebody filling in a shape, over the cells that has(i) says.
 function hatch(has, apart = 13) {
   const out = [];
@@ -250,6 +269,7 @@ module.exports = {
   close,
   build,
   largest,
+  around,
   hatch,
   follow,
 };

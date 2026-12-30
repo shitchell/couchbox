@@ -27,17 +27,29 @@ const R = 28, // a piece
   LINE = 1900, // how much ink there is for a shape
   DRAW = 50, // seconds
   PLACE = [12, 6, 4], // the first time, after they let one pass without touching their phone, after two or more
-  TURN = [20, 10, 6], // the same
-  CALM = 5, // rounds before the coffee, or two more than the pieces in an army if that's more
-  SPILL = 85, // how much further it comes each round
+  TURN = [25, 10, 6], // the same
+  CALM = 5, // rounds before the first coffee, or two more than the pieces in an army if that's more, or as many as between spills
+  SPILL = 85, // how much further it comes when it does so every round. A rarer spill is a bigger one, or battles would take forever
+  LULL = 6, // without coffee: after this many rounds in a row in which nobody lost a piece, the most pieces win
+  WARNED = 2, // and it's said this many rounds before
   LATE = 3, // the last round somebody new can still bring an army
   DOODLES = 5,
   POINTS = { hit: 250, box: 100, outlast: 200, win: 750 };
 const OPTIONS = {
     pieces: Object.fromEntries([2, 3, 4, 5].map(n => [n, { label: String(n) }])),
-    shapes: { 1: { label: say('1 shape each') }, 2: { label: say('2 shapes each') } },
+    coffee: { on: { label: say('Coffee Royale') }, off: { label: say('No coffee') } },
+    every: Object.fromEntries(
+      [1, 2, 3, 5].map(n => [n, { label: n > 1 ? say('Every {n} rounds', { n }) : say('Every round') }])
+    ),
+    shapes: {
+      1: { label: say('1 shape each') },
+      2: { label: say('2 shapes each') },
+      3: { label: say('3 shapes each') },
+    },
+    placing: { base: { label: say('One tap for a base') }, each: { label: say('Place each piece') } },
+    map: { on: { label: say('Whole map on phones') }, off: { label: say('Map only on the TV') } },
   },
-  DEFAULTS = { pieces: '3', shapes: '1' };
+  DEFAULTS = { pieces: '3', shapes: '2', placing: 'base', map: 'on', coffee: 'on', every: '1' };
 exports.name = 'Paper Army';
 exports.min = 2;
 exports.color = '#3d6b8f';
@@ -48,13 +60,25 @@ exports.rules = [
   say('Flick your phone like a pen. Through a piece: poof! Only its edge: boxed in, so it can’t move.'),
   say('The last army standing wins. Don’t wait too long, or the coffee gets you.'),
 ];
-const calm = g => Math.max(CALM, g.size + 2);
+// The coffee is only in the rules when there is some.
+exports.rulesNow = c =>
+  c.g.opt && c.g.opt.coffee === 'off'
+    ? [...exports.rules.slice(0, 3), say('The last army standing wins.')]
+    : exports.rules;
+const royale = g => g.opt.coffee !== 'off',
+  every = g => +g.opt.every || 1,
+  calm = g => Math.max(CALM, g.size + 2, every(g)),
+  // Does coffee come at the start of this round?
+  spillsAt = (g, round) => royale(g) && round > calm(g) && (round - calm(g) - 1) % every(g) === 0,
+  spillOf = g => Math.round(SPILL * (1 + (every(g) - 1) * 0.35));
 const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(Math.random() * 6.283);
 
 exports.start = c => setup.open(c, 'battle', OPTIONS, DEFAULTS);
 // With many people everybody gets fewer, or nobody's turn would ever come.
 const armySize = (g, n) => Math.min(+g.opt.pieces, n < 5 ? 5 : n < 7 ? 3 : 2),
-  shapesEach = (g, n) => (n < 7 ? +g.opt.shapes : 1);
+  shapesEach = (g, n) => Math.min(+g.opt.shapes, n < 5 ? 3 : n < 7 ? 2 : 1),
+  // One tap places everybody of an army
+  bases = g => g.opt.placing === 'base';
 
 // ---- the sheet. What the lines make of it follows from them, so it isn't saved.
 const known = new WeakMap(); // g -> {lines, sheet}
@@ -85,6 +109,7 @@ function begin(c) {
     turns: [],
     t: null,
     coffee: 0,
+    lull: 0, // rounds in a row in which nobody has lost a piece
     winners: null,
     said: null,
     owed: [],
@@ -108,7 +133,7 @@ exports.join = (c, p) => {
   enlist(g, p.id);
   if (phase === 'place') {
     g.order.push(p.id);
-    for (let i = 0; i < g.size; i++) g.turns.push(p.id);
+    for (let i = 0; i < (bases(g) ? 1 : g.size); i++) g.turns.push(p.id);
   } else if (phase !== 'draw') g.late.push(p.id); // their army comes with the next round
 };
 
@@ -171,7 +196,7 @@ function placing(c, ids) {
     total = armed.length * g.size + g.men.filter(m => m.s < 2).length;
   g.turns = [];
   // There and back, so whoever starts isn't always first.
-  for (let i = 0; i < g.size; i++) g.turns.push(...(i % 2 ? armed.slice().reverse() : armed));
+  for (let i = 0; i < (bases(g) ? 1 : g.size); i++) g.turns.push(...(i % 2 ? armed.slice().reverse() : armed));
   // Not so close to an enemy that the first shot can't miss, if there's room for that.
   g.near = Math.round(Math.min(250, 0.6 * Math.sqrt((free.share * W * H) / Math.max(1, total))));
   nextPlace(c);
@@ -212,6 +237,67 @@ function placeAt(g, w, x, y) {
     }
   return why;
 }
+// A whole army around (x, y), in a loose bunch: always all of it, on free paper, wherever that is. When it doesn't fit there (an edge,
+// a corner, a shape, somebody else's army), it goes to the nearest place where it does. Pieces are far enough from each other that a
+// shot has to come from just the right side to take two, and no three are in a line. Where it's too narrow for that they stand closer.
+const LOOSE = 135, // from one piece to the next
+  NARROW = [1, 0.8, 0.65, 0.5]; // of that, down to pieces that nearly touch
+function placeBase(g, w, x, y) {
+  const { free } = sheetOf(g),
+    n = g.size;
+  for (const near of [g.near, g.near / 2, 0]) {
+    // Every cell where one of them could stand, if it was alone
+    const others = g.men.filter(m => m.s < 2),
+      open = i => {
+        if (!free.in[i]) return false;
+        const [X, Y] = paper.middle(i);
+        if (Math.min(X, Y, W - X, H - Y) < g.coffee + R + 3) return false;
+        return others.every(m => dist(m.x, m.y, X, Y) >= Math.max(2 * R + 12, m.w === w ? 0 : near));
+      };
+    let start = null;
+    for (let i = 0; i < paper.SIZE; i++) {
+      const [X, Y] = paper.middle(i),
+        d = dist(X, Y, x, y);
+      if ((!start || d < start.d) && open(i)) start = { d, X, Y };
+    }
+    if (!start) continue;
+    // Nearest on foot, so nobody ends up behind a wall.
+    const cells = paper.around(start.X, start.Y, open).map(paper.middle);
+    for (const tight of NARROW) {
+      const found = bunch(cells, n, Math.max(2 * R + 10, LOOSE * tight), tight > 0.6);
+      if (found) return found.forEach(([X, Y]) => place(g, w, Math.round(X), Math.round(Y)));
+    }
+  }
+  // Hardly any paper left: one by one, wherever there's room.
+  for (let i = 0; i < n; i++) placeAnywhere(g, w);
+}
+// n of these places, the first ones being best, at least apart from each other. Tried from a few of the first, as the very nearest can
+// be a bad beginning in a corner. strict: no three in a line.
+function bunch(cells, n, apart, strict) {
+  let best = null;
+  for (let from = 0; from < Math.min(cells.length, 400); from += 40) {
+    const list = [cells[from]];
+    for (let i = 0; i < cells.length && list.length < n; i++) {
+      const [x, y] = cells[i];
+      if (list.some(([X, Y]) => dist(x, y, X, Y) < apart) || (strict && inLine(list, x, y))) continue;
+      list.push(cells[i]);
+    }
+    if (list.length < n) continue;
+    const wide = Math.max(...list.flatMap(([x, y]) => list.map(([X, Y]) => dist(x, y, X, Y)))),
+      off = dist(...cells[0], list.reduce((s, p) => s + p[0], 0) / n, list.reduce((s, p) => s + p[1], 0) / n);
+    if (!best || wide + off < best.score) best = { list, score: wide + off };
+  }
+  return best && best.list;
+}
+// Could one shot take this place and two of these?
+const inLine = (list, x, y) =>
+  list.some(([ax, ay], i) =>
+    list.slice(i + 1).some(([bx, by]) => {
+      const long = Math.max(dist(ax, ay, bx, by), dist(ax, ay, x, y), dist(bx, by, x, y)),
+        area = Math.abs((bx - ax) * (y - ay) - (x - ax) * (by - ay));
+      return area / long < 1.7 * R;
+    })
+  );
 function placeAnywhere(g, w) {
   for (let i = 0; i < 900; i++) {
     const x = Math.round(R + Math.random() * (W - 2 * R)),
@@ -247,7 +333,7 @@ function nextTurn(c) {
     const id = g.order[g.at];
     if (id && men(g, id).length) {
       // Going first is worth something, so that turn is only half a one: a move or a shot.
-      g.t = { id, left: DASHES, shot: false, mover: null, half: g.round === 1 && g.at === 0 };
+      g.t = { id, left: DASHES, shot: false, moved: [], half: g.round === 1 && g.at === 0 };
       return enter(c, 'turn', patience(g, TURN, id));
     }
   }
@@ -264,7 +350,11 @@ function newRound(c) {
   if (!g.round) g.idle = {}; // the first turn is new to everybody
   g.round++;
   g.at = -1;
-  if (g.round > calm(g) && spill(c)) return true;
+  if (spillsAt(g, g.round)) {
+    spill(c);
+    return true;
+  }
+  if (!royale(g) && g.round > 1 && lulled(c)) return true;
   g.at = 0;
   return false;
 }
@@ -272,15 +362,12 @@ function newRound(c) {
 function spill(c) {
   const g = c.g,
     from = g.coffee;
-  g.coffee += SPILL;
+  g.coffee += spillOf(g);
   g.ink.push(['t', -1, from, g.coffee]);
   const wet = g.men.filter(m => m.s < 2 && Math.min(m.x, m.y, W - m.x, H - m.y) < g.coffee),
     had = Object.fromEntries(armies(g).map(id => [id, men(g, id).length]));
   g.said = wet.length ? say('The coffee got some!') : say('The coffee is spreading!');
-  if (!wet.length) {
-    look(c, 1.6);
-    return true;
-  }
+  if (!wet.length) return look(c, 1.6);
   wet.forEach(m => poof(c, m));
   if (!armies(g).length) {
     // All at once: whoever had the most left.
@@ -290,6 +377,25 @@ function spill(c) {
       Object.keys(had).filter(id => had[id] === top)
     );
   } else look(c, 2.8);
+}
+// Without coffee: when nobody gets anybody any more, it's over. Everybody hears so in time. Returns whether there's something to say.
+function lulled(c) {
+  const g = c.g,
+    left = LULL - ++g.lull;
+  if (left > WARNED) return false;
+  if (left > 0) {
+    g.said =
+      left > 1
+        ? say('Nobody hits anything! {n} more rounds, and the most pieces win', { n: left })
+        : say('Last round! Then the most pieces win');
+    look(c, 3.5);
+    return true;
+  }
+  const most = Math.max(...armies(g).map(id => men(g, id).length));
+  over(
+    c,
+    armies(g).filter(id => men(g, id).length === most)
+  );
   return true;
 }
 // Points are given with the next tick: a tap by itself never changes a score (see test/points.js).
@@ -301,6 +407,7 @@ function poof(c, m, by) {
   const g = c.g,
     id = g.who[m.w];
   m.s = 2;
+  g.lull = -1; // this round doesn't count
   g.ink.push(['x', m.w, g.men.indexOf(m)]);
   if (by) owe(g, by, POINTS.hit);
   if (men(g, id).length) return;
@@ -315,7 +422,7 @@ const endTurn = (c, secs) => {
 function goOn(c, secs) {
   const g = c.g,
     { t } = g,
-    canMove = t.left > 0 && men(g, t.id).some(m => !m.s && (t.mover === null || g.men[t.mover] === m));
+    canMove = t.left > 0 && men(g, t.id).some(m => !m.s);
   if (armies(g).length < 2 && !g.late.length) endTurn(c, secs);
   else if (t.shot && !canMove) endTurn(c, secs);
 }
@@ -401,7 +508,7 @@ function dash(g, m, a) {
   if (dist(x, y, m.x, m.y) < 12) return say('Something’s in the way');
   const w = m.w,
     n = g.men.indexOf(m);
-  if (g.t.mover === null) g.ink.push(['o', w, n, m.x, m.y]);
+  if (!g.t.moved.includes(n)) g.ink.push(['o', w, n, m.x, m.y]);
   g.ink.push(['d', w, n, m.x, m.y, x, y]);
   Object.assign(m, { x, y });
 }
@@ -422,14 +529,14 @@ exports.action = (c, p, a) => {
   if (g.phase === 'place') {
     const [x, y] = Array.isArray(a.at) ? a.at : [];
     if (!Number.isFinite(x) || !Number.isFinite(y)) return;
-    const no = placeAt(g, w, x, y);
+    const no = bases(g) ? placeBase(g, w, x, y) : placeAt(g, w, x, y);
     if (no) return no;
     g.turns.shift();
     return nextPlace(c);
   }
   const { t } = g;
   if (a.done) {
-    if (t.shot || t.mover !== null) return endTurn(c, 0.6);
+    if (t.shot || t.moved.length) return endTurn(c, 0.6);
     g.said = say('{name} waits', { name: p.name });
     return endTurn(c, 1);
   }
@@ -441,17 +548,17 @@ exports.action = (c, p, a) => {
   if (a.fire) {
     if (t.shot) return;
     t.shot = true;
-    if (t.mover !== null || t.half) t.left = 0; // a move is made in one go, before or after the shot
+    if (t.half) t.left = 0;
     return goOn(c, shoot(c, m, f.a, f.v));
   }
   if (m.s) return say('It’s boxed in: it can only fire');
-  if (!t.left || (t.mover !== null && t.mover !== f.m)) return;
+  if (!t.left) return;
   const no = dash(g, m, f.a);
   if (no) return no;
-  t.mover = f.m;
+  if (!t.moved.includes(f.m)) t.moved.push(f.m); // the dashes can go to several pieces
   t.left--;
   if (t.half) t.shot = true;
-  goOn(c, 0.8);
+  goOn(c, 1);
 };
 // What somebody is drawing right now, for the TVs only. It isn't kept: the finished line comes as an action.
 exports.input = (c, p, m) => {
@@ -498,12 +605,13 @@ exports.tick = c => {
     const id = g.turns[0];
     if (!late(c) && on(id)) return;
     passed(g, id);
-    placeAnywhere(g, g.who.indexOf(id));
+    if (bases(g)) placeBase(g, g.who.indexOf(id), Math.random() * W, Math.random() * H);
+    else placeAnywhere(g, g.who.indexOf(id));
     g.turns.shift();
     nextPlace(c);
   } else if (g.phase === 'turn') {
     if (!late(c) && on(g.t.id)) return;
-    if (!g.t.shot && g.t.mover === null) passed(g, g.t.id);
+    if (!g.t.shot && !g.t.moved.length) passed(g, g.t.id);
     endTurn(c, 0.8);
   } else if (g.phase === 'look') {
     if (late(c)) nextTurn(c);
@@ -552,13 +660,14 @@ function sheetFor(c, p) {
       who: g.who.map(x => who(c.byId(x))),
       do: g.phase,
       turn: id ? g.who.indexOf(id) : -1,
-      coffee: g.round >= calm(g) ? [g.coffee, g.coffee + SPILL] : [0, 0],
+      coffee: [g.coffee, spillsAt(g, g.round + 1) ? g.coffee + spillOf(g) : g.coffee], // and where it comes next round
       said: g.said,
       round: g.round,
       won: g.winners ? g.winners.map(x => g.who.indexOf(x)) : null,
     };
-  if (g.phase === 'turn') Object.assign(v, { left: g.t.left, shot: g.t.shot, mover: g.t.mover, half: g.t.half });
-  if (g.phase === 'place') Object.assign(v, { near: g.near, todo: g.turns.filter(x => x === id).length });
+  if (g.phase === 'turn') Object.assign(v, { left: g.t.left, shot: g.t.shot, half: g.t.half });
+  if (g.phase === 'place')
+    Object.assign(v, { near: g.near, base: bases(g), todo: g.turns.filter(x => x === id).length });
   if (!p) return v;
   return {
     ...v,
@@ -570,7 +679,14 @@ function sheetFor(c, p) {
     gain: g.gain[p.id] || 0,
   };
 }
-const described = opt => say.join('  ·  ', say('{n} pieces each', { n: opt.pieces }), OPTIONS.shapes[opt.shapes].label);
+const described = opt =>
+  say.join(
+    '  ·  ',
+    say('{n} pieces each', { n: opt.pieces }),
+    OPTIONS.shapes[opt.shapes].label,
+    OPTIONS.placing[opt.placing].label,
+    OPTIONS.coffee[opt.coffee].label
+  );
 exports.tv = c => {
   const g = c.g;
   if (g.phase === 'setup') return { kicker: exports.name, title: described(g.opt), note: setup.choosing(c) };
@@ -596,10 +712,12 @@ exports.phone = (c, p) => {
       ? { title: exports.name, note: say('The host is choosing the armies') }
       : {
           title: say('How many pieces each?'),
-          picks: setup.picks(c, OPTIONS),
+          picks: setup.picks(c, OPTIONS).filter(x => x.key !== 'every' || royale(g)),
           note: say('With many players everybody gets fewer.'),
           buttons: [setup.go()],
         };
-  return { paper: sizes, sheet: sheetFor(c, p) };
+  // map: whether the whole sheet is on the phone too while people play; base: how many pieces a tap places
+  const more = { map: g.opt.map !== 'off', base: bases(g) ? g.size : 0 };
+  return { paper: { ...sizes, ...more }, sheet: sheetFor(c, p) };
 };
-exports._ = { R, DASH, DASHES, SHOT, FLICK, calm, SPILL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere }; // prettier-ignore
+exports._ = { R, DASH, DASHES, SHOT, FLICK, calm, spillsAt, LULL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere, placeBase }; // prettier-ignore
