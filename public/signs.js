@@ -297,6 +297,15 @@ var SIGNS = (function () {
       '/><path d="M66 66h26M82 55l11 11-11 11" ' +
       N +
       '/>',
+    // Paper Army: a dash after the piece's own, by hand
+    dashes:
+      '<circle cx="21" cy="26" r="17" fill="#2f9eff"' +
+      S +
+      '/><path d="M15 52q-3 9 1 17M23 80q8 7 18 6M54 82q9-4 13-12" ' +
+      N +
+      ' style="stroke:#2f7fff;stroke-width:8"/><path d="M67 70l3-15L88 24l9 6-18 30z" fill="#ffd23f"' +
+      S +
+      '/>',
     flick:
       '<path d="M8 92L58 42" ' +
       N +

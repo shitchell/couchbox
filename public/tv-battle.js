@@ -56,9 +56,13 @@ function prepBattle(sizes, cv) {
 function battleTv(A, v) {
   var P = A.battle,
     k;
+  // A dash that wasn't made
+  if (P.v && v.missed > (P.v.missed || 0)) delete P.S.strokes[v.turn];
   battleNews(P.S, v);
+  // Whoever had their turn before doesn't draw any more.
+  for (k in P.S.strokes) if (v.do !== 'turn' || +k !== v.turn) delete P.S.strokes[k];
   // Somebody's own line is finished now, or was rubbed out.
-  for (k in P.live) if (v.do !== 'draw' && !P.live[k].pencil) delete P.live[k];
+  for (k in P.live) if ((v.do !== 'draw' && !P.live[k].pencil) || (P.live[k].dash && !P.S.strokes[k])) delete P.live[k];
   P.v = v;
   P.still = P.rings = false;
   $('kicker').textContent = battleTitle(v);
@@ -77,10 +81,12 @@ function battleLive(A, f) {
   var P = A.battle;
   (f.live || []).forEach(function (t) {
     var l = P.live[t[0]];
-    if (!l || l.n !== t[1]) l = P.live[t[0]] = { n: t[1], pencil: t[2], p: [] };
+    if (!l || l.n !== t[1]) l = P.live[t[0]] = { n: t[1], pencil: t[2] === 1, dash: t[2] === 2, p: [] };
     l.p = l.p.concat(t.slice(3));
     l.at = Date.now();
-    P.S.given[t[0]] = 1; // so it isn't drawn a second time when it's finished
+    if (l.dash)
+      P.S.strokes[t[0]] = l.p; // it turns into one that fits
+    else P.S.given[t[0]] = 1; // so it isn't drawn a second time when it's finished
   });
   P.still = P.rings = false;
 }
@@ -120,16 +126,17 @@ function paintBattle(A) {
       who = v.who[k],
       n = l.p.length;
     // Its owner's finished line has taken its place, or never came: refused, or their phone is gone.
-    if (!who || !S.given[k] || now - l.at > 4000) {
+    if (!who || !(l.dash ? S.strokes[k] : S.given[k]) || now - l.at > 4000) {
       delete P.live[k];
+      delete S.strokes[k];
       delete S.given[k];
       continue;
     }
     if (n < 2) continue;
     inkPart(
       x,
-      inkPath(l.p, { smooth: true }),
-      { color: l.pencil ? paler(who.color) : who.color, width: l.pencil ? 3 : 6.5 },
+      inkPath(l.p, { smooth: true, steady: l.dash ? 1 : 0 }),
+      { color: l.pencil ? paler(who.color) : who.color, width: l.pencil ? 3 : l.dash ? 5.5 : 6.5 },
       0,
       1e9
     );
