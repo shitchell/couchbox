@@ -65,10 +65,10 @@ module.exports = function play(c, speed = 1) {
   if (v.poker && v.poker.draw) act({ swap: [0, 2] });
   if (v.draw) act({ key: v.draw.key, drawing: [{ c: 1, p: [10, 10, 500, 900, 990, 20] }] });
   if (v.pictures) {
-    const free = v.pictures.list.filter(x => !x.off);
-    act({ k: v.pictures.k, take: free[n++ % free.length].i });
+    const { k, hearts, list } = v.pictures,
+      free = list.filter(x => !x.off);
+    if (free.length) act({ k, [hearts ? 'heart' : 'take']: free[n++ % free.length].i, taps: 1 + (n % 3) });
   }
-  if (v.heart && !v.heart.on && n++ % 2) act({ heart: v.heart.k });
   if (v.options) {
     const o = v.options.filter(x => !x.mine);
     if (!o.length) return; // the only answer is our own

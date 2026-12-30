@@ -680,7 +680,8 @@ module.exports = {
   'Then you take turns picking one of the cards.': '然后大家轮流挑一张卡片。',
   'Then the cards are shuffled, and everybody gets somebody else’s.': '然后洗牌，每人拿到一张别人画的。',
   'Turn the page, draw on it, and make it into something else.': '转一转纸，接着画，把它变成别的东西。',
-  'We look at every one of them. Tap the heart if you like it!': '最后一张一张看。喜欢就点爱心！',
+  'Tap the drawings you like to send a heart. Three quick taps: a super heart!':
+    '喜欢哪幅就点哪幅，送上爱心。快速点三下就是超级爱心！',
   'This takes up to {n} minutes': '最多要 {n} 分钟',
   'Draw something small. Anything!': '画个小东西，什么都行！',
   'Somebody else will turn it into something': '会有别人把它变成别的东西',
@@ -692,13 +693,12 @@ module.exports = {
   'Make it into something else!': '把它变成别的东西！',
   'Turn the page around. Do you see something?': '把纸转一转，看出什么了吗？',
   'Look what you made!': '看看你们的作品！',
-  '{name} made this': '这是{name}的作品',
-  '{who} drew the start': '开头是{who}画的',
   'Pick one!': '挑一张！',
   'You’re in the next round': '下一轮就有你了',
   'They’re drawing now': '他们正在画',
   'Draw some more': '再画一会儿',
-  'This one is yours!': '这张是你的！',
+  'Tap the ones you like!': '喜欢哪幅就点哪幅！',
+  'Three quick taps: a super heart!': '快速点三下：超级爱心！',
 
   // ---- games/telephone.js: Doodle Telephone
   'Write, draw, describe, disaster': '写一写、画一画、猜一猜、全乱套',

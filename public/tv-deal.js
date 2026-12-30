@@ -1,12 +1,15 @@
 // Cards with any picture on them, on top of the whole TV: laid out with whose they are, turned over, shuffled, and shot off the
 // bottom edge as if to the players. They're all on one canvas, as an old TV moves pictures on one more smoothly than many elements.
 //
-// var t = cardTable(space, [{ pic: a square canvas or image, who: {name, color, icon} or null, hearts: number or nothing }])
+// var t = cardTable(space, [{ pic: a square canvas or image, who: {name, color, icon} or null, live }], most)
+//   live       if the picture moves: called with how many ms it has been there, to paint pic again. Returns whether there's more to come
+//   most       how large a card may get, of a screen that's 1280 wide. 340 if you don't say
 //   space      the element the cards are laid out in. t.space can be set to another one, such as after a redraw
 //   t.names(on)     fade whose they are in or out
 //   t.deal(spare)   flip, shuffle and deal them all. spare: {card number: true} for those nobody gets. They slip off to the side
 //   t.give(i, who)  one card goes to this player
 //   t.gone(i)       it went earlier: no show
+//   t.at(i)         where it belongs, in vw: {x, y: its middle, size}
 //   t.remove()      when something else comes on the screen
 // How long deal() takes: 3.7 seconds, and 0.21 more for each card.
 var CARD_BACK = '#7b4fd0'; // as the game it was made for
@@ -84,8 +87,10 @@ function shuffled(list) {
   return a;
 }
 
-function cardTable(space, list) {
-  var W = 1280, // of the canvas, whatever the screen: enough for drawings, and quick
+function cardTable(space, list, most) {
+  var SIDE = 1.08, // from one card to the next, compared with its size
+    DOWN = 1.27, // ...with room for a name
+    W = 1280, // of the canvas, whatever the screen: enough for drawings, and quick
     cv = el('canvas', 'cardtable'),
     x = cv.getContext('2d'),
     font = getComputedStyle(document.body).fontFamily,
@@ -93,6 +98,8 @@ function cardTable(space, list) {
     was = '', // where the cards go, when we last looked
     awake = 0, // paint until then: icons can come in late
     painting = false,
+    began = Date.now(),
+    played = 0, // when we last let the moving pictures move
     label = { from: 1, to: 1, at: 0 }, // how visible the names are
     back = null,
     T = { space: space },
@@ -103,7 +110,7 @@ function cardTable(space, list) {
         i: i,
         pic: c.pic,
         who: c.who,
-        hearts: c.hearts,
+        live: c.live,
         v: null,
         home: null,
         q: [],
@@ -133,12 +140,23 @@ function cardTable(space, list) {
     y.stroke();
     return c;
   }
-  function printAll() {
-    cards.forEach(function (c) {
-      c.face = print(function (y, s) {
-        y.drawImage(c.pic, s * 0.035, s * 0.035, s * 0.93, s * 0.93);
-      });
+  function printFace(c) {
+    c.face = print(function (y, s) {
+      y.drawImage(c.pic, s * 0.035, s * 0.035, s * 0.93, s * 0.93);
     });
+  }
+  // 25 times a second is enough for a pen.
+  function play(now) {
+    if (now - played < 40) return;
+    played = now;
+    cards.forEach(function (c) {
+      if (!c.live || c.live(now - began)) return;
+      c.live = null;
+      printFace(c);
+    });
+  }
+  function printAll() {
+    cards.forEach(printFace);
     back = print(function (y, s) {
       var i, j;
       y.fillStyle = CARD_BACK;
@@ -183,21 +201,21 @@ function cardTable(space, list) {
     cv.width = W;
     cv.height = Math.round(innerHeight * u);
     for (i = 1; i <= n; i++) {
-      s = Math.min(w / i / 1.12, h / Math.ceil(n / i) / 1.27);
+      s = Math.min(w / i / SIDE, h / Math.ceil(n / i) / DOWN);
       if (s > best) {
         best = s;
         columns = i;
       }
     }
-    size = Math.min(best, 340); // a few huge ones look odd
+    size = Math.min(best, most || 340); // a few huge ones look odd
     rows = Math.ceil(n / columns);
     printAll();
     cards.forEach(function (c, i) {
       var row = Math.floor(i / columns),
         inRow = row === rows - 1 ? n - row * columns : columns;
       c.home = {
-        x: r.left * u + w / 2 + ((i % columns) - (inRow - 1) / 2) * size * 1.12,
-        y: r.top * u + h / 2 + (row - (rows - 1) / 2) * size * 1.27 - size * 0.12,
+        x: r.left * u + w / 2 + ((i % columns) - (inRow - 1) / 2) * size * SIDE,
+        y: r.top * u + h / 2 + (row - (rows - 1) / 2) * size * DOWN - size * 0.12,
         r: 0,
         s: 1,
         f: 0,
@@ -208,22 +226,19 @@ function cardTable(space, list) {
   function copy(v) {
     return { x: v.x, y: v.y, r: v.r, s: v.s, f: v.f };
   }
-  function tag(who, hearts, X, Y, high) {
-    var name = who.name,
-      many = hearts ? '\u2665 ' + hearts : '',
-      wide,
-      room = size * 1.08;
+  function tag(who, X, Y, high) {
+    var wide;
     x.font = 'bold ' + Math.round(high * 0.62) + 'px ' + font;
     x.textAlign = 'left';
     x.textBaseline = 'middle';
-    wide = Math.min(room, high * 1.75 + x.measureText(name + (many ? '  ' + many : '')).width);
+    wide = Math.min(size * 1.04, high * 1.75 + x.measureText(who.name).width);
     X -= wide / 2;
     x.fillStyle = who.color;
     roundBox(x, X, Y - high / 2, wide, high, high / 2);
     x.fill();
     paintFace(x, who, X + high * 0.68, Y, high * 0.86);
     x.fillStyle = '#fff';
-    x.fillText(name + (many ? '  ' + many : ''), X + high * 1.25, Y + high * 0.04, wide - high * 1.6);
+    x.fillText(who.name, X + high * 1.25, Y + high * 0.04, wide - high * 1.6);
   }
 
   // ---- moving them
@@ -263,8 +278,9 @@ function cardTable(space, list) {
     x.scale(Math.max(0.03, Math.abs(turn)) * s, s);
     x.rotate(v.r);
     x.drawImage(turn > 0 ? c.face : back, -half, -half, size, size);
+    if (c.live && turn > 0) x.drawImage(c.pic, -half * 0.93, -half * 0.93, size * 0.93, size * 0.93);
     x.setTransform(1, 0, 0, 1, 0, 0);
-    if (c.to) tag(c.to, 0, v.x, y + half * s, size * 0.2 * s);
+    if (c.to) tag(c.to, v.x, y + half * s, size * 0.2 * s);
   }
   function step() {
     var now = Date.now(),
@@ -279,14 +295,15 @@ function cardTable(space, list) {
       busy = now < awake || a !== label.to;
       x.setTransform(1, 0, 0, 1, 0, 0);
       x.clearRect(0, 0, cv.width, cv.height);
+      play(now);
       cards.forEach(function (c) {
         move(c, now);
-        if (c.q.length) busy = true;
+        if (c.q.length || c.live) busy = true;
       });
       if (a > 0) {
         x.globalAlpha = a;
         cards.forEach(function (c) {
-          if (c.who && !c.away) tag(c.who, c.hearts, c.home.x, c.home.y + size * 0.62, size * 0.19);
+          if (c.who && !c.away) tag(c.who, c.home.x, c.home.y + size * 0.62, Math.min(size * 0.19, 50));
         });
         x.globalAlpha = 1;
       }
@@ -399,6 +416,11 @@ function cardTable(space, list) {
   };
   T.gone = function (i) {
     if (cards[i]) cards[i].leaving = cards[i].away = true;
+  };
+  T.at = function (i) {
+    var c = cards[i],
+      u = 100 / W;
+    return c && c.home ? { x: c.home.x * u, y: c.home.y * u, size: size * u } : null;
   };
   T.remove = function () {
     T.space = null;

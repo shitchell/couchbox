@@ -1,5 +1,5 @@
 // The drawing pad with a start on it, and turning the page, with real touches. Then the TV's cards for two and for twelve people, from
-// made-up data: they stay on the TV, all leave it at the bottom, and the picture ends the way the artist left it.
+// made-up data: they stay on the TV, and all leave it at the bottom. And finished drawings: hearts for them, and how they draw themselves.
 const { assert, browserTest, shot, sleep } = require('./helpers'),
   STARTS = require('../games/scribble-starts');
 const COLORS = ['#e6194b', '#2f7fff', '#14a44d', '#f58231', '#9b30d9', '#00a5a5'],
@@ -82,10 +82,61 @@ browserTest(
     await shot(p, 'scribble-pick');
     await p.click('.pictures button >> nth=2');
     assert.deepEqual((await acts()).at(-1), { take: 2, k: 4 });
-    await p.evaluate(v => window.show(v), { me, title: 'x', heart: { k: 1, on: false } });
-    await p.click('.bigheart');
-    assert.deepEqual((await acts()).at(-1), { heart: 1 });
-    assert(await p.isDisabled('.bigheart'));
+    // ---- hearts: every tap sends one, three quick ones are a super heart, and the phone remembers
+    for (const [n, size] of [
+      [1, 200],
+      [4, 150],
+      [12, 100],
+    ]) {
+      const list = Array.from({ length: n }, (_, i) => ({
+          i,
+          drawing: [{ c: 2, p: [200, 800, 800, 800] }],
+          turn: i % 4,
+          start: { drawing: STARTS[i] },
+          who: who(i),
+          off: i === 1,
+        })),
+        v = {
+          me,
+          horn: true,
+          score: '1',
+          title: 'Tap the ones you like!',
+          note: 'Three quick taps',
+          pictures: { k: n, hearts: true, list },
+        };
+      await p.evaluate(v => window.show(v), v);
+      const tile = i => p.locator('.pictures button').nth(i),
+        last = await tile(n - 1).boundingBox(),
+        bar = await p.locator('#bar').boundingBox();
+      assert(last.width >= size && Math.abs(last.width - last.height) < 1, n + ': ' + last.width);
+      assert(last.y + last.height <= bar.y, 'all of them are in view, with ' + n);
+      if (n === 1) continue;
+      assert(await tile(1).isDisabled());
+      const before = (await acts()).length,
+        given = i => tile(i).locator('.given').getAttribute('class');
+      await tile(0).click();
+      assert.equal(await given(0), 'given');
+      await sleep(700);
+      for (let k = 0; k < 3; k++) await tile(2).dispatchEvent('click');
+      assert.equal(await given(2), 'given super');
+      await shot(p, 'scribble-tiles-' + n);
+      await sleep(700);
+      await tile(2).click();
+      assert.equal(await given(2), 'given super', 'it stays super');
+      assert.deepEqual(
+        (await acts()).slice(before),
+        [
+          [0, 1],
+          [2, 1],
+          [2, 2],
+          [2, 3],
+          [2, 1],
+        ].map(([heart, taps]) => ({ heart, k: n, taps }))
+      );
+      await p.reload();
+      await p.evaluate(v => window.show(v), v);
+      assert.deepEqual([await given(0), await given(2)], ['given', 'given super'], 'after a reload');
+    }
 
     // ---- the cards
     for (const n of [1, 2, 4, 12]) {
@@ -146,32 +197,58 @@ browserTest(
       deal: { ...picking.deal, cards: picking.deal.cards.map((c, i) => ({ ...c, to: i < 2 ? who(i) : null })) },
     });
     await sleep(1700);
-    // ---- the finished drawing: turned, and hearts that don't start it again
-    const art = {
-      drawing: [{ c: 1, p: [500, 500, 600, 600] }],
-      turn: 1,
-      secs: 0.3,
-      start: { drawing: START },
-      who: who(2),
-    };
-    await tv.evaluate(v => window.show(v), { title: 'Person 2 made this', art, hearts: [] });
-    assert.equal(await tv.evaluate(() => document.querySelectorAll('.cardtable').length), 0);
-    await sleep(2800);
-    const pixel = (x, y) =>
-      tv.evaluate(
-        ([x, y]) => [...document.querySelector('.half canvas').getContext('2d').getImageData(x, y, 1, 1).data].join(),
-        [x * 0.8, y * 0.8]
-      );
-    assert.equal(await pixel(700, 100), '155,48,217,255');
-    await tv.evaluate(v => window.show(v), {
-      title: 'Person 2 made this',
-      art,
-      hearts: Array.from({ length: 11 }, (_, i) => who(i)),
-    });
-    assert.equal(await tv.evaluate(() => document.querySelectorAll('.fan').length), 11);
-    assert.equal(await pixel(700, 100), '155,48,217,255', 'it began again');
-    await sleep(500);
-    await shot(tv, 'scribble-hearts');
+    // ---- finished drawings: from the start, turned, to the end; and hearts that don't start them again
+    for (const n of [1, 4, 12]) {
+      const deal = {
+        key: 'w' + n,
+        step: 0,
+        plays: true,
+        cards: Array.from({ length: n }, (_, i) => ({
+          drawing: [{ c: 1, p: [400, 500, 500, 500, 600, 500] }],
+          turn: 1,
+          start: { drawing: START },
+          who: who(i),
+        })),
+      };
+      await tv.evaluate(v => window.show(v), { kicker: 'Look what you made!', deal });
+      await sleep(600);
+      // The color at a place on the first drawing
+      const pixel = (x, y) =>
+          tv.evaluate(
+            ([x, y]) => {
+              const c = document.querySelector('.cardtable'),
+                { x: X, y: Y, size } = window.cardsUp.table.at(0),
+                k = c.width / 100,
+                at = v => (v / 1000 - 0.5) * 0.93 * size;
+              return [
+                ...c.getContext('2d').getImageData(Math.round((X + at(x)) * k), Math.round((Y + at(y)) * k), 1, 1).data,
+              ]
+                .slice(0, 3)
+                .join();
+            },
+            [x, y]
+          ),
+        PURPLE = '155,48,217',
+        RED = '230,25,75';
+      assert.equal(await pixel(100, 300), PURPLE, 'first the start, as it was drawn');
+      assert.notEqual(await pixel(450, 500), RED);
+      await sleep(6200);
+      assert.equal(await pixel(700, 100), PURPLE, 'turned');
+      assert.equal(await pixel(500, 500), RED, 'and drawn');
+      await tv.evaluate(n => {
+        const hearts = [
+          [0, '#e6194b', 1],
+          [n - 1, '#14a44d', 2],
+        ];
+        window.sock.onmessage({ data: JSON.stringify({ t: 'f', f: { hearts } }) });
+      }, n);
+      await sleep(350);
+      assert(await tv.evaluate(() => document.querySelectorAll('.flyheart').length > 15));
+      assert.equal(await pixel(500, 500), RED, 'they began again');
+      await shot(tv, 'scribble-hearts-' + n);
+      await sleep(1600);
+      assert.equal(await tv.evaluate(() => document.querySelectorAll('.flyheart').length), 0);
+    }
   },
-  { secs: 90 }
+  { secs: 120 }
 );

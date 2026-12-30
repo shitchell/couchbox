@@ -59,19 +59,9 @@ for (const [game, most] of Object.entries(MOST)) {
     (g, small, r) => {
       const v = small.view,
         { id } = small.me,
-        controls = [
-          'silly',
-          'draw',
-          'options',
-          'map',
-          'sling',
-          'stick',
-          'swipe',
-          'tap',
-          'pictures',
-          'heart',
-          'paper',
-        ].filter(k => v[k]);
+        controls = ['silly', 'draw', 'options', 'map', 'sling', 'stick', 'swipe', 'tap', 'pictures', 'paper'].filter(
+          k => v[k]
+        );
       assert(!v.input, game + ' asks a small child to type');
       assert(controls.length || (v.poker && v.poker.stake), game + ' has nothing to press in ' + g.phase);
       controls.forEach(k => pressed.add(k));
