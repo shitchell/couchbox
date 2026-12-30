@@ -118,4 +118,16 @@ browserTest(async ({ phone, open, state, code }) => {
   await kid.evaluate(() => net.send({ t: 'unset', section: 'people' }));
   await kid.evaluate(() => net.send({ t: 'set', id: 'horns', value: false }));
   assert.equal(state().settings.level, 'G', 'somebody else changed the host’s settings');
+
+  // ---- a phone that can't keep anything any more: they open and close all the same
+  await kid.evaluate(() => {
+    Storage.prototype.setItem = () => {
+      throw Error('full');
+    };
+  });
+  assert.deepEqual(await opened(kid), ['phone']);
+  await tap(kid, 'me');
+  assert.deepEqual(await opened(kid), ['me', 'phone']);
+  await tap(kid, 'phone');
+  assert.deepEqual(await opened(kid), ['me']);
 });
