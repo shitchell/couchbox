@@ -789,6 +789,7 @@ html.tvtop:not(.typing) #over {
 }
 .picks button {
   width: auto;
+  min-height: var(--phone-touch);
   flex: 1 1 28%;
   margin: var(--phone-space-2);
   padding: var(--phone-space-4) var(--phone-space-2);

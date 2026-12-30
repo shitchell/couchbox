@@ -14,21 +14,20 @@ const START = 15, // seconds for a start
   DRAWS = 6.5, // seconds the finished ones take to draw themselves on the TV: see public/tv-art.js
   QUIET = 5, // seconds without a new heart before everybody counts as ready
   POINTS = { made: 300, heart: 50, super: 100 }; // mostly for taking part, so the hearts are a present and not a verdict
-const OPTIONS = {
+const before = setup('scribble', {
   rounds: {
-    1: { label: say('1 round') },
-    2: { label: say('2 rounds') },
-    3: { label: say('3 rounds') },
-    all: { label: say('A round per player') },
+    type: 'choice',
+    values: { 1: say('1 round'), 2: say('2 rounds'), 3: say('3 rounds'), all: say('A round per player') },
+    default: 'all',
   },
   minutes: {
-    1: { label: say('1 minute') },
-    2: { label: say('2 minutes') },
-    3: { label: say('3 minutes') },
-    5: { label: say('5 minutes') },
+    type: 'choice',
+    values: { 1: say('1 minute'), 2: say('2 minutes'), 3: say('3 minutes'), 5: say('5 minutes') },
+    default: '3',
   },
-  deal: { random: { label: say('Deal at random') }, pick: { label: say('Take turns picking') } },
-};
+  deal: { type: 'choice', values: { random: say('Deal at random'), pick: say('Take turns picking') } },
+});
+exports.options = before.options;
 exports.name = 'Scribble Swap';
 exports.min = 1;
 exports.color = '#7b4fd0';
@@ -45,7 +44,7 @@ exports.rules = rules(false);
 exports.rulesNow = c => rules(c.g.opt.deal === 'pick');
 exports.start = c => {
   Object.assign(c.g, { n: 0, starts: [], hand: {}, work: {}, sent: {}, show: [] });
-  setup.open(c, 'scribble', OPTIONS, { rounds: 'all', minutes: '3', deal: 'random' });
+  before.open(c);
 };
 const rounds = c => {
   const { rounds: n } = c.g.opt;
@@ -185,7 +184,7 @@ const startKey = g => 'scr s' + g.uid + g.n,
 exports.action = (c, p, a) => {
   const g = c.g,
     { id } = p;
-  if (g.phase === 'setup') return setup.action(c, p, a, 'scribble', OPTIONS);
+  if (g.phase === 'setup') return before.action(c, p, a);
   if (g.phase === 'start' || (g.phase === 'make' && id in g.hand)) {
     if (a.key !== (g.phase === 'start' ? startKey(g) : makeKey(g))) return;
     if (a.more) {
@@ -222,7 +221,7 @@ const waitingFor = c => {
 };
 exports.tick = c => {
   const g = c.g;
-  if (g.phase === 'setup') setup.tick(c);
+  if (g.phase === 'setup') before.tick(c);
   else if (g.phase === 'intro') {
     if (!late(c)) return;
     g.total = rounds(c);
@@ -338,7 +337,7 @@ exports.phone = (c, p) => {
       ? { title: exports.name, note: setup.choosing(c) }
       : {
           title: say('How should it play?'),
-          picks: setup.picks(c, OPTIONS),
+          picks: before.picks(c),
           note: say('This takes up to {n} minutes', { n: howLong(c) }),
           buttons: [setup.go()],
         };
@@ -387,4 +386,4 @@ exports.phone = (c, p) => {
   }
   return look;
 };
-exports._ = { POINTS, OPTIONS };
+exports._ = { POINTS };

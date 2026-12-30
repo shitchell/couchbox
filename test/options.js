@@ -159,7 +159,7 @@ function room(game, file = {}, id = code()) {
 }
 // all of them hidden, or fixed: straight to the rules, in every game that has options, and it plays on from there
 for (const id of Object.keys(parts.games)) {
-  const defs = parts.optionsCheck.optionsOf(id, parts.games[id]);
+  const defs = parts.games[id].options;
   if (!defs || id === 'brew') continue;
   const x = room(id, { [id]: Object.fromEntries(Object.keys(defs).map(key => [key, { show: false }])) }).start();
   assert.notEqual(x.r.g().phase, 'setup', id);
@@ -353,7 +353,11 @@ assert.deepEqual(problems(parts.games), []);
     S = x.r.state(),
     file = path.join(dir, x.id + '.json');
   delete S.chosen;
-  S.prefs = { snake: { speed: 'normal', edges: 'walls' }, mindreader: { cats: ['Food'], not: { cats: ['Travel'] } } };
+  S.prefs = {
+    snake: { speed: 'normal', edges: 'walls' },
+    mindreader: { cats: ['Food'], not: { cats: ['Travel'] } },
+    battle: { coffee: 'off', every: '1', map: 'on', pieces: '4' },
+  };
   S.settings = { horns: true, bets: false, tvUnits: 'host', gone: 5 };
   fs.writeFileSync(file, JSON.stringify(S));
   const r = open(x.id, { geo: TOWN }),
@@ -371,7 +375,11 @@ assert.deepEqual(problems(parts.games), []);
   assert.deepEqual(again.g().opt, { speed: 'fast', edges: 'wrap' });
   host.say({ t: 'menu' });
   host.say({ t: 'start', game: 'mindreader' });
-  assert(!again.g().opt.cats.includes('Travel') && again.g().opt.cats.includes('Food'));
+  const cats = again.g().opt.cats;
+  host.say({ t: 'menu' });
+  host.say({ t: 'start', game: 'battle' });
+  assert.deepEqual([again.g().opt.coffee, again.g().opt.every, again.g().opt.pieces], [false, null, 4]);
+  assert(!cats.includes('Travel') && cats.includes('Food'));
 }
 use(shipped);
 delete parts.games.brew;

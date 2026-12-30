@@ -872,6 +872,8 @@ module.exports = {
   '{name} bumped {who}’s elbow!': 'Siniko ni {name} si {who}!',
   'Somebody bumped your elbow! Your next shot will wobble.': 'May sumiko sa ’yo! Pasuray-suray ang susunod mong tira.',
   'Coffee Royale': 'Coffee Royale',
+  'It comes in from the edges': 'Pumapasok mula sa mga gilid',
+  'More coffee': 'Dagdag na kape',
   'No coffee': 'Walang kape',
   'Every {n} rounds': 'Kada {n} round',
   'Every round': 'Kada round',
@@ -883,5 +885,5 @@ module.exports = {
   'One tap for a base': 'Isang tap para sa base',
   'Place each piece': 'Isa-isang ilagay',
   'Whole map on phones': 'Buong mapa sa phone',
-  'Map only on the TV': 'Mapa sa TV lang',
+  'Otherwise it’s only on the TV': 'Kung hindi, nasa TV lang',
 };

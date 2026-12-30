@@ -107,8 +107,7 @@ function list(scope, title) {
 }
 const wanted = id => !only.length || only.includes(id);
 if (wanted('room')) list('room', 'Settings, for everyone');
-for (const [id, game] of Object.entries(games))
-  if (wanted(id) && optionsCheck.optionsOf(id, game)) list(id, en(game.name));
+for (const [id, game] of Object.entries(games)) if (wanted(id) && game.options) list(id, en(game.name));
 console.log('\n[ ] is what it is now.' + (code ? '' : ' "shown" is on the host’s phone, and can be changed there.'));
 
 // ---- conditions, and what's wrong

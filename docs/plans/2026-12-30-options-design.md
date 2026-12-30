@@ -43,6 +43,10 @@ An option whose `when` isn't true is `null`, whatever the above says. A choice t
 
 With seven people everybody has 2 pieces, and the phone shows that, greyed out, with the reason. With a small child it starts on Chill, but the host can still pick Fast. At night the horns are off, and in the morning they are what they were.
 
+## The first game with it: Paper Army
+
+`coffee` is a switch, and `every` (how often more of it comes) a number with `when: 'options.coffee'`. Switch the coffee off and the question about it is gone, at once; switch it on, and it's there again with what was chosen. The number of pieces is a number too, and the whole map on phones a switch, so all of it takes less room than before.
+
 ## Decisions
 
 | Topic | Decision | Whose, and why |
@@ -60,6 +64,7 @@ With seven people everybody has 2 pieces, and the phone shows that, greyed out, 
 | A rule's `why` | Optional. Shown under the option on the phone, as written | Claude. The host sees that something is fixed, and would ask |
 | Mistakes | In the log as the server starts and at each save, and in `npm run options`. Whatever is wrong is skipped, the rest works | The task: never keep anything from starting |
 | `options.pieces == 2` when the values are texts | Values that are numbers are numbers in conditions, and in the file both `2` and `"2"` will do | Claude. The language has no conversions, and nobody can see from outside that a choice is made of texts. Comparing with a value that doesn't exist is reported |
+| The older way to write options, as groups | Gone: every game that had it is converted | Claude. It was meant to spread the work, and there were only six. Two ways to write the same would stay forever |
 | Numbers on the phone send "one more", not the number | The server adds | Claude. Quick taps can't overtake each other, however slow the connection |
 
 ## What the flexibility costs
@@ -77,7 +82,7 @@ Built when (saved later x how likely) / cost now is big.
 | Trying it out: `npm run options -- battle players.count=8` | Small | Getting eight people | Certain while writing rules | Built |
 | Looking at a real room: `npm run options -- CODE` | Small | Guessing what a room remembers | Likely | Built |
 | `time.hour`, `time.day` | Two lines | | Fairly likely | Built |
-| Options in games made with `rounds()` | Small, but the file is changing on another branch | Each would do it by hand | Likely | After that merge |
+| Options in drafts and games made with `rounds()` | Small, but the file is changing on another branch | Each would do it by hand | Likely | After that merge |
 | A slider for numbers | Medium: a page that redraws takes it from under the thumb | Taps, for ranges over 20 steps | Not yet: no such option | Later, as a way to draw `number` |
 | Rules for a player's own settings (`me.lang`) | Medium: they travel to other servers | | Unlikely | No |
 | Setting something from an expression (`"set": {"x": "= players.count"}`) | Medium: the language has no arithmetic | A few rules in a row | Unlikely | No |

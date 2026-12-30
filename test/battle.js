@@ -302,11 +302,11 @@ for (const [first, then] of [
 for (const [n, opt] of [
   [2, {}],
   [5, {}],
-  [2, { every: '2' }],
-  [3, { every: '3' }],
-  [2, { every: '5' }],
-  [2, { coffee: 'off' }],
-  [5, { coffee: 'off' }],
+  [2, { every: 2 }],
+  [3, { every: '3' }], // as it was until 2026-12-30, in a battle that was saved then
+  [2, { every: 5 }],
+  [2, { coffee: false }],
+  [5, { coffee: 'off' }], // the same
 ]) {
   // prettier-ignore
   const w = world(n, { pieces: '5', ...opt }),
@@ -331,7 +331,7 @@ for (const [n, opt] of [
   assert(g.winners.length);
   const top = Math.max(...w.ps.map(p => p.score));
   assert(g.winners.every(id => c.byId(id).score === top) && top > 0);
-  if (opt.coffee === 'off') {
+  if ('coffee' in opt) {
     assert(!came.length && !g.coffee);
     assert.deepEqual([...said].filter(s => /most pieces win/.test(s)).length, 2, [...said].join());
     assert.equal(g.winners.length, n, 'nobody did anything, so nobody is better');
@@ -349,7 +349,7 @@ for (const [n, opt] of [
       const to = g.round + n;
       while (g.round < to && !w.over && g.phase !== 'reveal') w.wait(1000);
     };
-  g.opt.coffee = 'off';
+  g.opt.coffee = false;
   rounds(4);
   assert(g.lull > 2);
   while (g.phase !== 'turn' || g.t.id !== 'p0') w.wait();
@@ -369,7 +369,10 @@ for (const [n, opt] of [
   c.lead = ann;
   g.phase = 'setup';
   assert(keys().includes('every'));
-  G.action(c, ann, { set: 'coffee', v: 'off' });
+  G.action(c, ann, { set: 'every', v: { by: 2 } });
+  assert.equal(g.opt.every, 3);
+  G.action(c, ann, { set: 'coffee', v: false });
+  assert.equal(g.opt.every, null);
   assert(!keys().includes('every') && keys().includes('coffee'));
   assert(!JSON.stringify(G.rulesNow(c)).includes('coffee'));
 }

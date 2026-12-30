@@ -36,21 +36,24 @@ const R = 28, // a piece
   LATE = 3, // the last round somebody new can still bring an army
   DOODLES = 5,
   POINTS = { hit: 250, box: 100, outlast: 200, win: 750 };
-const OPTIONS = {
-    pieces: Object.fromEntries([2, 3, 4, 5].map(n => [n, { label: String(n) }])),
-    coffee: { on: { label: say('Coffee Royale') }, off: { label: say('No coffee') } },
-    every: Object.fromEntries(
-      [1, 2, 3, 5].map(n => [n, { label: n > 1 ? say('Every {n} rounds', { n }) : say('Every round') }])
-    ),
-    shapes: {
-      1: { label: say('1 shape each') },
-      2: { label: say('2 shapes each') },
-      3: { label: say('3 shapes each') },
-    },
-    placing: { base: { label: say('One tap for a base') }, each: { label: say('Place each piece') } },
-    map: { on: { label: say('Whole map on phones') }, off: { label: say('Map only on the TV') } },
+const SHAPES = { 1: say('1 shape each'), 2: say('2 shapes each'), 3: say('3 shapes each') },
+  PLACING = { base: say('One tap for a base'), each: say('Place each piece') };
+const before = setup('battle', {
+  pieces: { type: 'number', min: 2, max: 5, unit: n => say('{n} pieces each', { n }), default: 3 },
+  shapes: { type: 'choice', values: SHAPES, default: '2' },
+  placing: { type: 'choice', values: PLACING, default: 'base' },
+  coffee: { type: 'switch', label: say('Coffee Royale'), sub: say('It comes in from the edges') },
+  every: {
+    type: 'number',
+    label: say('More coffee'),
+    min: 1,
+    max: 5,
+    unit: n => (n > 1 ? say('Every {n} rounds', { n }) : say('Every round')),
+    when: 'options.coffee',
   },
-  DEFAULTS = { pieces: '3', shapes: '2', placing: 'base', map: 'on', coffee: 'on', every: '1' };
+  map: { type: 'switch', label: say('Whole map on phones'), sub: say('Otherwise it’s only on the TV') },
+});
+exports.options = before.options;
 exports.name = 'Paper Army';
 exports.min = 2;
 exports.color = '#3d6b8f';
@@ -63,10 +66,10 @@ exports.rules = [
 ];
 // The coffee is only in the rules when there is some.
 exports.rulesNow = c =>
-  c.g.opt && c.g.opt.coffee === 'off'
-    ? [...exports.rules.slice(0, 3), say('The last army standing wins.')]
-    : exports.rules;
-const royale = g => g.opt.coffee !== 'off',
+  c.g.opt && !royale(c.g) ? [...exports.rules.slice(0, 3), say('The last army standing wins.')] : exports.rules;
+// In a battle from before 2026-12-31 they're 'on' and 'off'.
+const isOn = v => !!v && v !== 'off',
+  royale = g => isOn(g.opt.coffee),
   every = g => +g.opt.every || 1,
   calm = g => Math.max(g.who.length < CROWD ? Math.max(CALM, g.size + 2) : 3, every(g)),
   // Does coffee come at the start of this round?
@@ -74,7 +77,7 @@ const royale = g => g.opt.coffee !== 'off',
   spillOf = g => Math.round(SPILL * (1 + (every(g) - 1) * 0.35));
 const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(Math.random() * 6.283);
 
-exports.start = c => setup.open(c, 'battle', OPTIONS, DEFAULTS);
+exports.start = c => before.open(c);
 // With many people everybody gets fewer, or nobody's turn would ever come.
 const armySize = (g, n) => Math.min(+g.opt.pieces, n < 5 ? 5 : n < 7 ? 3 : 2),
   shapesEach = (g, n) => Math.min(+g.opt.shapes, n < 5 ? 3 : n < 7 ? 2 : 1),
@@ -521,7 +524,7 @@ function dash(g, m, a) {
 
 exports.action = (c, p, a) => {
   const g = c.g;
-  if (g.phase === 'setup') return setup.action(c, p, a, 'battle', OPTIONS);
+  if (g.phase === 'setup') return before.action(c, p, a);
   if (!g.who || !g.who.includes(p.id)) return;
   if (g.phase === 'draw') {
     if (a.line) return drawLine(c, p, a.line);
@@ -595,7 +598,7 @@ function doodle(g, p, given) {
 exports.tick = c => {
   const g = c.g,
     on = id => c.isOn(c.byId(id));
-  if (g.phase === 'setup') return setup.tick(c);
+  if (g.phase === 'setup') return before.tick(c);
   if (g.owed) pay(c);
   if (g.phase === 'intro') {
     if (late(c)) begin(c);
@@ -689,9 +692,9 @@ const described = opt =>
   say.join(
     '  ·  ',
     say('{n} pieces each', { n: opt.pieces }),
-    OPTIONS.shapes[opt.shapes].label,
-    OPTIONS.placing[opt.placing].label,
-    OPTIONS.coffee[opt.coffee].label
+    SHAPES[opt.shapes],
+    PLACING[opt.placing],
+    opt.coffee ? say('Coffee Royale') : say('No coffee')
   );
 exports.tv = c => {
   const g = c.g;
@@ -718,12 +721,12 @@ exports.phone = (c, p) => {
       ? { title: exports.name, note: say('The host is choosing the armies') }
       : {
           title: say('How many pieces each?'),
-          picks: setup.picks(c, OPTIONS).filter(x => x.key !== 'every' || royale(g)),
+          picks: before.picks(c),
           note: say('With many players everybody gets fewer.'),
           buttons: [setup.go()],
         };
   // map: whether the whole sheet is on the phone too while people play; base: how many pieces a tap places
-  const more = { map: g.opt.map !== 'off', base: bases(g) ? g.size : 0 };
+  const more = { map: isOn(g.opt.map), base: bases(g) ? g.size : 0 };
   return { paper: { ...sizes, ...more }, sheet: sheetFor(c, p) };
 };
 exports._ = { R, DASH, DASHES, SHOT, FLICK, calm, spillsAt, LULL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere, placeBase }; // prettier-ignore

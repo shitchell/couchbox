@@ -1,4 +1,4 @@
-// The options screen before a game (Mind Reader, Pin Drop, Points Poker, Snake Pit). What the options are: types.js. What they are right now,
+// The options screen before a game (speed, edges, theme). What the options are: types.js. What they are right now,
 // and what options.json has to do with it: options.js.
 //
 //   const before = setup('snake', { speed: { type: 'choice', values: SPEEDS, default: 'normal' }, coffee: { type: 'switch' }, ... });
@@ -9,7 +9,6 @@
 // on they stay as they are.
 const { enter, INTRO, late } = require('./lib'),
   options = require('./options'),
-  { fromGroups } = require('./types'),
   say = require('./say');
 module.exports = (game, defs) => {
   options.add(game, defs);
@@ -45,14 +44,3 @@ module.exports = (game, defs) => {
 module.exports.choosing = c =>
   c.lead ? say('{name} is choosing', { name: c.lead.name }) : say('The host is choosing');
 module.exports.go = (label = say('Let’s go!')) => ({ label, send: { t: 'act', a: { go: 1 } } });
-
-// The older way, for games that still have groups: {key: {value: {label}}}, and defaults: {key: value}, or {key: [values]}.
-const made = {}; // name -> what the above gives. After a restart it's only there again once somebody taps something
-const older = (name, groups, defaults) => (made[name] = module.exports(name, fromGroups(groups, defaults)));
-module.exports.open = (c, name, groups, defaults) => older(name, groups, defaults).open(c);
-module.exports.action = (c, p, a, name, groups) => (made[name] || older(name, groups, c.g.opt)).action(c, p, a);
-module.exports.picks = (c, groups) => (made[c.S.gameId] || older(c.S.gameId, groups, c.g.opt)).picks(c);
-module.exports.tick = c => {
-  if (made[c.S.gameId]) made[c.S.gameId].tick(c);
-  else if (late(c)) enter(c, 'intro', INTRO);
-};

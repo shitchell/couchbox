@@ -77,13 +77,3 @@ exports.draw = (def, v, { can, fixed, why } = {}) => ({
   ...(fixed && { fixed: true }),
   ...TYPES[def.type].draw(def, v, can),
 });
-// The older way to write a game's options: groups of choices, {key: {value: {label}}}, and defaults, {key: value}, or {key: [values]} where
-// any number can be on. Something that has a type already stays as it is.
-exports.fromGroups = (groups, defaults = {}) =>
-  Object.fromEntries(
-    Object.entries(groups).map(([key, x]) => {
-      if (typeof x.type === 'string') return [key, key in defaults ? { ...x, default: defaults[key] } : x];
-      const many = Array.isArray(defaults[key]);
-      return [key, { type: many ? 'many' : 'choice', values: x, default: defaults[key], ...(many && { least: 1 }) }];
-    })
-  );

@@ -111,7 +111,12 @@ function fromOld(last, defs) {
     const not = own(own(last, 'not'), key);
     if (def.type === 'many') {
       if (Array.isArray(not) && not.length) out[key] = { not };
-    } else if (own(last, key) !== undefined && !same(own(last, key), standard(def))) out[key] = last[key];
+    } else {
+      // Every value was a text: 'on', '2'.
+      const v = own(last, key),
+        now = def.type === 'switch' ? { on: true, off: false }[v] : def.type === 'number' ? +v : v;
+      if (check(def, now) !== undefined && !same(now, standard(def))) out[key] = now;
+    }
   }
   return out;
 }

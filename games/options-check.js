@@ -9,20 +9,7 @@ const isObject = v => !!v && typeof v === 'object' && !Array.isArray(v),
   text = v => JSON.stringify(v),
   or = list => list.join(', ');
 
-// Some games only say which options they have as they start (see the end of setup.js). For those we pretend to.
-function optionsOf(id, game) {
-  if (!options.known[id] && !game.options) {
-    const p = { id: 'p', name: 'P', score: 0, bank: 2000, prefs: {} },
-      g = { ids: ['p'], n: 0 };
-    try {
-      game.start({ S: { gameId: id }, g, now: 0, speed: 1, players: [p], here: [p, p, p], lead: p });
-    } catch {
-      // it wants a real room, so it has no options, or has shown them by now
-    }
-  }
-  return options.known[id];
-}
-exports.optionsOf = optionsOf;
+const optionsOf = (id, games) => (id in games ? games[id].options : null);
 
 // Every {kind, a, b, c} in a condition: see ExprNode in when/expr.js.
 const nodes = n =>
@@ -47,7 +34,7 @@ function problems(games) {
     found = [],
     has = id => Object.hasOwn(Object(games), id) || id in Object(games),
     defOf = (scope, key) => {
-      const defs = scope === 'room' ? options.known.room : has(scope) && optionsOf(scope, games[scope]);
+      const defs = scope === 'room' ? options.known.room : has(scope) && optionsOf(scope, games);
       return defs && Object.hasOwn(defs, key) ? defs[key] : null;
     };
   if (broken) return ['it can’t be read, so all of it is ignored: ' + broken];
@@ -129,7 +116,7 @@ function problems(games) {
           ': ' +
           (scope !== 'room' && !has(scope)
             ? 'there’s no game called ' + text(scope) + ' (they are ' + or(Object.keys(games)) + ')'
-            : scope + ' has no option ' + text(key) + ' (it has ' + (or(Object.keys((scope === 'room' ? options.known.room : optionsOf(scope, games[scope])) || {})) || 'none') + ')') // prettier-ignore
+            : scope + ' has no option ' + text(key) + ' (it has ' + (or(Object.keys((scope === 'room' ? options.known.room : optionsOf(scope, games)) || {})) || 'none') + ')') // prettier-ignore
       );
     if (v !== undefined && check(def, v) === undefined)
       found.push(where + ': ' + scope + '.' + key + ' can’t be ' + text(v) + ', only ' + range(def));
