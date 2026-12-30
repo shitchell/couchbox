@@ -107,5 +107,5 @@ run(async cleanup => {
   assert(!log.includes('no variable'), log);
   write('public/tv.css', 'body { color: var(--gone); }');
   await page();
-  assert(log.includes('!! tv.css: no variable --gone'), 'nobody heard about the missing variable');
+  await until(() => log.includes('!! tv.css: no variable --gone'), 'a word about the missing variable', 5000);
 });
