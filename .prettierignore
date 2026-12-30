@@ -5,3 +5,5 @@ rooms/
 package-lock.json
 *.md
 history.jsonl
+games/when/
+test/when/

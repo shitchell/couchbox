@@ -44,7 +44,7 @@ function world(n, opt = {}) {
       ids: ps.map(p => p.id),
       phase: 'intro',
       deadline: 0,
-      opt: { pieces: '3', shapes: '1', placing: 'each', map: 'on', coffee: 'on', flavor: 'spills', every: '1', ...opt },
+      opt: { pieces: '3', shapes: '1', placing: 'each', map: true, coffee: true, flavor: 'spills', every: 1, ...opt },
     },
     w = { ps, g, over: false };
   w.c = {
@@ -147,8 +147,8 @@ if (require.main === module) {
     tables = [
       ...flavors.map(o => [2, o]),
       [2, { ...usual, pieces: '5' }],
-      [2, { ...usual, every: '3' }],
-      [2, { ...usual, coffee: 'off' }],
+      [2, { ...usual, every: 3 }],
+      [2, { ...usual, coffee: false }],
       [3, usual],
       ...flavors.map(o => [4, o]),
       [8, usual],

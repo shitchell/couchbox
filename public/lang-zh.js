@@ -153,6 +153,11 @@ WORDS.zh = {
   'Show my cards': '亮出我的牌',
   'Hide my cards': '盖住我的牌',
 
+  // ---- play-options.js
+  'Keep at least one': '至少留一个',
+  Less: '少一点',
+  More: '多一点',
+
   // ---- play.js: settings, removing somebody, the bar
   'Where is {name} from?': '{name}来自哪里？',
   'Back to automatic': '恢复自动',

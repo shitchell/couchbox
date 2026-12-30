@@ -627,7 +627,8 @@ module.exports = {
   'Distances on my phone': 'Distansya sa phone ko',
   Automatic: 'Automatic',
 
-  // ---- games/setup.js: the options before a game
+  // ---- games/options.js
+  'Set by this server': 'Naka-set na sa server',
   'Keep at least one': 'Mag-iwan ng kahit isa',
 
   // ---- games/shop.js: power-ups and sabotage. {who} is one player
@@ -894,6 +895,8 @@ module.exports = {
   '{name} bumped {who}’s elbow!': 'Siniko ni {name} si {who}!',
   'Somebody bumped your elbow! Your next shot will wobble.': 'May sumiko sa ’yo! Pasuray-suray ang susunod mong tira.',
   'Coffee Royale': 'Coffee Royale',
+  'Don’t get wet': 'Huwag magpabasa',
+  'More coffee': 'Dagdag na kape',
   'No coffee': 'Walang kape',
   'Every {n} rounds': 'Kada {n} round',
   'Every round': 'Kada round',
@@ -905,7 +908,7 @@ module.exports = {
   'One tap for a base': 'Isang tap para sa base',
   'Place each piece': 'Isa-isang ilagay',
   'Whole map on phones': 'Buong mapa sa phone',
-  'Map only on the TV': 'Mapa sa TV lang',
+  'Otherwise it’s only on the TV': 'Kung hindi, nasa TV lang',
   Ristretto: 'Ristretto',
   'To Go': 'To Go',
   Macchiato: 'Macchiato',

@@ -37,24 +37,29 @@ const kind = c => KINDS[c.g.opt.kind] || KINDS.holdem,
   // While its hands are being played. The setup and the rules are the same for all kinds.
   dealt = c => isBlackjack(c) && !!c.g.h;
 exports.rulesNow = c => (isBlackjack(c) ? blackjack.rules : exports.rules);
-const OPTIONS = { kind: KINDS, buy: BUYS, len: LENS },
-  { last, ...COUNTED } = LENS,
-  // Against the dealer nobody is the last one standing.
-  options = c => (isBlackjack(c) ? { ...OPTIONS, len: COUNTED } : OPTIONS);
 const refuse = (c, k) => {
   if (c.players.length > KINDS[k].max) return say('Too many players for that one');
   return c.here.length < KINDS[k].min ? tooFew(KINDS[k].min) : null;
 };
-// Something that can be played, whatever the room remembers and whoever has come or gone since.
+// It's always something that can be played, whatever the room remembers and whoever comes or goes meanwhile.
+const before = setup('poker', {
+  kind: { type: 'choice', values: KINDS, default: 'holdem', refuse },
+  buy: { type: 'choice', values: BUYS, default: 'small' },
+  // Against the dealer nobody is the last one standing.
+  len: {
+    type: 'choice',
+    values: { ...LENS, last: { ...LENS.last, when: "options.kind != 'blackjack'" } },
+    default: 'short',
+  },
+});
+exports.options = before.options;
+exports.start = c => before.open(c);
+// The same later on, when what was chosen can't be played any more: people have left.
 function tidy(c) {
   const { opt } = c.g;
   if (!KINDS[opt.kind] || refuse(c, opt.kind)) opt.kind = c.here.length < KINDS.holdem.min ? 'blackjack' : 'holdem';
-  if (isBlackjack(c) && LENS[opt.len] === last) opt.len = 'short';
+  if (isBlackjack(c) && opt.len === 'last') opt.len = 'short';
 }
-exports.start = c => {
-  setup.open(c, 'poker', OPTIONS, { kind: 'holdem', buy: 'small', len: 'short' });
-  tidy(c);
-};
 // A hand of a kind we no longer have (Omaha and 2s Wild, until 2026-12-26), saved in the middle: bets go back, and we play Hold'em.
 function mend(c) {
   const g = c.g;
@@ -295,11 +300,7 @@ exports.action = (c, p, a) => {
   const g = c.g,
     h = g.h,
     id = p.id;
-  if (g.phase === 'setup') {
-    const no = setup.action(c, p, a, 'poker', options(c), (key, v) => (key === 'kind' ? refuse(c, v) : null));
-    tidy(c);
-    return no;
-  }
+  if (g.phase === 'setup') return before.action(c, p, a);
   if (g.phase === 'intro' || mend(c)) return;
   if (isBlackjack(c)) return blackjack.action(c, p, a);
   if (a.rebuy && canRebuy(c, p)) {
@@ -351,8 +352,7 @@ exports.tick = c => {
   const g = c.g,
     h = g.h;
   if (g.phase === 'setup') {
-    tidy(c);
-    setup.tick(c);
+    before.tick(c);
   } else if (g.phase === 'intro') {
     if (!late(c)) return;
     if (c.here.length < kind(c).min) tidy(c); // somebody left. If there are too many now, some wait for a seat
@@ -479,7 +479,7 @@ exports.phone = (c, p) => {
         }
       : {
           title: say('Set up the table'),
-          picks: setup.picks(c, options(c)),
+          picks: before.picks(c),
           note: say('{about}. You have {points} points.', { about: k.about, points: num(p.bank) }),
           buttons: [setup.go(say('Deal the cards!'))],
         };

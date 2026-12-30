@@ -7,17 +7,18 @@ const { assert, english } = require('./helpers'),
 const parts = require('../games'),
   labels = require('../games/labels'),
   settings = require('../games/settings'),
+  { decide } = require('../games/options'),
   { pick, topics, fromTopics } = require('../games/items'),
   { itemId } = require('../seen');
 
 // ---- the settings themselves
-const saved = { ...settings.defaults(settings.ROOM), kids: true, roundBets: false },
+const saved = { kids: true, roundBets: false },
   before = JSON.stringify(saved),
-  now = settings.now(saved);
+  now = decide({ S: { settings: saved } }).room;
 for (const id of ['bets', 'roundBets', 'sabotage', 'shake']) assert.equal(now[id], false, id + ' is still on');
 for (const id of ['horns', 'powerups', 'wagers', 'secretBets']) assert.equal(now[id], true, id + ' went off too');
 assert.equal(JSON.stringify(saved), before, 'the host’s own choices were changed');
-assert.equal(settings.now({ ...saved, kids: false }).bets, true);
+assert.equal(decide({ S: { settings: { ...saved, kids: false } } }).room.bets, true);
 assert.equal(settings.defaults(settings.ROOM).kids, false);
 
 // ---- questions: every pool, asked until long after it has run out

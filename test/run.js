@@ -57,6 +57,7 @@ const jobs = [
     'broken',
     'fetch-drafts',
     'options',
+    'when',
     'geo-limits',
     'limits',
     'moves',
@@ -125,6 +126,7 @@ const jobs = [
           'mixed',
           'longer',
           'scribble-ui',
+          'options-ui',
         ].map(t => job('touch ' + t, [t], {}, true)),
       ]),
 ].filter(j => quick || !words.length || words.some(w => j.name.includes(w)));

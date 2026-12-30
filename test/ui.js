@@ -72,7 +72,7 @@ browserTest(
       'input[placeholder^="Town"]': p => p.evaluate(m => net.send(m), TOWN), // where are you?
       '.picks': async p => {
         await p.click('.picks button', { timeout: 500 });
-        await p.click('.picks ~ button', { timeout: 500 });
+        await p.click('#main > button:not(.switch)', { timeout: 500 });
       },
       '.call': async p => {
         const buttons = await p.$$('#main button'),

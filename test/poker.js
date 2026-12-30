@@ -362,7 +362,7 @@ for (const kind of ['omaha', 'wild']) {
       if (g.n)
         assert.equal(
           w.ps.reduce((t, p) => t + p.bank, 0),
-          g.opt.kind === 'holdem' ? 11500 : 11000 // blackjack only lends
+          g.opt.kind === 'blackjack' ? 11000 : 11500 // blackjack only lends
         );
     }
 }

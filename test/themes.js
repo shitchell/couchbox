@@ -62,7 +62,7 @@ for (const theme of ['all', 'streets', 'landmarks', 'food', 'fun', 'photos'])
       }
     }
     assert(over && names.length === 8 && new Set(names).size === 8, theme + level + ' repeats or stalls: ' + names);
-    assert.deepEqual(S.prefs.pin, { theme, level });
+    assert.deepEqual(S.chosen.pin, { theme, level });
     console.log(theme.padEnd(10), level.padEnd(7), JSON.stringify(kinds));
   }
 console.log('PASS');

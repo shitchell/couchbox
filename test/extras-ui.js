@@ -11,7 +11,7 @@ browserTest(async ({ state, tv, phone, bot }) => {
   bots[1].say({ t: 'prefer', id: 'units', value: '__proto__' });
   bots[1].say({ t: 'prefer', id: 'horns', value: false });
   await sleep(200);
-  assert(state().settings.horns && state().settings.tvUnits === 'host', 'non-host changed a room setting');
+  assert.deepEqual(state().settings, {}, 'non-host changed a room setting');
   assert.deepEqual(
     state().players.map(p => ({ units: p.prefs.units })),
     [{ units: 'auto' }, { units: 'metric' }, { units: 'auto' }]

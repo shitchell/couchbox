@@ -134,6 +134,9 @@ and keep **game** for one play-through: "15 game types", "we played 9 games".
 | **Heart** | Marks a game type as one of your favorites. **Vote** is for what to play next, right now |
 | **Kids are playing** | A setting of the host's: no bets, sabotage or shaking, and only questions rated G or PG |
 | **Child lock** | On the phone a small child holds: only the game works, and nobody waits for it. In code that player is `little` |
+| **Option** | Something a game can be set to before it starts, such as the speed. The room's **settings** are the same thing for everything at once. See `npm run options` |
+| **Rule** | In `options.json`: what options are when something holds, such as more than six players. (For players, "the rules" are the "How to play" screen) |
+| **Condition** | The "when" of a rule or an option: `players.count > 6` |
 | **Horn** | The honk button. Everyone has their own sound |
 | **History** | Your finished games and how you've done against each person, kept on your phone |
 

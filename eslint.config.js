@@ -6,8 +6,9 @@ const fs = require('fs'),
 for (const f of fs.readdirSync(__dirname + '/public').filter(f => f.endsWith('.js')))
   for (const m of fs.readFileSync(__dirname + '/public/' + f, 'utf8').matchAll(/^(?:function|var) ([\w$]+)/gm))
     shared[m[1]] = 'writable';
+// games/when/ is another project's code, and stays as it is there.
 module.exports = [
-  { ignores: ['node_modules/', 'geo-cache/', 'games/drafts/'] },
+  { ignores: ['node_modules/', 'geo-cache/', 'games/drafts/', 'games/when/'] },
   js.configs.recommended,
   { rules: { 'no-control-regex': 'off', 'no-empty': ['error', { allowEmptyCatch: true }] } },
   { files: ['**/*.js'], languageOptions: { sourceType: 'commonjs', globals: globals.node } },

@@ -397,7 +397,7 @@ async function rules() {
     fs.writeFileSync(path.join(dir, S.code + '.json'), JSON.stringify(S));
     const later = open(S.code, { geo: TOWN }),
       [ann] = again(later, people);
-    assert.equal(later.state().settings.spend, 'all', 'as it always was');
+    assert.equal(later.settings().spend, 'all', 'as it always was');
     assert.equal(bar(ann), 1700, 'the bank, without the wager');
     ann.say({ t: 'menu' });
     assert.equal(later.p('Ann').bank, 6000, 'the wager never happened, and the stake is back');

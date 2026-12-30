@@ -576,7 +576,7 @@ console.log(settled + ' round bets settled, ' + restarts + ' restarts');
   assert.equal(last(a2).bet.mine.text, '200 on Bob!');
   assert.equal(last(b2).bet.mine, null);
   assert.equal(last(tv).bets, 1);
-  assert.deepEqual([later.state().settings.roundBets, later.state().settings.secretBets], [true, true]);
+  assert.deepEqual([later.settings().roundBets, later.settings().secretBets], [true, true]);
   later.skipTo(a2, x => x.g.phase === 'lie');
   assert.equal(later.p('Ann').bank, 1800);
   a2.say({ t: 'menu' });
