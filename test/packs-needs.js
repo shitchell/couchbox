@@ -138,6 +138,7 @@ run(async cleanup => {
     assert.deepEqual([server.state().screen, server.state().gameId], ['game', 'duck'], 'it was stopped');
   }
   await until(() => server.state().screen === 'final', 'the end of it', 30000);
+  await until(() => ann.v.buttons, 'the end of it on the phone');
   assert(!ann.v.buttons.some(b => /again/.test(b.label)));
   ann.send({ t: 'menu' });
   await until(() => ann.v.cards, 'the menu');
