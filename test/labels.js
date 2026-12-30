@@ -30,7 +30,8 @@ for (const bad of [
   'PG13',
   'pg',
   'PG-13 US',
-  'only R', 'PG; R',
+  'only R',
+  'PG; R',
 ])
   assert.throws(() => labels.lines('x [' + bad + ']'), /Not a label/, bad);
 console.log('PASS');
