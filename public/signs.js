@@ -21,7 +21,22 @@ var SIGNS = (function () {
       (inside || '') + '</g>'
     ); // prettier-ignore
   }
-  var sheet = '<path d="M20 10h60v80H20z" fill="#fff"' + S + '/>',
+  // A player as on the TV: a ball with a face. mood: glad, cross or scared. look: where the eyes go, -1 to 1
+  function ball(x, y, r, color, mood, look) {
+    var k = r / 24,
+      open = mood === 'scared' ? 8 : 6;
+    function eye(at) {
+      return '<ellipse cx="' + at + '" cy="-4" rx="' + open + '" ry="' + (open + 1.5) + '" fill="#fff"/><circle cx="' + (at + 3 * (look || 0)) + '" cy="-3" r="' + (mood === 'scared' ? 2.6 : 3.4) + '" fill="#1b1b2f"/>'; // prettier-ignore
+    }
+    return (
+      '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')"><circle r="24" fill="' + color + '"' + S + '/>' + eye(-8) + eye(8) +
+      { glad: '<path d="M-9 8c3 9 15 9 18 0z" fill="#fff"/>',
+        cross: '<path d="M-17-15l12 5M17-15l-12 5M-7 12q7-6 14 0" ' + N + ' style="stroke-width:4"/>',
+        scared: '<ellipse cy="12" rx="5" ry="6" fill="#1b1b2f"/>' }[mood] + '</g>'
+    ); // prettier-ignore
+  }
+  var sea = '<rect x="2" y="2" width="96" height="96" rx="14" fill="#2f9cc4"/>',
+    sheet = '<path d="M20 10h60v80H20z" fill="#fff"' + S + '/>',
     pencil = '<g transform="rotate(45 60 40)"><path d="M50-4h20v62l-10 18-10-18z" fill="#ffd23f"' + S + '/><path d="M50 8h20" ' + N + '/></g>', // prettier-ignore
     heart =
       '<path d="M0 26C-24 8-30-2-26-14c4-11 20-12 26 0 6-12 22-11 26 0 4 12-2 22-26 40z" fill="#ff3b5c"' + S + '/>',
@@ -329,6 +344,22 @@ var SIGNS = (function () {
       '/><path d="M28 18H10c0 20 8 26 20 26M72 18h18c0 20-8 26-20 26M50 58v18M32 90h36l-6-14H38z" fill="none"' +
       S +
       '/>',
+    // Bumper Brawl: off the ice, a dash, less and less ice
+    offIce:
+      sea +
+      '<path d="M2 58h50q6 0 6 6v8q0 6-6 6H2z" fill="#a9e2f8"/><path d="M2 54h50q7 0 6 10H2z" fill="#fff"/>' +
+      ball(29, 33, 21, '#2f9eff', 'cross', 1) +
+      '<path d="M62 6l6 8M54 3v8" ' + N + '/>' +
+      '<g transform="rotate(24 78 50)">' + ball(78, 50, 17, '#ff7a59', 'scared', -1) + '</g>' +
+      '<path d="M54 86q6-14 10 0 6-20 13-2 8-18 11 2 5-12 9 0v3H54z" fill="#fff"/>', // prettier-ignore
+    zoom:
+      '<path d="M3 34h30M0 50h28M3 66h30" stroke="#2f9cc4" stroke-width="8" stroke-linecap="round"/><circle cx="62" cy="50" r="35" fill="none" stroke="#ffd23f" stroke-width="8"/>' +
+      ball(62, 50, 27, '#ff7a59', 'cross', 1),
+    melt:
+      sea +
+      '<circle cx="50" cy="50" r="42" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="7 9"/><circle cx="50" cy="55" r="23" fill="#1d6c94"/><circle cx="50" cy="51" r="23" fill="#fff"/>' +
+      ball(50, 49, 14, '#ff7a59', 'scared', 0) +
+      '<path d="M8 8l15 15M24 11v13H11M92 8L77 23M76 11v13h13M8 92l15-15M24 89V76H11M92 92L77 77M76 89V76h13" fill="none" stroke="#ffd23f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>',
     // Coffee Royale: from the edges, a dry part that moves, spills
     coffeeEdges:
       '<path d="M6 6h88v88H6z" fill="#7a4a20"' +

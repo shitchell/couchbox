@@ -67,18 +67,18 @@
   font-size: 2.4rem; /* these letters are smaller than others */
 }
 
-/* Clouds and a sun behind white letters */
-.look-pattern-hills .title,
-.look-pattern-hills .line,
-.look-pattern-hills .note,
-.look-pattern-hills .sp-point,
-.look-pattern-hills .sp-note {
+/* A whole landscape behind white letters */
+.look-scene .title,
+.look-scene .line,
+.look-scene .note,
+.look-scene .sp-point,
+.look-scene .sp-note {
   color: var(--text);
   text-shadow:
     0 0 0.3em rgba(10, 30, 10, 0.75),
     0 0.06em 0.12em rgba(10, 30, 10, 0.9); /* a dark green */
 }
-.look-pattern-hills .sp-point b {
+.look-scene .sp-point b {
   text-shadow: none;
 }
 
@@ -134,6 +134,23 @@
 }
 .look-clock-round #timer.low,
 .look-clock-label #timer.low {
+  color: var(--danger);
+}
+
+/* Some patterns bring their own round and clock: with round 'chip' and clock 'round'. Shown on top of what's above, and never larger. */
+/* A slab of ice, and a hole in it */
+.look-pattern-floes.look-round-chip #kicker {
+  color: #0d3a5a; /* deep water */
+  background: #e9f8ff; /* ice */
+  border-bottom: 0.18em solid #7cc4e4; /* its side */
+  border-radius: 0.35em;
+}
+.look-pattern-floes.look-clock-round #timer {
+  color: #0d3a5a; /* deep water */
+  background: #e9f8ff; /* ice */
+  border-color: #7cc4e4; /* its side */
+}
+.look-pattern-floes.look-clock-round #timer.low {
   color: var(--danger);
 }
 

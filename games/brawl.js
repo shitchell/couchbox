@@ -18,9 +18,9 @@ exports.min = 2;
 exports.color = '#00a5a5';
 exports.blurb = say('Shove everyone off the platform');
 exports.rules = [
-  { text: say('Shove everybody off the platform!'), pic: 'shove' },
-  { text: say('DASH for a burst of speed'), pic: 'dash' },
-  { text: say('The platform keeps shrinking…'), pic: 'shrink' },
+  { text: say('Shove everybody off the platform!'), pic: 'offIce' },
+  { text: say('DASH for a burst of speed'), pic: 'zoom' },
+  { text: say('The platform keeps shrinking…'), pic: 'melt' },
 ];
 exports.scoring = [
   { n: '+250', what: say('a knockout') },
@@ -28,6 +28,16 @@ exports.scoring = [
   { n: '+500', what: say('the last one standing') },
 ];
 exports.thumb = 'stick';
+// On an ice floe: see look.js. The floe is round and in the middle, so nobody still in is ever in a corner.
+exports.look = {
+  page: ['#2f9cc4', '#0d4a74'],
+  pattern: 'floes',
+  font: 'poster',
+  round: 'chip',
+  clock: 'round',
+  field: 'full',
+  phone: '#0d3a5a',
+};
 exports.shot = true;
 exports.start = c => {
   c.g.n = 0;
