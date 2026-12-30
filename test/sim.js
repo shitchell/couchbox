@@ -79,7 +79,7 @@ run(
         }
         await until(() => tv.v.party, game + ' finishes', 90000);
         assert(
-          ['maze', 'blast', 'poker', 'pin', 'snake'].includes(game) ||
+          ['maze', 'blast', 'poker', 'pin', 'snake', 'farm', 'hop'].includes(game) ||
             (lazy && game === 'doodle') /* so few guesses that nobody scores 45% of the time */ ||
             tv.v.rows[0].score > 0,
           'nobody scored'
@@ -107,6 +107,10 @@ run(
           );
         } else if (game === 'snake') {
           assert(tv.frames > 50 && tv.views.filter(v => / long!|empty pit/.test(v.title)).length === 2, 'snake rounds');
+        } else if (game === 'farm') {
+          assert(tv.frames > 50 && tv.views.filter(v => /silly scarecrows/.test(v.title)).length === 3, 'harvests');
+        } else if (game === 'hop') {
+          assert(tv.frames > 50 && tv.views.filter(v => /somersaults!$/.test(v.title)).length === 3, 'rides');
         } else if (game === 'poker') {
           assert(
             (lazy && ps.length === 1) /* blackjack, without a single bet */ ||

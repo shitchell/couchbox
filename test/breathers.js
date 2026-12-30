@@ -60,6 +60,8 @@ const PHASES = {
   brawl: { countdown: 'intro ready fight', breather: 'reveal' },
   maze: { countdown: 'intro ready run', breather: 'reveal' },
   snake: { countdown: 'setup intro ready play', breather: 'reveal' },
+  hop: { countdown: 'intro ready play', breather: 'done reveal' },
+  farm: { countdown: 'intro ready play', breather: 'done reveal' },
   blast: { countdown: 'intro ready aim', breather: 'fly reveal' },
   poker: { countdown: 'setup intro bet', breather: 'show', maybe: 'runout' }, // draw: only in one kind
   pin: { countdown: 'setup intro ask', breather: 'reveal scores' }, // loading and locate: see pin.js

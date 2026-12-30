@@ -1043,6 +1043,23 @@ html.tvtop:not(.typing) #modal {
 .tap.down canvas {
   transform: translateY(12px) scale(0.93);
 }
+/* What the picture shows happens on the phone at once. The TV may take a moment. */
+.tap.does-turn canvas {
+  animation: does-turn 0.45s ease-out;
+}
+.tap.does-jump canvas {
+  animation: does-jump 0.45s ease-out;
+}
+@keyframes does-turn {
+  40% {
+    transform: rotate(50deg) scale(0.93);
+  }
+}
+@keyframes does-jump {
+  40% {
+    transform: translateY(-18%);
+  }
+}
 @keyframes pressed {
   from {
     border-color: var(--text);
