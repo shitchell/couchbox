@@ -1,6 +1,6 @@
 // The drawing pad with a start on it, and turning the page, with real touches. Then the TV's cards for two and for twelve people, from
 // made-up data: they stay on the TV, and all leave it at the bottom. And finished drawings: hearts for them, and how they draw themselves.
-const { assert, browserTest, shot, sleep } = require('./helpers'),
+const { assert, browserTest, PHONE, shot, sleep } = require('./helpers'),
   STARTS = require('../games/scribble-starts');
 const COLORS = ['#e6194b', '#2f7fff', '#14a44d', '#f58231', '#9b30d9', '#00a5a5'],
   who = i => ({ name: 'Person ' + i, color: COLORS[i % 6], icon: ['cat', 'ghost', 'owl', 'robot'][i % 4] }),
@@ -110,6 +110,20 @@ browserTest(
         bar = await p.locator('#bar').boundingBox();
       assert(last.width >= size && Math.abs(last.width - last.height) < 1, n + ': ' + last.width);
       assert(last.y + last.height <= bar.y, 'all of them are in view, with ' + n);
+      if (n === 12)
+        for (const [width, height] of [
+          [320, 568],
+          [667, 375],
+        ]) {
+          const { viewport } = PHONE;
+          await p.setViewportSize({ width, height });
+          await sleep(200);
+          const end = await tile(11).boundingBox(),
+            { y } = await p.locator('#bar').boundingBox();
+          assert(end.y + end.height <= y && end.width > 75, 'twelve on ' + width + 'x' + height);
+          await p.setViewportSize(viewport);
+          await sleep(200);
+        }
       if (n === 1) continue;
       assert(await tile(1).isDisabled());
       const before = (await acts()).length,

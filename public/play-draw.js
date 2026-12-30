@@ -48,7 +48,7 @@ function picturesForm(m, p) {
       best = Math.max(best, size);
     }
     // A finger has to hit it: rather some scrolling than smaller than this.
-    best = Math.floor(Math.max(best, Math.min(104, wide / 2))) - GAP;
+    best = Math.floor(Math.max(best, Math.min(84, wide / 2))) - GAP;
     [].forEach.call(box.children, function (b) {
       b.style.width = b.style.height = best + 'px';
     });
