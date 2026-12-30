@@ -90,7 +90,7 @@ function look(b) {
 }
 module.exports = {
   games: ['brawl'],
-  steers: b => !!(b.v.stick && b.v.stick.dash),
+  steers: b => !!(b.v.stick && b.v.stick.button),
   steer(b) {
     const m = b.mem,
       now = clock(b);

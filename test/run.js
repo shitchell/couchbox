@@ -102,6 +102,7 @@ const jobs = [
           'horn',
           'stick',
           'maze-stick',
+          'two-thumbs',
           'swipe',
           'tap',
           'timing',

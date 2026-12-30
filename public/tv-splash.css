@@ -181,6 +181,12 @@
 .th-circle {
   animation: th-circle 2.6s linear infinite;
 }
+.th-both {
+  animation: th-both 2.6s linear infinite;
+}
+.th-blink {
+  animation: th-blink 1.3s ease-out infinite;
+}
 .th-swipe {
   animation: th-swipe 2.4s ease-in-out infinite;
 }
@@ -420,6 +426,31 @@
   }
   75% {
     transform: translate(-16px, 0);
+  }
+}
+/* A joystick beside a button: narrower */
+@keyframes th-both {
+  0%,
+  100% {
+    transform: translate(0, -10px);
+  }
+  25% {
+    transform: translate(9px, 0);
+  }
+  50% {
+    transform: translate(0, 10px);
+  }
+  75% {
+    transform: translate(-9px, 0);
+  }
+}
+@keyframes th-blink {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  15% {
+    opacity: 0.35;
   }
 }
 @keyframes th-swipe {
