@@ -112,7 +112,7 @@ run(async cleanup => {
     logged = what => server.log().split(what).length - 1;
   assert(names().includes('Duck Race') && names().includes('Toad') && !names().includes('Soon'));
   assert.deepEqual([form('later').on, form('later').fixed, form('later').sub], [false, true, 'Needs a newer Couchbox']);
-  assert(!/Later/.test((ann.v.more || {}).sub), 'nobody can switch it on');
+  assert(!/Later/.test(JSON.stringify(ann.v.more)), 'nobody can switch it on');
   assert.equal(form('extra').sub, 'Some of it is for Crab, which isn’t here');
   ann.send({ t: 'set', id: 'packs.later', value: true });
   ann.send({ t: 'start', game: 'soon' });

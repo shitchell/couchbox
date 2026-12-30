@@ -15,11 +15,11 @@ browserTest(async ({ phone, open, state, code }) => {
 
   // ---- the host's: all closed, and hardly more than one screen
   await show(phone);
-  assert.deepEqual(await names(phone), ['me', 'phone', 'people', 'packs', 'bets', 'tricks', 'tv', 'bots']);
+  assert.deepEqual(await names(phone), ['me', 'phone', 'tonight', 'people', 'packs', 'bets', 'tricks', 'tv', 'bots']);
   assert.deepEqual(await opened(phone), []);
   assert.equal(await phone.locator('.sheet .switch, .sheet .choice').count(), 0);
   const height = await phone.evaluate(() => document.querySelector('.sheet').offsetHeight);
-  assert(height < 830, 'long: ' + height);
+  assert(height < 890, 'long: ' + height);
   assert.equal(await line(phone, 'me'), 'English · United States (a guess) · Distances: Automatic');
   assert.match(await line(phone, 'bets'), /^To spend: All your points · Side bets: On · /);
   assert.equal(await line(phone, 'bots'), 'Nobody yet');
@@ -31,13 +31,30 @@ browserTest(async ({ phone, open, state, code }) => {
   await phone.waitForSelector('.cards');
   assert.equal(await kid.locator('.more').count(), 0);
   assert.equal(await phone.locator('.gcard:has-text("Tractor Time")').count(), 0);
-  assert.match(await phone.locator('.more').textContent(), /^More gamesFarm: Tractor Time, Hay Hop$/);
+  // Tonight: one tap on the menu, and one for what it is
+  const night = phone.locator('.more:has-text("Tonight")');
+  assert.match(await night.textContent(), /^Tonight: As usual/);
+  await night.tap();
+  assert.deepEqual(await opened(phone), ['tonight']);
+  await shot(phone, 'settings-tonight');
+  await phone.locator('.sheet .picks button:has-text("Party")').tap();
+  await until(() => state().settings.evening === 'party', 'the party');
+  assert.match(await line(phone, 'people'), /Teenagers and up/);
+  assert.equal(await line(phone, 'tonight'), 'Party');
+  await phone.evaluate(() => net.send({ t: 'unset', section: 'tonight' }));
+  await until(() => !('evening' in state().settings), 'as usual');
+  await tap(phone, 'tonight');
+  await phone.tap('text=Close');
+  assert.match(
+    await phone.locator('.more:has-text("More games")').textContent(),
+    /^More gamesFarm: Tractor Time, Hay Hop$/
+  );
   const above = await phone.evaluate(() => {
     const at = s => document.querySelector(s).getBoundingClientRect();
     return [at('.more').bottom <= at('.gcell').top, at('.more').bottom < innerHeight, at('.more').height >= 44];
   });
   assert.deepEqual(above, [true, true, true], 'it isn’t easy to find');
-  await phone.tap('.more');
+  await phone.tap('.more:has-text("More games")');
   assert.deepEqual(await opened(phone), ['packs']);
   const farm = phone.locator('.sheet .switch:has-text("Farm")');
   assert(
@@ -51,7 +68,7 @@ browserTest(async ({ phone, open, state, code }) => {
   await phone.tap('text=Close');
   await kid.waitForSelector('.gcard:has-text("Tractor Time")');
   assert.match(await phone.locator('.gcell').first().textContent(), /Tractor Time|Hay Hop/);
-  assert.equal(await phone.locator('.more').count(), 0);
+  assert.equal(await phone.locator('.more:has-text("More games")').count(), 0);
   await show(phone);
 
   // ---- questions: off, on, lots or only, next to each other also on a small phone and in every language

@@ -10,6 +10,7 @@ const say = require('./say'),
 // last. Only those with something in them are shown. The page adds the bots, and where everybody is from (public/play-settings.js).
 // short: what an option is called in the line that sums up its section, if its label is long. '' for just what it is.
 exports.SECTIONS = [
+  { id: 'tonight', label: say('Tonight') },
   { id: 'people', label: say('Who’s playing') },
   { id: 'packs', label: say('Packs') },
   { id: 'bets', label: say('Bets and points') },
@@ -26,7 +27,10 @@ const GROWN_UPS = {
   ),
   yes: say('Yes, only grown-ups'),
 };
+exports.GROWN_UPS = GROWN_UPS;
 exports.ROOM = [
+  // What there is to choose comes from evenings.js and options.json: see fillEvenings in options.js
+  { id: 'evening', section: 'tonight', short: '', type: 'choice', values: { usual: '' } },
   {
     // How grown-up it may get, by the ratings in labels.js: what's asked (items.js) and which typed words are hidden (censor.js)
     id: 'level',

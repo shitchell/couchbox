@@ -63,7 +63,7 @@ What's different from the text below, or wasn't in it. All of it is Claude's:
 | 7. Off while its game is on | Played to the end. "I might send a toast to the host that the current game was toggled off and will be hidden after this game is over" |
 | 8. First after the loader | Questions |
 
-Built that evening: the core, the four positions, the note to the host, and [packs that need others](#packs-that-need-others).
+Built that evening: the core, the four positions, the note to the host, [packs that need others](#packs-that-need-others), and [Tonight](../NOTES.md#tonight). Its evenings, which are Claude's to begin with: as usual, small children too, party, Christmas (in December), only grown-ups.
 
 And about packs that need others, which the text below says no to:
 

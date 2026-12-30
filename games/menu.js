@@ -1,6 +1,7 @@
 // Game menu: everybody votes. The first vote starts a countdown; when it ends (or everyone has voted) the top pick plays.
 const { votersFor, who } = require('./lib'),
   { rotate } = require('./items'),
+  options = require('./options'),
   packs = require('./packs'),
   say = require('./say');
 // For a draft that has none of its own: a magic wand
@@ -126,7 +127,7 @@ exports.phone = (c, p) => {
         ? exports.STOPPED
         : say('Everybody votes. Tap your pick!'),
     favs: p.favs,
-    more: p === c.host ? packs.more(c) : null,
+    more: p === c.host ? [!c.S.begun && options.tonight(c), packs.more(c)].filter(Boolean) : null,
     cards: cards(c, order).map(x => ({
       id: x.id,
       name: x.name,

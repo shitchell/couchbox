@@ -22,7 +22,7 @@ const { isObject } = require('./files'),
   { version: OURS } = require('./package.json');
 const SHARE = 0.2,
   ID = /^[a-z][a-z0-9]{0,30}$/, // it's used in conditions: packs.arcade
-  TAKEN = ['room', 'packs', 'rules'], // these mean something else in options.json, so no game
+  TAKEN = ['room', 'packs', 'rules', 'evenings'], // these mean something else in options.json, so no game
   OUR_ID = 'couchbox'; // in "needs", so no pack
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 const folders = () =>
