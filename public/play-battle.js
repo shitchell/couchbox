@@ -555,14 +555,16 @@ function paperForm(m, z, first) {
     else sendDash(f);
   }
   function sendDash(f) {
+    var now;
     waiting = null;
     if (!canMove(f.man)) {
       warn(is('b', f.man) ? T('It’s boxed in! It can fire, but not move') : usedUp());
       return words();
     }
+    now = finger; // it may be drawing the next one already
     finger = f;
     stream(true);
-    finger = null;
+    finger = now;
     S.strokes[v.me] = f.p;
     act({ draw: { m: f.man, p: f.p }, k: v.k });
     if (navigator.vibrate) navigator.vibrate(12);

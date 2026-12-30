@@ -117,9 +117,11 @@ browserTest(
     await draw([[a, b], [a - 30, b], [a - 60, b]], { ms: 5 }); // prettier-ignore
     assert.equal((await on()).ghost, 'dash', 'nothing to see until the answer comes');
     await draw([[a - 60, b], [a - 60, b - 58]], { ms: 5 }); // prettier-ignore
-    await until(() => dashes().length === 3, 'both dashes');
+    // The answer to the first comes while the third is under the finger.
+    await draw([[a - 60, b - 58], [a - 118, b - 58]], { ms: 150 }); // prettier-ignore
+    await until(() => dashes().length === 4, 'three dashes');
     m = first();
-    assert(Math.hypot(m.x - (a - 60), m.y - (b - 58)) < 9, 'they went to ' + [m.x, m.y] + ' from ' + [a, b]);
+    assert(Math.hypot(m.x - (a - 118), m.y - (b - 58)) < 12, 'they went to ' + [m.x, m.y] + ' from ' + [a, b]);
     await phone.evaluate(() => net.fast());
     await settled();
 
@@ -156,12 +158,25 @@ browserTest(
     await settled();
     assert.equal(await phone.textContent('.pens'), 'MoveFireDone');
 
+    // ---- all five are used up: that's said, and the next turn has five again
+    assert.equal(g().t.left, 0);
+    await draw([[m.x, m.y], [m.x, m.y - 60]]); // prettier-ignore
+    await phone.waitForSelector('.paperline.warn >> text=No moves left');
+    await phone.tap('.pens >> text=Done');
+    await until(() => {
+      const { phase, t, n } = g();
+      if (phase === 'turn' && t.id !== id) zoe.say({ t: 'act', a: { k: n, done: 1 } });
+      return phase === 'turn' && t.id === id && t.left === 5;
+    }, 'our next turn', 20000); // prettier-ignore
+    await phone.waitForSelector('text=Draw one dash, from your piece');
+    await settled();
+
     // ---- a tap is no dash; an arrow goes to the next piece, and from there it's that one that moves
     const n = g().ink.length,
-      misses = g().t.miss.n,
+      misses = g().t.miss,
       which = () => phone.evaluate(() => sheetForm.chosen()),
-      was = await which();
-    const spot = await where(m.x, m.y);
+      was = await which(),
+      spot = await where(g().men[was].x, g().men[was].y);
     await touch('touchStart', spot);
     await touch('touchEnd');
     const [ax, ay] = await phone.evaluate(() => { const b = document.querySelector('.paper').getBoundingClientRect(), a = sheetForm.arrows()[1]; return [b.left + a.x, b.top + a.y]; }); // prettier-ignore
@@ -169,7 +184,7 @@ browserTest(
     await touch('touchEnd');
     await phone.waitForFunction(w => sheetForm.chosen() !== w, was);
     await settled();
-    assert.deepEqual([g().ink.length, g().t.miss.n], [n, misses], 'a tap did something');
+    assert.deepEqual([g().ink.length, g().t.miss], [n, misses], 'a tap did something');
     const next = await which(),
       old = [g().men[next].x, g().men[next].y];
     await draw([old, [old[0] + 55, old[1]]]);
