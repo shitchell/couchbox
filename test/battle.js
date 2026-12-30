@@ -256,6 +256,21 @@ function stage(places, lines = []) {
   G.leave({ ...c, g, byId: x => [bob, ...w.ps].find(q => q.id === x) }, bob);
   assert(!men(g, 'p1').length);
 }
+// Only the first player's first turn, and only while the host wants it so
+for (const opening of [undefined, 'half', 'full']) {
+  const w = world(2, { opening }),
+    { g } = w,
+    seen = [];
+  let n = 0;
+  while (seen.length < 4) {
+    w.wait();
+    if (g.phase !== 'turn' || g.n === n) continue;
+    n = g.n;
+    seen.push(g.t.half);
+    G.action(w.c, w.ps.find(p => p.id === g.t.id), { k: g.n, done: 1 }); // prettier-ignore
+  }
+  assert.deepEqual(seen, [opening !== 'full', false, false, false], 'half a turn with ' + opening);
+}
 for (const [first, then] of [
   ['fire', 'dash'],
   ['dash', 'fire'],

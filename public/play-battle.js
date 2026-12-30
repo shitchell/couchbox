@@ -188,6 +188,14 @@ function paperForm(m, z, first) {
     if (mode === 'fire' && v.shot) return v.half ? noFire() : T('Already fired. Tap Move or Done');
     return '';
   }
+  // How to flick better is said for a moment: then it's again what can be done, and why something is grey
+  function hint(text) {
+    setTimeout(function () {
+      if (!text || said !== text || !document.body.contains(cv)) return;
+      said = '';
+      words();
+    }, 2500);
+  }
   // Said in red, with a shake and a buzz
   function warn(text) {
     said = text;
@@ -200,7 +208,13 @@ function paperForm(m, z, first) {
   // Why Fire is grey in our own turn, or nothing when it isn't. In the very first turn of a battle a move costs the shot.
   function noFire() {
     if (!v.shot) return '';
-    return v.half ? T('First turn: move or fire. Next turn, both!') : T('You’ve fired. You can still move');
+    if (v.half) return T('First turn: move or fire. Next turn, both!');
+    return soaking().length ? T('Fired. Now out of the coffee, quick!') : T('You’ve fired. You can still move');
+  }
+  // And the same for Move, while there's a shot left. (With neither the turn is over.)
+  function noMove() {
+    if (v.shot || mine().some(canMove)) return '';
+    return v.left ? T('All boxed in. Flick to fire!') : T('No moves left. Flick to fire!');
   }
   function words() {
     var mineNow = myTurn(v),
@@ -228,9 +242,14 @@ function paperForm(m, z, first) {
           ? T('{name} sets up an army', { name: name })
           : T('{name} places a piece', { name: name });
     else if (flicking && v.half && !said) text = noFire() || T('Very first turn: move or fire, not both');
-    else if (flicking && !said && mode === 'dash' && soaking().length) text = T('Out of the coffee, quick!');
+    else if (flicking && !said && mode === 'dash' && !v.shot && soaking().length) text = T('Out of the coffee, quick!');
     else if (flicking)
-      text = said || usedUp() || noFire() || (mode === 'fire' ? T('Flick to fire!') : T('Flick to move, dash by dash'));
+      text =
+        said ||
+        usedUp() ||
+        noFire() ||
+        noMove() ||
+        (mode === 'fire' ? T('Flick to fire!') : T('Flick to move, dash by dash'));
     else if (v.doodles) text = T('You’re out! Doodle something in pencil');
     else text = v.said || (name ? T('{name}’s turn', { name: name }) : T('Get ready'));
     line.textContent = text;
@@ -443,6 +462,7 @@ function paperForm(m, z, first) {
       if (!tap)
         said =
           why === 'crooked' ? T('Straighter! One quick flick') : why === 'slow' ? T('Faster! Flick it like a pen') : T('Longer! Flick across the paper'); // prettier-ignore
+      hint(said);
       return;
     }
     if (usedUp()) return warn(usedUp());

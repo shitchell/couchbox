@@ -48,11 +48,14 @@ const SHAPES = { 1: say('1 shape each'), 2: say('2 shapes each'), 3: say('3 shap
     wander: { label: say('To Go'), sub: say('The dry part moves') },
     spills: { label: say('Macchiato'), sub: say('Spills here and there') },
   },
+  // Going first is worth something. Only about round 1, and only whoever starts.
+  OPENINGS = { half: say('Move or fire'), full: say('A whole turn') },
   AMOUNTS = { little: say('A little'), normal: say('Normal'), lots: say('A lot') }; // coffee.js knows how much that is
 const before = setup('battle', {
   pieces: { type: 'number', min: 2, max: 5, unit: n => say('{n} pieces each', { n }), default: 3 },
   shapes: { type: 'choice', values: SHAPES, default: '2' },
   placing: { type: 'choice', values: PLACING, default: 'base' },
+  opening: { type: 'choice', label: say('The first player’s very first turn'), values: OPENINGS, default: 'half' },
   map: {
     type: 'switch',
     label: say('Whole map on phones'),
@@ -433,8 +436,8 @@ function nextTurn(c) {
     } else g.at++;
     const id = g.order[g.at];
     if (id && men(g, id).length) {
-      // Going first is worth something, so that turn is only half a one: a move or a shot.
-      g.t = { id, left: DASHES, shot: false, moved: [], half: g.round === 1 && g.at === 0 };
+      // Going first is worth something, so that turn is only half a one: a move or a shot. Unless the host wants a whole one.
+      g.t = { id, left: DASHES, shot: false, moved: [], half: g.round === 1 && g.at === 0 && g.opt.opening !== 'full' };
       enter(c, 'turn', patience(g, TURN, id));
       return flow(c);
     }
