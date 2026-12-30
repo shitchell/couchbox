@@ -332,7 +332,7 @@ function healthOf(S, i) {
   ms = H.at ? Math.max(0, net.now() - H.at) : 0;
   h = m[2] ? m[1] - H.down * Math.max(0, ms - m[3]) : m[1] + H.up * ms;
   h = Math.max(0, Math.min(1, h));
-  return { h: h, wet: !!m[2], moving: !!H.at && !net.paused() && (m[2] ? h > 0 : h < 1) };
+  return { h: h, wet: !!m[2], moving: !!H.at && !net.paused() && (m[2] ? h > 0 : h < 1 && H.up > 0) };
 }
 // Does anybody's ring change by itself?
 function healthMoves(S) {
