@@ -21,7 +21,8 @@ third of a dash beside the piece. A dash of which hardly anything is left (a thi
 
 **The suggestion** goes to where the last line ended, or as near to that as one can be, by the shortest way on foot. "No way through there" when that's no nearer than the piece is now. Drawing again is a No too.
 
-**On the phone:** in this mode the view is closer, so a dash is 45 to 100 px long on every phone, with room for one in every direction. To fire it goes back, as aiming needs the distance. The paper stays still under a finger, also when the piece
+**On the phone:** the view is the one for flicking, about 14 pieces wide on every size of paper. (First it was closer, so that a dash was 45 to 100 px long. Shaun: "on my turn, the phone mini viewport zooms in extra large so that I
+can't see much. I liked the spacing it had before".) The paper stays still under a finger, also when the piece
 still hops along the last dash. The next dash can be drawn before the answer to the last one has come. A line that begins on another own piece moves that one.
 
 | For later | Now | Saves | Likely | |

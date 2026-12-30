@@ -1127,6 +1127,7 @@ exports.leave = (c, p) => {
 
 // ---- what the screens get
 const sizes = g => ({ w: W, h: H, r: dims(g).R, dash: dims(g).DASH, shot: dims(g).SHOT, flick: FLICK, line: LINE, doodle: 700 }); // prettier-ignore
+exports.sizesOf = opt => sizes({ opt }); // for tests of the page
 // Of the pieces that aren't well and dry: [which, health, 1 if in coffee or 2 if that's growing towards it, ms before that starts to count]. at: since when, on the server's
 // clock, or 0 while it stands still. down and up: how much per ms.
 function healthFor(c) {

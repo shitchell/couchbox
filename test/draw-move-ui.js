@@ -1,6 +1,6 @@
 // Paper Army with "Moving: Draw", with a real finger: a dash is there while it's drawn, on the TV too, and becomes one that fits; misses say why
-// and cost nothing; Yes and No to a suggested one; drawing goes on while the line is slow; the page never scrolls; and the paper around the
-// piece is large enough to draw on, on every phone.
+// and cost nothing; Yes and No to a suggested one; drawing goes on while the line is slow; the page never scrolls; and there's room
+// around the piece to draw on, on every phone.
 const { assert, browserTest, choose, join, PHONE, shot, sleep, toucher, until } = require('./helpers');
 browserTest(
   async ({ state, tv, phone, bot, server, browser }) => {
@@ -191,12 +191,12 @@ browserTest(
     await until(() => g().men[next].x > old[0] + 45, 'the other piece');
     await settled();
 
-    // ---- firing is still a flick, from further away
+    // ---- firing is still a flick, and the view stays as it is
     const close = (await on()).zoom;
     await phone.tap('.pens >> text=Fire');
     await phone.waitForSelector('text=Flick to fire!');
-    await phone.waitForFunction(k => sheetForm.state().zoom < k * 0.7, close);
     await settled();
+    assert.equal((await on()).zoom, close, 'the view jumps between Move and Fire');
     await phone.tap('.pens >> text=Move').catch(() => {});
 
     // ---- the TV that reloads has bent dashes too
@@ -246,7 +246,7 @@ browserTest(
         );
         const dash = Math.round(s.near.k * 64);
         console.log(`${width}x${height}${map ? ', map' : ''}: a dash is ${dash} px, the paper around it ${Math.round(s.near.w)}x${Math.round(s.near.h)}, the page ${s.over} too high`); // prettier-ignore
-        assert(dash >= 44, 'a dash is too small to draw');
+        assert(dash >= 23, 'a dash is too small to draw'); // as small as a flicked one: more paper to see was more important
         assert(Math.min(s.near.w, s.near.h) / 2 >= dash, 'a dash doesn’t fit');
       }
     assert.deepEqual(errors, []);
