@@ -3,7 +3,7 @@
 //   flicks(element, {
 //     down(x, y)        a finger landed; return false to leave this one alone
 //     move(x, y, aim)   aim: {a, v} of a flick if it ended now, or null while it's too short to have a direction
-//     up(flick, why)    flick: {a: its angle, v: speed in px per ms}, or null and why not: 'short', 'slow' or 'crooked'
+//     up(flick, why, x, y)   flick: {a: its angle, v: speed in px per ms}, or null and why not: 'short', 'slow' or 'crooked'
 //     cancel()
 //   })
 // Only what the finger does at the end counts, so somebody can take aim first, by moving slowly, and then flick. What isn't a flick
@@ -79,8 +79,9 @@ function flicks(e, on) {
   e.onpointerup = function (ev) {
     if (ev.pointerId !== id) return;
     id = null;
-    var f = readFlick(track, ev.timeStamp);
-    on.up(f.why ? null : f, f.why);
+    var f = readFlick(track, ev.timeStamp),
+      p = at(ev);
+    on.up(f.why ? null : f, f.why, p[0], p[1]);
   };
   e.onpointercancel = function (ev) {
     if (ev.pointerId !== id) return;

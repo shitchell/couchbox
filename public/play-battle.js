@@ -20,7 +20,7 @@ function paperForm(m, z, first) {
     row = el('div', 'pair guns pens'),
     x = cv.getContext('2d'),
     dpr = Math.min(2, window.devicePixelRatio || 1),
-    S = battleSheet(z, 1, heard),
+    S = battleSheet(z, z.draw ? 1.5 : 1, heard), // sharper, as it's seen from closer by to draw on
     v = null,
     W = 0,
     H = 0,
@@ -42,6 +42,10 @@ function paperForm(m, z, first) {
     ticking = null,
     was = 0,
     learned = store('flicked') === '1', // whether this phone ever did it right
+    drew = store('drew') === '1', // the same for drawing a dash
+    zoom = null, // how close the view is: {k: now, from, to, at: when that began}
+    waiting = null, // a dash that was drawn before we heard about the one before
+    misses = 0, // in this turn, as far as we've said
     lesson = 0, // when we began to show how
     rub = btn('ghost', T('Rub it out'), function () {
       act({ undo: 1 });
@@ -54,6 +58,12 @@ function paperForm(m, z, first) {
     }),
     done = btn('ghost', T('Done'), function () {
       act({ done: 1, k: v.k });
+    }),
+    no = btn('ghost', T('No'), function () {
+      act({ no: 1, k: v.k });
+    }),
+    yes = btn('ghost on', T('Yes'), function () {
+      act({ yes: 1, k: v.k });
     });
   put(m, line, cv, row);
   sheetForm = { cv: cv, news: news };
@@ -63,6 +73,15 @@ function paperForm(m, z, first) {
   sheetForm.chosen = whichPiece;
   sheetForm.view = seen;
   sheetForm.close = closeUp;
+  sheetForm.state = function () {
+    return {
+      ghost: ghost && ghost.kind,
+      offer: offer(),
+      waiting: !!waiting,
+      zoom: zoom && zoom.k,
+      zooming: !!zoom && zoom.k !== zoom.to,
+    };
+  };
   sheetForm.sheet = function () {
     return S;
   };
@@ -153,6 +172,14 @@ function paperForm(m, z, first) {
       })
     );
   }
+  // Is a dash drawn by hand right now, rather than something flicked?
+  function drawing() {
+    return !!z.draw && mode === 'dash' && myTurn(v) && v.do === 'turn';
+  }
+  // The dash the server thinks we may mean: see draw() in games/battle.js
+  function offer() {
+    return drawing() && v.miss && v.miss.offer && canMove(v.miss.m) ? v.miss.offer : null;
+  }
   function canMove(i) {
     var man = S.men[i];
     return v.left > 0 && !!man && !is('x', i) && !is('b', i);
@@ -161,12 +188,21 @@ function paperForm(m, z, first) {
     var before = v && v.ink.length,
       fresh = turn !== now.k; // a new turn
     v = now;
+    if (v.ink.length > before && ghost && ghost.kind === 'dash') {
+      // It hops along its new dash, and the view follows slowly, not with each hop.
+      if (view) glide = { x: view.x, y: view.y, at: Date.now() };
+      if (!drew) {
+        drew = true;
+        store('drew', '1');
+      }
+    }
     battleNews(S, v);
     if (ghost && ghost.kind === 'flick' && v.ink.length > before && !learned) {
       learned = true;
       store('flicked', '1');
     }
     if (v.ink.length !== before || (ghost && ghost.k !== v.k)) ghost = null;
+    missed(fresh);
     if (myTurn(v) && v.do === 'turn') {
       if (fresh) {
         turn = v.k;
@@ -176,24 +212,46 @@ function paperForm(m, z, first) {
       }
       if (mine().indexOf(chosen) < 0) {
         // The coffee took it from under our finger: that flick wasn't meant for another one.
-        if (finger && finger.kind === 'flick') finger = null;
+        if (finger && (finger.kind === 'flick' || finger.kind === 'dash')) finger = null;
         pick(mine()[0]);
       }
       if (fresh && !canMove(chosen) && mine().some(canMove)) pick(mine().filter(canMove)[0]);
       // One in the coffee comes first: it has seconds.
       if (fresh && soaking().length) pick(soaking()[0]);
-    } else if (finger && finger.kind === 'flick') finger = null;
+    } else if (finger && (finger.kind === 'flick' || finger.kind === 'dash')) finger = null;
     if (finger && finger.kind === 'place' && !(v.do === 'place' && myTurn(v))) finger = null;
     if (finger && finger.kind === 'line' && !v.draws && !v.doodles) finger = null;
     if (mine().indexOf(chosen) < 0) pick(mine()[0]); // also when it isn't our turn, for without the map
     words();
     layout();
     paint();
+    // What was drawn while we waited
+    if (waiting && !ghost && drawing()) sendDash(waiting);
+    if (!ghost || ghost.kind !== 'dash') waiting = null;
+  }
+  // A dash that wasn't made: why, and it fades away.
+  function missed(fresh) {
+    var n = (myTurn(v) && v.missed) || 0,
+      p = S.strokes[v.me];
+    if (fresh) misses = 0;
+    if (n > misses && v.miss) {
+      delete S.strokes[v.me];
+      waiting = null;
+      if (p) ghost = { kind: 'gone', p: p, at: Date.now() };
+      if (!v.miss.offer) warn(v.miss.say);
+      else {
+        said = '';
+        pick(v.miss.m);
+        if (navigator.vibrate) navigator.vibrate(30);
+      }
+    }
+    misses = n;
   }
   function choose(to) {
     mode = to;
     said = '';
     words();
+    layout();
     paint();
   }
   // Why a flick does nothing now, if there's nothing left for it
@@ -256,6 +314,7 @@ function paperForm(m, z, first) {
         : v.base
           ? T('{name} sets up an army', { name: name })
           : T('{name} places a piece', { name: name });
+    else if (flicking && !said && offer()) text = T('Trying to go here?');
     else if (flicking && v.half && !said) text = noFire() || T('Very first turn: move or fire, not both');
     else if (flicking && !said && mode === 'dash' && !v.shot && soaking().length) text = T('Out of the coffee, quick!');
     else if (flicking && !said && mode === 'dash' && threatened())
@@ -266,14 +325,18 @@ function paperForm(m, z, first) {
         usedUp() ||
         noFire() ||
         noMove() ||
-        (mode === 'fire' ? T('Flick to fire!') : T('Flick to move, dash by dash'));
+        (mode === 'fire'
+          ? T('Flick to fire!')
+          : z.draw
+            ? T('Draw one dash, from your piece')
+            : T('Flick to move, dash by dash'));
     else if (v.doodles) text = T('You’re out! Doodle something in pencil');
     else text = v.said || turnTitle(v) || T('Get ready');
     line.textContent = text;
     line.className = 'paperline' + (said && warned ? (shaken ? ' warn shaken' : ' warn') : sheetAsks(v) ? ' on' : '');
     fitLine();
     // They're always there, grey when there's nothing to do with them: so nothing jumps, and there's never a gap.
-    var buttons = v.do === 'draw' ? [rub] : [move, fire, done];
+    var buttons = v.do === 'draw' ? [rub] : offer() ? [no, yes] : [move, fire, done];
     if (row.firstChild !== buttons[0]) {
       clear(row);
       buttons.forEach(function (b) {
@@ -295,7 +358,7 @@ function paperForm(m, z, first) {
     var wide = W / H > 1.75,
       close = myTurn(v) && v.do === 'turn',
       w = close ? (wide ? Math.min(W * 0.5, H * (z.w / z.h)) : W) : W,
-      h = close && !wide ? H * 0.52 : H,
+      h = close && !wide ? H * (z.draw ? 0.36 : 0.52) : H,
       k = Math.min(w / z.w, h / z.h);
     board = { w: z.w * k, h: z.h * k, k: k };
     board.x = close && wide ? 0 : (W - board.w) / 2;
@@ -305,6 +368,7 @@ function paperForm(m, z, first) {
     if (!z.map && (v.do === 'turn' || v.do === 'look') && mine().length) {
       board = null;
       near = { x: 0, y: 0, w: W, h: H, k: (Math.max(0.4, Math.min(0.55, W / 700)) * 28) / z.r };
+      closer();
       return;
     }
     if (!close) return;
@@ -313,6 +377,13 @@ function paperForm(m, z, first) {
       : { x: 0, y: board.h + 8, w: W, h: H - board.h - 8 };
     if (near.h < 60 || near.w < 100) near = null;
     else near.k = (Math.max(0.36, Math.min(0.5, near.w / 760)) * 28) / z.r; // a piece is as large on every size of paper
+    closer();
+  }
+  // To draw a dash it has to be about as long as a finger's stroke, and there has to be room for nearly two of them in every direction.
+  function closer() {
+    if (near && drawing())
+      near.k = Math.max((0.7 * 28) / z.r, Math.min((1.6 * 28) / z.r, Math.min(near.w, near.h) / (3.8 * z.dash)));
+    if (near && (!zoom || zoom.to !== near.k)) zoom = { k: zoom ? zoom.k : near.k, from: zoom ? zoom.k : near.k, to: near.k, at: Date.now() }; // prettier-ignore
   }
   // The arrows' places, or nothing when there's only one piece. In the corners, where they hide the least of what's aimed at.
   // Something that starts on one is still a flick: only a tap goes to the next piece.
@@ -362,8 +433,8 @@ function paperForm(m, z, first) {
     }
     if (!near || !view || !inside(near, X, Y)) return false;
     mine().forEach(function (i) {
-      var dx = near.x + near.w / 2 + (S.men[i].x - view.x) * near.k - X,
-        dy = near.y + near.h / 2 + (S.men[i].y - view.y) * near.k - Y,
+      var dx = near.x + near.w / 2 + (S.men[i].x - view.x) * zoom.k - X,
+        dy = near.y + near.h / 2 + (S.men[i].y - view.y) * zoom.k - Y,
         d = Math.sqrt(dx * dx + dy * dy);
       if (d < best) {
         best = d;
@@ -373,6 +444,14 @@ function paperForm(m, z, first) {
     if (found === null || found === chosen) return false;
     pick(found);
     return true;
+  }
+  // A place on the paper, for a dash: from close by, or on the map if that's where they draw
+  function onPaper(X, Y, close) {
+    if (!close) return onSheet(X, Y);
+    return [
+      Math.round((view.x + (X - near.x - near.w / 2) / zoom.k) * 10) / 10,
+      Math.round((view.y + (Y - near.y - near.h / 2) / zoom.k) * 10) / 10,
+    ];
   }
   function onSheet(X, Y) {
     return [
@@ -412,6 +491,7 @@ function paperForm(m, z, first) {
         return;
       }
       if (v.do !== 'turn') return false;
+      if (drawing()) return startDash(X, Y);
       finger = { kind: 'flick', aim: null, tap: false, x: X, y: Y, far: 0 };
       if (!near || !inside(near, X, Y))
         mine().forEach(function (i) {
@@ -431,6 +511,7 @@ function paperForm(m, z, first) {
       if (!finger) return;
       if (finger.kind === 'place') finger.p = onSheet(X, Y);
       if (finger.kind === 'flick') finger.aim = aim || finger.aim;
+      if (finger.kind === 'dash') moreDash(X, Y);
       if (finger.far != null) finger.far = Math.max(finger.far, Math.abs(X - finger.x), Math.abs(Y - finger.y));
       if (finger.kind === 'line') {
         var p = onSheet(X, Y),
@@ -443,8 +524,9 @@ function paperForm(m, z, first) {
       }
       paint();
     },
-    up: function (flick, why) {
+    up: function (flick, why, X, Y) {
       var f = finger;
+      if (f && f.kind === 'dash') moreDash(X, Y); // where it was lifted: a busy phone tells us late
       finger = null;
       if (!f) return;
       if (f.kind === 'place') {
@@ -458,18 +540,74 @@ function paperForm(m, z, first) {
         act(v.do === 'draw' ? { line: f.p } : { pencil: f.p });
         wait({ kind: 'line', p: f.p });
       }
+      if (f.kind === 'dash') endDash(f);
       if (f.kind === 'look' && f.far < 14) tapped(f.x, f.y);
       if (f.kind === 'flick') shootOrStep(flick, why, f.tap || (!flick && f.far < 14 && tapped(f.x, f.y)));
       words();
       paint();
     },
     cancel: function () {
+      if (finger && finger.kind === 'dash') delete S.strokes[v.me];
       finger = null;
       paint();
     },
   });
   function inside(b, X, Y) {
     return X >= b.x && X <= b.x + b.w && Y >= b.y && Y <= b.y + b.h;
+  }
+  // ---- a dash drawn by hand. The view stays where it is under the finger, also while our piece still hops along the last one.
+  function startDash(X, Y) {
+    var close = !!near && !!view && inside(near, X, Y),
+      p,
+      best = Infinity,
+      from = chosen;
+    if (!close && !board) return false;
+    p = onPaper(X, Y, close);
+    // It belongs to the piece it starts from.
+    mine().forEach(function (i) {
+      var d = wayLong([S.men[i].x, S.men[i].y, p[0], p[1]]);
+      if (d < best && (d < (close ? z.r * 1.3 : 30 / board.k) || i === chosen)) {
+        best = d;
+        from = i;
+      }
+    });
+    finger = { kind: 'dash', p: p, close: close, man: from, x: X, y: Y, far: 0, sent: 0, n: ++sentLines, at: 0 };
+    said = '';
+    words();
+    paint();
+  }
+  function moreDash(X, Y) {
+    var p = onPaper(X, Y, finger.close),
+      n = finger.p.length;
+    if (n > 800 || wayLong([finger.p[n - 2], finger.p[n - 1], p[0], p[1]]) < 2) return;
+    finger.p.push(p[0], p[1]);
+    if (!ghost) stream(false);
+  }
+  function endDash(f) {
+    if (f.far < 14) {
+      if (!tapped(f.x, f.y) && !f.close && f.man !== chosen) pick(f.man);
+      return;
+    }
+    if (f.man !== chosen) pick(f.man);
+    else if (view) glide = { x: view.x, y: view.y, at: Date.now() };
+    if (ghost && ghost.kind === 'dash') waiting = f;
+    else sendDash(f);
+  }
+  function sendDash(f) {
+    var now;
+    waiting = null;
+    if (!canMove(f.man)) {
+      warn(is('b', f.man) ? T('It’s boxed in! It can fire, but not move') : usedUp());
+      return words();
+    }
+    now = finger; // it may be drawing the next one already
+    finger = f;
+    stream(true);
+    finger = now;
+    S.strokes[v.me] = f.p;
+    act({ draw: { m: f.man, p: f.p }, k: v.k });
+    if (navigator.vibrate) navigator.vibrate(12);
+    wait({ kind: 'dash', p: f.p });
   }
   function shootOrStep(flick, why, tap) {
     var o;
@@ -503,7 +641,7 @@ function paperForm(m, z, first) {
     ghost = g;
     setTimeout(function () {
       if (ghost === g) {
-        ghost = null; // refused, or lost on the way
+        ghost = waiting = null; // refused, or lost on the way
         paint();
       }
     }, 1850);
@@ -536,12 +674,20 @@ function paperForm(m, z, first) {
     if (!near) tips();
     if (near && S.men[chosen]) {
       follow(now);
-      part(near, near.x + near.w / 2 - view.x * near.k, near.y + near.h / 2 - view.y * near.k, near.k, true);
+      part(near, near.x + near.w / 2 - view.x * zoom.k, near.y + near.h / 2 - view.y * zoom.k, zoom.k, true);
       paintArrows();
     } else view = glide = null;
     if (teaching()) teach(now);
     else lesson = 0;
-    if (S.B.todo.length || !loaded() || lesson || glide) paint();
+    if (
+      S.B.todo.length ||
+      !loaded() ||
+      lesson ||
+      glide ||
+      (zoom && zoom.k !== zoom.to) ||
+      (ghost && ghost.kind === 'gone')
+    )
+      paint();
     else {
       was = 0;
       if ((healthMoves(S) || coffeeGrows(S)) && !ticking) ticking = setTimeout(again, healthMoves(S) ? 50 : 100);
@@ -554,16 +700,20 @@ function paperForm(m, z, first) {
   }
   // Keeps our piece in the middle, also while it hops. After another was picked it takes a moment to get there: slow, fast, slow.
   function follow(now) {
+    if (finger && finger.kind === 'dash' && finger.close && view) return;
     var man = S.men[chosen],
+      z1 = Math.min(1, (now - zoom.at) / 300),
       t = glide ? Math.min(1, (now - glide.at) / 350) : 1,
       s = t * t * (3 - 2 * t);
     view = glide ? { x: glide.x + (man.x - glide.x) * s, y: glide.y + (man.y - glide.y) * s } : { x: man.x, y: man.y };
     if (t === 1) glide = null;
+    zoom.k = z1 === 1 ? zoom.to : zoom.from + (zoom.to - zoom.from) * z1 * z1 * (3 - 2 * z1);
   }
   // Until somebody's first good flick, a finger on the paper shows how: down on your own piece, and off quickly towards an enemy.
   function teaching() {
     return (
-      !learned &&
+      !(drawing() ? drew : learned) &&
+      !(drawing() && v.missed) &&
       !finger &&
       !ghost &&
       !glide &&
@@ -597,6 +747,13 @@ function paperForm(m, z, first) {
     t = ((now - lesson) % 1900) / 1000; // lands, waits, flicks, lifts, and again
     part = Math.max(0, Math.min(1, (t - 0.6) / 0.22));
     far = part * part * Math.min(120, b.h * 0.42);
+    if (drawing()) {
+      // Slower, and no further than one dash
+      t = ((now - lesson) % 2400) / 1000;
+      part = Math.max(0, Math.min(1, (t - 0.4) / 0.9));
+      far = part * z.dash * (near ? zoom.k : board.k);
+      t = part < 1 ? Math.min(t, 0.8) : t - 0.5;
+    }
     x.save();
     x.setTransform(dpr, 0, 0, dpr, 0, 0);
     x.beginPath();
@@ -687,6 +844,15 @@ function paperForm(m, z, first) {
       if (aim) ray(man, aim.a, reach(aim.v), 0.5, k);
       if (ghost && ghost.kind === 'flick' && S.men[ghost.man]) ray(S.men[ghost.man], ghost.a, ghost.long, 0.9, k);
     }
+    if (finger && finger.kind === 'dash') byHand(finger.p, 1);
+    if (waiting) byHand(waiting.p, 1);
+    if (ghost && ghost.kind === 'dash') byHand(ghost.p, 1);
+    if (ghost && ghost.kind === 'gone') {
+      aim = 1 - (Date.now() - ghost.at) / 600;
+      if (aim > 0) byHand(ghost.p, aim);
+      else ghost = null;
+    }
+    if (offer() && !finger && !ghost) dotted(offer(), k);
     if (finger && finger.kind === 'line') drawn(finger.p);
     if (ghost && ghost.kind === 'line') drawn(ghost.p);
     if (finger && finger.kind === 'place') spot(finger.p);
@@ -712,6 +878,47 @@ function paperForm(m, z, first) {
       0,
       1e9
     );
+  }
+  // A dash as it's being drawn. The pen runs dry after one: what's more is pale.
+  function byHand(p, strong) {
+    var path = inkPath(p, { smooth: true, steady: 1 }) /* as it is: the wobbles are the finger's */,
+      full = Math.max(1, Math.round((path.length * z.dash) / Math.max(z.dash, wayLong(p)))),
+      color = v.who[v.me].color;
+    x.save();
+    x.globalAlpha = strong * 0.35;
+    inkPart(x, path, { color: color, width: 5.5 }, full, 1e9);
+    x.globalAlpha = strong;
+    inkPart(x, path, { color: color, width: 5.5 }, 0, full);
+    x.restore();
+  }
+  // The dash we may mean, and our piece at its end
+  function dotted(p, k) {
+    var n = Math.max(3, Math.round((wayLong(p) * k) / 13)),
+      i,
+      at = p.slice(-2);
+    x.save();
+    x.fillStyle = v.who[v.me].color;
+    x.strokeStyle = OLD_INK;
+    x.lineWidth = 3;
+    x.beginPath();
+    x.arc(at[0], at[1], z.r, 0, 7);
+    x.globalAlpha = 0.3;
+    x.fill();
+    x.globalAlpha = 0.6;
+    x.stroke();
+    x.globalAlpha = 1;
+    for (i = 0; i <= n; i++) {
+      at = wayAt(p, i / n);
+      x.fillStyle = '#fffaf0';
+      x.beginPath();
+      x.arc(at[0], at[1], 5.5 / k, 0, 7);
+      x.fill();
+      x.fillStyle = OLD_INK;
+      x.beginPath();
+      x.arc(at[0], at[1], 3.8 / k, 0, 7);
+      x.fill();
+    }
+    x.restore();
   }
   // A base: about where everybody will stand. The server looks for free places.
   function spot(p) {
