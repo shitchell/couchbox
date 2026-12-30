@@ -328,6 +328,7 @@ function rules() {
         play.answers(one);
         play.thumbs(one, 600);
       });
+      if (i > 9 && live && live.g && live.g.phase === 'setup') for (const c of crowd) if (!c.out) c.act({ go: 1 }); // only the host's counts
       for (let f = 0; f < 4; f++) r.frame(0.05);
       r.wait(200);
       if (live && live.g) plain(live.g, 'g');

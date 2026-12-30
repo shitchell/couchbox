@@ -23,6 +23,8 @@ function fitPicture(m) {
     room = m.clientWidth - 2 * parseFloat(getComputedStyle(m).paddingLeft); // players may be on the sides
     w = Math.min(room, (h * 16) / 9);
     h = Math.min(h, (w * 9) / 16);
+    // Up to all edges, unless too much of it would be cut off
+    if (document.body.classList.contains('look-cover')) w = Math.min(room, w * 1.09);
   } else if (!e.classList.contains('fits')) w = h = Math.min(e.clientWidth, h);
   else if (e.tagName !== 'CANVAS') w = 0;
   if (w) e.style.width = w + 'px';

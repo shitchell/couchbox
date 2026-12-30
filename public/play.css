@@ -490,6 +490,10 @@ canvas {
 .pic svg {
   display: block;
 }
+/* It looks off, but a press still comes in: for when they shouldn't */
+.opt.dim {
+  opacity: var(--faded);
+}
 /* What came of pressing one (flashOn in play.js). The button itself keeps its size, or the page would be too wide for a moment */
 .opt.yes {
   background: #2fbf5b; /* the green of a right answer */

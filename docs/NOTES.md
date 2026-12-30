@@ -292,7 +292,7 @@ Return these from `phone(c, player)`; each is drawn by the matching form in `pub
 | `input` | A text box. `key` must be unique to the question, so drafts aren't mixed up |
 | `draw` | A drawing pad. Unsent text and drawings are sent automatically at zero: use `pastGrace` to wait for them. Options, all in `drawForm`: `start` (somebody else's lines underneath, which stay), `turns` (a button that turns the page; the answer has `turn`, in quarter turns), `plain` (one pen), and `save` (every so many seconds what's there arrives with `part: 1`, so nothing is lost when a phone goes off or the host skips) |
 | `pictures` | Drawings, as large as they can be with all of them in view. A tap picks one. With `hearts`, every tap sends a heart, and three quick ones a super heart: `{heart: which, k, taps: how many in a row}` |
-| `options`, `buttons` | Big buttons. Include something like `q: g.n` and check it, or a double tap can answer the next question. An option may have a `picture` (a name from `public/pictures*.js`) or an `svg` (100 x 100): then they're large, two beside each other, and fill the screen. `flash: { n, text, good }` shows on the button what came of pressing it, in place of its label: `n` is another number for each press, `good` makes it green, with a pop |
+| `options`, `buttons` | Big buttons. Include something like `q: g.n` and check it, or a double tap can answer the next question. An option may have a `picture` (a name from `public/pictures*.js`) or an `svg` (100 x 100): then they're large, two beside each other, and fill the screen. `flash: { n, text, good }` shows on the button what came of pressing it, in place of its label: `n` is another number for each press, `good` makes it green, with a pop. `dim: true` makes one look off that still sends |
 | `show` | Not a control: one picture above them, `{ picture }` or `{ svg }` |
 | `stick` | A joystick. Each game sets its feel with `travel`, `follow` and `full` (see `stickForm`): long and graded in Bumper Brawl, short and crisp in the maze. The center stays where the thumb came down until it's lifted, unless `follow` is on: then it trails behind the thumb. No game has that on now. With `button: { label }` there's **a button beside it** for the other thumb, and the two share the width: below |
 | `paper` | Paper Army's sheet. It stays on the page for the whole game, and what changes comes in `sheet`, which is in `APART` |
@@ -596,7 +596,7 @@ Then `before.action(c, p, a)` and `before.tick(c)` while the phase is `setup`, a
 - **A `many` with more than 12 values** is a dropdown on the phone: a button that says what's chosen, which opens a sheet with a search and checkboxes (`public/play-list.js`). It works by itself. The search looks at the label in all our languages; `also`, `likely` and `none` (`games/types.js`)
   add other words to find a value by, what belongs on top, and what it says with nothing chosen. The values aren't in the views, as a view goes out with every tap: the phone asks for them when it opens the list (`games/lists.js`).
 - `label` can be left out when the values speak for themselves.
-- Drafts can't have options yet.
+- A draft can have them too, under its whole id: `setup('draft-jeepney', ...)`. With `rounds()`: call `before.open(c)` at the end of `start`, and `before.tick(c)` instead of its tick while the phase is `setup`.
 
 ## Settings
 

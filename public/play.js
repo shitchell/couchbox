@@ -250,6 +250,7 @@ CONTROLS.options = {
         pic = pictureOf(o);
       if (pic) b.insertBefore(pic, b.firstChild);
       b.disabled = !!o.mine;
+      if (o.dim) b.className += ' dim';
       if (o.flash) flashOn(b, o.flash);
       put(pics || m, b);
     });

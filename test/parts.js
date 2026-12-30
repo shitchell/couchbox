@@ -50,6 +50,31 @@ const screens = { tv: () => ({ title: 'on' }), phone: () => ({ title: 'on' }) };
   assert.deepEqual(said, ['ready1 3', 'play1 10', 'reveal1 6 breather', 'ready2 3', 'play2 20', 'reveal2 5 breather']);
   assert.equal(w.r.p('Ann').score, 1000);
 }
+// A reveal with more than one screen: the points come once, and only the last one is cut short.
+{
+  const w = start(
+      rounds({
+        total: 1,
+        ready: 0,
+        secs: 3,
+        end: c => award(c, c.g.gain, c.here[0].id, 100),
+        screens: () => 2,
+        title: c => 'page ' + c.g.page,
+        told: c => ({ title: 'told ' + c.g.page }),
+        ...screens,
+      })
+    ),
+    said = [];
+  for (let i = 0; w.r.state().screen === 'game' && i < 200; i++) {
+    const g = w.r.g(),
+      what = w.tv.view.title + ', ' + w.all[0].view.title;
+    if (g.phase === 'reveal' && !said.some(s => s.startsWith(what)))
+      said.push(what + ' ' + Math.round((g.deadline - Date.now()) / 1000));
+    w.r.wait();
+  }
+  assert.deepEqual(said, ['page 0, told 0 6', 'page 1, told 1 5']);
+  assert.equal(w.r.p('Ann').score, 100);
+}
 // Over early, a second step, and a pause that doesn't count.
 {
   const w = start(

@@ -99,7 +99,7 @@ All of it is optional, and plain values, so it can be changed in a minute.
 | `font` | `normal` `hand` `book` `typed` `poster` |
 | `round` | `bar` (only words), `chip`, `label` (a yellow note), `hidden`. `roundAt`: `left` or `center` |
 | `clock` | `chip` `round` `label` `bare` |
-| `field` | `normal`; `full`: it fills the screen, with round and clock on its corners; `wide`: nearly, with those above it, for when something important can be in a corner |
+| `field` | `normal`; `full`: it fills the screen, with round and clock on its corners; `cover`: the same up to all four edges, but 3% of its top and bottom is cut off; `wide`: nearly, with those above it, for when something important can be in a corner |
 | `players` | `bottom`; `sides`: only icons and points, left and right of the field; `hidden` |
 | `phone` | `'#rrggbb'`, a dark one: the phone's page while this game is on |
 | `answers` | `round` `square` `notes` `clouds` |
@@ -126,7 +126,8 @@ All of it is optional, and plain values, so it can be changed in a minute.
 | `end(c)` | Give the points: `award(c, c.g.gain, id, 500)` |
 | `tv(c)`, `phone(c, p)` | The screens while it's on |
 | `title(c)` | Above the scores afterwards. `after(c)`: more for the TV then, such as `{ lines: [say('...')] }` or `{ drawing }` |
-| `show` | Seconds for that (6) |
+| `show` | Seconds for that (6). `screens(c)`: how many screens there are, each for so long; `c.g.page` is 0, 1... |
+| `told(c, p)` | What a phone says then, if it's something else than the points |
 | `secret` | True hides the clock, when nobody may know the end |
 | `grace` | True for typing and drawing: waits for what phones send at zero by themselves |
 
@@ -195,7 +196,7 @@ A person `b` has `id` (for `c.byId(b.id)`), `x`, `y`, `vx`, `vy`, `look` (which 
 | Control | What comes back |
 |---|---|
 | `options: choices(c, labels)` | `action(c, p, a)`: `picked(c, a, labels)` is which one, or -1 |
-| The same with pictures: `choices(c, labels).map((o, i) => ({ ...o, picture: NAMES[i] }))`, or `svg` | The same. Large buttons, for who can't read. `flash: { n, text: say('YES!'), good: true }` on one shows there what came of pressing it, with another `n` each time |
+| The same with pictures: `choices(c, labels).map((o, i) => ({ ...o, picture: NAMES[i] }))`, or `svg` | The same. Large buttons, for who can't read. `dim: true` makes one look off, though a press still counts. `flash: { n, text: say('YES!'), good: true }` on one shows there what came of pressing it, with another `n` each time |
 | `tap: { ...who(p), picture: 'hand' }` | `input(c, p, m)`: `m.tap` |
 | `swipe: { color: p.color }` | `input(c, p, m)`: `m.x` or `m.y` is 1 or -1 |
 | `buzz: 3` | Nothing: a light buzz whenever it's another number than before, up to a fifth of a second later. Count up for each |
@@ -481,7 +482,7 @@ module.exports = ({ rounds, arena, say, award }) => {
 - **Somebody does nothing at all.** `over(c)` must not be the only end: `secs` always is one.
 - `c.now` goes on during a pause. Use `c.g.t` on a field, `played(c)` elsewhere. If you have to count from a moment you noted, note `c.g.pausedFor || 0` with it (ms of all pauses so far): what it has grown by since isn't time that passed. Don't work it out from `deadline`, as *Skip ahead* makes that 0.
 - Whole numbers for points: `Math.round`.
-- These names in `c.g` are taken by the room: `uid waiting ids phase deadline began banks draft breather ending noClock held asked purse side shop pairs betNews practice few fx part ownBank pausedFor`; by `rounds`: `n total step secs gain`; by a field: `t b o due made happened back left`.
+- These names in `c.g` are taken by the room: `uid waiting ids phase deadline began banks draft breather ending noClock held asked purse side shop pairs betNews practice few fx part ownBank pausedFor`; by `rounds`: `n total step secs gain page`; by a field: `t b o due made happened back left`.
 - `begin(c)` runs for every round. What has to last the whole game: `c.g.x = c.g.x || ...`.
 - `...field.parts` comes after `...rounds()`, and your own `input` or `action` after both.
 - **From 1 to 12 people play.** Put out more for more people: `field.every(c, 'x', 2 / (1 + field.people(c).length * 0.3))`, or a limit such as `4 + field.people(c).length`.

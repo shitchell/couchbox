@@ -103,7 +103,7 @@ PICTURES.simple = function (x, k) {
 function pageField(x) {
   var i;
   pageUnder(x);
-  if (look.field === 'full') return;
+  if (look.field === 'full' || look.field === 'cover') return;
   x.strokeStyle = 'rgba(255,255,255,.8)';
   x.lineWidth = 5;
   x.strokeRect(5, 5, 950, 530);
