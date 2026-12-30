@@ -98,16 +98,22 @@ PICTURES.simple = function (x, k) {
   x.fillText(word, 0, 3);
 };
 
+function backOf(F, name) {
+  var cv = F.backs[name];
+  if (!cv) {
+    cv = F.backs[name] = el('canvas');
+    cv.width = 960;
+    cv.height = 540;
+    paintBack(cv.getContext('2d'), name);
+  }
+  return cv;
+}
 function prepField(z) {
-  var cv = el('canvas'),
-    names = Object.keys(z.kinds);
-  cv.width = 960;
-  cv.height = 540;
-  paintBack(cv.getContext('2d'), z.back);
+  var names = Object.keys(z.kinds);
   return {
     z: z,
     k: 960 / z.w,
-    back: cv,
+    backs: {},
     bits: newBits(),
     looks: names.map(function (name) {
       return lookOf(name, z.kinds[name]);
@@ -164,12 +170,13 @@ function paintField(A) {
       fn(q, glide(p[1], q[1], t) * k, glide(p[2], q[2], t) * k);
     });
   }
-  x.drawImage(F.back, 0, 0);
+  x.drawImage(backOf(F, A.b.back || F.z.back), 0, 0);
   each(A.b.o, A.a.o, function (q, X, Y) {
     var look = F.looks[q[3]];
     if (!look) return;
     x.globalAlpha = q[6] ? 0.4 : 1;
     paintThing(x, look, X, Y, (2.3 * (look.kind.r || 30) * k * q[5]) / 100, q[4]);
+    if (q[7]) paintLabel(x, q[7], X, Y, Math.round((look.kind.r || 30) * k * 0.9), '#fff');
   });
   each(A.b.b, A.a.b, function (q, X, Y) {
     var w = A.who[q[0]],
@@ -198,8 +205,13 @@ function paintField(A) {
     paintLabel(x, String(q[7]), X, top, 20, 'var(--accent)');
   });
   x.globalAlpha = 1;
+  if (A.b.left) paintBig(x, A.b.left);
   paintBits(x, F.bits);
   paintCount(A, true);
+}
+// A number at the top: how many seconds are left
+function paintBig(x, text) {
+  outlined(x, text, 480, 110, 110, '#fff');
 }
 PICTURES.player = function (x, w) {
   disc(x, '#fff', 0, 0, 50);

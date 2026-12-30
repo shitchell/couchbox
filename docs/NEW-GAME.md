@@ -120,11 +120,12 @@ A kind: `{ r: 30, picture: 'apple' }`. Instead of `picture` also `word: 'A'` (or
 
 | Things | |
 |---|---|
-| `field.add(c, 'apple', { x, y, vx, vy })` | Somewhere free, if you don't say where. Returns it. You can keep your own values on it |
+| `field.add(c, 'apple', { x, y, vx, vy })` | Somewhere free, if you don't say where. Returns it. You can keep your own values on it, and `word: 3` writes something on it |
 | `field.drop(c, 'apple', 300)` | From above, falling |
 | `field.cross(c, 'car', 300)` | From one side to the other |
 | `field.every(c, 'word', 1.5)` | True about every 1.5 seconds. A different word for each use |
 | `field.things(c, 'apple')`, `field.people(c)` | Lists. `o.gone = true` takes a thing away |
+| `field.on(c, o)` | Who stands on it, for places to be. Give that kind `under: true`, so it's drawn below the people |
 | `field.collect(c, 'apple', (b, o) => ...)` | For each one that somebody touches, and then it's gone |
 | `field.touching(c, o)` | The people who touch it, closest first. `field.touch(a, b)`: do these two? |
 | `field.nearest(list, a)`, `field.far(a, b)` | The closest one (or undefined!), and how far |
@@ -141,7 +142,7 @@ A kind: `{ r: 30, picture: 'apple' }`. Instead of `picture` also `word: 'A'` (or
 | `b.holds = 'apple'`, `b.tag = 3` | Carries one of a kind (`null`: nothing). A number under them |
 | `c.g.b[id]` | Somebody by their id. **Undefined when they have left** |
 
-`field.sound(c, 'pop')`, `field.burst(c, o, '#ffd23f')` for flying bits, and `field.float(c, o, '+1')` for a number that floats up.
+`field.countdown(c, secs)` in every step warns with a large 3, 2, 1 before something happens. `field.backdrop(c, 'lava')` changes the background. `field.sound(c, 'pop')`, `field.burst(c, o, '#ffd23f')` for flying bits, and `field.float(c, o, '+1')` for a number that floats up.
 
 **Pictures:** apple banana cake sandwich pizzaSlice iceCream cookie cheese egg coin star heart gem gift balloon key ball snowball basket, duck fish shark mouse bee spider frog cat dog chicken, bomb ghost monster fire rock mud cactus stop, tree flower cloud car rocket, crown hat hand bale scarecrow. And the players' icons, white on a `color`: bunny bear paw owl robot alien skull ufo moon sun bolt flame leaf pizza cone note.
 **Sounds:** pop ding boom zap tick crunch whistle quack sad, boing splat honk raspberry spring bonk slideDown slideUp whistleFall, giggle laugh cluck splash thud bump hop toot hooray, and `silly` for a random one.
@@ -366,7 +367,7 @@ module.exports = ({ rounds, arena, say, award }) => {
 - **Somebody does nothing at all.** `over(c)` must not be the only end: `secs` always is one.
 - `c.now` goes on during a pause. Use `c.g.t` on a field, `played(c)` elsewhere.
 - Whole numbers for points: `Math.round`.
-- These names in `c.g` are taken by the room: `uid waiting ids phase deadline began banks draft breather ending noClock held asked purse side shop pairs betNews practice few fx`; by `rounds`: `n total step secs gain`; by a field: `t b o due made happened`.
+- These names in `c.g` are taken by the room: `uid waiting ids phase deadline began banks draft breather ending noClock held asked purse side shop pairs betNews practice few fx`; by `rounds`: `n total step secs gain`; by a field: `t b o due made happened back left`.
 - `begin(c)` runs for every round. What has to last the whole game: `c.g.x = c.g.x || ...`.
 - `...field.parts` comes after `...rounds()`, and your own `input` or `action` after both.
 - A field shows 70 things at most. `every()` with a limit is better: `field.things(c, 'x').length < 12`.
