@@ -33,7 +33,7 @@ module.exports = ({ rounds, arena, say, allDone, award, choices, picked, played,
     'An idea: {what}': ['Halimbawa: {what}', '比如：{what}'],
     'You drove this one. Give it a hat, or something silly!': ['Ito ang minaneho mo. Lagyan ng sumbrero o kahit anong kalokohan!', '刚才你开的是它。给它戴顶帽子，或者来点搞笑的！'], // prettier-ignore
     'Your own one: give it a hat, or something silly!': ['Sarili mong drawing: lagyan ng sumbrero o kahit anong kalokohan!', '这是你自己的画：给它戴顶帽子，或者来点搞笑的！'], // prettier-ignore
-    'Round 2: dress up the one you drove!': ['Round 2: bihisan ang minaneho ninyo!', '第2轮：给你们刚才开的那只打扮一下！'],
+    'Round 2: dress up the one you drove!': ['Round 2: bihisan ang minaneho ninyo!', '第 2 轮：给你们刚才开的那只打扮一下！'],
     'It’s alive! Make it hop': ['Buhay na! Patalunin mo', '它活了！让它跳一跳'],
     'Which one are you? Look at your phone. Shh!': ['Sino ka diyan? Tingin sa phone. Shh!', '你是哪一只？看手机。嘘！'],
     'You drive this. It’s {name}’s.': ['Ito ang imamaneho mo. Drawing ni {name}.', '你开这只。它是{name}画的。'],
@@ -41,26 +41,26 @@ module.exports = ({ rounds, arena, say, allDone, award, choices, picked, played,
     'The name is who DREW it. Who drives it? Shh!': ['Pangalan ng NAG-DRAWING. Sino ang driver?', '名字是画它的人。谁在开？嘘！'],
     'A hug! Was that their own drawing? Hmm…': ['Yakap! Sariling drawing kaya niya ’yon? Hmm…', '抱了一下！那是自己的画吗？嗯……'],
     'Got it!': ['Gets ko!', '明白！'],
-    'Eat! And secretly hug your OWN drawing': ['Kain na! Yakapin nang palihim ang SA INYO', '快吃！再偷偷抱抱自己的画'],
+    'Eat! And secretly hug your OWN drawing': ['Kain na! Yakapin nang palihim ang SARILING drawing', '快吃！再偷偷抱抱自己的画'],
     'You drive {name}’s. Hug YOURS: push against it!': ['Kay {name} ang minamaneho mo. Yakapin ang SA IYO: itulak!', '你开的是{name}的画。去抱你自己的：顶住它！'], // prettier-ignore
     'Who drove your drawing?': ['Sino ang nagmaneho ng drawing mo?', '谁开了你的画？'],
-    'Somebody hugs their own drawing. Yours hugged {a}’s and {b}’s.': ['May yumayakap sa sarili niyang drawing. Niyakap ng sa iyo ang kay {a} at kay {b}.', '有人会抱自己的画。你的画抱过{a}和{b}的画。'], // prettier-ignore
-    'Somebody hugs their own drawing. Yours hugged {a}’s.': ['May yumayakap sa sarili niyang drawing. Niyakap ng sa iyo ang kay {a}.', '有人会抱自己的画。你的画抱过{a}的画。'], // prettier-ignore
-    'Yours hugged nobody. Just guess!': ['Walang niyakap ang sa iyo. Hulaan mo na lang!', '你的画谁也没抱。随便猜吧！'],
-    'Who drove yours? Everybody hugs their OWN!': ['Sino’ng driver? SARILING drawing ang yakap!', '谁开了你的画？大家都爱抱自己的！'], // prettier-ignore
+    'Somebody hugs their own drawing. Yours hugged {a}’s and {b}’s.': ['May yumayakap sa sarili niyang drawing. Niyakap ng drawing mo ang kay {a} at kay {b}.', '有人会抱自己的画。你的画抱过{a}和{b}的画。'], // prettier-ignore
+    'Somebody hugs their own drawing. Yours hugged {a}’s.': ['May yumayakap sa sarili niyang drawing. Niyakap ng drawing mo ang kay {a}.', '有人会抱自己的画。你的画抱过{a}的画。'], // prettier-ignore
+    'Yours hugged nobody. Just guess!': ['Walang niyakap ang drawing mo. Hulaan mo na lang!', '你的画谁也没抱。随便猜吧！'],
+    'Who drove yours? Everybody hugs their OWN!': ['Sino’ng driver? Yakap nila ang SARILING drawing!', '谁开了你的画？大家都爱抱自己的！'], // prettier-ignore
     'You said {name}. We’ll see!': ['Sabi mo si {name}. Tingnan natin!', '你猜是{name}。等着瞧！'],
     'And the drivers were…': ['At ang mga driver ay…', '司机原来是……'],
     'Who was it? Make yours hop': ['Sino kaya? Patalunin ang sa iyo', '到底是谁？让你的画跳一跳'],
-    'It was {name}! You knew it': ['Si {name}! Alam mo na', '是{name}！你猜对了'],
+    'It was {name}! You knew it': ['Si {name}! Tama ang hula mo', '是{name}！你猜对了'],
     'It was {name}! Did you see that coming?': ['Si {name} pala! Inasahan mo ba ’yon?', '原来是{name}！没想到吧？'],
     'You’re in with the next round. Tap for fun!': ['Kasali ka sa susunod na round. Tap lang muna!', '下一轮你就能玩了。先点着玩！'],
     'You’re a guest: eat!': ['Bisita ka: kain na!', '你是客人：快吃！'],
     'Nobody guessed their driver!': ['Walang nakahula ng driver nila!', '谁也没猜中自己的司机！'],
     'Guessed right: {names}': ['Tama ang hula: {names}', '猜对了：{names}'],
-    '{n} of {all} guessed their driver': ['{n} sa {all} ang nakahula ng driver nila', '{all}人里有{n}人猜中了司机'],
-    'Best driver: {name} (bites: {bites}, hugs: {hugs})': ['Pinakamagaling na driver: {name} (kagat: {bites}, yakap: {hugs})', '最佳司机：{name}，吃了{bites}口，抱了{hugs}次'], // prettier-ignore
-    'You drove {name}’s, and nobody knew!': ['Ikaw ang driver ng kay {name}, at walang nakaalam!', '你开了{name}的画，没人发现！'],
-    'You drove {name}’s, and got caught!': ['Ikaw ang driver ng kay {name}, at nahuli ka!', '你开了{name}的画，被抓到了！'],
+    '{n} of {all} guessed their driver': ['{n} sa {all} ang nakahula ng driver nila', '{all} 人里有 {n} 人猜中了司机'],
+    'Best driver: {name} (bites: {bites}, hugs: {hugs})': ['Pinakamagaling na driver: {name} (kagat: {bites}, yakap: {hugs})', '最佳司机：{name}，吃了 {bites} 口，抱了 {hugs} 次'], // prettier-ignore
+    'You drove {name}’s, and nobody knew!': ['Ikaw ang driver ng drawing ni {name}, at walang nakaalam!', '你开了{name}的画，没人发现！'],
+    'You drove {name}’s, and got caught!': ['Ikaw ang driver ng drawing ni {name}, at nahuli ka!', '你开了{name}的画，被抓到了！'],
     'eating +{n}': ['pagkain +{n}', '吃东西 +{n}'],
     'your drawing ate +{n}': ['kumain ang drawing mo +{n}', '你的画吃了 +{n}'],
     'hugs +{n}': ['yakap +{n}', '抱抱 +{n}'],
@@ -71,7 +71,7 @@ module.exports = ({ rounds, arena, say, allDone, award, choices, picked, played,
     'a chicken with muscles': ['manok na may muscles', '有肌肉的鸡'],
     'a very, very long dog': ['asong sobrang haba', '特别特别长的狗'],
     'a fish with legs': ['isdang may paa', '长了腿的鱼'],
-    'a sleepy monster': ['antok na monster', '犯困的怪兽'],
+    'a sleepy monster': ['inaantok na monster', '犯困的怪兽'],
     'a carabao with sunglasses': ['kalabaw na naka-shades', '戴墨镜的水牛'],
     'a banana with feet': ['saging na may paa', '长脚的香蕉'],
     'an angry egg': ['galit na itlog', '生气的鸡蛋'],
@@ -82,13 +82,13 @@ module.exports = ({ rounds, arena, say, allDone, award, choices, picked, played,
     'a tractor with a face': ['traktora na may mukha', '有脸的拖拉机'],
     'a house that runs away': ['bahay na tumatakas', '会逃跑的房子'],
     'a cactus that wants a hug': ['cactus na gustong magpayakap', '想要抱抱的仙人掌'],
-    'a ghost with a big belly': ['multong malaki ang tiyan', '大肚子的鬼'],
+    'a ghost with a big belly': ['multong malaki ang tiyan', '肚子圆滚滚的鬼'],
     // The rules screen
     'Your drawing runs, and somebody else drives': ['Tatakbo ang drawing mo, iba ang driver', '你的画会跑，开它的是别人'],
     'Draw something that can walk.': ['Mag-drawing ng nakakalakad.', '画一个会走路的东西。'],
-    'Somebody else secretly drives it. You drive another one.': ['Iba ang palihim na magmamaneho nito. Iba rin ang sa iyo.', '别人偷偷开它。你开另一只。'],
+    'Somebody else secretly drives it. You drive another one.': ['Iba ang palihim na magmamaneho nito. Iba rin ang imamaneho mo.', '别人偷偷开它。你开另一只。'],
     'Push against your OWN drawing: a hug! But don’t get caught!': ['Itulak ang SARILI mong drawing: yakap ’yon! Pero huwag kang pahuhuli!', '顶住你自己的画：就是抱抱！但别被发现！'], // prettier-ignore
-    'a hug with your own drawing, 3 times at most': ['bawat yakap sa sarili mong drawing, hanggang 3', '抱一次自己的画，最多3次'],
+    'a hug with your own drawing, 3 times at most': ['bawat yakap sa sarili mong drawing, hanggang 3', '抱一次自己的画，最多 3 次'],
     'you guess your driver, or nobody guesses you': ['nahulaan mo ang driver mo, o hindi ka nahulaan', '猜中你的司机，或没人猜中你'],
   };
   const TAG = '##drive';
