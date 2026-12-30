@@ -264,11 +264,24 @@ browserTest(
     assert(Math.abs(all1.w - now.width) < 2 && Math.abs(all1.h - now.height) < 2, JSON.stringify(all1));
     await arrived();
     await shot(p, 'battle-nomap');
-    const first = await which(),
-      count = (await acts()).length;
+    const first = await which();
+    // Nothing there: how to do it. One of our own there: that one, and nothing else. A flick is a flick, wherever it starts.
+    const spot = (await p.evaluate(() => sheetForm.view())), // prettier-ignore
+      others = INK.filter(t => t[1] === 0 && t[2] !== first),
+      sent = (await acts()).length;
+    await tap(...(await close(spot.x, spot.y + 250)));
+    assert(/^Longer/.test(await line()), await line());
+    await tap(...(await close(others[0][3], others[0][4])));
+    assert.equal(await which(), others[0][2]);
+    await flick(...(await close(others[0][3], others[0][4])), 100, 40);
+    assert.equal((await acts()).length, sent + 1, 'a flick got lost: ' + (await line()));
+    assert.equal((await acts()).at(-1).dash.m, others[0][2]);
+    await arrived();
     await show({ k: 7, e: 2, turn: 1 }, { map: false });
+    const before7 = await which(),
+      count = (await acts()).length;
     await tap(...(await arrow(1)));
-    assert.notEqual(await which(), first);
+    assert.notEqual(await which(), before7);
     await flick(cx, cy, 100, 40);
     assert.equal((await acts()).length, count, 'out of turn');
     // To draw and to place, all of it is there. A base shows about where everybody goes.
