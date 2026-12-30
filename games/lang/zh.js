@@ -828,4 +828,11 @@ module.exports = {
   'Bump their elbow': '碰一下别人的胳膊肘',
   '{name} bumped {who}’s elbow!': '{name}碰了{who}的胳膊肘！',
   'Somebody bumped your elbow! Your next shot will wobble.': '有人碰了你的胳膊肘！你下一次开火会歪。',
+  'Coffee Royale': 'Coffee Royale',
+  'No coffee': '不要咖啡',
+  'Every {n} rounds': '每 {n} 轮',
+  'Every round': '每轮',
+  'The last army standing wins.': '最后剩下的队伍获胜。',
+  'Nobody hits anything! {n} more rounds, and the most pieces win': '一直没人打中！再过 {n} 轮，小兵最多的获胜',
+  'Last round! Then the most pieces win': '最后一轮！然后小兵最多的获胜',
 };

@@ -28,16 +28,22 @@ const R = 28, // a piece
   DRAW = 50, // seconds
   PLACE = [12, 6, 4], // the first time, after they let one pass without touching their phone, after two or more
   TURN = [25, 10, 6], // the same
-  CALM = 5, // rounds before the coffee, or two more than the pieces in an army if that's more
-  SPILL = 85, // how much further it comes each round
+  CALM = 5, // rounds before the first coffee, or two more than the pieces in an army if that's more, or as many as between spills
+  SPILL = 85, // how much further it comes when it does so every round. A rarer spill is a bigger one, or battles would take forever
+  LULL = 6, // without coffee: after this many rounds in a row in which nobody lost a piece, the most pieces win
+  WARNED = 2, // and it's said this many rounds before
   LATE = 3, // the last round somebody new can still bring an army
   DOODLES = 5,
   POINTS = { hit: 250, box: 100, outlast: 200, win: 750 };
 const OPTIONS = {
     pieces: Object.fromEntries([2, 3, 4, 5].map(n => [n, { label: String(n) }])),
+    coffee: { on: { label: say('Coffee Royale') }, off: { label: say('No coffee') } },
+    every: Object.fromEntries(
+      [1, 2, 3, 5].map(n => [n, { label: n > 1 ? say('Every {n} rounds', { n }) : say('Every round') }])
+    ),
     shapes: { 1: { label: say('1 shape each') }, 2: { label: say('2 shapes each') } },
   },
-  DEFAULTS = { pieces: '3', shapes: '1' };
+  DEFAULTS = { pieces: '3', shapes: '1', coffee: 'on', every: '1' };
 exports.name = 'Paper Army';
 exports.min = 2;
 exports.color = '#3d6b8f';
@@ -48,7 +54,17 @@ exports.rules = [
   say('Flick your phone like a pen. Through a piece: poof! Only its edge: boxed in, so it can’t move.'),
   say('The last army standing wins. Don’t wait too long, or the coffee gets you.'),
 ];
-const calm = g => Math.max(CALM, g.size + 2);
+// The coffee is only in the rules when there is some.
+exports.rulesNow = c =>
+  c.g.opt && c.g.opt.coffee === 'off'
+    ? [...exports.rules.slice(0, 3), say('The last army standing wins.')]
+    : exports.rules;
+const royale = g => g.opt.coffee !== 'off',
+  every = g => +g.opt.every || 1,
+  calm = g => Math.max(CALM, g.size + 2, every(g)),
+  // Does coffee come at the start of this round?
+  spillsAt = (g, round) => royale(g) && round > calm(g) && (round - calm(g) - 1) % every(g) === 0,
+  spillOf = g => Math.round(SPILL * (1 + (every(g) - 1) * 0.35));
 const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(Math.random() * 6.283);
 
 exports.start = c => setup.open(c, 'battle', OPTIONS, DEFAULTS);
@@ -85,6 +101,7 @@ function begin(c) {
     turns: [],
     t: null,
     coffee: 0,
+    lull: 0, // rounds in a row in which nobody has lost a piece
     winners: null,
     said: null,
     owed: [],
@@ -264,7 +281,11 @@ function newRound(c) {
   if (!g.round) g.idle = {}; // the first turn is new to everybody
   g.round++;
   g.at = -1;
-  if (g.round > calm(g) && spill(c)) return true;
+  if (spillsAt(g, g.round)) {
+    spill(c);
+    return true;
+  }
+  if (!royale(g) && g.round > 1 && lulled(c)) return true;
   g.at = 0;
   return false;
 }
@@ -272,15 +293,12 @@ function newRound(c) {
 function spill(c) {
   const g = c.g,
     from = g.coffee;
-  g.coffee += SPILL;
+  g.coffee += spillOf(g);
   g.ink.push(['t', -1, from, g.coffee]);
   const wet = g.men.filter(m => m.s < 2 && Math.min(m.x, m.y, W - m.x, H - m.y) < g.coffee),
     had = Object.fromEntries(armies(g).map(id => [id, men(g, id).length]));
   g.said = wet.length ? say('The coffee got some!') : say('The coffee is spreading!');
-  if (!wet.length) {
-    look(c, 1.6);
-    return true;
-  }
+  if (!wet.length) return look(c, 1.6);
   wet.forEach(m => poof(c, m));
   if (!armies(g).length) {
     // All at once: whoever had the most left.
@@ -290,6 +308,25 @@ function spill(c) {
       Object.keys(had).filter(id => had[id] === top)
     );
   } else look(c, 2.8);
+}
+// Without coffee: when nobody gets anybody any more, it's over. Everybody hears so in time. Returns whether there's something to say.
+function lulled(c) {
+  const g = c.g,
+    left = LULL - ++g.lull;
+  if (left > WARNED) return false;
+  if (left > 0) {
+    g.said =
+      left > 1
+        ? say('Nobody hits anything! {n} more rounds, and the most pieces win', { n: left })
+        : say('Last round! Then the most pieces win');
+    look(c, 3.5);
+    return true;
+  }
+  const most = Math.max(...armies(g).map(id => men(g, id).length));
+  over(
+    c,
+    armies(g).filter(id => men(g, id).length === most)
+  );
   return true;
 }
 // Points are given with the next tick: a tap by itself never changes a score (see test/points.js).
@@ -301,6 +338,7 @@ function poof(c, m, by) {
   const g = c.g,
     id = g.who[m.w];
   m.s = 2;
+  g.lull = -1; // this round doesn't count
   g.ink.push(['x', m.w, g.men.indexOf(m)]);
   if (by) owe(g, by, POINTS.hit);
   if (men(g, id).length) return;
@@ -552,7 +590,7 @@ function sheetFor(c, p) {
       who: g.who.map(x => who(c.byId(x))),
       do: g.phase,
       turn: id ? g.who.indexOf(id) : -1,
-      coffee: g.round >= calm(g) ? [g.coffee, g.coffee + SPILL] : [0, 0],
+      coffee: [g.coffee, spillsAt(g, g.round + 1) ? g.coffee + spillOf(g) : g.coffee], // and where it comes next round
       said: g.said,
       round: g.round,
       won: g.winners ? g.winners.map(x => g.who.indexOf(x)) : null,
@@ -570,7 +608,13 @@ function sheetFor(c, p) {
     gain: g.gain[p.id] || 0,
   };
 }
-const described = opt => say.join('  ·  ', say('{n} pieces each', { n: opt.pieces }), OPTIONS.shapes[opt.shapes].label);
+const described = opt =>
+  say.join(
+    '  ·  ',
+    say('{n} pieces each', { n: opt.pieces }),
+    OPTIONS.shapes[opt.shapes].label,
+    OPTIONS.coffee[opt.coffee].label
+  );
 exports.tv = c => {
   const g = c.g;
   if (g.phase === 'setup') return { kicker: exports.name, title: described(g.opt), note: setup.choosing(c) };
@@ -596,10 +640,10 @@ exports.phone = (c, p) => {
       ? { title: exports.name, note: say('The host is choosing the armies') }
       : {
           title: say('How many pieces each?'),
-          picks: setup.picks(c, OPTIONS),
+          picks: setup.picks(c, OPTIONS).filter(x => x.key !== 'every' || royale(g)),
           note: say('With many players everybody gets fewer.'),
           buttons: [setup.go()],
         };
   return { paper: sizes, sheet: sheetFor(c, p) };
 };
-exports._ = { R, DASH, DASHES, SHOT, FLICK, calm, SPILL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere }; // prettier-ignore
+exports._ = { R, DASH, DASHES, SHOT, FLICK, calm, spillsAt, LULL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere }; // prettier-ignore

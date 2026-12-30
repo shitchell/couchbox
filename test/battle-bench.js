@@ -40,10 +40,15 @@ thumb.read = (track, up) => page.readFlick(track, up);
 function world(n, opt = {}) {
   let now = 0;
   const ps = Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'N' + i, color: '#112233', icon: 'cat', score: 0 })), // prettier-ignore
-    g = { ids: ps.map(p => p.id), phase: 'intro', deadline: 0, opt: { pieces: '3', shapes: '1', ...opt } },
+    g = {
+      ids: ps.map(p => p.id),
+      phase: 'intro',
+      deadline: 0,
+      opt: { pieces: '3', shapes: '1', coffee: 'on', every: '1', ...opt },
+    },
     w = { ps, g, over: false };
   w.c = {
-    S: {},
+    S: { prefs: {} },
     g,
     get now() {
       return now;

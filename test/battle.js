@@ -298,17 +298,80 @@ for (const [first, then] of [
   next('p0');
   assert.equal(secs(), 10, 'that was the first again');
 }
-// ---- nobody does anything: the coffee ends it
-for (const n of [2, 5]) {
-  const w = world(n, { pieces: '5' });
+// ---- nobody does anything: it ends all the same, in every mode, and with a warning
+for (const [n, opt] of [
+  [2, {}],
+  [5, {}],
+  [2, { every: '2' }],
+  [3, { every: '3' }],
+  [2, { every: '5' }],
+  [2, { coffee: 'off' }],
+  [5, { coffee: 'off' }],
+]) {
+  // prettier-ignore
+  const w = world(n, { pieces: '5', ...opt }),
+    { g, c } = w,
+    came = [],
+    said = new Set();
+  let wet = 0,
+    warned = 0;
   for (let i = 0; !w.over; i++) {
-    assert(i < 30000, 'it never ends');
+    assert(i < 40000, 'it never ends');
     w.wait();
+    if (!g.who) continue;
+    const { coffee, said: s } = english(G.phone(c, w.ps[0])).sheet;
+    if (g.phase === 'look' && s) said.add(s);
+    if (coffee[0] > wet) {
+      assert.equal(warned, coffee[0], 'coffee without a warning');
+      wet = coffee[0];
+      came.push(g.round);
+    }
+    warned = coffee[1];
   }
-  assert(w.g.winners.length && w.g.coffee > 0);
+  assert(g.winners.length);
   const top = Math.max(...w.ps.map(p => p.score));
-  assert(w.g.winners.every(id => w.c.byId(id).score === top) && top > 0);
-  console.log(n + ' sleepers: over after', w.g.round, 'rounds and', Math.round(w.secs() / 60), 'minutes');
+  assert(g.winners.every(id => c.byId(id).score === top) && top > 0);
+  if (opt.coffee === 'off') {
+    assert(!came.length && !g.coffee);
+    assert.deepEqual([...said].filter(s => /most pieces win/.test(s)).length, 2, [...said].join());
+    assert.equal(g.winners.length, n, 'nobody did anything, so nobody is better');
+  } else {
+    const every = +(opt.every || 1);
+    assert(came[0] > 5 && came.every((r, i) => !i || r - came[i - 1] === every), came.join());
+  }
+  console.log(n + ' sleepers ' + JSON.stringify(opt) + ': over after', g.round, 'rounds and', Math.round(w.secs() / 60), 'minutes'); // prettier-ignore
+}
+{
+  // Without coffee: a hit starts the count again, and the most pieces win.
+  const w = stage([[[300, 200], [300, 700]], [[600, 700], [1200, 450]]]), // prettier-ignore
+    { g } = w,
+    rounds = n => {
+      const to = g.round + n;
+      while (g.round < to && !w.over && g.phase !== 'reveal') w.wait(1000);
+    };
+  g.opt.coffee = 'off';
+  rounds(4);
+  assert(g.lull > 2);
+  while (g.phase !== 'turn' || g.t.id !== 'p0') w.wait();
+  w.straight(0, FLICK[1], 1);
+  assert.equal(g.men[2].s, 2);
+  rounds(1);
+  assert.equal(g.lull, 0);
+  rounds(9);
+  assert.deepEqual(g.winners, ['p0']);
+}
+{
+  // The rounds between spills are only asked about when there are any.
+  const w = world(2),
+    { g, c } = w,
+    [ann] = w.ps,
+    keys = () => G.phone(c, ann).picks.map(x => x.key);
+  c.lead = ann;
+  g.phase = 'setup';
+  assert(keys().includes('every'));
+  G.action(c, ann, { set: 'coffee', v: 'off' });
+  assert(!keys().includes('every') && keys().includes('coffee'));
+  assert(!JSON.stringify(G.rulesNow(c)).includes('coffee'));
 }
 // ---- whole battles: the last army standing has the most points, everything is plain data, and it stays small
 for (const [n, opt] of [

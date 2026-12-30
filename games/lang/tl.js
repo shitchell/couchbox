@@ -871,4 +871,12 @@ module.exports = {
   'Bump their elbow': 'Sikuhin ang iba',
   '{name} bumped {who}’s elbow!': 'Siniko ni {name} si {who}!',
   'Somebody bumped your elbow! Your next shot will wobble.': 'May sumiko sa ’yo! Pasuray-suray ang susunod mong tira.',
+  'Coffee Royale': 'Coffee Royale',
+  'No coffee': 'Walang kape',
+  'Every {n} rounds': 'Kada {n} round',
+  'Every round': 'Kada round',
+  'The last army standing wins.': 'Panalo ang huling army na nakatayo.',
+  'Nobody hits anything! {n} more rounds, and the most pieces win':
+    'Walang tumatama! {n} round na lang, panalo ang may pinakamaraming piece',
+  'Last round! Then the most pieces win': 'Last round na! Panalo ang may pinakamaraming piece',
 };
