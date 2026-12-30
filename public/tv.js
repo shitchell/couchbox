@@ -387,12 +387,24 @@ function fitMenu(b) {
     while (!deal(b, ++rows));
   }
   if (rows < b.cards.length / COLUMNS) shrink(ok ? SMALLEST : 0.3);
-  // Voters by name if there's room, or only their icons, large or small.
+  // Voters by name if there's room, or only their icons, as large as fit.
   [].forEach.call(b.grid.querySelectorAll('.votes'), function (e) {
-    ['votes', 'votes crowd', 'votes crowd small'].some(function (look) {
-      e.className = look;
-      return e.scrollHeight <= e.clientHeight && e.scrollWidth <= e.clientWidth;
-    });
+    var size = 2.9; // rem: as tall as a name in its pill
+    e.className = 'votes';
+    if (holds(e)) return;
+    e.className = 'votes crowd';
+    do {
+      e.style.fontSize = size + 'rem';
+      size -= 0.1;
+    } while (size > 0.9 && !holds(e));
+  });
+}
+// Is everything in it inside it? scrollHeight is in whole pixels: too coarse for a small window.
+function holds(e) {
+  var box = e.getBoundingClientRect();
+  return [].every.call(e.children, function (c) {
+    var r = c.getBoundingClientRect();
+    return r.right < box.right + 0.1 && r.bottom < box.bottom + 0.1;
   });
 }
 

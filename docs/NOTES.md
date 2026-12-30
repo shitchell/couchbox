@@ -104,6 +104,8 @@ It only costs its own room that game, whatever it does. `test/broken.js` has one
 - **The TV on top** (Settings, This phone) is `/tv?c=CODE&peek` in an iframe. On the server it's a TV with `peek: true`, and `counts` in `room.js` leaves it out: a room with only a peek has no TV, falls asleep and goes
   out of memory. It has the phone's localStorage, so a peek never writes there. A proxy that sends `X-Frame-Options: DENY` breaks it; `SAMEORIGIN` is fine.
 - `test/bar-fits.js` measures every screen of every game in six sizes, with and without the TV on top.
+- **Every sheet is in the middle of what can be seen** (`centerSheet` in `play-fit.js`): between the top or the TV, and the bar or the keyboard. A tall one starts at the top and scrolls. One that grows while
+  it's open stays where it is if it can, as somebody may be tapping on it. `test/modal-center.js` measures it.
 
 ## When children play
 

@@ -75,13 +75,34 @@ function measure() {
   sizeMenu();
   if (refit) refit();
 }
-// Where the keyboard lies over the page, a sheet ends above it.
+// Where the keyboard lies over the page, a sheet ends above it. And where that moved the page up, it starts at what can be seen.
 function fitSheet() {
   var v = window.visualViewport,
-    under = typing && v && v.scale < 1.01 ? window.innerHeight - v.offsetTop - v.height : 0;
-  $('modal').style.bottom = under > 1 ? under + 'px' : '';
+    over = typing && v && v.scale < 1.01,
+    under = over ? window.innerHeight - v.offsetTop - v.height : 0,
+    box = $('modal');
+  box.style.bottom = under > 1 ? under + 'px' : '';
+  box.style.top = '';
+  if (over && v.offsetTop > parseFloat(getComputedStyle(box).top)) box.style.top = v.offsetTop + 'px';
   // On its side, or with the TV on top: a long list needs the room more than its title does.
-  $('modal').classList.toggle('low', typing || $('modal').clientHeight < 460);
+  box.classList.toggle('low', typing || box.clientHeight < 460);
+  centerSheet(box);
+}
+// Every sheet is in the middle of what can be seen of the page: between the TV on top, or the top of the screen, and the bar or the
+// keyboard. One that's too tall starts at the top and scrolls. When it grows or shrinks while it's open it stays where it is, if it
+// can, as somebody may be tapping on it.
+var sheetTop = null, // how far down it begins. null: it was just opened (openModal)
+  sheetRoom = 0;
+function centerSheet(box) {
+  var sheet = box.firstChild,
+    css = getComputedStyle(box),
+    room = box.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom),
+    spare;
+  if (!sheet) return;
+  spare = Math.max(0, room - sheet.offsetHeight);
+  if (sheetTop === null || room !== sheetRoom) sheetTop = spare / 2;
+  sheetRoom = room;
+  sheet.style.marginTop = Math.min(sheetTop, spare) + 'px';
 }
 // Once everything has loaded: play.js calls it.
 function watchScreen() {
