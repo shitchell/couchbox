@@ -49,6 +49,7 @@ function updateModal(view) {
 }
 function drawModal() {
   var focused = focusedAt(),
+    top = $('modal').scrollTop,
     box = clear($('modal')),
     content = modal && modal(modalView),
     sheet;
@@ -84,6 +85,7 @@ function drawModal() {
   put(box, sheet);
   fitSheet();
   if (focused >= 0 && box.querySelectorAll(CAN)[focused]) box.querySelectorAll(CAN)[focused].focus();
+  box.scrollTop = top; // the focus may be on a button that was tapped long ago, and the browser goes there
   return content;
 }
 // After a sheet closed by itself: a tap that was meant for it mustn't land on what's below.
