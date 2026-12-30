@@ -79,7 +79,7 @@ browserTest(
     await menu(kid, 'Settings');
     const closed = kid.locator('.dropdown');
     assert.equal(await closed.getAttribute('aria-label'), 'Where I’m from: United States (a guess)');
-    assert((await closed.boundingBox()).height < 60);
+    assert((await closed.boundingBox()).height < 80);
     await closed.tap();
     await kid.waitForSelector('.tick');
     assert.deepEqual(await spills(kid), []);

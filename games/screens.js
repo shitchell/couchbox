@@ -8,7 +8,7 @@ const menu = require('./menu'),
   people = require('./people'),
   bots = require('./bots'),
   { mine } = require('./settings'),
-  { forms } = require('./options'),
+  options = require('./options'),
   short = c => c.url.replace(/^https?:\/\//, ''),
   // Why a game ended early.
   tooFew = ({ g }) =>
@@ -138,9 +138,11 @@ exports.phone = (c, p, broken) => {
         : null,
     },
   };
+  const room = isHost ? options.settings(c) : null;
   v.settings = {
     mine: mine(c, p),
-    room: isHost ? forms(c, 'room').map(({ key, ...form }) => ({ id: key, ...form })) : null,
+    room: room ? room.forms : null,
+    sections: room ? room.sections : null, // of what's in room
     people: isHost ? people.list(c) : null,
     bots: isHost ? bots.show(c) : null,
   };

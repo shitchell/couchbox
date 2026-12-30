@@ -110,7 +110,15 @@ function room(game, file = {}, id = code()) {
   x.set('coffee', true);
   assert.equal(x.keys(), 'coffee,spill,taste,extras', 'at once');
   assert.equal(x.opt().spill, 3, 'a phone changed what it couldn’t see');
-  assert.deepEqual(x.pick('spill'), { key: 'spill', type: 'number', value: '3 rounds', less: true, more: true });
+  assert.deepEqual(x.pick('spill'), {
+    key: 'spill',
+    under: true, // the coffee
+    type: 'number',
+    value: '3 rounds',
+    text: '3 rounds',
+    less: true,
+    more: true,
+  });
   // The + of a phone, three quick taps, and it stops at the end
   for (let i = 0; i < 3; i++) x.set('spill', { by: 1 });
   assert.deepEqual([x.opt().spill, x.pick('spill').more], [9, false]);
@@ -484,5 +492,48 @@ assert(!logs.some(l => l.includes('!!')), logs.join('\n'));
   assert.equal(form().text, 'All of them');
   x.ann.say({ t: 'set', id: 'horns', value: false });
   assert.equal(ask(x.ann).list.length, 12, 'one that isn’t possible now');
+}
+
+// ---- Settings: which section, what isn't as usual, and back again
+{
+  const { known } = options,
+    x = room('snake', { room: { horns: { default: false } }, rules: [{ when: 'room.kids', default: { 'room.powerups': false } }] }),
+    item = id => x.setting(id),
+    usual = () => x.ann.view.settings.room.filter(o => o.usual !== undefined).map(o => o.id + ' ' + english(o.usual)).join(); // prettier-ignore
+  const set = (id, value) => x.ann.say({ t: 'set', id, value });
+  for (const [id, def] of Object.entries(known.room))
+    assert(
+      parts.settings.SECTIONS.some(s => s.id === def.section),
+      id + ' has no section'
+    );
+  assert.equal(usual(), '');
+  set('horns', false);
+  assert.equal(usual(), '', 'the same as this server’s own default');
+  set('horns', true);
+  set('spend', 'game');
+  assert.equal(usual(), 'spend All your points,horns Off');
+  set('powerups', true);
+  assert.equal(usual(), 'spend All your points,horns Off');
+  set('kids', true);
+  assert.equal(usual(), 'kids Off,powerups Off,spend All your points,horns Off', 'a rule’s default is the usual one');
+  x.bob.say({ t: 'unset', section: 'bets' });
+  for (const junk of [{}, { section: 'x' }, { section: null, id: '__proto__' }, { id: ['spend'] }])
+    x.ann.say({ t: 'unset', ...junk });
+  assert.equal(x.r.state().settings.spend, 'game', 'nobody asked for that');
+  x.ann.say({ t: 'unset', section: 'bets' });
+  assert.equal(usual(), 'kids Off,powerups Off,horns Off');
+  x.ann.say({ t: 'unset', id: 'kids' });
+  assert.equal(usual(), 'horns Off');
+  // One from elsewhere, such as a pack: where it says, or at the end. A section without anything isn't there.
+  const sections = () => x.ann.view.settings.sections.map(s => s.id).join();
+  assert.equal(sections(), 'people,bets,tricks,tv,bots');
+  known.room.zoo = { type: 'switch', label: say('Horns'), section: 'packs' };
+  known.room.odd = { type: 'switch', label: say('Horns'), section: 'nowhere' };
+  x.ann.say({ t: 'unset' });
+  x.r.wait && x.r.wait();
+  assert.equal(sections(), 'people,packs,bets,tricks,tv,bots,other');
+  assert.equal(item('odd').section, 'other');
+  delete known.room.zoo;
+  delete known.room.odd;
 }
 console.log('PASS');

@@ -1260,6 +1260,88 @@ html.tvtop:not(.typing) #modal {
   margin-top: var(--phone-space-2);
   margin-bottom: 0;
 }
+/* Settings, in sections that open and close (play-settings.js) */
+.section {
+  margin-bottom: var(--phone-space-3);
+  border-radius: var(--phone-radius);
+  background: var(--raised);
+}
+.section h3 {
+  font-size: inherit;
+}
+.head {
+  position: relative;
+  margin: 0;
+  padding: var(--phone-space-4) 40px var(--phone-space-4) var(--phone-space-4); /* room for the arrow */
+  background: none;
+  color: var(--text);
+  text-align: left;
+}
+.head small {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.head .changed {
+  color: var(--accent);
+  font-weight: bold;
+}
+.head::after,
+.dropdown::after {
+  content: '';
+  position: absolute;
+  right: var(--phone-space-5);
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -8px; /* the middle of the turned square */
+  border: solid currentColor;
+  border-width: 0 var(--phone-line) var(--phone-line) 0;
+  transform: rotate(45deg);
+}
+.section.open .head::after {
+  margin-top: -3px; /* and of the one that points up */
+  transform: rotate(-135deg);
+}
+.section.open {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--raised);
+}
+.section .body {
+  padding: 0 var(--phone-space-4) var(--phone-space-2);
+}
+.section.open .head small {
+  display: none; /* it's all there, below */
+}
+.item.under {
+  margin-left: var(--phone-space-5);
+}
+.item.changed {
+  border-left: var(--phone-line) solid var(--accent);
+  padding-left: calc(var(--phone-space-3) - var(--phone-line));
+  margin-left: calc(-1 * var(--phone-space-3)); /* so that what's in it stays in line with the others */
+  margin-bottom: var(--phone-space-4);
+}
+.item.changed.under {
+  margin-left: var(--phone-space-3);
+}
+.item > :first-child {
+  margin-bottom: var(--phone-space-2);
+}
+.item .usual {
+  margin: 0;
+  text-align: left;
+  font-size: var(--phone-text-2);
+  color: var(--accent);
+}
+.section .reset {
+  min-height: var(--phone-touch);
+  background: none;
+  color: var(--accent);
+  padding: var(--phone-space-4);
+  margin: 0;
+}
 /* A long list, closed (play-list.js): what's chosen, and an arrow down */
 .dropdown {
   position: relative;
@@ -1269,18 +1351,6 @@ html.tvtop:not(.typing) #modal {
   color: var(--page);
   padding: var(--phone-space-4) 40px var(--phone-space-4) var(--phone-space-4); /* room for the arrow */
   margin: var(--phone-space-2) 0 var(--phone-space-3);
-}
-.dropdown::after {
-  content: '';
-  position: absolute;
-  right: var(--phone-space-5);
-  top: 50%;
-  width: 9px;
-  height: 9px;
-  margin-top: -8px; /* the middle of the turned square */
-  border: solid var(--page);
-  border-width: 0 var(--phone-line) var(--phone-line) 0;
-  transform: rotate(45deg);
 }
 /* ...and open: as tall as there's room for, so that only the rows scroll */
 .sheet.long {

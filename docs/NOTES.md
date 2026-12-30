@@ -30,6 +30,7 @@ What's next: [TODO.md](TODO.md). What words mean: [GLOSSARY.md](GLOSSARY.md). Wh
 | `public/tv*.js`, `public/play*.js` | Draw whatever `screens.js` describes. `common.*`, `icons.js` and `avatars.js` are used by both |
 | `public/vars.css`, `css.js` | Shared colors and sizes, and filling them in (see Styles) |
 | `public/play-lock.js` | The child lock |
+| `public/play-settings.js`, `play-list.js`, `play-options.js` | Settings and their sections, choosing from a long list, and the form of every type of option |
 | `public/play-menu.js`, `play-fit.js`, `play-tv.js` | The menu under your name, what fits above the bar and the keyboard, and the TV on top of the page |
 | `public/fullscreen.js` | Full screen: the TV's button, the switch on phones, and going back after a reload |
 | `public/keep.js`, `public/history.js` | What the phone remembers, and working out how you've done against people |
@@ -385,7 +386,7 @@ brought and bet, so blinds go by the smallest stack too.
 
 ## Options
 
-What a game can be set to before it starts, and the room's settings. Both work the same. Why it's like this: [the design](plans/2026-12-30-options-design.md).
+What a game can be set to before it starts, and the room's settings. Both work the same. Why it's like this: [the design](plans/2026-12-30-options-design.md), and [Settings in sections](plans/2026-12-30-settings-sections-design.md).
 
 ### For whoever runs the server: `games/options.json`
 
@@ -449,6 +450,9 @@ Then `before.action(c, p, a)` and `before.tick(c)` while the phase is `setup`, a
 
 - The types are `switch`, `choice`, `many` and `number`. What each can have is at the top of `games/types.js`, and how a phone draws them in `public/play-options.js`. A setting in `games/settings.js` is the same, with an `id`.
 - **`when`**: it's only on the phone, and only counts, while that holds. **Otherwise it's `null`**, so look at what it depends on first. A value can have a `when` too.
+- **A setting of the room has a `section`**, one of `SECTIONS` in `games/settings.js`, and is listed there in that order. Without one, or with one that doesn't exist, it's under "Other". A new section is one line there, and is only on the phone when it has something in it: `packs` is waiting for the first.
+  The line that sums up a section is made from its options, with `short` as a shorter name for one (`''` for only its value). What isn't as usual comes first, in yellow. "Usual" is what it would be if nobody had chosen, so rules and `options.json` count. `{t: 'unset', section}` or `{t: 'unset', id}` goes back to that.
+- An option whose `when` is just another one (`room.horns`, `options.coffee`) is drawn as belonging to that. So what a pack can be set to goes right below its switch, with `when: 'room.<the switch>'`.
 - **A `many` with more than 12 values** is a dropdown on the phone: a button that says what's chosen, which opens a sheet with a search and checkboxes (`public/play-list.js`). It works by itself. The search looks at the label in all our languages; `also`, `likely` and `none` (`games/types.js`)
   add other words to find a value by, what belongs on top, and what it says with nothing chosen. The values aren't in the views, as a view goes out with every tap: the phone asks for them when it opens the list (`games/lists.js`).
 - `label` can be left out when the values speak for themselves.

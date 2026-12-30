@@ -793,6 +793,10 @@ module.exports = function createRoom(options) {
     set(p, m) {
       return parts.options.choose(ctx(), 'room', m.id, m.value);
     },
+    // Back to usual: a section of the settings ({section}), or one of them ({id}).
+    unset(p, m) {
+      parts.options.forget(ctx(), m);
+    },
     // Where a player is from, in this room. No list: forget that, and go back to what they said or our guess.
     place(p, m) {
       const who = player(m.id),

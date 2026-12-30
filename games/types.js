@@ -9,6 +9,7 @@
 //
 // label and sub (small print below it) are optional. A value can be just its label, if there's nothing else to say about it. More that
 // any of them can have:
+//   section, short   where it is in Settings, and its name in the line that sums that up: see SECTIONS in settings.js
 //   when          an expression: it's only there, and only counts, while that's true. Otherwise it's null. See docs/NOTES.md, Options
 //   refuse(c, v)  the reason why it can't be that right now, or null. It's still shown, and a tap on it says why
 // And a value: { label, sub, when }: only offered while that's true.
@@ -27,12 +28,14 @@ const TYPES = {
     standard: def => def.default !== false,
     check: (def, v) => (typeof v === 'boolean' ? v : undefined),
     draw: (def, v) => ({ on: !!v }),
+    text: (def, v) => (v ? say('On') : say('Off')),
     range: () => 'true or false',
   },
   choice: {
     standard: def => (def.default === undefined ? Object.keys(def.values)[0] : def.default),
     check: (def, v) => keyOf(def.values, v),
     draw: (def, v, can) => ({ options: offered(def, can).map(x => ({ ...x, on: x.v === v })) }),
+    text: (def, v) => labelOf(def.values[v]),
     range: def => 'one of ' + Object.keys(def.values).join(', '),
   },
   many: {
@@ -42,16 +45,16 @@ const TYPES = {
       return list && list.length >= (def.least || 0) ? list : undefined;
     },
     // The values of a long one don't travel with every view: the phone asks for them when it's opened (lists.js). of: what to ask for
-    draw(def, v, can, { of, none }) {
+    draw(def, v, can, of) {
+      const all = offered(def, can).map(x => ({ ...x, on: !!v && v.includes(x.v) }));
+      if (!isLong(def)) return { least: def.least || 0, options: all };
+      return { least: def.least || 0, of, on: all.filter(x => x.on).map(x => x.v) };
+    },
+    text(def, v, can, none) {
       const all = offered(def, can),
         on = all.filter(x => !!v && v.includes(x.v));
-      if (!isLong(def)) return { least: def.least || 0, options: all.map(x => ({ ...x, on: on.includes(x) })) };
-      const text = !on.length
-        ? none || say('None')
-        : on.length === all.length
-          ? say('All of them')
-          : names(on.map(x => x.label));
-      return { least: def.least || 0, of, on: on.map(x => x.v), text };
+      if (!on.length) return none || say('None');
+      return on.length === all.length ? say('All of them') : names(on.map(x => x.label));
     },
     range: def =>
       'a list of ' + (def.least ? 'at least ' + def.least + ' of ' : '') + Object.keys(def.values).join(', '),
@@ -66,11 +69,13 @@ const TYPES = {
       if (!Number.isFinite(v) || v < min || v > max) return undefined;
       return Math.abs(tidy((v - min) / step) % 1) ? undefined : v;
     },
-    draw: (def, v) => ({ value: def.unit ? def.unit(v) : String(v), less: v > def.min, more: v < def.max }),
+    draw: (def, v) => ({ value: TYPES.number.text(def, v), less: v > def.min, more: v < def.max }),
+    text: (def, v) => (def.unit ? def.unit(v) : String(v)),
     range: ({ min, max, step = 1 }) =>
       'a number from ' + min + ' to ' + max + (step === 1 ? '' : ', in steps of ' + step),
   },
 };
+const labelOf = x => (Object.hasOwn(x, 'label') ? x.label : x);
 const LONG = 12;
 const isLong = def => def.type === 'many' && Object.keys(def.values).length > LONG;
 exports.isLong = isLong;
@@ -86,6 +91,8 @@ const offered = (def, can) =>
     .map(([v, x]) => (Object.hasOwn(x, 'label') ? { v, label: x.label, sub: x.sub } : { v, label: x }));
 exports.offered = offered;
 exports.TYPES = TYPES;
+// In words, such as "On" or "Every 3 rounds". none: what to say when nothing in a list is chosen
+exports.text = (def, v, can, none) => TYPES[def.type].text(def, v, can, none);
 exports.standard = def => TYPES[def.type].standard(def);
 // The value, if it's one this option can have, or undefined.
 exports.check = (def, v, now) => TYPES[def.type].check(def, v, now);
@@ -96,5 +103,6 @@ exports.draw = (def, v, { can, fixed, why, of, none } = {}) => ({
   label: def.label,
   sub: fixed && why ? why : def.sub,
   ...(fixed && { fixed: true }),
-  ...TYPES[def.type].draw(def, v, can, { of, none }),
+  ...TYPES[def.type].draw(def, v, can, of),
+  text: TYPES[def.type].text(def, v, can, none),
 });

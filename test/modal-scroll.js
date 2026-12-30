@@ -22,7 +22,10 @@ browserTest(
     assert(page > 100, 'the page itself scrolls: ' + page);
 
     // A long sheet: it scrolls, and at either end nothing moves behind it.
-    await phone.evaluate(() => openModal(settingsModal));
+    await phone.evaluate(() => {
+      store('sections', 'me phone bets tricks');
+      openModal(settingsModal);
+    });
     await swipe(500, 200);
     assert((await at())[1] > 100, 'the sheet doesn’t scroll');
     assert.equal((await at())[0], page, 'scrolling the sheet moved the page');
