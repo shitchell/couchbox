@@ -10,7 +10,7 @@
 // (a tap, a wiggle, a finger that stops before it's lifted) is for the game to forgive: it's told why.
 var FLICK_LAST = 120, // the ms at the end that count
   FLICK_FAR = 22, // px in that time, at least
-  FLICK_REST = 90, // a finger that lies still this long before it's lifted didn't flick
+  FLICK_REST = 140, // a finger that lies still this long before it's lifted didn't flick. Less, and a slow phone misses real ones
   FLICK_SLOW = 0.3; // px per ms
 
 // track: [[x, y, ms]...], up: when it was lifted

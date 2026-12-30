@@ -167,6 +167,7 @@ function endRound(c) {
 // Straight after the game's own tick, so before anything else can change the scores.
 exports.tick = c => {
   const g = c.g;
+  if (!c.settings.bets) c.S.bet = null; // the host switched them off, and nobody has paid yet
   if (c.S.bet) cancel(c, c.S.bet);
   if (c.S.bet && !exports.isOpen(c)) {
     c.S.stakes = take(c, c.S.bet);

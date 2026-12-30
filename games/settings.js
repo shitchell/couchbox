@@ -7,6 +7,12 @@ const say = require('./say'),
   { COUNTRIES } = require('./people');
 exports.ROOM = [
   {
+    id: 'kids',
+    label: say('Kids are playing'),
+    sub: say('No betting or mean tricks, and only questions that suit them'),
+    default: false,
+  },
+  {
     id: 'botSkill',
     label: say('How good the next bot is'),
     options: { easy: say('Easy'), normal: say('Normal'), hard: say('Hard') },
@@ -48,6 +54,10 @@ exports.MINE = [
     options: { auto: say('Automatic'), imperial: say('Miles'), metric: say('Kilometers') },
   },
 ];
+// What "Kids are playing" switches off for as long as it's on. The host's own choices stay saved below it, and are back afterwards.
+const NOT_FOR_KIDS = ['sabotage', 'bets', 'roundBets', 'shake'];
+// The room's settings as they count right now: c.settings.
+exports.now = saved => (saved.kids ? { ...saved, ...Object.fromEntries(NOT_FOR_KIDS.map(id => [id, false])) } : saved);
 const standard = item =>
   item.many ? [] : item.options ? item.default || Object.keys(item.options)[0] : item.default !== false;
 exports.defaults = list => Object.fromEntries(list.map(item => [item.id, standard(item)]));
@@ -68,7 +78,7 @@ exports.show = (list, values) =>
   list.map(({ id, label, sub, options, many }) => ({
     id,
     label,
-    sub,
+    ...(values.kids && NOT_FOR_KIDS.includes(id) ? { sub: say('Off while kids are playing'), fixed: true } : { sub }),
     ...(many
       ? { many: Object.keys(many).map(v => ({ v, label: many[v], on: values[id].includes(v) })) }
       : options

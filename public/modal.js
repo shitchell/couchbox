@@ -10,6 +10,7 @@ var modalFocus = null;
 var modalLive = null; // the open sheet's live()
 var modalKeeps = false; // it holds something being typed, so don't redraw it
 function openModal(render, back) {
+  if (lock.on()) return; // see play-lock.js
   if (!modal) modalFocus = document.activeElement;
   modal = render;
   modalBack = back || null;

@@ -656,6 +656,10 @@ var net = connect(openTv, function (msg) {
     honk(msg);
     return;
   }
+  if (msg.t === 'silly') {
+    prank(msg);
+    return;
+  }
   if (msg.t === 'f') {
     frame(msg.f);
     return;

@@ -86,7 +86,7 @@ function battleItem(S, t) {
       }
     );
   }
-  if (kind === 'm')
+  if (kind === 'old')
     inkWait(B, 0, null, function () {
       paintMan(B.x, S, { w: t[1], x: t[3], y: t[4], s: 2, grown: 1 });
       S.crossOut = [t[3], t[4]];

@@ -37,7 +37,7 @@ The real reason the chicken crossed the road
 A bad name for a retirement home
 An honest slogan for airplane food
 What aliens will say after visiting Earth for one day
-The worst thing to say on a first date
+The worst thing to say on a first date [not kids]
 Something you don't want to hear from your barber
 The most useless invention ever
 What the Tooth Fairy does with all those teeth
@@ -46,7 +46,7 @@ The eleventh commandment
 The worst thing to find in a used car
 A pirate's least favorite chore
 A terrible thing to carve into a pumpkin
-The worst advice to give a newlywed couple
+The worst advice to give a newlywed couple [not kids]
 What is really inside a hot dog
 A new holiday we need, and how to celebrate it
 What Bigfoot is most embarrassed about
@@ -263,7 +263,7 @@ Two garden gnomes are gossiping. About what?
 What {P}'s pillow would say in an interview
 The alarm clock apologizes, but not very well
 What the shopping cart with the wobbly wheel is trying to tell us
-The scarecrow's dating profile, in one line
+The scarecrow's dating profile, in one line [not kids]
 What the last pickle in the jar is thinking
 A love note from a fork to a spoon
 The TV remote reveals where it goes when it's missing
@@ -468,7 +468,7 @@ After years of hard work, the tabo finally speaks up [PH]
 What to tell the carolers when "Patawad!" doesn't work anymore [PH]
 The title of the teleserye starring {P} [PH]
 What the lechon would say to everyone lining up at the fiesta [PH]
-Ituloy ang pick-up line: "Walis tambo ka ba? Kasi..." [only tl]
+Ituloy ang pick-up line: "Walis tambo ka ba? Kasi..." [only tl; not kids]
 Ituloy ang hugot: "Buti pa ang kanin..." [only tl]
 Late na naman si {P}! Ang palusot niya, dapat may rhyme [only tl]
 Ituloy ang bagong salawikain: "Pag may tiyaga, may nilaga. Pag walang tiyaga..." [only tl]

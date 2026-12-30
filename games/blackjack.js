@@ -3,7 +3,7 @@
 // Phases: stake (bets) -> play (hit, stand or double) -> dealer (one card at a time) -> show -> the next hand.
 const say = require('./say'),
   table = require('./table');
-const { enter, breathe, late, shuffle, num, who } = require('./lib'),
+const { enter, breathe, late, shuffle, num, who, waitFor } = require('./lib'),
   { deck } = require('./cards');
 const DECKS = 6, // new ones for every hand
   LEAST = 50, // the smallest bet, or the whole stack if that's less
@@ -150,7 +150,7 @@ const hasBet = (c, p) => !!(c.g.h.bet[p.id] || c.g.h.pass[p.id] || !canPlay(c, p
   hasPlayed = (c, p) => !c.g.h.hole[p.id] || !!c.g.h.done[p.id];
 // Nobody waits for a phone that's gone. But with none of them there the clock runs, or a locked phone would race through the game.
 function ready(c, done) {
-  const on = c.here.filter(c.isOn);
+  const on = waitFor(c, c.here.filter(c.isOn));
   return late(c) || !c.here.length || (on.length > 0 && on.every(p => done(c, p)));
 }
 exports.tick = c => {

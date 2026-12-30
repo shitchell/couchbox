@@ -23,6 +23,8 @@ var ICONS = {
   battle:
     '<circle cx="12" cy="36" r="7"/><path d="M19 29L31 17M36 12l2-2"/><path d="M34 26l8 8M42 26l-8 8M8 10h12M14 4v12" />',
   clock: '<circle cx="24" cy="24" r="19"/><path d="M24 12v12l8 5"/>',
+  lock: '<path d="M10 22h28v20H10z" fill="#fff"/><path d="M15 21v-6a9 9 0 0 1 18 0v6"/>',
+  unlock: '<path d="M10 22h28v20H10z" fill="#fff"/><path d="M15 21v-6a9 9 0 0 1 17-4"/>',
   // Points, and betting them. Tilted, so it isn't taken for "Surprise me".
   dice:
     '<g transform="rotate(-14 24 24)"><path d="M15 8h18a7 7 0 0 1 7 7v18a7 7 0 0 1-7 7H15a7 7 0 0 1-7-7V15a7 7 0 0 1 7-7z"/>' +

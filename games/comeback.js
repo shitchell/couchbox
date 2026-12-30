@@ -3,6 +3,8 @@ const {
   breathe,
   late,
   waiting,
+  waitFor,
+  allDone,
   shuffle,
   norm,
   text,
@@ -33,7 +35,8 @@ exports.rules = [
 // A match is a prompt answered by ids: two players in a duel, everybody in round 3.
 function setup(c) {
   const g = c.g,
-    o = shuffle((c.here.length > 2 ? c.here : c.players).map(p => p.id));
+    // Small children only vote, if there are enough others to write.
+    o = shuffle([waitFor(c), c.here, c.players].find((l, i) => l.length > 2 || i === 2).map(p => p.id));
   const mk = ids => {
     const others = c.players.filter(p => !ids.includes(p.id)),
       item = pick(c, PROMPTS),
@@ -89,19 +92,13 @@ exports.tick = c => {
   if (g.phase === 'intro') {
     if (late(c)) setup(c);
   } else if (g.phase === 'write') {
-    if (pastGrace(c) || c.here.every(p => !todo(c, p))) {
+    if (pastGrace(c) || allDone(c, p => !todo(c, p))) {
       g.matches = g.matches.filter(m => Object.keys(m.ans).length);
       next(c);
     }
   } else if (g.phase === 'vote') {
     const m = g.matches[g.i];
-    if (
-      !late(c) &&
-      !voters(c, m)
-        .filter(p => !p.sit)
-        .every(p => p.id in m.votes)
-    )
-      return;
+    if (!late(c) && !allDone(c, p => p.id in m.votes, { list: voters(c, m) })) return;
     const v = Object.values(m.votes),
       duel = g.round < 3;
     m.gain = {};

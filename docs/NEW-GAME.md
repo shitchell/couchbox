@@ -75,7 +75,7 @@ module.exports = ({ rounds, arena, say }) => {
 
 **The state is `c.g`, and only plain things go in there:** numbers, texts, lists, `{}`. It's saved all the time, and a restart goes on with it. No `let` at the top for what changes: all rooms share that. No timers.
 
-**`c`** is what every function gets: `c.g`; `c.here` (who plays now: wait for these), `c.players` (also those who left); each has `id`, `name`, `color`, `icon`, `score`; `c.byId(id)`.
+**`c`** is what every function gets: `c.g`; `c.here` (who plays now), `c.players` (also those who left); each has `id`, `name`, `color`, `icon`, `score`; `c.byId(id)`.
 
 ## The parts
 
@@ -88,7 +88,7 @@ module.exports = ({ rounds, arena, say }) => {
 | `ready` | Seconds of 3-2-1 (3), or 0 |
 | `begin(c)` | A new round. `c.g.n` is its number, `c.g.gain` is empty. May return other seconds |
 | `during(c)` | 5 times a second while it's on |
-| `over(c)` | True: it ends early, for instance when everybody has answered |
+| `over(c)` | True: it ends early. When everybody has answered: `allDone(c, p => p.id in c.g.votes)`. That doesn't wait for a phone with the child lock on; `{ grace: 8 }` gives those 8 seconds more |
 | `then(c)` | It's over, or time is up: return seconds for another step of the same round, or nothing. `c.g.step` counts them: 0, 1... |
 | `end(c)` | Give the points: `award(c, c.g.gain, id, 500)` |
 | `tv(c)`, `phone(c, p)` | The screens while it's on |
@@ -164,6 +164,8 @@ A kind: `{ r: 30, picture: 'apple' }`. Instead of `picture` also `word: 'A'` (or
 | `input: { key: asking(c), max: 40, placeholder: say('...') }` | `action`: `a.key === asking(c)`, and `text(a.text, 40)` |
 | `draw: { key: asking(c) }` | `action`: `a.key === asking(c)`, and `drawing(a.drawing)`, or null |
 
+Without any of these it's just a title and a note. If `action` returns a text (`return say('Draw something first!')`), that phone shows it for a moment.
+
 There's also `map` (Pin Drop), `sling` (Blast Radius) and `poker`: made for their own game, so leave them. For a game where nothing moves, `options` is the first choice, then `draw`, and `input` only when everybody can type.
 
 ## Recipes
@@ -174,7 +176,7 @@ The phone measures how long it took from what it showed. `key` has to change whe
 
 ```js
 // The cat sleeps... and when the mouse is there, everybody grabs.
-module.exports = ({ rounds, say, award, who, reaction, played }) => ({
+module.exports = ({ rounds, say, allDone, award, who, reaction, played }) => ({
   ...rounds({
     total: 4,
     ready: 0,
@@ -187,7 +189,7 @@ module.exports = ({ rounds, say, award, who, reaction, played }) => ({
     during: c => {
       if (!c.g.since && played(c) > c.g.at) c.g.since = c.now;
     },
-    over: c => c.here.every(p => p.id in c.g.ms),
+    over: c => allDone(c, p => p.id in c.g.ms),
     end: c =>
       Object.keys(c.g.ms)
         .sort((a, b) => c.g.ms[a] - c.g.ms[b])
@@ -212,7 +214,7 @@ module.exports = ({ rounds, say, award, who, reaction, played }) => ({
 ### Answer: everybody picks one
 
 ```js
-module.exports = ({ rounds, say, award, choices, picked, shuffle, chips }) => {
+module.exports = ({ rounds, say, allDone, award, choices, picked, shuffle, chips }) => {
   const ALL = [
     [say('Which one is bigger?'), [say('An elephant'), say('A blue whale')], 1],
     [say('What do pandas eat?'), [say('Bamboo'), say('Pizza'), say('Mice')], 0],
@@ -228,7 +230,7 @@ module.exports = ({ rounds, say, award, choices, picked, shuffle, chips }) => {
       c.g.order = c.g.order || shuffle(ALL.map((_, i) => i)); // once: never the same one twice
       c.g.votes = {};
     },
-    over: c => c.here.every(p => p.id in c.g.votes),
+    over: c => allDone(c, p => p.id in c.g.votes),
     end: c => Object.keys(c.g.votes).forEach(id => c.g.votes[id] === now(c)[2] && award(c, c.g.gain, id, 500)),
     title: c => now(c)[1][now(c)[2]],
     tv: c => ({
@@ -261,7 +263,7 @@ module.exports = ({ rounds, say, award, choices, picked, shuffle, chips }) => {
 Two steps in one round: `then` gives the seconds for the second. This is also how to vote about anything else.
 
 ```js
-module.exports = ({ rounds, say, award, choices, picked, drawing, asking, shuffle, chips }) => {
+module.exports = ({ rounds, say, allDone, award, choices, picked, drawing, asking, shuffle, chips }) => {
   const THINGS = [say('A monster that is nice'), say('The best sandwich'), say('A very silly hat')];
   const game = rounds({
     total: 2,
@@ -272,7 +274,7 @@ module.exports = ({ rounds, say, award, choices, picked, drawing, asking, shuffl
       c.g.order = c.g.order || shuffle(THINGS.map((_, i) => i));
       Object.assign(c.g, { art: {}, votes: {}, list: [] });
     },
-    over: c => c.here.every(p => p.id in (c.g.step ? c.g.votes : c.g.art)),
+    over: c => allDone(c, p => p.id in (c.g.step ? c.g.votes : c.g.art), { grace: c.g.step ? 0 : 10 }),
     then: c => {
       c.g.list = c.g.list.length ? c.g.list : Object.keys(c.g.art);
       return !c.g.step && c.g.list.length > 1 ? 25 : 0;
@@ -309,6 +311,14 @@ module.exports = ({ rounds, say, award, choices, picked, drawing, asking, shuffl
   };
 };
 ```
+
+### Secrets: everybody chooses, and then it all comes out
+
+The same as Answer, but the TV says nothing until the round is over: `chips` only shows who is done. What everybody took goes in `after(c)`: `{ lines: [...] }`. A big number or picture while people think: `big: { picture: 'cookie', word: 12 }`.
+
+### Places to be, and a moment when it counts
+
+Kinds with `under: true` to stand on, `field.on(c, o)` for who is there, and `field.countdown(c, c.g.next - c.g.t)` so that everybody sees it coming. Then look who's in the right place, and make new ones. That's musical chairs, islands and a tide, or "the floor is lava" (`field.backdrop(c, 'lava')`).
 
 ### Teams, by hand
 

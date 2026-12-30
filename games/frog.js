@@ -1,6 +1,6 @@
 // Leap Frog: everybody watches the TV and presses when the frog is there. From the third round on something else may come first, to trick
 // them. Pressing too early only costs a moment. Each phone measures by itself how long it took, so a slow connection is no disadvantage.
-const { rounds, say, any, award, played, reaction, who } = require('./kit');
+const { rounds, say, allDone, any, award, played, reaction, who } = require('./kit');
 // feel: tweak these live
 const POINTS = [500, 300, 200, 100],
   REST = 50, // for whoever comes after those
@@ -43,7 +43,7 @@ module.exports = {
       if (!c.g.since && t >= c.g.at) c.g.since = c.now;
       c.g.tricking = !!c.g.trick && t >= c.g.trick.at && t < c.g.trick.at + LONG;
     },
-    over: c => c.here.every(p => p.id in c.g.ms),
+    over: c => allDone(c, p => p.id in c.g.ms, { grace: 2 }),
     end: c => best(c).forEach((id, i) => award(c, c.g.gain, id, POINTS[i] || REST)),
     title(c) {
       const [id] = best(c);

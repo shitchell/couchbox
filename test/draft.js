@@ -124,6 +124,8 @@ function rules() {
     );
   if (/\bDate\.now\(|\bc\.now\b/.test(source))
     tips.add('c.now goes on while the game is paused. g.t (on a field) and played(c) don’t');
+  if (/c\.here\.every\(/.test(source))
+    tips.add('allDone(c, p => ...) instead of c.here.every(...) doesn’t wait for a phone with the child lock on');
   if (/^(let|var) /m.test(source))
     tips.add('A let at the top is shared by all rooms and forgotten at a restart. What changes belongs in c.g');
   // The room keeps its own things in c.g too.

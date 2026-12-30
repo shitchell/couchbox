@@ -6,6 +6,7 @@ const {
     breathe,
     late,
     waiting,
+    allDone,
     shuffle,
     norm,
     text,
@@ -52,10 +53,7 @@ exports.tick = (c, last) => {
   // returns true when the round is over. last: it's the last one
   const g = c.g,
     r = g.r,
-    all = f =>
-      doers(c)
-        .filter(p => !p.sit)
-        .every(f);
+    all = f => allDone(c, f, { list: doers(c) });
   if (g.phase === 'lie' && (pastGrace(c) || all(p => r.lies[p.id]))) {
     const o = Object.keys(r.lies).map(id => ({ text: r.lies[id], by: id }));
     o.push({ text: r.truth, truth: true });

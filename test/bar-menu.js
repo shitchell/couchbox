@@ -19,6 +19,7 @@ browserTest(
       'Change my name, icon or color',
       'Where I’m from',
       'Sit out',
+      'Child lock',
       'History',
       'Settings',
       'Leave this room',
@@ -31,7 +32,7 @@ browserTest(
         document.querySelectorAll('[role=menu][aria-label] > [role=menuitem]').length,
         !!document.querySelector('hr + [role=menuitem]:last-child'),
       ]),
-      [6, true]
+      [7, true]
     );
     assert.deepEqual(await spills(p), []);
     const list = await box('.menu'),
@@ -79,6 +80,7 @@ browserTest(
     for (const [item, title] of [
       ['Change my name, icon or color', 'You'],
       ['Where I’m from', 'Where I’m from'],
+      ['Child lock', 'Child lock'],
       ['History', 'History'],
       ['Settings', 'Settings'],
       ['Leave this room', 'Leave this room?'],

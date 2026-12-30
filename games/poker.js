@@ -4,7 +4,7 @@ const say = require('./say'),
   setup = require('./setup'),
   blackjack = require('./blackjack'),
   table = require('./table');
-const { enter, breathe, late, shuffle, num, who } = require('./lib'),
+const { enter, breathe, late, excused, shuffle, num, who } = require('./lib'),
   { deck, best, called } = require('./cards'),
   { tooFew } = require('./menu'),
   { BUYS, LENS } = table;
@@ -363,11 +363,11 @@ exports.tick = c => {
     blackjack.tick(c);
   } else if (g.phase === 'bet') {
     const p = c.byId(h.cur),
-      gone = !c.isOn(p);
+      gone = !c.isOn(p) || excused(c, p); // a small child can't play this, so their turn passes at once
     if (late(c) || gone)
       exports.action(c, p, { k: g.n + '.' + h.seq, do: h.high > (h.bet[h.cur] || 0) ? 'fold' : 'call' });
   } else if (g.phase === 'draw') {
-    if (late(c) || inHand(g).every(id => id in h.drew || !c.isOn(c.byId(id)))) {
+    if (late(c) || inHand(g).every(id => id in h.drew || !c.isOn(c.byId(id)) || excused(c, c.byId(id)))) {
       for (const id of inHand(g)) if (!(id in h.drew)) swap(c, id, []);
       if (canBet(g).length < 2) breathe(c, 'runout', 2.5);
       else {

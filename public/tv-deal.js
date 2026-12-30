@@ -10,7 +10,7 @@
 //   t.remove()      when something else comes on the screen
 // How long deal() takes: 3.7 seconds, and 0.21 more for each card.
 var CARD_BACK = '#7b4fd0'; // as the game it was made for
-var hiss = null;
+var paperNoise = null;
 // A card moving: a rush of air that goes from one pitch to another. ms long, after wait ms.
 function cardSound(from, to, ms, loud, wait) {
   if (!ac || ac.state !== 'running') return;
@@ -21,12 +21,12 @@ function cardSound(from, to, ms, loud, wait) {
       s = ac.createBufferSource(),
       f = ac.createBiquadFilter(),
       g = ac.createGain();
-    if (!hiss) {
-      hiss = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
-      d = hiss.getChannelData(0);
+    if (!paperNoise) {
+      paperNoise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+      d = paperNoise.getChannelData(0);
       for (i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
-    s.buffer = hiss;
+    s.buffer = paperNoise;
     f.type = 'bandpass';
     f.Q.value = 0.9;
     f.frequency.setValueAtTime(from, t);

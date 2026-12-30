@@ -19,6 +19,24 @@ const SIZES = [
     left: i ? 2 : null,
   })),
   shop = [1, 2, 3].map(i => ({ id: 'x' + i, label: 'Double points ' + i, cost: '1,500', bad: i > 1, who: [] }));
+// Paper Army, with the buttons and the piece from close by.
+const PAPER = { w: 1440, h: 900, r: 28, dash: 64, shot: [150, 820], flick: [0.3, 2.6], line: 1900, doodle: 700 },
+  SHEET = {
+    e: 0,
+    k: 1,
+    ink: [
+      ['c', 0, 0, 200, 300],
+      ['c', 1, 1, 900, 500],
+    ],
+    who: [ME, { ...ME, color: '#2f7fff' }],
+    do: 'turn',
+    turn: 0,
+    me: 0,
+    left: 5,
+    shot: false,
+    mover: null,
+    coffee: [0, 0],
+  };
 // More than the games happened to show: long questions, everything in the shop, a host's buttons.
 const HOST = ['Pause', 'Skip ahead', 'End game'].map(label => ({ label, send: { t: label } })),
   base = { me: ME, score: '999,999', horn: true, shop, ctl: HOST },
@@ -41,7 +59,9 @@ const HOST = ['Pause', 'Skip ahead', 'End game'].map(label => ({ label, send: { 
     'worst tall stick': { ...base, stick: { color: '#e83e9c', travel: 60, tall: 1, hint: 'Push' } },
     'worst big button': { ...base, tap: { ...ME, picture: 'turn' } },
     'worst swipe': { ...base, swipe: { color: '#e83e9c' } },
+    'worst silly': { ...base, title: 'Tap it!', silly: true },
     'worst sling': { ...base, sling: { k: 1, hp: 100, color: '#e83e9c', weapons } },
+    'worst sheet': { ...base, paper: PAPER, sheet: SHEET },
     'worst text': { ...base, title: LONG, input: { key: 'k', max: 80, placeholder: 'x' } },
   };
 
@@ -108,7 +128,7 @@ browserTest(
           // Controls that are held or swiped on, and what's used with them: all in view without scrolling.
           const parts = [
             ...document.querySelectorAll(
-              '.stick, .tap, .dash, .arms, .sling, .guns, .mapwrap, .mapwrap + button, .drawing > canvas, .tools'
+              '.stick, .tap, .silly, .dash, .arms, .sling, .paper, .guns, .mapwrap, .mapwrap + button, .drawing > canvas, .tools'
             ),
           ];
           for (const e of parts) {
@@ -121,7 +141,7 @@ browserTest(
             for (const o of parts)
               if (o !== e && !o.contains(e) && !e.contains(o) && hit(r, box(o)))
                 out.push(name + ' is on ' + o.className);
-            if (e.matches('.stick, .tap, .sling, .mapwrap, .drawing > canvas')) {
+            if (e.matches('.stick, .tap, .silly, .sling, .paper, .mapwrap, .drawing > canvas')) {
               if (r.height < 110 || r.width < 150) out.push(name + ' is only ' + r.width + ' x ' + r.height);
               const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
               if (!e.contains(top)) out.push(name + ' is under ' + (top && top.id));
@@ -148,7 +168,7 @@ browserTest(
       })
     );
     console.log(Object.keys(seen).length + ' screens, looked at ' + looked + ' times');
-    for (const part of ['stick', 'swipe', 'tap', 'sling', 'map', 'draw', 'input', 'options', 'poker'])
+    for (const part of ['stick', 'swipe', 'tap', 'sling', 'paper', 'map', 'draw', 'input', 'options', 'poker'])
       assert(
         Object.keys(seen).some(k => k.split(',').includes(part)),
         'no game showed ' + part

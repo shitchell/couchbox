@@ -592,6 +592,11 @@ module.exports = {
   'All your points': 'Lahat ng points mo',
   'Only from this game': 'Mula lang sa game na ’to',
   'How good the next bot is': 'Gaano kagaling ang susunod na bot',
+  'Tap it!': 'Pindutin mo!',
+  'Kids are playing': 'May mga batang naglalaro',
+  'No betting or mean tricks, and only questions that suit them':
+    'Walang pustahan o pananabotahe, at pambata lang ang mga tanong',
+  'Off while kids are playing': 'Naka-off habang may mga batang naglalaro',
   Sabotage: 'Sabotage',
   'Pay to mess with somebody': 'Magbayad para manggulo ng iba',
   'Power-ups': 'Power-ups',
@@ -884,4 +889,9 @@ module.exports = {
   'The host is choosing the armies': 'Pinipili ng host ang mga army',
   'How many pieces each?': 'Ilang piece bawat isa?',
   'With many players everybody gets fewer.': 'Kapag maraming player, mas konti ang sa bawat isa.',
+  'Ruler: a dead straight shot': 'Ruler: diretsong-diretsong tira',
+  '{name} fires with a ruler!': 'Titira si {name} gamit ang ruler!',
+  'Bump their elbow': 'Sikuhin ang iba',
+  '{name} bumped {who}’s elbow!': 'Siniko ni {name} si {who}!',
+  'Somebody bumped your elbow! Your next shot will wobble.': 'May sumiko sa ’yo! Pasuray-suray ang susunod mong tira.',
 };

@@ -20,11 +20,12 @@ const SEEN = 0.001,
 const weight = (viewers, freshness) => SEEN ** viewers * RECENT ** freshness;
 exports.weight = weight;
 // The ones that make sense for everybody here (see labels.js). When there are none, the rule about places gives way first and
-// the one about languages after it, so no game ever stalls.
-function fitting(c, list, key) {
+// the one about languages after it, so no game ever stalls. [not kids] never gives way: test/content.js sees to it that plenty is left.
+function fitting(c, all, key) {
   const knows = people.knows(c),
     speaks = people.speaks(c),
     label = x => labels.of(key(x)),
+    list = c.settings.kids ? all.filter(x => !label(x).not.includes('kids')) : all,
     spoken = list.filter(x => speaks(label(x))),
     best = spoken.filter(x => knows(label(x)));
   return [best, spoken, list].find(l => l.length) || list;

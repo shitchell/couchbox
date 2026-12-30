@@ -33,6 +33,21 @@ WORDS.tl = {
   '{rank} of diamonds': '{rank} of diamonds',
   '{rank} of clubs': '{rank} of clubs',
 
+  'Make the TV do something silly': 'Magpatawa sa TV',
+
+  // ---- play-lock.js: for the phone a small child holds
+  'Child lock': 'Child lock',
+  'For when a small child holds this phone': 'Kapag maliit na bata ang may hawak ng phone',
+  'Only the game and the horn will work. To unlock: hold the lock for 3 seconds, then let go.':
+    'Laro at busina lang ang gagana. Para i-unlock: pindutin nang 3 segundo ang lock, tapos bitawan.',
+  'You’re the host: Pause and End game are hidden until you unlock.':
+    'Ikaw ang host: nakatago ang I-pause at I-end ang game hangga’t hindi mo ina-unlock.',
+  'Lock in full screen': 'I-lock nang full screen',
+  Lock: 'I-lock',
+  'Now let go': 'Bitawan mo na',
+  'Hold the lock for 3 seconds, then let go': 'Pindutin nang 3 segundo ang lock, tapos bitawan',
+  Unlocked: 'Na-unlock na',
+
   // ---- play-bets.js: your points in the bar, and the sheet for betting them
   '{n} points. Place a bet': '{n} points. Mag-bet',
   '{n} points': '{n} points',
@@ -262,14 +277,14 @@ WORDS.tl = {
   Fire: 'Tira',
   Done: 'Tapos na',
   'Move ({n})': 'Galaw ({n})',
-  'Draw {n} shapes with your finger': 'Mag-drawing ng {n} shape gamit ang daliri',
-  'Draw a shape with your finger': 'Mag-drawing ng shape gamit ang daliri',
+  'Draw {n} shapes with your finger': 'Mag-drawing ng {n} shape',
+  'Draw a shape with your finger': 'Mag-drawing ng isang shape',
   'Nice! Waiting for the others…': 'Ayos! Hinihintay pa ang iba…',
   'You’re watching this one': 'Nanonood ka muna ngayon',
   'Your army comes with the next round': 'Sa next round papasok ang army mo',
-  'Tap where a piece goes ({n} left)': 'I-tap kung saan ilalagay ang piece ({n} pa)',
-  'Tap where your piece goes': 'I-tap kung saan ilalagay ang piece mo',
-  '{name} places a piece': 'Naglalagay ng piece si {name}',
+  'Tap where a piece goes ({n} left)': 'I-tap kung saan ilalagay ({n} pa)',
+  'Tap where your piece goes': 'I-tap kung saan ilalagay',
+  '{name} places a piece': 'Si {name} ang naglalagay',
   'Flick to fire!': 'Pumitik para tumira!',
   'Flick to move, dash by dash': 'Pumitik para gumalaw, isa-isang guhit',
   'You’re out! Doodle something in pencil': 'Out ka na! Mag-doodle ka gamit ang lapis',
@@ -284,4 +299,5 @@ WORDS.tl = {
   'Stay away from the coffee!': 'Umiwas sa kape!',
   'Draw your battlefield! Everybody at once': 'I-drawing ang battlefield! Sabay-sabay',
   'POOF!': 'POOF!',
+  'Very first turn: fire, or only move': 'Unang-unang turn: tumira, o gumalaw lang',
 };

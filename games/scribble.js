@@ -1,5 +1,5 @@
 // Scribble Swap: everybody draws any little start, the starts are dealt out as cards, and everybody turns theirs into something else.
-const { enter, breathe, late, shuffle, chips, drawing, pastGrace, award, note, who, valid } = require('./lib');
+const { enter, breathe, late, shuffle, chips, drawing, pastGrace, allDone, award, note, who, valid } = require('./lib');
 const setup = require('./setup'),
   say = require('./say'),
   STARTS = require('./scribble-starts');
@@ -193,8 +193,13 @@ exports.action = (c, p, a) => {
     note(c, 'like', id, by);
   }
 };
-// Nobody waits for somebody whose phone is gone: what it sent so far counts.
-const waitingFor = c => c.here.some(p => c.isOn(p) && !c.g.sent[p.id] && (c.g.phase === 'start' || p.id in c.g.hand));
+// Nobody waits for somebody whose phone is gone: what it sent so far counts. Small children (the child lock) don't press Done: once everybody
+// else has, they can go on for half a minute, and theirs counts as it is.
+const waitingFor = c => {
+  const { phase, sent, hand } = c.g,
+    done = p => !c.isOn(p) || !!sent[p.id] || (phase !== 'start' && !(p.id in hand));
+  return !allDone(c, done, { grace: phase === 'start' ? 0 : 30 });
+};
 exports.tick = c => {
   const g = c.g;
   if (g.phase === 'setup') setup.tick(c);

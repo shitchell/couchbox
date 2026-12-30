@@ -2,6 +2,7 @@ const {
   enter,
   breathe,
   late,
+  allDone,
   shuffle,
   text,
   chips,
@@ -86,7 +87,7 @@ exports.tick = c => {
     }
   } else if (g.phase === 'make') {
     // Phones auto-send unfinished work at zero; the grace period lets it arrive.
-    if (!g.ids.every(id => done(g, id) || c.byId(id).sit) && !pastGrace(c)) return;
+    if (!allDone(c, p => done(g, p.id), { list: c.players, grace: g.s % 2 ? 8 : 0 }) && !pastGrace(c)) return;
     for (const id of g.ids)
       if (!done(g, id))
         mine(g, id).push(
@@ -100,7 +101,7 @@ exports.tick = c => {
     else show(c, 0, 0);
   } else if (g.phase === 'show') {
     if (late(c)) show(c, g.i, g.j + 1);
-  } else if (g.phase === 'vote' && (late(c) || c.here.every(p => p.id in g.votes))) {
+  } else if (g.phase === 'vote' && (late(c) || allDone(c, p => p.id in g.votes))) {
     g.gain = {};
     for (const id in g.votes) {
       const by = g.chains[g.i][g.votes[id]].by;

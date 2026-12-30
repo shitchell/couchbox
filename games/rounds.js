@@ -8,7 +8,7 @@
 //   show          seconds for the reveal (6)
 //   begin(c)      a new round. g.n is its number, and g.gain is empty. May return how many seconds this one lasts
 //   during(c)     5 times a second while it's on
-//   over(c)       is everybody done? Then it ends early
+//   over(c)       is everybody done? Then it ends early: allDone(c, p => p.id in c.g.votes)
 //   then(c)       it's over, or time is up: return seconds to go on with another step of the same round (g.step counts them: 0, 1...)
 //   end(c)        the round is over: give the points here, with award()
 //   tv(c), phone(c, p)   the screens while it's on, 3-2-1 included. The number of the round is added
@@ -54,7 +54,10 @@ const rounds = ({
       const { g } = c;
       if (g.phase === 'play') {
         during(c);
-        if (!(grace ? pastGrace(c) : late(c)) && !over(c)) return;
+        const before = g.deadline,
+          done = over(c); // which may shorten the clock: allDone() in lib.js does. That's not time that has been played
+        g.secs = Math.max(1, g.secs - ((before - g.deadline) / 1000) * c.speed);
+        if (!(grace ? pastGrace(c) : late(c)) && !done) return;
         const more = then(c);
         if (more) {
           g.step++;

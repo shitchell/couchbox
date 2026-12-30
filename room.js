@@ -36,6 +36,8 @@ const START_BANK = 2000,
   TAP_MS = 110, // fastest honking allowed
   COMBO_MS = 450, // taps closer together than this add up to bigger effects
   HORNS = 12,
+  SILLY_MS = 1500, // a small child's button does something on the TV this often
+  SILLY = 4, // kinds of it: see prank() in public/tv-effects.js
   MAX_BANK = 1e9,
   KEEP_GAMES = 200, // finished games a phone can still catch up on
   PAUSE_AFTER = 4000, // with nobody connected
@@ -113,6 +115,7 @@ module.exports = function createRoom(options) {
     removed = new Map(), // key or network of somebody the host removed -> until when. Never saved: no addresses
     clients = new Set(), // sockets: {pid} for a phone that joined, {tv: true} for a TV, {tv: true, peek: true} for one on top of a phone's page
     seen = Object.fromEntries(S.players.map(p => [p.id, Date.now()])), // last time connected; after a restart, give everyone time to come back
+    sillyAt = {}, // player id -> when their button last did something
     taps = {}, // player id -> {at, n}
     again = {}, // id of one of the host's bots -> how often we've asked for it again
     missing = {}, // ...and while it isn't there: {n, at} of those times
@@ -151,8 +154,9 @@ module.exports = function createRoom(options) {
   const inGame = p => !!S.g && S.g.ids.includes(p.id) && !p.sit;
   // Makes a game's choices (location, table): the host, or somebody playing if the host is sitting out.
   const lead = () => {
-    const h = host();
-    return humanFirst([h, ...S.players].filter(p => p && inGame(p) && (p === h || online(p)))) || h;
+    const h = host(),
+      can = [h, ...S.players].filter(p => p && inGame(p) && (p === h || online(p)));
+    return can.find(p => !p.bot && !p.little) || humanFirst(can) || h; // rather not a small child (p.little)
   };
 
   // What every game function receives.
@@ -179,7 +183,7 @@ module.exports = function createRoom(options) {
       byId: id => player(id) || { id, name: '???', color: '#888888', icon: 'ghost', score: 0, prefs: {} },
       host: host(),
       lead: lead(),
-      settings: S.settings,
+      settings: parts.settings.now(S.settings),
       config,
       memory: { of: memory.of, saw },
       games: parts.games,
@@ -687,6 +691,7 @@ module.exports = function createRoom(options) {
     if (!bot) {
       // Chosen on the join form just now, so it's newer than the phone's copy.
       forEveryone.prefer(p, { id: 'lang', value: m.lang });
+      if (typeof m.little === 'boolean') p.little = m.little; // the phone has the child lock on
       if (parts.people.isCountry(m.region)) p.region = m.region; // of the browser's language
     }
     ws.pid = p.id;
@@ -733,6 +738,10 @@ module.exports = function createRoom(options) {
     prefer(p, m) {
       const v = parts.settings.check(parts.settings.MINE, m.id, m.value);
       if (v !== undefined) p.prefs[m.id] = v;
+    },
+    // The child lock went on or off on this phone (public/play-lock.js), so nobody waits for this player: see waitFor() in lib.js.
+    little(p, m) {
+      if (!p.bot) p.little = m.on === true;
     },
     fav(p, m) {
       if (!isGame(m.game)) return;
@@ -831,8 +840,16 @@ module.exports = function createRoom(options) {
     if (p.horn == null) p.horn = [...Array(HORNS).keys()].find(i => !S.players.some(x => x.horn === i)) || 0;
     t.n = now - t.at < COMBO_MS ? t.n + 1 : 1;
     t.at = now;
-    const n = S.settings.shake ? t.n : Math.min(t.n, 4); // the TV shakes from 5
+    const n = parts.settings.now(S.settings).shake ? t.n : Math.min(t.n, 4); // the TV shakes from 5
     toTvs({ t: 'horn', id: p.id, name: p.name, color: p.color, icon: p.icon, snd: p.horn, n });
+  }
+
+  function silly(p) {
+    const now = Date.now();
+    if (!p.little || now - (sillyAt[p.id] || 0) < SILLY_MS) return;
+    sillyAt[p.id] = now;
+    const { name, color, icon } = p;
+    toTvs({ t: 'silly', name, color, icon, kind: crypto.randomInt(SILLY), loud: S.settings.horns });
   }
 
   // ---- sockets
@@ -851,6 +868,7 @@ module.exports = function createRoom(options) {
     const p = player(ws.pid);
     if (m.t === 'j') return p && stick(p, m); // joystick and horn: too frequent to redraw screens for
     if (m.t === 'horn') return p && honk(p);
+    if (m.t === 'silly') return p && silly(p);
     const can = table => Object.hasOwn(table, m.t);
     let error;
     if (!p) return;

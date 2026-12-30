@@ -8,7 +8,7 @@
 //   d man x y X Y    one dash of a move         s x y x y...          a shot
 //   x man            a piece goes poof          b man                 a box around it: frozen
 //   t from to        the coffee spreads         p x y x y...          a doodle in pencil, by somebody who's out
-const { enter, breathe, late, shuffle, chips, who, award, note } = require('./lib');
+const { enter, breathe, late, shuffle, allDone, chips, who, award, note } = require('./lib');
 const { has } = require('./shop'),
   paper = require('./paper'),
   say = require('./say'),
@@ -26,9 +26,9 @@ const R = 28, // a piece
   TOUCH = 3, // half as thick as the pen
   LINE = 1900, // how much ink there is for a shape
   DRAW = 50, // seconds
-  PLACE = 12,
-  TURN = 20,
-  CALM = 5, // rounds before the coffee
+  PLACE = [12, 6, 4], // the first time, after they let one pass without touching their phone, after two or more
+  TURN = [20, 10, 6], // the same
+  CALM = 5, // rounds before the coffee, or two more than the pieces in an army if that's more
   SPILL = 85, // how much further it comes each round
   LATE = 3, // the last round somebody new can still bring an army
   DOODLES = 5,
@@ -48,6 +48,7 @@ exports.rules = [
   say('Flick your phone like a pen. Through a piece: poof! Only its edge: boxed in, so it can’t move.'),
   say('The last army standing wins. Don’t wait too long, or the coffee gets you.'),
 ];
+const calm = g => Math.max(CALM, g.size + 2);
 const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(Math.random() * 6.283);
 
 exports.start = c => setup.open(c, 'battle', OPTIONS, DEFAULTS);
@@ -77,7 +78,18 @@ const men = (g, id) => g.men.filter(m => g.who[m.w] === id && m.s < 2),
 function begin(c) {
   const g = c.g;
   Object.assign(g, { who: [], ink: [], men: [], left: {}, doodles: {}, gain: {}, ev: [], late: [] });
-  Object.assign(g, { e: 0, seq: 1, round: 0, turns: [], t: null, coffee: 0, winners: null, said: null, owed: [] });
+  Object.assign(g, {
+    e: 0,
+    n: 1,
+    round: 0,
+    turns: [],
+    t: null,
+    coffee: 0,
+    winners: null,
+    said: null,
+    owed: [],
+    idle: {},
+  });
   g.size = armySize(g, c.here.length);
   g.shapes = shapesEach(g, c.here.length);
   c.here.forEach(p => enlist(g, p.id));
@@ -166,9 +178,9 @@ function placing(c, ids) {
 }
 function nextPlace(c) {
   const g = c.g;
-  g.seq++;
+  g.n++;
   if (!g.turns.length) return look(c, 1.5);
-  enter(c, 'place', PLACE);
+  enter(c, 'place', patience(g, PLACE, g.turns[0]));
 }
 // Why nothing can be placed there, or null.
 function badSpot(g, w, x, y, near = g.near) {
@@ -209,6 +221,15 @@ function placeAnywhere(g, w) {
 }
 
 // ---- turns
+// Whoever seems to be asleep gets less time. Only they do, so nobody who's playing is hurried for it, and one touch gives it all back.
+const patience = (g, secs, id) => secs[Math.min(secs.length - 1, g.idle[id] || 0)],
+  passed = (g, id) => (g.idle[id] = (g.idle[id] || 0) + 1);
+function awake(c, id) {
+  const g = c.g,
+    secs = g.phase === 'place' ? PLACE : TURN;
+  g.deadline += ((secs[0] - patience(g, secs, id)) * 1000) / c.speed;
+  delete g.idle[id];
+}
 const current = g => (g.phase === 'place' ? g.turns[0] : g.phase === 'turn' ? g.t.id : null);
 function look(c, secs) {
   breathe(c, 'look', secs);
@@ -216,7 +237,7 @@ function look(c, secs) {
 function nextTurn(c) {
   const g = c.g;
   if (armies(g).length < 2 && !g.late.length) return over(c);
-  g.seq++;
+  g.n++;
   g.said = null;
   if (!g.order) g.order = g.who.slice();
   for (;;) {
@@ -225,8 +246,9 @@ function nextTurn(c) {
     } else g.at++;
     const id = g.order[g.at];
     if (id && men(g, id).length) {
-      g.t = { id, left: DASHES, shot: false, mover: null };
-      return enter(c, 'turn', TURN);
+      // Going first is worth something, so that turn is only half a one: a move or a shot.
+      g.t = { id, left: DASHES, shot: false, mover: null, half: g.round === 1 && g.at === 0 };
+      return enter(c, 'turn', patience(g, TURN, id));
     }
   }
 }
@@ -239,9 +261,10 @@ function newRound(c) {
     placing(c, ids);
     return true;
   }
+  if (!g.round) g.idle = {}; // the first turn is new to everybody
   g.round++;
   g.at = -1;
-  if (g.round > CALM && spill(c)) return true;
+  if (g.round > calm(g) && spill(c)) return true;
   g.at = 0;
   return false;
 }
@@ -285,14 +308,14 @@ function poof(c, m, by) {
   for (const other of armies(g)) owe(g, other, POINTS.outlast);
 }
 const endTurn = (c, secs) => {
-  c.g.seq++;
+  c.g.n++;
   look(c, secs);
 };
 // Is there anything left to do in this turn?
 function goOn(c, secs) {
   const g = c.g,
     { t } = g,
-    canMove = t.mover === null ? men(g, t.id).some(m => !m.s) : t.left > 0 && !t.shot;
+    canMove = t.left > 0 && men(g, t.id).some(m => !m.s && (t.mover === null || g.men[t.mover] === m));
   if (armies(g).length < 2 && !g.late.length) endTurn(c, secs);
   else if (t.shot && !canMove) endTurn(c, secs);
 }
@@ -378,7 +401,7 @@ function dash(g, m, a) {
   if (dist(x, y, m.x, m.y) < 12) return say('Something’s in the way');
   const w = m.w,
     n = g.men.indexOf(m);
-  if (g.t.mover === null) g.ink.push(['m', w, n, m.x, m.y]);
+  if (g.t.mover === null) g.ink.push(['old', w, n, m.x, m.y]);
   g.ink.push(['d', w, n, m.x, m.y, x, y]);
   Object.assign(m, { x, y });
 }
@@ -393,7 +416,8 @@ exports.action = (c, p, a) => {
     return;
   }
   if (a.pencil) return doodle(g, p, a.pencil);
-  if (a.k !== g.seq || current(g) !== p.id) return;
+  if (a.k !== g.n || current(g) !== p.id) return;
+  if (g.idle[p.id]) awake(c, p.id);
   const w = g.who.indexOf(p.id);
   if (g.phase === 'place') {
     const [x, y] = Array.isArray(a.at) ? a.at : [];
@@ -417,19 +441,22 @@ exports.action = (c, p, a) => {
   if (a.fire) {
     if (t.shot) return;
     t.shot = true;
+    if (t.mover !== null || t.half) t.left = 0; // a move is made in one go, before or after the shot
     return goOn(c, shoot(c, m, f.a, f.v));
   }
   if (m.s) return say('It’s boxed in: it can only fire');
-  if (!t.left || (t.mover !== null && (t.shot || t.mover !== f.m))) return;
+  if (!t.left || (t.mover !== null && t.mover !== f.m)) return;
   const no = dash(g, m, f.a);
   if (no) return no;
   t.mover = f.m;
   t.left--;
+  if (t.half) t.shot = true;
   goOn(c, 0.8);
 };
 // What somebody is drawing right now, for the TVs only. It isn't kept: the finished line comes as an action.
 exports.input = (c, p, m) => {
   const g = c.g;
+  if (m.hi && g.who && current(g) === p.id && g.idle[p.id] && !late(c)) return awake(c, p.id);
   if (!g.who || !Array.isArray(m.p) || !Number.isInteger(m.n)) return;
   const w = g.who.indexOf(p.id);
   if (w < 0 || g.ev.length > 60 || !(g.phase === 'draw' ? g.left[p.id] > 0 : mayDoodle(g, p.id))) return;
@@ -461,7 +488,7 @@ exports.tick = c => {
     if (late(c)) begin(c);
   } else if (g.phase === 'draw') {
     // When everybody is done, a moment to look at it, or to rub something out after all.
-    if (c.here.every(p => !g.left[p.id] || !c.isOn(p))) g.deadline = Math.min(g.deadline, c.now + 2500 / c.speed);
+    if (allDone(c, p => !g.left[p.id] || !c.isOn(p), { grace: 8 })) g.deadline = Math.min(g.deadline, c.now + 2500 / c.speed);
     if (late(c)) {
       g.order = shuffle(c.here.map(p => p.id).filter(id => g.who.includes(id)));
       placing(c, g.order);
@@ -469,11 +496,14 @@ exports.tick = c => {
   } else if (g.phase === 'place') {
     const id = g.turns[0];
     if (!late(c) && on(id)) return;
+    passed(g, id);
     placeAnywhere(g, g.who.indexOf(id));
     g.turns.shift();
     nextPlace(c);
   } else if (g.phase === 'turn') {
-    if (late(c) || !on(g.t.id)) endTurn(c, 0.8);
+    if (!late(c) && on(g.t.id)) return;
+    if (!g.t.shot && g.t.mover === null) passed(g, g.t.id);
+    endTurn(c, 0.8);
   } else if (g.phase === 'look') {
     if (late(c)) nextTurn(c);
   } else if (g.phase === 'reveal' && late(c)) c.finish();
@@ -493,7 +523,7 @@ function over(c, winners = armies(c.g)) {
       : winners.length
         ? say('{names} tie!', { names: winners.map(id => c.byId(id).name).join(' & ') })
         : say('Nobody survived!');
-  g.seq++;
+  g.n++;
   breathe(c, 'reveal', 5, true);
 }
 exports.leave = (c, p) => {
@@ -516,17 +546,17 @@ function sheetFor(c, p) {
     w = p ? g.who.indexOf(p.id) : -1,
     v = {
       e: g.e,
-      k: g.seq,
+      k: g.n,
       ink: g.ink,
       who: g.who.map(x => who(c.byId(x))),
       do: g.phase,
       turn: id ? g.who.indexOf(id) : -1,
-      coffee: g.round >= CALM ? [g.coffee, g.coffee + SPILL] : [0, 0],
+      coffee: g.round >= calm(g) ? [g.coffee, g.coffee + SPILL] : [0, 0],
       said: g.said,
       round: g.round,
       won: g.winners ? g.winners.map(x => g.who.indexOf(x)) : null,
     };
-  if (g.phase === 'turn') Object.assign(v, { left: g.t.left, shot: g.t.shot, mover: g.t.mover });
+  if (g.phase === 'turn') Object.assign(v, { left: g.t.left, shot: g.t.shot, mover: g.t.mover, half: g.t.half });
   if (g.phase === 'place') Object.assign(v, { near: g.near, todo: g.turns.filter(x => x === id).length });
   if (!p) return v;
   return {
@@ -571,4 +601,4 @@ exports.phone = (c, p) => {
         };
   return { paper: sizes, sheet: sheetFor(c, p) };
 };
-exports._ = { R, DASH, DASHES, SHOT, FLICK, CALM, SPILL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere }; // prettier-ignore
+exports._ = { R, DASH, DASHES, SHOT, FLICK, calm, SPILL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere }; // prettier-ignore
