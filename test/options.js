@@ -508,6 +508,35 @@ assert(!logs.some(l => l.includes('!!')), logs.join('\n'));
   assert.equal(ask(x.ann).list.length, 12, 'one that isn’t possible now');
 }
 
+// ---- a view goes out with every tap, so the settings are worked out once for all of it, and once more for the host's phone. Not for each
+// screen or text. And of a long list only what's chosen is looked at.
+{
+  const x = room('snake'),
+    { labels } = parts,
+    { ratings } = labels; // asked for once each time
+  let times = 0;
+  labels.ratings = () => (times++, ratings());
+  const count = () => {
+    times = 0;
+    x.r.room.flush();
+    return times;
+  };
+  x.r.tv();
+  assert(count() <= 2, times + ' times');
+  x.r.tv();
+  for (const name of ['Cy', 'Di', 'Ed']) x.r.join(name);
+  assert(count() <= 2, times + ' times with more screens');
+  labels.ratings = ratings;
+
+  let read = 0;
+  const values = Object.fromEntries(
+      Object.keys(CITIES).concat('Graz', 'Cali').map(v => [v, { get label() { return read++, v; } }]) // prettier-ignore
+    ),
+    form = types.draw({ type: 'many', values }, ['Oslo', 'Cali'], { of: 'x.y' });
+  assert.deepEqual([form.on, english(form.text)], [['Oslo', 'Cali'], 'Oslo, Cali']);
+  assert(read <= 4, read + ' names read for two');
+}
+
 // ---- Settings: which section, what isn't as usual, and back again
 {
   const { known } = options,
