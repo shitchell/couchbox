@@ -73,9 +73,10 @@ browserTest(
         return [box.x + a.x + a.w / 2 + (x - v.x) * a.k, box.y + a.y + a.h / 2 + (y - v.y) * a.k];
       },
       flick = async (x, y, dx, dy) => {
-        await touch('touchStart', [x, y]);
-        for (let i = 1; i <= 3; i++) await touch('touchMove', [x + (dx * i) / 3, y + (dy * i) / 3]);
-        await touch('touchEnd');
+        const t = Date.now();
+        await touch.at(t, 'touchStart', [x, y]);
+        for (let i = 1; i <= 5; i++) await touch.at(t + i * 16, 'touchMove', [x + (dx * i) / 5, y + (dy * i) / 5]);
+        await touch.at(t + 90, 'touchEnd');
       };
 
     // ---- it starts with moving, without a number; what's used up is grey
@@ -126,8 +127,25 @@ browserTest(
     assert(Math.abs(all[0].dash.a - Math.atan2(-60, -120)) < 0.1);
     await shot(p, 'battle-arrows');
 
+    // ---- a phone that's busy: our code runs late, but the finger was quick, and that's what counts
+    await show({ k: 2 });
+    await p.evaluate(() => {
+      window.slow = () => {
+        const t = performance.now();
+        while (performance.now() - t < 150);
+      };
+      document.addEventListener('pointermove', window.slow, true);
+    });
+    const [mx, my] = await close(...(await p.evaluate(() => [sheetForm.view().x, sheetForm.view().y])));
+    await flick(mx, my, 100, 40);
+    await p.evaluate(() => document.removeEventListener('pointermove', window.slow, true));
+    all = await acts();
+    assert.equal(all.length, 2, 'a slow phone doesn’t see a quick flick: ' + (await line()));
+    assert(all[1].dash.v > 1 && all[1].dash.v < 1.8, 'at ' + all[1].dash.v + ' px per ms');
+    await p.evaluate(() => (window.sent = []));
+
     // ---- a boxed-in piece: a warning and a buzz, and nothing is sent. It can fire.
-    await show({ ink: [...INK, BOX], k: 2 });
+    await show({ ink: [...INK, BOX], k: 9 });
     await sleep(100);
     while ((await which()) !== 2) await tap(...(await arrow(1)));
     await arrived();
@@ -137,13 +155,13 @@ browserTest(
     assert.equal(await line(), 'It’s boxed in! It can fire, but not move');
     assert(await p.isVisible('.paperline.warn'));
     assert.equal(await p.evaluate(() => window.buzz.length), 1);
-    assert.equal((await acts()).length, 1);
+    assert.equal((await acts()).length, 0);
     await shot(p, 'battle-boxed');
     await p.tap('.pens >> text=Fire');
     assert(!(await p.$('.paperline.warn')));
     await flick(cx, cy, 100, 40);
     all = await acts();
-    assert(all.length === 2 && all[1].fire.m === 2, 'it can’t fire');
+    assert(all.length === 1 && all[0].fire.m === 2, 'it can’t fire');
     // ---- a new turn starts with a piece that can move; when none can, with firing. One piece alone needs no arrows
     await show({ ink: [...INK, BOX], k: 3 });
     assert.deepEqual([await which(), await on()], [0, 'Move']);

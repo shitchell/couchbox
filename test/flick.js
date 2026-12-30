@@ -81,14 +81,12 @@ browserTest(
     const small = Math.min(box.width / W, (box.height * 0.52) / H),
       at = m => [box.x + (box.width - W * small) / 2 + m.x * small, box.y + m.y * small],
       [x, y] = [box.x + box.width / 2, box.y + box.height * 0.76],
-      flick = async (dx, dy, rest = 0, n = 3) => {
-        await touch('touchStart', [x, y]);
-        for (let i = 1; i <= n; i++) {
-          await touch('touchMove', [x + (dx * i) / n, y + (dy * i) / n]);
-          await sleep(8);
-        }
-        await sleep(rest);
-        await touch('touchEnd');
+      flick = async (dx, dy, rest = 0, n = 5) => {
+        // When it happened, as the page may be too busy to look at once.
+        const t = Date.now();
+        await touch.at(t, 'touchStart', [x, y]);
+        for (let i = 1; i <= n; i++) await touch.at(t + i * 16, 'touchMove', [x + (dx * i) / n, y + (dy * i) / n]);
+        await touch.at(t + n * 16 + 10 + rest, 'touchEnd');
       },
       last = kind => g().ink.findLast(t => t[0] === kind);
     // Three ways to another piece, and the view glides there. Ours are above each other, so the arrows go by their number.
