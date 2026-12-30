@@ -157,6 +157,21 @@ function paperForm(m, z, first) {
         return healthOf(S, a).h - healthOf(S, b).h;
       });
   }
+  // Is one of ours where the next coffee goes, and can it leave? Everybody has one turn before it comes, so this is the last one.
+  function threatened() {
+    return (
+      v.coffee &&
+      mine().some(function (i) {
+        var man = S.men[i];
+        return (
+          canMove(i) &&
+          v.coffee.next.some(function (step) {
+            return stainHas(step[1], man.x, man.y);
+          })
+        );
+      })
+    );
+  }
   // Is a dash drawn by hand right now, rather than something flicked?
   function drawing() {
     return !!z.draw && mode === 'dash' && myTurn(v) && v.do === 'turn';
@@ -302,6 +317,8 @@ function paperForm(m, z, first) {
     else if (flicking && !said && offer()) text = T('Trying to go here?');
     else if (flicking && v.half && !said) text = noFire() || T('Very first turn: move or fire, not both');
     else if (flicking && !said && mode === 'dash' && !v.shot && soaking().length) text = T('Out of the coffee, quick!');
+    else if (flicking && !said && mode === 'dash' && threatened())
+      text = T('Coffee is coming to your pieces: move them!');
     else if (flicking)
       text =
         said ||
@@ -314,7 +331,7 @@ function paperForm(m, z, first) {
             ? T('Draw one dash, from your piece')
             : T('Flick to move, dash by dash'));
     else if (v.doodles) text = T('You’re out! Doodle something in pencil');
-    else text = v.said || (name ? T('{name}’s turn', { name: name }) : T('Get ready'));
+    else text = v.said || turnTitle(v) || T('Get ready');
     line.textContent = text;
     line.className = 'paperline' + (said && warned ? (shaken ? ' warn shaken' : ' warn') : sheetAsks(v) ? ' on' : '');
     fitLine();

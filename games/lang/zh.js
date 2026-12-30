@@ -751,7 +751,7 @@ module.exports = {
   'Whole map on phones': '手机上显示全图',
   'Otherwise it’s only on the TV': '否则只在电视上',
   Ristretto: 'Ristretto',
-  'To Go': 'To Go',
+  Regular: '常规',
   Macchiato: 'Macchiato',
   'In from the edges': '从四边往里漫',
   'The dry part moves': '干的地方会挪',

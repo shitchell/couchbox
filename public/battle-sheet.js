@@ -653,7 +653,24 @@ function paintCoffee(x, S, next) {
   }
   x.drawImage(S.wet.cv, 0, 0, S.z.w, S.z.h);
 }
-// Where it goes next: a dashed line, bolder when that's right after this round, and the first drips of a new spill
+// Whose turn it is, and when the coffee comes that's announced: after somebody's turn, so everybody knows who's next then
+function turnTitle(v) {
+  var name = v.turn >= 0 ? v.who[v.turn].name : '',
+    last = v.coffee && v.who[v.coffee.after];
+  if (!last || !name) return name && T('{name}’s turn', { name: name });
+  return v.coffee.soon
+    ? T('{name}’s turn, then coffee!', { name: name })
+    : T('{name}’s turn. Coffee after {who}’s!', { name: name, who: last.name });
+}
+// Is (x, y) in a stain?
+function stainHas(s, x, y) {
+  var dx = x - s[1],
+    dy = y - s[2];
+  return s[0] === 'b'
+    ? !(x > s[1] && y > s[2] && x < s[3] && y < s[4])
+    : Math.sqrt(dx * dx + dy * dy) < s[3] * stainRim(s[4], Math.atan2(dy, dx));
+}
+// Where it goes next: a dashed line, bolder when that's right after this turn, and the first drips of a new spill
 function paintNextCoffee(x, S, next) {
   x.save();
   next.next.forEach(function (step) {

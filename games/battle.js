@@ -38,7 +38,8 @@ const MEDIUM = {
   PLACE = [12, 6, 4], // the first time, after they let one pass without touching their phone, after two or more
   TURN = [25, 10, 6], // the same
   CROWD = 7, // with this many people a round takes long, so the coffee comes sooner, after 3
-  CALM = 5, // rounds before the first coffee if the host hasn't set that, or two more than the pieces in an army if that's more, or as many as between spills
+  CALM = 5, // rounds before the first coffee if the host hasn't set that, or two more than the pieces in an army if that's more
+  BETWEEN = 1.4, // rounds from one spill to the next when it comes in every round: see plan(). So much more comes each time
   FARTHER = 2, // and so many more on large paper, where it takes longer to meet
   LULL = 6, // without coffee: after this many rounds in a row in which nobody lost a piece, the most pieces win
   WARNED = 2, // and it's said this many rounds before
@@ -73,11 +74,11 @@ const SHAPES = { 1: say('1 shape each'), 2: say('2 shapes each'), 3: say('3 shap
     large: say('Large'),
   },
   PLACING = { base: say('One tap for a base'), each: say('Place each piece') },
-  // Each is called what it does: a ristretto is a "restricted" one, and a macchiato is "stained".
   MOVING = { flick: say('Flick'), draw: say('Draw') },
+  // Each is called what it does: a ristretto is a "restricted" one, and a macchiato is "stained".
   FLAVORS = {
+    wander: { label: say('Regular'), sub: say('The dry part moves') },
     edges: { label: say('Ristretto'), sub: say('In from the edges') },
-    wander: { label: say('To Go'), sub: say('The dry part moves') },
     spills: { label: say('Macchiato'), sub: say('Spills here and there') },
     drip: { label: say('Drip'), sub: say('It never stops growing') },
   },
@@ -224,12 +225,11 @@ const royale = g => isOn(g.opt.coffee),
   calm = g =>
     +g.opt.first ||
     Math.max(g.who.length < CROWD ? Math.max(CALM, g.size + 2) : 3, every(g)) + (g.opt.size === 'large' ? FARTHER : 0),
-  // Does coffee come at the start of this round? Not when there's nothing left to spill it on.
-  spillsAt = (g, round) => royale(g) && !g.coffee.all && round > calm(g) && (round - calm(g) - 1) % every(g) === 0,
-  comesWithin = (g, rounds) => Array.from({ length: rounds }, (_, i) => g.round + 1 + i).some(r => spillsAt(g, r)),
   // A rarer spill is a bigger one, or battles would take forever. And a cup goes less far on larger paper, where it takes longer to meet.
   muchOf = g =>
-    (coffee.AMOUNTS[g.opt.amount] || coffee.AMOUNTS.normal) * (1 + (every(g) - 1) * 0.35) * (SIZES[g.opt.size] || 1);
+    (coffee.AMOUNTS[g.opt.amount] || coffee.AMOUNTS.normal) *
+    (every(g) > 1 ? 1 + (every(g) - 1) * 0.35 : BETWEEN) *
+    (SIZES[g.opt.size] || 1);
 // Drip: how fast it grows, in px per second. The same in each round of a battle, but slower with more armies, whose rounds take longer.
 const USUAL = 9, // seconds of a turn
   drip = g => (g.opt.flavor === 'drip' ? (DRIP * muchOf(g)) / (USUAL * Math.max(2, g.who.length)) : 0);
@@ -501,6 +501,10 @@ function nextTurn(c) {
   if (surrender(c)) return;
   g.said = null;
   if (!g.order) g.order = g.who.slice();
+  if (g.t && !g.t.over) {
+    g.t.over = true;
+    if (royale(g) && hadTurn(c)) return;
+  }
   for (;;) {
     if (!g.round || g.at >= g.order.length - 1) {
       if (newRound(c)) return; // something else comes first
@@ -538,6 +542,58 @@ function giveUp(c, p) {
   // Somebody else's turn, or a shot that's still flying, isn't cut short.
   if (g.phase === 'turn' && g.t.id === p.id) endTurn(c, 0.3);
 }
+// ---- when coffee comes. "make sure the coffee outline is shown after a random player goes, and then fills in after everyone has had a turn":
+// whoever is next after a spill can save their pieces first, so that has to be somebody else each time.
+// g.coffee.plan: after whose turn the next outline appears, {id, round}. g.coffee.wait: once it's there, who still has their one turn before it
+// fills in, the last of them being whoever it appeared after. g.coffee.last: who that was the time before.
+// Everybody who still has pieces, in the order of their turns after this one's, who comes last
+function turnsAfter(g, id) {
+  const at = g.order.indexOf(id);
+  return [...g.order.slice(at + 1), ...g.order.slice(0, at + 1)].filter(x => men(g, x).length);
+}
+const pickOne = list => list[Math.floor(Math.random() * list.length)];
+// Every so many rounds, at another place in the round. With coffee in every round the last one has only just filled in, so the next outline
+// takes a few more turns: at most half a round of them.
+function plan(g, id) {
+  const { last, times } = g.coffee,
+    all = turnsAfter(g, id),
+    others = all.filter(x => x !== last);
+  if (times && every(g) === 1) {
+    const to = pickOne(others.slice(0, Math.max(2, Math.floor(all.length / 2))));
+    return { id: to, round: g.round + (g.order.indexOf(to) > g.at ? 0 : 1) };
+  }
+  return { id: pickOne(others), round: times ? g.round + every(g) - 1 : calm(g) };
+}
+// Somebody's turn is over. Does coffee come now? Returns whether the phase has changed.
+function hadTurn(c) {
+  const g = c.g,
+    { id } = g.t,
+    k = g.coffee;
+  if (drip(g)) k.all = coffee.everywhere(stainsAt(g));
+  if (k.all) return false; // there's nothing left to spill it on
+  if (k.next) {
+    // Those who are gone have no turn to wait for.
+    k.wait = (k.wait || turnsAfter(g, id)).filter(x => x !== id && men(g, x).length);
+    if (k.wait.length) return false;
+    const caught = new Set(g.men.filter(m => inCoffee(g, m))),
+      steps = pour(g);
+    k.plan = k.all ? null : plan(g, id);
+    look(c, SPLASH);
+    splash(c, steps, caught);
+    return true;
+  }
+  k.plan = k.plan || plan(g, id);
+  // At their place or right after it, if they're gone by now. Not after the same one as last time.
+  if (id !== k.last && (g.round > k.plan.round || (g.round === k.plan.round && g.at >= g.order.indexOf(k.plan.id)))) {
+    ahead(g);
+    k.wait = turnsAfter(g, id);
+    k.last = id;
+    k.plan = null;
+  }
+  return false;
+}
+// Who has the last turn before the coffee, as a place in g.who, or -1
+const lastBefore = g => g.who.indexOf((g.coffee.wait || []).filter(x => men(g, x).length).at(-1));
 // Returns whether the phase has changed.
 function newRound(c) {
   const g = c.g;
@@ -550,18 +606,6 @@ function newRound(c) {
   if (!g.round) g.idle = {}; // the first turn is new to everybody
   g.round++;
   g.at = -1;
-  if (drip(g)) g.coffee.all = coffee.everywhere(stainsAt(g));
-  const spilled = spillsAt(g, g.round);
-  const caught = new Set(g.men.filter(m => inCoffee(g, m))),
-    steps = spilled && pour(g);
-  // It's announced as long before as there are rounds between spills, so nobody is ever surprised by it. The first one
-  // may be sooner than that: then it's announced as the battle starts.
-  if (!g.coffee.next && comesWithin(g, every(g))) ahead(g);
-  if (spilled) {
-    look(c, SPLASH);
-    splash(c, steps, caught);
-    return true;
-  }
   if (!royale(g) && g.round > 1 && lulled(c)) return true;
   g.at = 0;
   return false;
@@ -1106,8 +1150,12 @@ function sheetFor(c, p) {
       who: g.who.map(x => who(c.byId(x))),
       do: g.phase,
       turn: id ? g.who.indexOf(id) : -1,
-      // Where it goes next, and whether that's as soon as this round is over
-      coffee: g.coffee.next && { next: g.coffee.next, soon: spillsAt(g, g.round + 1) },
+      // Where it goes next, after whose turn (a place in who), and whether that's the one that's going on
+      coffee: g.coffee.next && {
+        next: g.coffee.next,
+        after: lastBefore(g),
+        soon: id !== null && g.who[lastBefore(g)] === id,
+      },
       health: healthFor(c),
       // For stains that grow by themselves: how much time had passed for them at that moment, and how fast they are, per ms
       brew: drip(g) ? { at: g.flow ? since(g) : 0, t: g.brew || 0, speed: drip(g), per: c.speed / 1000 } : null,
@@ -1189,7 +1237,7 @@ exports.ctl = (c, p) => {
     },
   ];
 };
-exports._ = { inWay, DIFFERS, TRIES, stainsAt, drip, ahead, hard, DRAIN, DRIES, SPLASH, ...MEDIUM, dims, DASHES, FLICK, calm, every, spillsAt, isWet, LULL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere, placeBase }; // prettier-ignore
+exports._ = { inWay, DIFFERS, TRIES, stainsAt, drip, ahead, hard, DRAIN, DRIES, SPLASH, ...MEDIUM, dims, DASHES, FLICK, calm, every, isWet, LULL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere, placeBase }; // prettier-ignore
 
 // ---- the shop
 // Has pieces left, and the battle is on
