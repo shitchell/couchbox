@@ -310,9 +310,10 @@ exports.choose = (c, scope, key, v) => {
   if (scope === 'room') S.settings = { ...S.settings, [key]: to };
   else S.chosen = { ...S.chosen, [scope]: { ...chosen(S, scope), [key]: pack(def, bare(def, to)) } };
 };
-// For the host's menu, until the first game: what kind of evening is it?
+// For the host's menu, until the first game: what kind of evening is it? null: they can't choose.
 exports.tonight = c => {
-  const { value } = decide(c).about['room.evening'];
+  const { value, shown, fixed } = decide(c).about['room.evening'];
+  if (!shown || fixed) return null;
   return {
     label: say('Tonight: {evening}', { evening: text(known.room.evening, value) }),
     sub: say('Who’s playing? One tap sets games and questions'),

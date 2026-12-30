@@ -104,6 +104,8 @@ const HOUR = 3600000;
     x.set('evening', 'kids');
     assert.equal(x.now().room.level, 'G', 'only its name was changed');
   }); // prettier-ignore
+  using({ room: { evening: { show: false } } }, x => assert(!x.row() && !x.form('evening'), 'hidden by the server'));
+  using({ rules: [{ set: { 'room.evening': 'kids' } }] }, x => assert(!x.row() && x.now().room.level === 'G', 'fixed'));
   options._.use({ evenings: { 'Bad One': {}, a: 5, b: { sound: 1, name: 7, when: 'time.moon == 3', default: { 'room.level': 'X', 'packs.nope': true } } } }); // prettier-ignore
   const text = wrong().join('\n');
   for (const what of [/evening Bad One should have/, /evening a should be/, /evening b has "sound"/, /evening b, name/, /time\.moon/, /room\.level can’t be "X"/, /no option "nope"/]) assert.match(text, what); // prettier-ignore
