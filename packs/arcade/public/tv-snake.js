@@ -38,6 +38,7 @@ function paintSnakes(A) {
     s = R.s,
     now = Date.now(),
     gold = B.gold,
+    slips = [], // drawn last, or the other snake might cover them
     i;
   function center(c) {
     return [R.ox + ((c % R.w) + 0.5) * s, R.oy + (Math.floor(c / R.w) + 0.5) * s];
@@ -87,7 +88,6 @@ function paintSnakes(A) {
       else x.moveTo(cells[i][0], cells[i][1]);
     x.lineTo(end[0] + 0.1, end[1]); // the last bit of tail, still catching up
     x.stroke();
-    if (snake[5] && n > 1) paintSlip(x, head, ahead(cells[1], cells[0]), s, snake[5], snake[6], now);
     x.fillStyle = w.color;
     x.strokeStyle = '#fff';
     x.lineWidth = 2;
@@ -96,6 +96,7 @@ function paintSnakes(A) {
     x.fill();
     x.stroke();
     paintFace(x, w, head[0], head[1], s * 0.95);
+    if (snake[5] && n > 1) slips.push([head, ahead(cells[1], cells[0]), snake[5], snake[6]]);
     x.globalAlpha = 1;
     if (A.count) {
       x.font = 'bold 17px sans-serif';
@@ -103,6 +104,9 @@ function paintSnakes(A) {
       x.fillStyle = '#fff';
       x.fillText(w.name, head[0], head[1] - s);
     }
+  });
+  slips.forEach(function (o) {
+    paintSlip(x, o[0], o[1], s, o[2], o[3], now);
   });
   paintCount(A, true);
 }
@@ -116,21 +120,21 @@ function paintSlip(x, head, way, s, much, sides, now) {
     if (!(sides & side)) continue;
     X = head[0] + way[1] * (side === 1 ? 1 : -1) * s * 0.5; // on the line between the two
     Y = head[1] - way[0] * (side === 1 ? 1 : -1) * s * 0.5;
-    x.globalAlpha = 0.45 * much;
+    x.globalAlpha = 0.8 * much;
     x.strokeStyle = 'var(--accent)';
-    x.lineWidth = s * 0.3;
+    x.lineWidth = s * 0.36;
     x.beginPath();
     x.moveTo(X + way[0] * s * 0.4, Y + way[1] * s * 0.4);
-    x.lineTo(X - way[0] * s * 1.8 * much, Y - way[1] * s * 1.8 * much);
+    x.lineTo(X - way[0] * s * 2.6 * much, Y - way[1] * s * 2.6 * much);
     x.stroke();
     x.strokeStyle = '#fff';
-    x.lineWidth = s * 0.13;
+    x.lineWidth = s * 0.16;
     for (k = 0; k < 3; k++) {
       back = (now / 260 + k / 3) % 1; // 0 at the head, 1 where it's gone
       x.globalAlpha = much * (1 - back);
       x.beginPath();
-      x.moveTo(X + way[0] * s * (0.6 - back * 2.6), Y + way[1] * s * (0.6 - back * 2.6));
-      x.lineTo(X - way[0] * s * back * 2.6, Y - way[1] * s * back * 2.6);
+      x.moveTo(X + way[0] * s * (0.6 - back * 3.2), Y + way[1] * s * (0.6 - back * 3.2));
+      x.lineTo(X - way[0] * s * back * 3.2, Y - way[1] * s * back * 3.2);
       x.stroke();
     }
   }

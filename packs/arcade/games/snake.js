@@ -63,7 +63,7 @@ module.exports = ({
     { text: say('Out on one side, back in on the other'), pic: 'wrap', when: o => o.edges === 'wrap' },
     { text: say('Stay away from the walls, too'), pic: 'wall', when: o => o.edges === 'walls' },
     {
-      text: say('Right beside a snake’s body you go faster. Your own counts, too'),
+      text: say('You’re faster right beside a body, even your own'),
       pic: 'beside',
       when: o => o.slipstream > 0,
     },
