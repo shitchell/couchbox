@@ -1,4 +1,5 @@
-// Usage: node test/battle-fair.js [battles for each line, default 100] [what: order, skill, maps] [players, such as 2,4]
+// Usage: node test/battle-fair.js [battles for each line, default 100] [what: maps,skill,order] [players, such as 2,4]
+//   [sheets: good,usual,bare] [bots: skilled or usual]
 // Is Paper Army fair, among people who know what they're doing? Bots that use cover (test/battle-skilled.js) and the usual ones, on
 // sheets with good cover, as the usual bots draw them, and with hardly any. Not part of npm test, but battle-skill.js uses it.
 const { battle } = require('./battle-bench'),
@@ -11,21 +12,22 @@ const { W, H } = paper,
 
 // ---- sheets: what n players draw, two shapes each
 const MAPS = {
-  // Walls with a bend, all over the sheet: something to stand behind, and an end to look around
+  // Bunkers: a long wall with an arm at each end, open to one side, turned any way. Room for a base, and two ends to look around
   good(n) {
-    const spots = [];
-    for (let far = 330; spots.length < 2 * n; far *= 0.97) {
-      const p = [any(170, W - 170), any(150, H - 150)];
+    const spots = [],
+      size = n > 4 ? 0.75 : 1;
+    for (let far = 420; spots.length < 2 * n; far *= 0.98) {
+      const p = [any(190, W - 190), any(170, H - 170)];
       if (spots.every(q => paper.dist(...p, ...q) > far)) spots.push(p);
     }
     return spots.map(([x, y]) => {
       const a = any(0, 6.28),
-        turn = any(1, 1.9) * (Math.random() < 0.5 ? -1 : 1),
-        arm = any(110, 190) * (n > 4 ? 0.75 : 1),
-        p = [];
-      for (let k = 6; k >= 0; k--) p.push(x + (Math.cos(a) * arm * k) / 6, y + (Math.sin(a) * arm * k) / 6);
-      for (let k = 1; k <= 6; k++) p.push(x + (Math.cos(a + turn) * arm * k) / 6, y + (Math.sin(a + turn) * arm * k) / 6); // prettier-ignore
-      return p.map((v, i) => Math.round(Math.max(8, Math.min((i % 2 ? H : W) - 8, v))));
+        [long, arm] = [any(200, 300) * size, any(90, 170) * size],
+        // Along the wall, and away from it
+        at = (u, v) => [x + u * Math.cos(a) - v * Math.sin(a), y + u * Math.sin(a) + v * Math.cos(a)];
+      return [at(-long / 2, arm), at(-long / 2, 0), at(0, -20), at(long / 2, 0), at(long / 2, arm * any(0.2, 1))]
+        .flat()
+        .map((v, i) => Math.round(Math.max(8, Math.min((i % 2 ? H : W) - 8, v))));
     });
   },
   usual: () => null,
@@ -79,18 +81,34 @@ function bases(g) {
     return { risk, seen: dashes, hidden: risk < 0.25, pop: out ? out.n : Infinity, back: back ? back.n : Infinity };
   });
 }
+// Would a piece of the first player be safe at some place or other on this sheet, with everybody else where they are?
+function anywhere(g) {
+  const { onFoot, seenFrom } = skilled._,
+    { ink, room } = paper.build(g.ink.filter(t => t[0] === 'l').map(t => t.slice(2))),
+    others = g.men.filter(m => m.w),
+    s = { ink, room },
+    far = onFoot(s, others),
+    out = [];
+  while (out.length < 60) {
+    const x = any(40, W - 40),
+      y = any(40, H - 40);
+    if (room[paper.cellAt(x, y)] > 32 && others.every(m => paper.dist(m.x, m.y, x, y) > 60)) out.push(seenFrom(s, x, y, far).risk < 0.25); // prettier-ignore
+  }
+  return out;
+}
 function maps(n, map, brain, games) {
   const all = [],
+    spots = [], // anywhere on the sheet: could a base be safe there at all?
     share = f => all.filter(f).length / all.length;
   for (let k = 0; k < games; k++) {
     const stop = new Error('enough');
     try {
-      battle(n, { shapes: '2', placing: 'base' }, 0.6, { as: () => ({ brain }), lines: MAPS[map](n), placed: g => { all.push(...bases(g)); throw stop; } }); // prettier-ignore
+      battle(n, { shapes: '2', placing: 'base' }, 0.6, { as: () => ({ brain }), lines: MAPS[map](n), placed: g => { all.push(...bases(g)); spots.push(...anywhere(g)); throw stop; } }); // prettier-ignore
     } catch (e) {
       if (e !== stop) throw e;
     }
   }
-  return { hidden: share(m => m.hidden), far: share(m => m.seen > DASHES), ideal: share(m => m.hidden && m.pop <= 2 && m.back <= 2), pop: share(m => m.pop <= 2 && m.back <= 2) }; // prettier-ignore
+  return { spots: spots.filter(Boolean).length / spots.length, hidden: share(m => m.hidden), far: share(m => m.seen > DASHES), ideal: share(m => m.hidden && m.pop <= 2 && m.back <= 2), pop: share(m => m.pop <= 2 && m.back <= 2) }; // prettier-ignore
 }
 module.exports = { MAPS, order, skill, maps, bases };
 
@@ -98,22 +116,24 @@ if (require.main === module) {
   const games = +process.argv[2] || 100,
     what = process.argv[3] || 'maps,skill,order',
     players = (process.argv[4] || '2,3,4,6,8').split(',').map(Number),
+    sheets = (process.argv[5] || 'good,usual,bare').split(','),
     brains = { skilled, usual };
+  if (process.argv[6]) for (const name of Object.keys(brains)) if (name !== process.argv[6]) delete brains[name];
   for (const n of players) {
     if (what.includes('maps'))
-      for (const map of Object.keys(MAPS))
+      for (const map of sheets)
         for (const [name, brain] of Object.entries(brains)) {
           const r = maps(n, map, brain, Math.ceil(games / 3));
-          console.log(`maps  ${n} players, ${map.padEnd(5)} sheet, ${name.padEnd(7)} bases: safe in the first turn ${pct(r.hidden)}, unseen for over ${DASHES} dashes ${pct(r.far)}, out in 1-2 and back in 1-2 ${pct(r.pop)}, safe and that ${pct(r.ideal)}`); // prettier-ignore
+          console.log(`maps  ${n} players, ${map.padEnd(5)} sheet, ${name.padEnd(7)} bases: safe in the first turn ${pct(r.hidden)}, unseen for over ${DASHES} dashes ${pct(r.far)}, out in 1-2 and back in 1-2 ${pct(r.pop)}, safe and that ${pct(r.ideal)}; safe places on the sheet ${pct(r.spots)}`); // prettier-ignore
         }
     if (what.includes('skill'))
-      for (const map of Object.keys(MAPS)) {
+      for (const map of sheets) {
         const a = skill(n, map, {}, { brain: skilled }, {}, games),
           b = skill(n, map, {}, { skill: 0.95 }, { skill: 0.35 }, games);
         console.log(`skill ${n} players, ${map.padEnd(5)} sheet, fair ${pct(1 / n)}: the one who uses cover wins ${pct(a)}, the one with the steady hand ${pct(b)}`); // prettier-ignore
       }
     if (what.includes('order'))
-      for (const map of Object.keys(MAPS))
+      for (const map of sheets)
         for (const [name, brain] of Object.entries(brains))
           for (const opening of ['half', 'full']) {
             const r = order(n, map, { opening }, brain, games);
