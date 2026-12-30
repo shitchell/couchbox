@@ -8,11 +8,9 @@ const { assert, ROOT } = require('./helpers'),
 const say = require('../games/say'),
   { games } = require('../games'),
   problems = [];
-const js = dir =>
-  fs
-    .readdirSync(path.join(ROOT, dir))
-    .filter(f => f.endsWith('.js'))
-    .map(f => path.join(dir, f));
+const there = f => fs.existsSync(path.join(ROOT, f)),
+  js = dir =>
+    (there(dir) ? fs.readdirSync(path.join(ROOT, dir)) : []).filter(f => f.endsWith('.js')).map(f => path.join(dir, f));
 
 // ---- collect the texts: {English: where}. name: 'say' or 'T'. They have to be written out, or nobody could find them.
 function collect(files, name) {
@@ -47,20 +45,14 @@ const values = text => [...new Set([...text.matchAll(/\{(\w+)\}/g)].map(m => m[1
 const packs = fs.readdirSync(path.join(ROOT, 'packs')).map(p => 'packs/' + p);
 const pools = Object.values(say.POOLS).map(p => p.file),
   server = collect(
-    [
-      'room.js',
-      'rooms.js',
-      ...js('games'),
-      ...packs.flatMap(p => (fs.existsSync(path.join(ROOT, p, 'games')) ? js(p + '/games') : [])),
-      ...js('geo'),
-    ].filter(f => f !== 'games/say.js' && !pools.some(p => f.endsWith(p + '.js'))),
+    ['room.js', 'rooms.js', ...js('games'), ...js('geo')].filter(
+      f => f !== 'games/say.js' && !pools.some(p => f.endsWith(p + '.js'))
+    ),
     'say'
   );
 for (const p of pools)
   for (const { cat } of require('../games/' + p))
     if (cat) server[cat] = server[cat] || 'a category in games/' + p + '.js';
-for (const p of packs)
-  server[JSON.parse(fs.readFileSync(path.join(ROOT, p, 'pack.json'), 'utf8')).about] = p + '/pack.json';
 const pages = collect(
   js('public').filter(f => !/lang-/.test(f)),
   'T'
@@ -78,15 +70,38 @@ function compare(lang, texts, words, file) {
   if (Object.keys(missing).length) problems.push(file + ' lacks ' + JSON.stringify(missing, null, 1));
   return missing;
 }
-const page = vm.createContext({ WORDS: {} });
-for (const f of js('public').filter(f => /lang-/.test(f)))
-  vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), page);
-const missing = {};
+// What the lang- files of a page's folder add to WORDS
+function wordsOf(dir) {
+  const WORDS = Object.fromEntries(Object.keys(say.words).map(l => [l, {}])),
+    page = vm.createContext({ WORDS, addWords: (l, words) => Object.assign(WORDS[l], words) });
+  for (const f of js(dir).filter(f => /lang-/.test(f)))
+    vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), page);
+  return WORDS;
+}
+const missing = {},
+  ourPages = wordsOf('public'),
+  ours = lang => require('../games/lang/' + lang);
 for (const lang of Object.keys(say.words))
   missing[lang] = {
-    server: compare(lang, server, say.words[lang].ui, 'games/lang/' + lang + '.js'),
-    pages: compare(lang, pages, page.WORDS[lang] || {}, 'public/lang-' + lang + '.js'),
+    server: compare(lang, server, ours(lang), 'games/lang/' + lang + '.js'),
+    pages: compare(lang, pages, ourPages[lang], 'public/lang-' + lang + '.js'),
   };
+// A pack has the texts of its own games and scripts, but for those that we say too: it shares those translations.
+const without = (texts, words) =>
+  Object.fromEntries(Object.entries(texts).filter(([text]) => !Object.hasOwn(words, text)));
+for (const p of packs) {
+  const texts = collect([...js(p + '/games'), ...js(p + '/lib')], 'say'),
+    its = collect(js(p + '/public').filter(f => !/lang-/.test(f)), 'T'), // prettier-ignore
+    itsPages = wordsOf(p + '/public');
+  texts[JSON.parse(fs.readFileSync(path.join(ROOT, p, 'pack.json'), 'utf8')).about] = p + '/pack.json';
+  for (const lang of Object.keys(say.words)) {
+    const file = p + '/lang/' + lang + '.js';
+    missing[lang][p] = {
+      server: compare(lang, without(texts, ours(lang)), there(file) ? require('../' + file) : {}, file),
+      pages: compare(lang, without(its, ourPages[lang]), itsPages[lang], p + '/public/lang-' + lang + '.js'),
+    };
+  }
+}
 if (process.argv[2] === 'list') {
   console.log(JSON.stringify(missing, null, 1));
   process.exit();
