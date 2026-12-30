@@ -715,8 +715,8 @@ module.exports = {
     'Tapos babalasahin ang mga card, at gawa ng iba ang mapupunta sa inyo.',
   'Turn the page, draw on it, and make it into something else.':
     'Iikot ang papel, dagdagan ng drawing, at gawing ibang bagay.',
-  'We look at every one of them. Tap the heart if you like it!':
-    'Titingnan natin lahat. I-tap ang heart kung gusto n’yo!',
+  'Tap the drawings you like to send a heart. Three quick taps: a super heart!':
+    'I-tap ang mga drawing na gusto n’yo para magpadala ng heart. Tatlong mabilis na tap: super heart!',
   'This takes up to {n} minutes': 'Aabot ito nang hanggang {n} minuto',
   'Draw something small. Anything!': 'Mag-drawing ng maliit. Kahit ano!',
   'Somebody else will turn it into something': 'May ibang gagawa ng kung ano mula rito',
@@ -728,13 +728,12 @@ module.exports = {
   'Make it into something else!': 'Gawin itong ibang bagay!',
   'Turn the page around. Do you see something?': 'Iikot ang papel. May nakikita ba kayo?',
   'Look what you made!': 'Tingnan n’yo ang mga gawa n’yo!',
-  '{name} made this': 'Gawa ito ni {name}',
-  '{who} drew the start': 'Si {who} ang nagsimula',
   'Pick one!': 'Pumili ka ng isa!',
   'You’re in the next round': 'Kasali ka na sa susunod na round',
   'They’re drawing now': 'Nagdo-drawing pa sila',
   'Draw some more': 'Mag-drawing pa',
-  'This one is yours!': 'Sa ’yo ’to!',
+  'Tap the ones you like!': 'I-tap ang mga gusto mo!',
+  'Three quick taps: a super heart!': 'Tatlong mabilis na tap: super heart!',
 
   // ---- games/telephone.js: Doodle Telephone
   'Write, draw, describe, disaster': 'Sulat, drawing, hula, sablay',

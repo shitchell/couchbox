@@ -246,7 +246,7 @@ WORDS.tl = {
 
   // ---- play-draw.js, and the pad's button in play-forms.js
   'Drawing {n}': 'Drawing {n}',
-  'Give it a heart': 'Bigyan ng heart',
+  Yours: 'Sa ’yo',
   Turn: 'Iikot',
 
   // ---- tv-arena.js, tv-blast.js

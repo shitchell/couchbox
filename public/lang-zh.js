@@ -239,7 +239,7 @@ WORDS.zh = {
 
   // ---- play-draw.js, and the pad's button in play-forms.js
   'Drawing {n}': '第 {n} 幅画',
-  'Give it a heart': '送一颗爱心',
+  Yours: '你的',
   Turn: '转一转',
 
   // ---- tv-arena.js, tv-blast.js
