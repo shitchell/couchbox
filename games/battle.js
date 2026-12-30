@@ -401,7 +401,7 @@ function dash(g, m, a) {
   if (dist(x, y, m.x, m.y) < 12) return say('Something’s in the way');
   const w = m.w,
     n = g.men.indexOf(m);
-  if (g.t.mover === null) g.ink.push(['old', w, n, m.x, m.y]);
+  if (g.t.mover === null) g.ink.push(['o', w, n, m.x, m.y]);
   g.ink.push(['d', w, n, m.x, m.y, x, y]);
   Object.assign(m, { x, y });
 }
@@ -488,7 +488,8 @@ exports.tick = c => {
     if (late(c)) begin(c);
   } else if (g.phase === 'draw') {
     // When everybody is done, a moment to look at it, or to rub something out after all.
-    if (allDone(c, p => !g.left[p.id] || !c.isOn(p), { grace: 8 })) g.deadline = Math.min(g.deadline, c.now + 2500 / c.speed);
+    if (allDone(c, p => !g.left[p.id] || !c.isOn(p), { grace: 8 }))
+      g.deadline = Math.min(g.deadline, c.now + 2500 / c.speed);
     if (late(c)) {
       g.order = shuffle(c.here.map(p => p.id).filter(id => g.who.includes(id)));
       placing(c, g.order);

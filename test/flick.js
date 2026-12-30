@@ -63,7 +63,10 @@ browserTest(
       men = () => g().men.filter(m => g().who[m.w] === id);
     assert.deepEqual(men().map(m => Math.round(m.y / 10) * 10), [200, 450, 700]); // prettier-ignore
     await until(() => {
-      if (g().phase === 'turn' && g().t.id !== id) zoe.say({ t: 'act', a: { k: g().n, done: 1 } });
+      const done = { t: 'act', a: { k: g().n, done: 1 } };
+      if (g().phase === 'turn' && g().t.id !== id) zoe.say(done);
+      // The very first turn is only half a one: not that.
+      else if (g().phase === 'turn' && g().t.half) phone.evaluate(m => net.send(m), done).catch(() => {});
       return g().phase === 'turn' && g().t.id === id && !g().t.half;
     }, 'our turn'); // prettier-ignore
     await phone.waitForSelector('text=Flick to fire!');
