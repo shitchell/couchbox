@@ -16,11 +16,12 @@ function openModal(render, back) {
   if (!modal) modalFocus = document.activeElement;
   modalBack = back ? { render: back, top: $('modal').scrollTop, at: modal ? focusedAt() : -1 } : null;
   modal = render;
+  sheetTop = null; // in the middle: play-fit.js
   var content = drawModal();
-  $('modal').scrollTop = 0;
   if (!content) return;
   if (content.kind === 'long') (content.focus || $('modal').firstChild).focus();
   else ($('modal').querySelector('button') || $('modal').firstChild).focus();
+  $('modal').scrollTop = 0; // where there's little room, the browser goes to the button, past the title
 }
 function goBack() {
   var to = modalBack,
@@ -46,6 +47,7 @@ function updateModal(view) {
   modalView = view;
   if (!modal) return;
   if (modalLang !== lang || !(modalLive ? modalLive(view) : modalKeeps)) drawModal();
+  else fitSheet(); // it may have grown
 }
 function drawModal() {
   var focused = focusedAt(),
@@ -104,6 +106,23 @@ function ignoreTaps() {
     { capture: true, passive: false }
   );
 });
+// The second half of a double tap mustn't answer the question that the first half brought up in the same place.
+var lastTap = { x: 0, y: 0, at: 0 };
+var askedAt = 0;
+document.addEventListener(
+  'click',
+  function (e) {
+    var was = lastTap,
+      now = Date.now();
+    if (!e.detail) return; // a key, or a program
+    lastTap = { x: e.clientX, y: e.clientY, at: now };
+    if (!modal || askedAt < was.at || now - was.at > 400) return;
+    if (Math.abs(e.clientX - was.x) > 30 || Math.abs(e.clientY - was.y) > 30) return;
+    e.stopPropagation();
+    e.preventDefault();
+  },
+  true
+);
 // ask(view) returns {title, note, yes}, or null to close. back: the sheet it's asked from, which is there again after either answer
 function confirmModal(ask, onYes, back) {
   openModal(function (v) {
@@ -117,6 +136,7 @@ function confirmModal(ask, onYes, back) {
     });
     return { title: a.title, note: a.note, buttons: [yes], cancel: T('Cancel') };
   }, back);
+  askedAt = Date.now();
 }
 $('modal').addEventListener('click', function (e) {
   if (e.target === $('modal')) closeModal();
