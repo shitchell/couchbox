@@ -113,12 +113,16 @@ function battle(n, opt, skill = 0.6) {
   // Who the coffee gets: whoever is gone without a shot right before that
   let wet = 0,
     seen = 0;
-  const parts = [], // how much was wet after each spill
+  const soaked = [], // the places in the order of those who lost them
+    parts = [], // how much was wet after each spill
     count = fired => {
       for (let shot = false; seen < g.ink.length; seen++) {
-        const [kind] = g.ink[seen];
+        const [kind, w] = g.ink[seen];
         if (kind === 's') shot = fired;
-        if (kind === 'x' && !shot) wet++;
+        if (kind === 'x' && !shot) {
+          wet++;
+          soaked.push(g.order.indexOf(g.who[w]));
+        }
       }
       if (g.coffee && g.coffee.times > parts.length) parts.push(wetPart(g));
     };
@@ -150,7 +154,7 @@ function battle(n, opt, skill = 0.6) {
     }
   }
   const won = g.winners || [];
-  return { won, first: won.includes(first) ? 1 / won.length : 0, last: won.includes(g.order.at(-1)) ? 1 / won.length : 0, secs: w.secs(), rounds: g.round, tie: won.length !== 1, refused, turns, wet, gone: g.men.filter(m => m.s === 2).length, parts, g, ps: w.ps }; // prettier-ignore
+  return { won, first: won.includes(first) ? 1 / won.length : 0, last: won.includes(g.order.at(-1)) ? 1 / won.length : 0, secs: w.secs(), rounds: g.round, tie: won.length !== 1, refused, turns, wet, soaked, places: won.map(id => g.order.indexOf(id)), gone: g.men.filter(m => m.s === 2).length, parts, g, ps: w.ps }; // prettier-ignore
 }
 module.exports = { HANDS, thumb, world, aim, battle };
 

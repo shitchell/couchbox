@@ -11,7 +11,7 @@ const AMOUNTS = { little: 0.2, normal: 0.4, lots: 0.9 }, // how much of all that
   STAIN = [175, 140], // how large a new spill is then, and how much one grows
   SPLASH = 0.35, // how often there's one in the middle too while it comes in from the edges
   FASTER = 0.1, // more each time, as a part of that
-  MOST = 11, // after this many times there's a spill that takes all that's left
+  MOST = 8, // after this many times there's a spill that takes all that's left
   LITTLE = 0.1; // and also when no more of the sheet than this is dry
 // The rim of a round stain: how far it is at angle a, as a part of r. The same formula as stainRim in public/battle-sheet.js.
 const rim = (seed, a) =>
