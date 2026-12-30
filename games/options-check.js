@@ -3,7 +3,7 @@
 // options.js leaves out what it can't use.
 const options = require('./options'),
   say = require('./say'),
-  { check, range } = require('./types'),
+  { bare, check, range } = require('./types'),
   { ExprError, parse } = require('./when/expr');
 const { ALWAYS } = options;
 const isObject = v => !!v && typeof v === 'object' && !Array.isArray(v),
@@ -87,7 +87,7 @@ function problems(games) {
       if (!defs.length) return false;
       return defs.every(def =>
         def.values
-          ? !Object.keys(def.values).some(x => numeric(x) === v)
+          ? !Object.keys(def.values).some(x => numeric(bare(def, x)) === v)
           : def.type === 'switch'
             ? typeof v !== 'boolean'
             : check(def, v) === undefined

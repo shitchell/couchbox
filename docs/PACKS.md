@@ -1,0 +1,134 @@
+# Making a pack
+
+A pack is a folder with questions, games or both. Whoever hosts a room switches it on and off on their phone. Questions need no code: a pack with ten of them takes a few minutes.
+
+## Questions, without code
+
+*Beach Weekend*, from nothing:
+
+1. Make a folder in `packs/`. Its name is only small letters and digits, and stays the same for good: `packs/beach`.
+2. In it a file `pack.json`:
+   ```json
+   { "name": "Beach Weekend", "about": "Sand everywhere", "version": "1.0" }
+   ```
+3. In it a folder `questions`, with a text file for each game you have questions for. A line is a question. This is `packs/beach/questions/comeback.txt`:
+   ```
+   # Lines like this one are for you, and empty lines don't count
+   The worst thing to hear from a lifeguard
+   What the seagull thinks of your sandwich
+     tl: Ang tingin ng seagull sa sandwich mo
+   ```
+4. Look whether it's fine: `npm run packs -- beach`. It ends with `READY.`, or with `NOT READY:` and which line of which file is wrong.
+
+A server that's running has it a second later, in **Settings**, **Packs** on the host's phone. No restart.
+
+### What a line looks like
+
+Parts have a `|` between them. Look into `packs/usa/questions/` for many more examples.
+
+| File | Game | A line | For example |
+|---|---|---|---|
+| `trivia.txt` | Brain Freeze | category, question, right answer, three wrong ones | `Animals\|How many arms does a starfish usually have?\|Five\|Four\|Six\|Ten` |
+| `mindreader.txt` | Mind Reader | category, something about somebody, four things it could be. `{P}` is their name | `At the Beach\|{P} at the beach\|In the water\|In the shade\|Building something\|Looking for food` |
+| `fib.txt` | Fib Factory | a true and odd fact with a gap, what's in the gap, other ways to write that, two or more made-up answers to fill in. `;` between several | `The sand of one beach in Hawaii is ____.\|green\|olive green\|purple; blue; pink` |
+| `oddone.txt` | Odd One Out | two questions that are nearly the same: everybody gets the first, one person the second | `Name something you take to the beach.\|Name something you take to the pool.` |
+| `comeback.txt` | Comeback | something to be funny about | `The worst thing to hear from a lifeguard` |
+| `doodle.txt` | Doodle Bluff and Doodle Telephone | something to draw, with small letters | `a crab at the hairdresser` |
+
+A category can be one that exists, or your own. Check facts before you write them down: somebody will argue.
+
+### Who a question is for
+
+At the end of the line, in square brackets, if it isn't for everybody:
+
+| Label | It means |
+|---|---|
+| nothing | For everybody, small children too |
+| `[PG]` | From about 8. `[PG-13]` for teenagers, `[R]` for grown-ups only |
+| `[PH]`, `[US PH]` | Only makes sense if you grew up there. Two capital letters for a country, as in web addresses |
+| `[only en]`, `[not tl]` | Only when everybody reads English; not when anybody reads Taglish. For puns |
+| `[PH; PG]` | Both |
+
+The host says who's playing, and then nothing above that comes, whatever is switched on.
+
+### In other languages
+
+Below the question, with two spaces first: `tl:` for Taglish, `zh:` for Chinese. The same parts in the same order, but without the category:
+
+```
+At the Beach|{P} at the beach|In the water|In the shade|Building something|Looking for food
+  tl: Si {P} sa beach|Nasa tubig|Nasa lilim|May ginagawa|Naghahanap ng pagkain
+```
+
+Without a translation it still comes, in English, but less often when somebody here reads another language.
+
+### How often they come
+
+The host chooses: **Off**, **On**, **Lots** (about every second question) or **Only**. *Only* means nothing else, until most people here have seen all that fits; then the usual questions come again, so nobody hears the same ten all evening.
+
+## Everything in pack.json
+
+| | |
+|---|---|
+| `name` | What the host reads. The only one you need |
+| `about` | A few words below it |
+| `version` | `"1.0"`. Raise it when you change something, if other packs need yours |
+| `on` | How it is at first: `true` (or nothing), `false`, or a condition, such as `"time.month == 12"`. What there is to ask about: [Conditions](NOTES.md#conditions) |
+| `share` | How much of what's asked comes from it at least, on *On*: 0.2 is every fifth, and what you get without it. 0 is "as it happens". Not above 0.5 |
+| `needs` | Other packs it can't do without, see [below](#a-pack-that-needs-another) |
+
+## With a game
+
+Games are JavaScript, a file each, in the folder `games` of the pack: `packs/beach/games/crab.js`. The file's name, with small letters, is the game's id. No other game may have it, and it shouldn't change later, as people's hearts and history go by it.
+
+[NEW-GAME.md](NEW-GAME.md) says how to write one, with examples to copy. What it says about drafts holds here too: the file is `module.exports = kit => ({ ... })`, and it's loaded again when you save it. The only difference is that points count.
+
+`npm run packs -- beach` says whether it loads. Then play it: `npm start`, open the address it says on a computer as the TV and on a phone, and add a bot or two under **Settings** there. `npm test -- crab` runs what we test every game with.
+
+**A game is a program,** and can do whatever the server can. So take packs with games only from people you'd let use that computer. A pack with only questions can't do harm.
+
+## A pack that needs another
+
+```json
+{ "name": "Beach Extras", "version": "1.0", "needs": { "beach": ">=1.2", "couchbox": "^0.2" } }
+```
+
+`beach` is the name of the other pack's folder, and `couchbox` is this program itself; its version is in `package.json`. You can write:
+
+| | |
+|---|---|
+| `"*"` | Any version |
+| `"1.2"` | 1.2, and 1.2.1 and so on, but not 1.3 |
+| `">=1.2"` | That or newer. Also `>`, `<` and `<=`, and several with a space between them: `">=1.2 <3"` |
+| `"^1.2"` | That or newer, but not 2, as a new first number says that something old may not work any more. While the first is 0, the second one says that: `"^0.2"` isn't 0.3 |
+
+**When do I need it?** If your game uses files of the other pack, such as `require('../../beach/lib/waves')`, or something that's only in newer versions of Couchbox. Not for questions: those for a game that isn't there just wait for it.
+
+**If it isn't there,** or in another version, your pack is set aside. It's off, the host reads "Needs Beach", and the server's log and `npm run packs` say exactly what's missing. Everything else goes on, also a game of yours that somebody is playing right now. As soon as the other pack is there, so is yours.
+
+It's enough that the other pack is there: the host may switch it off, and yours still works.
+
+## Packs from somewhere else
+
+They needn't be in `packs/`. `PACKS` is a folder with packs in it, or several with `:` between them:
+
+```sh
+PACKS=/home/me/my-packs npm start               # the server, with those too
+PACKS=/home/me/my-packs npm test -- crab        # a game of one of them
+npm run packs -- /home/me/my-packs/beach        # looks at one that isn't installed
+```
+
+The last one also finds what it needs among the packs next to it.
+
+If two packs have the same folder name, or two games the same id, the first one counts and the log says so.
+
+To take a pack away, take its folder away. If somebody is playing a game of it at that moment, they're back at the menu. Points, hearts and history stay, and so does what each host chose, for when it's back.
+
+## It isn't there, or nothing happens
+
+| | |
+|---|---|
+| It isn't in Settings | `npm run packs -- beach` says why. Often a comma in `pack.json`, or capital letters in the folder's name |
+| "Not at tonight's level" | All its questions are above what the host said under **Suitable for** |
+| Your questions don't come | They may have been seen: each one waits until there's nothing new. Or they're for another country (`[PH]`) than those the players are from |
+| A line is missing | The check names it: mostly a `\|` too few or too many, or the question is in the game already |

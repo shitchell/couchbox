@@ -297,6 +297,8 @@ WORDS.zh = {
   'Tap where your piece goes': '点一下放小兵的位置',
   '{name} places a piece': '{name}正在放小兵',
   'Flick to fire!': '一划开火！',
+  'No moves left. Tap Fire or Done': '步数用完了，请点“开火”或“好了”',
+  'Already fired. Tap Move or Done': '已经开过火了，请点“移动”或“好了”',
   'Flick to move, dash by dash': '划一下走一步',
   No: '不是',
   Yes: '对',

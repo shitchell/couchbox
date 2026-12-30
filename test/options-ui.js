@@ -14,9 +14,26 @@ browserTest(async ({ phone, bot, state }) => {
   assert.equal(await every.locator('b').textContent(), 'Every round');
   assert(await less.isDisabled());
   assert.deepEqual([opt().coffee, opt().every, opt().pieces], [true, 1, 3]);
+  // When it starts, how often, how much: in that order, each with its own name
+  const about = ['First coffee', 'More coffee', 'How much each time'],
+    labels = async () => (await phone.$$eval('.choice', all => all.map(e => e.textContent))).map(t => about.find(a => t.startsWith(a))).filter(Boolean); // prettier-ignore
+  assert.deepEqual(await labels(), about);
+  const first = phone.locator('.choice:has-text("First coffee") .stepper');
+  assert.equal(await first.locator('b').textContent(), 'Automatic');
+  await first.locator('button[aria-label="More"]').tap();
+  await phone.waitForSelector('.stepper >> text=After 1 round');
+  await first.locator('button[aria-label="More"]').tap();
+  await phone.waitForSelector('.stepper >> text=After 2 rounds');
+  await phone.locator('.choice:has-text("How much each time") button:has-text("A little")').tap();
+  await until(() => opt().amount === 'little', 'the amount');
+  assert.equal(opt().first, 2);
   // Three taps, quicker than any answer: all in one go
   await phone.evaluate(() => {
-    for (var i = 0; i < 3; i++) document.querySelector('.choice .stepper button[aria-label="More"]').click();
+    for (var i = 0; i < 3; i++)
+      [].filter
+        .call(document.querySelectorAll('.choice'), e => /More coffee/.test(e.textContent))[0]
+        .querySelector('.stepper button[aria-label="More"]')
+        .click();
   });
   await phone.waitForSelector('.stepper >> text=Every 4 rounds');
   await more.tap();
@@ -26,7 +43,8 @@ browserTest(async ({ phone, bot, state }) => {
   await shot(phone, 'options-ui');
   // No coffee: nothing to ask about it, and what was chosen comes back
   await coffee.tap();
-  await phone.waitForSelector('.choice .stepper', { state: 'detached' });
+  await phone.waitForSelector('.choice:has-text("More coffee")', { state: 'detached' });
+  assert.deepEqual(await labels(), []);
   assert.deepEqual([opt().coffee, opt().every], [false, null]);
   await coffee.tap();
   await phone.waitForSelector('.stepper >> text=Every 5 rounds');
@@ -62,7 +80,7 @@ browserTest(async ({ phone, bot, state }) => {
   await shot(phone, 'level-ui');
   // Either answer goes back to where that was in Settings.
   const top = () => phone.evaluate(() => $('modal').scrollTop);
-  await level('Only grown-ups').scrollIntoViewIfNeeded();
+  await level('Only grown-ups').evaluate(e => e.scrollIntoView({ block: 'center' })); // at once: it may be drawn anew any moment
   const before = await top();
   assert(before > 50, 'nothing to scroll: ' + before);
   await level('Only grown-ups').tap();

@@ -53,6 +53,32 @@ browserTest(async ({ phone, open, state, code }) => {
   assert.match(await phone.locator('.gcell').first().textContent(), /Tractor Time|Hay Hop/);
   assert.equal(await phone.locator('.more').count(), 0);
   await show(phone);
+
+  // ---- questions: off, on, lots or only, next to each other also on a small phone and in every language
+  const usa = phone.locator('.sheet .choice:has(> b:text("USA"))'),
+    size = phone.viewportSize();
+  await phone.setViewportSize({ width: 320, height: 568 });
+  for (const [lang, only] of Object.entries({ tl: 'Ito lang', zh: '只要这个', en: 'Only' })) {
+    await phone.evaluate(value => net.send({ t: 'prefer', id: 'lang', value }), lang);
+    await usa.locator('button:text-is("' + only + '")').waitFor();
+    const rows = await usa
+      .locator('button')
+      .evaluateAll(all => all.map(b => [b.offsetTop, b.scrollWidth <= b.clientWidth, b.offsetHeight >= 44]));
+    assert.equal(rows.length, 4);
+    assert(
+      rows.every(([top, fits, high]) => top === rows[0][0] && fits && high),
+      lang + ': ' + JSON.stringify(rows)
+    );
+  }
+  await usa.locator('button:text-is("Only")').tap();
+  await usa.locator('button[aria-pressed=true]:text-is("Only")').waitFor();
+  assert.match(await usa.locator('small').first().textContent(), /\nStill new here: Brain Freeze \d+/);
+  assert.match(await line(phone, 'packs'), /^Farm: On · USA: Only · /);
+  assert.deepEqual(await spills(phone), []);
+  await usa.scrollIntoViewIfNeeded();
+  await shot(phone, 'settings-only');
+  await set('packs.usa', 'on');
+  await phone.setViewportSize(size);
   await tap(phone, 'packs');
   assert.deepEqual(await opened(phone), []);
 

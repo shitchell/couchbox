@@ -49,7 +49,8 @@ assert.deepEqual(read(require('../config.json')), STANDARD, 'the file we ship sa
   );
 }
 
-// ---- every phase of every game. A new game has to be added here: is there something to do in it, or not?
+// ---- every phase of every game: is there something to do in it, or not? A second opinion about the games we have. One that isn't here is
+// held to the usual: reveal, scores and done are breathers, and any other phase has a clock. If that's not how it is, add it.
 const PHASES = {
   trivia: { countdown: 'intro choose wager ask', breather: 'reveal scores' },
   fib: { countdown: 'intro lie vote', breather: 'reveal scores' },
@@ -101,13 +102,19 @@ function phases(game, config) {
       key = g.phase + g.deadline;
       const v = last(all[1]);
       assert.equal(last(tv).breather, v.breather);
-      seen.push({ phase: g.phase, breather: g.breather, secs: (g.deadline - now) / 1000, hidden: v.breather });
+      seen.push({
+        phase: g.phase,
+        breather: g.breather,
+        ending: g.ending,
+        secs: (g.deadline - now) / 1000,
+        hidden: v.breather,
+      });
     }
     for (const c of all) if (c.view.draw) c.act({ key: c.view.draw.key, drawing: [{ c: 0, p: [1, 1, 9, 9] }] });
     if (g.phase === 'draw') for (const c of all) c.act({ drawing: [{ c: 0, p: [1, 1, 9, 9] }] });
     if (g.phase === 'write')
       for (const c of all) if (c.view.input) c.act({ key: c.view.input.key, text: 'x' + i + c.me.name });
-    if (g.phase === 'fight' || g.phase === 'fly' || g.phase === 'play' || g.phase === 'run') r.frame(0.1);
+    if (!PHASES[game] || /^(fight|fly|play|run)$/.test(g.phase)) r.frame(0.1);
     if (i % 5 === 0) all[0].say({ t: 'skip' });
     r.wait();
   }
@@ -115,7 +122,37 @@ function phases(game, config) {
 }
 // Blackjack is a kind of Points Poker, with phases of its own. Alone, that's what it starts with.
 const BLACKJACK = { countdown: 'setup intro stake play', breather: 'dealer show' };
-assert.deepEqual(Object.keys(PHASES).sort(), Object.keys(parts.games).sort());
+for (const game in PHASES) assert(parts.games[game], 'no such game any more: ' + game);
+for (const game of Object.keys(parts.games).filter(g => !PHASES[g])) {
+  const seen = phases(game),
+    last = seen.at(-1);
+  for (const { phase, breather, hidden } of seen) {
+    const usual = /^(reveal|scores|done)$/.test(phase);
+    assert.equal(
+      !!breather,
+      usual,
+      game +
+        ' ' +
+        phase +
+        (usual ? ' has a clock: start it with breathe()' : ' is a breather: add it to PHASES in here')
+    );
+    assert.equal(hidden, usual, game + ' ' + phase + ': the clock');
+  }
+  assert(
+    seen.some(x => !x.breather && !/^(setup|intro)$/.test(x.phase)),
+    game + ' never got past its rules'
+  );
+  assert(last.breather, game + ' ends with ' + last.phase + ', not with a breather');
+  for (const x of seen)
+    assert.equal(
+      !!x.ending,
+      x === last,
+      game +
+        ' ' +
+        x.phase +
+        ': breathe(c, phase, secs, last) needs last for the one before the winner, and only for that'
+    );
+}
 for (const [game, { countdown, breather, maybe = '' }] of Object.entries(PHASES)) {
   const seen = phases(game);
   for (const { phase, breather: is, hidden } of seen) {

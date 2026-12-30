@@ -97,15 +97,20 @@ function party(more) {
 {
   const x = party();
   x.say(x.ann, { t: 'start', game: 'snake' });
+  const told = who => who.got.filter(m => m.t === 'say').map(m => english(m.m)); // prettier-ignore
+  x.set('packs.playground', false);
+  assert.deepEqual(told(x.ann), [], 'another pack');
   x.set('packs.arcade', false);
   assert.deepEqual([x.r.state().screen, x.r.state().gameId], ['game', 'snake']);
+  assert.deepEqual(told(x.ann), ['Snake Pit is played to the end, and then it’s off the menu']);
+  assert.deepEqual(told(x.bob), [], 'only the host');
   x.r.skipTo(x.ann, s => s.screen === 'final');
   assert.deepEqual(
     x.ann.view.buttons.map(b => english(b.label)),
     ['Back to menu']
   );
   x.say(x.ann, { t: 'menu' });
-  assert(!['snake', 'maze', 'blast'].some(x.has));
+  assert(!['snake', 'maze'].some(x.has));
   assert.match(x.more(), /^Arcade: Snake Pit, .*Farm/);
 }
 
@@ -134,7 +139,7 @@ function party(more) {
   const x = party();
   for (const id of Object.keys(options.known.packs)) x.set('packs.' + id, false);
   const left = x.menu();
-  assert.deepEqual(left.slice().sort(), ['brawl', 'comeback', 'doodle', 'fib', 'mindreader', 'oddone', 'random', 'trivia']); // prettier-ignore
+  assert.deepEqual(left.slice().sort(), ['battle', 'blast', 'brawl', 'comeback', 'doodle', 'fib', 'mindreader', 'oddone', 'random', 'trivia']); // prettier-ignore
   for (let i = 0; i < 25; i++) {
     for (const who of [x.ann, x.bob]) x.say(who, { t: 'vote', game: 'random' });
     assert(left.includes(x.r.state().menu.result.id), x.r.state().menu.result.id);
@@ -188,11 +193,8 @@ const { POOLS } = require('../games/pools'),
   const x = party(),
     names = ['philippines', 'usa', 'christmas'];
   assert.match(english(x.form('usa').sub), /^If you grew up there · \d+ questions$/);
-  assert.equal(x.form('usa_lots').under, true);
-  x.set('packs.usa_lots', true);
-  assert.equal(x.form('usa_lots').on, true);
-  x.set('packs.usa', false);
-  assert(!x.form('usa_lots'), 'there’s nothing to have lots of');
+  assert.deepEqual(x.form('usa').options.map(o => english(o.label)), ['Off', 'On', 'Lots', 'Only']); // prettier-ignore
+  x.set('packs.usa', 'off');
   assert(x.has('trivia') && !/USA/.test(x.more()), 'it has no games');
 
   const pinoy = { id: 'a', prefs: { lang: 'en', from: ['PH'] } },
@@ -212,7 +214,7 @@ const { POOLS } = require('../games/pools'),
     none = Object.fromEntries(names.map(id => [id, false]));
   for (const name of Object.keys(POOLS)) {
     assert.deepEqual(Object.keys(ask(name, none, 60)), ['undefined'], name);
-    const lots = ask(name, { ...all, philippines_lots: true }).philippines;
+    const lots = ask(name, { ...all, philippines: 'lots' }).philippines;
     assert(lots > 0.36 && lots < 0.64, name + ': lots is ' + lots);
     const { file, key } = POOLS[name],
       ours = require('../games/' + file).filter(q => !labels.packOf(key(q)));
@@ -268,7 +270,7 @@ run(async cleanup => {
     cleanup.push(() => fs.rmSync(all, { recursive: true, force: true }));
     process.env.PACKS = all;
     fs.mkdirSync(path.join(dir, 'games'), { recursive: true });
-    fs.writeFileSync(file, JSON.stringify({ name: 'Pond', kit: 1 }));
+    fs.writeFileSync(file, JSON.stringify({ name: 'Pond' }));
     fs.writeFileSync(path.join(dir, 'games/toad.js'), GAME('Toad'));
     there();
     assert.deepEqual(there(), [true, true]);
@@ -292,26 +294,26 @@ run(async cleanup => {
       fs.renameSync(to + '.new', to);
     };
   cleanup.push(() => fs.rmSync(dir, { recursive: true, force: true }));
-  write('beach/pack.json', { name: 'Beach', about: 'Sand', kit: 1, games: ['fib', 'poker', 'gone'] });
+  write('beach/pack.json', { name: 'Beach', about: 'Sand', games: ['fib', 'poker', 'gone'] });
   write('beach/games/crab.js', GAME('Crab Run'));
   write('beach/games/trivia.js', GAME('Not trivia'));
   write('beach/games/loop.js', 'for (;;);');
-  write('later/pack.json', { name: 'Later', kit: 2 });
-  write('Bad One/pack.json', { name: 'Bad', kit: 1 });
+  write('Bad One/pack.json', { name: 'Bad' });
   write('torn/pack.json', '{ "name": ');
-  write('off/pack.json', { name: 'Off', kit: 1, on: false });
+  write('off/pack.json', { name: 'Off', on: false });
   write('off/games/owl.js', GAME('Owl'));
   // Questions, and a small pack is noticed until everybody has seen all of it
-  write('office/pack.json', { name: 'Office', kit: 1 });
+  write('office/pack.json', { name: 'Office' });
   write(
     'office/questions/comeback.txt',
     '# For work\nWhat the printer thinks of you [PG]\n  tl: Ang tingin sa iyo ng printer\nThe worst thing to say in a meeting\nA rejected flavor of candy cane\nA terrible slogan for a dentist\n  xx: a | b\n'
   );
   write(
     'office/questions/mindreader.txt',
-    'At Work|{P} at nine|Awake|Asleep|On the bus|In a meeting\nAt Work|{P} at ten|Awake\n'
+    'At Work|{P} at nine|Awake|Asleep|On the bus|In a meeting\nAt Work|{P} at ten|Awake\nAt Work|{P} at noon|Eating|Asleep|Asleep.|Out\nAt Work|{P} at two|A|B|C|An answer that is far too long for a button on a phone\n'
   );
   write('office/questions/nope.txt', 'x');
+  write('office/questions/snake.txt', 'x');
   const script = `const p = require('./games'), l = require('./games/labels'), q = require('./games/comeback-prompts'), id = require('./seen').itemId;
     const ann = { id: 'a', prefs: { lang: 'tl', from: [] } }, seen = {}, n = () => { let n = 0; for (let i = 0; i < 600; i++)
       n += l.packOf(p.items.pick({ S: {}, g: {}, here: [ann], host: ann, settings: {}, packs: { office: true }, memory: { of: () => seen } }, q)) === 'office'; return n / 600; };
@@ -327,7 +329,10 @@ run(async cleanup => {
   for (const what of [
     /line 7 is left out: it has 2 parts, and should have 1/,
     /mindreader.txt, line 2 is left out: it has 3 parts, and should have 6/,
-    /nope.txt is for no pool/,
+    /nope.txt waits for a game called nope, which isn’t here/,
+    /snake.txt has no effect: Snake Pit takes no questions/,
+    /line 3 is left out: it has the same answer twice/,
+    /line 4 is left out: an answer is empty or longer than 44 letters: An answer that/,
     /as we have it: A terrible slogan/,
   ])
     // prettier-ignore
@@ -348,7 +353,6 @@ run(async cleanup => {
   assert(!names().includes('Owl') && ann.v.more.sub.includes('Off: Owl'));
   for (const what of [
     /Bad One.*small letters/,
-    /later.*kit 2/,
     /torn.*can’t be used/,
     /called trivia already/,
     /isn’t there: gone/,
@@ -367,7 +371,7 @@ run(async cleanup => {
   write('beach/games/crab.js', 'module.exports = {');
   await until(() => /crab doesn’t load, so the one from before stays/.test(server.log()), 'the log');
   assert(names().includes('Crab Race'));
-  write('off/pack.json', { name: 'Night', kit: 1 });
+  write('off/pack.json', { name: 'Night' });
   await until(() => names().includes('Owl') && form('off').label === 'Night', 'the pack that changed');
   write('off/pack.json', '{');
   await until(() => /off.pack.json can’t be used/.test(server.log()), 'the log');

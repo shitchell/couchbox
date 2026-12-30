@@ -809,6 +809,17 @@ module.exports = function createRoom(options) {
       if (sale.to) toPlayer(sale.to, { t: 'say', m: sale.say });
     },
   };
+  // Runs change(), which may switch off the pack of the game that's on, or about to start. That's played to the end all the same, and the
+  // host should know.
+  function tellIfHidden(p, change) {
+    const id = S.screen === 'game' ? S.gameId : S.screen === 'menu' && S.menu && S.menu.result && S.menu.result.id,
+      there = () => !!id && !!parts.games[id] && parts.packs.isOn(ctx(), id),
+      before = there(),
+      said = change();
+    if (before && !there())
+      toPlayer(p.id, { t: 'say', m: say('{game} is played to the end, and then it’s off the menu', { game: parts.games[id].name }) }); // prettier-ignore
+    return said;
+  }
   const forHost = {
     menu: () => toMenu(),
     start(p, m) {
@@ -818,11 +829,11 @@ module.exports = function createRoom(options) {
       if (S.screen === 'menu' && parts.menu.waiting(ctx())) parts.menu.decide(ctx());
     },
     set(p, m) {
-      return parts.options.set(ctx(), m.id, m.value);
+      return tellIfHidden(p, () => parts.options.set(ctx(), m.id, m.value));
     },
     // Back to usual: a section of the settings ({section}), or one of them ({id}).
     unset(p, m) {
-      parts.options.forget(ctx(), m);
+      tellIfHidden(p, () => parts.options.forget(ctx(), m));
     },
     // Where a player is from, in this room. No list: forget that, and go back to what they said or our guess.
     place(p, m) {
@@ -1014,6 +1025,13 @@ module.exports = function createRoom(options) {
     if (!S.chosen) Object.assign(S, { settings: parts.options.onlyChosen(S.settings), chosen: {} });
     // What PG means changed with version 2 (noKids).
     S.settings = parts.options.noKids(S.settings, !(S.version >= 2));
+    // "Lots of them" was a switch of its own for an evening.
+    const was = Object(S.chosen.packs);
+    for (const id of Object.keys(was).filter(id => id.endsWith('_lots'))) {
+      const pack = id.slice(0, -5);
+      if (was[id] && was[pack] !== false) was[pack] = 'lots';
+      delete was[id];
+    }
     S.version = Math.max(S.version || 0, 2);
     S.players.forEach(fillIn);
   }

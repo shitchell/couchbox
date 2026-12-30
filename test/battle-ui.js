@@ -90,10 +90,53 @@ browserTest(
     assert.deepEqual([await on(), await grey(), await line()], ['Move', '', 'Flick to move, dash by dash']);
     assert.equal(await p.textContent('.pens'), 'MoveFireDone');
     await show({ left: 0 });
-    assert.deepEqual([await on(), await grey()], ['Fire', 'Move'], 'the dashes are used up');
-    await show({ left: 2, shot: true });
-    assert.deepEqual([await on(), await grey()], ['Move', 'Fire'], 'fired');
-    await show();
+    // Nothing switches by itself: "I have accidentally fired multiple times now thinking I had one more move left"
+    const EMPTY = 'No moves left. Tap Fire or Done',
+      sheetAt = [box.x + box.width / 2, box.y + box.height * 0.7],
+      did = async () => (await acts()).length,
+      buzzes = () => p.evaluate(() => window.buzz.length);
+    assert.deepEqual([await on(), await grey(), await line()], ['Move', 'Move', EMPTY]);
+    let n = await did(),
+      b = await buzzes();
+    for (let i = 1; i < 3; i++) {
+      await flick(...sheetAt, 100, 40);
+      assert.deepEqual([await did(), await on(), await line()], [n, 'Move', EMPTY], 'it fired');
+      assert(await p.isVisible('.paperline.warn.shaken'));
+      assert.equal(await buzzes(), b + i, 'nothing to feel');
+    }
+    await shot(p, 'battle-no-moves');
+    // Another piece doesn't switch either
+    await tap(...(await arrow(1)));
+    await arrived();
+    assert.deepEqual([await on(), await line()], ['Move', EMPTY]);
+    await p.tap('.pens >> text=Fire');
+    assert.deepEqual([await on(), await line(), await p.isVisible('.paperline.warn')], ['Fire', 'Flick to fire!', false]); // prettier-ignore
+    await flick(...sheetAt, 100, 40);
+    assert.equal(await did(), n + 1);
+    assert((await acts()).at(-1).fire);
+    // Fired, with moves left: it stays with Fire until somebody taps Move, also with another piece
+    await show({ left: 2, shot: true, ink: [...INK, ['s', 0, 500, 400, 700, 300]] });
+    assert.deepEqual([await on(), await grey(), await line()], ['Fire', 'Fire', 'Already fired. Tap Move or Done']);
+    n = await did();
+    await flick(...sheetAt, 100, 40);
+    assert.equal(await did(), n);
+    await p.tap('.pens >> text=Move');
+    assert.equal(await on(), 'Move');
+    // The next turn starts with moving again
+    await show({ k: 2, e: 7 });
+    await p.tap('.pens >> text=Fire');
+    await show({ k: 2, e: 7, left: 3 });
+    assert.equal(await on(), 'Fire');
+    await show({ k: 2, e: 7, left: 3, turn: 1 });
+    await show({ k: 9, e: 7 });
+    assert.equal(await on(), 'Move');
+    await show({ k: 1, e: 8 });
+    await tap(...(await arrow(0)));
+    await arrived();
+    await p.evaluate(() => {
+      window.sent = [];
+      window.buzz = [];
+    });
 
     // ---- a tie of many with long names, on a narrow phone: all of it can be read, and the sheet hardly moves
     {
@@ -194,11 +237,14 @@ browserTest(
     await flick(cx, cy, 100, 40);
     all = await acts();
     assert(all.length === 1 && all[0].fire.m === 2, 'it can’t fire');
-    // ---- a new turn starts with a piece that can move; when none can, with firing. One piece alone needs no arrows
+    // ---- a new turn starts with a piece that can move, and with moving, also when none can. One piece alone needs no arrows
     await show({ ink: [...INK, BOX], k: 3 });
     assert.deepEqual([await which(), await on()], [0, 'Move']);
     await show({ ink: [...INK, BOX, ['b', 0, 0], ['b', 0, 3]], k: 4 });
-    assert.deepEqual([await on(), await grey()], ['Fire', 'Move']);
+    assert.deepEqual(
+      [await on(), await grey(), await line()],
+      ['Move', 'Move', 'It’s boxed in! It can fire, but not move']
+    );
     await show({ ink: [...INK, ['x', 0, 2], ['x', 0, 3]], k: 5, e: 1 });
     await p.waitForFunction(() => sheetForm.arrows().length === 0);
 
@@ -392,6 +438,8 @@ browserTest(
     for (const [name, list, lines] of [
       ['spills', steps, [[500, 450, 1160, 450, 1], [500, 450, 60, 450, 1], [500, 450, 500, 880, 1]]], // prettier-ignore
       ['edges', boxes, [[2, 450, 720, 450, 1], [720, 2, 720, 450, 1]]], // prettier-ignore
+      // With a splash in the middle, and one that the edge has reached: still one puddle
+      ['splash', [...boxes, [['t', -1, sides(170), sides(200)], ['t', -1, null, ['c', 720, 450, 110, 3]]], [['t', -1, sides(200), sides(230)], ['t', -1, null, ['c', 300, 450, 100, 3]]]], [[1200, 450, 720, 450, 1], [2, 450, 560, 450, 1]]], // prettier-ignore
     ]) {
       const ink = men.slice();
       await onTv(tv, ink, { e: name });
@@ -418,7 +466,7 @@ browserTest(
       // With where it goes next, and pieces in it
       await onTv(tv, ink, {
         e: name,
-        coffee: { next: name === 'spills' ? [[B(170), B(260)], [null, ['c', 1300, 860, 170, 3]]] : [[sides(170), sides(255)]], soon: true }, // prettier-ignore
+        coffee: { next: name === 'spills' ? [[B(170), B(260)], [null, ['c', 1150, 620, 110, 3]]] : name === 'splash' ? [[sides(230), sides(260)], [null, ['c', 1050, 500, 90, 4]]] : [[sides(170), sides(255)]], soon: true }, // prettier-ignore
         health: { at: 0, down: DOWN, up: 0, men: [[0, 0.72, 1, 0], [1, 0.35, 0, 0], [2, 0.3, 1, 0], [3, 0.9, 0, 0]] }, // prettier-ignore
       });
       await sleep(400);

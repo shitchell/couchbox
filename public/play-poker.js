@@ -169,3 +169,10 @@ function pokerForm(m, p) {
   });
   put(m, peek);
 }
+
+CONTROLS.poker = {
+  form: pokerForm,
+  asks: function (v) {
+    return v.poker.turn || v.poker.draw;
+  },
+};

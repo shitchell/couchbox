@@ -38,14 +38,15 @@ function parse(text) {
 }
 // A label nobody can read, from an older version or a typo, mustn't stop a server: the question is left out, as it may well be one that
 // isn't for everybody here. The server's log and `npm run options` say so, and test/content.js doesn't let it through.
+// from: the pack it's in, if it isn't ours.
 exports.wrong = [];
-exports.mark = (text, label) => {
+exports.mark = (text, label, from = '') => {
   if (!label) return;
   try {
     known.set(text, parse(label));
   } catch (e) {
     known.set(text, { ...fresh(), broken: true });
-    exports.wrong.push(e.message + ', so this is left out: ' + text);
+    exports.wrong.push((from && 'questions of ' + from + ', ') + e.message + ', so this is left out: ' + text);
   }
 };
 exports.RATINGS = RATINGS;

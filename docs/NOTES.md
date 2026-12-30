@@ -30,7 +30,8 @@ What's next: [TODO.md](TODO.md). What words mean: [GLOSSARY.md](GLOSSARY.md). Wh
 | `moves.js` | "Move my player": holds a player under a code until another phone types it |
 | `keys.js`, `ledger.js` | Which id belongs to a key, and which room gave a player which points |
 | `loader.js`, `drafts.js` | Loading a game from a file of its own while the server runs, and keeping a bad one from doing harm. Drafts are in `games/drafts/` and the folder in `DRAFTS` |
-| `packs/`, `packs.js`, `games/packs.js` | Games that are switched on and off together: what's in each pack, loading them, and which are on in a room. See [Packs](#packs) |
+| `packs/`, `packs.js`, `games/packs.js` | Games and questions that are switched on and off together: what's in each pack, loading them, and which are on in a room. See [Packs](#packs) |
+| `needs.js`, `check-packs.js` | Whether what a pack needs is here, in the right version, and `npm run packs` |
 | `config.js` | What `config.json` can set, and the defaults |
 | `net.js` | Picking an address, and spotting phones on the TV's network |
 | `public/tv*.js`, `public/play*.js` | Draw whatever `screens.js` describes. `common.*`, `icons.js` and `avatars.js` are used by both |
@@ -102,6 +103,8 @@ It only costs its own room that game, whatever it does. `test/broken.js` has one
 - **The TV on top** (Settings, This phone) is `/tv?c=CODE&peek` in an iframe. On the server it's a TV with `peek: true`, and `counts` in `room.js` leaves it out: a room with only a peek has no TV, falls asleep and goes
   out of memory. It has the phone's localStorage, so a peek never writes there. A proxy that sends `X-Frame-Options: DENY` breaks it; `SAMEORIGIN` is fine.
 - `test/bar-fits.js` measures every screen of every game in six sizes, with and without the TV on top.
+- **Every sheet is in the middle of what can be seen** (`centerSheet` in `play-fit.js`): between the top or the TV, and the bar or the keyboard. A tall one starts at the top and scrolls. One that grows while
+  it's open stays where it is if it can, as somebody may be tapping on it. `test/modal-center.js` measures it.
 
 ## When children play
 
@@ -241,12 +244,20 @@ All that a game may have, and what goes for one that leaves it out, is in `games
 
 `c` is described in `ctx()` in `room.js`. Wait for `c.here`, not `c.players`, or people who left hold everyone up, and put only them on a field. Never use anything from `action` as a key or
 number unchecked: see `valid` and `stick` in `lib.js`. `award` gives points and `note` records how two players did with each other, for their history.
-`npm test` picks the new game up by itself, and fails until it's in README's table and in the glossary's, has its icon and its texts in every language,
-and until `test/breathers.js` knows its phases and `test/bets.js` its rounds (see below). If things move in it, tell `test/sim.js` how to see that a round was played. None of these three for a game made with `rounds()`.
+`npm test` picks the new game up by itself, also when it lies in a pack, and fails until it's in README's table and in the glossary's, and has its icon and its texts in every language.
+The tests themselves need no change if it does the usual. The lists in them are for games that don't, and for those we had before:
+
+| Test | What's usual | If it isn't |
+|---|---|---|
+| `breathers` | `reveal`, `scores` and `done` are breathers, any other phase has a clock, and the game ends with a breather | `PHASES` |
+| `bets` | without `round(c)`, no bets on rounds. With it: open in those breathers when a round follows, and at most in the first phase after them. If it has `frame`, not even there | `ROUNDS` |
+| `sim` | with `frame`, things moved. With `round(c)`, the TV's kicker said "Round 1 of 3" (or "Pin 1 of 8") for every round, while it was on and in the breather after it | `SPECIAL` |
+
+`sim` doesn't mind if bots at random score nothing in a new game. If they always should, say `scores: true` in `SPECIAL`.
 
 Wrap every text in `say()` (see Languages), and add its Taglish and Chinese to `games/lang/tl.js` and `zh.js`: `test/say.js` wants both.
 
-If it has questions, add the pool to `POOLS` in `say.js` and how long they may be to `LIMITS` in `test/content.js`, and choose them with `pick(c, list, key)` from `items.js` (`key` gives the text that identifies one;
+If it has questions, add the pool to `POOLS` in `games/pools.js`, with how long they may be, and choose them with `pick(c, list, key)` from `items.js` (`key` gives the text that identifies one;
 `topics` and `fromTopic` if players choose a category each round, `fromTopics` if they tick some before the game), and export `showing(c, player)`: the pool's
 texts that player can see right now, on the TV or their phone. The room records who saw what from that, so newcomers, people who left and secret prompts work
 out by themselves. `test/items.js` plays every game that has `showing`.
@@ -260,13 +271,14 @@ Facts in Brain Freeze and Fib Factory need checking by somebody who didn't write
 
 - **A phase starts with `enter(c, phase, secs)` when somebody has something to do, or with `breathe(c, phase, secs, last)` when there's only something to
   look at,** such as a reveal or the scores. Screens hide the clock then. `last` is true when no round follows: that one takes `lastBreather` seconds at
-  most, so say it wherever the winner comes next. Add the phases to `test/breathers.js`.
+  most, so say it wherever the winner comes next. Call it `reveal`, `scores` or `done`, or add it to `PHASES` in `test/breathers.js`.
 - **Bets on rounds are opt-in:** export `round(c)`, which returns `{n, open}` (which round can be bet on, and whether it can be now) or null. `betRound` in
   `lib.js` does that for most games. A round is open from the breather before it until everybody has locked in, or until it starts if things move. The points
   have to be given when the breather begins, because that's when `bets.js` pays out.
 - **Not everybody may bet on everything:** export `mayBet(c, player, target)` too. Ask of every phase: can this player decide who wins the round, or do they know
   something others don't? If refusing would give a secret away (the odd one out isn't told they are), close that phase for everybody instead.
-- Add the answer to `ROUNDS` in `test/bets.js`, which plays every game and checks when bets are open and for whom.
+- `test/bets.js` plays every game and checks when bets are open and for whom. It takes the game's own word for who may, so if `mayBet` keeps a secret, or bets stay
+  open for longer than the first phase, add the answer to `ROUNDS` there as a second opinion.
 
 ### Controls to reuse
 
@@ -287,7 +299,14 @@ Return these from `phone(c, player)`; each is drawn by the matching form in `pub
 | `silly` | A small child's big button. `screens.js` adds it by itself |
 | `poker` | Your cards and the table's. With `turn` or `draw` also poker's buttons; with `stake`, only a slider for a bet; `open` for cards that aren't secret |
 
-A new control needs its form in `draw()` in `public/play.js`, a size that fits (see The phone's page, and add it to `test/bar-fits.js`), and a place in `todoOf` in `public/play-bets.js`, so the bet sheet gets out of its way. Any change to what a phone gets redraws its main
+**A new control** is two things. `test/content.js` fails when one of them is missing:
+
+1. **Its form with its row**, in a `public/play-*.js`: `CONTROLS.shake = { form: shakeForm };`, with `form(m, value, v)` putting it on the page. The page and the bet sheet go by that. `asks: function (v) { ... }` if it's only sometimes something to do, or `asks: never`. It's drawn below the ones in `ORDER` in `play.js`, unless you add it there. One without a row is left out, not an error.
+2. **Its answer** in `bots/random.js`: in `THUMBS` if it's used all the time, such as a joystick, or else in `ANSWERS`. Every test that plays, and bots in a game without a brain, get it from there.
+
+By hand: a size that fits (see The phone's page) with its worst case in `test/bar-fits.js`, and what may not interrupt it in `test/redraw.js`; in `test/ui.js` what a finger does with it; its line in the table above; and `FINE` in `play-lock.js` if it sends a new kind of message.
+
+Any change to what a phone gets redraws its main
 area, except the fields in `APART` in `play.js`, which are shown elsewhere. So don't send something that changes all the time (a clock, a count) next to a joystick or a drawing: `test/redraw.js` plays every
 game and fails if a control is drawn again while it's still the same.
 
@@ -297,13 +316,24 @@ game and fails if a control is drawn again while it's still the same.
   their turn. Send only those two and let the server decide what comes of it. `HANDS` in `test/battle-bench.js` are thumbs that flick like people do, for tuning.
 - `public/ink.js`: a sheet of paper on which lines draw themselves, wobbly, one after another, with the scratch of the pen. Finished ink is never drawn again.
 - `games/paper.js`: what lines on a sheet enclose (small gaps are closed), how much room there is anywhere, strokes that fill something in, and following a line until something is in its way.
+- `games/dash.js`: a short line somebody drew with a finger, made to fit: where it has to start, no longer than it may be, around what's in its way, and otherwise as they drew it. It also says how far that is
+  from what they drew, in one number, and can suggest a line when it's too far.
 
 Paper Army's `g.ink` is a list of everything that was ever drawn, and screens draw what they don't have yet. So a TV that joins or reloads needs nothing special. Keep it that way: only add to the end, or raise `g.e`
 to have screens start over. `node test/battle-bench.js` shows how often people hit at which distance, whether going first helps, and how long battles are.
 
-**Coffee and health** (`drown`, `settle` and `g.flow` in `battle.js`; [the design](plans/2026-12-30-coffee-design.md)): a piece in coffee loses 30% of its health per second, whoever's turn it is, and gets 5% back per second when it's dry.
-`battle.drain` and `battle.dries` in `games/options.json` change that. The clock only runs during turns: a splash, an announcement, a pause or a sleeping room cost nothing. Screens get `health` in the sheet, since when and how fast, and
+**Moving: Flick or Draw** (`moving` in `battle.js`; [the design](plans/2026-12-30-draw-move-design.md)): with Draw, each dash is drawn by hand. The phone sends the finger's line as it is (`{draw: {m, p}}`), the server fits it, and
+every screen that saw it being drawn lets it glide into what came of it (`S.easing` in `battle-sheet.js`). So a `d` in `g.ink` can have more than two points: its ends are the first two numbers and the last two. A line that would
+have to change by more than `battle.differs` percent (35) isn't made and costs nothing; after `battle.tries` (3) of those in a row the phone shows a dash they may have meant. Both are in `games/options.json`, not on the host's phone.
+Bots go on flicking. `node test/dash.js 3000` shows for many kinds of strokes how often they're made and how much they change: look at that when you change something in `dash.js`.
+
+**Coffee and health** (`drown`, `settle` and `g.flow` in `battle.js`; [the design](plans/2026-12-30-coffee-design.md)): a piece in coffee loses 19% of its health per second, whoever's turn it is, so it lasts a bit more than 5 seconds, and gets 3% back per second when it's dry.
+`battle.drain` and `battle.dries` in `games/options.json` change that. The clock runs during turns, and from the moment people see a new spill get to a piece (`arrives` in `coffee.js`): a shot that flies, a pause or a sleeping room cost nothing. Screens get `health` in the sheet, since when and how fast, and
 count by themselves. The coffee isn't ink: all stains are drawn as one puddle, on a canvas of its own, so there's one border and nothing left of older ones.
+The host chooses when it starts (`first`, 0 is automatic), how often it comes (`every`) and how much (`amount`: `AMOUNTS` in `coffee.js`). A plan for where it goes next is thrown away when an army couldn't get out in one turn (`hard` in `battle.js`) or
+when it would cut the dry part in pieces (`islands` in `coffee.js`), as people on two islands can't fight each other. A dozen tries, then the best of them.
+
+On the phone nothing but a tap changes between Move and Fire: whoever thinks there's one more move left mustn't fire with it. `usedUp()` in `play-battle.js` says why a flick does nothing.
 
 For options before a game (speed, edges, theme), use `games/setup.js`, for the screens around them too: see [Options](#options). `snake.js` is the shortest example, and
 `mindreader.js` has a list where any number can be on. Power-ups and sabotage: a game's own list, `exports.sells`, with what most need from `games/shop.js` (`flip` turns the controls around, `mono` leaves one color, `fx` keeps who has what).
@@ -363,7 +393,7 @@ seats are cleared as soon as no game is on. A person who joins a full room gets 
 | `bots/keeper.js`, `bots/crew.js` | The host's bots: the server's side, and the program that plays them |
 | `games/bots.js` | What the host sees about bots |
 | `bots/claude.js` | Asking Claude through the installed `claude` program: opt-in, no tools, with a limit, and the ordinary brain takes over if it's late |
-| `bots/client.js`, `bots/random.js` | The socket, and pressing things at random; `test/sim.js` uses both |
+| `bots/client.js`, `bots/random.js` | The socket, and pressing things at random: the only place that knows how to answer each control. `test/sim.js` uses both |
 
 The command line's wait until a person is in the room, and leave alone a game that several people started without them (`--jump-in` overrides). The server only lets a bot into a game that counts if it's from its own network or the host's. Run them on the server's
 own machine: Pin Drop's bots look targets up in its map cache, and guess near the middle without it.
@@ -458,22 +488,29 @@ and `npm run options -- ABCD` how it is in that room.
 
 ### Packs
 
-A pack is a folder in `packs/` with a `pack.json`. Everything is installed, and a pack's switch says whether its games are on the menu. Games in no pack are the core and always there. The design, and what isn't built: [here](plans/2026-12-30-packs-design.md).
+A pack is a folder in `packs/` with a `pack.json`. **How to make one is in [PACKS.md](PACKS.md)**; this is how they work. Everything is installed, and a pack's switch says whether its games are on the menu. Games in no pack are the core and always there. The design is [here](plans/2026-12-30-packs-design.md).
 
 ```json
-{ "name": "Farm", "about": "For small children", "kit": 1, "on": "room.level == 'G'", "games": ["farm", "hop"] }
+{ "name": "Farm", "about": "For small children", "version": "1.0", "on": "room.level == 'G'", "games": ["farm", "hop"] }
 ```
 
-- **Another name, or a game in another pack:** change `name` or `games` in these files. That's the only place. A new `about` needs its translations in `games/lang/`. Don't rename the folder: that's the id, and what hosts chose goes by it.
+- **Another name, or a game in another pack:** change `name` or `games` in these files. That's the only place. `games` is for those that still lie in our `games/`. A new `about` needs its translations in `games/lang/`. Don't rename the folder: that's the id, and what hosts chose goes by it.
+- **`npm run packs`** lists them and says what's wrong. `npm run packs -- NAME` or `-- FOLDER` looks at one.
+- **`needs`** (`needs.js`): packs, or `couchbox`, and versions. If one isn't met the pack is *set aside*: off, not to be switched on, with the reason in Settings and in the log. Its games aren't loaded, but one that's loaded already stays until the server restarts, only off the menu, as somebody may be playing it.
+  To be needed is to be installed, not switched on, so packs may need each other. Questions for a game that isn't here are no error: they wait (`waiting` in `games/pools.js`).
+- **Our own version**, in `package.json`, is what packs go by. Raise it when `games/kit.js` gets something new, or something changes that they'd notice: the second number, while the first is 0. `test/packs-needs.js` reminds you.
 - **`on`** is what it is at first: `true`, `false` or a condition. New rooms get what suits everybody; the Farm comes by itself when the host says that small children are playing.
-- **The host** has a switch for each in Settings, Packs, and a button for those that are off on top of the menu. It counts for that room. A game that's on when its pack goes off is played to the end.
+- **The host** has a switch for each in Settings, Packs, and a button for those that are off on top of the menu. It counts for that room. A game that's on when its pack goes off is played to the end, and the host reads that it's off the menu after that (`tellIfHidden` in `room.js`).
 - **What a room has played stays on its menu** (`keep`), whatever is usual, until its host switches it off. So a game can move into a pack that's off, and nobody loses it.
 - **In `options.json`** packs are a scope like `room`: `"packs": { "cards": { "default": false } }` has it off at first, with `"show": false` too it's off for good, and rules can say `packs.cards`. From strong to weak: `set`, the host, a rule's `default`, played here, the file's `default`, `pack.json`.
   `npm run options -- packs` lists them.
 - **Games that lie in the pack** (`packs/playground/games/tag.js`) are written as drafts are, `module.exports = kit => ({ ... })`, and are loaded while the server runs. The id is the file's name. Those that `games` names are still in `games/`, with their scripts in `public/`.
 - **Questions** are text in the pack's `questions/`, a file for each pool of `games/pools.js`: `packs/usa/questions/trivia.txt`. A line is a question in the same shape as in our own file, with its label, and its translations are below it, indented (`  tl: ...`). They take effect a second after they're saved. A line that can't be used is left out, and the log says which and why.
   All of them are in the pools with ours (`filled`), so bots, translations and tests know them; `items.js` leaves out those of a pack that's off in this room. What somebody has seen stays seen when a question moves, as its id is made from its text.
-- **How often:** `share` in `pack.json` is how much of what's asked comes from it at least (0.2 without it), as long as there's one that nobody here has seen, or nobody would notice a pack with ten questions. The Philippines, USA and Christmas have 0: they're as frequent as before they were packs. The host's *Lots of them* makes it about half. All packs together leave room for our own: `shared()` in `items.js`.
+- **How often:** a pack with questions can be off, on, lots or only. In conditions, `options.json` and `c.packs` that's `false`, `true`, `"lots"` and `"only"`.
+  - *On:* `share` in `pack.json` is how much of what's asked comes from it at least (0.2 without it), as long as there's one that nobody here has seen, or nobody would notice a pack with ten questions. The Philippines, USA and Christmas have 0: they're as frequent as before they were packs.
+  - *Lots:* about half. All packs together leave room for our own: `shared()` in `items.js`.
+  - *Only:* nothing else, as long as it has one that suits everybody here and is new to at least half of them. After that the usual ones come too, for that kind of question, so no game stops and nobody hears the same ten all evening (`only()` in `items.js`). Several on *Only* share, and packs that are merely on wait. Settings say how many are left for each game.
 - **More packs from elsewhere:** `PACKS=/some/folder:/another`, folders with packs in them. Their games are programs, so only from people you'd give the server to.
 
 ### Conditions

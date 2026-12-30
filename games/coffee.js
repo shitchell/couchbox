@@ -156,4 +156,22 @@ function spot(stains, free, [x0, y0, x1, y1] = [20, 20, W - 20, H - 20]) {
   }
   return null;
 }
-module.exports = { AMOUNTS, next, wet, everywhere, after, inStain, rim };
+// A spill grows for so many seconds, quick at first. The same as soakedAt and stainBetween in public/battle-sheet.js.
+const SOAKS = 2.2,
+  soakedAt = t => 1 - Math.pow(1 - Math.min(1, t), 2.5);
+function between(before, after, part) {
+  before = before || (after[0] === 'c' ? [...after.slice(0, 3), 0, after[4]] : ['b', 0, 0, W, H]);
+  return after.map((v, i) => {
+    // A box that's gone in the end shrinks to its own middle.
+    if (after[0] === 'b' && i && !after[3]) v = i % 2 ? (before[1] + before[3]) / 2 : (before[2] + before[4]) / 2;
+    return !i || (after[0] === 'c' && i === 4) ? v : before[i] + (v - before[i]) * part;
+  });
+}
+// After how many seconds of these steps people see it get to (x, y), which is wet in the end
+function arrives(steps, x, y) {
+  const n = 44;
+  for (let k = 0; k < n; k++)
+    if (steps.some(([before, now]) => inStain(between(before, now, soakedAt(k / n)), x, y))) return (k / n) * SOAKS;
+  return SOAKS;
+}
+module.exports = { AMOUNTS, next, wet, everywhere, after, arrives, between, soakedAt, SOAKS, inStain, rim };
