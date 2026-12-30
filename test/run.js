@@ -124,6 +124,7 @@ const jobs = [
           'fullscreen',
           'mixed',
           'longer',
+          'looks',
           'scribble-ui',
         ].map(t => job('touch ' + t, [t], {}, true)),
       ]),

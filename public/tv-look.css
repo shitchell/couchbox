@@ -183,6 +183,9 @@
 .look-wide #bets {
   font-size: var(--frame-text-4);
 }
+.look-wide.look-clock-label #timer {
+  padding: 0 0.4em; /* tilted, so it needs some of the strip's height */
+}
 .look-wide #chips:empty {
   min-height: 0;
 }
