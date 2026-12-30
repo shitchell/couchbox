@@ -95,4 +95,4 @@ const { ink: cells, room } = paper.build([WALL]),
   assert(Math.abs(r.wins[0] + r.wins[1] - 1) < 1e-9 && r.rounds > 1);
   for (const n of [2, 4, 8]) assert.equal(MAPS.good(n).length, 2 * n);
 }
-console.log('skilled bots use cover');
+console.log('PASS');
