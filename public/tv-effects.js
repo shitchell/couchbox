@@ -96,14 +96,14 @@ function fleck(fx, x, color) {
 
 // A small child pressed their big button (sillyForm in play-controls.js). It stays near the edge, small and short, as others are reading.
 // kind: hops along, rolls by, peeks up, or rains. loud: horns are on. The horns that go with them, in horns.js: boing, slide whistle, duck, cat.
-var SILLY = [
+var PRANKS = [
   { cls: 'hop', horn: 4 },
   { cls: 'roll', horn: 2 },
   { cls: 'rise', horn: 1 },
   { cls: 'rain', horn: 11, n: 9 },
 ];
-function silly(m) {
-  var kind = SILLY[m.kind] || SILLY[0],
+function prank(m) {
+  var kind = PRANKS[m.kind] || PRANKS[0],
     fx = $('fx'),
     box = el('div', 'silly ' + kind.cls),
     i,

@@ -396,7 +396,7 @@ body {
     opacity: 0;
   }
 }
-/* A small child's button: see silly() in tv-effects.js */
+/* A small child's button: see prank() in tv-effects.js */
 .silly .face {
   position: absolute;
   bottom: 1vw; /* just off the edge */

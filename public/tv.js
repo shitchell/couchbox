@@ -644,7 +644,7 @@ var net = connect(openTv, function (msg) {
     return;
   }
   if (msg.t === 'silly') {
-    silly(msg);
+    prank(msg);
     return;
   }
   if (msg.t === 'f') {
