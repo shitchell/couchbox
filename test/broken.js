@@ -416,7 +416,7 @@ module.exports = {
         await until(() => s.state(ann.code).gameId === game, game);
         ann.send({ t: 'act', a: {} });
       }
-      await s.died(15000);
+      await s.died(40000); // on a busy computer it's left alone for longer: see WORKED in watchdog.js
       assert.match(s.log().slice(before), /!! nothing moved for 2 seconds/);
       const line = s
         .log()
