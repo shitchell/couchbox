@@ -253,8 +253,8 @@ for (const n of [2, 3, 5, 7, 12]) {
   fair.until(() => (fair.g.stats.p0 || {}).pressed);
   assert(fair.who('p0').score >= TWEAK.press, 'the same points as anybody');
   const idle = trip([{ little: true }, { little: true }]);
-  idle.step(9, nothing);
-  assert(!idle.g.late && !idle.g.lost);
+  idle.until(() => idle.g.news.p0 === 'late' || idle.g.news.p1 === 'late', nothing);
+  assert(!idle.g.late && !idle.g.hurt && !idle.g.lost);
   // What they need is on the TV, above their name and off everybody's face
   const seen = trip([{ little: true }, {}, {}, {}, {}, {}]);
   seen.until(() => seen.g.asks.p0 && !seen.g.event);
@@ -361,7 +361,7 @@ for (const [what, rates, works] of [
 }
 
 // ---- the last bit: things that look alike, never both on one phone, and not the plain one
-for (const n of [2, 5, 12]) {
+for (const n of [2, 2, 2, 3, 3, 5, 12]) {
   const w = trip(n, { skip: TRIP.length }),
     pairs = list => list.map(i => THINGS[i].pair).filter(Boolean),
     all = () => Object.values(w.g.has);
@@ -379,6 +379,18 @@ for (const n of [2, 5, 12]) {
   assert(!pairs(Object.values(first.g.has).flat()).length, 'not before the last bit');
 }
 
+{
+  // With everything else asked for often, so that these would come first
+  const w = trip([{ little: true }, {}, {}], { skip: TRIP.length - 1 });
+  THINGS.forEach((x, i) => (w.g.dealt[i] = x.pair ? 0 : 99));
+  w.until(() => w.g.n === TRIP.length);
+  for (const list of Object.values(w.g.has)) {
+    const pairs = list.map(i => THINGS[i].pair).filter(Boolean);
+    assert.equal(new Set(pairs).size, pairs.length, 'both on one phone');
+  }
+  assert(!w.g.has.p0.some(i => THINGS[i].pair), 'hard to tell apart for somebody of 4');
+}
+
 // ---- one trip: what's off stays off, it always goes on to the end, and then the stars, the awards and the winner
 {
   const w = trip(4),
@@ -390,13 +402,14 @@ for (const n of [2, 5, 12]) {
   assert.equal(v.title, 'Next stop: the rainy mountain!');
   assert.equal(v.lines[0], `This round: ${done} orders in time, ${late} too late`);
   assert.match(v.note, lost ? /pieces of the jeepney are gone/ : /still on/);
+  w.g.late += 3; // as if there had been more of them
   w.until(() => w.g.n === 2 && w.g.phase === 'play');
   assert.equal(w.g.lost, lost, 'it isn’t mended');
   assert(!w.g.o.some(o => o.kind === 'flag'), 'the first piece to go');
   w.g.lost = ALL;
   w.until(() => w.g.phase === 'reveal', w.good);
   v = w.tv();
-  assert.equal(v.lines[0], `This round: ${w.g.done - done} orders in time, ${w.g.late - late} too late`);
+  assert.equal(v.lines[0], `This round: ${w.g.done - done} orders in time, ${w.g.late - late - 3} too late`);
   w.g.lost = ALL;
   w.until(
     () => w.g.n === 3 && w.g.phase === 'reveal',

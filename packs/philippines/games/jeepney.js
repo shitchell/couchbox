@@ -39,7 +39,7 @@ const TWEAK = {
   atOnce: { few: 3, many: 4, from: 7 }, // few, or many from so many people on
   // Seconds you get for one order: from the first one of the game to the last. It goes down evenly.
   order: { first: 10, last: 5.5 },
-  few: { upTo: 4, less: 1.2 }, // up to 4 people: this many seconds less, as they hear each other well
+  few: { upTo: 4, less: 1 }, // up to 4 people: this many seconds less, as they hear each other well
   crowd: { from: 4, extra: 0.25, most: 1 }, // more than 4 people: this many seconds longer for each of them, up to 1
   grace: 0.5, // seconds after that in which a press still counts: it may have been on its way
   own: 1 / 8, // how often the button is on your own phone. Never in the first few orders:
@@ -152,8 +152,8 @@ module.exports = kit => {
     };
   const isLast = c => c.g.n >= c.g.total,
     inPlay = c => (isLast(c) ? AT_LAST : ALONE),
-    // Two that look alike are never on the same phone
-    goes = (n, mine) => !THINGS[n].pair || !mine.some(x => THINGS[x].pair === THINGS[n].pair);
+    // Two that look alike are never on the same phone, and small children are spared
+    goes = (n, mine, p) => !THINGS[n].pair || (!p.little && !mine.some(x => THINGS[x].pair === THINGS[n].pair));
 
   // Things on nobody's phone, those that people have had least first. If there are none, those of phones that aren't there.
   function free(c) {
@@ -180,7 +180,7 @@ module.exports = kit => {
       if (mine.length >= most) continue;
       for (const n of free(c)) {
         if (mine.length >= most) break;
-        if (goes(n, mine)) give(c, mine, n);
+        if (goes(n, mine, p)) give(c, mine, n);
       }
     }
   }
@@ -207,7 +207,7 @@ module.exports = kit => {
     for (const p of people) {
       const mine = c.g.has[p.id],
         old = any(mine.filter(n => !wanted(c).includes(n) && !THINGS[n].pair)),
-        fresh = free(c).find(n => goes(n, mine));
+        fresh = free(c).find(n => goes(n, mine, p));
       if (old === undefined || fresh === undefined) continue;
       give(c, mine, fresh, mine.indexOf(old));
       buzz(c, p.id);
