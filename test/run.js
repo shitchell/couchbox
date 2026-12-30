@@ -46,6 +46,7 @@ const jobs = [
     'peek',
     'regressions',
     'safely',
+    'fetch-drafts',
     'geo-limits',
     'limits',
     'moves',
