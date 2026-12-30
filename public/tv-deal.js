@@ -373,7 +373,7 @@ function cardTable(space, list) {
         to: lost
           ? { x: i % 2 ? W + size * 2 : -size * 2, y: cv.height * 0.3, r: 2 }
           : {
-              x: W / 2 + far * W * 0.4,
+              x: W / 2 + far * W * 0.6,
               y: cv.height + size * 1.6,
               r: (far < 0 ? -1 : 1) * (3 + Math.random() * 5),
               s: 1.15,
