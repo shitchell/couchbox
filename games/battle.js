@@ -8,7 +8,7 @@
 //   d man x y X Y    one dash of a move         s x y x y...          a shot
 //   x man            a piece goes poof          b man                 a box around it: frozen
 //   t [before] [after]  coffee spreads (coffee.js)  p x y x y...          a doodle in pencil, by somebody who's out
-const { enter, breathe, late, shuffle, allDone, chips, who, award, note } = require('./lib');
+const { enter, breathe, late, shuffle, allDone, chips, who, award, namesOf, note } = require('./lib');
 const { fx, has } = require('./shop'),
   coffee = require('./coffee'),
   paper = require('./paper'),
@@ -915,7 +915,7 @@ function over(c, winners = armies(c.g)) {
     winners.length === 1
       ? say('{name} wins the battle!', { name: c.byId(winners[0]).name })
       : winners.length
-        ? say('{names} tie!', { names: winners.map(id => c.byId(id).name).join(' & ') })
+        ? say('{names} tie!', { names: namesOf(winners.map(c.byId)) })
         : say('Nobody survived!');
   g.n++;
   breathe(c, 'reveal', 5, true);

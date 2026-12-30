@@ -172,7 +172,7 @@ exports.tv = c => {
       : g.truth === null
         ? say('{name} never answered, so no points!', { name: s.name })
         : right
-          ? say.join('  ·  ', say('Guessed right: +1000'), s.name + ': +' + num(right * 500))
+          ? say.join('  ·  ', say('Guessed right: +1000'), say.join(': ', s.name, '+' + num(right * 500)))
           : say('Nobody guessed it!'),
     chips: rev ? null : chips(c, c.players, p => p.id in g.votes),
   };

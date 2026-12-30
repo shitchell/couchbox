@@ -138,6 +138,7 @@ run(async cleanup => {
     assert.deepEqual([server.state().screen, server.state().gameId], ['game', 'duck'], 'it was stopped');
   }
   await until(() => server.state().screen === 'final', 'the end of it', 30000);
+  await until(() => ann.v.buttons, 'the end of it on the phone');
   assert(!ann.v.buttons.some(b => /again/.test(b.label)));
   ann.send({ t: 'menu' });
   await until(() => ann.v.cards, 'the menu');
@@ -206,6 +207,6 @@ run(async cleanup => {
 function KIT() {
   return [
     '0.2',
-    'INTRO allDone any arena asking award believed betRound breathe chips choices drawing enter excused late norm note num pastGrace picked played quick reaction rounds rows say scoreboard secretly shuffle skipping stick text valid votersFor waitFor waiting who whole',
+    'INTRO allDone any arena asking award believed betRound breathe chips choices drawing enter excused late namesOf norm note num pastGrace picked played quick reaction rounds rows say scoreboard secretly shuffle skipping stick text valid votersFor waitFor waiting who whole',
   ];
 }
