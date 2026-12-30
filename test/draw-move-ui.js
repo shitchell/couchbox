@@ -38,7 +38,7 @@ browserTest(
         await (g().t.id === id ? say({ k: n, done: 1 }) : zoe.say({ t: 'act', a: { k: n, done: 1 } }));
       await sleep(100);
     }
-    assert(g().phase === 'turn' && g().t.id === id, 'not our turn');
+    assert(g().phase === 'turn' && g().t.id === id, 'not our turn: ' + JSON.stringify([g().phase, g().round, g().t, g().turns, men().length, id]));
     const touch = await toucher(phone),
       line = () => phone.textContent('.paperline'),
       on = () => phone.evaluate(() => sheetForm.state()),
