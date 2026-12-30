@@ -82,9 +82,14 @@ module.exports = {
     { shape: 'ring', color: '#ffd23f', word: say('it!') },
     { picture: 'bolt', color: '#7c3aed', word: say('fast!') },
   ],
+  thumb: 'stick',
+  shot: true,
   rules: [
-    say('Whoever has the yellow ring is it. Run away!'),
-    say('10 points for every second you aren’t caught.'),
-    say('If you’re it, catch somebody: 50 points.'),
+    { text: say('Whoever has the yellow ring is it. Run away!'), pic: 'dash' },
+    { text: say('If you’re it, catch somebody!'), pic: 'shove' },
+  ],
+  scoring: [
+    { n: '+10', what: say('each second you’re free') },
+    { n: '+50', what: say('catching somebody') },
   ],
 };

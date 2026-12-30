@@ -73,6 +73,36 @@ module.exports = ({ rounds, arena, say }) => {
 
 `module.exports = kit => ({ ... })`: a draft gets everything as its argument and uses no `require`, so it works from any folder. What a game is: `name` (plain text, 16 letters at most), `min` players, `rules` (2 to 4 short ones), and if you like `legend: [{ picture: 'bee', word: '−30' }]` (pictures above the rules, for those who can't read them), `blurb`, `color: '#rrggbb'`, `icon` (what goes in a 48 x 48 svg, drawn with lines: `'<circle cx="24" cy="24" r="19"/>'`).
 
+### The rules screen, and how the game looks
+
+All of it is optional, and plain values, so it can be changed in a minute.
+
+| Next to `rules` | |
+|---|---|
+| `rules` | Up to 4. A text, or `{ text: say('Eat to grow'), pic: 'apple', when }`. `pic`: a name in `public/signs.js` (`pencil`, `vote`, `fast`, `secret`, `crash`...) or any picture or player's icon. Without one it gets a number |
+| `scoring` | What counts, up to 4: `[{ n: '+50', what: say('a bite'), when }]` |
+| `thumb` | What your thumb does, shown on a small phone: `stick` `swipe` `tap` `type` `draw` `pick` `flick` `aim` `map` `cards` |
+| `shot` | `true` if there's a `public/shot-ID.jpg`. `node test/shots.js ID` makes it. Not for a draft: it shows its icon |
+| `look` | How it looks on the TV: see below |
+
+`when: (options, c) => true` leaves a rule out unless it's true. `options` is what was chosen before the game: `when: o => o.coffee === 'on'`.
+
+`look: { page: ['#8fd3f5', '#4f9a35'], pattern: 'hills', field: 'full' }`. What you leave out stays as in every game. A key or value that doesn't exist is ignored, and the log says so.
+
+| Key | Values |
+|---|---|
+| `page` | Behind everything: `'#rrggbb'`, or two from top to bottom. Light ones need `text: 'dark'` |
+| `pattern` | Over that: `dots` `lines` `wood` `felt` `stars` `rays` `hills` `doodles` |
+| `accent` | `'#rrggbb'`: the color of the round |
+| `text` | `light` or `dark` |
+| `font` | `normal` `hand` `book` `typed` `poster` |
+| `round` | `bar` (only words), `chip`, `label` (a yellow note), `hidden`. `roundAt`: `left` or `center` |
+| `clock` | `chip` `round` `label` `bare` |
+| `field` | `normal`; `full`: it fills the screen, with round and clock on its corners; `wide`: nearly, with those above it, for when something important can be in a corner |
+| `players` | `bottom`; `sides`: only icons and points, left and right of the field; `hidden` |
+| `phone` | `'#rrggbb'`, a dark one: the phone's page while this game is on |
+| `answers` | `round` `square` `notes` `clouds` |
+
 **The state is `c.g`, and only plain things go in there:** numbers, texts, lists, `{}`. It's saved all the time, and a restart goes on with it. No `let` at the top for what changes: all rooms share that. No timers.
 
 **`c`** is what every function gets: `c.g`; `c.here` (who plays now), `c.players` (also those who left); each has `id`, `name`, `color`, `icon`, `score`; `c.byId(id)`.

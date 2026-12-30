@@ -27,11 +27,13 @@ exports.min = 3;
 exports.color = '#e6194b';
 exports.blurb = say('Funniest answer wins the vote');
 exports.rules = [
-  say('You’ll get two silly prompts on your phone.'),
-  say('Someone else is secretly answering the same ones.'),
-  say('Everyone else votes for the funniest answer.'),
-  say('Round 2 is worth double, then one prompt for everybody!'),
+  { text: say('Finish two silly prompts'), pic: 'write' },
+  { text: say('Somebody else secretly gets the same ones'), pic: 'versus' },
+  { text: say('Everybody else votes for the funnier answer'), pic: 'vote' },
+  { text: say('Round 2 counts double, then one prompt for everybody!'), pic: 'double' },
 ];
+exports.thumb = 'type';
+exports.shot = true;
 // A match is a prompt answered by ids: two players in a duel, everybody in round 3.
 function setup(c) {
   const g = c.g,

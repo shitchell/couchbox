@@ -1,0 +1,207 @@
+// The rules screen says only what's true for what was chosen, games look the way they ask to, and nothing covers anything on a real TV
+// page. And the TV's pictures of real games: few, small, gone with the room, and never sent.
+const { assert, english, findChrome, run, startServer } = require('./helpers'),
+  { games } = require('../games'),
+  { KEYS, clean } = require('../games/look'),
+  { open } = require('./pretend-room'),
+  splash = require('../games/splash'),
+  fs = require('fs'),
+  path = require('path');
+const NAMES = 'Mom,Grandmother,Zoe,Wwwwwwwwwwww,Al,Christopher,Bea,Li,Maximilian,Jo,Uncle Bob,Kim'.split(',');
+
+// ---- rules that go by the options
+const texts = (id, opt) => splash.tv({ g: { opt } }, id, games[id], null).splash.rules.map(r => english(r.text));
+const says = (id, opt, yes, no = []) => {
+  const all = texts(id, opt);
+  assert(all.length >= 2 && all.length <= 4, id + ' has ' + all.length + ' rules with ' + JSON.stringify(opt));
+  for (const re of yes) assert(all.some(t => re.test(t)), id + ' doesn’t say ' + re + ': ' + all); // prettier-ignore
+  for (const re of no) assert(!all.some(t => re.test(t)), id + ' says ' + re + ': ' + all);
+};
+says('battle', { coffee: 'off', flavor: 'spills' }, [/last army/], [/Coffee/]); // as it was saved once
+says('battle', { coffee: false, flavor: null }, [/last army/], [/Coffee/]);
+says('battle', { coffee: true, flavor: 'edges' }, [/edges/], [/spills|stays dry/]);
+says('battle', { coffee: true, flavor: 'wander' }, [/stays dry/], [/edges/, /spills/]);
+says('battle', { coffee: true, flavor: 'spills' }, [/spills/], [/edges/, /stays dry/]);
+says('snake', { edges: 'wrap' }, [/back in/], [/walls/]);
+says('snake', { edges: 'walls' }, [/walls/], [/back in/]);
+says('scribble', { deal: 'pick' }, [/turns picking/], [/somebody else’s/]);
+says('scribble', { deal: 'random' }, [/somebody else’s/], [/turns picking/]);
+says('poker', { kind: 'holdem' }, [/5 on the TV/], [/Swap/, /dealer/]);
+says('poker', { kind: 'draw' }, [/Swap/], [/on the TV/, /dealer/]);
+says('poker', { kind: 'blackjack' }, [/dealer/], [/Swap/, /raise/]);
+
+// ---- what a game may ask for
+const log = [];
+assert.deepEqual(
+  clean('x', { page: '#123456', font: 'comic', zoom: 3, accent: 'red;}', field: 'full', toString: 1 }, t =>
+    log.push(t)
+  ),
+  { page: '#123456', field: 'full' }
+);
+assert.equal(log.length, 4, log.join('\n'));
+clean('x', { zoom: 3 }, t => log.push(t));
+assert.equal(log.length, 4, 'it says so every time');
+assert.equal(clean('x', undefined), undefined);
+for (const [id, g] of Object.entries(games)) {
+  clean(id, g.look, t => assert.fail(t));
+  if (g.shot) {
+    const file = path.join(__dirname, '../public/shot-' + id + '.jpg');
+    assert(fs.existsSync(file), id + ' has no picture: node test/shots.js ' + id);
+    assert(fs.statSync(file).size < 30000, file + ' is too large');
+  }
+}
+const css = fs.readFileSync(path.join(__dirname, '../public/tv-look.css'), 'utf8');
+for (const k of ['font', 'round', 'clock', 'answers'])
+  for (const v of KEYS[k].slice(1)) assert(css.includes('.look-' + k + '-' + v), 'no style for ' + k + ' ' + v);
+
+run(async cleanup => {
+  const { chromium } = require('playwright-core'),
+    server = await startServer();
+  cleanup.push(server.stop);
+  const browser = await chromium.launch({ executablePath: findChrome(), args: ['--no-sandbox'] });
+  cleanup.push(() => browser.close());
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage(),
+    problems = [];
+  page.on('pageerror', e => problems.push('page error: ' + e.message));
+  await page.addInitScript(() => {
+    window.sent = [];
+    window.WebSocket = function () {
+      window.sock = this;
+      this.readyState = 1;
+      this.close = () => {};
+      this.send = m => window.sent.push(m);
+    };
+    window.show = m => window.sock.onmessage({ data: JSON.stringify(m) });
+  });
+  await page.goto(server.url + '/tv');
+  await page.waitForFunction(() => window.sock && window.sock.onmessage);
+  const show = (m, more = {}) =>
+    page.evaluate(m => {
+      m.deadline += Date.now() - m.now;
+      m.now = Date.now();
+      m.ver = 1;
+      window.show(m);
+    }, { ...m, ...more, now: Date.now() }); // prettier-ignore
+
+  // ---- every game, with few and many people: the rules, and the first thing it draws a field for
+  const measure = () =>
+    page.evaluate(() => {
+      const out = [],
+        box = q => [...document.querySelectorAll(q)].map(e => ({ q, e, r: e.getBoundingClientRect() })).filter(b => b.r.width && b.r.height && getComputedStyle(b.e).visibility !== 'hidden'), // prettier-ignore
+        hit = (a, b, by = 2) => a.r.left < b.r.right - by && b.r.left < a.r.right - by && a.r.top < b.r.bottom - by && b.r.top < a.r.bottom - by, // prettier-ignore
+        what = b => b.q + ' "' + b.e.textContent.slice(0, 30) + '"',
+        apart = (as, bs, by) => as.forEach(a => bs.forEach(b => a.e !== b.e && hit(a, b, by) && out.push(what(a) + ' covers ' + what(b)))); // prettier-ignore
+      const foot = box('#foot'),
+        chips = box('.chip'),
+        arena = box('.arena'),
+        top = [...box('#kicker'), ...box('#timer.on'), ...box('#bets')].filter(b => b.e.textContent);
+      if (!foot.length || document.elementFromPoint(640, innerHeight - 10).closest('#foot') !== foot[0].e)
+        out.push('the join code is covered');
+      apart(foot, [...chips, ...arena, ...box('.sp-rule'), ...box('.sp-point'), ...box('.sp-note')]);
+      apart(chips, [...chips, ...top]);
+      if (/look-(full|wide)/.test(document.body.className)) apart(chips, arena, 3);
+      if (!document.body.classList.contains('look-full')) apart(top, arena, 3);
+      apart(
+        box('.sp-rule'),
+        [...box('.sp-rule'), ...box('.sp-thumb'), ...box('.sp-points'), ...top, ...box('#quiet')],
+        3
+      );
+      apart(box('.sp-name'), [...box('.sp-rule'), ...top], 3);
+      for (const b of [...top, ...chips, ...box('.sp-text'), ...box('.sp-point')])
+        if (b.r.left < 0 || b.r.right > innerWidth || b.r.top < -1 || b.r.bottom > innerHeight || b.e.scrollWidth > b.e.clientWidth + 2)
+          out.push('sticks out: ' + what(b)); // prettier-ignore
+      const text = document.querySelector('.sp-text');
+      if (text && parseFloat(getComputedStyle(text).fontSize) < 24) out.push('too small to read'); // of 720
+      if (document.querySelector('.splash') && !document.querySelector('.sp-shot .icon svg')) out.push('no picture');
+      return out;
+    });
+  let k = 0;
+  for (const id of Object.keys(games))
+    for (const n of [2, 12]) {
+      const r = open('B' + 'BCDFGHJKLMNPQRSTVWXZ'[k % 20] + 'BCDFGHJKLM'[Math.floor(k++ / 20)] + 'Z'),
+        tv = r.tv(),
+        crowd = NAMES.slice(0, n).map(name => r.join(name)),
+        last = () => tv.got.filter(m => m.t === 'view').at(-1);
+      crowd[0].say({ t: 'set', id: 'tvLang', value: n > 2 ? 'tl' : 'en' }); // the longest texts
+      crowd[0].say({ t: 'start', game: id });
+      r.wait();
+      if (r.state().screen === 'game') {
+        for (let i = 0; i < 9 && r.g().phase === 'setup'; i++) {
+          crowd[0].act({ go: 1 });
+          r.wait();
+        }
+        assert.equal(r.g().phase, 'intro', id);
+        await show(last());
+        await page.waitForTimeout(1300); // everything has come in
+        for (const p of await measure()) problems.push(id + ' with ' + n + ', rules: ' + p);
+        for (let i = 0; i < 30 && r.state().screen === 'game' && !last().v.arena; i++) {
+          crowd[0].say({ t: 'skip' });
+          r.wait();
+        }
+        if (last().v.arena) {
+          await show(last());
+          await page.waitForTimeout(350);
+          for (const p of await measure()) problems.push(id + ' with ' + n + ', playing: ' + p);
+        }
+      }
+      crowd.forEach(c => c.leave());
+      tv.leave();
+    }
+  assert(!problems.length, problems.length + ' problems:\n' + [...new Set(problems)].slice(0, 40).join('\n'));
+
+  // ---- pictures of real games
+  const game = {
+      t: 'view',
+      uid: 'x',
+      deadline: Date.now() + 60000,
+      v: { arena: true, field: { w: 1600, h: 900, r: 40, back: 'grass', kinds: {} }, who: [], snap: 'tag' },
+    },
+    kept = () => page.evaluate(() => JSON.parse(sessionStorage.shots || '{}'));
+  await page.evaluate(() => {
+    window.show({ t: 'room', code: 'AAAA' });
+    window.sent = [];
+  });
+  await show(game);
+  await page.evaluate(() => window.show({ t: 'f', f: { b: [], o: [] } }));
+  for (let i = 0; i < 5; i++) await page.evaluate(() => takeShot());
+  let s = await kept();
+  assert.equal(s.room, 'AAAA');
+  assert.equal(s.games.tag.length, 3, 'more than it should keep');
+  assert(s.games.tag.every(x => x.startsWith('data:image/jpeg') && x.length < 60000));
+  await show({ ...game, v: { ...game.v, count: true } });
+  await page.evaluate(() => {
+    shots.games = {};
+    takeShot();
+  });
+  assert.equal(await page.evaluate(() => myShots('tag').length), 0, 'a picture of the 3-2-1');
+  await show(game);
+  await page.evaluate(() => {
+    window.show({ t: 'f', f: { b: [], o: [] } });
+    takeShot();
+  });
+  // They're on the rules of that game, and only of that one.
+  const rules = id => ({ ...game, v: splash.tv({ g: {} }, id, games[id], null) });
+  const srcs = () =>
+    page.evaluate(() => [...document.querySelectorAll('.sp-shot img')].map(e => e.getAttribute('src')));
+  await show({ ...game, v: { ...rules('tag').v, splash: { ...rules('tag').v.splash, rules: [{ text: 'Run' }] } } });
+  assert((await srcs()).every(x => x.startsWith('data:')) && (await srcs()).length === 1);
+  await show({ ...game, v: { ...rules('catch').v, splash: { ...rules('catch').v.splash, rules: [{ text: 'Catch' }], legend: null } } }); // prettier-ignore
+  assert.deepEqual(await srcs(), ['/shot-catch.jpg']);
+  // One that doesn't come: the game's icon is there instead.
+  await page.route('**/shot-frog.jpg', r => r.abort());
+  await show({ ...game, v: { ...rules('frog').v, splash: { ...rules('frog').v.splash, rules: [{ text: 'Tap' }], legend: null } } }); // prettier-ignore
+  await page.waitForFunction(() => !document.querySelector('.sp-shot img'));
+  assert(await page.evaluate(() => document.querySelector('.sp-shot .icon svg').getBoundingClientRect().width > 100));
+  // Switched off by the host, or another room: gone.
+  await show({ ...game, v: { ...game.v, snap: false } });
+  assert.deepEqual((await kept()).games, {});
+  await show(game);
+  await page.evaluate(() => {
+    window.show({ t: 'f', f: { b: [], o: [] } });
+    takeShot();
+    window.show({ t: 'room', code: 'BBBB' });
+  });
+  s = await kept();
+  assert.deepEqual(s, { room: 'BBBB', games: {} });
+  assert.deepEqual(await page.evaluate(() => window.sent), [], 'the TV sent something');
+}, 150);

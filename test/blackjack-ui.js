@@ -54,8 +54,8 @@ browserTest(
     assert.equal(state().g.opt.kind, 'blackjack');
     assert.equal(state().g.opt.buy, 'small');
     await phone.click('text=Deal the cards!');
-    await tv.waitForSelector('text=Everybody plays the dealer');
-    assert.equal(await tv.locator('.line').count(), 5);
+    await tv.waitForSelector('text=You all play against the dealer');
+    assert.equal(await tv.locator('.sp-rule').count(), 4);
     await phone.click('text=Skip ahead');
 
     // One game. Plays by tapping, and looks at every screen on the way.

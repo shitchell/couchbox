@@ -86,6 +86,12 @@ exports.ROOM = [
     when: 'room.horns',
   },
   {
+    id: 'snaps',
+    type: 'switch',
+    label: say('Pictures of your games'),
+    sub: say('On the rules, next time. They never leave the TV'),
+  },
+  {
     id: 'tvUnits',
     section: 'tv',
     short: say('Distances'),

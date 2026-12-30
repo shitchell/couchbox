@@ -125,6 +125,7 @@ const jobs = [
           'fullscreen',
           'mixed',
           'longer',
+          'looks',
           'scribble-ui',
           'options-ui',
           'list-ui',

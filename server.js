@@ -187,6 +187,7 @@ const TYPES = {
   '.jpg': 'image/jpeg',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
+  '.woff': 'application/font-woff',
   '.webmanifest': 'application/manifest+json',
 };
 const IS_TV = /SMART-TV|SmartTV|Tizen.*TV|Web0S/i;

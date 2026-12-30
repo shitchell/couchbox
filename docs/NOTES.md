@@ -16,6 +16,9 @@ What's next: [TODO.md](TODO.md). What words mean: [GLOSSARY.md](GLOSSARY.md). Wh
 | `games/people.js`, `labels.js` | Where players are from and what they read, and which questions that rules out |
 | `seen.js` | What each player has seen, in `rooms/CODE.seen.json` |
 | `games/screens.js` | What each TV and phone should see right now, as plain data |
+| `games/splash.js`, `public/tv-splash.js`, `signs.js` | The rules before a game (see The rules screen) |
+| `games/look.js`, `public/tv-look.js` | How a game looks on the TV: what `exports.look` can say, and doing it |
+| `public/tv-shots.js` | Pictures of this room's own games, for its rules |
 | `games/points.js` | How much each player can bet and spend right now |
 | `games/menu.js`, `bets.js`, `shop.js`, `settings.js` | Voting and hearts, bets, power-ups and sabotage, host switches |
 | `games/options.js`, `types.js`, `setup.js`, `options.json` | What every option of a game and every setting is right now, and why: see [Options](#options) |
@@ -202,6 +205,17 @@ in a rule, and has no fallback. It can use the ones above it. A name that doesn'
   also em, % and vh. Without a comment it refuses a color, or a margin, padding, corner or letter size in px, rem or vw.
 - If two numbers have to match, or something is used in several places for the same reason, make a variable.
 
+## The rules screen, and looks
+
+What a game can say about both is in [NEW-GAME.md](NEW-GAME.md), and it's the same for games that aren't drafts: `exports.rules`, `scoring`, `thumb`, `shot`, `look`.
+
+- **A new sign** for a rule is a line in `public/signs.js`; **a new pattern** one in `PATTERNS` in `tv-look.js`, and its name in `KEYS` in `games/look.js`; **a new way for round, clock or answers** a class in `tv-look.css`, named after key and value.
+- **`node test/shots.js [game]`** makes the pictures that come with us, from pretend rooms. Do it again when a game looks different. Phones never load them.
+- **Pictures of real games** (`tv-shots.js`): after 9 seconds of a game on a canvas, and then every 25, the TV keeps a small copy: 3 per game, 24 in all. They have names and drawings on them, so they stay in the TV's
+  browser tab (sessionStorage). The server never sees them, so there's nothing to limit there. They go when the TV shows another room, the tab closes, or the host switches off *Pictures of your games*. `v.snap` says which game may be kept.
+- **The handwriting** is a font we bring along (`hand.woff`, Patrick Hand, Latin letters only), as no TV has one. Its license has to stay beside it.
+- `test/looks.js` shows every game's rules and field with 2 and 12 people on a real TV page, and measures that nothing covers anything.
+
 ## Adding a game
 
 **A small new game, or one that has to be there in a few minutes:** [NEW-GAME.md](NEW-GAME.md). It's one file, made of parts (`games/rounds.js`, `games/arena.js`), and can be played as a **draft** before anything else is done.
@@ -214,7 +228,7 @@ Copy a small one, such as `oddone.js`, and list it in `games/index.js`. It needs
 - `join(c, player)` if a newcomer needs setting up, including a fair starting score if 0 isn't one; `busy(c)` while nobody can join
 - `leave(c, player)` if walking out needs handling; `abort(c)` if ending early does, and `endNote(c)` if the host should know what that does
 - `needs(c)` if how many people it needs depends on something (without it, that's `min`), and `playsOut(c)` while it mustn't be ended for having too few, such as in the middle of a hand
-- `rulesNow(c)` if the rules depend on what was chosen before the game; `nobodyWon(c)` for the title if everybody can lose
+- `rulesNow(c)` if the rules depend on what was chosen before the game and a `when` on each (see The rules screen) isn't enough; `nobodyWon(c)` for the title if everybody can lose
 
 `c` is described in `ctx()` in `room.js`. Wait for `c.here`, not `c.players`, or people who left hold everyone up, and put only them on a field. Never use anything from `action` as a key or
 number unchecked: see `valid` and `stick` in `lib.js`. `award` gives points and `note` records how two players did with each other, for their history.

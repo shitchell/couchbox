@@ -144,7 +144,8 @@ function rules() {
   if (!made.rules.length) complain("There are no rules. Two or three short ones: rules: [say('...')]");
   if (made.rules.length > 5) complain(made.rules.length + ' rules is too many to read in 14 seconds. Five at most');
   const say = v => parts.say.render('en', v);
-  for (const r of made.rules) if (say(r).length > 90) complain('This rule is long: “' + say(r) + '”');
+  for (const r of made.rules.map(r => r.text || r))
+    if (say(r).length > 90) complain('This rule is long: “' + say(r) + '”');
   if (made.name.length > 16) complain('The name is too long for its card: 16 letters at most');
   if (say(made.blurb).length > 45) complain('The blurb is too long for its card: 45 letters at most');
 
@@ -156,11 +157,11 @@ function rules() {
     SOUNDS = [...names('tv-sounds.js', /^ {2}(\w+): \{/gm), ...names('tv-sounds.js', /^SOUNDS\.(\w+)/gm), 'silly'],
     BACKS = names('tv-field.js', /^ {2}(\w+): \['#/gm);
   const PHONE =
-      'title note news drawing picks map stick swipe tap sling poker input draw options buttons locate chips me score kick ctl you settings shop colors horn bet favs cards'.split(
+      'title note news drawing picks map stick swipe tap sling poker input draw options buttons locate chips me score kick ctl page you settings shop colors horn bet favs cards'.split(
         ' '
       ),
     BOARD =
-      'kicker title lines note rows options drawing reveal arena count who field maze war snake farm big demo poker map photo chips bets foot party legend'.split(
+      'kicker title lines note rows options drawing reveal arena count who field maze war snake farm big demo poker map photo chips bets foot party legend look snap'.split(
         ' '
       ),
     CONTROLS = 'map stick swipe tap sling poker input draw options buttons picks'.split(' ');
@@ -178,6 +179,15 @@ function rules() {
   const seenPicture = p => exists('picture', p, [...PICTURES, ...ICONS]);
 
   for (const k of made.legend || []) seenPicture(k.picture);
+  // The rules screen, and the look
+  const SIGNS = names('signs.js', /^ {4}(\w+):/gm);
+  for (const r of made.rules) exists('picture', r.pic, [...SIGNS, ...PICTURES, ...ICONS]);
+  exists(
+    'thumb',
+    typeof made.thumb === 'string' ? made.thumb : null,
+    names('tv-splash.js', /^ {2}(\w+): \{\n? *(?:move|art)/gm)
+  );
+  require('../games/look').clean(id, made.look, complain);
 
   let live = null, // the room's own state, as the game has it
     moves = false,
@@ -222,7 +232,7 @@ function rules() {
   const tame = at => 'c.' + at.replace(/\.[0-9a-f]{10,}/g, '[id]').replace(/\.\d+/g, '[n]');
 
   function board(v) {
-    if (live && live.g && live.g.phase === 'intro') return;
+    if (v.splash || (live && live.g && live.g.phase === 'intro')) return;
     inGame.TV++;
     for (const k of Object.keys(v))
       if (!BOARD.includes(k) && v[k] != null)

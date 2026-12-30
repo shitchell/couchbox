@@ -32,16 +32,30 @@ exports.name = 'Scribble Swap';
 exports.min = 1;
 exports.color = '#7b4fd0';
 exports.blurb = say('Turn each other’s scribbles into something else');
-const rules = picking => [
-  say('Everybody draws a little something. Anything!'),
-  picking
-    ? say('Then you take turns picking one of the cards.')
-    : say('Then the cards are shuffled, and everybody gets somebody else’s.'),
-  say('Turn the page, draw on it, and make it into something else.'),
-  say('Tap the drawings you like to send a heart. Three quick taps: a super heart!'),
+exports.rules = [
+  { text: say('Everybody draws a little something. Anything!'), pic: 'pencil' },
+  { text: say('Everybody gets somebody else’s'), pic: 'deal', when: o => o.deal !== 'pick' },
+  { text: say('Take turns picking one of the cards'), pic: 'choose', when: o => o.deal === 'pick' },
+  { text: say('Turn it around, and make it into something else'), pic: 'turnpage' },
+  { text: say('Tap the drawings you love: a heart! Three quick taps: a super heart'), pic: 'heart' },
 ];
-exports.rules = rules(false);
-exports.rulesNow = c => rules(c.g.opt.deal === 'pick');
+exports.scoring = [
+  { n: '+300', what: say('a finished drawing') },
+  { n: '+50', what: say('a heart') },
+  { n: '+100', what: say('a super heart') },
+];
+exports.thumb = 'draw';
+// A table full of drawings: see look.js
+exports.look = {
+  page: ['#fff1d6', '#f6d9a8'],
+  pattern: 'doodles',
+  text: 'dark',
+  font: 'hand',
+  round: 'label',
+  clock: 'label',
+  phone: '#43285f',
+};
+exports.shot = true;
 exports.start = c => {
   Object.assign(c.g, { n: 0, starts: [], hand: {}, work: {}, sent: {}, show: [] });
   before.open(c);

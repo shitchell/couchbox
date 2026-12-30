@@ -321,4 +321,17 @@ WORDS.tl = {
   'It’s boxed in! It can fire, but not move': 'Nakakahon! Tira lang, bawal gumalaw',
   'Tap where your base goes': 'I-tap kung saan ang base mo',
   '{name} sets up an army': 'Nilalatag ni {name} ang army',
+
+  // ---- public/tv-splash.js: what your thumb does
+  Steer: 'Imaneho',
+  Swipe: 'I-swipe',
+  Tap: 'I-tap',
+  Type: 'Mag-type',
+  Draw: 'Mag-drawing',
+  Choose: 'Pumili',
+  Flick: 'Pitikin',
+  'Pull back': 'Hilahin',
+  'Drop a pin': 'Mag-pin',
+  'Secret!': 'Sikreto!',
+  'From your last game': 'Mula sa huling laro ninyo',
 };

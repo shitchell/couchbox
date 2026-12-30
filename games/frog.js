@@ -83,8 +83,10 @@ module.exports = {
     { picture: 'frog', color: '#c2257a', word: say('Tap!') },
     { picture: 'duck', word: say('Wait…') },
   ],
+  thumb: 'tap',
+  shot: true,
   rules: [
-    say('Watch the TV. When the frog is there, tap!'),
-    say('The fastest gets 500. Too early costs you a moment.'),
+    { text: say('Watch the TV. When the frog is there, tap!'), pic: 'frog' },
+    { text: say('The fastest gets 500. Too early costs you a moment.'), pic: 'duck' },
   ],
 };

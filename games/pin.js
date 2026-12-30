@@ -10,11 +10,13 @@ exports.min = 1;
 exports.color = '#14a44d';
 exports.blurb = say('How well do you know this town?');
 exports.rules = [
-  say('We’ll name a local street or place, or show a local photo.'),
-  say('Drop a pin where you think it is on your phone’s map.'),
-  say('Pinch to zoom, tap to place the pin, then lock it in.'),
-  say('Closer is worth more, up to 1000. Too far away is worth nothing!'),
+  { text: say('We name a place in town, or show a photo'), pic: 'place' },
+  { text: say('Drop a pin where you think it is, and lock it in'), pic: 'pin' },
+  { text: say('The closer, the better. Too far is worth nothing!'), pic: 'target' },
 ];
+exports.scoring = [{ n: '+1000', what: say('at most') }];
+exports.thumb = 'map';
+exports.shot = true;
 const FOOD = ['restaurant', 'cafe', 'ice cream shop'],
   FUN = [
     'park',
