@@ -39,6 +39,7 @@ const START_BANK = 2000,
   SILLY_MS = 1500, // a small child's button does something on the TV this often
   SILLY = 4, // kinds of it: see prank() in public/tv-effects.js
   MAX_BANK = 1e9,
+  TYPED = 1000, // letters of what somebody typed that are looked at for rude words: more than any game keeps
   KEEP_GAMES = 200, // finished games a phone can still catch up on
   PAUSE_AFTER = 4000, // with nobody connected
   // With too few people left to play, a game ends after...
@@ -736,7 +737,7 @@ module.exports = function createRoom(options) {
         g = running();
       if (!g) return;
       const { censor, level } = settings();
-      if (censor === 'block' && typeof a.text === 'string' && parts.censor.rude(a.text, level))
+      if (censor === 'block' && typeof a.text === 'string' && parts.censor.rude(clean(a.text, TYPED), level))
         return say('Not with that word. Try it another way');
       if (inGame(p)) return mayFail('action', g.action(ctx(), p, a));
     },

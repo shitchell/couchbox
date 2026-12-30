@@ -105,10 +105,11 @@ function find(text, level) {
       for (let i = 0; i + w.length <= pieces.length; i++)
         if (w.every((p, k) => p.test(pieces[i + k].is))) list.push([pieces[i].from, pieces[i + w.length - 1].to]);
   }
+  let end = -1; // of those so far, so whatever ends before that is inside one of them
   return found
     .filter(([a, b]) => !fine.some(([x, y]) => x <= a && b <= y))
     .sort((a, b) => a[0] - b[0] || b[1] - a[1])
-    .filter(([, b], i, all) => !all.slice(0, i).some(x => x[1] >= b));
+    .filter(([, b]) => b > end && (end = b));
 }
 const sum = s => [...s].reduce((n, x) => (n * 31 + x.codePointAt(0)) % 9973, 7);
 // Is there something in it that shouldn't be seen at this level?

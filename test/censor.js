@@ -32,6 +32,9 @@ for (const fine of [
   '',
 ])
   assert.equal(hide(fine, 'G', 'stars'), fine);
+// One inside another counts once, also in a long text.
+assert.equal(stars('putang ina mo, putang ina'), 'p*** mo, p***');
+assert.equal(hide('fuck '.repeat(40000), 'PG-13', 'stars').length, 5 * 40000);
 // By level, with the ratings of the questions.
 assert.deepEqual(
   ['G', 'PG', 'PG-13', 'R'].map(l => rude('damn', l)),
@@ -116,6 +119,17 @@ write('fuck that');
 const writer = [ann, bob, cy].find(c => c.error);
 assert.match(english(writer.error), /Not with that word/);
 assert(!JSON.stringify(r.g()).includes('fuck'), 'it was sent anyway');
+{
+  // Only as much of it is looked at as a game could keep.
+  const looked = [],
+    { rude } = censor;
+  censor.rude = (text, level) => (looked.push(text.length), rude(text, level));
+  writer.error = null;
+  writer.act({ key: writer.view.input.key, text: ' '.repeat(2000) + 'oh fuck ' + 'and more '.repeat(20000) });
+  censor.rude = rude;
+  assert.match(english(writer.error), /Not with that word/);
+  assert(looked.length && Math.max(...looked) <= 1000, 'looked at ' + looked + ' letters');
+}
 set(ann, 'censor', 'stars');
 for (let i = 0; i < 4 && r.g().phase === 'write'; i++) write('oh fuck number ' + i);
 assert(JSON.stringify(r.g()).includes('oh fuck'), 'what’s kept was changed');
