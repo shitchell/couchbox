@@ -49,14 +49,34 @@ function order(n, map, opt, brain, games) {
   let secs = 0,
     rounds = 0,
     ties = 0;
+  // By place in the order as well: bases that are safe in the first turn, how far the nearest enemy is then, and pieces lost by the
+  // time everybody has had two turns
+  const safe = Array(n).fill(0),
+    near = Array(n).fill(0),
+    lost = Array(n).fill(0);
   for (let k = 0; k < games; k++) {
-    const r = battle(n, { shapes: '2', placing: 'base', ...opt }, 0.6, { as: () => ({ brain }), lines: MAPS[map](n) });
+    const r = battle(n, { shapes: '2', placing: 'base', ...opt }, 0.6, {
+      as: (i, g) => ({ brain: typeof brain === 'function' ? brain(g, 'p' + i) : brain }),
+      lines: MAPS[map](n),
+      placed(g) {
+        const all = bases(g),
+          at = m => g.order.indexOf(g.who[m.w]);
+        g.men.forEach((m, i) => {
+          safe[at(m)] += all[i].hidden / g.size / games;
+          near[at(m)] +=
+            Math.min(...g.men.filter(q => q.w !== m.w).map(q => paper.dist(m.x, m.y, q.x, q.y))) / g.size / games;
+        });
+      },
+      round(g) {
+        if (g.round === 3) g.men.forEach(m => (lost[g.order.indexOf(g.who[m.w])] += (m.s === 2) / g.size / games));
+      },
+    });
     r.won.forEach(id => (wins[r.g.order.indexOf(id)] += 1 / r.won.length));
     secs += r.secs / games;
     rounds += r.rounds / games;
     ties += r.tie / games;
   }
-  return { wins: wins.map(x => x / games), secs, rounds, ties, off: Math.sqrt((1 / n) * (1 - 1 / n) / games) }; // prettier-ignore
+  return { wins: wins.map(x => x / games), safe, near, lost, secs, rounds, ties, off: Math.sqrt((1 / n) * (1 - 1 / n) / games) }; // prettier-ignore
 }
 // One of n plays differently than the rest: how often that one wins
 function skill(n, map, opt, one, rest, games) {

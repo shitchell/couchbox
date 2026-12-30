@@ -69,10 +69,8 @@ function battleTv(A, v) {
   $('kicker').classList.toggle('long', $('kicker').offsetWidth > innerWidth * 0.28);
 }
 function battleTitle(v) {
-  var name = v.turn >= 0 ? v.who[v.turn].name : '';
   if (v.do === 'draw') return T('Draw your battlefield! Everybody at once');
-  if (v.do === 'place')
-    return v.base ? T('{name} sets up an army', { name: name }) : T('{name} places a piece', { name: name });
+  if (v.do === 'place') return placeTitle(v);
   if (v.said) return v.said;
   if (v.do === 'turn') return turnTitle(v);
   return T('Get ready');

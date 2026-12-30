@@ -1117,6 +1117,86 @@ function inCoffee(g, m) {
   for (let i = 0; i < 400 && g.phase === 'place'; i++) w.wait();
   assert.deepEqual(armies(g).map(id => men(g, id).length), [3, 3, 3]); // prettier-ignore
 }
+// ---- "if gameplay goes P1 > P2 > P3, then the initial placement of pieces on the map goes P3 > P2 > P1"
+{
+  const until = (w, phase) => { while (w.g.phase !== phase) w.wait(); }, // prettier-ignore
+    put = w => {
+      const [id] = w.g.turns,
+        { sheet } = G.phone(w.c, w.c.byId(id));
+      const no = G.action(w.c, w.c.byId(id), { k: w.g.n, at: [100 + Math.random() * 1400, 100 + Math.random() * 700] });
+      return no ? put(w) : { id, ...sheet, next: sheet.who[sheet.next] && w.ps[sheet.next].id };
+    },
+    all = w => {
+      const list = [];
+      while (w.g.phase === 'place') list.push(put(w));
+      return list;
+    },
+    come = (w, id) => {
+      const p = { id, name: id, color: '#445566', icon: 'cat', score: 0 };
+      if (!w.ps.some(q => q.id === id)) w.ps.push(p);
+      if (!w.g.ids.includes(id)) w.g.ids.push(id);
+      G.join(w.c, w.c.byId(id));
+    };
+  for (const placing of ['base', 'each']) {
+    const w = world(4, { placing });
+    until(w, 'place');
+    const { order } = w.g,
+      list = all(w);
+    assert.deepEqual(list.slice(0, 4).map(x => x.id), order.slice().reverse()); // prettier-ignore
+    // Everybody's screens know who comes next, and what it means for the first and the last
+    assert(list.every(x => x.back));
+    assert.deepEqual(list.map(x => x.next), [...list.slice(1).map(x => x.id), undefined]); // prettier-ignore
+    assert.deepEqual(list.map(x => x.end), list.map((x, i) => (i ? (i === list.length - 1 ? 2 : 0) : 1))); // prettier-ignore
+    assert(order.every(id => men(w.g, id).length === 3));
+    until(w, 'turn');
+    assert.equal(w.g.t.id, order[0]);
+
+    // One who comes meanwhile plays last, so they're next. One who goes and comes back keeps their turn, and has one.
+    const late = world(3, { placing });
+    until(late, 'place');
+    const now = late.g.turns[0];
+    put(late);
+    const [second] = late.g.turns;
+    come(late, 'p9');
+    assert.deepEqual([late.g.turns[0], late.g.turns[1], late.g.order.at(-1)], [second, 'p9', 'p9']);
+    G.leave(late.c, late.c.byId(now));
+    assert(!late.g.turns.includes(now));
+    come(late, now);
+    assert.equal(late.g.order.filter(id => id === now).length, 1);
+    assert.equal(late.g.turns[0], second);
+    all(late);
+    assert(
+      late.g.order.every(id => men(late.g, id).length === 3),
+      placing
+    );
+
+    // Whoever is placing leaves: the next one's turn
+    const gone = world(3, { placing });
+    until(gone, 'place');
+    const [a, b] = gone.g.turns;
+    gone.ps.find(p => p.id === a).off = true;
+    G.leave(gone.c, gone.c.byId(a));
+    assert.equal(gone.g.turns[0], b);
+
+    // A battle that was put to sleep by older code while people were placing goes on as it was.
+    const old = world(3, { placing });
+    until(old, 'place');
+    const turns = (old.g.turns = old.g.turns.slice().reverse());
+    delete old.g.back;
+    come(old, 'p9');
+    assert.deepEqual(old.g.turns.slice(0, turns.length), turns);
+    const then = all(old);
+    assert(then.every(x => !x.back && !x.end));
+    assert(old.g.order.every(id => men(old.g, id).length === 3));
+  }
+  // An army that comes in later: nobody is told that it plays last because it places first
+  const w = world(2, { placing: 'base' });
+  until(w, 'turn');
+  come(w, 'p9');
+  for (let i = 0; w.g.phase !== 'place'; i++, w.wait()) assert(i < 900);
+  const [x] = all(w);
+  assert.deepEqual([x.id, x.back, x.end, x.next], ['p9', false, 0, undefined]);
+}
 // ---- paper sizes: the sheet is the same to the game, and what's on it is larger or smaller. A crowd finds a place on the smallest too.
 {
   const at = [[[300, 450]], [[1100, 450]]], // prettier-ignore

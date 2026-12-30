@@ -664,6 +664,47 @@ browserTest(
       await show({ k: 905, e: 91 });
     }
 
+    // Who places something and who's next, on the TV and on phones; and that whoever is first plays last
+    {
+      const LONG = ['Wwwwwwwwwwww', 'Mmmmmmmmmmmm'].map((name, i) => ({ ...[ME, ZOE][i], name })),
+        TIM = { name: 'Tim', color: '#1a9c46', icon: 'dog' },
+        put = { do: 'place', near: 200, todo: 1, base: true, back: true, end: 0, coffee: null, ink: [] },
+        on = async more => {
+          await onTv(tv, [], { e: 'put', who: [ME, ZOE, TIM], health: null, ...put, ...more });
+          return tv.textContent('#kicker');
+        };
+      assert.equal(await on({ turn: 1, next: 2, end: 1 }), 'Zoe places first, plays last. Next: Tim');
+      assert.equal(await on({ turn: 1, next: 2 }), 'Zoe sets up an army. Next: Tim');
+      assert.equal(await on({ turn: 1, next: 2, base: false }), 'Zoe places a piece. Next: Tim');
+      assert.equal(await on({ turn: 1, next: 1, base: false }), 'Zoe places a piece');
+      assert.equal(await on({ turn: 1, next: -1, end: 2 }), 'Zoe places last, plays first');
+      assert.equal(await on({ turn: 1, next: undefined, back: undefined, end: undefined }), 'Zoe sets up an army');
+      for (const lang of ['en', 'tl', 'zh']) {
+        await tv.evaluate(([v, lang]) => window.show(v, { lang }), [
+          {
+            kicker: 'Paper Army', arena: true, paper: PAPER, who: LONG, look: G.look, chips: [],
+            sheet: { e: 0, k: 1, who: LONG, me: -1, ...put, turn: 0, next: 1, end: 1 },
+          },
+          lang,
+        ]); // prettier-ignore
+        const r = await tv.evaluate(() => {
+          const a = $('kicker').getBoundingClientRect();
+          return { top: a.top, right: a.right, clock: $('timer').getBoundingClientRect().left, high: a.height };
+        });
+        await shot(tv, 'battle-place-' + lang);
+        assert(r.top >= 0 && r.right < r.clock && r.high < 60, lang + JSON.stringify(r));
+      }
+      await show({ k: 910, e: 92, who: [ME, ZOE, TIM], ...put, turn: 1, next: 0 });
+      assert.equal(await line(), 'Zoe sets up an army. You’re next!');
+      await shot(p, 'battle-next');
+      await show({ k: 911, e: 92, who: [ME, ZOE, TIM], ...put, turn: 1, next: 2 });
+      assert.equal(await line(), 'Zoe sets up an army. Next: Tim');
+      await show({ k: 912, e: 92, who: [ME, ZOE, TIM], ...put, turn: 0, next: 2, end: 1 });
+      assert.equal(await line(), 'Tap where your base goes');
+      await shot(p, 'battle-first');
+      await show({ k: 913, e: 93 });
+    }
+
     // Rings that run don't keep an old TV busy: a few pictures a second, and none once they're done
     await onTv(tv, men, { e: 'x', health: health(Date.now(), [[0, 1, 1, 0]]) });
     await tv.waitForFunction(() => arena.battle.rings);

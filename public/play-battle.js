@@ -291,7 +291,6 @@ function paperForm(m, z, first) {
   }
   function words() {
     var mineNow = myTurn(v),
-      name = v.turn >= 0 ? v.who[v.turn].name : '',
       flicking = mineNow && v.do === 'turn',
       text;
     if (v.do === 'draw')
@@ -311,9 +310,7 @@ function paperForm(m, z, first) {
           : v.todo > 1
             ? T('Tap where a piece goes ({n} left)', { n: v.todo })
             : T('Tap where your piece goes')
-        : v.base
-          ? T('{name} sets up an army', { name: name })
-          : T('{name} places a piece', { name: name });
+        : placeTitle(v);
     else if (flicking && !said && offer()) text = T('Trying to go here?');
     else if (flicking && v.half && !said) text = noFire() || T('Very first turn: move or fire, not both');
     else if (flicking && !said && mode === 'dash' && !v.shot && soaking().length) text = T('Out of the coffee, quick!');
@@ -795,7 +792,11 @@ function paperForm(m, z, first) {
       text = [],
       y = board.y + board.h + 30;
     if (v.do === 'draw') text = [T('A closed shape is filled in.'), T('An open line is a wall.')];
-    else if (v.do === 'place' && myTurn(v)) text = [T('Red is too close to an enemy.')];
+    else if (v.do === 'place')
+      text = [
+        v.back ? T('Whoever places first plays last.') : '',
+        myTurn(v) ? T('Red is too close to an enemy.') : '',
+      ].filter(Boolean);
     else if (v.me >= 0 && mine().length)
       text = [T('Your pieces are the solid ones.'), v.coffee ? T('Stay away from the coffee!') : ''];
     if (room < 80) return;

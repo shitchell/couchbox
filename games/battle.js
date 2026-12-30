@@ -85,6 +85,9 @@ const SHAPES = { 1: say('1 shape each'), 2: say('2 shapes each'), 3: say('3 shap
   // Going first is worth something. Only about round 1, and only whoever starts.
   OPENINGS = { half: say('Move or fire'), full: say('A whole turn') },
   AMOUNTS = { little: say('A little'), normal: say('Normal'), lots: say('A lot') }; // coffee.js knows how much that is
+// "if gameplay goes P1 > P2 > P3, then the initial placement of pieces on the map goes P3 > P2 > P1". false: in the order of play.
+const REVERSE = true,
+  reverse = g => (g.opt.reverse === undefined ? REVERSE : g.opt.reverse); // an option for test/battle-fair.js only
 const before = setup('battle', {
   pieces: { type: 'number', min: 2, max: 5, unit: n => say('{n} pieces each', { n }), default: 3 },
   shapes: { type: 'choice', values: SHAPES, default: '2' },
@@ -295,8 +298,10 @@ exports.join = (c, p) => {
   if (phase === 'reveal' || (phase !== 'draw' && phase !== 'place' && g.round > LATE)) return;
   enlist(g, p.id);
   if (phase === 'place') {
-    g.order.push(p.id);
-    for (let i = 0; i < (bases(g) ? 1 : g.size); i++) g.turns.push(p.id);
+    if (!g.order.includes(p.id)) g.order.push(p.id);
+    // They play last, so they place as soon as whoever is at it is done.
+    if (g.back) g.turns = [g.turns[0], ...turnsToPlace(g, [...new Set([...g.turns, p.id])]).filter(first(g.turns[0]))];
+    else for (let i = 0; i < (bases(g) ? 1 : g.size); i++) g.turns.push(p.id);
   } else if (phase !== 'draw') g.late.push(p.id); // their army comes with the next round
 };
 
@@ -352,14 +357,26 @@ function rubOut(g, p) {
 }
 
 // ---- placing
+// Who still has to place something, one after the other, for each piece (or once for a base)
+function turnsToPlace(g, ids) {
+  const list = g.order.filter(id => ids.includes(id)),
+    turns = [];
+  if (reverse(g)) list.reverse();
+  for (let i = 0; i < (bases(g) ? 1 : g.size); i++)
+    // There and back, so whoever starts isn't always first.
+    turns.push(...(i % 2 && !g.opt.same ? list.slice().reverse() : list).filter(id => men(g, id).length <= i));
+  return turns;
+}
+// For filter(): everything but the first one that's x
+const first = x => (y, i, all) => i !== all.indexOf(x);
 function placing(c, ids) {
   const g = c.g,
     armed = ids.filter(id => c.here.some(p => p.id === id)),
     { free } = sheetOf(g),
     total = armed.length * g.size + g.men.filter(m => m.s < 2).length;
-  g.turns = [];
-  // There and back, so whoever starts isn't always first.
-  for (let i = 0; i < (bases(g) ? 1 : g.size); i++) g.turns.push(...(i % 2 ? armed.slice().reverse() : armed));
+  g.turns = turnsToPlace(g, armed);
+  // Whether whoever places first plays last. Not when somebody comes later, with everybody else's pieces already there.
+  g.back = reverse(g) && !g.men.length;
   // Not so close to an enemy that the first shot can't miss, if there's room for that.
   g.near = Math.round(Math.min(dims(g).NEAR, 0.6 * Math.sqrt((free.share * W * H) / Math.max(1, total))));
   nextPlace(c);
@@ -1167,7 +1184,15 @@ function sheetFor(c, p) {
   if (g.phase === 'turn')
     Object.assign(v, { left: g.t.left, shot: g.t.shot, half: g.t.half, missed: (g.t.miss || {}).n || 0 });
   if (g.phase === 'place')
-    Object.assign(v, { near: g.near, base: bases(g), todo: g.turns.filter(x => x === id).length });
+    Object.assign(v, {
+      near: g.near,
+      base: bases(g),
+      todo: g.turns.filter(x => x === id).length,
+      next: g.turns.length > 1 ? g.who.indexOf(g.turns[1]) : -1,
+      back: !!g.back,
+      // Whoever is placing now: the first to do it, who plays last, or the last one, who plays first
+      end: !g.back ? 0 : !g.men.length && id === g.order.at(-1) ? 1 : g.turns.length === 1 && id === g.order[0] ? 2 : 0,
+    });
   if (!p) return v;
   return {
     ...v,

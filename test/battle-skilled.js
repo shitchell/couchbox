@@ -27,27 +27,36 @@ const clear = (s, x, y, X, Y) => {
 // How far it is on foot from the nearest of these pieces to everywhere. All bots look at the same sheet, and mostly at the same enemies.
 let walked = {};
 const STEPS = [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, y]) => [x, x + y * WIDE, CELL * Math.hypot(x, y)]); // prettier-ignore
+// Nearest first: cells wait in lists by how far they are, each as wide as the shortest step, so none has to be looked at twice
 function onFoot(s, men) {
   const key = men.map(m => m.x + ' ' + m.y).join();
   if (walked.room === s.room && walked.has[key]) return walked.has[key];
   if (walked.room !== s.room || Object.keys(walked.has).length > 30) walked = { room: s.room, has: {} };
   const far = (walked.has[key] = new Float32Array(SIZE).fill(Infinity)),
-    queue = [];
+    lists = [[]],
+    { room } = s,
+    need = R + 3;
   for (const m of men) {
     const i = cellAt(m.x, m.y);
-    if (far[i]) queue.push(i);
+    if (far[i]) lists[0].push(i);
     far[i] = 0;
   }
-  for (let k = 0; k < queue.length; k++) {
-    const i = queue[k],
-      u = i % WIDE;
-    for (let q = 0; q < 8; q++) {
-      const [side, by, d] = STEPS[q],
-        j = i + by;
-      if (u + side < 0 || u + side >= WIDE || j < 0 || j >= SIZE || s.room[j] < R + 3) continue;
-      if (far[i] + d < far[j] - 0.01) {
-        if (far[j] === Infinity) queue.push(j);
-        far[j] = far[i] + d;
+  for (let n = 0; n < lists.length; n++) {
+    const list = lists[n] || [];
+    for (let k = 0; k < list.length; k++) {
+      const i = list[k],
+        u = i % WIDE,
+        from = far[i];
+      if (Math.floor(from / CELL) < n) continue; // it was reached on a shorter way
+      for (let q = 0; q < 8; q++) {
+        const step = STEPS[q],
+          j = i + step[1],
+          d = from + step[2];
+        if (j < 0 || j >= SIZE || d >= far[j] - 0.01 || room[j] < need) continue;
+        if (u + step[0] < 0 || u + step[0] >= WIDE) continue;
+        far[j] = d;
+        const to = Math.floor(far[j] / CELL);
+        (lists[to] = lists[to] || []).push(j);
       }
     }
   }
@@ -56,22 +65,29 @@ function onFoot(s, men) {
 // For somebody standing at (x, y): within how many dashes each enemy could have a line to them, and how likely the shot then hits.
 // far: from onFoot(), stuck: enemies that can't move. Returns {risk: the best shot anybody has with at most `most` dashes, dashes: until
 // the first line of any kind, which may be a hopeless one}
+const COS = Array.from({ length: RAYS }, (_, k) => Math.cos((k / RAYS) * 2 * Math.PI) * STEP),
+  SIN = Array.from({ length: RAYS }, (_, k) => Math.sin((k / RAYS) * 2 * Math.PI) * STEP);
 function seenFrom(s, x, y, far, stuck = [], most = DASHES) {
   let risk = 0,
     dashes = Infinity;
+  const { ink } = s,
+    end = HITS.length;
   for (let k = 0; k < RAYS; k++) {
-    const a = (k / RAYS) * 2 * Math.PI,
-      dx = Math.cos(a) * STEP,
-      dy = Math.sin(a) * STEP;
-    ray: for (let q = 1; q < HITS.length; q++) {
+    const dx = COS[k],
+      dy = SIN[k];
+    ray: for (let q = 1; q < end; q++) {
       // In steps of 6: a line is only about 12 thick
       let i;
       for (let t = 3 * q - 2; t <= 3 * q; t++) {
-        i = cellAt(x + (dx * t) / 3, y + (dy * t) / 3);
-        if (i < 0 || s.ink[i]) break ray;
+        const X = x + (dx * t) / 3,
+          Y = y + (dy * t) / 3;
+        if (X < 0 || Y < 0 || X >= W || Y >= H) break ray;
+        i = Math.floor(Y / CELL) * WIDE + Math.floor(X / CELL);
+        if (ink[i]) break ray;
       }
-      if (far[i] === Infinity) continue;
-      const n = Math.max(0, Math.ceil((far[i] - 20) / DASH)); // a dash more or less by luck
+      const d = far[i];
+      if (d === Infinity) continue;
+      const n = d <= 20 ? 0 : Math.ceil((d - 20) / DASH); // a dash more or less by luck
       if (n < dashes) dashes = n;
       if (n <= most && HITS[q] > risk) risk = HITS[q];
     }
@@ -167,7 +183,8 @@ function think(v, z) {
 
 // Where the base goes: where those who are there already need long to see it, or only see it from far. Whoever is first knows only the
 // lines: then it's a place that can be seen from little of the sheet.
-function place(b, v) {
+// eager: somebody who has the very first turn, and looks for a place from where that hits somebody
+function place(b, v, eager) {
   on(b.v.paper);
   const s = usual._.read(v, b.v.paper),
     far = s.others.length ? onFoot(s, s.others) : null;
@@ -190,6 +207,10 @@ function place(b, v) {
         const at = cellAt(x + dx, y + dy);
         if (at >= 0 && s.room[at] >= R) worth -= seenFrom(s, x + dx, y + dy, far).risk / 5;
       }
+    if (eager && far) {
+      const from = eager === 'half' ? [{ x, y }] : reach({ ...s, mine: [] }, { x, y }, 2);
+      worth += Math.max(...from.map(q => bestShot(s, q.x, q.y).p));
+    }
     if (!best || worth > best.worth) best = { worth, at: [x, y] };
   }
   return best ? best.at : [Math.round(Math.random() * W), Math.round(Math.random() * H)];
@@ -211,13 +232,13 @@ function open(s, x, y) {
   return sum / all;
 }
 
-module.exports = {
+const skilled = {
   ...usual,
   answer(b) {
     const v = b.v.sheet;
     if (!v || !['place', 'turn'].includes(v.do)) return usual.answer(b);
     const act = a => ({ t: 'act', a: { k: v.k, ...a } });
-    if (v.do === 'place') return act({ at: place(b, v) });
+    if (v.do === 'place') return act({ at: place(b, v, this.eager) });
     const { fire, dash } = b.tries > 3 ? {} : think(v, b.v.paper);
     // The hand of the usual bots
     if (fire) {
@@ -232,3 +253,4 @@ module.exports = {
   },
   _: { on, onFoot, seenFrom, reach, bestShot, think, hits, open, middle },
 };
+module.exports = { ...skilled, eager: null, as: eager => ({ ...skilled, eager }) };

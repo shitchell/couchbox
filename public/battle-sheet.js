@@ -662,6 +662,18 @@ function turnTitle(v) {
     ? T('{name}’s turn, then coffee!', { name: name })
     : T('{name}’s turn. Coffee after {who}’s!', { name: name, who: last.name });
 }
+// Who places something, and who comes next. Whoever places first plays last, and the other way round: that's said of those two.
+// v.next isn't there in a battle that comes from an older server.
+function placeTitle(v) {
+  var next = v.who[v.next],
+    o = { name: v.who[v.turn].name, who: next && next.name };
+  if (v.end === 2) return T('{name} places last, plays first', o);
+  if (!next || v.next === v.turn) return v.base ? T('{name} sets up an army', o) : T('{name} places a piece', o);
+  if (v.next === v.me)
+    return v.base ? T('{name} sets up an army. You’re next!', o) : T('{name} places a piece. You’re next!', o);
+  if (v.end === 1 && next) return T('{name} places first, plays last. Next: {who}', o);
+  return v.base ? T('{name} sets up an army. Next: {who}', o) : T('{name} places a piece. Next: {who}', o);
+}
 // Is (x, y) in a stain?
 function stainHas(s, x, y) {
   var dx = x - s[1],

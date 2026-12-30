@@ -86,8 +86,9 @@ function wetPart(g) {
   return n / Math.ceil(SIZE / 13);
 }
 // A whole battle between bots of one skill. Returns who won, as a place in the order, and how it went.
-// Or between different ones: as(i) is {brain, skill} for the i-th player, lines what's drawn, placed(g) is called when all are there.
-function battle(n, opt, skill = 0.6, { as = () => ({}), lines, placed } = {}) {
+// Or between different ones: as(i, g) is {brain, skill} for the i-th player, lines what's drawn, placed(g) is called when all are
+// there, round(g) when a new round has begun.
+function battle(n, opt, skill = 0.6, { as = () => ({}), lines, placed, round } = {}) {
   const w = world(n, opt),
     { g, c } = w,
     b = {
@@ -119,7 +120,8 @@ function battle(n, opt, skill = 0.6, { as = () => ({}), lines, placed } = {}) {
     told = !placed,
     refused = 0,
     turns = 0,
-    seq = 0;
+    seq = 0,
+    rounds = 0;
   while (!w.over) {
     w.wait(200);
     if (g.ink) count(false);
@@ -129,13 +131,17 @@ function battle(n, opt, skill = 0.6, { as = () => ({}), lines, placed } = {}) {
       told = true;
       placed(g);
     }
+    if (round && g.phase === 'turn' && rounds !== g.round) {
+      rounds = g.round;
+      round(g);
+    }
     if (g.phase === 'turn' && seq !== g.n) {
       seq = g.n;
       turns++;
     }
     for (const p of w.ps) {
       b.v = G.phone(c, p);
-      const who = as(w.all.indexOf(p)),
+      const who = as(w.all.indexOf(p), g),
         mind = who.brain || brain,
         key = mind.asks(b);
       b.skill = who.skill || skill;

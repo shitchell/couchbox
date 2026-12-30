@@ -291,6 +291,13 @@ WORDS.tl = {
   'It’s boxed in! It can fire, but not move': 'Nakakahon! Tira lang, bawal gumalaw',
   'Tap where your base goes': 'I-tap kung saan ang base mo',
   '{name} sets up an army': 'Nilalatag ni {name} ang army',
+  '{name} sets up an army. Next: {who}': 'Nilalatag ni {name} ang army. Next: {who}',
+  '{name} sets up an army. You’re next!': 'Nilalatag ni {name} ang army. Ikaw na ang next!',
+  '{name} places a piece. Next: {who}': 'Si {name} ang naglalagay. Next: {who}',
+  '{name} places a piece. You’re next!': 'Si {name} ang naglalagay. Ikaw na ang next!',
+  '{name} places first, plays last. Next: {who}': 'Unang maglalagay si {name}, huling lalaro. Next: {who}',
+  '{name} places last, plays first': 'Huling maglalagay si {name}, unang lalaro',
+  'Whoever places first plays last.': 'Kung sino ang unang maglagay, siya ang huling lalaro.',
 
   // ---- public/tv-splash.js: what your thumb does
   Steer: 'Imaneho',
