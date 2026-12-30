@@ -64,6 +64,7 @@ const PHASES = {
   hop: { countdown: 'intro ready play', breather: 'done reveal' },
   farm: { countdown: 'intro ready play', breather: 'done reveal' },
   blast: { countdown: 'intro ready aim', breather: 'fly reveal' },
+  battle: { countdown: 'setup intro draw place turn', breather: 'look reveal' },
   poker: { countdown: 'setup intro bet', breather: 'show', maybe: 'runout' }, // draw: only in one kind
   pin: { countdown: 'setup intro ask', breather: 'reveal scores' }, // loading and locate: see pin.js
 };

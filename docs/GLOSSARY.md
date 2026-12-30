@@ -32,6 +32,7 @@ and keep **game** for one play-through: "15 game types", "we played 9 games".
 | Hay Hop | a ride | 3 |
 | Tractor Time | a harvest | 3. A new **field** comes up whenever everything has been harvested, so one can have several |
 | Blast Radius | a battle | 2, each made of turns |
+| Paper Army | a round | Every army has had one turn. One battle is the whole game, so there's nothing to bet on per round |
 | Points Poker | a hand | 6 or 12. Made of turns in Hold'em and Five-Card Draw; in blackjack everybody goes at once |
 | Doodle Bluff | a drawing | One per player |
 | Comeback | a round | 3. Rounds 1 and 2 are made of **matchups**: two people, one prompt (`matches` in code) |

@@ -786,4 +786,37 @@ module.exports = {
   Holidays: '节日',
   'Brave or Chicken?': '勇敢还是胆小？',
   'If They Were a...': '如果TA是……',
+
+  // ---- games/battle.js: Paper Army
+  'Draw a battlefield, then flick your pen': '画一个战场，然后弹笔开火',
+  'Everybody draws on the same sheet. Closed shapes are filled in, and lines are walls.':
+    '大家在同一张纸上画。封闭的图形会涂满，线条就是墙。',
+  'Take turns placing your army. Then, each turn: move, fire, or both.':
+    '轮流摆放自己的小兵。之后每回合：移动、开火，或者都来。',
+  'Flick your phone like a pen. Through a piece: poof! Only its edge: boxed in, so it can’t move.':
+    '在手机上像弹笔一样一划。穿过小兵：噗！只碰到边：被框住，动不了。',
+  'The last army standing wins. Don’t wait too long, or the coffee gets you.':
+    '最后剩下的队伍获胜。别拖太久，不然咖啡会漫过来。',
+  '{n} pieces each': '每人 {n} 个小兵',
+  '1 shape each': '每人 1 个图形',
+  '2 shapes each': '每人 2 个图形',
+  'That’s too small. Draw something bigger!': '太小了，画大一点！',
+  'That’s too big. Leave room for the armies!': '太大了，给小兵留点地方！',
+  'That would wall off a part of the sheet. Try it somewhere else!': '这样会把纸的一部分隔开，换个地方画吧！',
+  'Not enough room there': '那里地方不够',
+  'That’s too close to somebody else': '离别人太近了',
+  'The coffee got some!': '咖啡淹到小兵了！',
+  'The coffee is spreading!': '咖啡漫开了！',
+  '{name} got {n} at once!': '{name}一下干掉 {n} 个！',
+  '{name} got one of {who}’s!': '{name}干掉了{who}的一个小兵！',
+  'Just the edge: boxed in!': '只碰到边：框住了！',
+  'Stopped!': '被挡住了！',
+  'Missed!': '没打中！',
+  '{name} waits': '{name}按兵不动',
+  'Something’s in the way': '有东西挡着',
+  'Flick a bit faster': '再划快一点',
+  'It’s boxed in: it can only fire': '它被框住了，只能开火',
+  'The host is choosing the armies': '房主正在选队伍规模',
+  'How many pieces each?': '每人几个小兵？',
+  'With many players everybody gets fewer.': '人多的时候，每人会少一些。',
 };

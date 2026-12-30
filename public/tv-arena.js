@@ -1,8 +1,9 @@
 // Moving pictures: Bumper Brawl and Lights Out here, the others in files of their own. Positions arrive ~30 times a second and are smoothed between frames.
 // What can be drawn: {name: {...}}. A drawing adds itself at the end of its own file, and the TV uses the one whose name is in the view.
-//   prep(z)       z: the view's field of that name. Returns what the drawing keeps: A[name]
+//   prep(z, cv)   z: the view's field of that name. Returns what the drawing keeps: A[name], or A[as] if there's an as
 //   paint(A)      draws one picture. A.x is the canvas (960 x 540), A.a and A.b the last two frames (see between() in tv-moving.js), A.who the players by id
 //   moved(state, before, now, who)   a frame came in, if it wants to know
+//   live(A, f)    instead of all that, for frames that aren't positions
 //   early         also paint before the first frame
 var PAINTERS = {};
 var arena = null;
@@ -48,7 +49,7 @@ function openArena(v, m) {
   Object.keys(PAINTERS).forEach(function (name) {
     if (!v[name]) return;
     arena.name = name;
-    arena[name] = PAINTERS[name].prep(v[name]);
+    arena[PAINTERS[name].as || name] = PAINTERS[name].prep(v[name], cv);
   });
   paint(arena);
 }
@@ -56,6 +57,7 @@ function openArena(v, m) {
 function frame(f) {
   if (!arena) return;
   var painter = PAINTERS[arena.name];
+  if (painter.live) return painter.live(arena, f);
   if (f.h === 4) {
     tone(110, 0.35);
     tone(55, 0.5, 0.03);

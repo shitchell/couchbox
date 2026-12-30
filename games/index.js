@@ -17,6 +17,7 @@ exports.games = {
   farm: require('./farm'),
   hop: require('./hop'),
   scribble: require('./scribble'),
+  battle: require('./battle'),
 };
 exports.screens = require('./screens');
 exports.menu = require('./menu');

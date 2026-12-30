@@ -44,6 +44,7 @@ const jobs = [
     'hop',
     'blast',
     'scribble',
+    'battle',
     'themes',
     'net',
     'units',

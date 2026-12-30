@@ -79,7 +79,7 @@ function render(lang, v) {
     return pretend ? bracket(fill(lang, text, v.with)) : fill(lang, text, v.with);
   }
   const out = {};
-  for (const k in v) out[k] = k === 'drawing' ? v[k] : render(lang, v[k]); // drawings are thousands of numbers
+  for (const k in v) out[k] = k === 'drawing' || k === 'ink' ? v[k] : render(lang, v[k]); // drawings are thousands of numbers
   return out;
 }
 

@@ -1,0 +1,574 @@
+// Paper Army: the battlefield people play with pen and paper. Everybody draws shapes, places an army, and takes turns to move with
+// dashes and fire with a flick of the pen. paper.js knows what's on the sheet; public/battle-sheet.js draws it.
+//
+// g.ink is everything that was ever drawn, in order, and nothing is taken out of it: screens draw what's new since last time, and one
+// that joins or reloads gets the whole battle. Every item starts with [kind, whose (a place in g.who), ...]:
+//   l x y x y...     a line of a shape          h [x y...] [x y...]   strokes that fill in what became enclosed
+//   c man x y        a piece is placed          m man x y             it leaves this place, which is crossed out
+//   d man x y X Y    one dash of a move         s x y x y...          a shot
+//   x man            a piece goes poof          b man                 a box around it: frozen
+//   t from to        the coffee spreads         p x y x y...          a doodle in pencil, by somebody who's out
+const { enter, breathe, late, shuffle, chips, who, award, note } = require('./lib');
+const { has } = require('./shop'),
+  paper = require('./paper'),
+  say = require('./say'),
+  setup = require('./setup');
+const { W, H, cellAt, dist } = paper;
+// Feel: tweak these live. test/battle-bench.js shows what they do to people's aim, and to who wins.
+const R = 28, // a piece
+  DASHES = 5,
+  DASH = 64, // how long each is
+  SHOT = [150, 820], // the shortest and the longest
+  FLICK = [0.3, 2.6], // how fast the finger has to go for those, in px per ms
+  UNSTEADY = 0.045, // how far off the pen goes by itself (radians), for a shot of middling speed
+  BEND = 0.07, // and how much the line curves
+  DEAD = 0.8, // of R: through the piece, with some white showing. Beyond that only its outline is touched
+  TOUCH = 3, // half as thick as the pen
+  LINE = 1900, // how much ink there is for a shape
+  DRAW = 50, // seconds
+  PLACE = 12,
+  TURN = 20,
+  CALM = 5, // rounds before the coffee
+  SPILL = 85, // how much further it comes each round
+  LATE = 3, // the last round somebody new can still bring an army
+  DOODLES = 5,
+  POINTS = { hit: 250, box: 100, outlast: 200, win: 750 };
+const OPTIONS = {
+    pieces: Object.fromEntries([2, 3, 4, 5].map(n => [n, { label: String(n) }])),
+    shapes: { 1: { label: say('1 shape each') }, 2: { label: say('2 shapes each') } },
+  },
+  DEFAULTS = { pieces: '3', shapes: '1' };
+exports.name = 'Paper Army';
+exports.min = 2;
+exports.color = '#3d6b8f';
+exports.blurb = say('Draw a battlefield, then flick your pen');
+exports.rules = [
+  say('Everybody draws on the same sheet. Closed shapes are filled in, and lines are walls.'),
+  say('Take turns placing your army. Then, each turn: move, fire, or both.'),
+  say('Flick your phone like a pen. Through a piece: poof! Only its edge: boxed in, so it can’t move.'),
+  say('The last army standing wins. Don’t wait too long, or the coffee gets you.'),
+];
+const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(Math.random() * 6.283);
+
+exports.start = c => setup.open(c, 'battle', OPTIONS, DEFAULTS);
+// With many people everybody gets fewer, or nobody's turn would ever come.
+const armySize = (g, n) => Math.min(+g.opt.pieces, n < 5 ? 5 : n < 7 ? 3 : 2),
+  shapesEach = (g, n) => (n < 7 ? +g.opt.shapes : 1);
+
+// ---- the sheet. What the lines make of it follows from them, so it isn't saved.
+const known = new WeakMap(); // g -> {lines, sheet}
+const linesOf = g => g.ink.filter(x => x[0] === 'l').map(x => x.slice(2));
+function sheetOf(g) {
+  const old = known.get(g),
+    n = g.e + ' ' + g.ink.filter(x => x[0] === 'l').length;
+  if (old && old.n === n) return old;
+  const sheet = paper.build(linesOf(g)),
+    now = { n, ...sheet, free: paper.largest(sheet, R + 4) };
+  known.set(g, now);
+  return now;
+}
+const men = (g, id) => g.men.filter(m => g.who[m.w] === id && m.s < 2),
+  armies = g => g.who.filter(id => men(g, id).length),
+  blocked = (sheet, x, y) => {
+    const i = cellAt(x, y);
+    return i < 0 || sheet.ink[i] > 0;
+  };
+
+function begin(c) {
+  const g = c.g;
+  Object.assign(g, { who: [], ink: [], men: [], left: {}, doodles: {}, gain: {}, ev: [], late: [] });
+  Object.assign(g, { e: 0, seq: 1, round: 0, turns: [], t: null, coffee: 0, winners: null, said: null, owed: [] });
+  g.size = armySize(g, c.here.length);
+  g.shapes = shapesEach(g, c.here.length);
+  c.here.forEach(p => enlist(g, p.id));
+  enter(c, 'draw', DRAW + (g.shapes - 1) * 15);
+}
+function enlist(g, id) {
+  if (g.who.includes(id)) return;
+  g.who.push(id);
+  g.left[id] = g.shapes;
+}
+exports.join = (c, p) => {
+  const g = c.g;
+  if (!g.who) return;
+  const { phase } = g;
+  if (phase === 'reveal' || (phase !== 'draw' && phase !== 'place' && g.round > LATE)) return;
+  enlist(g, p.id);
+  if (phase === 'place') {
+    g.order.push(p.id);
+    for (let i = 0; i < g.size; i++) g.turns.push(p.id);
+  } else if (phase !== 'draw') g.late.push(p.id); // their army comes with the next round
+};
+
+// ---- drawing
+// A line from a phone: whole numbers on the sheet, not too many, and no longer than the ink lasts. null if it's nothing.
+function readLine(p, most) {
+  if (!Array.isArray(p) || p.length < 4 || p.length > 4000) return null;
+  const all = p.map((v, i) => Math.max(4, Math.min((i % 2 ? H : W) - 4, Math.round(+v) || 0)));
+  if (all.length % 2) all.pop();
+  const line = paper.simplify(paper.cut(all, most), 2.5);
+  return line.length <= 400 && paper.lengthOf(line) > 40 ? line : null;
+}
+function drawLine(c, p, given) {
+  const g = c.g,
+    w = g.who.indexOf(p.id);
+  if (!(g.left[p.id] > 0)) return;
+  let line = readLine(given, LINE);
+  if (!line) return say('That’s too small. Draw something bigger!');
+  line = paper.close(line);
+  const before = sheetOf(g),
+    lines = linesOf(g),
+    after = paper.build([...lines, line]),
+    free = paper.largest(after, R + 4);
+  // The sheet has to stay one battlefield, with room for everybody. A line that spoils that is rubbed out again.
+  if (before.free.share - free.share > 0.2 || free.share < 0.4)
+    return say('That’s too big. Leave room for the armies!');
+  if (free.of < 0.93) return say('That would wall off a part of the sheet. Try it somewhere else!');
+  g.ink.push(['l', w, ...line]);
+  known.set(g, { n: g.e + ' ' + (lines.length + 1), ...after, free });
+  const filled = paper.hatch(i => after.ink[i] === 2 && before.ink[i] !== 2);
+  if (filled.length) g.ink.push(['h', w, ...filled]);
+  g.left[p.id]--;
+}
+// Only your own latest line, with what it filled in, while everybody is still drawing.
+function rubOut(g, p) {
+  const w = g.who.indexOf(p.id),
+    i = g.ink.findLastIndex(x => x[0] === 'l' && x[1] === w);
+  if (i < 0) return;
+  g.ink.splice(i, (g.ink[i + 1] || [])[0] === 'h' ? 2 : 1);
+  // Somebody else's line may have closed a shape with it: work out again what's filled in.
+  const lines = g.ink.filter(x => x[0] === 'l');
+  g.ink = [];
+  let ink = paper.build([]).ink;
+  lines.forEach((l, k) => {
+    const next = paper.build(lines.slice(0, k + 1).map(x => x.slice(2))).ink,
+      filled = paper.hatch(j => next[j] === 2 && ink[j] !== 2);
+    g.ink.push(l);
+    if (filled.length) g.ink.push(['h', l[1], ...filled]);
+    ink = next;
+  });
+  g.e++; // screens start over
+  g.left[p.id]++;
+}
+
+// ---- placing
+function placing(c, ids) {
+  const g = c.g,
+    armed = ids.filter(id => c.here.some(p => p.id === id)),
+    { free } = sheetOf(g),
+    total = armed.length * g.size + g.men.filter(m => m.s < 2).length;
+  g.turns = [];
+  // There and back, so whoever starts isn't always first.
+  for (let i = 0; i < g.size; i++) g.turns.push(...(i % 2 ? armed.slice().reverse() : armed));
+  // Not so close to an enemy that the first shot can't miss, if there's room for that.
+  g.near = Math.round(Math.min(250, 0.6 * Math.sqrt((free.share * W * H) / Math.max(1, total))));
+  nextPlace(c);
+}
+function nextPlace(c) {
+  const g = c.g;
+  g.seq++;
+  if (!g.turns.length) return look(c, 1.5);
+  enter(c, 'place', PLACE);
+}
+// Why nothing can be placed there, or null.
+function badSpot(g, w, x, y, near = g.near) {
+  const { free } = sheetOf(g),
+    i = cellAt(x, y);
+  if (i < 0 || !free.in[i] || Math.min(x, y, W - x, H - y) < g.coffee + R) return say('Not enough room there');
+  for (const m of g.men) {
+    if (m.s === 2) continue;
+    const d = dist(m.x, m.y, x, y);
+    if (d < 2 * R + 8) return say('Not enough room there');
+    if (m.w !== w && d < near) return say('That’s too close to somebody else');
+  }
+  return null;
+}
+function place(g, w, x, y) {
+  g.men.push({ w, x, y, s: 0 });
+  g.ink.push(['c', w, g.men.length - 1, x, y]);
+}
+// A fingertip is wide: somewhere right next to it is fine too.
+function placeAt(g, w, x, y) {
+  let why;
+  for (let far = 0; far <= 48; far += 8)
+    for (let k = 0; k < (far ? 12 : 1); k++) {
+      const X = Math.round(x + far * Math.cos(k / 1.91)),
+        Y = Math.round(y + far * Math.sin(k / 1.91)),
+        no = badSpot(g, w, X, Y);
+      if (!no) return place(g, w, X, Y);
+      why = why || no;
+    }
+  return why;
+}
+function placeAnywhere(g, w) {
+  for (let i = 0; i < 900; i++) {
+    const x = Math.round(R + Math.random() * (W - 2 * R)),
+      y = Math.round(R + Math.random() * (H - 2 * R));
+    if (!badSpot(g, w, x, y, i < 400 ? g.near : i < 700 ? g.near / 2 : 0)) return place(g, w, x, y);
+  }
+}
+
+// ---- turns
+const current = g => (g.phase === 'place' ? g.turns[0] : g.phase === 'turn' ? g.t.id : null);
+function look(c, secs) {
+  breathe(c, 'look', secs);
+}
+function nextTurn(c) {
+  const g = c.g;
+  if (armies(g).length < 2 && !g.late.length) return over(c);
+  g.seq++;
+  g.said = null;
+  if (!g.order) g.order = g.who.slice();
+  for (;;) {
+    if (!g.round || g.at >= g.order.length - 1) {
+      if (newRound(c)) return; // something else comes first
+    } else g.at++;
+    const id = g.order[g.at];
+    if (id && men(g, id).length) {
+      g.t = { id, left: DASHES, shot: false, mover: null };
+      return enter(c, 'turn', TURN);
+    }
+  }
+}
+// Returns whether the phase has changed.
+function newRound(c) {
+  const g = c.g;
+  if (g.late.length) {
+    const ids = g.late.splice(0);
+    g.order.push(...ids.filter(id => !g.order.includes(id)));
+    placing(c, ids);
+    return true;
+  }
+  g.round++;
+  g.at = -1;
+  if (g.round > CALM && spill(c)) return true;
+  g.at = 0;
+  return false;
+}
+// Nobody can wait forever: from the edges inwards coffee soaks into the sheet, and whoever is still there when it comes.
+function spill(c) {
+  const g = c.g,
+    from = g.coffee;
+  g.coffee += SPILL;
+  g.ink.push(['t', -1, from, g.coffee]);
+  const wet = g.men.filter(m => m.s < 2 && Math.min(m.x, m.y, W - m.x, H - m.y) < g.coffee),
+    had = Object.fromEntries(armies(g).map(id => [id, men(g, id).length]));
+  g.said = wet.length ? say('The coffee got some!') : say('The coffee is spreading!');
+  if (!wet.length) {
+    look(c, 1.6);
+    return true;
+  }
+  wet.forEach(m => poof(c, m));
+  if (!armies(g).length) {
+    // All at once: whoever had the most left.
+    const top = Math.max(...Object.values(had));
+    over(
+      c,
+      Object.keys(had).filter(id => had[id] === top)
+    );
+  } else look(c, 2.8);
+  return true;
+}
+// Points are given with the next tick: a tap by itself never changes a score (see test/points.js).
+const owe = (g, id, n) => g.owed.push([id, n]);
+function pay(c) {
+  for (const [id, n] of c.g.owed.splice(0)) award(c, c.g.gain, id, n);
+}
+function poof(c, m, by) {
+  const g = c.g,
+    id = g.who[m.w];
+  m.s = 2;
+  g.ink.push(['x', m.w, g.men.indexOf(m)]);
+  if (by) owe(g, by, POINTS.hit);
+  if (men(g, id).length) return;
+  if (by) note(c, 'ko', by, id);
+  for (const other of armies(g)) owe(g, other, POINTS.outlast);
+}
+const endTurn = (c, secs) => {
+  c.g.seq++;
+  look(c, secs);
+};
+// Is there anything left to do in this turn?
+function goOn(c, secs) {
+  const g = c.g,
+    { t } = g,
+    canMove = t.mover === null ? men(g, t.id).some(m => !m.s) : t.left > 0 && !t.shot;
+  if (armies(g).length < 2 && !g.late.length) endTurn(c, secs);
+  else if (t.shot && !canMove) endTurn(c, secs);
+}
+
+// How long and in which direction a flick goes: a is its angle, v the finger's speed in px per ms.
+const reachOf = v => {
+  const f = Math.max(0, Math.min(1, (v - FLICK[0]) / (FLICK[1] - FLICK[0])));
+  return SHOT[0] + (SHOT[1] - SHOT[0]) * f;
+};
+// The line a pen makes from (x, y): not quite in that direction, and not quite straight. More so when it goes fast.
+function stroke(x, y, a, v, shaky = 1) {
+  const long = reachOf(v),
+    fast = 0.7 + 0.6 * Math.min(1, v / FLICK[1]),
+    off = gauss() * UNSTEADY * fast * shaky,
+    bend = gauss() * BEND * fast * shaky,
+    p = [x, y],
+    n = Math.ceil(long / 45);
+  for (let k = 1; k <= n; k++) {
+    const b = a + off + bend * (k / n - 0.4);
+    p.push(p.at(-2) + (Math.cos(b) * long) / n, p.at(-1) + (Math.sin(b) * long) / n);
+  }
+  return p;
+}
+function shoot(c, m, a, v) {
+  const g = c.g,
+    id = g.who[m.w],
+    sheet = sheetOf(g),
+    shaky = has(c, 'shaky', id) ? 3 : has(c, 'steady', id) ? 0 : 1;
+  for (const k of ['shaky', 'steady']) if (has(c, k, id)) delete g.fx[k][id];
+  const { p, cut } = paper.follow(stroke(m.x, m.y, a, v, shaky), (x, y) => blocked(sheet, x, y)),
+    line = p.map(Math.round),
+    hit = g.men
+      .filter(q => q.w !== m.w && q.s < 2)
+      .map(q => ({ q, ...paper.nearest(line, q.x, q.y) }))
+      .filter(h => h.d < R + TOUCH)
+      .sort((x, y) => x.at - y.at),
+    names = [];
+  g.ink.push(['s', m.w, ...line]);
+  let boxed = 0;
+  for (const { q, d } of hit) {
+    const { name } = c.byId(g.who[q.w]);
+    if (d < R * DEAD) {
+      poof(c, q, id);
+      names.push(name);
+    } else if (!q.s) {
+      q.s = 1;
+      boxed++;
+      g.ink.push(['b', q.w, g.men.indexOf(q)]);
+      owe(g, id, POINTS.box);
+    }
+  }
+  const me = c.byId(id).name;
+  g.said = names.length
+    ? names.length > 1
+      ? say('{name} got {n} at once!', { name: me, n: names.length })
+      : say('{name} got one of {who}’s!', { name: me, who: names[0] })
+    : boxed
+      ? say('Just the edge: boxed in!')
+      : cut
+        ? say('Stopped!')
+        : say('Missed!');
+  return 1 + names.length * 1.1 + boxed * 0.5;
+}
+// One dash. Returns why not, if it can't be drawn at all.
+function dash(g, m, a) {
+  const sheet = sheetOf(g),
+    long = DASH * (1 + Math.max(-0.12, Math.min(0.12, gauss() * 0.06))),
+    b = a + gauss() * 0.05,
+    line = [m.x, m.y, m.x + Math.cos(b) * long, m.y + Math.sin(b) * long],
+    room = sheet.room[cellAt(m.x, m.y)],
+    others = g.men.filter(q => q !== m && q.s < 2).map(q => ({ q, d: dist(q.x, q.y, m.x, m.y) }));
+  const { p } = paper.follow(line, (x, y) => {
+    const i = cellAt(x, y);
+    // Never into anything. Away from it is always fine, also when it's already too close.
+    if (i < 0 || (sheet.room[i] < R + 3 && sheet.room[i] <= Math.min(room, R + 3))) return true;
+    return others.some(({ q, d }) => {
+      const now = dist(q.x, q.y, x, y);
+      return now < 2 * R + 4 && now < d;
+    });
+  });
+  const x = Math.round(p.at(-2)),
+    y = Math.round(p.at(-1));
+  if (dist(x, y, m.x, m.y) < 12) return say('Something’s in the way');
+  const w = m.w,
+    n = g.men.indexOf(m);
+  if (g.t.mover === null) g.ink.push(['m', w, n, m.x, m.y]);
+  g.ink.push(['d', w, n, m.x, m.y, x, y]);
+  Object.assign(m, { x, y });
+}
+
+exports.action = (c, p, a) => {
+  const g = c.g;
+  if (g.phase === 'setup') return setup.action(c, p, a, 'battle', OPTIONS);
+  if (!g.who || !g.who.includes(p.id)) return;
+  if (g.phase === 'draw') {
+    if (a.line) return drawLine(c, p, a.line);
+    if (a.undo && g.left[p.id] < g.shapes) rubOut(g, p);
+    return;
+  }
+  if (a.pencil) return doodle(g, p, a.pencil);
+  if (a.k !== g.seq || current(g) !== p.id) return;
+  const w = g.who.indexOf(p.id);
+  if (g.phase === 'place') {
+    const [x, y] = Array.isArray(a.at) ? a.at : [];
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+    const no = placeAt(g, w, x, y);
+    if (no) return no;
+    g.turns.shift();
+    return nextPlace(c);
+  }
+  const { t } = g;
+  if (a.done) {
+    if (t.shot || t.mover !== null) return endTurn(c, 0.6);
+    g.said = say('{name} waits', { name: p.name });
+    return endTurn(c, 1);
+  }
+  const f = a.fire || a.dash;
+  if (!f || !Number.isFinite(f.a) || !Number.isFinite(f.v)) return;
+  const m = Number.isInteger(f.m) ? g.men[f.m] : null;
+  if (!m || m.w !== w || m.s === 2) return;
+  if (f.v < FLICK[0]) return say('Flick a bit faster');
+  if (a.fire) {
+    if (t.shot) return;
+    t.shot = true;
+    return goOn(c, shoot(c, m, f.a, f.v));
+  }
+  if (m.s) return say('It’s boxed in: it can only fire');
+  if (!t.left || (t.mover !== null && (t.shot || t.mover !== f.m))) return;
+  const no = dash(g, m, f.a);
+  if (no) return no;
+  t.mover = f.m;
+  t.left--;
+  goOn(c, 0.8);
+};
+// What somebody is drawing right now, for the TVs only. It isn't kept: the finished line comes as an action.
+exports.input = (c, p, m) => {
+  const g = c.g;
+  if (!g.who || !Array.isArray(m.p) || !Number.isInteger(m.n)) return;
+  const w = g.who.indexOf(p.id);
+  if (w < 0 || g.ev.length > 60 || !(g.phase === 'draw' ? g.left[p.id] > 0 : mayDoodle(g, p.id))) return;
+  const at = m.p.slice(0, 80).map((v, i) => Math.max(0, Math.min(i % 2 ? H : W, Math.round(+v) || 0)));
+  if (at.length % 2 === 0) g.ev.push([w, m.n, g.phase === 'draw' ? 0 : 1, ...at]);
+};
+exports.frame = c => {
+  const g = c.g;
+  if (!g.ev || !g.ev.length) return null;
+  return { live: g.ev.splice(0) };
+};
+// Out of the game, but not out of ink: small doodles in pencil, which are in nobody's way.
+const mayDoodle = (g, id) =>
+  ['turn', 'look'].includes(g.phase) && !men(g, id).length && !g.late.includes(id) && (g.doodles[id] || 0) < DOODLES;
+function doodle(g, p, given) {
+  if (!mayDoodle(g, p.id)) return;
+  const line = readLine(given, 700);
+  if (!line) return;
+  g.doodles[p.id] = (g.doodles[p.id] || 0) + 1;
+  g.ink.push(['p', g.who.indexOf(p.id), ...line]);
+}
+
+exports.tick = c => {
+  const g = c.g,
+    on = id => c.isOn(c.byId(id));
+  if (g.phase === 'setup') return setup.tick(c);
+  if (g.owed) pay(c);
+  if (g.phase === 'intro') {
+    if (late(c)) begin(c);
+  } else if (g.phase === 'draw') {
+    // When everybody is done, a moment to look at it, or to rub something out after all.
+    if (c.here.every(p => !g.left[p.id] || !c.isOn(p))) g.deadline = Math.min(g.deadline, c.now + 2500 / c.speed);
+    if (late(c)) {
+      g.order = shuffle(c.here.map(p => p.id).filter(id => g.who.includes(id)));
+      placing(c, g.order);
+    }
+  } else if (g.phase === 'place') {
+    const id = g.turns[0];
+    if (!late(c) && on(id)) return;
+    placeAnywhere(g, g.who.indexOf(id));
+    g.turns.shift();
+    nextPlace(c);
+  } else if (g.phase === 'turn') {
+    if (late(c) || !on(g.t.id)) endTurn(c, 0.8);
+  } else if (g.phase === 'look') {
+    if (late(c)) nextTurn(c);
+  } else if (g.phase === 'reveal' && late(c)) c.finish();
+};
+// The last army standing has won, so it gets the most points, however many pieces others hit on the way out.
+function over(c, winners = armies(c.g)) {
+  const g = c.g;
+  g.winners = winners;
+  pay(c);
+  const best = Math.max(0, ...c.players.filter(p => !winners.includes(p.id)).map(p => p.score)),
+    mine = Math.max(0, ...winners.map(id => c.byId(id).score)),
+    to = Math.max(mine + POINTS.win, best + POINTS.hit);
+  for (const id of winners) award(c, g.gain, id, to - c.byId(id).score);
+  g.said =
+    winners.length === 1
+      ? say('{name} wins the battle!', { name: c.byId(winners[0]).name })
+      : winners.length
+        ? say('{names} tie!', { names: winners.map(id => c.byId(id).name).join(' & ') })
+        : say('Nobody survived!');
+  g.seq++;
+  breathe(c, 'reveal', 5, true);
+}
+exports.leave = (c, p) => {
+  const g = c.g;
+  if (!g.who || g.phase === 'reveal') return;
+  g.late = g.late.filter(id => id !== p.id);
+  men(g, p.id).forEach(m => poof(c, m));
+  if (g.phase === 'place') {
+    const theirs = g.turns[0] === p.id;
+    g.turns = g.turns.filter(id => id !== p.id);
+    if (theirs || !g.turns.length) nextPlace(c);
+  } else if (g.phase === 'turn' && (g.t.id === p.id || armies(g).length < 2)) endTurn(c, 1.5);
+};
+
+// ---- what the screens get
+const sizes = { w: W, h: H, r: R, dash: DASH, shot: SHOT, flick: FLICK, line: LINE, doodle: 700 };
+function sheetFor(c, p) {
+  const g = c.g,
+    id = current(g),
+    w = p ? g.who.indexOf(p.id) : -1,
+    v = {
+      e: g.e,
+      k: g.seq,
+      ink: g.ink,
+      who: g.who.map(x => who(c.byId(x))),
+      do: g.phase,
+      turn: id ? g.who.indexOf(id) : -1,
+      coffee: g.round >= CALM ? [g.coffee, g.coffee + SPILL] : [0, 0],
+      said: g.said,
+      round: g.round,
+      won: g.winners ? g.winners.map(x => g.who.indexOf(x)) : null,
+    };
+  if (g.phase === 'turn') Object.assign(v, { left: g.t.left, shot: g.t.shot, mover: g.t.mover });
+  if (g.phase === 'place') Object.assign(v, { near: g.near, todo: g.turns.filter(x => x === id).length });
+  if (!p) return v;
+  return {
+    ...v,
+    me: w,
+    draws: g.phase === 'draw' ? g.left[p.id] || 0 : 0,
+    drawn: g.phase === 'draw' && w >= 0 ? g.shapes - g.left[p.id] : 0,
+    waits: g.late.includes(p.id),
+    doodles: mayDoodle(g, p.id) ? DOODLES - (g.doodles[p.id] || 0) : 0,
+    gain: g.gain[p.id] || 0,
+  };
+}
+const described = opt => say.join('  ·  ', say('{n} pieces each', { n: opt.pieces }), OPTIONS.shapes[opt.shapes].label);
+exports.tv = c => {
+  const g = c.g;
+  if (g.phase === 'setup') return { kicker: exports.name, title: described(g.opt), note: setup.choosing(c) };
+  const busy = current(g);
+  return {
+    kicker: exports.name,
+    arena: true,
+    paper: sizes,
+    who: c.players.map(p => ({ id: p.id, ...who(p) })),
+    sheet: sheetFor(c),
+    chips: chips(c, c.players, p => (g.phase === 'draw' ? g.left[p.id] === 0 : busy ? busy === p.id : false)).map(
+      (chip, i) => {
+        const { id } = c.players[i];
+        return g.men.length ? { ...chip, off: chip.off || (!men(g, id).length && !g.turns.includes(id)) } : chip;
+      }
+    ),
+  };
+};
+exports.phone = (c, p) => {
+  const g = c.g;
+  if (g.phase === 'setup')
+    return c.lead !== p
+      ? { title: exports.name, note: say('The host is choosing the armies') }
+      : {
+          title: say('How many pieces each?'),
+          picks: setup.picks(c, OPTIONS),
+          note: say('With many players everybody gets fewer.'),
+          buttons: [setup.go()],
+        };
+  return { paper: sizes, sheet: sheetFor(c, p) };
+};
+exports._ = { R, DASH, DASHES, SHOT, FLICK, CALM, SPILL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere }; // prettier-ignore

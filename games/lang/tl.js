@@ -827,4 +827,38 @@ module.exports = {
   Holidays: 'Holidays',
   'Brave or Chicken?': 'Matapang o Duwag?',
   'If They Were a...': 'Kung Isa Siyang...',
+
+  // ---- games/battle.js: Paper Army
+  'Draw a battlefield, then flick your pen': 'Mag-drawing ng battlefield, tapos pitikin ang pen',
+  'Everybody draws on the same sheet. Closed shapes are filled in, and lines are walls.':
+    'Sabay-sabay mag-drawing sa iisang papel. Kinukulayan ang saradong shape, at pader ang mga linya.',
+  'Take turns placing your army. Then, each turn: move, fire, or both.':
+    'Salitan sa paglagay ng army. Tapos, sa bawat turn: gumalaw, tumira, o pareho.',
+  'Flick your phone like a pen. Through a piece: poof! Only its edge: boxed in, so it can’t move.':
+    'Pumitik sa phone na parang pen. Kapag tumagos sa piece: poof! Kapag gilid lang: nakakahon, kaya hindi na makagalaw.',
+  'The last army standing wins. Don’t wait too long, or the coffee gets you.':
+    'Panalo ang huling army na nakatayo. ’Wag masyadong magtagal, baka abutan kayo ng kape.',
+  '{n} pieces each': '{n} piece bawat isa',
+  '1 shape each': '1 shape bawat isa',
+  '2 shapes each': '2 shape bawat isa',
+  'That’s too small. Draw something bigger!': 'Ang liit niyan. Lakihan mo pa!',
+  'That’s too big. Leave room for the armies!': 'Ang laki niyan. Magtira ng space para sa mga army!',
+  'That would wall off a part of the sheet. Try it somewhere else!':
+    'Mapapaderan niyan ang isang parte ng papel. Sa iba mo subukan!',
+  'Not enough room there': 'Walang sapat na space diyan',
+  'That’s too close to somebody else': 'Masyadong malapit sa iba',
+  'The coffee got some!': 'May inabutan ang kape!',
+  'The coffee is spreading!': 'Kumakalat ang kape!',
+  '{name} got {n} at once!': 'Naka-{n} si {name} sa isang tira!',
+  '{name} got one of {who}’s!': 'Natamaan ni {name} ang isa kay {who}!',
+  'Just the edge: boxed in!': 'Gilid lang: nakakahon!',
+  'Stopped!': 'Naharang!',
+  'Missed!': 'Sablay!',
+  '{name} waits': 'Naghihintay si {name}',
+  'Something’s in the way': 'May nakaharang',
+  'Flick a bit faster': 'Bilisan mo pa ang pitik',
+  'It’s boxed in: it can only fire': 'Nakakahon ’yan: tumira lang ang kaya',
+  'The host is choosing the armies': 'Pinipili ng host ang mga army',
+  'How many pieces each?': 'Ilang piece bawat isa?',
+  'With many players everybody gets fewer.': 'Kapag maraming player, mas konti ang sa bawat isa.',
 };

@@ -106,6 +106,13 @@ run(
             tv.frames > 50 && tv.views.filter(v => /wins the battle|standoff|survived/.test(v.title)).length === 2,
             'battles'
           );
+        } else if (game === 'battle') {
+          const { ink } = server.state().g || { ink: [] };
+          assert(
+            tv.views.some(v => v.sheet && v.sheet.do === 'turn') && tv.views.some(v => v.sheet && v.sheet.won),
+            'a battle, and who won'
+          );
+          assert(ink.some(x => x[0] === 's') && ink.some(x => x[0] === 'd'), 'shots and dashes');
         } else if (game === 'snake') {
           assert(tv.frames > 50 && tv.views.filter(v => / long!|empty pit/.test(v.title)).length === 2, 'snake rounds');
         } else if (game === 'farm') {

@@ -20,6 +20,8 @@ var ICONS = {
   hop: '<circle cx="24" cy="36" r="8"/><path d="M5 40C6 4 42 4 43 40M36 34l7 7 4-8"/><path d="M4 45h40"/>',
   scribble:
     '<path d="M6 12h22v28H6z"/><path d="M12 32c0-10 9-14 9-7s-7 5-4-3"/><path d="M34 9a13 13 0 0 1 8 13M42 22l-5-4M42 22l3-6"/>',
+  battle:
+    '<circle cx="12" cy="36" r="7"/><path d="M19 29L31 17M36 12l2-2"/><path d="M34 26l8 8M42 26l-8 8M8 10h12M14 4v12" />',
   clock: '<circle cx="24" cy="24" r="19"/><path d="M24 12v12l8 5"/>',
   // Points, and betting them. Tilted, so it isn't taken for "Surprise me".
   dice:

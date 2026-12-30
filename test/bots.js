@@ -9,7 +9,7 @@ const { games } = require('./games'),
   SPEED = +process.env.SPEED || 12,
   id = process.argv[2];
 assert(Object.hasOwn(Object(games), id), 'usage: node test/bots.js ' + Object.keys(games).join('|'));
-const ASKS = ['input', 'draw', 'options', 'map', 'sling', 'stick', 'swipe', 'tap'];
+const ASKS = ['input', 'draw', 'options', 'map', 'sling', 'stick', 'swipe', 'tap', 'paper'];
 run(async cleanup => {
   const server = await startServer({ SPEED });
   cleanup.push(server.stop);
