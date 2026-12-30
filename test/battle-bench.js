@@ -162,7 +162,7 @@ if (require.main === module) {
   const games = +process.argv[2] || 200;
   console.log('battles between equal bots: how often the first and the last in the order win');
   const usual = { shapes: '2', placing: 'base' }, // as it comes; coffee is on in world()
-    flavors = ['spills', 'wander', 'edges'].map(flavor => ({ ...usual, flavor })),
+    flavors = ['spills', 'wander', 'edges', 'drip'].map(flavor => ({ ...usual, flavor })),
     tables = [
       ...flavors.map(o => [2, o]),
       [2, { ...usual, pieces: '5' }],
