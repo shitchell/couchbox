@@ -79,7 +79,8 @@ function aim(d, hand, n = 4000) {
 }
 // How much of the sheet is wet
 const { SIZE, middle } = paper;
-function wetPart({ coffee: { stains } }) {
+function wetPart(g) {
+  const stains = G._.stainsAt(g);
   let n = 0;
   for (let i = 0; i < SIZE; i += 13) if (coffee.wet(stains, ...middle(i))) n++;
   return n / Math.ceil(SIZE / 13);

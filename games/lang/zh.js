@@ -830,6 +830,10 @@ module.exports = {
   'Somebody bumped your elbow! Your next shot will wobble.': '有人碰了你的胳膊肘！你下一次开火会歪。',
   'Coffee Royale': 'Coffee Royale',
   'Don’t get wet': '别被泡到',
+  Drip: 'Drip',
+  'It never stops growing': '会一直漫开',
+  'Coffee! Every spill keeps growing and drains your pieces. Get out!':
+    '咖啡来了！每一滩都会越漫越大，泡着的小兵会掉血，快出来！',
   'First coffee': '第一次漫咖啡',
   'More coffee': '之后多久漫一次',
   'How much each time': '每次漫多少',

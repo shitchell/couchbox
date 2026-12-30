@@ -1,7 +1,7 @@
 // Paper Army: draws a blob or a wall, and in its turn looks for the piece and the place with the best shot that isn't too good a place
 // to be shot at. Then it flicks with a hand like a person's: that's where skill shows.
 const paper = require('../../games/paper'),
-  { wet } = require('../../games/coffee'),
+  { at, wet } = require('../../games/coffee'),
   { R, DASH, SHOT, FLICK } = require('../../games/battle')._,
   { between, gauss } = require('../moving');
 const { W, H, CELL, SIZE, cellAt, middle, dist } = paper;
@@ -13,14 +13,15 @@ function read(v) {
     lines = [],
     wetNow = [],
     coffee = ((v.coffee && v.coffee.next) || []).map(([, after]) => after);
-  for (const [kind, w, i, ...at] of v.ink) {
-    if (kind === 't') wetNow.push(at[0]);
-    if (kind === 'l') lines.push([i, ...at]);
-    if (kind === 'c') men[i] = { i, w, x: at[0], y: at[1], s: 0, h: 1 };
-    if (kind === 'd') [men[i].x, men[i].y] = at.slice(2);
+  for (const [kind, w, i, ...p] of v.ink) {
+    if (kind === 't') wetNow.push(p[0]);
+    if (kind === 'l') lines.push([i, ...p]);
+    if (kind === 'c') men[i] = { i, w, x: p[0], y: p[1], s: 0, h: 1 };
+    if (kind === 'd') [men[i].x, men[i].y] = p.slice(2);
     if (kind === 'b') men[i].s = 1;
     if (kind === 'x') men[i].s = 2;
   }
+  if (v.brew) wetNow.splice(0, wetNow.length, ...at(wetNow, v.brew.t + 2, v.brew.speed)); // about now
   for (const [m, h] of (v.health && v.health.men) || []) if (men[m]) men[m].h = h;
   const key = JSON.stringify(lines);
   if (last.key !== key) last = { key, ...paper.build(lines) };
@@ -168,7 +169,7 @@ module.exports = {
     if (!v) return [3, 8];
     if (v.do === 'draw') return [2, 9];
     if (v.do === 'place') return [1, 2.5];
-    const quick = v.health && v.health.men.some(([i, , inCoffee]) => inCoffee && isMine(v, i));
+    const quick = v.health && v.health.men.some(([i, , inCoffee, ms]) => inCoffee && ms < 4000 && isMine(v, i));
     return quick || (v.left < 5 && !v.shot) ? [0.5, 1] : [1.2, 3];
   },
   asks(b) {
