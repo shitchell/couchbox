@@ -1,13 +1,26 @@
-const setup = require('./setup'),
-  say = require('./say'),
-  { distance, radius } = require('./units');
-const { enter, breathe, late, waiting, allDone, betRound, chips, who, pastGrace, scoreboard } = require('./lib'),
-  { mark, oldest, rotate, unasked } = require('./items');
+module.exports = ({
+  allDone,
+  betRound,
+  breathe,
+  chips,
+  enter,
+  items: { mark, oldest, rotate, unasked },
+  late,
+  pastGrace,
+  say,
+  scoreboard,
+  setup,
+  units: { distance, radius },
+  waiting,
+  who,
+}) => {
+const exports = {};
 const ROUNDS = 8,
   PLAN = ['street', 'place', 'photo', 'street', 'photo', 'place', 'photo', 'street'];
 exports.name = 'Pin Drop';
 exports.min = 1;
 exports.color = '#14a44d';
+exports.icon = '<path d="M24 44C13 30 10 25 10 18a14 14 0 0 1 28 0c0 7-3 12-14 26z"/><circle cx="24" cy="18" r="5"/>';
 exports.blurb = say('How well do you know this town?');
 exports.rules = [
   { text: say('We name a place in town, or show a photo'), pic: 'place' },
@@ -17,6 +30,15 @@ exports.rules = [
 exports.scoring = [{ n: '+1000', what: say('at most') }];
 exports.thumb = 'map';
 exports.shot = true;
+exports.brain = require('../lib/pin-bot');
+// For tests, and bots that play anything
+exports.answers = {
+  map({ n }, { act, next }) {
+    const i = next();
+    act({ n, pin: [((i * 777) % 8000) - 4000, ((i * 1333) % 8000) - 4000] });
+  },
+  locate: null, // where in the world: tests say TOWN
+};
 const FOOD = ['restaurant', 'cafe', 'ice cream shop'],
   FUN = [
     'park',
@@ -75,7 +97,12 @@ const THEMES = {
   streets: { label: say('Streets'), plan: PLAN.map(() => 'street'), place: every, photo: every },
   landmarks: { label: say('Landmarks'), plan: MIXED, place: p => p.big, photo: f => f.tags.includes('landmark') },
   food: { label: say('Food'), plan: MIXED, place: p => FOOD.includes(p.kind), photo: f => f.tags.includes('food') },
-  fun: { label: say('Parks & fun'), plan: MIXED, place: p => FUN.includes(p.kind), photo: f => f.tags.includes('fun') },
+  fun: {
+    label: say('Parks & fun'),
+    plan: MIXED,
+    place: p => FUN.includes(p.kind),
+    photo: f => f.tags.includes('fun'),
+  },
   photos: { label: say('Photos'), plan: PLAN.map(() => 'photo'), place: every, photo: every },
 };
 const LEVELS = {
@@ -200,7 +227,9 @@ function pickSpread(c, bucket, list) {
     left = unasked(c, list, nameOf),
     squares = {};
   for (const t of left.length ? left : [oldest(c, list, nameOf)]) {
-    const [x, y] = middle(t).map(v => Math.max(0, Math.min(SQUARES - 1, Math.floor(((v + 10000) / 20000) * SQUARES))));
+    const [x, y] = middle(t).map(v =>
+      Math.max(0, Math.min(SQUARES - 1, Math.floor(((v + 10000) / 20000) * SQUARES)))
+    );
     (squares[x + ',' + y] = squares[x + ',' + y] || []).push(t);
   }
   const all = Object.values(squares),
@@ -431,3 +460,5 @@ exports.phone = (c, p) => {
     : { title: ask(g.t), map: { id: g.map, n: g.n, bare: g.opt.level === 'hard' } };
 };
 exports._ = { pointsFor, shareLocations, KINDS };
+return exports;
+};

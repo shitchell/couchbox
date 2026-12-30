@@ -214,6 +214,16 @@ async function join(phone, name) {
   await phone.click('text=Join');
   await phone.waitForSelector('#me:not(:empty)');
 }
+// The scripts and styles of these games' packs, for a page that shows views without the server. what: 'tv' or 'play'. Without games: all of them
+async function bringTo(page, what, ids) {
+  const { games, packs } = require('../games');
+  await page.evaluate(
+    list => bring(list),
+    [...new Set((ids || Object.keys(games)).flatMap(id => packs.scripts(id, what) || []))]
+  );
+  await page.waitForFunction(() => scriptsReady());
+  await page.evaluate(() => bring()); // as in a view of a game without any. They stay
+}
 // Something from the menu under your name. In Settings all sections are open then.
 const SECTIONS = ['me', 'phone', ...require('../games/settings').SECTIONS.map(s => s.id)].join(' ');
 async function menu(phone, item) {
@@ -363,6 +373,7 @@ module.exports = {
   crookedRows,
   english,
   assert,
+  bringTo,
   browserTest,
   choose,
   copyOfUs,

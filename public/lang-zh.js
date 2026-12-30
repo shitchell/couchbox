@@ -3,7 +3,6 @@ WORDS.zh = {
   // ---- common.js, modal.js
   blank: '空白',
   'Reconnecting…': '正在重新连接…',
-  'The map won’t load. Trying again…': '地图加载不出来，正在重试…',
   Back: '返回',
   Close: '关闭',
   Cancel: '取消',
@@ -85,15 +84,6 @@ WORDS.zh = {
   'Color {n}': '颜色 {n}',
   Undo: '撤销',
   'Done!': '完成！',
-  'Your phone won’t share its location. Type a place instead.': '手机不肯共享位置，直接输入地点吧。',
-  'Your phone can’t find where it is. Type a place instead.': '手机找不到自己在哪儿，直接输入地点吧。',
-  'Town, postal code or address': '城镇、邮编或地址',
-  'How far out should we go?': '范围要多大？',
-  'Use {place}': '就用{place}',
-  'A guess from your internet connection': '根据你的网络猜的',
-  'Use my phone’s GPS': '用手机 GPS 定位',
-  'Or, for a better aim:': '想更准一点：',
-  'Use this place': '就用这个地点',
   'Color {n}, taken': '颜色 {n}，已被占用',
   You: '你',
   Save: '保存',
@@ -134,9 +124,6 @@ WORDS.zh = {
   'Nothing like “{text}”': '没有找到“{text}”',
 
   // ---- play-map.js: Pin Drop
-  'Tap the map to drop your pin': '点一下地图，放下图钉',
-  '© OpenStreetMap contributors': '© OpenStreetMap 贡献者',
-  'Lock it in!': '就选这里！',
 
   // ---- play-poker.js: Points Poker
   'Keep them all': '一张都不换',

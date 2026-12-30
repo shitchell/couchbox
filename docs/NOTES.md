@@ -291,7 +291,6 @@ Return these from `phone(c, player)`; each is drawn by the matching form in `pub
 | `draw` | A drawing pad. Unsent text and drawings are sent automatically at zero: use `pastGrace` to wait for them. Options, all in `drawForm`: `start` (somebody else's lines underneath, which stay), `turns` (a button that turns the page; the answer has `turn`, in quarter turns), `plain` (one pen), and `save` (every so many seconds what's there arrives with `part: 1`, so nothing is lost when a phone goes off or the host skips) |
 | `pictures` | Drawings, as large as they can be with all of them in view. A tap picks one. With `hearts`, every tap sends a heart, and three quick ones a super heart: `{heart: which, k, taps: how many in a row}` |
 | `options`, `buttons` | Big buttons. Include something like `q: g.n` and check it, or a double tap can answer the next question |
-| `map` | A map to drop a pin on |
 | `stick` | A joystick. Each game sets its feel with `travel`, `follow`, `full` and `dash` (see `stickForm`): long and graded in Bumper Brawl, short and crisp in the maze. The center stays where the thumb came down until it's lifted, unless `follow` is on: then it trails behind the thumb. No game has that on now |
 | `paper` | Paper Army's sheet. It stays on the page for the whole game, and what changes comes in `sheet`, which is in `APART` |
 | `swipe` | A pad that sends one direction per swipe, as `input(c, player, {x, y})` with one of them 1 or -1 |

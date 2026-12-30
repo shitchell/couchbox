@@ -7,7 +7,8 @@ const { assert, run } = require('./helpers'),
   poker = require('../bots/brains/poker'),
   blackjack = require('../bots/blackjack'),
   trivia = require('../bots/brains/trivia'),
-  pin = require('../bots/brains/pin'),
+  kit = require('../bots/kit'),
+  pin = require('../games').games.pin.brain(kit),
   mind = require('../bots/brains/mindreader');
 const H = s => s.split(' ').filter(Boolean);
 // Always the same "random" numbers.
@@ -218,7 +219,7 @@ function pinTest() {
   assert.deepEqual(spots('Where was this photo taken?', { photo: '/geo/p-1.jpg' }), [[7, 8]]);
   assert.equal(find(area, 'Where is Nowhere?', { note: '(park)' }), null);
   assert.equal(find(null, 'Where is Elm Street?', {}), null);
-  assert.equal(pin._.loadArea('../../package'), null);
+  assert.equal(kit.area('../../package'), null);
   const target = { spots: [[8000, -8000]], famous: false },
     off = skill => {
       let sum = 0;

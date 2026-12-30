@@ -8,7 +8,6 @@ var ICONS = {
   brawl: '<circle cx="15" cy="20" r="9"/><circle cx="34" cy="20" r="9"/><path d="M4 40h40"/>',
   oddone:
     '<circle cx="13" cy="14" r="7"/><circle cx="35" cy="14" r="7"/><circle cx="13" cy="35" r="7"/><path d="M28 28h14v14H28z"/>',
-  pin: '<path d="M24 44C13 30 10 25 10 18a14 14 0 0 1 28 0c0 7-3 12-14 26z"/><circle cx="24" cy="18" r="5"/>',
   mindreader:
     '<path d="M17 42v-7c-6-3-9-8-9-14a16 16 0 0 1 32 0c0 6-3 11-9 14v7z"/><path d="M24 28c-6-4-8-6-8-9 0-4 6-5 8-1 2-4 8-3 8 1 0 3-2 5-8 9z"/>',
   blast: '<circle cx="20" cy="29" r="14"/><path d="M30 19l5-5M35 14c2-4 5-4 7-2M42 5v1M45 10v1M37 6v1"/>',

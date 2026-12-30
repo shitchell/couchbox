@@ -2,7 +2,7 @@
 process.env.GEO_DIR = process.env.GEO_DIR || require('./helpers').MAP_DIR;
 const maps = require('../geo'),
   g = maps.open({ key: maps.latest() }),
-  pin = require('../games/pin'),
+  { pin } = require('../games').games,
   assert = require('assert'),
   { fakeGame } = require('./fake');
 assert(g.fresh(), 'run geo-fetch first');

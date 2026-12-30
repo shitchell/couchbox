@@ -1,11 +1,7 @@
 // Pin Drop. Neither screen says where the target is, just as for a person. What a local knows by heart, a bot has to look up:
-// in the map data the server keeps on disk, if that's this machine. Skill decides whether it "knows" the spot and how far
+// in the map data the server keeps on disk, if that's this machine (area() in the kit). Skill decides whether it "knows" the spot and how far
 // off the pin lands. Without that file (bots on another computer) it can only guess around the middle.
-const fs = require('fs'),
-  path = require('path');
-// As in geo/index.js. Requiring that would clear out old map files under a running server.
-const DIR = process.env.GEO_DIR || path.join(__dirname, '../../geo-cache'),
-  EDGE = 9800, // map units from the center; 10000 is the edge
+const EDGE = 9800, // map units from the center; 10000 is the edge
   MILES = 4, // a radius the location form offers
   GIVE_UP = 3;
 const clamp = x => Math.round(Math.max(-EDGE, Math.min(EDGE, x))),
@@ -13,14 +9,6 @@ const clamp = x => Math.round(Math.max(-EDGE, Math.min(EDGE, x))),
 // Roughly a bell curve around 0, mostly within -1 to 1.
 const wobble = random => (random() + random() + random() - 1.5) / 0.75;
 
-function loadArea(id) {
-  if (!/^\w+$/.test(id)) return null;
-  try {
-    return JSON.parse(fs.readFileSync(path.join(DIR, 'area-' + id + '.json'), 'utf8'));
-  } catch {
-    return null; // the server is elsewhere, or keeps its maps in another folder
-  }
-}
 // title: the phone's question; tv: the TV's screen. Returns {spots: [[x, y]...], famous}, or null.
 function find(area, title, tv) {
   // The TV has the photo, and says what kind of thing it is.
@@ -51,8 +39,7 @@ function drop(target, skill, random = Math.random) {
 
 const start = v =>
   v.picks && v.picks[0].key === 'theme' && (v.buttons || []).find(x => x.send && x.send.a && x.send.a.go);
-module.exports = {
-  games: ['pin'],
+module.exports = ({ area }) => ({
   asks({ v, mem }) {
     if (start(v)) return 'pin setup';
     if (v.locate) return (mem.located || 0) < GIVE_UP ? 'pin locate ' + v.locate.guess : undefined;
@@ -69,7 +56,7 @@ module.exports = {
       mem.located = (mem.located || 0) + 1;
       return { t: 'geo', guess: 1, r: MILES };
     }
-    return { t: 'act', a: { n: v.map.n, pin: drop(find(loadArea(v.map.id), v.title, board.v || {}), skill) } };
+    return { t: 'act', a: { n: v.map.n, pin: drop(find(area(v.map.id), v.title, board.v || {}), skill) } };
   },
-  _: { drop, find, loadArea },
-};
+  _: { drop, find },
+});

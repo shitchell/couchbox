@@ -6,7 +6,7 @@ const { assert, english, ROOT } = require('./helpers'),
   { distance, radius } = require('../games/units'),
   settings = require('../games/settings');
 const { isMetric } = require('../games/units'),
-  pin = require('../games/pin');
+  { pin } = require('../games').games;
 const who = (units, more = {}) => ({ id: 'p', name: 'Nn', score: 0, ...more, prefs: { units, from: more.from || [] } }),
   c = (metric, host = who('auto'), tvUnits = 'host') =>
     fakeGame({ host, settings: { tvUnits }, geo: { data: metric === null ? null : { metric } } }).c;

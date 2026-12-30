@@ -3,7 +3,6 @@ WORDS.tl = {
   // ---- common.js, modal.js
   blank: 'blangko',
   'Reconnecting…': 'Kumokonekta ulit…',
-  'The map won’t load. Trying again…': 'Ayaw mag-load ng mapa. Sinusubukan ulit…',
   Back: 'Balik',
   Close: 'Isara',
   Cancel: 'Cancel',
@@ -86,17 +85,6 @@ WORDS.tl = {
   'Color {n}': 'Kulay {n}',
   Undo: 'Undo',
   'Done!': 'Tapos na!',
-  'Your phone won’t share its location. Type a place instead.':
-    'Ayaw i-share ng phone mo ang location. Mag-type na lang ng lugar.',
-  'Your phone can’t find where it is. Type a place instead.':
-    'Hindi alam ng phone mo kung nasaan ito. Mag-type na lang ng lugar.',
-  'Town, postal code or address': 'Bayan, postal code o address',
-  'How far out should we go?': 'Hanggang gaano kalayo tayo?',
-  'Use {place}': 'Gamitin ang {place}',
-  'A guess from your internet connection': 'Hula lang mula sa internet connection mo',
-  'Use my phone’s GPS': 'Gamitin ang GPS ng phone ko',
-  'Or, for a better aim:': 'O, para mas sakto:',
-  'Use this place': 'Gamitin ang lugar na ’to',
   'Color {n}, taken': 'Kulay {n}, may gumagamit na',
   You: 'Ikaw',
   Save: 'I-save',
@@ -137,9 +125,6 @@ WORDS.tl = {
   'Nothing like “{text}”': 'Walang katulad ng “{text}”',
 
   // ---- play-map.js: Pin Drop
-  'Tap the map to drop your pin': 'I-tap ang mapa para ilagay ang pin mo',
-  '© OpenStreetMap contributors': '© OpenStreetMap contributors',
-  'Lock it in!': 'I-lock mo na!',
 
   // ---- play-poker.js: Points Poker
   'Keep them all': 'Walang papalitan',

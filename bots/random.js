@@ -37,7 +37,6 @@ const THUMBS = {
 // for a number that's one more each time.
 const ANSWERS = {
   input: ({ key }, { act, name }) => act({ text: name + ' says ' + n++, key }),
-  map: ({ n: round }, { act }) => act({ n: round, pin: [((n * 777) % 8000) - 4000, ((n++ * 1333) % 8000) - 4000] }),
   sling({ k, weapons }, { act }) {
     const a = -Math.PI * Math.random(),
       w = weapons.filter(x => x.left !== 0);

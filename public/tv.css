@@ -571,40 +571,6 @@ html[data-site]::after {
     transform: translate(0.7vw, 0.4vw);
   }
 }
-.map {
-  flex: none;
-  border-radius: var(--frame-radius);
-}
-.photo {
-  flex: none;
-  width: 58vw;
-  background: var(--night) center no-repeat;
-  background-size: contain;
-  border-radius: var(--frame-radius);
-}
-.words {
-  flex: 1 1 0;
-  min-width: 0;
-  padding-left: var(--frame-space-6);
-  overflow-wrap: break-word;
-  word-wrap: break-word;
-}
-.words .title {
-  font-size: var(--tv-text-6);
-}
-.words .title.long {
-  font-size: var(--tv-text-5);
-}
-.words .note {
-  font-size: var(--tv-text-2);
-}
-.words .row {
-  width: 100%;
-  font-size: var(--tv-text-3);
-}
-.words .tight .row {
-  font-size: var(--tv-text-2);
-}
 /* The menu: games over the whole width, and below them who's here and how to join. That row doesn't shrink with the cards,
    so the QR code always has the same size: more than the 21% of the height it had when it was at the side.
    Cards are --menu-gap apart, and the row below them sits exactly halfway between them and the bar along the bottom, at least
