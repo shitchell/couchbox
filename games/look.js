@@ -8,7 +8,7 @@ const dark = v =>
   [1, 3, 5].reduce((sum, i) => sum + parseInt(v.slice(i, i + 2), 16) * [0.3, 0.59, 0.11][(i - 1) / 2], 0) < 75;
 const KEYS = {
   page: colors, // behind everything: a color, or two from top to bottom
-  pattern: ['none', 'dots', 'lines', 'wood', 'felt', 'stars', 'rays', 'hills', 'doodles', 'floes', 'meadow'], // over that, drawn once
+  pattern: ['none', 'dots', 'lines', 'wood', 'felt', 'stars', 'rays', 'hills', 'doodles', 'floes', 'meadow', 'lawn'], // over that, drawn once
   accent: color, // what stands out: the round, the pot
   text: ['light', 'dark'], // for a dark or a light page
   font: ['normal', 'hand', 'book', 'typed', 'poster'],

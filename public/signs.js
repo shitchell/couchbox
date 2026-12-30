@@ -96,25 +96,6 @@ var SIGNS = (function () {
       S +
       '/>',
     fast: '<path d="M58 4L20 56h24L36 96l42-56H52z" fill="#ffd23f"' + S + '/>',
-    shove:
-      '<path d="M4 84h54" ' +
-      N +
-      '/><circle cx="32" cy="56" r="24" fill="#2f9eff"' +
-      S +
-      '/><circle cx="76" cy="42" r="18" fill="#ff7a59"' +
-      S +
-      '/><path d="M80 72l8 12M66 70l2 14M94 60l5 8" ' +
-      N +
-      '/>',
-    dash: '<circle cx="66" cy="50" r="26" fill="#ff7a59"' + S + '/><path d="M6 32h30M2 50h30M6 68h30" ' + N + '/>',
-    shrink:
-      '<ellipse cx="50" cy="54" rx="45" ry="32" fill="#cdeffd"' +
-      S +
-      ' stroke-dasharray="9 10"/><ellipse cx="50" cy="54" rx="22" ry="15" fill="#7fd8ff"' +
-      S +
-      '/><path d="M12 22l14 13M20 36l7 0 0-8M88 22L74 35M80 36h-7v-8" ' +
-      N +
-      '/>',
     talk:
       bubble(6, 10, 62, 44, '#fff') +
       '<path d="M18 26h36M18 38h22" ' +
@@ -369,6 +350,17 @@ var SIGNS = (function () {
     noBombs:
       '<circle cx="48" cy="56" r="27" fill="#3d3850"' + S + '/><path d="M36 46q4-9 12-9" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M62 30q6-14 16-10" ' + N + '/><path d="M80 6l3 9 9-2-5 8 6 7-9 0-4 8-4-8-9 0 6-7-4-8 9 2z" fill="#ff8c2b"/>' +
       '<circle cx="50" cy="50" r="43" fill="none" stroke="#e8313f" stroke-width="9"/><path d="M20 20l60 60" stroke="#e8313f" stroke-width="9"/>', // prettier-ignore
+    // Tag: run from the one with the ring, and hand it on
+    runAway:
+      '<circle cx="33" cy="35" r="25" fill="none" stroke="#1b1b2f" stroke-width="12"/><circle cx="33" cy="35" r="25" fill="none" stroke="#ffc414" stroke-width="8"/>' +
+      ball(33, 35, 18, '#9b30d9', 'cross', 1) +
+      ball(79, 56, 17, '#2fb35a', 'scared', -1) +
+      '<path d="M50 66h8M46 76h10" ' + N + '/><path d="M54 86h32M79 79l8 7-8 7" ' + N + ' style="stroke:#2f7fff;stroke-width:8"/>', // prettier-ignore
+    gotYou:
+      '<circle cx="34" cy="62" r="26" fill="none" stroke="#1b1b2f" stroke-width="12"/><circle cx="34" cy="62" r="26" fill="none" stroke="#ffc414" stroke-width="8"/>' +
+      ball(34, 62, 19, '#9b30d9', 'glad', 1) +
+      ball(80, 64, 17, '#2fb35a', 'scared', -1) +
+      '<path d="M31 22q22-18 42 6M75 12l-1 17-16-3" ' + N + ' style="stroke:#1b1b2f;stroke-width:12"/><path d="M31 22q22-18 42 6M75 12l-1 17-16-3" ' + N + ' style="stroke:#ffc414;stroke-width:7"/>', // prettier-ignore
     // Coffee Royale: from the edges, a dry part that moves, spills
     coffeeEdges:
       '<path d="M6 6h88v88H6z" fill="#7a4a20"' +

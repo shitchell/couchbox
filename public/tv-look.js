@@ -71,7 +71,7 @@ function lampLight(x, dark) {
   x.fillStyle = g;
   x.fillRect(0, 0, 1280, 720);
 }
-var SCENES = ['hills', 'floes', 'meadow']; // with so much on them that letters need a shadow
+var SCENES = ['hills', 'floes', 'meadow', 'lawn']; // with so much on them that letters need a shadow
 // A piece of ice in the water, seen from above. The same one for the same seed.
 function iceFloe(x, X, Y, r, seed) {
   var pts = [],
@@ -258,6 +258,44 @@ var PATTERNS = {
     for (i = 0; i < 16; i++) {
       X = (i % 2 ? 1280 - 70 * lookChance(i) : 60 * lookChance(i)) + (i % 2 ? 0 : 5);
       paintPicture(x, 'flower', X, 600 + i * 7, 20 + 10 * lookChance(i + 5));
+    }
+  },
+  // A lawn from above, mown in stripes, with daisies
+  lawn: function (x) {
+    var i, j, X, Y, r;
+    for (i = -8; i < 14; i++) {
+      x.fillStyle = i % 2 ? 'rgba(255,255,190,.1)' : 'rgba(0,40,10,.07)';
+      x.beginPath();
+      x.moveTo(i * 110, 720);
+      x.lineTo(i * 110 + 110, 720);
+      x.lineTo(i * 110 + 440, 0);
+      x.lineTo(i * 110 + 330, 0);
+      x.fill();
+    }
+    x.lineCap = x.lineJoin = 'round';
+    for (i = 0; i < 170; i++) {
+      X = 1280 * lookChance(i);
+      Y = 720 * lookChance(i + 0.5);
+      stroke(x, i % 2 ? 'rgba(10,60,20,.28)' : 'rgba(200,240,140,.3)', 3, [
+        X - 6,
+        Y - 9,
+        X - 1,
+        Y,
+        X,
+        Y - 12,
+        X + 1,
+        Y,
+        X + 7,
+        Y - 8,
+      ]);
+    }
+    for (i = 0; i < 46; i++) {
+      X = 1280 * lookChance(i + 300);
+      Y = 720 * lookChance(i + 300.5);
+      r = 3 + 1.6 * lookChance(i + 7);
+      for (j = 0; j < 6; j++)
+        disc(x, i % 5 ? '#ffffff' : '#ffb3d9', X + Math.cos(j * 1.047) * r, Y + Math.sin(j * 1.047) * r, r * 0.62);
+      disc(x, '#ffd23f', X, Y, r * 0.6);
     }
   },
 };

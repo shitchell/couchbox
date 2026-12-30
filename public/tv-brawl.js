@@ -7,6 +7,7 @@ function prepFloe() {
     F[name] = el('canvas');
     F[name].width = 960;
     F[name].height = 540;
+    F[name].getContext('2d', { alpha: false }); // nothing to see through, so it's copied faster
   });
   return F;
 }
