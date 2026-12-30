@@ -369,8 +369,8 @@ function rules() {
   const LONG = 20 * 60 * 5; // steps of a fifth of a second
   // What the room's log says went wrong
   function complainOf(l) {
-    if (!l.startsWith('!!')) return;
-    const [, where, rest] = /^!! (\S+) ([^]*)/.exec(l) || [null, '', l];
+    if (!l.startsWith('!!') || / failed \d+ times?/.test(l)) return;
+    const [, where, rest] = /^!! (?:\S+ draft-\S+ )?(\S+) ([^]*)/.exec(l) || [null, '', l];
     complain((PLACES[where] || where) + ' fails: ' + explain({ message: rest.split('\n')[0], stack: rest }));
   }
   const PLACES = {

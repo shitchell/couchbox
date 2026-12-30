@@ -43,7 +43,7 @@ exports.rows = c =>
   c.players
     .slice()
     .sort((a, b) => b.score - a.score)
-    .map(p => ({ ...exports.who(p), score: p.score, points: true, wins: p.wins || 0 }));
+    .map(p => ({ ...exports.who(p), score: exports.whole(p.score), points: true, wins: p.wins || 0 }));
 // Drawings are lists of strokes {c: colour index, p: [x,y,x,y...]} on a 0-1000 square. Somebody who draws quickly for a whole two
 // minutes sends up to about 35,000 numbers, and most people far fewer. All of it goes in the room's file and to the screens, so a
 // busy drawing loses points that are close together until DRAWN are left: finer than a finger or a TV shows.
@@ -75,10 +75,12 @@ exports.drawing = d => {
 // (Skipping sets the deadline to 0, which skips the wait too.)
 exports.pastGrace = c => c.now >= c.g.deadline + (c.g.deadline ? 2500 / c.speed : 0);
 exports.num = n => Math.round(n || 0).toLocaleString('en-US');
+// Points are whole numbers. A fraction is rounded, and anything else, such as a sum with something undefined in it, is nothing.
+exports.whole = n => (Number.isFinite(n) ? Math.round(n) : 0);
 // Give (or take) points, and note it in gains so phones can show "+500".
 exports.award = (c, gains, id, n) => {
-  gains[id] = (gains[id] || 0) + n;
-  c.byId(id).score += n;
+  gains[id] = (gains[id] || 0) + exports.whole(n);
+  c.byId(id).score += exports.whole(n);
 };
 exports.scoreboard = (c, kicker) => ({ kicker, title: say('Scores so far'), rows: exports.rows(c) });
 // Who chose this option? votes: {playerId: choice}

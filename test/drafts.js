@@ -83,6 +83,16 @@ run(async cleanup => {
   await until(() => cards().includes('draft-odd'), 'the odd one');
   await ends('draft-odd');
 
+  // ---- its file goes while it's on: back to the menu, and still no points
+  write('ducks', game('Ducks', 'secs: 1').replace('secs: 4', 'secs: 400'));
+  await until(() => names().includes('Ducks'), 'a long one');
+  ann.send({ t: 'start', game: 'draft-ducks' });
+  await until(() => server.state().screen === 'game', 'it');
+  fs.rmSync(file('ducks'));
+  await until(() => server.state().screen === 'menu', 'the menu, as it’s gone');
+  assert.equal(server.state().players[0].bank, 2000);
+  await until(() => ann.v.cards, 'the menu on the phone');
+
   // ---- one that never returns: only that game stops, and it stays away until its file changes
   write('stuck', game('Stuck', 'tick() { for (;;); }'));
   await until(() => cards().includes('draft-stuck'), 'the stuck one');

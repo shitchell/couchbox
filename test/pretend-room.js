@@ -107,7 +107,12 @@ function playAll(names, watch = () => {}) {
   const maps = require('../geo'); // only now: it looks at GEO_DIR as it starts
   let n = 0;
   for (const [i, game] of Object.keys(parts.games).entries()) {
-    const r = open('BCD' + 'FGHJKLMNPQRST'[i], { geo: { open: () => maps.open({ key: maps.latest() }) }, speed: 1 });
+    const last = 'FGHJKLMNPQRSTVWXYZABCDE'; // two of them, so there are plenty: rooms with the same code would be one room
+    assert(i < last.length ** 2, 'no code left for ' + game);
+    const r = open('BC' + last[Math.floor(i / last.length)] + last[i % last.length], {
+      geo: { open: () => maps.open({ key: maps.latest() }) },
+      speed: 1,
+    });
     r.tv();
     const crowd = names.map(name => r.join(name)),
       [host] = crowd;

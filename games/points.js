@@ -4,6 +4,7 @@
 // moves a part of the score there early. The score itself never changes by it, so what people buy or bet can't decide who wins.
 // g.purse = {player id: {early: how much of the score has moved already, used: what went into bets and the shop, minus what came out}}
 // So early is never more than the score, and the bank is never below 0.
+const { whole } = require('./lib'); // a game's numbers can be anything
 const START = 500; // what everybody can use before their first points, when only points from this game can be used
 const playing = c => c.S.screen === 'game' && !!c.g,
   game = c => c.games[c.S.gameId],
@@ -13,9 +14,9 @@ const playing = c => c.S.screen === 'game' && !!c.g,
     c.g.purse = { ...c.g.purse, [p.id]: { early: early + (by.early || 0), used: used + (by.used || 0) } };
   };
 // What's left of the score: not in the bank, and not spent.
-const kept = (c, p) => (playing(c) && !game(c).ownBank ? Math.max(0, p.score - purse(c, p).early) : 0);
+const kept = (c, p) => (playing(c) && !game(c).ownBank ? Math.max(0, whole(p.score) - purse(c, p).early) : 0);
 // How much of that the game may still take away: its atRisk(c, p).
-const atRisk = (c, p) => (playing(c) && game(c).atRisk ? Math.min(kept(c, p), game(c).atRisk(c, p)) : 0);
+const atRisk = (c, p) => (playing(c) && game(c).atRisk ? Math.min(kept(c, p), whole(game(c).atRisk(c, p))) : 0);
 const free = (c, p) => p.bank + kept(c, p) - atRisk(c, p);
 
 exports.kept = kept;
@@ -24,9 +25,9 @@ exports.any = (c, p) => p.bank + kept(c, p) > 0;
 // Do only points from this game count? Never in a game that is about the bank itself.
 exports.onlyGame = c => playing(c) && c.settings.spend === 'game' && !game(c).ownBank;
 exports.usable = (c, p) => {
-  if (playing(c) && game(c).has) return game(c).has(c, p); // it knows better: chips on a table
+  if (playing(c) && game(c).has) return whole(game(c).has(c, p)); // it knows better: chips on a table
   if (!exports.onlyGame(c)) return free(c, p);
-  return Math.max(0, Math.min(free(c, p), START + p.score - purse(c, p).used - atRisk(c, p)));
+  return Math.max(0, Math.min(free(c, p), START + whole(p.score) - purse(c, p).used - atRisk(c, p)));
 };
 
 // ---- moving points. Never take more than usable() says.

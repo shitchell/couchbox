@@ -19,6 +19,8 @@ const ranked = c =>
       fansOf(c, b).length - fansOf(c, a).length ||
       (c.S.plays[b] || 0) - (c.S.plays[a] || 0)
   );
+// S.menu.stopped: we're here because of that.
+exports.STOPPED = say('That game had a problem, so it stopped');
 exports.open = c => {
   // Phones keep this order while the menu is up, so cards don't jump under your thumb; the TV re-sorts as hearts come in.
   c.S.menu = { votes: {}, deadline: 0, result: null, order: ranked(c) };
@@ -85,6 +87,7 @@ const cards = (c, order) => [
 exports.tv = c => {
   const m = c.S.menu || { votes: {} };
   return {
+    ...(m.stopped && !m.deadline ? { kicker: exports.STOPPED } : {}),
     menu: cards(c, ranked(c)).map(x => ({
       ...x,
       votes: votersFor(c, m.votes, x.id),
@@ -103,7 +106,11 @@ exports.phone = (c, p) => {
   if (m.result) return { title: c.games[m.result.id].name + '!', note: say('Here we go…') };
   return {
     title: say('What should we play?'),
-    note: mine ? say('Tap another to change your vote') : say('Everybody votes. Tap your pick!'),
+    note: mine
+      ? say('Tap another to change your vote')
+      : m.stopped && !m.deadline
+        ? exports.STOPPED
+        : say('Everybody votes. Tap your pick!'),
     favs: p.favs,
     cards: cards(c, order).map(x => ({
       id: x.id,
