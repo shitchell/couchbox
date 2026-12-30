@@ -253,8 +253,7 @@ exports.forget = (c, { section, id }) => {
   c.S.settings = Object.fromEntries(Object.entries(c.S.settings || {}).filter(([key]) => !these.includes(key)));
 };
 // What a phone gets to draw, of everything that's there to see. under: it's only there while another one is on, so it belongs to that.
-exports.forms = (c, scope) => {
-  const { about } = decide(c, scope === 'room' ? undefined : scope);
+exports.forms = (c, scope, { about } = decide(c, scope === 'room' ? undefined : scope)) => {
   return Object.entries(known[scope]).flatMap(([key, def]) => {
     const at = scope + '.' + key,
       { value, there, shown, fixed, can, rule } = about[at];
@@ -266,8 +265,9 @@ exports.forms = (c, scope) => {
 };
 // The same for Settings, where they have a section, and say when they aren't as usual.
 exports.settings = c => {
-  const { about } = decide(c),
-    forms = exports.forms(c, 'room').map(({ key, ...form }) => {
+  const now = decide(c),
+    { about } = now,
+    forms = exports.forms(c, 'room', now).map(({ key, ...form }) => {
       const def = known.room[key],
         { value, usual, can } = about['room.' + key],
         changed = usual !== undefined && !same(usual, value);
