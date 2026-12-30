@@ -4,7 +4,7 @@ const paper = require('../../games/paper'),
   { wet } = require('../../games/coffee'),
   { R, DASH, SHOT, FLICK } = require('../../games/battle')._,
   { between, gauss } = require('../moving');
-const { W, H, cellAt, dist } = paper;
+const { W, H, CELL, SIZE, cellAt, middle, dist } = paper;
 
 // What's on our phone: the pieces that are left, and what the lines make of the sheet.
 let last = {}; // working that out takes a while, and all bots of a room look at the same sheet
@@ -51,6 +51,28 @@ function target(s, x, y) {
   }
   return best;
 }
+// How far it is from anywhere to the nearest of the others, around walls. Through coffee it counts three times. So nobody waits behind a
+// wall for somebody who does the same.
+let soaked = {}; // the coffee, cell by cell: the same for all bots of a room
+function walk(s) {
+  const key = JSON.stringify(s.wetNow),
+    wide = W / CELL,
+    far = new Float32Array(SIZE).fill(Infinity),
+    todo = [s.others.map(m => cellAt(m.x, m.y))]; // by how many cells away
+  if (soaked.key !== key) soaked = { key, is: Int8Array.from({ length: SIZE }, (_, i) => wet(s.wetNow, ...middle(i))) };
+  for (let d = 0; d < todo.length; d++)
+    for (const i of todo[d] || []) {
+      if (far[i] < Infinity) continue;
+      far[i] = d * CELL;
+      const col = i % wide;
+      for (const j of [col ? i - 1 : -1, col < wide - 1 ? i + 1 : -1, i - wide, i + wide]) {
+        if (j < 0 || j >= SIZE || far[j] < Infinity || s.room[j] < R + 5) continue;
+        const to = d + (soaked.is[j] ? 3 : 1);
+        (todo[to] = todo[to] || []).push(j);
+      }
+    }
+  return far;
+}
 // How bad a place is to be in when it isn't our turn, for a piece with that much health
 function danger(s, x, y, h = 1) {
   const inCoffee = wet(s.coffee, x, y) ? 1.2 - 0.5 * h : 0;
@@ -78,12 +100,12 @@ function step(s, m, n, worth) {
 }
 function think(v) {
   const s = read(v),
-    movers = v.left > 0 ? s.mine.filter(m => !m.s) : [], // prettier-ignore
-    nearest = (x, y) => Math.min(...s.others.map(m => dist(m.x, m.y, x, y)));
+    movers = v.left > 0 ? s.mine.filter(m => !m.s) : []; // prettier-ignore
   if (!s.others.length) return { done: 1 };
+  const far = v.shot || !movers.length ? null : walk(s);
   const worth = v.shot
     ? (x, y, h) => -danger(s, x, y, h)
-    : (x, y, h) => target(s, x, y).p - 0.4 * danger(s, x, y, h) - nearest(x, y) / 9000;
+    : (x, y, h) => target(s, x, y).p - 0.4 * danger(s, x, y, h) - Math.min(4000, far[cellAt(x, y)]) / 3000;
   // Who's in the coffee has seconds: out of it first, if there's a way.
   for (const m of movers.filter(m => wet(s.wetNow, m.x, m.y)).sort((a, b) => a.h - b.h)) {
     const to = step(s, m, v.left, (x, y, h) => -danger(s, x, y, h) - (wet(s.wetNow, x, y) ? 1 : 0));

@@ -112,7 +112,21 @@ var colors = []; // [{color, taken}]
 // What draw() shows outside the main area, or keeps up to date in place. Anything else redraws the main area when it changes, so
 // a new control can't be forgotten. If one is there that changes all the time and is drawn elsewhere, add it: a redraw takes the
 // joystick from under a thumb and closes the keyboard (test/redraw.js).
-var APART = ['sheet', 'me', 'you', 'score', 'colors', 'ctl', 'settings', 'shop', 'favs', 'horn', 'bet', 'near'];
+var APART = [
+  'scripts',
+  'sheet',
+  'me',
+  'you',
+  'score',
+  'colors',
+  'ctl',
+  'settings',
+  'shop',
+  'favs',
+  'horn',
+  'bet',
+  'near',
+];
 function mainPart(v) {
   return JSON.stringify(
     Object.keys(v)
@@ -218,8 +232,24 @@ CONTROLS.buttons = {
   },
   asks: never,
 };
+// A game's scripts have come (common.js). What was drawn without them is drawn again; a new version can wait for the next page.
+var latest = null, // the message with the newest view
+  lacks = false;
+function showLatest() {
+  gameUid = latest.uid; // with the page it belongs to, as drafts go by it
+  draw(latest.v);
+}
+function scriptsHere() {
+  if (!lacks) return;
+  taps.wait(function () {
+    shown = '';
+    showLatest();
+  });
+}
 function draw(v) {
-  var m, c;
+  var m,
+    c,
+    ready = bring(v.scripts);
   me = v.me || {};
   colors = v.colors || [];
   // The game's own page: games/look.js. The bar has to cover what scrolls below it, so it can't be see-through.
@@ -276,6 +306,7 @@ function draw(v) {
   var key = mainPart(v);
   if (key === shown) return showSheet(v.sheet);
   shown = key;
+  lacks = !ready;
   pad = null;
   stick = null;
   fitted(null);
@@ -303,6 +334,7 @@ function draw(v) {
   controlsIn(v).forEach(function (k) {
     CONTROLS[k].form(m, v[k], v);
   });
+  if (lacks) put(m, el('p', 'later', T('One moment…')));
   if (v.kick && v.kick.length) {
     c = el('div', 'kick', T('Remove someone:') + ' ');
     v.kick.forEach(function (k) {
@@ -399,18 +431,17 @@ var net = connect(rejoin, function (msg) {
     store('token', null);
     store('lock', null);
     if (msg.m) toast(msg.m, 'bad');
+    latest = { v: { join: true, near: nearRooms }, uid: gameUid };
     taps.wait(function () {
       shown = '';
-      draw({ join: true, near: nearRooms });
+      showLatest();
     });
   }
   if (msg.t === 'view') {
     if (msg.v.join) nearRooms = msg.v.near;
     else joining = false;
-    taps.wait(function () {
-      gameUid = msg.uid; // with the page it belongs to, as drafts go by it
-      draw(msg.v);
-    });
+    latest = msg;
+    taps.wait(showLatest);
   }
 });
 net.send = lock.guard(net.send);

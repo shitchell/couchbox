@@ -647,7 +647,7 @@ module.exports = function createRoom(options) {
   }
   // A new name is seen all evening, so a rude one isn't hidden but refused.
   const rudeName = name =>
-    settings().censor !== 'off' && parts.censor.rude(name, settings().level)
+    settings().censor !== 'off' && parts.censor.rude(name, settings().level, true)
       ? say('Pick another name for this group')
       : null;
   const isFull = () => S.players.filter(p => !p.out).length >= COLORS.length;
@@ -919,9 +919,13 @@ module.exports = function createRoom(options) {
     return ws.tv ? tvLang({ settings: now || settings(), host: host() }) : langOf(player(ws.pid));
   };
   // Everything goes through here, so nothing leaves without being put in the reader's language.
-  // typed: hides rude words in what people typed (games/censor.js), unless that's off. Bots may see them.
-  const typed = (ws, { censor, level }, lang) =>
-    ws.bot || censor === 'off' ? undefined : text => parts.censor.hide(text, level, censor, lang);
+  // typed: hides rude words in what people typed (games/censor.js), unless that's off. Bots may see them. A text that's exactly what
+  // somebody here is called is their name: so games have to send names as texts of their own (say.join, or values of say).
+  const typed = (ws, { censor, level }, lang) => {
+    if (ws.bot || censor === 'off') return undefined;
+    const names = new Set(S.players.map(p => p.name));
+    return text => parts.censor.hide(text, level, censor, lang, names.has(text));
+  };
   const KEPT = ['me', 'seen', 'played']; // what a phone keeps has to stay as it is
   function send(ws, o, now = KEPT.includes(o.t) ? null : settings()) {
     const lang = langOf(ws, now);

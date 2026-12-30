@@ -176,14 +176,14 @@ function room(game, file = {}, id = code()) {
   const x = room('battle').start();
   assert(x.keys().includes('every') && !/drain|dries/.test(x.keys()), x.keys());
   x.set('drain', 80);
-  assert.deepEqual([x.opt().drain, x.opt().dries], [30, 5]);
+  assert.deepEqual([x.opt().drain, x.opt().dries], [19, 3]);
   x.start({ battle: { drain: { default: 50 } } });
   assert(!x.keys().includes('drain'));
   assert.equal(x.opt().drain, 50);
   x.start({ battle: { drain: { default: 50, show: true } } });
   assert(x.keys().includes('drain'));
   x.set('drain', { by: -1 });
-  assert.equal(x.opt().drain, 45);
+  assert.equal(x.opt().drain, 49);
 }
 // ---- options.json: a default, which somebody can still change, and the room remembers that
 {

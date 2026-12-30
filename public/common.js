@@ -6,6 +6,10 @@ var INK = ['#1b1b2f', '#e6194b', '#2f7fff', '#14a44d', '#f7b500', '#8b5a2b'];
 var LANGUAGES = { en: 'English', tl: 'Taglish', zh: '简体中文' }; // as in games/say.js
 var WORDS = {}; // language -> {English: translation}, filled by the lang- files
 var lang = 'en';
+// The same from a pack: lang-xx.js in its public/
+function addWords(to, words) {
+  for (var text in words) WORDS[to][text] = words[text];
+}
 function T(text, values) {
   var theirs = WORDS[lang] && WORDS[lang][text];
   return (theirs || text.replace(/##.*$/, '')).replace(/\{(\w+)\}/g, function (all, k) {
@@ -22,6 +26,58 @@ function setLang(to) {
   lang = typeof to === 'string' && owns(LANGUAGES, to) ? to : 'en';
   document.documentElement.lang = lang;
   return lang !== before;
+}
+// ---- scripts that the pack of a game brings (pack-pages.js). They come with the game's first view, while the rules are up, and stay. Each
+// address is loaded once; a new version has a new one, and is loaded over the old. One that doesn't come is tried again for as long as it's
+// wanted. Nothing waits here: each page has scriptsHere(), which is called when they are.
+var AGAIN = 1000, // ms until the next try
+  GIVE_UP = 20000; // for one that neither comes nor fails, as when the wifi is gone
+var wanted = {}, // address without the version -> address
+  running = {}, // the same for those that are here
+  coming = {}; // and for those on their way
+// Are all of them here, in whatever version?
+function bring(list) {
+  wanted = {};
+  (list || []).forEach(function (url) {
+    wanted[url.replace(/^(\/p\/\w+\/)\w+\//, '$1')] = url;
+  });
+  Object.keys(wanted).forEach(loadScript);
+  return scriptsReady();
+}
+function scriptsReady() {
+  return Object.keys(wanted).every(function (name) {
+    return running[name];
+  });
+}
+function loadScript(name) {
+  var url = wanted[name],
+    s,
+    slow;
+  if (!url || running[name] === url || coming[name] === url) return;
+  coming[name] = url;
+  s = el('script');
+  function next() {
+    if (coming[name] === url) coming[name] = null;
+    loadScript(name); // the same again, or a newer one, unless there's nothing to do
+  }
+  function done(here) {
+    clearTimeout(slow);
+    if (!s.parentNode) return;
+    document.body.removeChild(s);
+    if (!here) return setTimeout(next, AGAIN);
+    running[name] = url;
+    next();
+    if (url === wanted[name] && scriptsReady()) scriptsHere();
+  }
+  s.onload = function () {
+    done(true);
+  };
+  s.onerror = function () {
+    done(false);
+  };
+  slow = setTimeout(s.onerror, GIVE_UP);
+  s.src = url;
+  put(document.body, s);
 }
 var peek = /[?&]peek\b/.test(location.search); // the TV on top of a phone's page: see openTv in tv.js
 function $(id) {

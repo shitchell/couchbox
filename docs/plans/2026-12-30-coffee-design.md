@@ -1,6 +1,6 @@
 # Paper Army: coffee that drains
 
-Status: built on `feature/coffee`.
+Status: built on `feature/coffee`, changed the same evening after it was played: see the end.
 
 Asked for: no old rings when a stain grows, and a price for being in coffee: "3 seconds to death in the coffee region (so like 30% health drain per second) that recharges slowly as you exit." In real
 seconds, also while others have their turn, "to reflect familiar battle royale dynamics" and to "let players hop into the danger zone *briefly*". How fast should be up to whoever runs the server, and not on
@@ -23,3 +23,20 @@ the host's phone. The rest is Claude's, with its reasons.
 | The two numbers as options | little | a release for every try | very | made |
 | `show: false` for any option of any game | two lines | a file to keep in order on every server | quite | made |
 | Health for other things, such as weak hits | some | some | hardly | no: `h` is there if it comes to that |
+
+## After playing it
+
+"it didn't take long for the last round to become a matter of just avoiding coffee and less about fighting", "hit random places in the middle, too, not just the edges", "~2 extra seconds" to live in it, and "can we make it
+adjustable how long until the coffee starts spilling?" The numbers and the rest are Claude's.
+
+- **Less of it:** Normal is 0.4 of what came before, A little half of that, A lot about what it was. Round stains take the square root, so it's the same amount of coffee in each flavor.
+- **Macchiato** put each new spill at an edge or in a corner. Now it's anywhere on free paper.
+- **Ristretto** gets a splash in the middle about every third time, only where everybody can get out. **To Go** stays as it was: its dry part moves by itself.
+- **A fair chance:** everybody has a turn between the announcement and the coffee. So nothing is announced where an army needs more than 4 of its 5 dashes to get out, or, the first four times, on a piece that's boxed in.
+  Not for good, or two of those behind walls would wait for each other forever.
+- **The dry part stays in one piece** where that's possible. Without that, spills all over left bots on islands, and in a third of the battles of four the last of the coffee decided.
+- **19% and 3% per second:** 5.3 seconds instead of 3.3, and drying in proportion.
+- **Bots** walk around walls towards the others. They used to wait behind them, which made battles look as if they needed the coffee.
+- **It hurts at once:** "it should probably be immediately after they're caught in the spill zone that they start taking on damage". The four seconds that whoever was next had for themselves are gone. A piece loses health from the
+  moment people see the spill get to it (`arrives` in `coffee.js`, with the same course of growing as on the screens), also before anybody's turn. The spill has one second to itself instead of 3, so whoever is next still has
+  more than 4 seconds of health left when their turn starts: a second and a half to find the piece, and the four dashes it takes at most.

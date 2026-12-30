@@ -321,22 +321,6 @@ function farmNews(F, p, what, X, Y, i, n) {
     confetti(F.bits);
   }
 }
-function confetti(B) {
-  var i;
-  for (i = 0; i < 70; i++)
-    addBit(B, {
-      x: Math.random() * 960,
-      y: -20 - Math.random() * 160,
-      vx: (Math.random() - 0.5) * 60,
-      vy: 130 + Math.random() * 120,
-      g: 30,
-      life: 3.5,
-      size: 11,
-      color: INK[1 + (i % 5)],
-      shape: 'square',
-    });
-}
-
 // ---- every picture
 function scarecrow(x, X, Y, crow, is, gold, n) {
   var t = (Date.now() - crow.at) / 1000,

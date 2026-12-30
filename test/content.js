@@ -1,5 +1,5 @@
 // Browser code the old TV can parse, every game wired up properly, and well-formed questions.
-const { assert, ROOT } = require('./helpers'),
+const { assert, homeOf, ROOT } = require('./helpers'),
   acorn = require('acorn'),
   fs = require('fs'),
   path = require('path');
@@ -8,14 +8,20 @@ const css = require('../css'),
   { DEFAULTS } = require('../games/every-game'),
   { norm } = require('../games/lib'),
   { POOLS, choices, misfit, questions } = require('../games/pools'),
+  { gamesIn } = require('../loader'),
   brains = require('../bots/brains');
 const publicFiles = fs.readdirSync(path.join(ROOT, 'public'));
 const file = f => fs.readFileSync(path.join(ROOT, 'public', f), 'utf8');
 for (const f of publicFiles.filter(f => f.endsWith('.js'))) acorn.parse(file(f), { ecmaVersion: 5 });
+// The same for scripts in packs. What they do on a page is up to test/ui.js and looks.js.
+const packs = fs.readdirSync(path.join(ROOT, 'packs')),
+  packFiles = packs.flatMap(p => gamesIn(path.join(ROOT, 'packs', p, 'public')));
+for (const f of packFiles) acorn.parse(fs.readFileSync(f, 'utf8'), { ecmaVersion: 5 });
 // What the browsers get: css.js has put in the values of the variables.
 const unknown = [],
   vars = css.read(file('vars.css'), name => unknown.push('vars.css: ' + name)),
   sent = f => css.fill(file(f), vars, name => unknown.push(f + ': ' + name));
+for (const f of packFiles) css.fill(fs.readFileSync(f, 'utf8'), vars, name => unknown.push(f + ': ' + name));
 for (const f of publicFiles.filter(f => /\.(css|js)$/.test(f)))
   assert(f === 'vars.css' || !/var\(\s*--/.test(sent(f)), f + ' has a variable css.js can’t fill in: ' + unknown);
 assert(!unknown.length, 'no such variable: ' + unknown);
@@ -27,9 +33,12 @@ for (const f of ['tv.css', 'tv-splash.css', 'tv-look.css', 'common.css'])
 const written = publicFiles.filter(f => /\.css$/.test(f) && f !== 'vars.css').map(file);
 for (const name of vars.keys())
   assert(
-    [...written, file('vars.css'), ...publicFiles.filter(f => /\.js$/.test(f)).map(file)].some(t =>
-      t.includes('var(' + name + ')')
-    ),
+    [
+      ...written,
+      file('vars.css'),
+      ...publicFiles.filter(f => /\.js$/.test(f)).map(file),
+      ...packFiles.map(f => fs.readFileSync(f, 'utf8')),
+    ].some(t => t.includes('var(' + name + ')')),
     'nothing uses ' + name
   );
 // Colors, spacing, corners and letter sizes come from vars.css. A number with a reason of its own is fine: put the reason in a
@@ -49,19 +58,13 @@ assert.equal(
 written.forEach(text =>
   assert.deepEqual(raw(text), [], 'use a variable from public/vars.css, or say in a comment on that line why not')
 );
-const packs = fs.readdirSync(path.join(ROOT, 'packs')),
-  missing = []; // what a new game still needs, all of it at once
+const missing = []; // what a new game still needs, all of it at once
 for (const [id, g] of Object.entries(games)) {
   for (const part of ['name', 'color', 'blurb', 'rules', 'start', 'tick', 'action', 'tv', 'phone'])
     assert(g[part] != null && g[part] !== DEFAULTS[part], id + ' has no ' + part);
   if (!g.icon && !new RegExp('^\\s*' + id + ':', 'm').test(file('icons.js'))) missing.push(id + ' has no icon');
   // Or the room couldn't tell who has seen its questions.
-  const code = fs.readFileSync(
-    [path.join(ROOT, 'games', id + '.js'), ...packs.map(p => path.join(ROOT, 'packs', p, 'games', id + '.js'))].find(
-      f => fs.existsSync(f)
-    ),
-    'utf8'
-  );
+  const code = fs.readFileSync(path.join(homeOf(id), 'games', id + '.js'), 'utf8');
   if (/\b(pick|fromTopics?)\(/.test(code))
     assert(g.showing !== DEFAULTS.showing, id + ' picks questions but has no showing(c, p)');
 }

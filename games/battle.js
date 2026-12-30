@@ -8,7 +8,7 @@
 //   d man x y X Y    one dash of a move         s x y x y...          a shot
 //   x man            a piece goes poof          b man                 a box around it: frozen
 //   t [before] [after]  coffee spreads (coffee.js)  p x y x y...          a doodle in pencil, by somebody who's out
-const { enter, breathe, late, shuffle, allDone, chips, who, award, note } = require('./lib');
+const { enter, breathe, late, shuffle, allDone, chips, who, award, namesOf, note } = require('./lib');
 const { fx, has } = require('./shop'),
   coffee = require('./coffee'),
   paper = require('./paper'),
@@ -30,13 +30,13 @@ const R = 28, // a piece
   PLACE = [12, 6, 4], // the first time, after they let one pass without touching their phone, after two or more
   TURN = [25, 10, 6], // the same
   CROWD = 7, // with this many people a round takes long, so the coffee comes sooner, after 3
-  CALM = 5, // rounds before the first coffee, or two more than the pieces in an army if that's more, or as many as between spills
+  CALM = 5, // rounds before the first coffee if the host hasn't set that, or two more than the pieces in an army if that's more, or as many as between spills
   LULL = 6, // without coffee: after this many rounds in a row in which nobody lost a piece, the most pieces win
   WARNED = 2, // and it's said this many rounds before
   // Health, which only coffee takes, in percent per second. In options.json as battle.drain and battle.dries.
-  DRAIN = 30, // of a piece in coffee, whoever's turn it is
-  DRIES = 5, // what a dry one gets back: a dip costs something for the next few turns
-  FAIR = 4, // seconds of their turn before that starts for pieces a new spill has caught, if they're next
+  DRAIN = 19, // of a piece in coffee, whoever's turn it is: gone after a bit more than 5 seconds
+  DRIES = 3, // what a dry one gets back: a dip costs something for the next few turns
+  SPLASH = 1, // seconds a new spill has for itself. It grows a bit longer than that, but whoever is next has pieces to save
   LATE = 3, // the last round somebody new can still bring an army
   DOODLES = 5,
   POINTS = { hit: 250, box: 100, outlast: 200, win: 750 };
@@ -47,7 +47,8 @@ const SHAPES = { 1: say('1 shape each'), 2: say('2 shapes each'), 3: say('3 shap
     edges: { label: say('Ristretto'), sub: say('In from the edges') },
     wander: { label: say('To Go'), sub: say('The dry part moves') },
     spills: { label: say('Macchiato'), sub: say('Spills here and there') },
-  };
+  },
+  AMOUNTS = { little: say('A little'), normal: say('Normal'), lots: say('A lot') }; // coffee.js knows how much that is
 const before = setup('battle', {
   pieces: { type: 'number', min: 2, max: 5, unit: n => say('{n} pieces each', { n }), default: 3 },
   shapes: { type: 'choice', values: SHAPES, default: '2' },
@@ -61,6 +62,15 @@ const before = setup('battle', {
   },
   coffee: { type: 'switch', label: say('Coffee Royale'), sub: say('Don’t get wet') },
   flavor: { type: 'choice', values: FLAVORS, default: 'spills', when: 'options.coffee' },
+  // Three questions about it, in the order in which it happens
+  first: {
+    type: 'number',
+    label: say('First coffee'),
+    min: 0,
+    max: 10,
+    unit: n => (n > 1 ? say('After {n} rounds', { n }) : n ? say('After 1 round') : say('Automatic')),
+    when: 'options.coffee',
+  },
   every: {
     type: 'number',
     label: say('More coffee'),
@@ -69,13 +79,19 @@ const before = setup('battle', {
     unit: n => (n > 1 ? say('Every {n} rounds', { n }) : say('Every round')),
     when: 'options.coffee',
   },
+  amount: {
+    type: 'choice',
+    label: say('How much each time'),
+    values: AMOUNTS,
+    default: 'normal',
+    when: 'options.coffee',
+  },
   // For whoever runs the server, to tweak: not on the host's phone unless options.json says so.
   drain: {
     type: 'number',
     label: say('In coffee, pieces lose'),
     min: 5,
     max: 100,
-    step: 5,
     unit: n => say('{n}% per second', { n }),
     default: DRAIN,
     show: false,
@@ -142,12 +158,12 @@ exports.look = {
 exports.shot = true;
 const royale = g => isOn(g.opt.coffee),
   every = g => +g.opt.every || 1,
-  calm = g => Math.max(g.who.length < CROWD ? Math.max(CALM, g.size + 2) : 3, every(g)),
+  calm = g => +g.opt.first || Math.max(g.who.length < CROWD ? Math.max(CALM, g.size + 2) : 3, every(g)),
   // Does coffee come at the start of this round? Not when there's nothing left to spill it on.
   spillsAt = (g, round) => royale(g) && !g.coffee.all && round > calm(g) && (round - calm(g) - 1) % every(g) === 0,
   comesWithin = (g, rounds) => Array.from({ length: rounds }, (_, i) => g.round + 1 + i).some(r => spillsAt(g, r)),
   // A rarer spill is a bigger one, or battles would take forever.
-  largeOf = g => 1 + (every(g) - 1) * 0.35;
+  muchOf = g => (coffee.AMOUNTS[g.opt.amount] || coffee.AMOUNTS.normal) * (1 + (every(g) - 1) * 0.35);
 const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(Math.random() * 6.283);
 
 exports.start = c => before.open(c);
@@ -406,6 +422,7 @@ function look(c, secs) {
 }
 function nextTurn(c) {
   const g = c.g;
+  settle(c, true);
   if (armies(g).length < 2 && !g.late.length) return over(c);
   g.n++;
   g.said = null;
@@ -436,12 +453,13 @@ function newRound(c) {
   g.round++;
   g.at = -1;
   const spilled = spillsAt(g, g.round);
-  if (spilled) pour(g);
-  // It's announced as long before as there are rounds between spills, so nobody is ever surprised by it.
+  const steps = spilled && pour(g);
+  // It's announced as long before as there are rounds between spills, so nobody is ever surprised by it. The first one
+  // may be sooner than that: then it's announced as the battle starts.
   if (!g.coffee.next && comesWithin(g, every(g))) ahead(g);
   if (spilled) {
-    splash(g);
-    look(c, 3);
+    look(c, SPLASH);
+    splash(c, steps);
     return true;
   }
   if (!royale(g) && g.round > 1 && lulled(c)) return true;
@@ -455,12 +473,49 @@ const isWet = (g, x, y) =>
 function ahead(g) {
   const { free } = sheetOf(g),
     { stains, times } = g.coffee;
-  g.coffee.next = coffee.next(g.opt.flavor || 'edges', stains, times, largeOf(g), i => free.in[i]);
+  g.coffee.next = coffee.next(
+    g.opt.flavor || 'edges',
+    stains,
+    times,
+    muchOf(g),
+    i => free.in[i],
+    steps => hard(g, steps)
+  );
+}
+// Everybody has a turn between the announcement and the coffee. By how many dashes is that too short for somebody to get all they have
+// out of new coffee? It may be told later that a piece can't move any more, or that there's something in its way, but not from the start.
+// One that's boxed in never gets out. The first few times nothing new comes down on it, but not for good, or two of them behind walls would
+// wait for each other forever.
+const SPARE = 1, // dashes they should have left
+  SPARED = 4; // times
+function hard(g, steps) {
+  const { ink } = sheetOf(g),
+    { stains } = g.coffee,
+    then = coffee.after(stains, steps),
+    // The fewest dashes in a straight line to where it's dry, or one more than they have
+    way = m => {
+      if (m.s) return g.coffee.times < SPARED ? DASHES + 1 : 0;
+      let best = DASHES + 1;
+      for (let k = 0; k < 16; k++)
+        for (let far = DASH / 4; far <= (best - 1) * DASH; far += DASH / 4) {
+          const x = m.x + far * Math.cos((k * Math.PI) / 8),
+            y = m.y + far * Math.sin((k * Math.PI) / 8),
+            i = cellAt(x, y);
+          if (i < 0 || ink[i] > 0) break;
+          if (!coffee.wet(then, x, y)) best = Math.ceil(far / DASH);
+        }
+      return best;
+    },
+    need = g.who.map(() => 0);
+  for (const m of g.men)
+    if (m.s < 2 && coffee.wet(then, m.x, m.y) && !coffee.wet(stains, m.x, m.y)) need[m.w] += way(m);
+  return Math.max(0, ...need.map(n => n - (DASHES - SPARE)));
 }
 // Nobody can wait forever: coffee soaks into the sheet, more of it each time.
 function pour(g) {
   if (!g.coffee.next) ahead(g);
-  for (const [before, after] of g.coffee.next) {
+  const steps = g.coffee.next;
+  for (const [before, after] of steps) {
     g.ink.push(['t', -1, before, after]);
     const i = g.coffee.stains.findIndex(s => JSON.stringify(s) === JSON.stringify(before));
     if (i < 0) g.coffee.stains.push(after);
@@ -470,9 +525,10 @@ function pour(g) {
   g.coffee.all = coffee.everywhere(g.coffee.stains);
   g.coffee.next = null;
   g.said = say('The coffee is spreading!');
+  return steps;
 }
-// ---- health. A piece has h, 1 to 0. It only changes while somebody has their turn, so not during a splash, while an army is placed, or in
-// a pause. g.flow is that clock: {at: since when h is what's in m.h, paused: what g.pausedFor was then}: how much more that is now is
+// ---- health. A piece has h, 1 to 0. It changes while somebody has their turn, and from the moment a new spill
+// gets to it: not while a shot flies or an army is placed, nor in a pause. g.flow is that clock: {at: since when h is what's in m.h, paused: what g.pausedFor was then}: how much more that is now is
 // how long it was paused since. Screens get the same and count by themselves: see healthOf in public/battle-sheet.js.
 // m.wet: in coffee. m.safe: for so many seconds more nothing happens to it there.
 const inCoffee = (g, m) => coffee.wet(g.coffee.stains, m.x, m.y),
@@ -529,18 +585,18 @@ function drown(c) {
     );
     return true;
   }
-  if (!nothingLeft(g)) return false;
+  // While a spill is shown it's nobody's turn.
+  if (g.phase === 'look' ? armies(g).length > 1 || g.late.length : !nothingLeft(g)) return false;
   endTurn(c, 2.5);
   return true;
 }
-// Coffee has just come. Pieces it caught get a moment to walk away if they're next, unless there's nowhere to go.
-function splash(g) {
-  const next = g.order.find(id => men(g, id).length);
+// Coffee has just come. "it should probably be immediately after they're caught in the spill zone that they start taking on damage": as soon
+// as people see it get to them.
+function splash(c, steps) {
+  const g = c.g;
   for (const m of g.men)
-    if (m.s < 2 && !m.wet && inCoffee(g, m)) {
-      m.wet = true;
-      m.safe = g.who[m.w] === next && !g.coffee.all ? FAIR : 0;
-    }
+    if (m.s < 2 && !m.wet && inCoffee(g, m)) m.safe = Math.round(coffee.arrives(steps, m.x, m.y) * 1000) / 1000;
+  flow(c);
 }
 // Without coffee: when nobody gets anybody any more, it's over. Everybody hears so in time. Returns whether there's something to say.
 function lulled(c) {
@@ -770,7 +826,7 @@ function upgrade(c) {
   }
   // And one from before pieces had health: everybody is well, and has a moment to get out of it.
   const old = g.men.filter(m => m.h == null);
-  old.forEach(m => Object.assign(m, { h: 1, safe: FAIR }));
+  old.forEach(m => Object.assign(m, { h: 1, safe: 4 }));
 }
 exports.tick = c => {
   const g = c.g,
@@ -803,6 +859,7 @@ exports.tick = c => {
     if (!g.t.shot && !g.t.moved.length) passed(g, g.t.id);
     endTurn(c, 0.8);
   } else if (g.phase === 'look') {
+    if (drown(c)) return;
     if (late(c)) nextTurn(c);
   } else if (g.phase === 'reveal' && late(c)) c.finish();
 };
@@ -819,7 +876,7 @@ function over(c, winners = armies(c.g)) {
     winners.length === 1
       ? say('{name} wins the battle!', { name: c.byId(winners[0]).name })
       : winners.length
-        ? say('{names} tie!', { names: winners.map(id => c.byId(id).name).join(' & ') })
+        ? say('{names} tie!', { names: namesOf(winners.map(c.byId)) })
         : say('Nobody survived!');
   g.n++;
   breathe(c, 'reveal', 5, true);
@@ -924,7 +981,7 @@ exports.phone = (c, p) => {
   const more = { map: isOn(g.opt.map), base: bases(g) ? g.size : 0 };
   return { paper: { ...sizes, ...more }, sheet: sheetFor(c, p) };
 };
-exports._ = { DRAIN, DRIES, FAIR, R, DASH, DASHES, SHOT, FLICK, calm, every, spillsAt, isWet, LULL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere, placeBase }; // prettier-ignore
+exports._ = { ahead, hard, DRAIN, DRIES, SPLASH, R, DASH, DASHES, SHOT, FLICK, calm, every, spillsAt, isWet, LULL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere, placeBase }; // prettier-ignore
 
 // ---- the shop
 // Has pieces left, and the battle is on

@@ -70,6 +70,11 @@ exports.open = ({ files, kept, draft = false, also = () => '' }) => {
   const known = new Map(), // id -> {file, stamp, hash, game, waiting}
     leftOut = new Map(); // id -> {hash, why}: until its file is another one
   let remembered = false;
+  // Which version of a game this is, with whatever else it's made of: one that's left out gets another chance when any of that changes.
+  const whole = (id, file) => {
+    const more = also(id);
+    return hashOf(file) + (more ? crypto.createHash('sha256').update(more).digest('hex').slice(0, 16) : '');
+  };
   const memory = () => path.join(process.env.ROOMS || path.join(__dirname, 'rooms'), kept);
   function remember() {
     if (remembered) return;
@@ -153,7 +158,7 @@ exports.open = ({ files, kept, draft = false, also = () => '' }) => {
         continue;
       }
       try {
-        const hash = hashOf(file);
+        const hash = whole(id, file);
         Object.assign(x, { file, stamp, waiting: null, hash });
         const out = leftOut.get(id);
         if (out && out.hash === hash) {
@@ -198,7 +203,7 @@ exports.open = ({ files, kept, draft = false, also = () => '' }) => {
     const file = typeof id === 'string' && files()[id];
     if (!file) return false;
     remember();
-    leftOut.set(id, { hash: hashOf(file), why: String(why) });
+    leftOut.set(id, { hash: whole(id, file), why: String(why) });
     save();
     log('!!', id, 'is left out until its file changes:', why);
     return true;
