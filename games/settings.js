@@ -86,12 +86,6 @@ exports.ROOM = [
     when: 'room.horns',
   },
   {
-    id: 'snaps',
-    type: 'switch',
-    label: say('Pictures of your games'),
-    sub: say('On the rules, next time. They never leave the TV'),
-  },
-  {
     id: 'tvUnits',
     section: 'tv',
     short: say('Distances'),
@@ -106,6 +100,13 @@ exports.ROOM = [
     type: 'choice',
     label: say('Language on the TV'),
     values: { host: say('Same as mine'), ...say.LANGUAGES },
+  },
+  {
+    id: 'snaps',
+    section: 'tv',
+    type: 'switch',
+    label: say('Pictures of your games'),
+    sub: say('On the rules, next time. They never leave the TV'),
   },
   {
     id: 'places',
