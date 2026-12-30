@@ -1,7 +1,7 @@
 // Packs: games that belong together and can be switched on and off as one. A pack is a folder in packs/, or in one of the folders that PACKS
 // names (separated by ":"), with a pack.json:
 //   { "name": "Arcade", "about": "Quick thumbs", "version": "1.2", "needs": { "farm": ">=1.1" }, "on": true, "games": ["snake"] }
-//   name, about   on the host's phone. Their translations are in games/lang/
+//   name, about   on the host's phone. Their translations are in lang/
 //   on            what it is at first: true (or nothing), false, or a condition, such as "room.level == 'G'". See docs/expr.md
 //   games         games in games/ that belong to it. What's in no pack is the core, and always on
 //   version       its own, for packs that need it

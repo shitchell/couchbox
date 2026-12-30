@@ -624,12 +624,6 @@ module.exports = {
   'Too late for that one': '这个来不及用了',
   'You can’t get them right now': '现在不能对TA下手',
 
-  // ---- games/farm.js: Tractor Time
-
-  // ---- games/hop.js: Hay Hop
-
-  // ---- games/tag.js, catch.js and frog.js
-
   // ---- games/snake.js: Snake Pit
   Chill: '悠闲',
   Fast: '快速',

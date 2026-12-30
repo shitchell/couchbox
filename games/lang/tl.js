@@ -638,12 +638,6 @@ module.exports = {
   'Too late for that one': 'Huli na para diyan',
   'You can’t get them right now': 'Hindi puwede sa kanya ngayon',
 
-  // ---- games/farm.js: Tractor Time
-
-  // ---- games/hop.js: Hay Hop
-
-  // ---- games/tag.js, catch.js and frog.js
-
   // ---- games/snake.js: Snake Pit
   Chill: 'Chill',
   Fast: 'Mabilis',

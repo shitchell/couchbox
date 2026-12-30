@@ -293,7 +293,7 @@ Return these from `phone(c, player)`; each is drawn by the matching form in `pub
 | `stick` | A joystick. Each game sets its feel with `travel`, `follow`, `full` and `dash` (see `stickForm`): long and graded in Bumper Brawl, short and crisp in the maze. The center stays where the thumb came down until it's lifted, unless `follow` is on: then it trails behind the thumb. No game has that on now |
 | `paper` | Paper Army's sheet. It stays on the page for the whole game, and what changes comes in `sheet`, which is in `APART` |
 | `swipe` | A pad that sends one direction per swipe, as `input(c, player, {x, y})` with one of them 1 or -1 |
-| `tap` | One big button that fills everything above the bar, with a picture instead of words: `tap: { ...who(player), picture: 'turn' }`, with a name from `public/pictures.js`. It sends `input(c, player, {tap: 1})` the moment it's touched. A flat hand counts once, and a finger next to a resting hand counts too. The phone answers by itself, with a movement of the picture, a pop and a buzz, as the server may be a quarter of a second away; so leave room for late presses too (`LATE` and `RESCUE` in `hop.js`). Also check `m.tap`, as a phone that disconnects sends `{x: 0, y: 0}` |
+| `tap` | One big button that fills everything above the bar, with a picture instead of words: `tap: { ...who(player), picture: 'turn' }`, with a name from `public/pictures.js`. It sends `input(c, player, {tap: 1})` the moment it's touched. A flat hand counts once, and a finger next to a resting hand counts too. The phone answers by itself, with a movement of the picture, a pop and a buzz, as the server may be a quarter of a second away; so leave room for late presses too (`LATE` and `RESCUE` in `packs/farm/games/hop.js`). Also check `m.tap`, as a phone that disconnects sends `{x: 0, y: 0}` |
 | `sling` | The Blast Radius slingshot |
 | `silly` | A small child's big button. `screens.js` adds it by itself |
 | `poker` | Your cards and the table's. With `turn` or `draw` also poker's buttons; with `stake`, only a slider for a bet; `open` for cards that aren't secret |
@@ -479,10 +479,10 @@ and `npm run options -- ABCD` how it is in that room.
 A pack is a folder in `packs/` with a `pack.json`. **How to make one is in [PACKS.md](PACKS.md)**; this is how they work. Everything is installed, and a pack's switch says whether its games are on the menu. Games in no pack are the core and always there. The design is [here](plans/2026-12-30-packs-design.md).
 
 ```json
-{ "name": "Farm", "about": "For small children", "version": "1.0", "on": "room.level == 'G'", "games": ["farm", "hop"] }
+{ "name": "Farm", "about": "For small children", "version": "1.0", "on": "room.level == 'G'" }
 ```
 
-- **Another name, or a game in another pack:** change `name` or `games` in these files. That's the only place. `games` is for those that still lie in our `games/`. A new `about` needs its translations in `games/lang/`. Don't rename the folder: that's the id, and what hosts chose goes by it.
+- **Another name, or a game in another pack:** change `name` or `games` in these files. That's the only place. `games` (`["snake", "maze"]`) is for those that still lie in our `games/`; one in the pack's own folder needs no line. A new `about` needs its translations in the `lang/` of the pack. Don't rename the folder: that's the id, and what hosts chose goes by it.
 - **`npm run packs`** lists them and says what's wrong. `npm run packs -- NAME` or `-- FOLDER` looks at one.
 - **`needs`** (`needs.js`): packs, or `couchbox`, and versions. If one isn't met the pack is *set aside*: off, not to be switched on, with the reason in Settings and in the log. Its games aren't loaded, but one that's loaded already stays until the server restarts, only off the menu, as somebody may be playing it.
   To be needed is to be installed, not switched on, so packs may need each other. Questions for a game that isn't here are no error: they wait (`waiting` in `games/pools.js`).
