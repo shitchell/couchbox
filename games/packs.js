@@ -34,6 +34,9 @@ const gamesOf = id => Object.keys(owner).filter(g => owner[g] === id);
 // Is this game on the menu? c.packs: {pack: on}, from options.js
 const isOn = (c, game) => !owner[game] || !c.packs || c.packs[owner[game]] !== false;
 exports.isOn = isOn;
+// The pack a game is in, or undefined: it's in the core.
+exports.of = game => owner[game];
+exports.names = () => Object.values(all).map(p => p.name);
 // Can the host start it? Also when its pack is off, as they could switch it on, unless whoever runs the server says it stays off.
 exports.canStart = (c, game) => isOn(c, game) || options.decide(c).about['packs.' + owner[game]].shown;
 // For the host's menu: what could be switched on as well, or null.
