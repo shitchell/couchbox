@@ -180,7 +180,7 @@ exports.tv = c => {
       ...(rev
         ? {
             truth: top > 0 && n[i] === top,
-            by: c.byId(e.by).name + (n[i] ? '  +' + n[i] * 500 : ''),
+            by: say.join('  ', c.byId(e.by).name, n[i] ? '+' + n[i] * 500 : ''),
             voters: votersFor(c, g.votes, i),
           }
         : {}),

@@ -1,0 +1,29 @@
+# Words from the other lists that are real names or nicknames too. Where people type a name they pass at every level, and that name is
+# shown as it is: alone, or with what goes with a name (TITLES and SURNAMES in ../censor.js). "Dick Head" doesn't pass.
+# In your own censor.txt, "name dong" adds one, and a line such as "R dick" also counts for names again.
+name dick
+name titi
+name bobo
+name gaga
+# On no list today, but on somebody's own, perhaps
+name fanny
+name randy
+name willy
+name willie
+name johnson
+name peter
+name dong
+name bong
+name bogart
+name pepe
+name gay
+# Only on a list because they begin like something else
+name kikelomo
+name porntip
+name pornchai
+name pornthip
+name pornpan
+name shital
+name slutsky
+name damnjan
+name pissarro

@@ -40,6 +40,8 @@ exports.norm = s =>
 exports.text = (s, n) => (typeof s === 'string' ? s : '').replace(/\s+/g, ' ').trim().slice(0, n);
 exports.chips = (c, players, done) => players.map(p => ({ ...exports.who(p), done: !!done(p), off: !c.isOn(p) }));
 // How a player appears on any screen.
+// Ann & Bob. Each name stays a text of its own, or the censor couldn't tell that it's one (typed in room.js).
+exports.namesOf = people => say.join(' & ', ...people.map(p => p.name));
 exports.who = p => ({ name: p.name, color: p.color, icon: p.icon });
 exports.rows = c =>
   c.players
