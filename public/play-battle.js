@@ -193,17 +193,20 @@ function paperForm(m, z, first) {
     line.textContent = text;
     line.className = 'paperline' + (said && warned ? ' warn' : sheetAsks(v) ? ' on' : '');
     fitLine();
-    var buttons = flicking ? [move, fire, done] : v.do === 'draw' && v.drawn ? [rub] : [];
-    clear(row);
-    (buttons.length ? buttons : [done]).forEach(function (b) {
-      put(row, b);
-    });
-    row.style.visibility = buttons.length ? '' : 'hidden'; // it keeps its place, so the sheet doesn't jump
-    if (!flicking) return;
-    move.className = 'ghost' + (mode === 'dash' ? ' on' : '');
-    fire.className = 'ghost' + (mode === 'fire' ? ' on' : '');
-    move.disabled = !mine().some(canMove);
-    fire.disabled = v.shot;
+    // They're always there, grey when there's nothing to do with them: so nothing jumps, and there's never a gap.
+    var buttons = v.do === 'draw' ? [rub] : [move, fire, done];
+    if (row.firstChild !== buttons[0]) {
+      clear(row);
+      buttons.forEach(function (b) {
+        put(row, b);
+      });
+    }
+    rub.disabled = !v.drawn;
+    move.className = 'ghost' + (flicking && mode === 'dash' ? ' on' : '');
+    fire.className = 'ghost' + (flicking && mode === 'fire' ? ' on' : '');
+    move.disabled = !flicking || !mine().some(canMove);
+    fire.disabled = !flicking || v.shot;
+    done.disabled = !flicking;
   }
 
   // ---- where everything is

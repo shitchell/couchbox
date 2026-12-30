@@ -106,7 +106,8 @@ exports.look = c => look(c, null, {}, {});
 
 // ---- what was chosen by hand: S.settings for the room, S.chosen[game] for a game. Only what somebody really tapped.
 // Until 2026-12-30 one tap kept all of a game's options (S.prefs), and a room kept every setting. What's the same as our default there
-// wasn't a choice, as far as we know, so it doesn't count, or a new default in options.json would never reach those rooms.
+// wasn't a choice, as far as we know, so it doesn't count, or a new default would never reach those rooms. was: what our default was then,
+// if it's another now.
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function fromOld(last, defs) {
   const out = {};
@@ -118,7 +119,7 @@ function fromOld(last, defs) {
       // Every value was a text: 'on', '2'.
       const v = own(last, key),
         now = def.type === 'switch' ? { on: true, off: false }[v] : def.type === 'number' ? +v : v;
-      if (check(def, now) !== undefined && !same(now, standard(def))) out[key] = now;
+      if (check(def, now) !== undefined && !same(now, 'was' in def ? def.was : standard(def))) out[key] = now;
     }
   }
   return out;

@@ -44,8 +44,8 @@ browserTest(
       };
     });
     await p.goto(server.url);
-    const show = (sheet = {}, paper = {}) =>
-      p.evaluate(v => window.show(v), { me: ME, score: '5', paper: { ...PAPER, ...paper }, sheet: { ...SHEET, ...sheet } }); // prettier-ignore
+    const show = (sheet = {}, paper = {}, more = {}) =>
+      p.evaluate(v => window.show(v), { me: ME, score: '5', paper: { ...PAPER, ...paper }, sheet: { ...SHEET, ...sheet }, ...more }); // prettier-ignore
     await show();
     const touch = await toucher(p),
       box = await (await p.$('.paper')).boundingBox(),
@@ -194,6 +194,68 @@ browserTest(
     assert.deepEqual([await on(), await grey()], ['Fire', 'Move']);
     await show({ ink: [...INK, ['x', 0, 2], ['x', 0, 3]], k: 5, e: 1 });
     await p.waitForFunction(() => sheetForm.arrows().length === 0);
+
+    // ---- the rows below the paper: the same space above each, wherever, and they stay where they are, grey while there's nothing to do
+    const HOSTS = ['Pause', 'Skip ahead', 'End game'].map(label => ({ label, send: { t: label } })),
+      SHOP = [{ id: 'steady', label: 'Ruler: a dead straight shot', cost: '250', who: null }],
+      rows = () =>
+        p.evaluate(() => {
+          const top = e => e.getBoundingClientRect().top + scrollY,
+            end = e => e.getBoundingClientRect().bottom + scrollY,
+            all = ['.paper', '.pens button', '#shop button', '#ctl button'].map(q => document.querySelector(q)).filter(Boolean),
+            bar = document.querySelector('#bar');
+          return {
+            gaps: all.slice(1).map((e, i) => Math.round((top(e) - end(all[i])) * 10) / 10),
+            at: all.map(top),
+            hidden: all.filter(e => getComputedStyle(e.parentNode).visibility === 'hidden').length,
+            under: end(document.querySelector('.pens')) > innerHeight - bar.offsetHeight + 0.5,
+          };
+        }); // prettier-ignore
+    let sheets = 100;
+    for (const [width, height] of [
+      [390, 664],
+      [320, 568],
+      [844, 390],
+      [667, 320],
+    ])
+      // prettier-ignore
+      for (const map of [false, true])
+        for (const more of [{ ctl: HOSTS }, { ctl: HOSTS, shop: SHOP }, {}, { shop: SHOP }]) {
+          const how = JSON.stringify({ width, height, map, ...more });
+          await p.setViewportSize({ width, height });
+          let first = null;
+          for (const [now, off] of [
+            [{ do: 'place', turn: 1, near: 200 }, 'Move,Fire,Done'],
+            [{}, ''],
+            [{ shot: true }, 'Fire'],
+            [{ do: 'look', turn: -1, said: 'Missed!' }, 'Move,Fire,Done'], // a shot flies, or the splash
+            [{ turn: 1 }, 'Move,Fire,Done'],
+            [{ turn: 1, doodles: 3, ink: [INK[1]] }, 'Move,Fire,Done'],
+            [{ do: 'reveal', turn: -1, said: 'Mom wins the battle!' }, 'Move,Fire,Done'],
+          ]) {
+            await show({ k: ++sheets, e: 'rows', ...now }, { map }, more);
+            const r = await rows();
+            assert.equal(await grey(), off, how + JSON.stringify(now));
+            assert.equal(await p.textContent('.pens'), 'MoveFireDone');
+            assert(!r.hidden && !r.under, how + JSON.stringify(r));
+            assert(r.gaps[0] >= 8 && r.gaps.every(x => Math.abs(x - r.gaps[0]) < 0.6), how + ': spaces of ' + r.gaps);
+            first = first || r;
+            assert.deepEqual(r.at, first.at, how + ' jumps with ' + JSON.stringify(now));
+          }
+        }
+    // Greyed out means that a tap does nothing. While drawing it's the same with rubbing out.
+    const was = (await acts()).length;
+    await show({ k: ++sheets, e: 'rows', turn: 1 });
+    for (const name of ['Move', 'Fire', 'Done'])
+      await p.locator('.pens button', { hasText: name }).tap({ force: true });
+    await show({ k: ++sheets, e: 'rows', do: 'draw', turn: -1, draws: 1, drawn: 0, ink: [] });
+    await p.waitForSelector('.pens >> text=Rub it out'); // what comes right after a tap waits a moment: see play-taps.js
+    assert.deepEqual([await p.textContent('.pens'), await grey()], ['Rub it out', 'Rub it out']);
+    await p.locator('.pens button').tap({ force: true });
+    assert.equal((await acts()).length, was);
+    await show({ k: sheets + 1, e: 'rows', do: 'draw', turn: -1, draws: 1, drawn: 1, ink: [] });
+    await p.waitForSelector('.pens button:enabled');
+    await p.setViewportSize(PHONE.viewport);
 
     // ---- without the map: your piece has all the room, also while somebody else has their turn, and then you can look around
     await show({ k: 6, e: 2 }, { map: false });

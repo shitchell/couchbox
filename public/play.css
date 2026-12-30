@@ -892,18 +892,32 @@ html.tvtop:not(.typing) #over {
 .paperline {
   margin: 0 0 var(--phone-space-3);
   font-size: var(--phone-text-4);
+  line-height: calc(1.2 * var(--phone-text-4)); /* also when long names make the letters smaller */
   font-weight: bold;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* The same space above every row below the paper: our buttons, the power-ups, the host's */
+html.onpaper .paper {
+  margin-bottom: var(--phone-space-4);
+}
+html.onpaper #shop,
+html.onpaper #ctl {
+  margin-top: var(--phone-space-4);
+}
+html.onpaper #shop:empty {
+  display: none;
+}
 /* On one line, also on a narrow phone: a second one would push the row under the bar */
 .pens button {
+  margin-bottom: 0;
   padding-left: var(--phone-space-2);
   padding-right: var(--phone-space-2);
   white-space: nowrap;
 }
 html.tvtop .paperline {
+  line-height: calc(1.2 * var(--phone-text-3));
   margin-bottom: var(--phone-space-2);
   font-size: var(--phone-text-3);
 }
