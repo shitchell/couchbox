@@ -931,8 +931,9 @@ function inCoffee(g, m) {
     const w = three();
     w.g.at = 2;
     w.g.round = G._.calm(w.g);
-    assert(G._.spillsAt(w.g, w.g.round + 1));
     w.g.t.id = 'p2';
+    G._.ahead(w.g);
+    w.g.coffee.wait = ['p2'];
     quit(w, 0);
     assert.equal(w.g.phase, 'turn');
     w.act({ done: 1 }, 2);
