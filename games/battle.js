@@ -785,6 +785,7 @@ function draw(c, m, given) {
     stop = inWay(g, m),
     ways = [given, { x: m.x, y: m.y, r: R }, (x, y) => !stop(x, y), DASH],
     { line, off, why } = sketch.fit(...ways);
+  g.ev = g.ev.filter(e => e[0] !== m.w); // TVs would get the rest of the finger's line after what came of it
   if (line && off * 100 <= (g.opt.differs || DIFFERS)) return walk(c, m, line);
   const { n = 0, row = 0 } = t.miss || {};
   t.miss = { n: n + 1, row: row + 1, m: g.men.indexOf(m), say: HINTS[why] };

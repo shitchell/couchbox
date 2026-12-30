@@ -152,6 +152,10 @@ const left = (m, y = 0) => [m.x, m.y + y, m.x - 20, m.y + y + 6, m.x - 40, m.y +
   G.input(c, w.ps[0], { p: [10, 10, 20, 20], n: 3 });
   G.input(c, other, { p: [10, 10, 20, 20], n: 3 });
   assert.deepEqual(G.frame(c).live, [[g.who.indexOf(w.ps[0].id), 3, 2, 10, 10, 20, 20]]);
+  // What hasn't been sent yet when the dash is there would stay on the TV
+  G.input(c, w.ps[0], { p: [10, 10, 20, 20], n: 4 });
+  draw(left(m));
+  assert.equal(G.frame(c), null);
   for (const moving of ['flick', undefined, null]) {
     const old = turn({ moving });
     old.draw(left(old.m));

@@ -74,7 +74,13 @@ function paperForm(m, z, first) {
   sheetForm.view = seen;
   sheetForm.close = closeUp;
   sheetForm.state = function () {
-    return { ghost: ghost && ghost.kind, offer: offer(), waiting: !!waiting, zoom: zoom && zoom.k };
+    return {
+      ghost: ghost && ghost.kind,
+      offer: offer(),
+      waiting: !!waiting,
+      zoom: zoom && zoom.k,
+      zooming: !!zoom && zoom.k !== zoom.to,
+    };
   };
   sheetForm.sheet = function () {
     return S;
@@ -479,8 +485,9 @@ function paperForm(m, z, first) {
       }
       paint();
     },
-    up: function (flick, why) {
+    up: function (flick, why, X, Y) {
       var f = finger;
+      if (f && f.kind === 'dash') moreDash(X, Y); // where it was lifted: a busy phone tells us late
       finger = null;
       if (!f) return;
       if (f.kind === 'place') {

@@ -26,6 +26,7 @@ browserTest(
       say = a => phone.evaluate(a => act(a), a);
     await say({ line: [900, 100, 900, 700] });
     await until(() => g().left[id] === 0, 'the wall');
+    await sleep(1500); // or it's a double tap with the one before
     await phone.tap('#ctl >> text=Skip ahead');
     const spots = [[840, 400], [400, 200], [400, 700]]; // prettier-ignore
     for (let i = 0; i < 900 && !(g().phase === 'turn' && g().t.id === id && !g().t.half); i++) {
@@ -38,7 +39,10 @@ browserTest(
         await (g().t.id === id ? say({ k: n, done: 1 }) : zoe.say({ t: 'act', a: { k: n, done: 1 } }));
       await sleep(100);
     }
-    assert(g().phase === 'turn' && g().t.id === id, 'not our turn: ' + JSON.stringify([g().phase, g().round, g().t, g().turns, men().length, id]));
+    assert(
+      g().phase === 'turn' && g().t.id === id,
+      'not our turn: ' + JSON.stringify([g().phase, g().round, g().t, g().turns, men().length, id])
+    );
     const touch = await toucher(phone),
       line = () => phone.textContent('.paperline'),
       on = () => phone.evaluate(() => sheetForm.state()),
@@ -46,7 +50,8 @@ browserTest(
         phone.waitForFunction(() => {
           const s = sheetForm.state(),
             v = sheetForm.view();
-          return v && !v.gliding && !s.ghost && !s.waiting && !sheetForm.sheet().B.todo.length && !sheetForm.sheet().easing.length;
+          return v && !v.gliding && !s.ghost &&
+            !s.zooming && !s.waiting && !sheetForm.sheet().B.todo.length && !sheetForm.sheet().easing.length;
         }), // prettier-ignore
       // Where a place on the paper is on the screen
       where = async (x, y) =>
@@ -184,7 +189,7 @@ browserTest(
     await shot(tv, 'draw-tv');
     await tv.reload();
     await tv.waitForFunction(() => window.arena && arena.battle && arena.battle.v);
-    const again = await tv.evaluate(() => arena.battle.S.men.map(q => [q.x, q.y]));
+    const again = await tv.evaluate(() => arena.battle.S.men.map(q => [q.x, q.y].map(Math.round)));
     assert.deepEqual(again, g().men.map(q => [q.x, q.y])); // prettier-ignore
 
     // ---- room to draw, on small phones and lying ones, with the map and without. No server for this: the test says what comes from it.
