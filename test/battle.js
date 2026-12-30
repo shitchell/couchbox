@@ -1,6 +1,7 @@
 // Paper Army: what lines enclose, what a flick is, what a shot does, and that every battle ends with a winner.
 const { assert, english } = require('./helpers'),
   { HANDS, thumb, world, aim, battle } = require('./battle-bench'),
+  coffee = require('../games/coffee'),
   paper = require('../games/paper'),
   G = require('../games/battle');
 const { R, DASH, DASHES, SHOT, FLICK, men, armies } = G._,
@@ -298,48 +299,130 @@ for (const [first, then] of [
   next('p0');
   assert.equal(secs(), 10, 'that was the first again');
 }
-// ---- nobody does anything: it ends all the same, in every mode, and with a warning
-for (const [n, opt] of [
-  [2, {}],
-  [5, {}],
-  [2, { every: 2 }],
-  [3, { every: '3' }], // as it was until 2026-12-30, in a battle that was saved then
-  [2, { every: 5 }],
-  [2, { coffee: false }],
-  [5, { coffee: 'off' }], // the same
-]) {
-  // prettier-ignore
-  const w = world(n, { pieces: '5', ...opt }),
-    { g, c } = w,
-    came = [],
-    said = new Set();
-  let wet = 0,
-    warned = 0;
-  for (let i = 0; !w.over; i++) {
-    assert(i < 40000, 'it never ends');
-    w.wait();
-    if (!g.who) continue;
-    const { coffee, said: s } = english(G.phone(c, w.ps[0])).sheet;
-    if (g.phase === 'look' && s) said.add(s);
-    if (coffee[0] > wet) {
-      assert.equal(warned, coffee[0], 'coffee without a warning');
-      wet = coffee[0];
-      came.push(g.round);
+// ---- nobody does anything: it ends all the same, in every mode, and nothing gets wet without a warning of at least a round
+{
+  const every = [1, 2, 3, 5],
+    kinds = ['edges', 'wander', 'spills'].flatMap(flavor => every.map(every => ({ flavor, every }))),
+    all = [...kinds, ...kinds.filter(o => o.flavor === 'spills'), { coffee: false }].flatMap(o => [2, 5].map(n => [n, o])); // prettier-ignore
+  for (const [n, opt] of [...all, [12, { flavor: 'spills' }], [12, { flavor: 'wander' }]]) {
+    const w = world(n, { pieces: '5', ...opt }),
+      { g, c } = w,
+      came = new Set(),
+      said = new Set(),
+      told = new Map(); // what was announced -> in which round
+    let seen = 0;
+    for (let i = 0; !w.over; i++) {
+      assert(i < 40000, 'it never ends');
+      w.wait();
+      if (!g.who) continue;
+      const { coffee, said: s, ink } = english(G.phone(c, w.ps[0])).sheet;
+      if (g.phase === 'look' && s) said.add(s);
+      for (; seen < ink.length; seen++) {
+        const [kind, , , after] = ink[seen];
+        if (kind !== 't') continue;
+        came.add(g.round);
+        const since = told.get(JSON.stringify(after));
+        assert(
+          since != null && since < g.round,
+          JSON.stringify(opt) + ': coffee without a warning in round ' + g.round
+        );
+        assert.equal(g.round - since, +(opt.every || 1), 'announced ' + since + ', came ' + g.round);
+      }
+      if (coffee) for (const [, after] of coffee.next) if (!told.has(JSON.stringify(after))) told.set(JSON.stringify(after), g.round); // prettier-ignore
+      if (g.phase === 'turn')
+        for (const m of g.men) assert(m.s === 2 || !inCoffee(g, m), 'somebody is standing in it, and nothing happens');
     }
-    warned = coffee[1];
+    assert(g.winners.length);
+    const top = Math.max(...w.ps.map(p => p.score));
+    assert(g.winners.every(id => c.byId(id).score === top) && top > 0);
+    if (opt.coffee === false) {
+      assert(!came.size && !g.coffee.stains.length && !told.size);
+      assert.equal([...said].filter(s => /most pieces win/.test(s)).length, 2, [...said].join());
+      assert.equal(g.winners.length, n, 'nobody did anything, so nobody is better');
+    } else {
+      const rounds = [...came];
+      assert(
+        rounds[0] > (n < 7 ? 5 : 3) && rounds.every((r, i) => !i || r - rounds[i - 1] === +(opt.every || 1)),
+        rounds.join()
+      );
+    }
+    if (n < 5 || n > 6) console.log(n + ' sleepers ' + JSON.stringify(opt) + ': over after', g.round, 'rounds and', Math.round(w.secs() / 60), 'minutes'); // prettier-ignore
   }
-  assert(g.winners.length);
-  const top = Math.max(...w.ps.map(p => p.score));
-  assert(g.winners.every(id => c.byId(id).score === top) && top > 0);
-  if ('coffee' in opt) {
-    assert(!came.length && !g.coffee);
-    assert.deepEqual([...said].filter(s => /most pieces win/.test(s)).length, 2, [...said].join());
-    assert.equal(g.winners.length, n, 'nobody did anything, so nobody is better');
-  } else {
-    const every = +(opt.every || 1);
-    assert(came[0] > 5 && came.every((r, i) => !i || r - came[i - 1] === every), came.join());
+}
+function inCoffee(g, m) {
+  return coffee.wet(g.coffee.stains, m.x, m.y);
+}
+// ---- where coffee goes: never back, in the end everywhere, and the same rim on the server and the screens
+{
+  const page = require('vm').createContext({ Math });
+  require('vm').runInContext(
+    require('fs')
+      .readFileSync(__dirname + '/../public/battle-sheet.js', 'utf8')
+      .match(/function stainRim[\s\S]*?\n}/)[0],
+    page
+  );
+  for (let i = 0; i < 50; i++) assert(Math.abs(page.stainRim(i / 8, i) - coffee.rim(i / 8, i)) < 1e-9);
+  const times = {};
+  for (const flavor of ['edges', 'wander', 'spills'])
+    for (const large of [1, 1.35, 1.7, 2.4])
+      for (let game = 0; game < 25; game++) {
+        let stains = [],
+          n = 0;
+        const dry = () => {
+          let k = 0;
+          for (let i = 0; i < paper.SIZE; i += 13) if (!coffee.wet(stains, ...paper.middle(i))) k++;
+          return k / (paper.SIZE / 13);
+        };
+        let before = 1;
+        for (; before > 0; n++) {
+          assert(n < 12, flavor + ' never ends');
+          const steps = coffee.next(flavor, stains, n, large, () => true);
+          assert(steps.length > 0);
+          for (const [was, now] of steps) {
+            assert(!was || stains.some(s => String(s) === String(was)), 'a stain from nowhere');
+            stains = [...stains.filter(s => String(s) !== String(was)), now];
+          }
+          const after = dry();
+          assert(after < before, 'nothing got wet');
+          // The first few leave most of the sheet.
+          if (n === 0) assert(after > 0.35, flavor + ' ' + large + ': only ' + after);
+          before = after;
+        }
+        (times[flavor + ' x' + large] = times[flavor + ' x' + large] || []).push(n);
+      }
+  console.log('times until everything is wet:', Object.entries(times).map(([k, l]) => k + ' ' + Math.min(...l) + '-' + Math.max(...l)).join(', ')); // prettier-ignore
+  // To Go doesn't stay in the middle.
+  const middles = Array.from({ length: 40 }, () => {
+    let s = null;
+    for (let n = 0; n < 4; n++) [[, s]] = coffee.next('wander', s ? [s] : [], n, 1, () => true);
+    return (s[1] + s[3]) / 2;
+  });
+  assert(Math.max(...middles) - Math.min(...middles) > 200);
+}
+{
+  // One from before there were flavors, woken up again
+  const w = stage([[[300, 450]], [[1100, 450]]]), // prettier-ignore
+    { g } = w;
+  Object.assign(g, { coffee: 85, opt: { pieces: '3', shapes: '1' }, round: 7 });
+  g.ink.push(['t', -1, 0, 85]);
+  delete g.t.moved;
+  w.wait();
+  assert.deepEqual(g.ink.at(-1), ['t', -1, null, ['b', 85, 85, W - 85, H - 85]]);
+  assert(!w.act({ dash: { m: 0, a: 0, v: 1 } }));
+  for (let i = 0; !w.over; i++) {
+    assert(i < 9000);
+    w.wait(1000);
   }
-  console.log(n + ' sleepers ' + JSON.stringify(opt) + ': over after', g.round, 'rounds and', Math.round(w.secs() / 60), 'minutes'); // prettier-ignore
+}
+{
+  // Walking into it is as bad as being where it comes: when the next round starts.
+  const w = stage([[[300, 450], [300, 700]], [[1100, 450], [1100, 700]]]), // prettier-ignore
+    { g } = w;
+  g.opt.every = 5;
+  g.coffee.stains = [['c', 300, 450, 100, 1]];
+  const { round } = g;
+  while (g.round === round) w.wait(1000);
+  assert.deepEqual(g.men.map(m => m.s), [2, 0, 0, 0]); // prettier-ignore
 }
 {
   // Without coffee: a hit starts the count again, and the most pieces win.
@@ -368,12 +451,12 @@ for (const [n, opt] of [
     keys = () => G.phone(c, ann).picks.map(x => x.key);
   c.lead = ann;
   g.phase = 'setup';
-  assert(keys().includes('every'));
+  assert(keys().includes('every') && keys().includes('flavor'));
   G.action(c, ann, { set: 'every', v: { by: 2 } });
   assert.equal(g.opt.every, 3);
   G.action(c, ann, { set: 'coffee', v: false });
-  assert.equal(g.opt.every, null);
-  assert(!keys().includes('every') && keys().includes('coffee'));
+  assert.deepEqual([g.opt.every, g.opt.flavor], [null, null]);
+  assert(!keys().includes('every') && !keys().includes('flavor') && keys().includes('coffee'));
   assert(!JSON.stringify(G.rulesNow(c)).includes('coffee'));
 }
 // ---- one tap for a base: wherever that is on many drawn sheets, everybody is there, on free paper and in one bunch, not in a line
@@ -403,7 +486,13 @@ for (const [n, opt] of [
       // Now and then in the middle of what others have placed, and after the coffee came.
       if (k % 6 === 0) {
         g.men = [];
-        g.coffee = k % 4 ? 0 : 85;
+        g.coffee.stains =
+          k % 4
+            ? []
+            : [
+                ['b', 85, 85, W - 85, H - 85],
+                ['c', 700, 60, 220, 2],
+              ];
       }
       g.size = 2 + (k % 4);
       const before = g.men.length,
@@ -417,7 +506,7 @@ for (const [n, opt] of [
       const walk = new Set(paper.around(mine[0].x, mine[0].y, i => free.in[i]));
       for (const m of mine) {
         const i = paper.cellAt(m.x, m.y);
-        assert(room[i] >= R && Math.min(m.x, m.y, W - m.x, H - m.y) >= g.coffee + R, 'in something: ' + where);
+        assert(room[i] >= R && !G._.isWet(g, m.x, m.y), 'in something: ' + where);
         assert(walk.has(i), 'behind a wall: ' + where);
         for (const q of g.men)
           assert(q === m || dist(q.x, q.y, m.x, m.y) >= 2 * R + 6, 'on top of each other: ' + where);

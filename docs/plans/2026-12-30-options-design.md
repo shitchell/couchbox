@@ -45,7 +45,7 @@ With seven people everybody has 2 pieces, and the phone shows that, greyed out, 
 
 ## The first game with it: Paper Army
 
-`coffee` is a switch, and `every` (how often more of it comes) a number with `when: 'options.coffee'`. Switch the coffee off and the question about it is gone, at once; switch it on, and it's there again with what was chosen. The number of pieces is a number too, and the whole map on phones a switch, so all of it takes less room than before.
+`coffee` is a switch. `flavor` (a choice) and `every` (how often more of it comes, a number) have `when: 'options.coffee'`. Switch the coffee off and the questions about it are gone, at once; switch it on, and they're there again with what was chosen. The number of pieces is a number too, and the whole map on phones a switch, so all of it takes less room than before.
 
 ## Decisions
 

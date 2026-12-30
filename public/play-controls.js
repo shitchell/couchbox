@@ -3,7 +3,8 @@ var stick = null;
 
 // One joystick for every game; each game sets how it feels in its phone view:
 // travel: pixels from the center to full speed
-// follow: the center trails behind the thumb, so turning around takes a flick instead of a trip back across the pad
+// follow: the center trails behind the thumb, so turning around takes a flick instead of a trip back across the pad. Without it, it stays
+// where the thumb came down until it's lifted. No game uses it now: people like a center that stays
 // full: any real push is full speed (otherwise a small push is slow)
 // dash, tall, hint: a dash button, a taller pad, and the words on it
 // Wherever the thumb lands is the center.

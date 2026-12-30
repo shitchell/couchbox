@@ -11,7 +11,7 @@
 // any of them can have:
 //   when          an expression: it's only there, and only counts, while that's true. Otherwise it's null. See docs/NOTES.md, Options
 //   refuse(c, v)  the reason why it can't be that right now, or null. It's still shown, and a tap on it says why
-// And a value: { label, when }: only offered while that's true.
+// And a value: { label, sub, when }: only offered while that's true.
 const say = require('./say');
 const isText = v => typeof v === 'string' || typeof v === 'number';
 // The key of a value. A number will do for a text that is one: whoever writes options.json can't know. A list won't, though ['en'] would
@@ -83,7 +83,7 @@ exports.names = names;
 const offered = (def, can) =>
   Object.entries(def.values)
     .filter(([v]) => !can || can(v))
-    .map(([v, x]) => ({ v, label: Object.hasOwn(x, 'label') ? x.label : x }));
+    .map(([v, x]) => (Object.hasOwn(x, 'label') ? { v, label: x.label, sub: x.sub } : { v, label: x }));
 exports.offered = offered;
 exports.TYPES = TYPES;
 exports.standard = def => TYPES[def.type].standard(def);

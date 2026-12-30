@@ -33,15 +33,15 @@ exports.of = (c, p, of, lang) => {
     rank = v => (top.includes(v) ? top.indexOf(v) : top.length),
     { compare } = new Intl.Collator(lang === 'tl' ? 'en' : lang, { numeric: true });
   return all
-    .map(({ v, label }) => {
+    .map(({ v, label, sub }) => {
       const name = say.render(lang, label),
         others = [...Object.keys(say.LANGUAGES).map(l => say.render(l, label)), ...(def.also ? def.also(v) : [])],
         also = [...new Set(others)].filter(x => x && x !== name),
-        note = likely.find(x => x.v === v && x.note);
+        note = (likely.find(x => x.v === v && x.note) || {}).note || sub;
       return {
         v,
         label: name,
-        ...(note && { note: note.note }),
+        ...(note && { note }),
         ...(top.includes(v) && { top: true }),
         ...(also.length && { also }),
       };
