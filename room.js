@@ -749,7 +749,7 @@ module.exports = function createRoom(options) {
     // A long list was opened on this phone: here's what's in it (games/lists.js).
     values(p, m, ws) {
       const list = parts.lists.of(ctx(), p, m.of, langOf(ws));
-      if (list) send(ws, { t: 'values', of: m.of, list });
+      if (list) send(ws, { t: 'values', of: m.of, lang: langOf(ws), list });
     },
     // The child lock went on or off on this phone (public/play-lock.js), so nobody waits for this player: see waitFor() in lib.js.
     little(p, m) {

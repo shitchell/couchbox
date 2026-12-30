@@ -82,6 +82,7 @@ function drawModal() {
         })
   );
   put(box, sheet);
+  fitSheet();
   if (focused >= 0 && box.querySelectorAll(CAN)[focused]) box.querySelectorAll(CAN)[focused].focus();
   return content;
 }

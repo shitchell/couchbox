@@ -1491,15 +1491,31 @@ html.typing #modal.long {
   z-index: 9;
   padding: calc(var(--phone-space-3) + env(safe-area-inset-top)) var(--phone-space-3) 0;
 }
-html.typing .sheet.long > :not(.finder):not(.rows):not(.unseen):not(.chosen) {
-  display: none;
+#modal.long.low {
+  padding-top: var(--phone-space-3);
+  padding-bottom: var(--phone-space-3);
 }
-html.typing .sheet.long {
+.low .sheet.long > h1,
+.low .sheet.long > h1 + p,
+.low .sheet.long > button {
+  display: none; /* its Done is next to the search */
+}
+.low .sheet.long {
   padding: var(--phone-space-2) var(--phone-space-4) 0;
-  border-radius: var(--phone-radius-panel) var(--phone-radius-panel) 0 0;
 }
-html.typing .enough {
+.low .sheet.long > .rows {
+  margin-bottom: 0;
+}
+.low .enough {
   display: block;
+}
+.sheet.long .extra button {
+  min-height: var(--phone-touch);
+  padding: var(--phone-space-3);
+  margin: 0 0 var(--phone-space-2);
+}
+html.typing .extra {
+  display: none;
 }
 /* - 3 rounds + */
 .stepper {

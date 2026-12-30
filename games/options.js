@@ -238,10 +238,12 @@ exports.choose = (c, scope, key, v) => {
 };
 // Forgets what was chosen in a section of Settings, or for one option of it, so that it's as usual again.
 exports.forget = (c, { section, id }) => {
+  // One that isn't there now goes along: it would be back, still changed, with what it belongs to. What the server hides stays.
   const { about } = decide(c),
-    these = Object.keys(known.room).filter(
-      key => about['room.' + key].shown && (key === id || sectionOf(known.room[key]) === section)
-    );
+    these = Object.keys(known.room).filter(key => {
+      const { there, shown } = about['room.' + key];
+      return (shown || !there) && (key === id || sectionOf(known.room[key]) === section);
+    });
   c.S.settings = Object.fromEntries(Object.entries(c.S.settings || {}).filter(([key]) => !these.includes(key)));
 };
 // What a phone gets to draw, of everything that's there to see. under: it's only there while another one is on, so it belongs to that.

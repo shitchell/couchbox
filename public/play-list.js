@@ -5,7 +5,8 @@
 
 var waiting = null; // the open list, to give its values to: {of, got(list)}
 function gotValues(msg) {
-  if (waiting && waiting.of === msg.of) waiting.got(msg.list);
+  // In another language it's the answer from before that changed: the next one is on its way.
+  if (waiting && waiting.of === msg.of && msg.lang === lang) waiting.got(msg.list);
 }
 // The long lists on this phone right now, wherever they are.
 function longOne(v, of) {
@@ -99,6 +100,7 @@ function openList(o, about, send) {
     net.send({ t: 'values', of: of });
   }
   function got(all) {
+    if (list) return; // asked twice, on a slow connection
     list = all;
     listLang = lang;
     fill();
@@ -211,14 +213,16 @@ function openList(o, about, send) {
 
   openModal(function (v) {
     var top = el('div', 'finder'),
-      extra = el('div'),
+      extra = el('div', 'extra'),
       wipe = btn('wipe', '\u00d7', function () {
         box.value = '';
         fill();
         box.focus();
       }),
       done = btn('ghost enough', T('Done'), function () {
-        box.blur(); // the keyboard goes, and the end of the sheet is back
+        if (typing) return box.blur(); // the keyboard goes, and there's room again
+        if (modalBack) goBack();
+        else closeModal();
       });
     now = longOne(v, of);
     if (!now || now.fixed) return null;
@@ -249,8 +253,9 @@ function openList(o, about, send) {
       title: typeof about.title === 'function' ? about.title() : now.label || about.title,
       note: now.label ? now.sub : null,
       kind: 'long',
-      buttons: [top, chosen, count, rows, extra],
+      buttons: [top, chosen, count, extra, rows],
       cancel: T('Done'),
+      keep: true, // where it's scrolled to
       // With a mouse there's a real keyboard, so start typing. On a phone it would cover what's likely.
       focus: window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches ? box : null,
       live: function (v) {
