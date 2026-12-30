@@ -137,6 +137,85 @@ function isDouble(b) {
   skips.tapped = now;
   return !!yes;
 }
+// The controls on a page (CONTROLS in play-forms.js), from top to bottom. One that isn't in here comes after these.
+var ORDER =
+  'art picks more cards map locate stick sling swipe tap silly paper poker input draw pictures options buttons'.split(
+    ' '
+  );
+function controlsIn(v) {
+  return ORDER.concat(
+    Object.keys(CONTROLS).filter(function (k) {
+      return ORDER.indexOf(k) < 0;
+    })
+  ).filter(function (k) {
+    return v[k] && CONTROLS[k];
+  });
+}
+CONTROLS.more = {
+  form: function (m, o) {
+    put(
+      m,
+      btn(
+        'ghost other more',
+        o.label,
+        function () {
+          follow(o);
+        },
+        o.sub
+      )
+    );
+  },
+  asks: never,
+};
+// The menu's games
+CONTROLS.cards = {
+  form: function (m, list) {
+    var c = el('div', 'cards');
+    list.forEach(function (g) {
+      var b = btn('gcard' + (g.on ? ' on' : ''), '', function () {
+        net.send({ t: 'vote', game: g.id });
+      });
+      b.style.background = g.color;
+      b.disabled = g.off;
+      b = put(
+        el('div', 'gcell'),
+        put(b, icon(g.id, g.icon), put(el('b', '', g.name), freshTag(g)), el('small', '', g.sub))
+      );
+      put(c, g.id === 'random' ? b : put(b, heartButton(g)));
+    });
+    put(m, c);
+  },
+  asks: never,
+};
+CONTROLS.options = {
+  form: function (m, list) {
+    list.forEach(function (o) {
+      var b = btn('opt', o.label, function () {
+        act({ pick: o.pick, q: o.q });
+      });
+      b.disabled = !!o.mine;
+      put(m, b);
+    });
+  },
+};
+CONTROLS.buttons = {
+  form: function (m, list) {
+    list.forEach(function (o) {
+      put(
+        m,
+        btn(
+          (o.quiet ? 'ghost' : '') + (o.send && o.send.t === 'act' ? '' : ' other'), // not the game's: gone with the child lock
+          o.label,
+          function () {
+            follow(o);
+          },
+          o.sub
+        )
+      );
+    });
+  },
+  asks: never,
+};
 function draw(v) {
   var m, c;
   me = v.me || {};
@@ -219,79 +298,8 @@ function draw(v) {
     put(m, c);
     strokes(c, v.drawing);
   }
-  if (v.art) artForm(m, v.art);
-  (v.picks || []).forEach(function (o) {
-    put(
-      m,
-      optionForm(
-        o,
-        function (value) {
-          act({ set: o.key, v: value });
-        },
-        v.title
-      )
-    );
-  });
-  if (v.picks && v.note) put(m, el('p', '', v.note));
-  if (v.more)
-    put(
-      m,
-      btn(
-        'ghost other more',
-        v.more.label,
-        function () {
-          follow(v.more);
-        },
-        v.more.sub
-      )
-    );
-  if (v.cards) {
-    c = el('div', 'cards');
-    v.cards.forEach(function (g) {
-      var b = btn('gcard' + (g.on ? ' on' : ''), '', function () {
-        net.send({ t: 'vote', game: g.id });
-      });
-      b.style.background = g.color;
-      b.disabled = g.off;
-      b = put(
-        el('div', 'gcell'),
-        put(b, icon(g.id, g.icon), put(el('b', '', g.name), freshTag(g)), el('small', '', g.sub))
-      );
-      put(c, g.id === 'random' ? b : put(b, heartButton(g)));
-    });
-    put(m, c);
-  }
-  if (v.map) mapForm(m, v.map);
-  if (v.locate) locateForm(m, v.locate);
-  if (v.stick) stickForm(m, v.stick);
-  if (v.sling) slingForm(m, v.sling);
-  if (v.swipe) swipeForm(m, v.swipe);
-  if (v.tap) tapForm(m, v.tap);
-  if (v.silly) sillyForm(m, v.me);
-  if (v.paper) paperForm(m, v.paper, v.sheet); // then showSheet() keeps it up to date
-  if (v.poker) pokerForm(m, v.poker);
-  if (v.input) textForm(m, v.input);
-  if (v.draw) drawForm(m, v.draw);
-  if (v.pictures) picturesForm(m, v.pictures);
-  (v.options || []).forEach(function (o) {
-    var b = btn('opt', o.label, function () {
-      act({ pick: o.pick, q: o.q });
-    });
-    b.disabled = !!o.mine;
-    put(m, b);
-  });
-  (v.buttons || []).forEach(function (o) {
-    put(
-      m,
-      btn(
-        (o.quiet ? 'ghost' : '') + (o.send && o.send.t === 'act' ? '' : ' other'), // not the game's: gone with the child lock
-        o.label,
-        function () {
-          follow(o);
-        },
-        o.sub
-      )
-    );
+  controlsIn(v).forEach(function (k) {
+    CONTROLS[k].form(m, v[k], v);
   });
   if (v.kick && v.kick.length) {
     c = el('div', 'kick', T('Remove someone:') + ' ');

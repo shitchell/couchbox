@@ -12,35 +12,12 @@ let n = 0; // makes every answer and choice different
 
 // What a bot does with each kind of screen.
 function botPlay(v, ws) {
-  const act = a => ws.say({ t: 'act', a });
-  if (v.stick && !ws.rolling)
-    ws.rolling = setInterval(() => {
-      const a = Math.random() * 2 * Math.PI;
-      ws.say({ t: 'j', x: Math.cos(a), y: Math.sin(a) });
-      ws.say({ t: 'j', d: 1 });
-    }, 200);
-  if (v.swipe && !ws.swiping)
-    ws.swiping = setInterval(() => {
-      const k = Math.floor(Math.random() * 4);
-      ws.say({ t: 'j', x: [1, 0, -1, 0][k], y: [0, 1, 0, -1][k] });
-    }, 200);
-  if (v.tap && !ws.tapping)
-    ws.tapping = setInterval(() => ws.view.tap && ws.say({ t: 'j', tap: 1, k: ws.view.tap.key, ms: 300 }), 300);
+  ws.hand = Object.assign(ws.hand || { send: ws.say }, { v });
+  randomly.moving(ws.hand, 4);
   const answer = () => {
-    if (v.paper) randomly({ v, name: 'Bot', send: ws.say });
-    if (v.input) act({ key: v.input.key, text: (n++ + WORDY).slice(0, 80) });
-    if (v.draw) act({ key: v.draw.key, drawing: [{ c: 1, p: [10, 10, 500, 900, 990, 20] }] });
-    if (v.map) act({ n: v.map.n, pin: [((n++ * 777) % 8000) - 4000, ((n * 1333) % 8000) - 4000] });
-    if (v.poker && v.poker.turn) act({ k: v.poker.turn.k, do: n++ % 6 ? 'call' : 'raise', to: v.poker.turn.min });
-    if (v.sling) {
-      const a = -Math.PI * Math.random();
-      act({ fire: 1, k: v.sling.k, weapon: v.sling.weapons[n++ % 5].id, x: Math.cos(a) * 0.7, y: Math.sin(a) * 0.7 });
-    }
-    if (v.options) {
-      const open = v.options.filter(o => !o.mine),
-        o = open[n++ % open.length];
-      act({ pick: o.pick, q: o.q });
-    }
+    const { input, ...rest } = v;
+    if (input) ws.say({ t: 'act', a: { key: input.key, text: (n++ + WORDY).slice(0, 80) } });
+    randomly.answers({ v: rest, send: ws.say });
   };
   setTimeout(answer, v.poker || v.paper ? 90 : 900); // these wait for each player in turn
 }
