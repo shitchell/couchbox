@@ -61,8 +61,17 @@ const UNREAD = new Set(
     ' '
   )
 );
-const fill = (lang, text, values = {}, typed) =>
-  text.replace(/\{(\w+)\}/g, (all, k) => (Object.hasOwn(values, k) ? render(lang, values[k], typed) : all));
+// A value that's a list is for a word that's in there more than once: the first gets the first, and so on.
+function fill(lang, text, values = {}, typed) {
+  const nth = {};
+  return text.replace(/\{(\w+)\}/g, (all, k) => {
+    if (!Object.hasOwn(values, k)) return all;
+    const v = values[k];
+    if (!Array.isArray(v)) return render(lang, v, typed);
+    nth[k] = (nth[k] ?? -1) + 1;
+    return render(lang, v[nth[k]] ?? v.at(-1), typed);
+  });
+}
 function fromPool(lang, { $from: from, item, text }) {
   const { items, texts } = POOLS[from],
     theirs = lang !== 'en' && own(words[lang].pools[from], item),

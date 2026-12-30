@@ -193,10 +193,201 @@ for (const n of [2, 3, 4, 5, 6, 9])
   items.delete(item.q);
   tl.pools = real;
 }
+// ---- two, three or four answers: on both screens, with points for how hard it is to guess, and bots that can answer
+for (const [many, right] of [
+  [2, 500],
+  [3, 750],
+  [4, 1000],
+]) {
+  const item = {
+      cat: 'Food',
+      q: '{P} and pineapple on pizza',
+      opts: ['Yes', 'No', 'Only the pineapple', 'On rice'].slice(0, many),
+    },
+    w = fakeGame({ players: ['a', 'b', 'c', 'd'], game: 'mindreader', S: { used: {} } }),
+    { all: ps, c } = w,
+    bot = require('../bots/brains/mindreader');
+  say.POOLS.mindreader.items.set(item.q, item);
+  Object.assign(c.g, { phase: 'ask', n: 1, order: ['a', 'b'], about: 'a', cat: 'Food', item: item.q, q: item.q, opts: item.opts, raw: true, votes: {}, gain: {} }); // prettier-ignore
+  assert.equal(english(G.tv(c)).options.length, many);
+  for (const p of ps) {
+    const v = english(G.phone(c, p));
+    assert.equal(v.options.length, many);
+    for (let i = 0; i < 20; i++) assert(bot.answer({ v, me: p, skill: 0.6 }).a.pick < many);
+  }
+  G.action(c, ps[3], { q: 1, pick: many });
+  assert(!('d' in c.g.votes), 'an answer that isn’t there');
+  [1, 1, 1, 0].forEach((pick, i) => G.action(c, ps[i], { q: 1, pick }));
+  w.now += 1e6;
+  G.tick(c);
+  assert.deepEqual(
+    ps.map(p => p.score),
+    [right, right, right, 0],
+    many + ' answers'
+  );
+  const { note, options } = english(G.tv(c));
+  assert(options[1].truth && options.length === many);
+  assert(note.includes('+' + right.toLocaleString('en-US')), note);
+  say.POOLS.mindreader.items.delete(item.q);
+}
+// ---- people as answers: {P}, {O} and {A}. See games/cast.js
+{
+  const cast = require('../games/cast'),
+    room = (players, S = {}) => fakeGame({ players, game: 'mindreader', S: { used: {}, ...S } }),
+    drawn = (c, q, opts, about = c.players[0]) => cast.draw(c, q, opts, about),
+    ids = got => got.answers.map(a => Object.values(a.people).flat().map(p => p.id).join()); // prettier-ignore
+  const O = ['{O}', '{O}', '{O}', '{O}'];
+  // As many as there are, each once, and never the one it's about
+  for (const [names, n] of [
+    ['a b c d e f', 4],
+    ['a b c d', 3],
+    ['a b c', 2],
+  ]) {
+    const { c } = room(names.split(' '));
+    for (let i = 0; i < 50; i++) {
+      const got = ids(drawn(c, 'Not after {P}', O));
+      assert(got.length === n && new Set(got).size === n && !got.includes('a'), got.join());
+    }
+  }
+  const two = room(['a', 'b']).c,
+    [ann] = two.players;
+  assert(!cast.works(two, 'Not after {P}', O, ann), 'one answer is none');
+  assert(cast.works(two, 'Not after {P}', ['{O}', '{O}', 'Nobody'], ann));
+  assert.deepEqual(
+    drawn(two, 'Not after {P}', ['{O}', '{O}', 'Nobody']).answers.map(a => a.text),
+    ['{O}', 'Nobody'],
+    'what can’t be filled falls away'
+  );
+  assert(!cast.works(two, '{P}, {O} and {O}', ['Yes', 'No'], ann), 'nobody for the question');
+  assert(!cast.works(two, '{P} and {X}', ['Yes', 'No'], ann) && !cast.works(two, '{P}', ['{name}', 'Yes', 'No'], ann));
+  assert(!cast.draw(two, '{P} and {o}', ['Yes', 'No'], ann));
+  // {A} is the one it's about too, but not when they're in the question already
+  const has = (q, opts) => {
+    let n = 0;
+    for (let i = 0; i < 60; i++) n += ids(drawn(room(['a', 'b', 'c', 'd', 'e']).c, q, opts)).includes('a');
+    return n;
+  };
+  assert(has('Who snores?', ['{A}', '{A}']) > 5 && has('Who does {P} call?', ['{A}', '{A}']) === 0);
+  assert(has('Who snores?', ['{O}', '{O}']) === 0 && has('Who snores?', ['{A}', '{A}', '{P} never']) === 0);
+  // Whoever sits out or only watches is in the pot. A phone that's gone isn't
+  const w = room(['a', 'b', 'c', 'd']);
+  w.g.ids = ['a', 'b'];
+  w.all[1].sit = true;
+  w.away.add('d');
+  assert.deepEqual(ids(drawn(w.c, '{P}', O)).sort(), ['b', 'c']);
+  // The same number is the same person, and nobody else gets them
+  for (let i = 0; i < 40; i++) {
+    const { asked, answers } = drawn(room(['a', 'b', 'c', 'd']).c, '{P} and {O1}', ['Only {O1}', '{O}', '{O}', 'Yes']),
+      o1 = asked.O1[0].id;
+    assert(answers[0].people.O1[0].id === o1 && answers[1].people.O[0].id !== o1 && answers.length === 4);
+  }
+  // Two in one text, by their names now, and by the old one when somebody has left
+  const v = room(['a', 'b', 'c']);
+  const { asked } = drawn(v.c, '{P}, {O} or {O}?', ['Yes', 'No']);
+  v.all.find(p => p.id === 'b').name = 'Bea';
+  v.all.splice(2, 1);
+  const names = cast.names(v.c, asked);
+  assert.deepEqual(names.O.slice().sort(), ['Bea', 'c']);
+  assert.equal(say.render('en', say('{P}, {O} or {O}?', { P: 'Ann', ...names })), 'Ann, ' + names.O.join(' or ') + '?');
+  assert(cast.same('{P} {O} {O}', '{O} {P} {P} {O}') && !cast.same('{O} {O}', '{O}') && !cast.same('{O}', '{A}'));
+
+  // Over an evening everybody is in it about equally often, also with people who come later
+  const S = {},
+    many = room(['a', 'b', 'c', 'd', 'e', 'f', 'g'], S),
+    times = {};
+  const evening = (c, n) => {
+    for (let i = 0; i < n; i++)
+      for (const id of ids(drawn(c, 'Not after {P}', O, c.players[i % c.players.length])))
+        times[id] = (times[id] || 0) + 1;
+  };
+  evening(many.c, 70);
+  let all = Object.values(times);
+  assert(all.length === 7 && Math.max(...all) - Math.min(...all) <= 2, JSON.stringify(times));
+  many.all.push({ ...many.all[0], id: 'new', name: 'New' });
+  many.g.ids.push('new');
+  for (const id in times) delete times[id];
+  evening(many.c, 80);
+  all = Object.values(times);
+  assert(all.length === 8 && Math.max(...all) - Math.min(...all) <= 3, 'somebody new: ' + JSON.stringify(times));
+
+  // In the game: the same names on every screen, with their icons, in every language
+  const item = {
+      cat: 'Habits & Quirks',
+      q: 'Behind whom would {P} not queue?',
+      opts: ['{O}', '{O}', 'Nobody, {P} runs'],
+    },
+    theirs = { q: 'Kanino ayaw pumila ni {P}?', opts: ['{O}', '{O}', 'Wala, tatakbo si {P}'] },
+    { tl } = say.words,
+    real = tl.pools;
+  QS.push(item);
+  say.POOLS.mindreader.items.set(item.q, item);
+  tl.pools = { ...real, mindreader: { [item.q]: theirs } };
+  const r = room(['Ann', 'Bob', 'Cy', 'Di']),
+    { c, g } = r;
+  G.start(c);
+  g.opt = { cats: ['Habits & Quirks'] };
+  g.phase = 'intro';
+  g.asked = QS.filter(x => x !== item).map(x => require('../seen').itemId(x.q));
+  r.now += 1e6;
+  G.tick(c);
+  assert.equal(g.q, item.q);
+  JSON.parse(JSON.stringify(r.S)); // it's kept in a file
+  const labels = v => v.options.map(o => o.label || o.text),
+    screens = lang => [G.tv(c), ...c.players.map(p => G.phone(c, p))].map(v => say.render(lang, v)),
+    english = screens('en').map(labels);
+  assert(
+    english.every(l => l.join() === english[0].join() && !/[{}]/.test(l.join())),
+    english.join(' / ')
+  );
+  assert(screens('en')[0].options.filter(o => o.who).length === 2);
+  assert.deepEqual(
+    screens('tl').map(labels)[1],
+    english[0].map(t => (/^Nobody/.test(t) ? 'Wala, tatakbo si ' + r.all.find(p => p.id === g.about).name : t))
+  );
+  // Somebody who's an answer leaves in the middle
+  const gone = Object.values(g.opts.find(o => cast.isPerson(o.text)).people)[0][0].id;
+  r.all.splice(
+    r.all.findIndex(p => p.id === gone),
+    1
+  );
+  assert.deepEqual(labels(screens('en')[0]), english[0]);
+  c.players.forEach(p => G.action(c, p, { q: g.n, pick: 1 }));
+  r.now += 1e6;
+  G.tick(c);
+  assert.equal(g.phase, 'reveal');
+  assert.deepEqual(labels(screens('en')[0]), english[0]);
+  // With nobody else it's not asked, whatever else was asked already
+  const alone = room(['Ann', 'Bob']);
+  G.start(alone.c);
+  Object.assign(alone.g, { opt: g.opt, phase: 'intro', asked: g.asked.filter(x => x !== require('../seen').itemId(item.q)) }); // prettier-ignore
+  item.opts = ['{O}', '{O}'];
+  alone.now += 1e6;
+  G.tick(alone.c);
+  assert(alone.g.phase === 'ask' && alone.g.q !== item.q);
+  QS.pop();
+  say.POOLS.mindreader.items.delete(item.q);
+  tl.pools = real;
+}
+// Comeback has them too, besides its own {P}: somebody who isn't writing, or Santa
+{
+  const PROMPTS = require('../games/comeback-prompts'),
+    all = PROMPTS.splice(0),
+    text = 'What {O} whispered to {P}',
+    { c, g } = fakeGame({ players: ['Ann', 'Bob', 'Cy', 'Di'], game: 'comeback', S: { used: {} } });
+  PROMPTS.push(text);
+  g.round = 1;
+  c.now = 1e6;
+  games.comeback.start(c);
+  games.comeback.tick(c);
+  assert.equal(g.phase, 'write');
+  for (const p of c.players) assert.match(english(games.comeback.phone(c, p)).title, /^What (Ann|Bob|Cy|Di) whispered to (Ann|Bob|Cy|Di)$/); // prettier-ignore
+  for (const m of g.matches) assert(m.people.O[0].name !== m.who);
+  PROMPTS.splice(0, 1, ...all);
+}
 const n = {};
 QS.forEach(q => {
   n[q.cat] = (n[q.cat] || 0) + 1;
-  assert(q.q && q.opts.length === 4, q.q);
+  assert(q.q && q.opts.length >= 2 && q.opts.length <= 4, q.q);
 });
 console.log(QS.length, JSON.stringify(n));
 assert(Object.values(n).every(x => x >= 9));

@@ -19,7 +19,8 @@ const {
 const say = require('./say'),
   setup = require('./setup'),
   { categories } = require('./pools'),
-  { fromTopics } = require('./items');
+  { fromTopics } = require('./items'),
+  cast = require('./cast');
 const QS = require('./mindreader-questions'),
   CATS = categories(QS, x => x.q),
   before = setup('mindreader', {
@@ -41,7 +42,7 @@ exports.rules = [
   { text: say('Everybody else: read their mind!'), pic: 'brain' },
 ];
 exports.scoring = [
-  { n: '+1000', what: say('guessing right') },
+  { n: '+1000', what: say('guessing right. Less with fewer answers') },
   { n: '+500', what: say('it’s about you: for each right guess') },
 ];
 exports.thumb = 'pick';
@@ -71,6 +72,9 @@ exports.start = c => {
   before.open(c);
 };
 const subject = c => c.byId(c.g.about);
+// Guessing blindly is right half the time with two answers and a quarter of it with four. So a right guess is worth 500, 750 or 1000, and
+// on average a blind one earns the same whatever comes. Half of it goes to the one it's about.
+const worth = g => 250 * g.opts.length;
 // Who the next question is about, if there is one. People who left are skipped.
 const skipped = (c, id) => c.byId(id).sit || excused(c, c.byId(id)); // or it's a small child, who can't read it
 const next = c => c.g.order.slice(c.g.n).find(id => !skipped(c, id));
@@ -84,11 +88,14 @@ function round(c) {
 }
 function ask(c) {
   const g = c.g,
-    q = fromTopics(c, QS, g.opt ? g.opt.cats : CATS.map(x => x.cat), x => x.q); // a game begun by older code has no opt
+    can = QS.filter(x => cast.works(c, x.q, x.opts, subject(c))),
+    q = fromTopics(c, can, g.opt ? g.opt.cats : CATS.map(x => x.cat), x => x.q); // a game begun by older code has no opt
   g.cat = q.cat;
   g.item = q.q;
   g.q = q.q;
-  g.opts = shuffle(q.opts);
+  const { asked, answers } = cast.draw(c, q.q, q.opts, subject(c));
+  g.people = asked;
+  g.opts = shuffle(answers); // {text, people}. Older code kept only the texts
   g.raw = true; // {P} is still in them
   g.votes = {};
   g.gain = {};
@@ -116,8 +123,8 @@ exports.tick = c => {
     if (g.truth !== null)
       for (const p of c.players)
         if (p.id !== g.about && g.votes[p.id] === g.truth) {
-          add(p.id, 1000);
-          add(g.about, 500);
+          add(p.id, worth(g));
+          add(g.about, worth(g) / 2);
         }
     breathe(c, 'reveal', 9, !next(c));
   } else if (g.phase === 'reveal' && late(c)) {
@@ -135,7 +142,16 @@ exports.round = c => {
 // The subject can't bet on their own question: their answer decides who's right.
 exports.mayBet = (c, p) => p.id !== (over(c) ? next(c) : c.g.about);
 // In a round begun by older code the name is filled in already, so it can't be found in the pool: it stays in English, whole.
-const shown = (c, text) => (c.g.raw ? say.from('mindreader', c.g.item, text, { P: subject(c).name }) : text);
+const shown = (c, text, people) =>
+  c.g.raw ? say.from('mindreader', c.g.item, text, { P: subject(c).name, ...cast.names(c, people) }) : text;
+// An answer for a screen, with whose icon it has if it's somebody
+function answer(c, o) {
+  const { text, people } = typeof o === 'string' ? { text: o } : o;
+  return {
+    text: shown(c, text, people),
+    ...(cast.isPerson(text) && { who: cast.first(c, people) || who(subject(c)) }),
+  };
+}
 exports.showing = c => (['ask', 'reveal'].includes(c.g.phase) ? [c.g.item] : []);
 exports.tv = c => {
   const g = c.g;
@@ -155,10 +171,10 @@ exports.tv = c => {
   if (g.phase === 'choose') return { kicker: k, title: say('Get ready…') };
   return {
     kicker: say.join('  ·  ', k, say.category(g.cat)),
-    title: shown(c, g.q),
+    title: shown(c, g.q, g.people),
     reveal: rev,
     options: g.opts.map((t, i) => ({
-      text: shown(c, t),
+      ...answer(c, t),
       ...(rev
         ? {
             truth: i === g.truth,
@@ -172,7 +188,11 @@ exports.tv = c => {
       : g.truth === null
         ? say('{name} never answered, so no points!', { name: s.name })
         : right
-          ? say.join('  ·  ', say('Guessed right: +1000'), say.join(': ', s.name, '+' + num(right * 500)))
+          ? say.join(
+              '  ·  ',
+              say('Guessed right: +{n}', { n: num(worth(g)) }),
+              say.join(': ', s.name, '+' + num((right * worth(g)) / 2))
+            )
           : say('Nobody guessed it!'),
     chips: rev ? null : chips(c, c.players, p => p.id in g.votes),
   };
@@ -204,9 +224,12 @@ exports.phone = (c, p) => {
       note: say(me ? 'Poker face! Let’s see who knows you.' : 'Waiting for everyone else…'),
     };
   return {
-    title: shown(c, g.q),
+    title: shown(c, g.q, g.people),
     note: me ? say('⭐ This one’s about YOU. Be honest!') : say('Guess what {name} will pick', { name: s.name }),
-    options: g.opts.map((t, i) => ({ label: shown(c, t), pick: i, q: g.n })),
+    options: g.opts.map((t, i) => {
+      const { text: label, ...more } = answer(c, t);
+      return { label, ...more, pick: i, q: g.n };
+    }),
   };
 };
 // A newcomer gets a question of their own at the end.

@@ -170,6 +170,7 @@ function options(v) {
   var box = el('div', 'opts');
   v.options.forEach(function (o) {
     var e = el('div', 'opt' + (o.truth ? ' truth' : ''), o.text);
+    if (o.who) e.insertBefore(face(o.who), e.firstChild); // the answer is somebody here
     if (o.by) put(e, el('span', 'by', o.by));
     if (o.voters && o.voters.length) {
       var vs = el('div');

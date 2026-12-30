@@ -249,6 +249,7 @@ CONTROLS.options = {
         }),
         pic = pictureOf(o);
       if (pic) b.insertBefore(pic, b.firstChild);
+      if (o.who) b.insertBefore(face(o.who), b.firstChild); // the answer is somebody here
       b.disabled = !!o.mine;
       if (o.dim) b.className += ' dim';
       if (o.flash) flashOn(b, o.flash);

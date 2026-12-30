@@ -123,7 +123,7 @@ module.exports = {
   'You were the odd one out!': '原来你就是卧底！',
   'Found the odd one: +500': '抓到卧底：+500',
   '{name} fooled {n}: +{points}': '{name}骗到了 {n} 个人：+{points}',
-  'Guessed right: +1000': '猜对了：+1000',
+  'Guessed right: +{n}': '猜对了：+{n}',
   'Nobody guessed it!': '没人猜中！',
   'Vote is in!': '投票成功！',
 
@@ -596,7 +596,7 @@ module.exports = {
   'Every question is about one of you': '每个问题都关于你们中的一个',
   'That person secretly picks their honest answer': 'TA 悄悄选出真心答案',
   'Everybody else: read their mind!': '其他人：读懂 TA 的心！',
-  'guessing right': '猜对',
+  'guessing right. Less with fewer answers': '猜对；选项越少，分越少',
   'it’s about you: for each right guess': '问的是你：每个猜对的人',
   'Everybody gets the same question… except one of you': '大家的问题都一样……除了一个人',
   'And the odd one out isn’t told!': '而且那个人自己不知道！',

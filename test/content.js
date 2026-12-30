@@ -7,7 +7,7 @@ const css = require('../css'),
   { games } = require('../games'),
   { DEFAULTS } = require('../games/every-game'),
   { norm } = require('../games/lib'),
-  { POOLS, choices, misfit, questions } = require('../games/pools'),
+  { POOLS, choices, misfit, questions, strayed } = require('../games/pools'),
   { gamesIn } = require('../loader'),
   brains = require('../bots/brains');
 const publicFiles = fs.readdirSync(path.join(ROOT, 'public'));
@@ -103,7 +103,7 @@ for (const q of require('../games/trivia-questions'))
   assert(q.wrong.length === 3 && new Set([q.a, ...q.wrong]).size === 4, q.q);
 for (const x of require('../games/oddone-questions')) assert(x.length === 2 && x[0] !== x[1], x);
 for (const q of require('../games/mindreader-questions'))
-  assert(q.q.includes('{P}') && q.opts.length === 4 && new Set(q.opts).size === 4, q.q);
+  assert(/\{[PA]\}/.test(q.q + q.opts.join()) && q.opts.length <= 4, q.q);
 // The scripts of a page share their names. If two have the same one, the later wins, and the other quietly does something else.
 for (const page of ['tv.html', 'play.html']) {
   const owner = {},
@@ -144,8 +144,7 @@ for (const page of ['tv.html', 'play.html']) {
 // No question twice, in any language, and enough in each category that a few evenings in a row don't repeat them.
 const labels = require('../games/labels'),
   LANGS = fs.readdirSync(path.join(ROOT, 'games/lang')).filter(l => /^[a-z]{2}$/.test(l));
-const blanks = s => (s.match(/____/g) || []).length,
-  names = s => (s.match(/\{\w+\}/g) || []).join();
+const blanks = s => (s.match(/____/g) || []).length;
 const local = (where, country) => !where.length || where.includes(country),
   spoken = ({ only, not }, lang) => (!only.length || only.includes(lang)) && !not.includes(lang);
 assert.deepEqual(labels.wrong, [], 'labels nobody can read');
@@ -182,12 +181,9 @@ for (const [name, { file: pool, key }] of Object.entries(POOLS)) {
       assert(texts(mine).length === texts(x).length && options(mine).length === options(x).length, lang + ': ' + q);
       texts(x).forEach((t, i) => {
         assert(blanks(t) === blanks(texts(mine)[i]), 'A blank got lost in ' + lang + ': ' + q);
-        assert(
-          names(t).includes('{P}') === names(texts(mine)[i]).includes('{P}'),
-          '{P} got lost in ' + lang + ': ' + q
-        );
+        assert(t.includes('{P}') === texts(mine)[i].includes('{P}'), '{P} got lost in ' + lang + ': ' + q);
       });
-      for (const t of [...texts(mine), ...options(mine)]) assert(/^(\{P\},?)*$/.test(names(t)), 'What is this? ' + t);
+      assert.equal(strayed(name, x, mine), null, lang + ': ' + q);
       fits(mine, q);
       // One phone can show the truth in one language while another shows a decoy in the other.
       if (x.decoys) {
