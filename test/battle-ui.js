@@ -584,11 +584,11 @@ browserTest(
         tv.evaluate(() => {
           const a = $('kicker').getBoundingClientRect(),
             b = $('timer').getBoundingClientRect();
-          return { right: a.right, clock: b.left, high: a.height, all: innerWidth };
+          return { top: a.top, right: a.right, clock: b.left, high: a.height };
         });
       const r = await room();
       await shot(tv, 'battle-coffee-when');
-      assert(r.right < r.clock && r.high < 60, JSON.stringify(r));
+      assert(r.top >= 0 && r.right < r.clock && r.high < 60, JSON.stringify(r));
 
       // On the phone: who watches reads the same. Whose turn it is hears that their pieces are where it goes.
       const WARN = 'Coffee is coming to your pieces: move them!';
