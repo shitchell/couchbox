@@ -100,6 +100,7 @@ const jobs = [
           'maze-stick',
           'swipe',
           'tap',
+          'timing',
           'redraw',
           'lost-tap',
           'sling',

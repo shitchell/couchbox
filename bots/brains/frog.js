@@ -7,8 +7,8 @@ module.exports = {
     const { key } = b.v.tap,
       m = b.mem,
       now = clock(b),
-      go = / go /.test(key),
       big = (b.board.v && b.board.v.big) || {},
+      go = / go$/.test(key) || big.picture === 'frog', // without a TV the button says so
       what = key + big.picture;
     if (m.what !== what) {
       m.what = what;

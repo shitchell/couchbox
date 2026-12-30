@@ -133,20 +133,31 @@ function connect(hello, onmsg) {
     ver = null,
     api = {},
     offset = 0,
-    view = null;
+    view = null,
+    clock = serverClock(function (o) {
+      if (ws && ws.readyState === 1) ws.send(JSON.stringify(o));
+    });
   function open() {
     last = Date.now();
     ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host);
     var mine = ws;
     ws.onopen = function () {
       hello(api.send);
+      clock.start();
     };
     ws.onmessage = function (e) {
       if (mine !== ws) return;
       last = Date.now();
       $('over').style.display = 'none';
       var m = JSON.parse(e.data);
-      if (m.t === 'hb') return;
+      if (m.t === 'hb') {
+        clock.ask(); // this phone's wifi has just woken up, so the answer comes quickly
+        return;
+      }
+      if (m.t === 'clock') {
+        clock.heard(m);
+        return;
+      }
       if (m.t === 'view') {
         if (ver !== null && m.ver !== ver) {
           location.reload();
@@ -181,6 +192,7 @@ function connect(hello, onmsg) {
     lost();
     return false;
   };
+  api.clock = clock.now; // the server's time in ms, or null: see clock.js
   // Seconds, 'II' when paused, or null for nothing to show: no clock, or one we hide because there's nothing to do (a breather).
   api.left = function () {
     if (!view || !view.deadline) return null;
@@ -201,6 +213,10 @@ function connect(hello, onmsg) {
   }
   setInterval(check, 2000);
   document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) {
+      clock.forget(); // it may have stood still
+      clock.start();
+    }
     if (!document.hidden && (!ws || ws.readyState > 1)) {
       last = 0;
       check();
@@ -388,6 +404,12 @@ function paintFace(x, who, X, Y, size, wait) {
   }
   if (img.complete && img.width) draw();
   else if (wait) img.addEventListener('load', draw);
+}
+// Has every icon loaded that was asked for?
+function facesLoaded() {
+  return Object.keys(faceImages).every(function (k) {
+    return faceImages[k].complete;
+  });
 }
 // Calls fn once that player's icon can be drawn, if it can't yet. For pictures that aren't drawn all the time.
 function whenFace(who, fn) {

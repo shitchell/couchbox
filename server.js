@@ -254,6 +254,13 @@ const SECS = 5,
     maxPayload: 400000,
     verifyClient: ({ origin, req }, answer) => answer(net.isOurs(origin, req.headers.host, CONFIG.url), 403),
   });
+// The answer also says how long it takes there and back (ws.delay).
+function ping(ws) {
+  const word = randomBytes(6).toString('hex');
+  ws.pings = [...ws.pings.slice(-3), word];
+  ws.pinged = performance.now();
+  ws.ping(word);
+}
 wss.on('connection', (ws, req) => {
   ws.on('error', () => {}); // before anything else: without this, one bad message stops the server
   ws.net = net.network(net.clientIp(req, CONFIG.trustProxy));
@@ -273,6 +280,7 @@ wss.on('connection', (ws, req) => {
     if (ws.pings.includes(word.toString())) ws.missed = 0;
     if (ws.pings.at(-1) === word.toString()) ws.delay = performance.now() - ws.pinged;
   });
+  ping(ws);
   ws.on('close', () => rooms.disconnect(ws));
   ws.on('message', data => {
     if (ws.readyState !== 1) return; // what was still coming in when we let them go
@@ -290,6 +298,9 @@ wss.on('connection', (ws, req) => {
     }
     if (!(m && m.t === 'j') && ++others > MAX_OTHERS) return ws.terminate();
     if (!m || typeof m.t !== 'string') return;
+    // A screen wants to know our time (public/clock.js). At once, or it's no use.
+    if (m.t === 'clock')
+      return Number.isFinite(m.at) ? tell(ws, JSON.stringify({ t: 'clock', at: m.at, now: Date.now() })) : undefined;
     try {
       rooms.message(ws, m);
     } catch (e) {
@@ -305,10 +316,7 @@ setInterval(() => {
       continue;
     }
     ws.missed++;
-    const word = randomBytes(6).toString('hex');
-    ws.pings = [...ws.pings.slice(-3), word];
-    ws.pinged = performance.now();
-    ws.ping(word);
+    ping(ws);
     tell(ws, '{"t":"hb"}');
   }
 }, 4000);

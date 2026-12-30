@@ -11,6 +11,7 @@ What's next: [TODO.md](TODO.md). What words mean: [GLOSSARY.md](GLOSSARY.md). Wh
 | `room.js` | One room: players, screens, saving, and everything phones can ask for |
 | `games/*.js` | One file per game. `lib.js`, `setup.js` and `cards.js` are shared helpers |
 | `games/poker.js`, `blackjack.js`, `table.js` | Points Poker: the poker kinds, blackjack, and the chips they share |
+| `games/quick.js`, `public/clock.js` | Who pressed first, whatever their connection (see Who was quickest) |
 | `games/items.js` | Which question comes next: never twice in a game, and rarely one that people here have seen |
 | `games/say.js`, `games/lang/` | Putting every text in the reader's language, and the translations |
 | `games/people.js`, `labels.js` | Where players are from and what they read, and which questions that rules out |
@@ -298,6 +299,19 @@ to have screens start over. `node test/battle-bench.js` shows how often people h
 For options before a game (speed, edges, theme), use `games/setup.js`, for the screens around them too: see [Options](#options). `snake.js` is the shortest example, and
 `mindreader.js` has a list where any number can be on. Power-ups and sabotage are lists in `games/shop.js`.
 Anything moving on the TV that needs a drawing of its own gets a `public/tv-*.js`, which adds itself to `PAINTERS` (described at the top of `tv-arena.js`).
+
+### Who was quickest
+
+People watch the TV, and messages take 20 ms to one screen and 300 to another. So every page works out what time it is on the server (`net.clock()`, in `public/clock.js`: it asks five times when it connects and then every 4 seconds, and the quickest
+way there and back count). The TV says when something was really on the screen (`{t: 'shown'}`, for a view with a `mark`), phones say when the big button was pressed (`at`), and `games/quick.js` compares the two. "Too early!" goes by that too, not by
+what a phone had heard. Good to know:
+
+- Phones aren't told that it's there. Only without a TV do they show it, and measure from there. The TV on top of a phone doesn't count as one.
+- A press waits for the TV's word, 2 seconds at most. After that it counts from when the server sent it, the same for everybody. With several TVs the first one counts.
+- What a screen says is believed as far as it can be true (`believed` in `lib.js`): not in the future, and not much longer ago than that phone's messages take.
+- What a TV does after its page is done with it (the panel's own delay, often 20 to 100 ms) can't be seen from here. It's in everybody's time alike.
+
+`node test/timing.js` measures it, with made-up delays and a slow TV.
 
 ### Pictures, sounds and moving parts to reuse
 

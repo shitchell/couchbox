@@ -4,9 +4,12 @@ const say = require('./say'),
 // Starts a phase with a countdown: time somebody has to use.
 exports.enter = (c, phase, secs) => {
   c.g.phase = phase;
+  c.g.part = (c.g.part || 0) + 1; // so Skip ahead can say what it's about
   c.g.deadline = c.now + (secs * 1000) / c.speed;
   c.g.breather = c.g.ending = c.g.noClock = false;
 };
+// What Skip ahead would skip now: different for each part of each game. The button says it, so a second tap doesn't skip the next part too.
+exports.skipping = ({ g }) => g.uid + '.' + (g.part || 0);
 // The same, but no screen shows the clock, or even gets it: for when nobody may know when it ends.
 exports.secretly = (c, phase, secs) => {
   exports.enter(c, phase, secs);
@@ -114,6 +117,12 @@ exports.reaction = (c, p, m, since) => {
     delay = c.delay ? c.delay(p) : 0,
     said = Number.isFinite(m.ms) ? m.ms : most - delay;
   return Math.round(Math.max(0, most - delay - SLACK, Math.min(most, said)));
+};
+// When somebody pressed, by what their phone says (at, on our clock: public/clock.js), as far as that can be true. Without it: halfway its
+// way here.
+exports.believed = (c, p, at) => {
+  const delay = c.delay ? c.delay(p) : 0;
+  return Math.min(c.now, Number.isFinite(at) ? Math.max(at, c.now - delay - SLACK) : c.now - delay / 2);
 };
 // A phone with the child lock on (p.little) is never what everybody waits for, unless there's nobody else. Whoever holds it may not be
 // able to read. These are the ones to wait for, or to give something to do that needs reading.

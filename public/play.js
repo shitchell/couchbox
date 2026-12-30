@@ -124,6 +124,13 @@ function mainPart(v) {
       })
   );
 }
+// Skip ahead: a double tap skips once. What the second tap would skip has only just come, so nobody has seen that yet. (Each button says
+// what it skips, so one that's still on its way when that ends does nothing.)
+var UNSEEN = 350, // ms
+  skips = { of: null, since: 0 };
+function justCame(b) {
+  return b.send && b.send.t === 'skip' && Date.now() - skips.since < UNSEEN;
+}
 function draw(v) {
   var m, c;
   me = v.me || {};
@@ -144,7 +151,9 @@ function draw(v) {
   $('horn').style.display = v.me && v.horn ? 'block' : 'none';
   c = clear($('ctl'));
   (v.ctl || []).forEach(function (b) {
+    if (b.send && b.send.t === 'skip' && b.send.of !== skips.of) skips = { of: b.send.of, since: Date.now() };
     var e = btn('', b.label, function () {
+      if (justCame(b)) return;
       if (b.confirm) confirmFirst(b);
       else follow(b);
     });

@@ -64,9 +64,21 @@ function paperForm(m, z, first) {
   // One line, whatever it says: its place is kept, so the paper doesn't jump. Two long names get smaller letters.
   function fitLine() {
     var size;
-    line.style.fontSize = '';
+    line.style.fontSize = line.style.marginBottom = row.style.marginTop = '';
     for (size = parseFloat(getComputedStyle(line).fontSize); size > 11 && line.scrollWidth > line.clientWidth; size--)
       line.style.fontSize = size + 'px';
+    // The names of everybody in a tie: more lines. That takes the space around it, and then the room of the buttons, which aren't there
+    // at the end, so the page stays as high as it was.
+    if (line.scrollWidth <= line.clientWidth) return;
+    line.style.fontSize = '';
+    var high = line.offsetHeight,
+      more;
+    line.className += ' names';
+    line.style.fontSize = '13px';
+    more = line.offsetHeight - high;
+    size = Math.min(more, 6);
+    line.style.marginBottom = 8 - size + 'px'; // of --phone-space-3
+    row.style.marginTop = size - more + 'px';
   }
   function heard(what) {
     if (what === 'poof' && navigator.vibrate) navigator.vibrate(60);

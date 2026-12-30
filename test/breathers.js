@@ -184,6 +184,29 @@ assert(
   assert(last().breather && last().paused);
 }
 {
+  // Skip ahead says what it skips, so the second of two quick taps doesn't skip what comes next. An older page doesn't say.
+  const r = open('ZZZV'),
+    ann = r.join('Ann'),
+    skip = () => ann.view.ctl.find(b => b.send.t === 'skip').send;
+  r.join('Bob');
+  ann.say({ t: 'start', game: 'fib' });
+  const seen = [];
+  for (const next of ['lie', 'vote', 'reveal', 'scores', 'lie']) {
+    const send = skip();
+    assert(!seen.includes(send.of), 'it’s another one each time');
+    seen.push(send.of);
+    ann.say(send);
+    r.wait();
+    assert.equal(r.g().phase, next);
+    ann.say(send);
+    r.wait();
+    assert.equal(r.g().phase, next, 'skipped twice');
+  }
+  ann.say({ t: 'skip' });
+  r.wait();
+  assert.equal(r.g().phase, 'vote');
+}
+{
   // Skipping while Pin Drop loads its map: there's nothing to skip to, and it mustn't hang.
   const none = { open: () => ({ data: null, picks: 0, state: 'loading', fresh: () => false, guessNow() {} }) },
     r = open('ZZZY', { geo: none }),

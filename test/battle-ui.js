@@ -88,6 +88,31 @@ browserTest(
     assert.deepEqual([await on(), await grey()], ['Move', 'Fire'], 'fired');
     await show();
 
+    // ---- a tie of many with long names, on a narrow phone: all of it can be read, and the sheet hardly moves
+    {
+      const names = ['Maria Angela', 'Christopher', 'Bernadette', 'Alexandria', 'Wwwwwwwwwwww', 'Mmmmmmmmmmmm'],
+        was = p.viewportSize(),
+        high = () => p.evaluate(() => [document.querySelector('.paper').getBoundingClientRect().top, document.documentElement.scrollHeight]); // prettier-ignore
+      await p.setViewportSize({ width: 320, height: 568 });
+      await show({ do: 'reveal', said: 'Ann wins the battle!' });
+      const [top, page] = await high();
+      for (const n of [2, 3, 6])
+        for (const said of ['Tabla sina {names}!', '{names}打平！', '{names} tie!']) {
+          await show({ do: 'reveal', said: said.replace('{names}', names.slice(0, n).join(' & ')) });
+          const at = await p.$eval('.paperline', e => ({
+            wide: e.scrollWidth - e.clientWidth,
+            high: e.scrollHeight - e.clientHeight,
+            size: parseFloat(getComputedStyle(e).fontSize),
+            gap: document.querySelector('.paper').getBoundingClientRect().top - e.getBoundingClientRect().bottom,
+          }));
+          const [top2, page2] = await high();
+          assert(at.wide <= 0 && at.high <= 1 && at.gap >= 0 && at.size >= 11, said + n + JSON.stringify(at));
+          assert(top2 - top <= (n < 4 ? 8 : 60) && page2 <= page, 'it jumps: ' + [said, n, top, top2, page, page2]);
+        }
+      await p.setViewportSize(was);
+      await show();
+    }
+
     // ---- the arrows: from left to right on the paper, round and round
     await arrived();
     assert.equal(await which(), 0);

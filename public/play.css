@@ -917,6 +917,10 @@ html.tvtop .pens button {
   color: var(--text);
   border-radius: var(--phone-radius);
 }
+.paperline.names {
+  white-space: normal;
+  line-height: 1.15;
+}
 .paperline.on {
   color: var(--accent);
 }

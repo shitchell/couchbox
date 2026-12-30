@@ -104,7 +104,7 @@ for (const [game, most] of Object.entries(MOST)) {
     true,
     () => {},
     (g, small) => {
-      since = g.phase === 'play' && g.since;
+      since = g.phase === 'play' && g.quick.out;
       if (since) most = Math.max(most, (Date.now() - since) / 1000);
       assert(small.view.tap || small.view.silly, 'nothing to press in ' + g.phase);
     }

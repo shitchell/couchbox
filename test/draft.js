@@ -161,7 +161,7 @@ function rules() {
         ' '
       ),
     BOARD =
-      'kicker title lines note rows options drawing reveal arena count who field maze war snake farm big demo poker map photo chips bets foot party legend look snap tame'.split(
+      'kicker title lines note rows options drawing reveal arena count who field maze war snake farm big demo poker map photo chips bets foot party legend look snap tame mark'.split(
         ' '
       ),
     CONTROLS = 'map stick swipe tap sling poker input draw options buttons picks'.split(' ');
