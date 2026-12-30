@@ -155,6 +155,11 @@ run(async cleanup => {
   // A script its game uses changes, in the other pack
   write('pond/lib/ducks.js', 'module.exports = "Duck Parade";');
   await until(() => names().includes('Duck Parade'), 'the other pack’s new script');
+  // ...into one that never ends, so the game is left out, and into one that's fine again
+  write('pond/lib/ducks.js', 'for (;;);');
+  await until(() => logged('duck is left out') && !names().includes('Duck Parade'), 'it to be left out', 15000);
+  write('pond/lib/ducks.js', 'module.exports = "Duck Dance";');
+  await until(() => names().includes('Duck Dance'), 'another chance');
   // Another comes in pieces: first what says it's there, and what the game uses a while later
   write('late/pack.json', { name: 'Late', needs: { base: '1' } });
   write(

@@ -264,6 +264,7 @@ exports.load = (kit, ours = listed) => {
 };
 exports.leaveOut = (id, why) => {
   look(); // it's asked before anything is loaded
+  lookInside();
   return leaveOut(id, why);
 };
 exports.complain = complain;
