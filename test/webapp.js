@@ -216,6 +216,8 @@ run(async cleanup => {
   await inRoom();
   for (let i = 0; (await heading()) !== 'Newbox'; i++) {
     assert(i < 200, 'the old offline page stays');
+    // Chrome asks for a newer worker when a page is opened, and on a busy computer it once missed one. The next time is soon enough.
+    if (i === 80) await p.reload();
     await sleep(100);
   }
   await p.goto('about:blank');
