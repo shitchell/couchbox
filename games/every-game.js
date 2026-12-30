@@ -15,6 +15,7 @@ exports.DEFAULTS = {
   busy: () => false, // (c) nobody can jump in now, later they can
   join: nothing, // (c, p) somebody jumped in: cards, a turn, a fairer score to start with
   leave: nothing, // (c, p) somebody got up
+  ctl: () => [], // (c, p) quiet buttons at the end of their page, below the host's: [{label, send, confirm, off}]. Not with the child lock
   needs: c => c.game.min, // (c) how many players it needs to go on, where that isn't always the same
   playsOut: () => false, // (c) too few of them, but it's nearly over anyway
 

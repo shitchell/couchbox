@@ -238,6 +238,7 @@ Copy a small one, such as `oddone.js`, and list it in `games/index.js`, and in t
 - `frame(c, seconds)` and `input(c, player, stick)` if things move: `frame` runs about 30 times a second and returns what the TV should draw, or null for no news
 - `join(c, player)` if a newcomer needs setting up, including a fair starting score if 0 isn't one; `busy(c)` while nobody can join
 - `leave(c, player)` if walking out needs handling; `abort(c)` if ending early does, and `endNote(c)` if the host should know what that does
+- `ctl(c, player)` for quiet buttons at the end of the page, below the host's, such as Give up in Paper Army: `[{ label, send, confirm: { title, note, yes } }]`
 - `needs(c)` if how many people it needs depends on something (without it, that's `min`), and `playsOut(c)` while it mustn't be ended for having too few, such as in the middle of a hand
 - `rulesNow(c)` if the rules depend on what was chosen before the game and a `when` on each (see The rules screen) isn't enough; `nobodyWon(c)` for the title if everybody can lose
 

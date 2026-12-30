@@ -567,6 +567,63 @@ browserTest(
     }
     assert(Math.abs(near.small - near.medium) < 0.5 && Math.abs(near.large - near.medium) < 0.5, JSON.stringify(near));
 
+    // Giving up: a small button below everything, that asks first. The paper and its buttons stay where they are, and the TV crosses the
+    // pieces out one after the other.
+    {
+      const send = { t: 'act', a: { quit: 1 } },
+        confirm = { title: 'Give up?', note: 'All your pieces get crossed out.', yes: 'Give up' },
+        host = ['Pause', 'Skip ahead', 'End game'].map(label => ({ label, send: { t: label } })),
+        own = { label: 'Give up', send, own: true, confirm },
+        q = await open(PHONE),
+        places = () => q.evaluate(() => ['.paperline', '.paper', '.pens'].map(s => JSON.stringify(document.querySelector(s).getBoundingClientRect()))), // prettier-ignore
+        put = ctl => q.evaluate(v => window.show(v), { me: ME, score: '5', paper: PAPER, sheet: SHEET, ctl });
+      for (const others of [[], host]) {
+        await put(others);
+        const before = await places();
+        await put([...others, own]);
+        assert.deepEqual(await places(), before, 'the paper or its buttons moved');
+        const far = await q.evaluate(() => {
+          const b = document.querySelector('.own button').getBoundingClientRect();
+          return {
+            gap: b.top - document.querySelector('.pens').getBoundingClientRect().bottom,
+            w: b.width,
+            h: b.height,
+          };
+        });
+        assert(far.gap >= 20 && far.h >= 44 && far.w < 200, JSON.stringify(far));
+        await shot(q, 'battle-give-up' + (others.length ? '-host' : ''));
+      }
+      await q.tap('.own button');
+      assert.match(await q.textContent('.sheet'), /Give up\?All your pieces get crossed out\./);
+      await shot(q, 'battle-give-up-asks');
+      const gave = () => q.evaluate(() => window.sent.filter(m => m.a && m.a.quit).length);
+      await q.tap('.sheet >> text=Cancel');
+      assert.equal(await gave(), 0);
+      await q.tap('.own button');
+      await sleep(450);
+      await q.tap('.sheet .danger');
+      assert.equal(await gave(), 1);
+      await q.tap('.own button');
+      await put([{ label: 'Giving up…', send, own: true, off: true }]);
+      await q.waitForSelector('.sheet', { state: 'detached' });
+      assert(await q.isDisabled('.own button'));
+      await q.close();
+      await onTv(tv, men, { e: 'up' });
+      await ready(tv);
+      await tv.evaluate(() => {
+        window.poofs = [];
+        const was = poofSound;
+        poofSound = function () {
+          window.poofs.push(Date.now());
+          return was.apply(null, arguments);
+        };
+      });
+      await onTv(tv, [...men, ['x', 0, 0], ['x', 0, 2]], { e: 'up', said: 'Mom gives up. Well fought!' });
+      await tv.waitForFunction(() => window.poofs.length === 2);
+      const [one, two] = await tv.evaluate(() => window.poofs);
+      assert(two - one > 300, 'both at once: ' + (two - one));
+    }
+
     // Rings that run don't keep an old TV busy: a few pictures a second, and none once they're done
     await onTv(tv, men, { e: 'x', health: health(Date.now(), [[0, 1, 1, 0]]) });
     await tv.waitForFunction(() => arena.battle.rings);

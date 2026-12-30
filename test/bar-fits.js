@@ -72,6 +72,7 @@ const HOST = ['Pause', 'Skip ahead', 'End game'].map(label => ({ label, send: { 
     'worst silly': { ...base, title: 'Tap it!', silly: true },
     'worst sling': { ...base, sling: { k: 1, hp: 100, color: '#e83e9c', weapons } },
     'worst sheet': { ...base, paper: PAPER, sheet: SHEET },
+    'worst sheet with giving up': { ...base, paper: PAPER, sheet: SHEET, ctl: [...HOST, { label: 'Give up', send: { t: 'act' }, own: true }] }, // prettier-ignore
     'worst sheet without the map': { ...base, paper: { ...PAPER, map: false }, sheet: SHEET },
     'worst text': { ...base, title: LONG, input: { key: 'k', max: 80, placeholder: 'x' } },
   };
