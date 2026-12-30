@@ -167,7 +167,7 @@ function draw(v) {
       else follow(b);
     });
     e.disabled = !!b.off;
-    put(c, e);
+    put(c, b.own ? put(el('div', 'own'), e) : e); // the game's: on a line of its own
   });
   updateMenu(v);
   updateModal(v);
