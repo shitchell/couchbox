@@ -94,13 +94,13 @@ function look({ shared, secs, dir }) {
         games = [...new Set(Object.values(rooms))],
         all = read(dir);
       const line = `!! nothing moved for ${secs} seconds, so this stops. ${game ? 'It was' : 'It may have been'}: ${games.join(', ') || 'no game'}`;
+      writeSafely(fileIn(dir), JSON.stringify({ games: [...all.games, ...games], rooms: { ...all.rooms, ...rooms } }));
       try {
         // console.log would wait for the main thread
         fs.writeSync(1, new Date().toISOString().slice(11, 19) + ' ' + line + '\n');
       } catch {
         // nobody is reading
       }
-      writeSafely(fileIn(dir), JSON.stringify({ games: [...all.games, ...games], rooms: { ...all.rooms, ...rooms } }));
       process.kill(process.pid, 'SIGKILL'); // anything gentler waits for the main thread too
     },
     (secs * 1000) / LOOKS

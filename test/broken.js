@@ -148,6 +148,20 @@ const ALWAYS = {
     ann.say({ t: 'menu' });
     assert(!r.state().menu.stopped, 'the host ended it');
   }
+  // One that takes two seconds to fail each time has no good moments in between either.
+  {
+    const real = Date.now;
+    let spent = 0;
+    Date.now = () => real() + spent;
+    const { r } = playing({
+      tick() {
+        spent += 2000;
+        fail();
+      },
+    });
+    assert(ends(r, 2), 'slow failures go on');
+    Date.now = real;
+  }
   // A joystick whose every move fails does.
   {
     const { r, bob } = playing({ input: fail });

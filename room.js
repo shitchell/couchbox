@@ -373,22 +373,23 @@ module.exports = function createRoom(options) {
       Object.assign(was, { score: p.score, bank: p.bank });
     }
   }
-  function failed(what, e) {
+  // began: when what failed was started. It may have taken seconds, and those aren't seconds without failures.
+  function failed(what, e, began = Date.now()) {
     if (!['game', 'final'].includes(S.screen)) return problems.note(what, e);
     problems.note(code + ' ' + S.gameId + ' ' + what, e);
-    const now = Date.now();
-    if (!failing || now - failing.last > FINE) failing = { since: now };
-    failing.last = now;
+    if (!failing || began - failing.last > FINE) failing = { since: began };
+    failing.last = Date.now();
   }
   // Like attempt, for what runs something of a game's: too many failures, and it ends. Returns whether it worked.
   let depth = 0;
   function guard(what, fn) {
+    const began = Date.now();
     if (!depth++) watchdog.at(code, S.gameId && S.screen !== 'menu' ? S.gameId : '');
     try {
       fn();
       return true;
     } catch (e) {
-      failed(what, e);
+      failed(what, e, began);
       return false;
     } finally {
       mend();
@@ -695,8 +696,8 @@ module.exports = function createRoom(options) {
   }
   function getUp(p) {
     p.sit = true;
-    const { leave } = game();
-    if (leave) guard('leave', () => mayFail('leave', leave(ctx(), p)));
+    const g = game();
+    if (g.leave) guard('leave', () => mayFail('leave', g.leave(ctx(), p)));
   }
   const forEveryone = {
     act(p, m) {
