@@ -308,7 +308,7 @@ run(async cleanup => {
   );
   write(
     'office/questions/mindreader.txt',
-    'At Work|{P} at nine|Awake|Asleep|On the bus|In a meeting\nAt Work|{P} at ten|Awake\n'
+    'At Work|{P} at nine|Awake|Asleep|On the bus|In a meeting\nAt Work|{P} at ten|Awake\nAt Work|{P} at noon|Eating|Asleep|Asleep.|Out\nAt Work|{P} at two|A|B|C|An answer that is far too long for a button on a phone\n'
   );
   write('office/questions/nope.txt', 'x');
   const script = `const p = require('./games'), l = require('./games/labels'), q = require('./games/comeback-prompts'), id = require('./seen').itemId;
@@ -326,6 +326,8 @@ run(async cleanup => {
   for (const what of [
     /line 7 is left out: it has 2 parts, and should have 1/,
     /mindreader.txt, line 2 is left out: it has 3 parts, and should have 6/,
+    /line 3 is left out: it has the same answer twice/,
+    /line 4 is left out: an answer is empty or longer than 44 letters: An answer that/,
     /nope.txt is for no pool/,
     /as we have it: A terrible slogan/,
   ])
