@@ -3,7 +3,7 @@
 const { assert, browserTest, join, menu, sleep, spills, toucher, until } = require('./helpers'),
   play = require('../bots/random');
 const GAMES = ['brawl', 'snake', 'doodle', 'trivia', 'blast', 'comeback'],
-  FINE = ['join', 'act', 'j', 'horn', 'vote', 'silly', 'little'];
+  FINE = ['clock', 'join', 'act', 'j', 'horn', 'vote', 'silly', 'little'];
 browserTest(
   async ({ phone: p, tv, bot, state, server, open, code }) => {
     await join(p, 'Kid'); // the host, so that everything is there to be pressed

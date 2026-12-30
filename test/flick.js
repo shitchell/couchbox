@@ -10,6 +10,8 @@ browserTest(
     await choose(phone, 'Paper Army');
     await phone.tap('text=Place each piece');
     await phone.tap('text=1 shape each');
+    await phone.tap('.switch:has-text("Whole map on phones")'); // off by default, and we tap on it
+    await until(() => state().g.opt.map === true, 'the map');
     await phone.tap('text=Let’s go!');
     await phone.tap('text=Skip ahead');
     await phone.waitForSelector('.paper', { timeout: 9000 });
