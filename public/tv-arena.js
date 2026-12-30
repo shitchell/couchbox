@@ -1,4 +1,4 @@
-// Moving pictures: Bumper Brawl and Lights Out here, the others in files of their own. Positions arrive ~30 times a second and are smoothed between frames.
+// Moving pictures: Lights Out here, the others in files of their own. Positions arrive ~30 times a second and are smoothed between frames.
 // What can be drawn: {name: {...}}. A drawing adds itself at the end of its own file, and the TV uses the one whose name is in the view.
 //   prep(z, cv)   z: the view's field of that name. Returns what the drawing keeps: A[name], or A[as] if there's an as
 //   paint(A)      draws one picture. A.x is the canvas (960 x 540), A.a and A.b the last two frames (see between() in tv-moving.js), A.who the players by id
@@ -90,59 +90,6 @@ function paint(A) {
   });
   if (A.b || PAINTERS[A.name].early) PAINTERS[A.name].paint(A);
 }
-
-function paintBrawl(A) {
-  var x = A.x,
-    k = 540 / 2160,
-    t = between(A),
-    i,
-    p,
-    q,
-    r,
-    w,
-    X,
-    Y;
-  x.fillStyle = 'var(--page)';
-  x.fillRect(0, 0, 960, 540);
-  r = (A.a.R + (A.b.R - A.a.R) * t) * k;
-  x.fillStyle = 'var(--night)';
-  x.beginPath();
-  x.arc(480, 282, r, 0, 7);
-  x.fill();
-  x.fillStyle = '#7fd8ff';
-  x.beginPath();
-  x.arc(480, 270, r, 0, 7);
-  x.fill();
-  x.fillStyle = '#d8f4ff';
-  x.beginPath();
-  x.arc(480, 270, Math.max(0, r - 10), 0, 7);
-  x.fill();
-  x.textAlign = 'center';
-  for (i = 0; i < A.b.b.length; i++) {
-    q = A.b.b[i];
-    p = A.a.b[i] && A.a.b[i][0] === q[0] ? A.a.b[i] : q;
-    w = A.who[q[0]];
-    if (!w || !q[3]) continue;
-    X = 480 + (p[1] + (q[1] - p[1]) * t) * k;
-    Y = 270 + (p[2] + (q[2] - p[2]) * t) * k;
-    r = (A.b.r * k * q[3]) / 100;
-    x.fillStyle = w.color;
-    x.beginPath();
-    x.arc(X, Y, r, 0, 7);
-    x.fill();
-    x.lineWidth = q[4] ? 6 : 3;
-    x.strokeStyle = q[4] ? 'var(--accent)' : '#fff';
-    x.stroke();
-    paintFace(x, w, X, Y, r * 1.5);
-    if (q[3] === 100) {
-      x.font = 'bold 15px sans-serif';
-      x.fillStyle = 'var(--page)';
-      x.fillText(w.name, X, Y - r - 6);
-    }
-  }
-  paintCount(A, true);
-}
-PAINTERS.brawl = { paint: paintBrawl };
 
 // The lit part of the maze builds up on its own canvas, so each frame only adds newly lit cells.
 function prepMaze(z) {

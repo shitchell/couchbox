@@ -92,7 +92,7 @@ All of it is optional, and plain values, so it can be changed in a minute.
 | Key | Values |
 |---|---|
 | `page` | Behind everything: `'#rrggbb'`, or two from top to bottom. Light ones need `text: 'dark'` |
-| `pattern` | Over that: `dots` `lines` `wood` `felt` `stars` `rays` `hills` `doodles` |
+| `pattern` | Over that: `dots` `lines` `wood` `felt` `stars` `rays` `hills` `doodles` `floes` `meadow` `lawn` `dusk` |
 | `accent` | `'#rrggbb'`: the color of the round |
 | `text` | `light` or `dark` |
 | `font` | `normal` `hand` `book` `typed` `poster` |
@@ -138,7 +138,7 @@ It also does "Round 2 of 3", "+500" on the phones, and bets on rounds. `played(c
 | Option | |
 |---|---|
 | `step(c, dt)` | The game: 60 times a second. `c.g.t` is the seconds since the round began |
-| `back` | `grass water night sand snow ice floor road sky lava`, or a color |
+| `back` | `grass water night sand snow ice floor road sky lava`, or a color. `page`: nothing of its own, so what the `look` has behind everything goes on under the game |
 | `speed` | Of people, a second (550). `r`: how big they are (50) |
 | `ways` | `'x'`: only left and right, along the bottom. `'y'`: only up and down |
 | `slip` | 0.5 is like ice. `solid: true`: people bump into each other |

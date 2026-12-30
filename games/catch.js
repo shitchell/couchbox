@@ -15,7 +15,7 @@ function next({ g }) {
   return x < 0.42 ? 'cake' : 'apple';
 }
 const field = arena({
-  back: 'sky',
+  back: 'page', // the sky and the meadow of the look below
   speed: 680,
   ways: 'x',
   body: 'basket',
@@ -62,9 +62,18 @@ module.exports = {
   blurb: say('Catch the good stuff, dodge the bombs'),
   legend: pictures,
   thumb: 'stick',
+  // A picnic: see look.js. Only what falls can be under the round or the clock, and it comes out again.
+  look: {
+    page: ['#4fb3ea', '#58a83e'],
+    pattern: 'meadow',
+    round: 'chip',
+    clock: 'round',
+    field: 'full',
+    phone: '#1f4d63',
+  },
   shot: true,
   rules: [
-    { text: say('Slide your basket to catch what falls.'), pic: 'basket' },
-    { text: say('Stay away from the bombs!'), pic: 'bomb' },
+    { text: say('Slide your basket to catch what falls.'), pic: 'catching' },
+    { text: say('Stay away from the bombs!'), pic: 'noBombs' },
   ],
 };

@@ -19,7 +19,7 @@ module.exports = ({ arena, rounds, say, any, award }) => {
     Object.assign(b, { it, ring: it, size: it ? 1.2 : 1, since: 0 });
   }
   const field = arena({
-    back: 'grass',
+    back: 'page', // the lawn of the look below
     speed: SPEED,
     kinds: { bolt: { picture: 'bolt', color: '#7c3aed', r: 34, good: true, secs: 9 } },
     step(c, dt) {
@@ -83,10 +83,18 @@ module.exports = ({ arena, rounds, say, any, award }) => {
       { picture: 'bolt', color: '#7c3aed', word: say('fast!') },
     ],
     thumb: 'stick',
+    look: {
+      page: ['#4c9f45', '#2f7d3a'],
+      pattern: 'lawn',
+      round: 'chip',
+      clock: 'round',
+      field: 'wide',
+      phone: '#1d4a26',
+    },
     shot: true,
     rules: [
-      { text: say('Whoever has the yellow ring is it. Run away!'), pic: 'dash' },
-      { text: say('If you’re it, catch somebody!'), pic: 'shove' },
+      { text: say('Whoever has the yellow ring is it. Run away!'), pic: 'runAway' },
+      { text: say('If you’re it, catch somebody!'), pic: 'gotYou' },
     ],
     scoring: [
       { n: '+10', what: say('each second you’re free') },
