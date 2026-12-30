@@ -327,7 +327,7 @@ game and fails if a control is drawn again while it's still the same.
   from what they drew, in one number, and can suggest a line when it's too far.
 
 Paper Army's `g.ink` is a list of everything that was ever drawn, and screens draw what they don't have yet. So a TV that joins or reloads needs nothing special. Keep it that way: only add to the end, or raise `g.e`
-to have screens start over. `node test/battle-bench.js` shows how often people hit at which distance, whether going first helps, and how long battles are.
+to have screens start over. `node test/battle-bench.js` shows how often people hit at which distance, whether going first helps, and how long battles are. `test/battle-fair.js` and, in many processes, `test/battle-order.js` do it with bots that use cover: who wins, by place in the order.
 
 **Moving: Flick or Draw** (`moving` in `battle.js`; [the design](plans/2026-12-30-draw-move-design.md)): with Draw, each dash is drawn by hand. The phone sends the finger's line as it is (`{draw: {m, p}}`), the server fits it (what fits stays exactly as drawn), and
 every screen that saw it being drawn lets it glide into what came of it (`S.easing` in `battle-sheet.js`). So a `d` in `g.ink` can have more than two points: it begins somewhere on the piece and ends where that goes, its last two numbers. A line that would

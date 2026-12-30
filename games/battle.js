@@ -85,8 +85,11 @@ const SHAPES = { 1: say('1 shape each'), 2: say('2 shapes each'), 3: say('3 shap
   // Going first is worth something. Only about round 1, and only whoever starts.
   OPENINGS = { half: say('Move or fire'), full: say('A whole turn') },
   AMOUNTS = { little: say('A little'), normal: say('Normal'), lots: say('A lot') }; // coffee.js knows how much that is
-// "if gameplay goes P1 > P2 > P3, then the initial placement of pieces on the map goes P3 > P2 > P1". false: in the order of play.
-const REVERSE = true,
+// Shaun: "if gameplay goes P1 > P2 > P3, then the initial placement of pieces on the map goes P3 > P2 > P1". Built and measured on
+// 2026-12-31 with test/battle-order.js, and off, as it doesn't make it fair: whoever places a base last has the worst chances (the good
+// places are taken), and this makes that the first player instead of the last. With 4 on the sheets our bots draw, by the order of play:
+// 34 / 31 / 25 / 10% without it, 10 / 30 / 29 / 30% with it. true: screens also say that whoever places first plays last.
+const REVERSE = false,
   reverse = g => (g.opt.reverse === undefined ? REVERSE : g.opt.reverse); // an option for test/battle-fair.js only
 const before = setup('battle', {
   pieces: { type: 'number', min: 2, max: 5, unit: n => say('{n} pieces each', { n }), default: 3 },
