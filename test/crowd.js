@@ -1,5 +1,6 @@
 // Usage: node test/crowd.js GAME [how many players, 12] [folder for the pictures]. How a game looks with many people, without a server
 // full of bots: plays it in a pretend room with made-up players, and shows what their screens got to a real TV page and a phone page.
+// AT=6,45,70 before it: pictures in every round, so many fifths of a second after each phase began, for games where rounds differ.
 // GAME: an id from games/index.js, or the name or file of a draft. One TV picture for each kind of screen, and the phone beside it.
 const path = require('path'),
   fs = require('fs'),
@@ -15,7 +16,8 @@ const { chromium } = require('playwright-core'),
   play = require('../bots/random');
 const id = isReal || !file ? game : drafts.idOf(file),
   NAMES = 'Mom,Grandmother,Zoe,Wwwwwwwwwwww,Al,Christopher,Bea,Li,Maximilian,Jo,Uncle Bob,Kim'.split(','),
-  EACH = 2; // pictures of each phase: soon after it began, and later
+  AT = process.env.AT && process.env.AT.split(',').map(Number),
+  EACH = AT ? 99 : 2; // pictures of each phase: soon after it began, and later
 
 run(async cleanup => {
   if (!games[id])
@@ -34,8 +36,9 @@ run(async cleanup => {
   for (let i = 0; !done && i < 6000; i++) {
     const S = r.state();
     done = S.screen !== 'game';
-    const phase = done ? 'winner' : S.g.phase;
-    if (key !== phase) [key, steps] = [phase, 0];
+    const phase = done ? 'winner' : S.g.phase,
+      now = phase + (AT && !done ? S.g.n : '');
+    if (key !== now) [key, steps] = [now, 0];
     if (!done) {
       crowd.forEach((c, k) => {
         if ((i + k) % 9) return;
@@ -47,7 +50,7 @@ run(async cleanup => {
       if (phase === 'setup') crowd[0].act({ go: 1 });
     }
     steps++;
-    if ((steps === 6 || steps === 45 || done) && (shown[phase] || 0) < EACH) {
+    if (((AT || [6, 45]).includes(steps) || done) && (shown[phase] || 0) < EACH) {
       shown[phase] = (shown[phase] || 0) + 1;
       scenes.push({
         name: [id, n, scenes.length + 1, phase].join('-'),
