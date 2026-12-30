@@ -79,7 +79,8 @@ function aim(d, hand, n = 4000) {
 }
 // How much of the sheet is wet
 const { SIZE, middle } = paper;
-function wetPart({ coffee: { stains } }) {
+function wetPart(g) {
+  const stains = G._.stainsAt(g);
   let n = 0;
   for (let i = 0; i < SIZE; i += 13) if (coffee.wet(stains, ...middle(i))) n++;
   return n / Math.ceil(SIZE / 13);
@@ -149,7 +150,7 @@ if (require.main === module) {
   const games = +process.argv[2] || 200;
   console.log('battles between equal bots: how often the first and the last in the order win');
   const usual = { shapes: '2', placing: 'base' }, // as it comes; coffee is on in world()
-    flavors = ['spills', 'wander', 'edges'].map(flavor => ({ ...usual, flavor })),
+    flavors = ['spills', 'wander', 'edges', 'drip'].map(flavor => ({ ...usual, flavor })),
     tables = [
       ...flavors.map(o => [2, o]),
       [2, { ...usual, pieces: '5' }],

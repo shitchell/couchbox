@@ -22,6 +22,7 @@ says('battle', { coffee: false, flavor: null }, [/last army/], [/Coffee/]);
 says('battle', { coffee: true, flavor: 'edges' }, [/edges/], [/spills|stays dry/]);
 says('battle', { coffee: true, flavor: 'wander' }, [/stays dry/], [/edges/, /spills/]);
 says('battle', { coffee: true, flavor: 'spills' }, [/spills/], [/edges/, /stays dry/]);
+says('battle', { coffee: true, flavor: 'drip' }, [/keeps growing/], [/edges/, /stays dry/, /here and there/]);
 says('snake', { edges: 'wrap' }, [/back in/], [/walls/]);
 says('snake', { edges: 'walls' }, [/walls/], [/back in/]);
 says('scribble', { deal: 'pick' }, [/turns picking/], [/somebody else’s/]);
