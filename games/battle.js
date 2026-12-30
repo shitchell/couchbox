@@ -30,12 +30,12 @@ const R = 28, // a piece
   PLACE = [12, 6, 4], // the first time, after they let one pass without touching their phone, after two or more
   TURN = [25, 10, 6], // the same
   CROWD = 7, // with this many people a round takes long, so the coffee comes sooner, after 3
-  CALM = 5, // rounds before the first coffee, or two more than the pieces in an army if that's more, or as many as between spills
+  CALM = 5, // rounds before the first coffee if the host hasn't set that, or two more than the pieces in an army if that's more, or as many as between spills
   LULL = 6, // without coffee: after this many rounds in a row in which nobody lost a piece, the most pieces win
   WARNED = 2, // and it's said this many rounds before
   // Health, which only coffee takes, in percent per second. In options.json as battle.drain and battle.dries.
-  DRAIN = 30, // of a piece in coffee, whoever's turn it is
-  DRIES = 5, // what a dry one gets back: a dip costs something for the next few turns
+  DRAIN = 19, // of a piece in coffee, whoever's turn it is: gone after a bit more than 5 seconds
+  DRIES = 3, // what a dry one gets back: a dip costs something for the next few turns
   FAIR = 4, // seconds of their turn before that starts for pieces a new spill has caught, if they're next
   LATE = 3, // the last round somebody new can still bring an army
   DOODLES = 5,
@@ -47,7 +47,8 @@ const SHAPES = { 1: say('1 shape each'), 2: say('2 shapes each'), 3: say('3 shap
     edges: { label: say('Ristretto'), sub: say('In from the edges') },
     wander: { label: say('To Go'), sub: say('The dry part moves') },
     spills: { label: say('Macchiato'), sub: say('Spills here and there') },
-  };
+  },
+  AMOUNTS = { little: say('A little'), normal: say('Normal'), lots: say('A lot') }; // coffee.js knows how much that is
 const before = setup('battle', {
   pieces: { type: 'number', min: 2, max: 5, unit: n => say('{n} pieces each', { n }), default: 3 },
   shapes: { type: 'choice', values: SHAPES, default: '2' },
@@ -61,6 +62,15 @@ const before = setup('battle', {
   },
   coffee: { type: 'switch', label: say('Coffee Royale'), sub: say('Don’t get wet') },
   flavor: { type: 'choice', values: FLAVORS, default: 'spills', when: 'options.coffee' },
+  // Three questions about it, in the order in which it happens
+  first: {
+    type: 'number',
+    label: say('First coffee'),
+    min: 0,
+    max: 10,
+    unit: n => (n > 1 ? say('After {n} rounds', { n }) : n ? say('After 1 round') : say('Automatic')),
+    when: 'options.coffee',
+  },
   every: {
     type: 'number',
     label: say('More coffee'),
@@ -69,13 +79,19 @@ const before = setup('battle', {
     unit: n => (n > 1 ? say('Every {n} rounds', { n }) : say('Every round')),
     when: 'options.coffee',
   },
+  amount: {
+    type: 'choice',
+    label: say('How much each time'),
+    values: AMOUNTS,
+    default: 'normal',
+    when: 'options.coffee',
+  },
   // For whoever runs the server, to tweak: not on the host's phone unless options.json says so.
   drain: {
     type: 'number',
     label: say('In coffee, pieces lose'),
     min: 5,
     max: 100,
-    step: 5,
     unit: n => say('{n}% per second', { n }),
     default: DRAIN,
     show: false,
@@ -142,12 +158,12 @@ exports.look = {
 exports.shot = true;
 const royale = g => isOn(g.opt.coffee),
   every = g => +g.opt.every || 1,
-  calm = g => Math.max(g.who.length < CROWD ? Math.max(CALM, g.size + 2) : 3, every(g)),
+  calm = g => +g.opt.first || Math.max(g.who.length < CROWD ? Math.max(CALM, g.size + 2) : 3, every(g)),
   // Does coffee come at the start of this round? Not when there's nothing left to spill it on.
   spillsAt = (g, round) => royale(g) && !g.coffee.all && round > calm(g) && (round - calm(g) - 1) % every(g) === 0,
   comesWithin = (g, rounds) => Array.from({ length: rounds }, (_, i) => g.round + 1 + i).some(r => spillsAt(g, r)),
   // A rarer spill is a bigger one, or battles would take forever.
-  largeOf = g => 1 + (every(g) - 1) * 0.35;
+  muchOf = g => (coffee.AMOUNTS[g.opt.amount] || coffee.AMOUNTS.normal) * (1 + (every(g) - 1) * 0.35);
 const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(Math.random() * 6.283);
 
 exports.start = c => before.open(c);
@@ -437,7 +453,8 @@ function newRound(c) {
   g.at = -1;
   const spilled = spillsAt(g, g.round);
   if (spilled) pour(g);
-  // It's announced as long before as there are rounds between spills, so nobody is ever surprised by it.
+  // It's announced as long before as there are rounds between spills, so nobody is ever surprised by it. The first one
+  // may be sooner than that: then it's announced as the battle starts.
   if (!g.coffee.next && comesWithin(g, every(g))) ahead(g);
   if (spilled) {
     splash(g);
@@ -455,7 +472,43 @@ const isWet = (g, x, y) =>
 function ahead(g) {
   const { free } = sheetOf(g),
     { stains, times } = g.coffee;
-  g.coffee.next = coffee.next(g.opt.flavor || 'edges', stains, times, largeOf(g), i => free.in[i]);
+  g.coffee.next = coffee.next(
+    g.opt.flavor || 'edges',
+    stains,
+    times,
+    muchOf(g),
+    i => free.in[i],
+    steps => hard(g, steps)
+  );
+}
+// Everybody has a turn between the announcement and the coffee. By how many dashes is that too short for somebody to get all they have
+// out of new coffee? It may be told later that a piece can't move any more, or that there's something in its way, but not from the start.
+// One that's boxed in never gets out. The first few times nothing new comes down on it, but not for good, or two of them behind walls would
+// wait for each other forever.
+const SPARE = 1, // dashes they should have left
+  SPARED = 4; // times
+function hard(g, steps) {
+  const { ink } = sheetOf(g),
+    { stains } = g.coffee,
+    then = [...stains.filter(s => !steps.some(([before]) => before === s)), ...steps.map(([, after]) => after)],
+    // The fewest dashes in a straight line to where it's dry, or one more than they have
+    way = m => {
+      if (m.s) return g.coffee.times < SPARED ? DASHES + 1 : 0;
+      let best = DASHES + 1;
+      for (let k = 0; k < 16; k++)
+        for (let far = DASH / 4; far <= (best - 1) * DASH; far += DASH / 4) {
+          const x = m.x + far * Math.cos((k * Math.PI) / 8),
+            y = m.y + far * Math.sin((k * Math.PI) / 8),
+            i = cellAt(x, y);
+          if (i < 0 || ink[i] > 0) break;
+          if (!coffee.wet(then, x, y)) best = Math.ceil(far / DASH);
+        }
+      return best;
+    },
+    need = g.who.map(() => 0);
+  for (const m of g.men)
+    if (m.s < 2 && coffee.wet(then, m.x, m.y) && !coffee.wet(stains, m.x, m.y)) need[m.w] += way(m);
+  return Math.max(0, ...need.map(n => n - (DASHES - SPARE)));
 }
 // Nobody can wait forever: coffee soaks into the sheet, more of it each time.
 function pour(g) {
@@ -924,4 +977,4 @@ exports.phone = (c, p) => {
   const more = { map: isOn(g.opt.map), base: bases(g) ? g.size : 0 };
   return { paper: { ...sizes, ...more }, sheet: sheetFor(c, p) };
 };
-exports._ = { DRAIN, DRIES, FAIR, R, DASH, DASHES, SHOT, FLICK, calm, every, spillsAt, isWet, LULL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere, placeBase }; // prettier-ignore
+exports._ = { ahead, hard, DRAIN, DRIES, FAIR, R, DASH, DASHES, SHOT, FLICK, calm, every, spillsAt, isWet, LULL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere, placeBase }; // prettier-ignore

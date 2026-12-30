@@ -4,11 +4,13 @@
 //   ['c', x, y, r, seed]    a rough round stain. How rough follows from its seed: see rim()
 // A step is a list of [before, after]: a stain that grows, or a new one if before is null. What coffee does to pieces is in
 // battle.js: drown() and what's above it.
-const { W, H, CELL, SIZE, middle, dist } = require('./paper');
-const SIDE = 85, // how much further from every side it comes each time, when it does so every round
+const { W, H, CELL, SIZE, cellAt, middle, dist } = require('./paper');
+const AMOUNTS = { little: 0.2, normal: 0.4, lots: 0.9 }, // how much of all that's below comes each time
+  SIDE = 85, // how much further from every side it comes each time, when it does so every round
   STAIN = [175, 140], // how large a new spill is then, and how much one grows
+  SPLASH = 0.35, // how often there's one in the middle too while it comes in from the edges
   FASTER = 0.1, // more each time, as a part of that
-  MOST = 9, // after this many times there's a spill that takes all that's left
+  MOST = 11, // after this many times there's a spill that takes all that's left
   LITTLE = 0.1; // and also when no more of the sheet than this is dry
 // The rim of a round stain: how far it is at angle a, as a part of r. The same formula as stainRim in public/battle-sheet.js.
 const rim = (seed, a) =>
@@ -24,39 +26,63 @@ function everywhere(stains) {
 }
 const pick = list => list[Math.floor(Math.random() * list.length)];
 
-// flavor: 'edges', 'wander' or 'spills'. stains: what's wet now. n: how often it came before. large: 1, or more if it comes rarely.
-// good(cell): is that a place to be, if it's dry?
-function next(flavor, stains, n, large, good) {
-  return flavor === 'spills' ? spills(stains, n, large) : [smaller(stains[0], flavor === 'wander', large, good)];
+// flavor: 'edges', 'wander' or 'spills'. stains: what's wet now. n: how often it came before. much: 1, or a part of that: how much
+// comes, see AMOUNTS, and more if it comes rarely. free(cell): is that a place to be, if it's dry? hard(steps): how much that asks of
+// whoever it lands on, 0 if everybody can get out in time.
+function next(flavor, stains, n, much, free, hard = () => 0) {
+  const more = much * (1 + FASTER * n),
+    size = Math.sqrt(much); // of what's round, so that it's as much coffee
+  if (flavor === 'spills') return easiest(() => spills(stains, n, size, free), hard);
+  const box = stains.find(s => s[0] === 'b') || null,
+    steps = [smaller(box, flavor === 'wander', more, free)];
+  if (flavor === 'edges' && box && Math.random() < SPLASH) {
+    const [, x0, y0, x1, y1] = steps[0][1],
+      far = STAIN[0] * size, // from the new edges: a splash is one, not a bay
+      at = x1 - x0 > 3 * far && y1 - y0 > 3 * far && spot(stains, free, [x0 + far, y0 + far, x1 - far, y1 - far]),
+      both = at && [...steps, [null, round(at, size * 0.8)]];
+    if (both && !hard(both.slice(1))) return both;
+  }
+  return steps;
 }
-function smaller(before, wander, large, good) {
+// Of a few plans the first that everybody can live with, or else the one that comes closest.
+function easiest(plan, hard) {
+  let best = null;
+  for (let i = 0; i < 12 && (!best || best.hard > 0); i++) {
+    const steps = plan(),
+      it = { steps, hard: hard(steps) };
+    if (!best || it.hard < best.hard) best = it;
+  }
+  return best.steps;
+}
+const round = (at, size) => ['c', ...at, Math.round(STAIN[0] * size * (0.85 + Math.random() * 0.3)), Math.round(Math.random() * 628) / 100]; // prettier-ignore
+function smaller(before, wander, much, free) {
   const [, x0, y0, x1, y1] = before || ['b', 0, 0, W, H],
-    by = 2 * SIDE * large,
+    by = 2 * SIDE * much,
     w = x1 - x0 - by,
     h = y1 - y0 - by;
-  if (h < 60 || w < 60) return [before || null, ['b', 0, 0, 0, 0]]; // nothing's left
+  if (h < 60 || w < 60) return [before, ['b', 0, 0, 0, 0]]; // nothing's left
   const at = (u, v) => ['b', ...[x0 + by * u, y0 + by * v, x0 + by * u + w, y0 + by * v + h].map(Math.round)];
-  if (!wander) return [before || null, at(0.5, 0.5)];
+  if (!wander) return [before, at(0.5, 0.5)];
   // Anywhere in the one before, but not where it's nearly all filled in.
   let best = null;
   for (let i = 0; i < 10; i++) {
     const box = at(Math.random(), Math.random());
     let all = 0,
-      free = 0;
+      open = 0;
     for (let y = box[2] + CELL; y < box[4]; y += 4 * CELL)
       for (let x = box[1] + CELL; x < box[3]; x += 4 * CELL) {
         all++;
-        if (good(Math.floor(y / CELL) * (W / CELL) + Math.floor(x / CELL))) free++;
+        if (free(cellAt(x, y))) open++;
       }
-    if (!best || free / all > best.free) best = { free: free / all, box };
-    if (best.free > 0.6) break;
+    if (!best || open / all > best.open) best = { open: open / all, box };
+    if (best.open > 0.6) break;
   }
-  return [before || null, best.box];
+  return [before, best.box];
 }
-function spills(stains, n, large) {
+function spills(stains, n, size, free) {
   const now = stains.map(s => s.slice()),
     steps = [],
-    more = large * (1 + FASTER * n);
+    more = size * (1 + FASTER * n);
   let dry = 0;
   for (let i = 0; i < SIZE; i += 7) if (!wet(now, ...middle(i))) dry++;
   if (now.length && (n >= MOST || dry * 7 < SIZE * LITTLE)) {
@@ -65,11 +91,11 @@ function spills(stains, n, large) {
       far = Math.max(...[[0, 0], [W, 0], [0, H], [W, H]].map(([x, y]) => dist(s[1], s[2], x, y))); // prettier-ignore
     return [[s, ['c', s[1], s[2], Math.ceil(far / NARROWEST), s[4]]]];
   }
-  // One thing at a time at first, later two or three.
+  // One thing at a time at first, later two or three. First only new ones, all over the sheet, later some of them grow too.
   for (let k = 0; k <= Math.floor(n / 3); k++) {
-    const spot = (!now.length || Math.random() < 0.5) && edge(now);
-    if (spot) {
-      const s = ['c', ...spot, Math.round(STAIN[0] * large * (0.85 + Math.random() * 0.3)), Math.round(Math.random() * 628) / 100]; // prettier-ignore
+    const at = (n < 2 || Math.random() < 0.6) && spot(now, free);
+    if (at) {
+      const s = round(at, size);
       now.push(s);
       steps.push([null, s]);
     } else {
@@ -83,15 +109,14 @@ function spills(stains, n, large) {
   }
   return steps;
 }
-// Somewhere at an edge or in a corner that's still dry and not next to another one, or null
-function edge(stains) {
-  for (let i = 0; i < 12; i++) {
-    const corner = Math.random() < 0.3,
-      side = Math.random() < 0.5,
-      x = corner || side ? pick([20, W - 20]) : W * (0.12 + Math.random() * 0.76),
-      y = corner || !side ? pick([20, H - 20]) : H * (0.12 + Math.random() * 0.76);
-    if (!wet(stains, x, y) && stains.every(s => dist(s[1], s[2], x, y) > s[3] + 120)) return [Math.round(x), Math.round(y)]; // prettier-ignore
+// Somewhere on free paper that's still dry and not next to another one, or null. Anywhere on the sheet, or in this box.
+function spot(stains, free, [x0, y0, x1, y1] = [20, 20, W - 20, H - 20]) {
+  const gap = 60;
+  for (let i = 0; i < 30; i++) {
+    const x = Math.round(x0 + Math.random() * (x1 - x0)),
+      y = Math.round(y0 + Math.random() * (y1 - y0));
+    if (free(cellAt(x, y)) && !wet(stains, x, y) && stains.every(s => s[0] === 'b' || dist(s[1], s[2], x, y) > s[3] + gap)) return [x, y]; // prettier-ignore
   }
   return null;
 }
-module.exports = { next, wet, everywhere, inStain, rim };
+module.exports = { AMOUNTS, next, wet, everywhere, inStain, rim };

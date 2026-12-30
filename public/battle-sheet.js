@@ -394,8 +394,10 @@ function paintHealth(x, S, m, i) {
 function stainRim(seed, a) {
   return 1 + 0.11 * Math.sin(2 * a + seed) + 0.08 * Math.sin(3 * a + seed * 1.7) + 0.05 * Math.sin(5 * a + seed * 2.3);
 }
-function stainEdge(x, S, s) {
+// back: a box the other way around, for a hole
+function stainEdge(x, S, s, back) {
   var i,
+    k,
     a,
     r,
     n = 120,
@@ -416,7 +418,8 @@ function stainEdge(x, S, s) {
   function wave(i, off) {
     return off ? 9 * inkWave(77, i * 0.7) + 5 * inkWave(31, i * 1.9) : 0;
   }
-  for (i = 0; i < n; i++) {
+  for (k = 0; k < n; k++) {
+    i = back ? n - 1 - k : k;
     a = (i / n) * 4;
     r = a % 1;
     q =
@@ -427,7 +430,7 @@ function stainEdge(x, S, s) {
           : a < 3
             ? [s[3] - w * r, s[4] - wave(i, s[4] < S.z.h)]
             : [s[1] + wave(i, s[1] > 0), s[4] - h * r];
-    x[i ? 'lineTo' : 'moveTo'](q[0], q[1]);
+    x[k ? 'lineTo' : 'moveTo'](q[0], q[1]);
   }
   x.closePath();
 }
@@ -469,14 +472,13 @@ function puddle(x, S, stains, inside) {
   })[0];
   x.beginPath();
   if (box) {
-    // There's only one box, and nothing else then. No box at all: the last bit has gone.
+    // There's only one box. It's a hole, and what splashed into it is filled again. No box at all: the last bit has gone.
     x.rect(0, 0, S.z.w, S.z.h);
     if (box[3] > box[1] && box[4] > box[2])
-      stainEdge(x, S, ['b', box[1] - inside, box[2] - inside, box[3] + inside, box[4] + inside]);
-    return x.fill('evenodd');
+      stainEdge(x, S, ['b', box[1] - inside, box[2] - inside, box[3] + inside, box[4] + inside], true);
   }
   stains.forEach(function (s) {
-    if (s[3] > inside) stainEdge(x, S, ['c', s[1], s[2], s[3] - inside, s[4]]);
+    if (s[0] === 'c' && s[3] > inside) stainEdge(x, S, ['c', s[1], s[2], s[3] - inside, s[4]]);
   });
   x.fill();
 }
