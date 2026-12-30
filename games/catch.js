@@ -20,6 +20,7 @@ const field = arena({
   ways: 'x',
   body: 'basket',
   r: 56,
+  place: c => (c.here.length > 7 ? { size: 0.8 } : {}), // or they'd be on top of each other
   kinds: {
     apple: { picture: 'apple', r: 34, good: true },
     cake: { picture: 'cake', r: 36, good: true },

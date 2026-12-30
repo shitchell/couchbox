@@ -314,7 +314,7 @@ module.exports = ({ rounds, say, allDone, award, choices, picked, drawing, askin
 
 ### Secrets: everybody chooses, and then it all comes out
 
-The same as Answer, but the TV says nothing until the round is over: `chips` only shows who is done. What everybody took goes in `after(c)`: `{ lines: [...] }`. A big number or picture while people think: `big: { picture: 'cookie', word: 12 }`.
+The same as Answer, but the TV says nothing until the round is over: `chips` only shows who is done. What everybody took goes in `after(c)`: `{ lines: [...] }`, or with faces: `{ rows: null, options: labels.map((text, i) => ({ text, voters: votersFor(c, c.g.votes, i) })) }`, where `rows: null` leaves out the scores for once. A big number or picture while people think: `big: { picture: 'cookie', word: 12 }`.
 
 ### Places to be, and a moment when it counts
 

@@ -14,9 +14,16 @@
 //   tv(c), phone(c, p)   the screens while it's on, 3-2-1 included. The number of the round is added
 //   title(c)      above the scores afterwards, and after(c): anything more for the TV then, such as a drawing
 // All of it is kept in g, so a restart goes on where it was: n, total, step, secs, gain, and phase: 'ready', 'play' or 'reveal'.
-const { enter, breathe, betRound, late, pastGrace, rows, secretly } = require('./lib'),
+const { enter, breathe, betRound, late, pastGrace, secretly, who } = require('./lib'),
   say = require('./say');
-const NOTHING = () => {};
+const NOTHING = () => {},
+  signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
+// The scores, and what this round brought
+const standings = c =>
+  c.players
+    .slice()
+    .sort((a, b) => b.score - a.score)
+    .map(p => ({ ...who(p), score: p.score, points: true, tag: c.g.gain[p.id] ? signed(c.g.gain[p.id]) : null }));
 const rounds = ({
   total = 3,
   secs = 30,
@@ -75,14 +82,14 @@ const rounds = ({
       const { n, total, phase } = c.g,
         kicker = say('Round {n} of {total}', { n, total });
       if (phase !== 'reveal') return { kicker, ...tv(c) };
-      return { kicker, title: title(c) || say('Scores so far'), rows: rows(c), ...after(c) };
+      return { kicker, title: title(c) || say('Scores so far'), rows: standings(c), ...after(c) };
     },
     phone(c, p) {
       const { gain, n, total, phase } = c.g,
         got = gain[p.id];
       if (phase !== 'reveal') return phone(c, p);
       return {
-        title: got ? (got > 0 ? '+' : '') + got : say('No points this round'),
+        title: got ? signed(got) : say('No points this round'),
         note: n < total ? say('Next round coming up') : say('Look at the TV!'),
       };
     },
