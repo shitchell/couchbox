@@ -327,6 +327,10 @@ browserTest(
     const back = await left();
     assert(back >= 0.6 && back < 0.7, 'dry: ' + back);
     assert.equal(await line(), 'Flick to move, dash by dash');
+    assert(await moves());
+    // Unless the server says that it never does: then there's nothing to draw again and again
+    await show({ k: 20, e: 3, health: { ...health(Date.now(), [[3, 0.4, 0, 0]]), up: 0 } });
+    assert(!(await moves()), 'redrawn for nothing');
     // Between turns, and paused
     await show({ k: 20, e: 3, health: health(0, [[3, 0.4, 1, 0]]) });
     assert.deepEqual([await left(), await moves()], [0.4, false]);

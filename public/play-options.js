@@ -18,7 +18,8 @@ function choices(o, list, pick) {
           },
           function () {
             pick(x, b);
-          }
+          },
+          modal
         );
       },
       x.sub
@@ -29,8 +30,16 @@ function choices(o, list, pick) {
   });
   return row;
 }
-// Any number of them can be on, but at least o.least. send(all that are on now)
+// Any number of them can be on, but at least o.least. It sends which one was tapped, not all that are on: then no tap is lost when they come
+// quicker than the answers. And until its answer is here, what was tapped stays as the finger left it, also when the page is drawn again.
+var tapped = {}; // option -> {value: {on, at}}
 function toggles(o, list, send) {
+  var mine = (tapped[o.id] = tapped[o.id] || {});
+  list.forEach(function (x) {
+    var t = owns(mine, x.v) && mine[x.v];
+    if (t && t.on !== x.on && Date.now() - t.at < 3000) x.on = t.on;
+    else delete mine[x.v];
+  });
   function on() {
     return list
       .filter(function (x) {
@@ -42,10 +51,11 @@ function toggles(o, list, send) {
   }
   return choices({ label: o.label, many: true, fixed: o.fixed }, list, function (x, b) {
     if (x.on && on().length <= (o.least || 0)) return toast(T('Keep at least one'), 'bad');
-    x.on = !x.on; // now, so that a quick second tap counts from here
+    x.on = !x.on;
+    mine[x.v] = { on: x.on, at: Date.now() };
     b.className = 'ghost' + (x.on ? ' on' : '');
     b.setAttribute('aria-pressed', x.on ? 'true' : 'false');
-    send(on());
+    send({ toggle: x.v });
   });
 }
 // − 3 rounds +. It sends "one more", not a number: then no tap is lost when they come quicker than the answers.
@@ -82,7 +92,7 @@ function switchForm(o, send) {
 // name: what to call it for who can't see it, if it has no label. send(value)
 function optionForm(o, send, name) {
   if (o.type === 'switch') return switchForm(o, send);
-  var called = { label: o.label || name, least: o.least, fixed: o.fixed },
+  var called = { id: o.key || o.id || o.label || name, label: o.label || name, least: o.least, fixed: o.fixed },
     form =
       o.type === 'number'
         ? stepper({ label: called.label, value: o.value, less: o.less, more: o.more, fixed: o.fixed }, send)

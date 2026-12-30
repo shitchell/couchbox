@@ -18,24 +18,35 @@ const LIMIT = 2000, // ms that presses wait to hear from the TV when it was ther
   GONE = 3000; // a TV that's away for longer isn't just loading again: from then on phones do without
 module.exports = ({ locked = 1.5 } = {}) => {
   // out: when we sent it, or 0. at: when it was on the TV, once that's settled. stamps: what TVs said, the first of them at time first.
+  // paused: what c.g.pausedFor was when all of these were right.
   // waiting: presses from after out, {player id: {at, said}}. locked: until when, in seconds of this round
   const start = c =>
       Object.assign(c.g, {
         ms: {},
-        quick: { phones: !c.tv, gone: 0, out: 0, at: 0, stamps: [], first: 0, waiting: {}, locked: {} },
+        quick: {
+          phones: !c.tv,
+          gone: 0,
+          out: 0,
+          at: 0,
+          stamps: [],
+          first: 0,
+          waiting: {},
+          locked: {},
+          paused: c.g.pausedFor || 0,
+        },
       }),
     // A round from before this file was here has none yet
     of = c => {
       const q = c.g.quick || start(c).quick,
-        { deadline, part } = c.g,
-        paused = q.part === part ? deadline - q.deadline : 0;
-      // Within a part of a round, only a pause makes it end later. None of that is time that somebody took.
+        { pausedFor = 0 } = c.g,
+        paused = pausedFor - (q.paused || 0);
+      // None of that is time that somebody took.
       if (paused > 0) {
         for (const k of ['gone', 'out', 'at', 'first']) if (q[k]) q[k] += paused;
         q.stamps = q.stamps.map(at => at + paused);
         for (const w of Object.values(q.waiting)) Object.assign(w, { at: w.at + paused, said: w.said + paused });
       }
-      Object.assign(q, { deadline, part });
+      q.paused = pausedFor;
       return q;
     },
     isOut = c => !!of(c).out,

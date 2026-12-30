@@ -92,6 +92,7 @@
   animation: sp-fade 12s linear infinite;
 }
 .sp-of2 {
+  animation-name: sp-fade2;
   animation-duration: 8s;
 }
 .sp-own {
@@ -370,12 +371,26 @@
     transform: scale(1.14) rotate(-4deg);
   }
 }
-@keyframes sp-fade {
+/* Each stays until the next one is there: after a third with three of them, half with two */
+@keyframes sp-fade2 {
   0%,
-  30% {
+  50% {
     opacity: 1;
   }
-  36%,
+  56%,
+  94% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes sp-fade {
+  0%,
+  34% {
+    opacity: 1;
+  }
+  40%,
   94% {
     opacity: 0;
   }

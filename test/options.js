@@ -150,6 +150,16 @@ function room(game, file = {}, id = code()) {
   assert.equal(x.ann.error, 'Keep at least one');
   for (const bad of ['sugar', { 0: 'sugar' }, null, [['sugar']]]) x.set('extras', bad);
   assert.deepEqual(x.opt().extras, ['milk']);
+  // One tap, as phones send it: that one is switched, in our order. A whole list is from a page from before that
+  x.set('extras', { toggle: 'sugar' });
+  assert.deepEqual(x.opt().extras, Object.keys(parts.games.brew.options.extras.values));
+  assert.deepEqual(x.r.state().chosen.brew.extras, { not: [] });
+  x.set('extras', { toggle: 'sugar' });
+  for (const bad of ['nope', 'toString', ['sugar'], null]) x.set('extras', { toggle: bad });
+  assert.deepEqual(x.opt().extras, ['milk']);
+  x.ann.error = null;
+  x.set('extras', { toggle: 'milk' });
+  assert.deepEqual([x.ann.error, x.opt().extras], ['Keep at least one', ['milk']]);
   for (const key of ['toString', '__proto__', ['coffee'], null, 'nope']) x.set(key, true);
   x.bob.act({ set: 'coffee', v: false });
   assert.equal(x.opt().coffee, true, 'somebody else changed it');

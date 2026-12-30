@@ -510,10 +510,11 @@ function inCoffee(g, m) {
   w.g.deadline += 60000;
   w.wait(50000);
   near(w.health(), 0.7, 'somebody waited');
-  // In a pause, and in the night: the room moves the deadline by how long it was (setPaused in room.js)
+  // In a pause, and in the night: the room says how long it was (setPaused in room.js)
   w = puddle();
   w.wait(1000);
   w.g.deadline += 3600000;
+  w.g.pausedFor = 3600000;
   w.g = w.c.g = JSON.parse(JSON.stringify(w.g));
   w.wait(3600000);
   assert.equal(w.g.men[0].s, 0, 'gone overnight');
@@ -548,6 +549,13 @@ function inCoffee(g, m) {
   assert(!G.action(w.c, w.ps[0], { k, fire: { m: 0, a: 0, v: 2 } }));
   assert.deepEqual(w.g.ink.slice(length).map(x => x[0]), ['x'], 'a shot from a piece that’s gone'); // prettier-ignore
   assert.equal(w.g.phase, 'look');
+  // Or the last one that could still move, after the shot: nobody waits for the clock
+  w = puddle([PUDDLE], {}, 'p0');
+  w.g.men[1].s = 1;
+  assert(!w.act({ fire: { m: 1, a: Math.PI / 2, v: 1 } }));
+  assert.equal(w.g.phase, 'turn', 'the other one can still move');
+  w.wait(3400);
+  assert.deepEqual([w.g.men[0].s, w.g.phase], [2, 'look']);
   // The last but one army: that's the end, and the other one has won
   w = puddle();
   w.g.men[1].s = 2;
@@ -798,8 +806,13 @@ console.log('PASS');
   again();
   r.wait();
   assert(wet(), 'gone with a restart');
+  // Still the same turn: the host skips it, and none of those pauses count after all
+  const { n } = r.g();
+  ann.say({ t: 'skip' });
+  r.wait();
+  assert(r.g().n > n && wet(), 'gone when the host skipped ahead');
   for (let i = 0; wet(); i++) {
-    assert(i < 30, 'it lives forever');
+    assert(i < 60, 'it lives forever');
     r.wait();
   }
 }

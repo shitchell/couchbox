@@ -68,7 +68,11 @@ exports.shares = c => {
 exports.of = game => owner[game];
 exports.names = () => Object.values(all).map(p => p.name);
 // Can the host start it? Also when its pack is off, as they could switch it on, unless whoever runs the server says it stays off.
-exports.canStart = (c, game) => isOn(c, game) || options.decide(c).about['packs.' + owner[game]].shown;
+exports.canStart = (c, game) => {
+  if (isOn(c, game)) return true;
+  const { shown, fixed } = options.decide(c).about['packs.' + owner[game]];
+  return shown && !fixed;
+};
 // For the host's menu: what could be switched on as well, or null.
 exports.more = c => {
   const { about } = options.decide(c),

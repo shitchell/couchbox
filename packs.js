@@ -62,28 +62,37 @@ const stampOf = file => {
     return file;
   }
 };
-const known = new Map(); // folder -> {stamp, pack: what its pack.json says, or null if it can't be used}
+// ms that a pack.json may be missing, as whatever fetches a new version may take the old one away first. The server looks once a second.
+const AWAY = 900;
+const known = new Map(); // folder -> {stamp, pack: what its pack.json says, or null if it can't be used, gone: since when it's missing, or 0}
 // {id: {name, about, on, games, dir}}. Of two with the same id the first counts. A pack.json that's no good any more: the one from before stays.
 function list() {
   const out = { __proto__: null };
   for (const all of folders()) {
     let ids = [];
     try {
-      ids = fs.readdirSync(all).sort();
+      ids = fs.readdirSync(all);
     } catch {
       // it isn't there, or not yet
     }
-    for (const id of ids) {
+    // Also those that were there a moment ago
+    for (const dir of known.keys()) if (path.dirname(dir) === path.join(all)) ids.push(path.basename(dir));
+    for (const id of [...new Set(ids)].sort()) {
       const dir = path.join(all, id),
         file = path.join(dir, 'pack.json');
-      let stamp;
+      const x = known.get(dir) || { pack: null, gone: 0 };
+      let stamp = x.stamp;
       try {
         const s = fs.statSync(file);
         stamp = [s.mtimeMs, s.size, s.ino].join(' ');
+        x.gone = 0;
       } catch {
-        continue; // not a pack
+        x.gone = x.gone || Date.now();
+        if (!x.pack || Date.now() - x.gone >= AWAY) {
+          known.delete(dir);
+          continue; // not a pack, or not any more
+        }
       }
-      const x = known.get(dir) || { pack: null };
       if (x.stamp !== stamp) {
         x.stamp = stamp;
         try {

@@ -66,22 +66,22 @@ function botRow(p) {
 }
 
 // ---- which sections are open, on this phone. Until somebody opens or closes one: none, or your own if that's nearly all there is.
+var unkept = null; // the open ones, if this phone can't keep them: its storage is full or blocked
 function isOpen(id, first) {
-  var open = store('sections');
+  var open = unkept === null ? store('sections') : unkept;
   return open === null ? first : (' ' + open + ' ').indexOf(' ' + id + ' ') >= 0;
 }
 function setOpen(id, on, all) {
-  store(
-    'sections',
-    all
-      .filter(function (s) {
-        return s.id === id ? on : isOpen(s.id, s.first);
-      })
-      .map(function (s) {
-        return s.id;
-      })
-      .join(' ')
-  );
+  var open = all
+    .filter(function (s) {
+      return s.id === id ? on : isOpen(s.id, s.first);
+    })
+    .map(function (s) {
+      return s.id;
+    })
+    .join(' ');
+  store('sections', open);
+  unkept = store('sections') === open ? null : open;
 }
 // Settings, with this section open and at the top.
 function openSection(id) {

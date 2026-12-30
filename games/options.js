@@ -8,7 +8,7 @@ const fs = require('fs'),
   say = require('./say'),
   { ROOM, RULES, SECTIONS, sectionOf } = require('./settings'),
   { countriesOf, langOf, tvLang } = require('./people'),
-  { check, draw, only, range, standard, text } = require('./types'),
+  { check, draw, listOf, range, standard, text } = require('./types'),
   labels = require('./labels'),
   { matches, parse } = require('./when/expr'),
   { explain } = require('./when/rules');
@@ -257,7 +257,8 @@ exports.choose = (c, scope, key, v) => {
   if (!there || !shown || fixed) return; // it isn't on their phone, or not to be changed
   const to = check(def, v, value);
   if (to === undefined) {
-    const few = def.type === 'many' && Array.isArray(v) && only(v, def.values).length < def.least;
+    const list = def.type === 'many' && listOf(def, v, value),
+      few = list && list.length < def.least;
     return few ? say('Keep at least one') : undefined;
   }
   if (def.type === 'choice') {

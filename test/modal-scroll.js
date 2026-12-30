@@ -36,6 +36,19 @@ browserTest(
     await swipe(200, 500);
     assert.equal((await at())[0], page, 'at the top of the sheet the page moved');
 
+    // Somebody joins while the host reads on, further down than the switch they tapped last: it stays there.
+    await phone.evaluate(() => ($('modal').scrollTop = 0));
+    await phone.tap('.sheet .switch >> nth=0');
+    await sleep(300);
+    const focused = () => phone.evaluate(() => document.activeElement.textContent);
+    await phone.evaluate(() => ($('modal').scrollTop = 1e6));
+    const [low, on] = [(await at())[1], await focused()];
+    assert(low > 300 && (await phone.evaluate(() => document.activeElement.getBoundingClientRect().bottom)) < 0);
+    await phone.evaluate(() => (document.querySelector('.sheet').old = true));
+    bot('Kim');
+    await phone.waitForFunction(() => !document.querySelector('.sheet').old);
+    assert.deepEqual([(await at())[1], await focused()], [low, on], 'the sheet jumped');
+
     // A short one has nothing to scroll itself.
     await phone.evaluate(() =>
       confirmModal(
