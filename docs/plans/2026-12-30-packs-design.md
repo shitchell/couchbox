@@ -16,7 +16,7 @@ The owner decided what's quoted. The rest is Claude's, with Claude's reasons, an
 - **Questions are text files, without code.** So a question pack is harmless, and anybody can write one. A pack with games is a program, and only comes from people you'd let onto the server.
 - **A pack's switch is an ordinary option.** `games/options.js` (types, `when`, rules, `options.json`) does it all already: the server's say, the host's say, "off when children play", and the reason why on the phone.
 - **The host can switch every installed pack,** both ways, live, from their phone. The server's settings are where the switches start, unless one is locked there on purpose.
-- **Seven games stay in the core,** those that question packs can fill, and one for thumbs. Thirteen move into six packs.
+- **Seven games stay in the core,** those that question packs can fill, and one for thumbs. Thirteen move into seven packs.
 - **Seven steps,** each of which works and can go live by itself. About 21k tokens of new code and tests; the games themselves are moved, not rewritten.
 
 ## 1. What a pack is
