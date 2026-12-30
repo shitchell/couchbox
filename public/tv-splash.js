@@ -67,7 +67,7 @@ function bigName(name) {
 function shotBox(s) {
   var box = el('div', 'sp-shot'),
     own = myShots(s.id),
-    list = own.length ? own : s.shot ? ['/shot-' + s.id + '.jpg'] : [];
+    list = own.length ? own : s.shot ? [s.shot] : [];
   // Below them, so it's never empty: they may take a moment, or not come at all.
   put(box, icon(s.id, s.icon));
   list.forEach(function (src, i) {
@@ -98,7 +98,7 @@ function splash(v, m) {
   badge.style.background = s.color;
   put(left, put(el('div', 'sp-head'), badge, bigName(s.name)));
   put(left, put(el('div', 'sp-look'), shotBox(s), owns(THUMBS, s.thumb) ? thumbPhone(s.thumb) : null));
-  if (s.demo && owns(DEMOS, s.demo)) put(right, showDemo(s.demo));
+  if (s.demo) put(right, showDemo(s.demo));
   if (s.legend) put(right, legend(s.legend));
   s.rules.forEach(function (r, i) {
     var row = put(

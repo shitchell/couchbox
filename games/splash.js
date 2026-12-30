@@ -5,6 +5,7 @@
 //   demo, legend   for those who can't read: see docs/NOTES.md
 // when: (options, c) => is this one for what was chosen? options is c.g.opt, so { when: o => o.coffee }.
 const say = require('./say'),
+  packs = require('./packs'),
   { clean } = require('./look');
 const picked = (c, list) => (list || []).filter(x => !x.when || x.when(c.g.opt || {}, c));
 const rules = (c, g) => picked(c, g.rulesNow ? g.rulesNow(c) : g.rules).map(r => (r.text ? r : { text: r }));
@@ -21,7 +22,7 @@ exports.tv = (c, id, g, note) => ({
     thumb: typeof g.thumb === 'function' ? g.thumb(c.g.opt || {}, c) : g.thumb,
     demo: g.demo,
     legend: g.legend,
-    shot: !!g.shot,
+    shot: g.shot ? packs.address(id, 'shot-' + id + '.jpg') : undefined,
   },
   note,
   look: clean(id, g.look),

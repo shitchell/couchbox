@@ -82,7 +82,7 @@ All of it is optional, and plain values, so it can be changed in a minute.
 | `rules` | Up to 4. A text, or `{ text: say('Eat to grow'), pic: 'apple', when }`. `pic`: a name in `public/signs.js` (`pencil`, `vote`, `fast`, `secret`, `crash`...) or any picture or player's icon. Without one it gets a number |
 | `scoring` | What counts, up to 4: `[{ n: '+50', what: say('a bite'), when }]` |
 | `thumb` | What your thumb does, shown on a small phone: `stick` `swipe` `tap` `type` `draw` `pick` `flick` `aim` `map` `cards` |
-| `shot` | `true` if there's a `public/shot-ID.jpg`. `node test/shots.js ID` makes it. Not for a draft: it shows its icon |
+| `shot` | `true` if there's a `shot-ID.jpg` in its pack's `public/`. `node test/shots.js ID` makes it. Not for a draft: it shows its icon |
 | `look` | How it looks on the TV: see below |
 
 `when: (options, c) => true` leaves a rule out unless it's true. `options` is what was chosen before the game: `when: o => o.coffee` for a switch, `when: o => o.speed === 'fast'` for a choice.
@@ -436,6 +436,8 @@ A draft that people like becomes a real game: move it to the `games/` of the pac
 
 - an `icon`, in the game's own file
 - its row in the table of games in `README.md`, and in the one in `docs/GLOSSARY.md`
-- its texts in Taglish and Chinese, in `games/lang/tl.js` and `zh.js`
+- its texts in Taglish and Chinese, in `lang/tl.js` and `zh.js` of the pack
+
+A drawing or a control of its own, and how bots play it, go in the pack too: [What else a pack can bring](PACKS.md#what-else-a-pack-can-bring).
 
 `npm test -- NAME content say breathers bets` says what's missing. The tests themselves need no change for a game made with `rounds()`, nor for most others.

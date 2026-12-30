@@ -85,6 +85,46 @@ Games are JavaScript, a file each, in the folder `games` of the pack: `packs/bea
 
 `npm run packs -- beach` says whether it loads. Then play it: `npm start`, open the address it says on a computer as the TV and on a phone, and add a bot or two under **Settings** there. `npm test -- crab` runs what we test every game with.
 
+### What else a pack can bring
+
+Everything counts because of where it lies. Nothing is listed anywhere.
+
+| Folder | What's in it |
+|---|---|
+| `games/` | The games, a file each |
+| `lib/` | What several of them share, or what makes a file too long: `require('../lib/crabs')`. It's loaded again with the games |
+| `lang/` | The games' texts in other languages: `tl.js`, `zh.js` with `module.exports = { 'Run, crab!': 'Takbo, alimango!' };`, and the `about` of `pack.json`. What Couchbox says too, such as *Round 1 of 3*, is translated already |
+| `public/` | Scripts and pictures for the TV and phones, and `shot-crab.jpg` for the rules screen (480 x 270, `shot: true` in the game) |
+
+**A drawing or a control of your own.** Most games need none: `arena` and the usual controls do it. If yours does:
+
+```js
+// packs/beach/public/tv-crab.js: how the TV draws it, when tv() returns { arena: true, crab: {...}, who }
+function prep(z) {
+  var img = new Image();
+  img.src = PACK + 'crab.png'; // a file next to this one
+  return { img: img };
+}
+PAINTERS.crab = {
+  prep: prep,
+  paint: function (A) {
+    A.x.drawImage(A.crab.img, A.b.x, A.b.y); // 960 x 540, and A.b is what frame() returned last
+  },
+};
+```
+
+- `tv*.js` is loaded by the TV, `play*.js` by phones (`CONTROLS.dig = { form: ... }`), any other `.js` by both. That happens when a game of the pack begins, while the rules are up.
+- They can use everything that our own scripts in `public/` have, such as `el`, `put`, `T`, `stamp` and `burst`. What's in yours is yours alone: two packs can both have a `prep`. Only what you put into `PAINTERS`, `DEMOS` or `CONTROLS` is seen by others.
+- The TV may be from 2017: no `const`, no `=>`. The check says so.
+- Colors such as `var(--accent)` work in a script too.
+- Texts are `T('Dig!')`, and their translations go in `public/lang-tl.js`: `addWords('tl', { 'Dig!': 'Hukay!' });`
+- Save it while the game is on, and the TV draws on with the new one.
+- No folders inside `public/`.
+
+What a painter or a control has to be is described on top of `public/tv-arena.js` and in [Controls to reuse](NOTES.md#controls-to-reuse).
+
+**Bots** play a game they don't know at random. To teach them, the game has `brain: ({ clock, between }) => ({ steers: b => !!b.v.tap, steer: b => ({ tap: 1 }) })`; `packs/playground/lib/tag-bot.js` is a short one, and `bots/player.js` says what they can have.
+
 **A game is a program,** and can do whatever the server can. So take packs with games only from people you'd let use that computer. A pack with only questions can't do harm.
 
 ## A pack that needs another

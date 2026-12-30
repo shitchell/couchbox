@@ -1,4 +1,4 @@
-// Usage: node test/shots.js [game ...]. Makes the small pictures of games for the rules screen: public/shot-<id>.jpg, 480 x 270.
+// Usage: node test/shots.js [game ...]. Makes the small pictures of games for the rules screen: shot-<id>.jpg in public/ or in the pack's, 480 x 270.
 // Without names: every game that has `shot: true`. Like crowd.js, it plays each game in a pretend room with made-up players and
 // shows what the TV got on a real TV page. The players are the bots' own brains, but what they write is from the lists below.
 // Which moment of each game is shown: the table MOMENTS. Run it again whenever a game's looks change; it needn't come out the same.
@@ -6,7 +6,7 @@ const path = require('path'),
   fs = require('fs');
 process.env.GEO_DIR = process.env.GEO_DIR || require('./helpers').MAP_DIR; // before geo/ is loaded
 const { chromium } = require('playwright-core'),
-  { findChrome, run, startServer, ROOT, MAP_DIR } = require('./helpers'),
+  { findChrome, pictureOf, run, startServer, MAP_DIR } = require('./helpers'),
   { games } = require('../games'),
   brains = require('../bots/brains'),
   { draw, strokes } = require('../bots/doodles'),
@@ -358,6 +358,7 @@ run(async cleanup => {
       m.ver = 1;
       window.show(m);
     }, s.view);
+    await page.waitForFunction(() => window.scriptsReady());
     await page.waitForTimeout(s.wait || 600);
     // The last seconds of movement, about as fast as they happened.
     await page.evaluate(async frames => {
@@ -392,7 +393,7 @@ run(async cleanup => {
       },
       { src: 'data:image/png;base64,' + png.toString('base64'), ...SIZE }
     );
-    const file = path.join(ROOT, 'public', 'shot-' + id + '.jpg'),
+    const file = pictureOf(id),
       data = Buffer.from(url.split(',')[1], 'base64');
     fs.writeFileSync(file, data);
     console.log(file, Math.round(data.length / 102.4) / 10 + ' KB');
