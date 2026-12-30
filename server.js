@@ -15,6 +15,7 @@ const config = require('./config'),
   css = require('./css'),
   tell = require('./tell'),
   openProblems = require('./problems'),
+  updated = require('./updated'),
   watchdog = require('./watchdog'),
   geo = require('./geo'),
   net = require('./net'),
@@ -30,6 +31,25 @@ const CONFIG = config.read(
   JSON.parse(fs.readFileSync(process.env.CONFIG || path.join(__dirname, 'config.json'), 'utf8')),
   name => log('config.json: ' + name + ' makes no sense, using the default')
 );
+
+// ---- updated while it runs: see updated.js
+let old = false; // some of what we're made of isn't what's on the disk any more
+updated.remember();
+function isOld() {
+  if (old || updated.busy()) return old;
+  const files = updated.changed();
+  if (!files.length) return false;
+  old = true;
+  const back = updated.comesBack();
+  log('!! Couchbox was updated (' + files.join(', ') + '). ' + (back ? 'It starts again between two games.' : 'Restart it: until then it stays as it was.')); // prettier-ignore
+  if (!back) rooms.outdated();
+  return true;
+}
+setInterval(() => {
+  if (!isOld() || !updated.comesBack() || updated.busy() || rooms.playing()) return;
+  log('starting again, with the new version');
+  process.exit(updated.CODE);
+}, 2000);
 
 // ---- live reloading: saving a file in games/ swaps the rules in place; public/ reloads every screen
 const parts = {};
@@ -91,8 +111,10 @@ function onChange(dir, fn) {
   function changed() {
     clearTimeout(timer);
     timer = setTimeout(() => {
+      if (updated.busy()) return changed(); // all of it, when git is done
       try {
         watch(); // afresh: folders come and go
+        if (isOld()) return;
         fn();
         rooms.flush();
       } catch (e) {
@@ -140,8 +162,13 @@ const readCssVars = () => {
   cssVars = css.read(text, name => log('!! vars.css uses ' + name + ', which isn’t above it'));
 };
 readCssVars();
+// The pages as they are now, so that they stay with this server when it's updated under it.
+const kept = new Map();
 let clientVersion;
-const readVersion = () => rooms.setClientVersion((clientVersion = newestChange(PUBLIC)));
+const readVersion = () => {
+  for (const f of fs.readdirSync(PUBLIC)) kept.set(path.join(PUBLIC, f), fs.readFileSync(path.join(PUBLIC, f)));
+  rooms.setClientVersion((clientVersion = newestChange(PUBLIC)));
+};
 readVersion();
 onChange(GAMES, () => {
   if (loadGames()) keeper.restart(); // the host's bots use the questions and rules too
@@ -149,6 +176,7 @@ onChange(GAMES, () => {
 });
 // Drafts and packs can be in a folder that isn't there yet, or is replaced as a whole, which fs.watch wouldn't tell us.
 setInterval(() => {
+  if (updated.busy() || isOld()) return;
   // A pack came, went or changed: all of games/ again, as its games are among those.
   const other = packs.load(parts.kit).changed && loadGames();
   if (other) keeper.restart();
@@ -226,7 +254,8 @@ function answer(res, file, data, cache) {
   res.end(data === null ? 'not found' : data);
 }
 function serve(res, file, cache) {
-  fs.readFile(file, (e, data) => {
+  const read = done => (kept.has(file) ? done(null, kept.get(file)) : fs.readFile(file, done));
+  read((e, data) => {
     if (!e && /\.(css|js|html|webmanifest)$/.test(file))
       data = css.fill(data.toString(), cssVars, name => log('!! ' + path.basename(file) + ': no variable ' + name));
     if (!e && LABEL && /\.(html|webmanifest)$/.test(file)) data = labelled(data);

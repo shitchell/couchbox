@@ -93,6 +93,7 @@ exports.fakeGame = (given = {}) => {
     tv: true,
     tvs: 1,
     started: {},
+    outdated: false,
     get settings() {
       return (chosen = chosen || { ...decide().room, ...settings }); // the same one each time, so a test can change it
     },

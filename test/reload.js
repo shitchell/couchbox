@@ -118,6 +118,5 @@ run(async cleanup => {
   assert((await page()).includes('background: #123456;'), 'the old color is still there');
   assert(!log.includes('no variable'), log);
   write('public/tv.css', 'body { color: var(--gone); }');
-  await page();
-  await until(() => log.includes('!! tv.css: no variable --gone'), 'a word about the missing variable', 5000);
+  await until(async () => (await page()) && log.includes('!! tv.css: no variable --gone'), 'a word about the missing variable', 5000); // prettier-ignore
 });

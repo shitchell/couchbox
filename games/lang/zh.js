@@ -502,6 +502,7 @@ module.exports = {
   'No betting or mean tricks': '不押注，不捣乱',
   Everybody: '所有人',
   // Packs: what each is about, and more of them on the menu
+  'Couchbox was updated. Restart the server for the new version': 'Couchbox 已更新。重启服务器就能用新版本',
   'More games': '更多游戏',
   '{n} questions': '{n} 道题',
   'Needs {pack}': '需要 {pack}',

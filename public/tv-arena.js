@@ -32,14 +32,15 @@ window.addEventListener('resize', function () {
   fitPicture($('main'));
 });
 
-// Which of them this view is for. Without any it's Bumper Brawl, which needs nothing but the players; or a pack's, and its script isn't here yet.
+// Which of them this view is for: Bumper Brawl, which needs nothing but the players, says it in arena. null: a pack's, and its script isn't
+// here, or not yet.
 function painterOf(v) {
   return (
     Object.keys(PAINTERS)
       .filter(function (name) {
         return v[name];
       })
-      .pop() || (Object.keys(wanted).length ? null : 'brawl')
+      .pop() || (owns(PAINTERS, v.arena) ? v.arena : null)
   );
 }
 function openArena(v, m) {
