@@ -117,6 +117,7 @@ const jobs = [
           'flick',
           'battle-ui',
           'draw-move-ui',
+          'paper-view',
           'poker-ui',
           'blackjack-ui',
           'packs-pages',
