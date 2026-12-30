@@ -34,6 +34,7 @@ run(
         if (v.swipe) c.say({ t: 'j', x: 0, y: Math.random() < 0.5 ? 1 : -1 });
         if (v.tap) c.say({ t: 'j', tap: 1, k: v.tap.key, ms: 300 });
         if (v.stick) c.say({ t: 'j', x: Math.random() - 0.5, y: Math.random() - 0.5 });
+        if (v.stick && v.stick.button) c.say({ t: 'j', d: 1 });
         if (v.paper) play({ v, name, send: c.say });
         if (v.poker && v.poker.turn) act({ k: v.poker.turn.k, do: 'call' });
         if (v.poker && v.poker.draw) act({ swap: [] });

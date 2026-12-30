@@ -81,7 +81,7 @@ var keep = (function () {
       store('seen', JSON.stringify(newest(latest(keep.seen(), items))));
     },
     // Everything that makes somebody this player, as text, for another phone or browser (play-move.js). What's only about this phone
-    // stays: the TV on top, and drafts.
+    // stays: the TV on top, the side of the joystick, and drafts.
     pack: function () {
       var me = keep.me(),
         games = keep.games(),

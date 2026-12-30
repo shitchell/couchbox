@@ -110,9 +110,9 @@ browserTest(
         await p.touchscreen.tap(box.x + 40 + ((n++ * 37) % 250), box.y + 40 + ((n * 53) % 300));
       },
       '.stick': async (p, box) => {
-        const dash = await p.$('.dash');
+        const dash = await p.$('.second');
         if (dash) aboveFold(await dash.boundingBox(), 'the dash button');
-        await drag(p, [box.x + 150, box.y + 120], [box.x + 210, box.y + 120]);
+        await drag(p, [box.x + 80, box.y + 100], [box.x + 140, box.y + 100]);
         await sleep(150);
         const { g } = state();
         if (g && g.b && Object.values(g.b).some(b => b.ix === 1 && b.iy === 0)) did.steered = (did.steered || 0) + 1;
@@ -183,7 +183,7 @@ browserTest(
     await sleep(800);
     await choose(phone, games[id].name);
     const began = Date.now(),
-      LONG = id === 'battle' ? 220000 : 150000;
+      LONG = id === 'battle' ? 300000 : 150000;
     while (!(await tv.$('.bit'))) {
       if (Date.now() - began > LONG)
         throw Error('never saw a winner. The TV: ' + (await tv.evaluate(() => document.body.innerText)));
@@ -200,5 +200,5 @@ browserTest(
     console.log('did', JSON.stringify(did), '| smallest TV text', smallest, '| screens seen', shots.size);
     assert.deepEqual([...problems], []);
   },
-  { env: { SPEED: process.env.SPEED || 8 }, secs: id === 'battle' ? 240 : 170 } // twelve people who take turns: about 160 s
+  { env: { SPEED: process.env.SPEED || 8 }, secs: id === 'battle' ? 320 : 170 } // twelve people who take turns: 110 to 230 s
 );

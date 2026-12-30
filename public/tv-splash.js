@@ -5,6 +5,7 @@
 // tv-splash.css)}. at: where the thumb starts.
 var THUMBS = {
   stick: { move: 'circle', at: [45, 78], art: '<circle cx="45" cy="78" r="30" class="ln"/><circle cx="45" cy="78" r="13" class="hot th-circle"/>' }, // prettier-ignore
+  both: { move: 'both', at: [27, 90], art: '<rect x="5" y="34" width="44" height="102" rx="8" class="ln"/><circle cx="27" cy="90" r="11" class="hot th-both"/><rect x="55" y="34" width="30" height="102" rx="8" class="hot th-blink"/>' }, // prettier-ignore
   swipe: { move: 'swipe', at: [22, 80], art: '<path d="M14 80h54M56 68l13 12-13 12M45 24v26M36 34l9-10 9 10M45 136v-26M36 126l9 10 9-10" class="ln"/>' }, // prettier-ignore
   tap: { move: 'press', at: [45, 76], art: '<circle cx="45" cy="76" r="30" class="hot"/>' },
   type: { move: 'type', at: [24, 118], art: '<rect x="9" y="18" width="72" height="34" rx="6" class="pa"/><path d="M17 30h40M17 41h24" class="dk"/><path d="M12 82h66M12 98h66M12 114h66M26 130h38" class="keys"/>' }, // prettier-ignore
@@ -19,6 +20,7 @@ var THUMBS = {
 function thumbWord(name) {
   return {
     stick: T('Steer'),
+    both: T('Two thumbs'),
     swipe: T('Swipe'),
     tap: T('Tap'),
     type: T('Type'),

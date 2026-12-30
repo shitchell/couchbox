@@ -112,7 +112,21 @@ var colors = []; // [{color, taken}]
 // What draw() shows outside the main area, or keeps up to date in place. Anything else redraws the main area when it changes, so
 // a new control can't be forgotten. If one is there that changes all the time and is drawn elsewhere, add it: a redraw takes the
 // joystick from under a thumb and closes the keyboard (test/redraw.js).
-var APART = ['sheet', 'me', 'you', 'score', 'colors', 'ctl', 'settings', 'shop', 'favs', 'horn', 'bet', 'near'];
+var APART = [
+  'sheet',
+  'press',
+  'me',
+  'you',
+  'score',
+  'colors',
+  'ctl',
+  'settings',
+  'shop',
+  'favs',
+  'horn',
+  'bet',
+  'near',
+];
 function mainPart(v) {
   return JSON.stringify(
     Object.keys(v)
@@ -193,10 +207,14 @@ function draw(v) {
   if (v.join && nearCode) fillNear(v.near);
   if (!v.join) nearCode = null;
   var key = mainPart(v);
-  if (key === shown) return showSheet(v.sheet);
+  if (key === shown) {
+    showPress(v.press);
+    return showSheet(v.sheet);
+  }
   shown = key;
   pad = null;
   stick = null;
+  beside = null;
   fitted(null);
   document.documentElement.classList.toggle('onpaper', !!v.paper); // rows closer together: see play.css
   if (v.join) {
@@ -263,7 +281,7 @@ function draw(v) {
   }
   if (v.map) mapForm(m, v.map);
   if (v.locate) locateForm(m, v.locate);
-  if (v.stick) stickForm(m, v.stick);
+  if (v.stick) stickForm(m, v.stick, v);
   if (v.sling) slingForm(m, v.sling);
   if (v.swipe) swipeForm(m, v.swipe);
   if (v.tap) tapForm(m, v.tap);

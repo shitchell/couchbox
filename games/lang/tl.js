@@ -98,6 +98,7 @@ module.exports = {
 
   // ---- games/brawl.js: Bumper Brawl
   'Drag anywhere here to roll': 'Mag-drag kahit saan dito para gumulong',
+  'DASH!': 'DASH!',
   'Shove everyone off the platform': 'Itulak silang lahat hanggang mahulog',
   'Round {n} of {total}': 'Round {n} of {total}',
   '{name} is the last one standing!': 'Si {name} ang huling natira!',
@@ -846,6 +847,14 @@ module.exports = {
   'The first player’s very first turn': 'Pinakaunang turn ng mauuna',
   'Move or fire': 'Galaw o tira',
   'A whole turn': 'Buong turn',
+  Drip: 'Drip',
+  'It never stops growing': 'Hindi tumitigil sa paglaki',
+  'Coffee! Every spill keeps growing and drains your pieces. Get out!':
+    'Kape! Lumalaki nang lumalaki ang bawat tapon, at nauubos ang piyesang nakababad. Labas!',
+  Paper: 'Papel',
+  Small: 'Maliit',
+  Medium: 'Katamtaman',
+  Large: 'Malaki',
   'First coffee': 'Unang kape',
   'More coffee': 'Dagdag na kape',
   'How much each time': 'Gaano karami bawat buhos',
@@ -865,7 +874,7 @@ module.exports = {
   'Whole map on phones': 'Buong mapa sa phone',
   'Otherwise it’s only on the TV': 'Kung hindi, nasa TV lang',
   Ristretto: 'Ristretto',
-  'To Go': 'To Go',
+  Regular: 'Regular',
   Macchiato: 'Macchiato',
   'In from the edges': 'Mula sa gilid papasok',
   'The dry part moves': 'Lumilipat ang tuyo',

@@ -246,7 +246,11 @@ function watchFrames(port, code) {
 async function toucher(phone) {
   const cdp = await phone.context().newCDPSession(phone);
   const send = (more, type, ...fingers) =>
-      cdp.send('Input.dispatchTouchEvent', { type, touchPoints: fingers.map(([x, y], id) => ({ x, y, id })), ...more }),
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: fingers.map(([x, y, id], i) => ({ x, y, id: id || i })),
+        ...more,
+      }),
     touch = (...a) => send({}, ...a);
   touch.at = (ms, ...a) => send({ timestamp: ms / 1000 }, ...a);
   return touch;

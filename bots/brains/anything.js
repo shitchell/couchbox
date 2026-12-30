@@ -49,7 +49,10 @@ module.exports = {
       a = Math.random() * 6.28,
       way = to || { x: Math.cos(a), y: Math.sin(a) },
       far = Math.hypot(way.x, way.y) || 1;
-    if (!b.v.swipe) return { x: way.x / far, y: way.y / far };
+    if (!b.v.swipe) {
+      const push = { x: way.x / far, y: way.y / far };
+      return b.v.stick && b.v.stick.button && b.chance(0.5) ? [push, { d: 1 }] : push;
+    }
     return Math.abs(way.x) > Math.abs(way.y) ? { x: Math.sign(way.x), y: 0 } : { x: 0, y: Math.sign(way.y) || 1 };
   },
 };

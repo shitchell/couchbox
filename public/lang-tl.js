@@ -57,7 +57,7 @@ WORDS.tl = {
   'Place bet': 'Mag-bet',
 
   // ---- play-controls.js
-  'DASH!': 'DASH!',
+  'or the space bar': 'o ang space bar',
   unlimited: 'unlimited',
   '{n} left': '{n} pa',
   'Pull back to aim': 'Hilahin para mag-aim',
@@ -194,6 +194,8 @@ WORDS.tl = {
   Remove: 'Tanggalin',
   'This phone': 'Phone na ’to',
   'TV on top': 'TV sa itaas',
+  'Joystick on the right': 'Joystick sa kanan',
+  'And the button beside it on the left': 'At sa kaliwa ang button na katabi nito',
   'See the TV above your controls': 'Makikita ang TV sa itaas ng controls mo',
   Honk: 'Bumusina',
   Paused: 'Naka-pause',
@@ -309,6 +311,9 @@ WORDS.tl = {
   'Flick to move, dash by dash': 'Pumitik para gumalaw, isa-isang guhit',
   'You’re out! Doodle something in pencil': 'Out ka na! Mag-doodle ka gamit ang lapis',
   '{name}’s turn': 'Turn ni {name}',
+  '{name}’s turn, then coffee!': 'Turn ni {name}, tapos kape!',
+  '{name}’s turn. Coffee after {who}’s!': 'Turn ni {name}. Kape pagkatapos ni {who}!',
+  'Coffee is coming to your pieces: move them!': 'Papunta ang kape sa mga piyesa mo: igalaw!',
   'Straighter! One quick flick': 'Diretso lang! Isang mabilis na pitik',
   'Faster! Flick it like a pen': 'Bilisan! Pitikin mo na parang pen',
   'Longer! Flick across the paper': 'Habaan! Pumitik sa ibabaw ng papel',
@@ -332,6 +337,7 @@ WORDS.tl = {
 
   // ---- public/tv-splash.js: what your thumb does
   Steer: 'Imaneho',
+  'Two thumbs': 'Dalawang thumbs',
   Swipe: 'I-swipe',
   Tap: 'I-tap',
   Type: 'Mag-type',

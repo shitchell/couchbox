@@ -101,6 +101,25 @@ exports.stick = m => {
     l = Math.max(1, Math.hypot(x, y));
   return { x: x / l, y: y / l };
 };
+// The button beside a joystick: what a phone gets as stick.button, and what comes in as m.d. b is somebody on the field, t the round's
+// clock, wait how many seconds until it works again.
+// looks(b, v): remembers which way somebody pushed last, in b.look, as a button also has to work when that thumb is up.
+// press(b, t, wait): somebody pressed it. True if it works. It may be a bit early, as messages don't all take equally long. The next wait
+//   isn't any shorter for that.
+// pressed(b, wait, off): for the phone's view, as press. off: it does nothing now
+const EARLY = 0.15; // seconds
+exports.looks = (b, { x, y }) => {
+  const l = Math.hypot(x, y);
+  if (l > 0.2) b.look = { x: x / l, y: y / l };
+};
+exports.press = (b, t, wait) => {
+  const from = b.cd || 0;
+  if (t < from - EARLY) return false;
+  b.cd = Math.max(t, from) + wait;
+  b.hits = (b.hits || 0) + 1;
+  return true;
+};
+exports.pressed = (b, wait, off = false) => ({ n: b.hits || 0, secs: wait, off });
 // Is i a real position in this list? (Phones can send anything.)
 exports.valid = (list, i) => Number.isInteger(i) && i >= 0 && i < list.length;
 // A choice of buttons for a phone's options, and which one somebody pressed. While rounds() (rounds.js) is playing, and for this question

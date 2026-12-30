@@ -93,6 +93,7 @@ module.exports = {
 
   // ---- games/brawl.js: Bumper Brawl
   'Drag anywhere here to roll': '在这里随便拖动来滚动',
+  'DASH!': '冲刺！',
   'Shove everyone off the platform': '把所有人都挤下平台',
   'Round {n} of {total}': '第 {n}/{total} 轮',
   '{name} is the last one standing!': '{name}坚持到了最后！',
@@ -829,6 +830,14 @@ module.exports = {
   'The first player’s very first turn': '先手玩家的第一个回合',
   'Move or fire': '移动或开火',
   'A whole turn': '完整回合',
+  Drip: 'Drip',
+  'It never stops growing': '会一直漫开',
+  'Coffee! Every spill keeps growing and drains your pieces. Get out!':
+    '咖啡来了！每一滩都会越漫越大，泡着的小兵会掉血，快出来！',
+  Paper: '纸张',
+  Small: '小',
+  Medium: '中',
+  Large: '大',
   'First coffee': '第一次漫咖啡',
   'More coffee': '之后多久漫一次',
   'How much each time': '每次漫多少',
@@ -847,7 +856,7 @@ module.exports = {
   'Whole map on phones': '手机上显示全图',
   'Otherwise it’s only on the TV': '否则只在电视上',
   Ristretto: 'Ristretto',
-  'To Go': 'To Go',
+  Regular: '常规',
   Macchiato: 'Macchiato',
   'In from the edges': '从四边往里漫',
   'The dry part moves': '干的地方会挪',

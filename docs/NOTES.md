@@ -279,13 +279,18 @@ Return these from `phone(c, player)`; each is drawn by the matching form in `pub
 | `pictures` | Drawings, as large as they can be with all of them in view. A tap picks one. With `hearts`, every tap sends a heart, and three quick ones a super heart: `{heart: which, k, taps: how many in a row}` |
 | `options`, `buttons` | Big buttons. Include something like `q: g.n` and check it, or a double tap can answer the next question |
 | `map` | A map to drop a pin on |
-| `stick` | A joystick. Each game sets its feel with `travel`, `follow`, `full` and `dash` (see `stickForm`): long and graded in Bumper Brawl, short and crisp in the maze. The center stays where the thumb came down until it's lifted, unless `follow` is on: then it trails behind the thumb. No game has that on now |
+| `stick` | A joystick. Each game sets its feel with `travel`, `follow` and `full` (see `stickForm`): long and graded in Bumper Brawl, short and crisp in the maze. The center stays where the thumb came down until it's lifted, unless `follow` is on: then it trails behind the thumb. No game has that on now. With `button: { label }` there's **a button beside it** for the other thumb, and the two share the width: below |
 | `paper` | Paper Army's sheet. It stays on the page for the whole game, and what changes comes in `sheet`, which is in `APART` |
 | `swipe` | A pad that sends one direction per swipe, as `input(c, player, {x, y})` with one of them 1 or -1 |
 | `tap` | One big button that fills everything above the bar, with a picture instead of words: `tap: { ...who(player), picture: 'turn' }`, with a name from `public/pictures.js`. It sends `input(c, player, {tap: 1})` the moment it's touched. A flat hand counts once, and a finger next to a resting hand counts too. The phone answers by itself, with a movement of the picture, a pop and a buzz, as the server may be a quarter of a second away; so leave room for late presses too (`LATE` and `RESCUE` in `hop.js`). Also check `m.tap`, as a phone that disconnects sends `{x: 0, y: 0}` |
 | `sling` | The Blast Radius slingshot |
 | `silly` | A small child's big button. `screens.js` adds it by itself |
 | `poker` | Your cards and the table's. With `turn` or `draw` also poker's buttons; with `stake`, only a slider for a bet; `open` for cards that aren't secret |
+
+**A joystick with a button beside it:** `stick: { ..., button: { label: say('DASH!') } }`, and `press: pressed(b, wait, off)` next to it in the phone's view. A press comes in as `{d: 1}`; `press(b, t, wait)` says whether it works
+(all in `games/lib.js`; `arena({ button })` does all of it). The finger that came down on the joystick steers until it's lifted, wherever it goes, also if the page is drawn again meanwhile; the button works with any other finger, the moment
+it comes down. What changes is only in `press`, which is in `APART`, so a joystick is never drawn again for it: `n` goes up each time it worked, `secs` is the wait. The phone starts the wait when it's pressed and doesn't ask
+first; if `n` doesn't go up within a second it takes that back. With a mouse the space bar is the button. Which side is which: a switch under Settings, This phone. `test/two-thumbs.js`
 
 A new control needs its form in `draw()` in `public/play.js`, a size that fits (see The phone's page, and add it to `test/bar-fits.js`), and a place in `todoOf` in `public/play-bets.js`, so the bet sheet gets out of its way. Any change to what a phone gets redraws its main
 area, except the fields in `APART` in `play.js`, which are shown elsewhere. So don't send something that changes all the time (a clock, a count) next to a joystick or a drawing: `test/redraw.js` plays every
@@ -306,6 +311,15 @@ to have screens start over. `node test/battle-bench.js` shows how often people h
 count by themselves. The coffee isn't ink: all stains are drawn as one puddle, on a canvas of its own, so there's one border and nothing left of older ones.
 The host chooses when it starts (`first`, 0 is automatic), how often it comes (`every`) and how much (`amount`: `AMOUNTS` in `coffee.js`). A plan for where it goes next is thrown away when an army couldn't get out in one turn (`hard` in `battle.js`) or
 when it would cut the dry part in pieces (`islands` in `coffee.js`), as people on two islands can't fight each other. A dozen tries, then the best of them.
+
+Paper sizes: the sheet has the same units on every size, and what's on it is larger or smaller. `dims(g)` in `battle.js` says how large (`R`, `DASH`, `SHOT`...), screens and bots get that as `paper.r`, `paper.dash` and `paper.shot`. A cup of coffee goes less far on
+large paper, and starts later there.
+
+When it comes: the outline appears after a random player's turn, and fills in when everybody who is still there has had one turn since (`plan` and `hadTurn` in `battle.js`). Never after the same player twice in a row, as whoever is next can save their pieces
+first. `coffee.after` in the sheet says after whose turn, and the TV's title and the phones' line say it.
+
+In Drip each stain has a sixth number: the moment from which it grows by itself, on the clock `g.brew`, which runs whenever health does. `at()` in `coffee.js` and `stainsNow()` in `battle-sheet.js` say how large it is now, so nothing is sent
+while it grows; when it will get to a piece is worked out ahead (`flow`). Screens draw it as often as they can afford.
 
 On the phone nothing but a tap changes between Move and Fire: whoever thinks there's one more move left mustn't fire with it. `usedUp()` in `play-battle.js` says why a flick does nothing.
 

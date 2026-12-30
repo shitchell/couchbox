@@ -174,5 +174,5 @@ run(
     }
     assert(!server.log().includes('!!'), server.log());
   },
-  ONLY ? 110 : 900
+  ONLY === 'battle' ? 200 : ONLY ? 110 : 900
 );

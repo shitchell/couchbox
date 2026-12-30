@@ -91,7 +91,8 @@ function aim(d, hand, n = 4000) {
 }
 // How much of the sheet is wet
 const { SIZE, middle } = paper;
-function wetPart({ coffee: { stains } }) {
+function wetPart(g) {
+  const stains = G._.stainsAt(g);
   let n = 0;
   for (let i = 0; i < SIZE; i += 13) if (coffee.wet(stains, ...middle(i))) n++;
   return n / Math.ceil(SIZE / 13);
@@ -112,12 +113,16 @@ function battle(n, opt, skill = 0.6) {
   // Who the coffee gets: whoever is gone without a shot right before that
   let wet = 0,
     seen = 0;
-  const parts = [], // how much was wet after each spill
+  const soaked = [], // the places in the order of those who lost them
+    parts = [], // how much was wet after each spill
     count = fired => {
       for (let shot = false; seen < g.ink.length; seen++) {
-        const [kind] = g.ink[seen];
+        const [kind, w] = g.ink[seen];
         if (kind === 's') shot = fired;
-        if (kind === 'x' && !shot) wet++;
+        if (kind === 'x' && !shot) {
+          wet++;
+          soaked.push(g.order.indexOf(g.who[w]));
+        }
       }
       if (g.coffee && g.coffee.times > parts.length) parts.push(wetPart(g));
     };
@@ -149,7 +154,7 @@ function battle(n, opt, skill = 0.6) {
     }
   }
   const won = g.winners || [];
-  return { won, first: won.includes(first) ? 1 / won.length : 0, last: won.includes(g.order.at(-1)) ? 1 / won.length : 0, secs: w.secs(), rounds: g.round, tie: won.length !== 1, refused, turns, wet, gone: g.men.filter(m => m.s === 2).length, parts, g, ps: w.ps }; // prettier-ignore
+  return { won, first: won.includes(first) ? 1 / won.length : 0, last: won.includes(g.order.at(-1)) ? 1 / won.length : 0, secs: w.secs(), rounds: g.round, tie: won.length !== 1, refused, turns, wet, soaked, places: won.map(id => g.order.indexOf(id)), gone: g.men.filter(m => m.s === 2).length, parts, g, ps: w.ps }; // prettier-ignore
 }
 module.exports = { HANDS, thumb, world, aim, battle };
 
@@ -161,7 +166,7 @@ if (require.main === module) {
   const games = +process.argv[2] || 200;
   console.log('battles between equal bots: how often the first and the last in the order win');
   const usual = { shapes: '2', placing: 'base' }, // as it comes; coffee is on in world()
-    flavors = ['spills', 'wander', 'edges'].map(flavor => ({ ...usual, flavor })),
+    flavors = ['spills', 'wander', 'edges', 'drip'].map(flavor => ({ ...usual, flavor })),
     tables = [
       ...flavors.map(o => [2, o]),
       [2, { ...usual, pieces: '5' }],

@@ -18,6 +18,8 @@ function battleSheet(sizes, scale, on) {
     shot: null, // the latest, which goes over the pieces
     stains: [], // the coffee that's there: see below
     drops: [], // what splashed next to a new spill: [x, y, r]
+    brew: null, // for stains that grow by themselves: {at, t, speed, per}, see sheetFor in games/battle.js
+    reached: {}, // which pieces those have got to
     soaking: null, // the coffee that's spreading right now: {steps: [[before, after]], part: 0 to 1}
     wet: null, // all of that as a picture of its own: {cv, key: what's on it}
     given: {}, // whose lines have been here already, as they were drawn
@@ -36,9 +38,11 @@ function battleNews(S, v) {
     S.shot = S.crossOut = null;
     S.stains = [];
     S.drops = [];
+    S.reached = {};
     S.soaking = null;
   }
   S.e = v.e;
+  S.brew = v.brew;
   for (i = S.n; i < v.ink.length; i++) battleItem(S, v.ink[i]);
   S.n = v.ink.length;
   // Somebody has just got into the coffee
@@ -46,7 +50,7 @@ function battleNews(S, v) {
     !first &&
     v.health &&
     v.health.men.some(function (h) {
-      return h[2] && !healthOf(S, h[0]).wet;
+      return h[2] === 1 && !healthOf(S, h[0]).wet;
     })
   )
     S.on('soak');
@@ -159,7 +163,7 @@ function battleItem(S, t) {
   if (kind === 'b')
     inkWait(B, 0, null, function () {
       var m = man(),
-        r = R + 10;
+        r = R * 1.36;
       if (!m) return;
       S.on('box', m.x, m.y);
       first([
@@ -330,13 +334,14 @@ function healthOf(S, i) {
     h;
   if (!m) return { h: 1, wet: false, early: false, moving: false };
   ms = H.at ? Math.max(0, net.now() - H.at) : 0;
-  h = m[2] ? m[1] - H.down * Math.max(0, ms - m[3]) : m[1] + H.up * ms;
+  h = m[2] ? Math.min(ms, m[3]) : ms; // so long it's dry
+  h = Math.min(1, m[1] + H.up * h) - H.down * (ms - h);
   h = Math.max(0, Math.min(1, h));
   return {
     h: h,
-    wet: !!m[2],
+    wet: m[2] === 1 || (!!m[2] && ms >= m[3]),
     early: !!m[2] && ms < m[3],
-    moving: !!H.at && !net.paused() && (m[2] ? h > 0 : h < 1 && H.up > 0),
+    moving: !!H.at && !net.paused() && (m[2] && ms >= m[3] - 100 ? h > 0 : h < 1 && H.up > 0),
   };
 }
 // Does anybody's ring change by itself?
@@ -352,13 +357,21 @@ function healthMoves(S) {
 // Nothing around one that's well and dry.
 function paintHealth(x, S, m, i) {
   var now = healthOf(S, i),
-    r = S.z.r + 8,
+    r = 36, // around a piece of 28, and as much larger or smaller as that is on this paper
     top = -Math.PI / 2,
-    X = m.x + r * 0.78,
-    Y = m.y - r * 0.78,
+    X = r * 0.78,
+    Y = -r * 0.78,
     danger = now.wet && now.h < 0.5;
+  // Growing coffee has just got to it
+  if (now.wet && !now.early && !S.reached[i]) {
+    if (S.reached[i] === false && S.brew) S.on('soak');
+    S.reached[i] = true;
+  }
+  if (!now.wet) S.reached[i] = false;
   if (now.h > 0.995 && (!now.wet || now.early)) return; // the coffee isn't there yet
   x.save();
+  x.translate(m.x, m.y);
+  x.scale(S.z.r / 28, S.z.r / 28);
   x.lineCap = 'butt';
   ring(OLD_INK, 13, 1);
   ring('#fffaf0', 9, 1);
@@ -389,7 +402,7 @@ function paintHealth(x, S, m, i) {
     x.strokeStyle = color;
     x.lineWidth = wide;
     x.beginPath();
-    x.arc(m.x, m.y, r, top, top + part * 2 * Math.PI);
+    x.arc(0, 0, r, top, top + part * 2 * Math.PI);
     x.stroke();
   }
 }
@@ -450,8 +463,29 @@ function stainBetween(S, before, after, part) {
   return after.map(function (v, i) {
     // A box that's gone in the end shrinks to its own middle.
     if (after[0] === 'b' && i && !after[3]) v = i % 2 ? (before[1] + before[3]) / 2 : (before[2] + before[4]) / 2;
-    return !i || (after[0] === 'c' && i === 4) ? v : before[i] + (v - before[i]) * part;
+    return !i || (after[0] === 'c' && i > 3) ? v : before[i] + (v - before[i]) * part;
   });
+}
+// The stains as they are at this moment, on the same clock as everybody's health: some grow by themselves. In whole px, so there's only
+// something to draw when it can be seen.
+function stainsNow(S, stains) {
+  var b = S.brew,
+    t;
+  if (!b) return stains;
+  t = b.t + (b.at ? Math.max(0, net.now() - b.at) * b.per : 0);
+  return stains.map(function (s) {
+    return s && s.length > 5 ? [s[0], s[1], s[2], Math.round(s[3] + b.speed * Math.max(0, t - s[5])), s[4]] : s;
+  });
+}
+function coffeeGrows(S) {
+  return (
+    !!S.brew &&
+    !!S.brew.at &&
+    !net.paused() &&
+    S.stains.some(function (s) {
+      return s.length > 5;
+    })
+  );
 }
 // The list with one of them grown, or with a new one
 function stainsAfter(stains, before, after) {
@@ -495,14 +529,15 @@ function puddle(x, S, stains, inside) {
 // The picture of all coffee, on its own canvas. next: where it goes, as paintNextCoffee has it, or null
 function paintPuddle(S, next) {
   var W = S.wet,
-    stains = S.stains,
+    stains = stainsNow(S, S.stains),
     drops = S.drops,
     x;
   if (S.soaking) {
     next = null;
     S.soaking.steps.forEach(function (s) {
-      var now = stainBetween(S, s[0], s[1], S.soaking.part);
-      stains = stainsAfter(stains, s[0], now);
+      var from = stainsNow(S, [s[0]])[0],
+        now = stainBetween(S, from, s[1], S.soaking.part);
+      stains = stainsAfter(stains, from, now);
       if (!s[0] && now[0] === 'c') drops = drops.concat(stainDrops(now));
     });
   }
@@ -540,16 +575,39 @@ function paintPuddle(S, next) {
 }
 // The coffee, over finished ink. Only when it has changed is there more to do than to put its picture there.
 function paintCoffee(x, S, next) {
-  var key;
+  var key,
+    sheet = JSON.stringify([S.e, S.stains, next]),
+    now;
   if (!S.stains.length && !S.soaking && !next) return;
-  key = S.soaking ? null : JSON.stringify([S.e, S.stains, next]);
-  if (!S.wet || !key || S.wet.key !== key) {
+  key = S.soaking ? null : JSON.stringify([S.e, stainsNow(S, S.stains), next]);
+  // What only grows can wait: a dozen stains are much work for an old TV, which then has nearly all of its time for the rest.
+  if (!S.wet || !key || (S.wet.key !== key && !(S.wet.sheet === sheet && Date.now() < S.wet.next && coffeeGrows(S)))) {
+    now = Date.now();
     paintPuddle(S, next);
     S.wet.key = key;
+    S.wet.sheet = sheet;
+    S.wet.next = Date.now() + Math.max(100, Math.min(1000, (Date.now() - now) * 15));
   }
   x.drawImage(S.wet.cv, 0, 0, S.z.w, S.z.h);
 }
-// Where it goes next: a dashed line, bolder when that's right after this round, and the first drips of a new spill
+// Whose turn it is, and when the coffee comes that's announced: after somebody's turn, so everybody knows who's next then
+function turnTitle(v) {
+  var name = v.turn >= 0 ? v.who[v.turn].name : '',
+    last = v.coffee && v.who[v.coffee.after];
+  if (!last || !name) return name && T('{name}’s turn', { name: name });
+  return v.coffee.soon
+    ? T('{name}’s turn, then coffee!', { name: name })
+    : T('{name}’s turn. Coffee after {who}’s!', { name: name, who: last.name });
+}
+// Is (x, y) in a stain?
+function stainHas(s, x, y) {
+  var dx = x - s[1],
+    dy = y - s[2];
+  return s[0] === 'b'
+    ? !(x > s[1] && y > s[2] && x < s[3] && y < s[4])
+    : Math.sqrt(dx * dx + dy * dy) < s[3] * stainRim(s[4], Math.atan2(dy, dx));
+}
+// Where it goes next: a dashed line, bolder when that's right after this turn, and the first drips of a new spill
 function paintNextCoffee(x, S, next) {
   x.save();
   next.next.forEach(function (step) {
