@@ -1,0 +1,273 @@
+/* How a game looks: classes that tv-look.js puts on the body, from exports.look (games/look.js has what's possible). For Chrome 47 too. */
+
+/* Letters. What a TV has differs, so the last one of each is a kind, and everything still has to fit in the widest. No TV has handwriting, so
+   that one comes along: Patrick Hand by Patrick Wagesreiter (hand-license.txt), only its Latin letters. */
+@font-face {
+  font-family: 'Couchbox Hand';
+  src: url('/hand.woff') format('woff');
+}
+.look-font-hand {
+  font-family: 'Couchbox Hand', 'SamsungOne', sans-serif; /* the others: for Chinese */
+}
+.look-font-book {
+  font-family: Georgia, 'Noto Serif', 'Times New Roman', serif;
+}
+.look-font-typed {
+  font-family: 'Courier New', 'DejaVu Sans Mono', monospace;
+}
+.look-font-poster {
+  font-family: Impact, 'Arial Narrow Bold', 'Roboto Condensed', 'SamsungOne', sans-serif;
+  letter-spacing: 0.02em;
+}
+/* The sound hint fits its place only in our usual letters. */
+#quiet {
+  font-family: 'Trebuchet MS', 'SamsungOne', 'Segoe UI', sans-serif;
+  letter-spacing: normal;
+}
+.look-font-hand .sp-text {
+  font-size: 3.1rem; /* these letters are smaller than others */
+}
+/* On a light page */
+.look-text-dark,
+.look-text-dark .line {
+  color: var(--ink);
+}
+.look-text-dark .note,
+.look-text-dark .join {
+  color: var(--raised);
+}
+.look-text-dark #kicker {
+  color: var(--ink);
+}
+.look-text-dark .row,
+.look-text-dark .pill,
+.look-text-dark .seat {
+  color: var(--text);
+}
+.look-text-dark .tag {
+  background: rgba(27, 27, 47, 0.14); /* --lighter, but darker */
+}
+.look-text-dark .pill .tag,
+.look-text-dark .row .tag {
+  background: var(--lighter);
+}
+
+.look-text-dark .sp-rule {
+  background: rgba(255, 255, 255, 0.75); /* paper on paper */
+  box-shadow: 0 0.2rem 0.6rem rgba(27, 27, 47, 0.2);
+}
+.look-text-dark .sp-text {
+  color: var(--ink);
+}
+.look-text-dark .sp-note .icon svg {
+  stroke: currentColor;
+}
+.look-font-hand .sp-point,
+.look-font-hand .sp-note {
+  font-size: 2.4rem; /* these letters are smaller than others */
+}
+
+/* The round: a patch, or a strip of paper stuck on */
+.look-round-hidden #kicker {
+  visibility: hidden;
+}
+.look-round-chip #kicker {
+  padding: 0.15em 0.7em;
+  border-radius: var(--radius-pill);
+  background: rgba(10, 6, 24, 0.55); /* readable on any picture */
+}
+.look-round-label #kicker {
+  padding: 0.15em 0.8em;
+  color: var(--ink);
+  background: #ffe873; /* a yellow note */
+  box-shadow: 0 var(--frame-space-2) var(--frame-space-4) var(--shade);
+  transform: rotate(-1.5deg);
+}
+.look-roundAt-center #kicker {
+  margin: 0 auto;
+}
+/* The clock */
+.look-clock-bare #timer {
+  background: none;
+}
+.look-clock-round #timer {
+  min-width: 2.1em;
+  height: 2.1em;
+  padding: 0;
+  justify-content: center;
+  color: var(--ink);
+  background: var(--paper);
+  border: 0.12em solid var(--ink);
+  border-radius: 50%;
+  font-size: var(--frame-text-5);
+}
+.look-clock-round #timer .icon {
+  display: none;
+}
+.look-clock-round #timer.paused {
+  height: auto;
+  padding: 0.3em 0.8em;
+  border-radius: var(--radius-pill);
+  font-size: var(--frame-text-3);
+}
+.look-clock-label #timer {
+  color: var(--ink);
+  background: #ffe873; /* a yellow note */
+  border-radius: 0;
+  box-shadow: 0 var(--frame-space-2) var(--frame-space-4) var(--shade);
+  transform: rotate(2deg);
+}
+.look-clock-round #timer.low,
+.look-clock-label #timer.low {
+  color: var(--danger);
+}
+
+/* The picture fills the screen, down to the address. Round, bets and clock lie on its corners. */
+.look-full {
+  padding: 0;
+}
+.look-full #foot {
+  margin: 0;
+}
+.look-full #top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  height: auto;
+  padding: var(--frame-space-4) var(--frame-space-4) 0;
+  align-items: flex-start;
+  pointer-events: none;
+}
+.look-full #kicker {
+  font-size: var(--frame-text-2);
+}
+.look-full #timer {
+  font-size: var(--frame-text-5);
+}
+.look-full #bets {
+  font-size: var(--frame-text-4);
+}
+.look-full #bets,
+.look-full.look-clock-chip #timer {
+  background: rgba(10, 6, 24, 0.55); /* readable on any picture */
+}
+.look-full .arena {
+  border-radius: 0;
+}
+/* Along the bottom they'd take the picture's room, so there they lie on it. */
+.look-full #chips {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--bar-height);
+  min-height: 0;
+  padding-bottom: var(--frame-space-2);
+}
+/* The same, but nothing lies on the picture: they're on a narrow strip above it. */
+.look-wide {
+  padding: 0;
+}
+.look-wide #foot {
+  margin: 0;
+}
+.look-wide #top {
+  height: 3.8vw; /* as tall as the clock */
+  padding: 0 var(--frame-space-4);
+}
+.look-wide #kicker {
+  font-size: var(--frame-text-3);
+}
+.look-wide #timer,
+.look-wide #bets {
+  font-size: var(--frame-text-4);
+}
+.look-wide #chips:empty {
+  min-height: 0;
+}
+.look-wide .arena {
+  border-radius: 0;
+}
+.look-players-hidden #chips {
+  display: none;
+}
+/* Left and right of it: an icon with points below, up to six on a side */
+.look-players-sides #main {
+  padding: 0 5.4vw; /* as wide as a side */
+}
+.look-full.look-players-sides #kicker {
+  margin-left: 5vw; /* past the side */
+}
+.look-players-sides #chips {
+  position: absolute;
+  top: 6vw; /* below the clock */
+  left: 0;
+  right: 0;
+  bottom: var(--bar-height);
+  padding: 0;
+  display: block;
+  pointer-events: none;
+}
+.side-l,
+.side-r {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 5.4vw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.side-l {
+  left: 0;
+}
+.side-r {
+  right: 0;
+}
+.look-players-sides .chip {
+  flex-direction: column;
+  justify-content: center;
+  width: 4.8vw;
+  margin: var(--frame-space-2) 0;
+  padding: var(--frame-space-2) 0;
+  border-radius: var(--frame-radius);
+}
+.look-players-sides .chip .bare {
+  margin: 0;
+}
+.look-players-sides .chip > .mid {
+  display: none; /* the name: no room, and the picture has it */
+}
+.look-players-sides .chip .tag {
+  margin: 0;
+  padding: 0;
+  background: none;
+  font-size: 1.6vw; /* four digits fit */
+}
+.look-players-sides .chip .tag .icon {
+  display: none;
+}
+.look-players-sides .chip.won {
+  background: var(--accent);
+}
+
+/* Answers */
+.look-answers-square .opt {
+  border-radius: 0;
+}
+.look-answers-notes .opt {
+  border-radius: 0;
+  background: #ffe873; /* a yellow note */
+  box-shadow: 0 0.5rem 0.8rem var(--shade);
+  transform: rotate(-0.8deg);
+}
+.look-answers-notes .opt:nth-child(even) {
+  background: #bfe8ff; /* a blue one */
+  transform: rotate(0.9deg);
+}
+.look-answers-clouds .opt {
+  border-radius: 4rem; /* a thought, as round as its text allows */
+  border: 0.4rem solid var(--ink);
+}

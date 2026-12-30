@@ -50,10 +50,6 @@ module.exports = {
   Dirt: '泥土',
   Teleport: '传送',
   'Aim, fire, and blow up the hill': '瞄准、开火，把山头炸飞',
-  'Pick a weapon, then pull back like a slingshot to aim.': '选好武器，像拉弹弓一样往后拉来瞄准。',
-  'Everyone aims together, then every shot flies at once!': '大家一起瞄准，然后所有炮弹同时飞出！',
-  'Watch the wind. After a few turns, the water starts rising.': '注意风向。几个回合之后，水位会开始上涨。',
-  'Score for damage, knockouts, and outlasting everyone else.': '造成伤害、淘汰对手、比别人活得久都能得分。',
   'Pull back on the pad to aim first': '先在触控区往后拉来瞄准',
   'Battle {n} of {total}': '第 {n}/{total} 场',
   '{name} wins the battle!': '{name}赢了这一场！',
@@ -98,11 +94,6 @@ module.exports = {
   // ---- games/brawl.js: Bumper Brawl
   'Drag anywhere here to roll': '在这里随便拖动来滚动',
   'Shove everyone off the platform': '把所有人都挤下平台',
-  'Your phone is a joystick. Roll around and shove people off!': '手机就是摇杆。滚来滚去，把别人撞下去！',
-  'Hit DASH for a burst of speed. It recharges in 2 seconds.': '按“冲刺”瞬间加速，2 秒后可以再用。',
-  'The platform shrinks, so don’t get comfortable.': '平台会越缩越小，别太安逸。',
-  '250 per knockout, 250 per person you outlast, 500 for last one standing.':
-    '撞下一人 250 分，每比一个人撑得久 250 分，坚持到最后 500 分。',
   'Round {n} of {total}': '第 {n}/{total} 轮',
   '{name} is the last one standing!': '{name}坚持到了最后！',
   'Nobody survived that!': '全军覆没！',
@@ -142,10 +133,6 @@ module.exports = {
   // ---- games/comeback.js: Comeback
   '(stunned silence)': '（一时语塞）',
   'Funniest answer wins the vote': '最好笑的答案赢得投票',
-  'You’ll get two silly prompts on your phone.': '你的手机上会出现两个搞笑题目。',
-  'Someone else is secretly answering the same ones.': '还有一个人在偷偷回答同样的题目。',
-  'Everyone else votes for the funniest answer.': '其他人投票选出最好笑的答案。',
-  'Round 2 is worth double, then one prompt for everybody!': '第 2 轮分数翻倍，最后所有人答同一题！',
   'Round {n}': '第 {n} 轮',
   'Everybody round': '全员同题',
   'Answer the prompts on your phone!': '在手机上回答题目！',
@@ -161,11 +148,6 @@ module.exports = {
 
   // ---- games/doodle.js: Doodle Bluff
   'Draw badly, then fool everyone': '画得烂没关系，骗到人就行',
-  'Everyone gets a weird secret thing to draw on their phone.': '每人手机上都会收到一个奇怪的秘密题目，把它画出来。',
-  'For each drawing, everyone else invents a fake title.': '每幅画，其他人都要编一个假标题。',
-  'Spot the real title for 1000. Fool someone with yours for 500.':
-    '找出真标题得 1000 分，用你的假标题骗到一个人得 500 分。',
-  'Artists score 1000 for everyone who guesses right.': '每有一个人猜对，画的人得 1000 分。',
   'Drawn by {name}': '{name}画的',
   'What is this?': '这是什么？',
   'Draw something first!': '先画点什么！',
@@ -178,11 +160,6 @@ module.exports = {
 
   // ---- games/fib.js: Fib Factory
   'Strange true facts, made-up answers': '离奇的真事，瞎编的答案',
-  'You’ll see a strange but true fact with a blank in it.': '你会看到一件离奇但真实的事，中间留了个空。',
-  'Invent a believable fake answer on your phone.': '在手机上编一个像真的一样的假答案。',
-  'Find the truth for 1000 points.': '找出真相得 1000 分。',
-  'Get 500 for every person who falls for your fib. The last question counts double!':
-    '每骗到一个人得 500 分。最后一题分数翻倍！',
   'Double points!': '双倍积分！',
   'Fact {n} of {total}': '第 {n}/{total} 题',
   'Next fact coming up': '下一题马上来',
@@ -193,11 +170,6 @@ module.exports = {
   // ---- games/maze.js: Lights Out
   'Drag anywhere here to move': '在这里随便拖动来移动',
   'Find your way out of a dark maze': '从黑漆漆的迷宫里找到出路',
-  'You’re all lost in the same dark maze. The exit is glowing green.': '你们都困在同一个黑暗的迷宫里，出口发着绿光。',
-  'Your phone is a joystick. You can only see what’s right around you…': '手机就是摇杆。你只能看到自己身边的一小块…',
-  '…but anything someone lights up stays lit, for everybody.': '…但只要有人照亮过，那里就会一直亮着，大家都看得见。',
-  'The faster you get out, the more you score. Run out of time and you get nothing!':
-    '出来得越快，得分越高。时间用完就一分都没有！',
   'Maze {n} of {total}': '第 {n}/{total} 个迷宫',
   '{name} got out first!': '{name}第一个逃出来！',
   'Nobody made it out!': '没有人逃出来！',
@@ -222,10 +194,6 @@ module.exports = {
 
   // ---- games/mindreader.js: Mind Reader
   'How well do you know each other?': '你们有多了解彼此？',
-  'Every question is about one of you.': '每道题都是关于你们当中的一个人。',
-  'That person secretly picks their honest answer.': '那个人偷偷选出自己的真实答案。',
-  'Everyone else guesses what they picked, for 1000 points.': '其他人猜TA选了什么，猜对得 1000 分。',
-  'The person it’s about gets 500 for every right guess. So no lying!': '每有一个人猜对，本人得 500 分。所以不许撒谎！',
   '{n} of {total} categories': '{n}/{total} 个类别',
   'All categories': '全部类别',
   '{n} of {total}': '{n}/{total}',
@@ -246,11 +214,6 @@ module.exports = {
 
   // ---- games/oddone.js: Odd One Out
   'One of you got a different question': '你们当中有个人的题目不一样',
-  'Everyone secretly answers the same question… except one person.': '大家偷偷回答同一个问题…只有一个人例外。',
-  'The odd one out gets a slightly different question, and isn’t told!': '卧底拿到的问题稍有不同，而且自己并不知道！',
-  'See the answers on the TV, argue about it, then vote on your phone.': '看电视上的答案，互相争论，然后用手机投票。',
-  'Catch them for 500. The odd one scores 500 for everyone they fool.':
-    '抓到卧底得 500 分。卧底每骗过一个人得 500 分。',
   'Answer the question on your phone': '在手机上回答问题',
   'Don’t read it out loud. Somebody’s is different!': '别念出来，有个人的题目不一样！',
   'Who got a different question?': '谁的题目不一样？',
@@ -281,11 +244,6 @@ module.exports = {
 
   // ---- games/pin.js: Pin Drop
   'How well do you know this town?': '你对这一带有多熟？',
-  'We’ll name a local street or place, or show a local photo.':
-    '我们会说出一条本地街道或一个地点，或者给你看一张本地照片。',
-  'Drop a pin where you think it is on your phone’s map.': '在手机地图上你觉得对的位置放下图钉。',
-  'Pinch to zoom, tap to place the pin, then lock it in.': '双指缩放，点一下放图钉，然后确认。',
-  'Closer is worth more, up to 1000. Too far away is worth nothing!': '越近分越高，最高 1000 分。离太远就没有分！',
   '(street)': '（街道）',
   '(university)': '（大学）',
   '(college)': '（学院）',
@@ -381,11 +339,6 @@ module.exports = {
   '12 hands': '12 手牌',
   'Last one standing': '打到只剩一人',
   'Bet the points you’ve won': '用你赢来的积分下注',
-  'You’re betting real points: whatever you’ve won in the other games.': '你押的是真积分：在其他游戏里赢来的那些。',
-  'Your cards are on your phone. Keep them hidden!': '你的牌在手机上，别让人看见！',
-  'Check, call, raise or fold when it’s your turn. The best five cards win.':
-    '轮到你时可以过牌、跟注、加注或弃牌。最好的五张牌获胜。',
-  'Running low? The house will spot you 500.': '快输光了？庄家借你 500。',
   'small blind': '小盲',
   'big blind': '大盲',
   'all in': '全下',
@@ -442,15 +395,6 @@ module.exports = {
   // ---- games/blackjack.js: blackjack, in Points Poker
   Blackjack: '21 点',
   'Everybody against the dealer, closest to 21': '所有人对庄家，看谁最接近 21 点',
-  'Everybody plays the dealer: get closer to 21, without going over.':
-    '大家都跟庄家比：比庄家更接近 21 点，但不能超过。',
-  'Picture cards count as 10, an ace as 1 or 11.': 'J、Q、K 算 10 点，A 算 1 点或 11 点。',
-  'On your phone: hit for another card, stand to stop, or double your bet for exactly one more.':
-    '在手机上操作：要牌再拿一张，停牌就不拿了，加倍则赌注翻倍、只再拿一张。',
-  'An ace with a 10 or a picture is blackjack, and pays one and a half times your bet.':
-    'A 配 10 或 J、Q、K 就是黑杰克，赢得赌注的一倍半。',
-  'You’re betting real points. Out of them? The house lends you 500, once.':
-    '你押的是真积分。输光了？庄家借你 500，只借一次。',
   'The hand on the table still counts: everybody stands.': '桌上这手仍然算数：所有人停牌。',
   'The house wins!': '庄家赢了！',
   '{low} or {high}': '{low} 或 {high}',
@@ -631,7 +575,6 @@ module.exports = {
 
   // ---- games/farm.js: Tractor Time
   'One big button. Even for the smallest farmers': '只有一个大按钮，再小的农夫也会玩',
-  'Tap to turn right.': '点一下，向右转。',
   'Harvest everything, and roll over the scarecrows. They love it!':
     '把庄稼全收完，还可以从稻草人身上开过去，它们可喜欢了！',
   'You harvested it all!': '全都收完啦！',
@@ -639,7 +582,6 @@ module.exports = {
 
   // ---- games/hop.js: Hay Hop
   'One big button: jump over the hay': '一个大按钮：跳过干草捆',
-  'Tap to jump over the hay.': '点一下，跳过干草捆。',
   'Somersaults don’t hurt a tractor!': '翻个跟头，拖拉机也不疼！',
   'What a ride!': '开得真过瘾！',
   '{n} jumps and {m} somersaults!': '跳了 {n} 次，翻了 {m} 个跟头！',
@@ -649,8 +591,6 @@ module.exports = {
   'it!': '抓人！',
   'fast!': '加速！',
   'Whoever has the yellow ring is it. Run away!': '有黄圈的人来抓，其他人快跑！',
-  '10 points for every second you aren’t caught.': '没被抓到，每秒得 10 分。',
-  'If you’re it, catch somebody: 50 points.': '轮到你抓人时，抓到一个得 50 分。',
   '{name} is it!': '轮到{name}抓人！',
   'Catch the good stuff, dodge the bombs': '接住好吃的，躲开炸弹',
   'Slide your basket to catch what falls.': '左右移动篮子，接住掉下来的东西。',
@@ -673,11 +613,6 @@ module.exports = {
   'Wrap around': '穿墙',
   Walls: '有墙',
   'Eat, grow, and cut each other off': '吃东西、变长、互相拦路',
-  'Swipe on your phone to turn. You can keep your finger down.': '在手机上滑动转弯，手指可以不离开屏幕。',
-  'Eat to grow: 50 points a bite, and 200 for gold.': '吃东西会变长：一口 50 分，金色的 200 分。',
-  'If somebody crashes into you, you get 250. They’re back in 3 seconds.':
-    '有人撞到你身上，你得 250 分。对方 3 秒后复活。',
-  'The longest snake at the end of each round gets 500 more.': '每轮结束时最长的蛇再加 500 分。',
   '{names}, at {size} long!': '{names}，长度 {size}！',
   'An empty pit!': '一条蛇都不剩！',
   'The host is choosing the speed and the edges': '房主正在选速度和边界',
@@ -700,11 +635,6 @@ module.exports = {
   'Take turns picking': '轮流挑选',
   'Turn each other’s scribbles into something else': '把别人的涂鸦变成别的东西',
   'Everybody draws a little something. Anything!': '每人随便画一点小东西，画什么都行！',
-  'Then you take turns picking one of the cards.': '然后大家轮流挑一张卡片。',
-  'Then the cards are shuffled, and everybody gets somebody else’s.': '然后洗牌，每人拿到一张别人画的。',
-  'Turn the page, draw on it, and make it into something else.': '转一转纸，接着画，把它变成别的东西。',
-  'Tap the drawings you like to send a heart. Three quick taps: a super heart!':
-    '喜欢哪幅就点哪幅，送上爱心。快速点三下就是超级爱心！',
   'This takes up to {n} minutes': '最多要 {n} 分钟',
   'Draw something small. Anything!': '画个小东西，什么都行！',
   'Somebody else will turn it into something': '会有别人把它变成别的东西',
@@ -725,10 +655,6 @@ module.exports = {
 
   // ---- games/telephone.js: Doodle Telephone
   'Write, draw, describe, disaster': '写一写、画一画、猜一猜、全乱套',
-  'Write a silly sentence. The next person has to draw it.': '写一句搞笑的话，下一个人要把它画出来。',
-  'The person after that describes the drawing, and so on.': '再下一个人描述那幅画，就这样传下去。',
-  'Then we watch how badly it all went wrong.': '最后一起看看到底歪成了什么样。',
-  'Vote for the best moment in each chain: 500 points a vote.': '给每条接龙的最佳瞬间投票：一票 500 分。',
   'no idea what that was': '完全看不懂',
   '{name}’s drawing': '{name}的画',
   '{name}’s blank page': '{name}的白纸',
@@ -753,10 +679,6 @@ module.exports = {
 
   // ---- games/trivia.js: Brain Freeze
   'Fast trivia, loser picks the topic': '快问快答，垫底的人选题',
-  'Whoever is in last place picks the category.': '目前垫底的人来选类别。',
-  'Answer on your phone. Faster answers score more!': '在手机上作答，答得越快分越高！',
-  'Right answers are worth 500 to 1000 points.': '答对得 500 到 1000 分。',
-  'Ten questions, and the last one is worth the most.': '一共十题，最后一题分数最高。',
   'Last question: place your wagers!': '最后一题：押上你的分数！',
   'Last question: DOUBLE points!': '最后一题：分数翻倍！',
   'Question {n} of {total}': '第 {n}/{total} 题',
@@ -816,14 +738,6 @@ module.exports = {
 
   // ---- games/battle.js: Paper Army
   'Draw a battlefield, then flick your pen': '画一个战场，然后弹笔开火',
-  'Everybody draws on the same sheet. Closed shapes are filled in, and lines are walls.':
-    '大家在同一张纸上画。封闭的图形会涂满，线条就是墙。',
-  'Take turns placing your army. Then, each turn: move, fire, or both.':
-    '轮流摆放自己的小兵。之后每回合：移动、开火，或者都来。',
-  'Flick your phone like a pen. Through a piece: poof! Only its edge: boxed in, so it can’t move.':
-    '在手机上像弹笔一样一划。穿过小兵：噗！只碰到边：被框住，动不了。',
-  'The last army standing wins. Don’t wait too long, or the coffee gets you.':
-    '最后剩下的队伍获胜。别拖太久，不然咖啡会漫过来。',
   '{n} pieces each': '每人 {n} 个小兵',
   '1 shape each': '每人 1 个图形',
   '2 shapes each': '每人 2 个图形',
@@ -855,7 +769,6 @@ module.exports = {
   'No coffee': '不要咖啡',
   'Every {n} rounds': '每 {n} 轮',
   'Every round': '每轮',
-  'The last army standing wins.': '最后剩下的队伍获胜。',
   'Nobody hits anything! {n} more rounds, and the most pieces win': '一直没人打中！再过 {n} 轮，小兵最多的获胜',
   'Last round! Then the most pieces win': '最后一轮！然后小兵最多的获胜',
   '3 shapes each': '每人 3 个图形',
@@ -869,4 +782,102 @@ module.exports = {
   'In from the edges': '从四边往里漫',
   'The dry part moves': '干的地方会挪',
   'Spills here and there': '这洒一点那洒一点',
+
+  // ---- the rules on the TV: games/splash.js
+  'Draw the battlefield together. Lines are walls': '一起画战场，线条就是墙',
+  'Place your army. Then, each turn: move, fire, or both': '摆好小兵。之后每回合：移动、开火，或者都来',
+  'Hit a piece: poof! Only its edge: boxed in': '打中小兵：噗！只碰到边：被框住',
+  'Coffee! After a few rounds it comes in from the edges': '咖啡来了！几轮后从四边漫进来',
+  'Coffee! After a few rounds only one part stays dry, and it moves': '咖啡来了！几轮后只剩一块干的，还会移动',
+  'Coffee! After a few rounds it spills here and there': '咖啡来了！几轮后会到处洒',
+  'The last army standing wins': '最后剩下的队伍获胜',
+  'a hit': '打中一个',
+  'boxing one in': '框住一个',
+  'everyone you outlast': '每个比你先出局的人',
+  winning: '获胜',
+  'You all play against the dealer': '大家一起对战庄家',
+  'Get close to 21, not over. An ace is 1 or 11': '接近 21 点，别超过。A 算 1 或 11',
+  'Hit: another card. Stand: stop. Double: one last card, twice the bet':
+    '要牌：再来一张。停牌：不要了。加倍：最后一张，押双倍',
+  'Real points! Running low? Borrow 500, once': '真积分！不够了？可借 500，仅一次',
+  'Pick a weapon, and pull back to aim': '选武器，往后拉来瞄准',
+  'Then all shots fly at once!': '然后所有炮弹同时飞出！',
+  'Watch the wind': '注意风向',
+  'After a few turns the water rises': '几回合后水位会上涨',
+  'Shove everybody off the platform!': '把大家都推下平台！',
+  'DASH for a burst of speed': '冲刺：突然加速',
+  'The platform keeps shrinking…': '平台越来越小……',
+  'a knockout': '每撞飞一个人',
+  'the last one standing': '坚持到最后',
+  'Finish two silly prompts': '补完两个搞笑题目',
+  'Somebody else secretly gets the same ones': '另外有人悄悄拿到同样的题目',
+  'Everybody else votes for the funnier answer': '其他人投票选更好笑的',
+  'Round 2 counts double, then one prompt for everybody!': '第 2 轮分数翻倍，最后大家同答一题！',
+  'Draw the weird secret thing on your phone': '画出手机上的神秘怪题',
+  'Invent fake titles for the others’ drawings': '给别人的画编个假标题',
+  'Then find the real title': '然后找出真标题',
+  'the real title': '找到真标题',
+  'fooling somebody': '骗到一个人',
+  'your drawing is guessed': '你的画被猜中',
+  'Tap to turn right': '点一下，向右转',
+  'A strange but true fact, with a word missing': '一件奇怪的真事，缺一个词',
+  'Make up a fake answer that sounds real': '编一个像真的假答案',
+  'Then find the truth. The last question counts double!': '然后找出真相。最后一题分数翻倍！',
+  'the truth': '找到真相',
+  'everyone you fool': '每骗到一个人',
+  'Tap to jump over the hay': '点一下，跳过草垛',
+  'It’s dark. You only see what’s right around you': '一片漆黑，只看得见身边的地方',
+  'But whatever anybody lights up stays lit': '但任何人照亮的地方会一直亮着',
+  'Find the green exit before time runs out!': '在时间用完前找到绿色出口！',
+  'Every question is about one of you': '每个问题都关于你们中的一个',
+  'That person secretly picks their honest answer': 'TA 悄悄选出真心答案',
+  'Everybody else: read their mind!': '其他人：读懂 TA 的心！',
+  'guessing right': '猜对',
+  'it’s about you: everyone who’s right': '问的是你：每个猜对的人',
+  'Everybody gets the same question… except one of you': '大家的问题都一样……除了一个人',
+  'And the odd one out isn’t told!': '而且那个人自己不知道！',
+  'Look at all the answers, argue, and vote': '看答案，争论，然后投票',
+  'catching the odd one': '抓到卧底',
+  'the odd one: everyone fooled': '卧底：每骗到一个人',
+  'We name a place in town, or show a photo': '我们说一个本地地点，或放一张照片',
+  'Drop a pin where you think it is, and lock it in': '在你觉得的位置放大头针，然后锁定',
+  'The closer, the better. Too far is worth nothing!': '越近越好，太远没有分！',
+  'at most': '最多',
+  '2 cards on your phone, 5 on the TV': '手机上 2 张，电视上 5 张',
+  '5 cards on your phone. Swap up to 3': '手机上 5 张牌，最多换 3 张',
+  'Check, call, raise or fold': '过牌、跟注、加注或弃牌',
+  'The best five cards win': '最好的五张牌获胜',
+  'Real points! Running low? You get 500': '真积分！不够了？送你 500',
+  'Everybody gets somebody else’s': '每人拿到别人的画',
+  'Take turns picking one of the cards': '轮流挑一张卡',
+  'Turn it around, and make it into something else': '转一转，把它画成别的东西',
+  'Tap the drawings you love: a heart! Three quick taps: a super heart': '点喜欢的画送爱心！快速点三下：超级爱心',
+  'a finished drawing': '完成一幅画',
+  'a heart': '一颗爱心',
+  'a super heart': '一颗超级爱心',
+  'Pictures of your games': '你们游戏的照片',
+  'On the rules, next time. They never leave the TV': '下次显示在玩法页，只留在电视上',
+  'Eat to grow': '吃东西变长',
+  'Don’t run into anybody. You’d be out for 3 seconds': '别撞到别人，不然出局 3 秒',
+  'Out on one side, back in on the other': '从一边出去，从另一边回来',
+  'Stay away from the walls, too': '也别撞墙',
+  'a bite': '吃一口',
+  gold: '金色的',
+  'they crash into you': '别人撞到你',
+  'the longest snake': '最长的蛇',
+  'If you’re it, catch somebody!': '轮到你抓人，就去抓！',
+  'each second you’re free': '每躲过一秒',
+  'catching somebody': '抓到一个人',
+  'Write a silly sentence': '写一句搞笑的话',
+  'The next person draws it': '下一个人把它画出来',
+  'The one after that says what they see, and so on': '再下一个人写看到了什么，依次传下去',
+  'Then watch how wrong it all went, and vote': '最后看看错得多离谱，再投票',
+  'a vote': '一票',
+  'Whoever is last picks the category': '最后一名选类别',
+  'Answer fast! Faster is worth more': '快答！越快分越高',
+  'Ten questions, and the last one is worth the most': '一共十题，最后一题分最高',
+  'a right answer': '答对一题',
+  'each bit of damage': '每点伤害',
+  'the faster, the more': '越快越多',
+  'an ace with a 10 or picture: blackjack!': 'A 加 10 或人头牌：黑杰克！',
 };

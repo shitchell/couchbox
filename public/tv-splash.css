@@ -1,0 +1,508 @@
+/* The rules before a game: tv-splash.js. In rem, as fit() makes it smaller when it has to. For Chrome 47 too. */
+#main.splash {
+  justify-content: center;
+}
+.sp-both {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+.sp-left {
+  width: 40rem;
+  flex: none;
+}
+.sp-right {
+  flex: 1 1 0;
+  min-width: 0;
+  margin-left: 3rem; /* clear of the tilted picture */
+}
+.sp-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: var(--tv-space-4);
+  text-align: left;
+}
+.sp-badge {
+  flex: none;
+  width: 8.4rem;
+  height: 8.4rem;
+  padding: var(--tv-space-4);
+  margin-right: var(--tv-space-4);
+  border: 0.5rem solid var(--paper);
+  border-radius: 2.2rem; /* like an app's icon */
+  box-shadow: 0 0.4rem 0 var(--shade);
+  animation: sp-badge 0.6s ease-out both;
+  line-height: 0;
+}
+.sp-name {
+  line-height: 0.98;
+  color: var(--paper);
+  text-shadow:
+    0 0.08em 0 var(--ink),
+    0.05em 0.05em 0 var(--ink),
+    -0.05em 0.05em 0 var(--ink),
+    0.05em -0.04em 0 var(--ink),
+    -0.05em -0.04em 0 var(--ink),
+    0 0.16em 0 var(--shade);
+}
+.sp-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.sp-word span {
+  display: inline-block;
+  animation: sp-l0 0.5s ease-out both;
+}
+.sp-word .sp-l1 {
+  animation-name: sp-l1;
+}
+.sp-word .sp-l2 {
+  animation-name: sp-l2;
+}
+.sp-word .sp-l3 {
+  animation-name: sp-l3;
+}
+.sp-look {
+  position: relative;
+  height: 23.5rem;
+}
+.sp-shot {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  width: 37rem;
+  height: 21.6rem;
+  border: 0.6rem solid var(--paper);
+  border-radius: var(--tv-radius);
+  background: var(--night);
+  box-shadow: 0 0.6rem 1.6rem var(--shade);
+  overflow: hidden;
+  transform: rotate(-1.6deg);
+}
+.sp-shot img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.sp-fade {
+  opacity: 0;
+  animation: sp-fade 12s linear infinite;
+}
+.sp-of2 {
+  animation-duration: 8s;
+}
+.sp-own {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: var(--tv-space-1) var(--tv-space-4);
+  font-size: var(--tv-text-1);
+  background: var(--paper);
+  color: var(--ink);
+  border-top-right-radius: var(--tv-radius);
+}
+.sp-none {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sp-none .icon {
+  width: 15rem;
+  height: 15rem;
+}
+/* The phone, on the picture's corner */
+.sp-phone {
+  position: absolute;
+  right: -0.6rem;
+  bottom: 0;
+  width: 10rem;
+  text-align: center;
+}
+.sp-handset {
+  width: 9.4rem;
+  height: 15.85rem;
+  margin: 0 auto;
+}
+.sp-handset svg {
+  overflow: visible;
+}
+.sp-thumb {
+  position: relative;
+  display: inline-block;
+  margin: -0.9rem 0 0 -6rem; /* over the phone's lower edge, and wider than it when it has to be */
+  padding: var(--tv-space-1) var(--tv-space-4);
+  font-size: var(--tv-text-3);
+  white-space: nowrap;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--ink);
+}
+.sp-handset .ln {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sp-handset .dk {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sp-handset .keys {
+  fill: none;
+  stroke: var(--outline);
+  stroke-width: 7;
+  stroke-dasharray: 5 9;
+}
+.sp-handset .bar {
+  fill: none;
+  stroke: var(--raised);
+  stroke-width: 16;
+  stroke-linecap: round;
+}
+.sp-handset .hotline {
+  stroke: var(--accent);
+}
+.sp-handset .pa {
+  fill: var(--paper);
+}
+.sp-handset .hot {
+  fill: var(--accent);
+}
+.pen {
+  stroke-dasharray: 260;
+  animation: sp-pen 3s linear infinite;
+}
+.th-circle {
+  animation: th-circle 2.6s linear infinite;
+}
+.th-swipe {
+  animation: th-swipe 2.4s ease-in-out infinite;
+}
+.th-press {
+  animation: th-press 1.5s ease-in-out infinite;
+}
+.th-type {
+  animation: th-type 1.6s linear infinite;
+}
+.th-draw {
+  animation: th-draw 3s linear infinite;
+}
+.th-flick {
+  animation: th-flick 1.8s ease-in infinite;
+}
+.th-aim {
+  animation: th-aim 2.2s ease-out infinite;
+}
+/* A rule: a picture, and a few words */
+.sp-rule {
+  display: flex;
+  align-items: center;
+  min-height: 7.4rem;
+  margin: var(--tv-space-3) 0;
+  padding: var(--tv-space-2) var(--tv-space-5) var(--tv-space-2) var(--tv-space-2);
+  border-radius: 2rem; /* round, like the picture in it */
+  background: rgba(10, 6, 24, 0.42); /* dark enough to read on any game's color */
+  text-align: left;
+  animation: sp-in 0.5s ease-out both;
+}
+.sign {
+  flex: none;
+  display: block;
+  width: 6.6rem;
+  height: 6.6rem;
+  padding: var(--tv-space-2);
+  margin-right: var(--tv-space-5);
+  border-radius: 1.7rem; /* inside the rule's own corner */
+  background: #fff6dc; /* paper, a bit warmer, so that white things show */
+  color: var(--ink);
+  line-height: 0;
+  text-align: center;
+  animation: sp-turn 11s ease-in-out infinite;
+}
+.sign canvas {
+  width: 100%;
+  height: 100%;
+}
+.sign b {
+  font-size: 4rem; /* as tall as a picture would be */
+  line-height: 5.8rem;
+}
+.sp-text {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 2.7rem; /* two lines of it are as tall as the picture */
+  line-height: 1.15;
+  color: var(--text);
+}
+.sp-few .sp-text {
+  font-size: var(--tv-text-5);
+}
+.sp-long .sp-text,
+.sp-many .sp-text {
+  font-size: 2.2rem; /* three lines beside the picture */
+}
+.sp-many .sp-rule {
+  min-height: 5.6rem;
+}
+.sp-many .sign {
+  width: 5rem;
+  height: 5rem;
+}
+.sp-points {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: var(--tv-space-4);
+}
+.sp-point {
+  display: flex;
+  align-items: center;
+  margin: 0 var(--tv-space-5) var(--tv-space-2) 0;
+  font-size: var(--tv-text-3);
+  line-height: 1.1;
+  text-align: left;
+}
+.sp-point b {
+  margin-right: var(--tv-space-3);
+  padding: var(--tv-space-1) var(--tv-space-3);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.sp-note {
+  display: flex;
+  align-items: center;
+  margin-top: var(--tv-space-4);
+  font-size: var(--tv-text-3);
+}
+.sp-note .icon {
+  width: 2.6rem;
+  height: 2.6rem;
+  margin-right: var(--tv-space-3);
+  line-height: 0;
+}
+.splash .demo {
+  width: 48rem; /* 960 x 300, as it's drawn */
+  height: 15rem;
+}
+.splash .legend {
+  justify-content: flex-start;
+}
+.splash .legend div {
+  margin: 0 var(--tv-space-5) 0 0;
+  font-size: var(--tv-text-4);
+}
+.splash .legend canvas {
+  width: 8.5rem; /* four of them beside each other */
+  height: 8.5rem;
+}
+@keyframes sp-badge {
+  0% {
+    transform: scale(0) rotate(-40deg);
+  }
+  70% {
+    transform: scale(1.12) rotate(6deg);
+  }
+  100% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes sp-l0 {
+  0% {
+    opacity: 0;
+    transform: translateY(-0.5em) rotate(-20deg);
+  }
+  100% {
+    transform: rotate(-3deg);
+  }
+}
+@keyframes sp-l1 {
+  0% {
+    opacity: 0;
+    transform: translateY(-0.5em) rotate(20deg);
+  }
+  100% {
+    transform: translateY(0.03em) rotate(2deg);
+  }
+}
+@keyframes sp-l2 {
+  0% {
+    opacity: 0;
+    transform: translateY(-0.5em) rotate(-20deg);
+  }
+  100% {
+    transform: translateY(-0.03em) rotate(-1deg);
+  }
+}
+@keyframes sp-l3 {
+  0% {
+    opacity: 0;
+    transform: translateY(-0.5em) rotate(20deg);
+  }
+  100% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes sp-in {
+  0% {
+    opacity: 0;
+    transform: translateX(3rem);
+  }
+}
+@keyframes sp-turn {
+  0%,
+  14%,
+  100% {
+    transform: none;
+  }
+  3% {
+    transform: scale(1.14) rotate(-7deg);
+  }
+  6% {
+    transform: scale(1.14) rotate(7deg);
+  }
+  9% {
+    transform: scale(1.14) rotate(-4deg);
+  }
+}
+@keyframes sp-fade {
+  0%,
+  30% {
+    opacity: 1;
+  }
+  36%,
+  94% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes sp-pen {
+  0% {
+    stroke-dashoffset: 260;
+  }
+  70%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes th-circle {
+  0%,
+  100% {
+    transform: translate(0, -16px);
+  }
+  25% {
+    transform: translate(16px, 0);
+  }
+  50% {
+    transform: translate(0, 16px);
+  }
+  75% {
+    transform: translate(-16px, 0);
+  }
+}
+@keyframes th-swipe {
+  0%,
+  10% {
+    transform: none;
+  }
+  45%,
+  60% {
+    transform: translate(42px, 0);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes th-press {
+  0%,
+  100% {
+    transform: translate(8px, 14px);
+  }
+  45%,
+  60% {
+    transform: none;
+  }
+}
+@keyframes th-type {
+  0%,
+  100% {
+    transform: none;
+  }
+  12% {
+    transform: translate(2px, -8px);
+  }
+  30% {
+    transform: translate(26px, -30px);
+  }
+  45% {
+    transform: translate(24px, -22px);
+  }
+  62% {
+    transform: translate(40px, -4px);
+  }
+  80% {
+    transform: translate(12px, -34px);
+  }
+}
+/* along the line it draws: see draw in THUMBS */
+@keyframes th-draw {
+  0% {
+    transform: none;
+  }
+  17% {
+    transform: translate(12px, -46px);
+  }
+  30% {
+    transform: translate(28px, -52px);
+  }
+  44% {
+    transform: translate(18px, -14px);
+  }
+  56% {
+    transform: translate(28px, -6px);
+  }
+  70%,
+  92% {
+    transform: translate(48px, -32px);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes th-flick {
+  0%,
+  35% {
+    transform: none;
+  }
+  55%,
+  75% {
+    transform: translate(20px, -76px);
+  }
+  76%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes th-aim {
+  0%,
+  10% {
+    transform: none;
+  }
+  55%,
+  75% {
+    transform: translate(18px, 40px);
+  }
+  82%,
+  100% {
+    transform: none;
+  }
+}

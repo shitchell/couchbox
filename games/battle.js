@@ -62,16 +62,44 @@ exports.min = 2;
 exports.color = '#3d6b8f';
 exports.blurb = say('Draw a battlefield, then flick your pen');
 exports.rules = [
-  say('Everybody draws on the same sheet. Closed shapes are filled in, and lines are walls.'),
-  say('Take turns placing your army. Then, each turn: move, fire, or both.'),
-  say('Flick your phone like a pen. Through a piece: poof! Only its edge: boxed in, so it can’t move.'),
-  say('The last army standing wins. Don’t wait too long, or the coffee gets you.'),
+  { text: say('Draw the battlefield together. Lines are walls'), pic: 'field' },
+  { text: say('Place your army. Then, each turn: move, fire, or both'), pic: 'army' },
+  { text: say('Hit a piece: poof! Only its edge: boxed in'), pic: 'flick' },
+  {
+    text: say('Coffee! After a few rounds it comes in from the edges'),
+    pic: 'coffeeEdges',
+    when: o => o.coffee !== 'off' && o.flavor === 'edges',
+  },
+  {
+    text: say('Coffee! After a few rounds only one part stays dry, and it moves'),
+    pic: 'coffeeMoves',
+    when: o => o.coffee !== 'off' && o.flavor === 'wander',
+  },
+  {
+    text: say('Coffee! After a few rounds it spills here and there'),
+    pic: 'coffeeSpills',
+    when: o => o.coffee !== 'off' && o.flavor === 'spills',
+  },
+  { text: say('The last army standing wins'), pic: 'trophy', when: o => o.coffee === 'off' },
 ];
-// The coffee is only in the rules when there is some.
-exports.rulesNow = c =>
-  c.g.opt && c.g.opt.coffee === 'off'
-    ? [...exports.rules.slice(0, 3), say('The last army standing wins.')]
-    : exports.rules;
+exports.scoring = [
+  { n: '+250', what: say('a hit') },
+  { n: '+100', what: say('boxing one in') },
+  { n: '+200', what: say('everyone you outlast') },
+  { n: '+750', what: say('winning') },
+];
+exports.thumb = 'flick';
+// A desk with a sheet of paper on it: see look.js
+exports.look = {
+  page: ['#a06c40', '#6d4526'],
+  pattern: 'wood',
+  font: 'hand',
+  round: 'label',
+  clock: 'label',
+  field: 'wide',
+  players: 'sides',
+};
+exports.shot = true;
 const royale = g => g.opt.coffee !== 'off',
   every = g => +g.opt.every || 1,
   calm = g => Math.max(g.who.length < CROWD ? Math.max(CALM, g.size + 2) : 3, every(g)),

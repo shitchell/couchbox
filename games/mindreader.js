@@ -26,11 +26,25 @@ exports.min = 2;
 exports.color = '#c2571a';
 exports.blurb = say('How well do you know each other?');
 exports.rules = [
-  say('Every question is about one of you.'),
-  say('That person secretly picks their honest answer.'),
-  say('Everyone else guesses what they picked, for 1000 points.'),
-  say('The person it’s about gets 500 for every right guess. So no lying!'),
+  { text: say('Every question is about one of you'), pic: 'you' },
+  { text: say('That person secretly picks their honest answer'), pic: 'secret' },
+  { text: say('Everybody else: read their mind!'), pic: 'brain' },
 ];
+exports.scoring = [
+  { n: '+1000', what: say('guessing right') },
+  { n: '+500', what: say('it’s about you: everyone who’s right') },
+];
+exports.thumb = 'pick';
+// What’s on somebody’s mind: see look.js
+exports.look = {
+  page: ['#6b2fa0', '#c2571a'],
+  pattern: 'rays',
+  round: 'chip',
+  roundAt: 'left',
+  clock: 'round',
+  answers: 'clouds',
+};
+exports.shot = true;
 // Everybody is the subject equally often, and never twice in a row.
 exports.start = c => {
   const ids = c.players.map(p => p.id),

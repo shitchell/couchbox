@@ -26,11 +26,19 @@ exports.min = 2;
 exports.color = '#7a4b2a';
 exports.blurb = say('Aim, fire, and blow up the hill');
 exports.rules = [
-  say('Pick a weapon, then pull back like a slingshot to aim.'),
-  say('Everyone aims together, then every shot flies at once!'),
-  say('Watch the wind. After a few turns, the water starts rising.'),
-  say('Score for damage, knockouts, and outlasting everyone else.'),
+  { text: say('Pick a weapon, and pull back to aim'), pic: 'sling' },
+  { text: say('Then all shots fly at once!'), pic: 'volley' },
+  { text: say('Watch the wind'), pic: 'wind' },
+  { text: say('After a few turns the water rises'), pic: 'water' },
 ];
+exports.scoring = [
+  { n: '+10', what: say('each bit of damage') },
+  { n: '+250', what: say('a knockout') },
+  { n: '+250', what: say('everyone you outlast') },
+  { n: '+500', what: say('the last one standing') },
+];
+exports.thumb = 'aim';
+exports.shot = true;
 exports.start = c => {
   c.g.n = 0;
 };

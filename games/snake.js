@@ -27,11 +27,30 @@ exports.min = 1;
 exports.color = '#4d8b31';
 exports.blurb = say('Eat, grow, and cut each other off');
 exports.rules = [
-  say('Swipe on your phone to turn. You can keep your finger down.'),
-  say('Eat to grow: 50 points a bite, and 200 for gold.'),
-  say('If somebody crashes into you, you get 250. They’re back in 3 seconds.'),
-  say('The longest snake at the end of each round gets 500 more.'),
+  { text: say('Eat to grow'), pic: 'apple' },
+  { text: say('Don’t run into anybody. You’d be out for 3 seconds'), pic: 'crash' },
+  { text: say('Out on one side, back in on the other'), pic: 'wrap', when: o => o.edges === 'wrap' },
+  { text: say('Stay away from the walls, too'), pic: 'wall', when: o => o.edges === 'walls' },
 ];
+exports.scoring = [
+  { n: '+50', what: say('a bite') },
+  { n: '+200', what: say('gold') },
+  { n: '+250', what: say('they crash into you') },
+  { n: '+500', what: say('the longest snake') },
+];
+exports.thumb = 'swipe';
+// An old arcade: see look.js
+exports.look = {
+  page: ['#173d14', '#061405'],
+  pattern: 'dots',
+  accent: '#b6ff5c',
+  font: 'typed',
+  round: 'chip',
+  clock: 'chip',
+  field: 'wide',
+  players: 'sides',
+};
+exports.shot = true;
 exports.start = c => {
   c.g.n = 0;
   setup.open(c, 'snake', OPTIONS, { speed: 'normal', edges: 'wrap' });

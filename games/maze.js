@@ -20,11 +20,15 @@ exports.min = 1;
 exports.color = '#455a64';
 exports.blurb = say('Find your way out of a dark maze');
 exports.rules = [
-  say('You’re all lost in the same dark maze. The exit is glowing green.'),
-  say('Your phone is a joystick. You can only see what’s right around you…'),
-  say('…but anything someone lights up stays lit, for everybody.'),
-  say('The faster you get out, the more you score. Run out of time and you get nothing!'),
+  { text: say('It’s dark. You only see what’s right around you'), pic: 'dark' },
+  { text: say('But whatever anybody lights up stays lit'), pic: 'lamp' },
+  { text: say('Find the green exit before time runs out!'), pic: 'exit' },
 ];
+exports.scoring = [{ n: '+200–1000', what: say('the faster, the more') }];
+exports.thumb = 'stick';
+// Nothing but the dark: see look.js
+exports.look = { page: ['#0d0920', '#05030c'], accent: '#3dff9a', round: 'chip', clock: 'bare', field: 'wide' };
+exports.shot = true;
 // open[cell]: bit 1 = way through to the right, bit 2 = way through downwards
 function neighbors(m, i) {
   const x = i % m.w,

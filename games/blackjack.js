@@ -338,10 +338,9 @@ exports.phone = (c, p) => {
   };
 };
 exports.rules = [
-  say('Everybody plays the dealer: get closer to 21, without going over.'),
-  say('Picture cards count as 10, an ace as 1 or 11.'),
-  say('On your phone: hit for another card, stand to stop, or double your bet for exactly one more.'),
-  say('An ace with a 10 or a picture is blackjack, and pays one and a half times your bet.'),
-  say('You’re betting real points. Out of them? The house lends you 500, once.'),
+  { text: say('You all play against the dealer'), pic: 'dealer' },
+  { text: say('Get close to 21, not over. An ace is 1 or 11'), pic: 'aces' },
+  { text: say('Hit: another card. Stand: stop. Double: one last card, twice the bet'), pic: 'swap' },
+  { text: say('Real points! Running low? Borrow 500, once'), pic: 'loan' },
 ];
 exports._ = { total, natural, bust, dealerDraws, payback, deal };

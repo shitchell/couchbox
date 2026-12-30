@@ -27,11 +27,30 @@ exports.blurb = say('Bet the points you’ve won');
 exports.ownBank = true; // settles the bank itself
 exports.has = table.has;
 exports.rules = [
-  say('You’re betting real points: whatever you’ve won in the other games.'),
-  say('Your cards are on your phone. Keep them hidden!'),
-  say('Check, call, raise or fold when it’s your turn. The best five cards win.'),
-  say('Running low? The house will spot you 500.'),
+  {
+    text: say('2 cards on your phone, 5 on the TV'),
+    pic: 'cards',
+    when: o => o.kind === 'holdem',
+  },
+  { text: say('5 cards on your phone. Swap up to 3'), pic: 'swap', when: o => o.kind === 'draw' },
+  { text: say('Check, call, raise or fold'), pic: 'raise' },
+  { text: say('The best five cards win'), pic: 'best' },
+  { text: say('Real points! Running low? You get 500'), pic: 'loan' },
 ];
+exports.scoring = [
+  { n: '× 1½', what: say('an ace with a 10 or picture: blackjack!'), when: o => o.kind === 'blackjack' },
+];
+exports.thumb = o => (o.kind === 'blackjack' ? 'tap' : 'cards');
+// A card table: see look.js
+exports.look = {
+  page: ['#1f8a62', '#0b3f2d'],
+  pattern: 'felt',
+  accent: '#ffd98a',
+  font: 'book',
+  round: 'bar',
+  clock: 'bare',
+};
+exports.shot = true;
 const kind = c => KINDS[c.g.opt.kind] || KINDS.holdem,
   isBlackjack = c => c.g.opt.kind === 'blackjack',
   // While its hands are being played. The setup and the rules are the same for all kinds.

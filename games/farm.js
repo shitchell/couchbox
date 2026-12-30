@@ -34,7 +34,21 @@ exports.name = 'Tractor Time';
 exports.min = 1;
 exports.color = '#d9822b';
 exports.blurb = say('One big button. Even for the smallest farmers');
-exports.rules = [say('Tap to turn right.'), say('Harvest everything, and roll over the scarecrows. They love it!')];
+exports.rules = [
+  { text: say('Tap to turn right'), pic: 'turn' },
+  { text: say('Harvest everything, and roll over the scarecrows. They love it!'), pic: 'scarecrow' },
+];
+exports.thumb = 'tap';
+// Out in the fields: see look.js
+exports.look = {
+  page: ['#8fd3f5', '#4f9a35'],
+  pattern: 'hills',
+  round: 'chip',
+  clock: 'round',
+  field: 'full',
+  players: 'sides',
+};
+exports.shot = true;
 exports.demo = 'farm'; // the same without words, drawn by the TV
 
 const random = (from, to) => from + Math.random() * (to - from),

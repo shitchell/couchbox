@@ -32,6 +32,7 @@ exports.ROOM = [
   { id: 'wagers', label: say('Wager round'), sub: say('Last question in Brain Freeze') },
   { id: 'horns', label: say('Horns'), sub: say('The honk button') },
   { id: 'shake', label: say('Screen shake'), sub: say('When someone honks like mad') },
+  { id: 'snaps', label: say('Pictures of your games'), sub: say('On the rules, next time. They never leave the TV') },
   {
     id: 'tvUnits',
     label: say('Distances on the TV'),

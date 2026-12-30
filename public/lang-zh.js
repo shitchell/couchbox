@@ -295,4 +295,17 @@ WORDS.zh = {
   'It’s boxed in! It can fire, but not move': '被框住了！能开火，不能移动',
   'Tap where your base goes': '点一下放你的基地',
   '{name} sets up an army': '{name}正在布阵',
+
+  // ---- public/tv-splash.js: what your thumb does
+  Steer: '控制方向',
+  Swipe: '滑动',
+  Tap: '点一下',
+  Type: '打字',
+  Draw: '画画',
+  Choose: '选择',
+  Flick: '弹一下',
+  'Pull back': '往后拉',
+  'Drop a pin': '放大头针',
+  'Keep it secret': '别给人看',
+  'From your last game': '你们上次玩的',
 };

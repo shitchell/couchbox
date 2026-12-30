@@ -27,10 +27,12 @@ function prepBattle(sizes, cv) {
       if (X !== null) fx.push({ x: X, y: Y, gone: 0, wet: true });
     }
   });
-  // The table: planks, left and right of the sheet.
-  x.fillStyle = '#7a5233';
-  x.fillRect(0, 0, TABLE_W, TABLE_H);
-  for (i = 0; i < 90; i++) {
+  // The table: planks, left and right of the sheet. Unless the whole page is one.
+  if (!look.page) {
+    x.fillStyle = '#7a5233';
+    x.fillRect(0, 0, TABLE_W, TABLE_H);
+  }
+  for (i = 0; !look.page && i < 90; i++) {
     x.fillStyle = i % 3 ? 'rgba(50,28,12,.12)' : 'rgba(255,220,170,.06)';
     x.fillRect(0, inkChance(i) * TABLE_H, TABLE_W, 1 + 3 * inkChance(i + 40));
   }
@@ -93,7 +95,8 @@ function paintBattle(A) {
   tip = inkStep(S.B, secs);
   if (tip) pens.push(tip);
   x.setTransform(1, 0, 0, 1, 0, 0);
-  x.drawImage(P.table, 0, 0);
+  if (look.page) x.clearRect(0, 0, TABLE_W, TABLE_H);
+  else x.drawImage(P.table, 0, 0);
   x.fillStyle = 'rgba(30,14,4,.35)';
   x.fillRect(P.left + 5, 0, S.z.w * P.scale + 4, TABLE_H);
   x.drawImage(S.B.cv, P.left, 0);

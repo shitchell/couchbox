@@ -61,5 +61,10 @@ module.exports = {
   icon: '<path d="M6 26h36l-5 17H11z"/><path d="M12 26a12 11 0 0 1 24 0"/><circle cx="14" cy="8" r="3.5"/><circle cx="34" cy="7" r="3.5"/>',
   blurb: say('Catch the good stuff, dodge the bombs'),
   legend: pictures,
-  rules: [say('Slide your basket to catch what falls.'), say('Stay away from the bombs!')],
+  thumb: 'stick',
+  shot: true,
+  rules: [
+    { text: say('Slide your basket to catch what falls.'), pic: 'basket' },
+    { text: say('Stay away from the bombs!'), pic: 'bomb' },
+  ],
 };

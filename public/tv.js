@@ -8,8 +8,8 @@ var lastSec = null;
 
 // Capitals and digits sit in the middle of their line in some fonts and sizes but not in others, and the TV has its own font.
 // So measure how far off they are, and move everything with the class "mid" by that much.
-var capHeight = 0; // of the font size
-var offCenter = {}; // font size: how far to move, in px
+var capHeights = {}; // font: of its size
+var offCenter = {}; // font and size: how far to move, in px
 function measureText(size) {
   var box = el('div', '', 'H'),
     foot = el('span'), // sits on the baseline
@@ -17,12 +17,13 @@ function measureText(size) {
     x,
     d,
     top = 0,
+    font = look.font || '',
     baseline;
   box.style.cssText = 'position:absolute;top:0;visibility:hidden;line-height:1;font-size:' + size + 'px';
   foot.style.display = 'inline-block';
   put(document.body, put(box, foot));
   baseline = foot.getBoundingClientRect().bottom;
-  if (!capHeight) {
+  if (!capHeights[font]) {
     cv = el('canvas');
     cv.width = cv.height = 200;
     x = cv.getContext('2d');
@@ -30,16 +31,17 @@ function measureText(size) {
     x.fillText('H', 0, 100);
     d = x.getImageData(0, 0, 200, 100).data;
     while (top < 20000 && d[4 * top + 3] < 128) top++;
-    capHeight = 1 - Math.floor(top / 200) / 100;
+    capHeights[font] = 1 - Math.floor(top / 200) / 100;
   }
   document.body.removeChild(box);
-  return size / 2 - (baseline - (capHeight * size) / 2);
+  return size / 2 - (baseline - (capHeights[font] * size) / 2);
 }
 function centerText(parent) {
   [].forEach.call(parent.querySelectorAll('.mid'), function (e) {
-    var size = parseFloat(getComputedStyle(e).fontSize);
-    if (offCenter[size] === undefined) offCenter[size] = measureText(size);
-    e.style.top = offCenter[size] + 'px';
+    var size = parseFloat(getComputedStyle(e).fontSize),
+      key = (look.font || '') + size;
+    if (offCenter[key] === undefined) offCenter[key] = measureText(size);
+    e.style.top = offCenter[key] + 'px';
   });
 }
 
@@ -128,12 +130,22 @@ function chips(list, onMenu) {
     put(c, pill('chip' + (p.done ? ' done' : '') + (p.off ? ' off' : '') + (p.won ? ' won' : ''), p));
   });
   if (c.id === 'players') fitPlayers(c);
+  else if (document.body.classList.contains('look-players-sides')) atSides(c);
   else fitRow(c);
   centerText(c);
   if (n > prevDone) tone(660, 0.15);
   prevDone = n;
 }
 
+// Left and right of the picture, half of them on each side: only icons and points, or done or not.
+function atSides(c) {
+  var all = [].slice.call(c.children),
+    sides = [el('div', 'side-l'), el('div', 'side-r')];
+  all.forEach(function (e, i) {
+    put(sides[i < all.length / 2 ? 0 : 1], e);
+  });
+  put(c, sides[0], sides[1]);
+}
 // Along the bottom: more than two lines of them would take the room of what it's about. So they get smaller, as long as you can
 // still read them from the couch.
 function fitRow(c) {
@@ -481,7 +493,6 @@ function draw(v) {
   clearInterval(replay);
   clearInterval(spin);
   arena = board = null;
-  document.body.style.background = (v.big && v.big.color) || '';
   $('chips').style.display = v.menu || v.deal || v.field ? 'none' : ''; // the menu has its own place for them, and pictures need the room
   $('kicker').textContent = v.kicker || '';
   clear($('foot'));
@@ -495,6 +506,10 @@ function draw(v) {
   }
   if (v.menu) {
     menu(v, m);
+    return;
+  }
+  if (v.splash) {
+    splash(v, m);
     return;
   }
   if (v.poker) {
@@ -631,6 +646,7 @@ function relabel() {
 var net = connect(openTv, function (msg) {
   if (msg.t === 'room') {
     if (!peek) store('tv', msg.code);
+    openShots(msg.code);
     return;
   }
   if (msg.t === 'err') {
@@ -672,12 +688,15 @@ var net = connect(openTv, function (msg) {
   showBets(v.bets || 0);
   delete v.bets;
   delete v.sheet;
+  watchShots(v.snap);
+  delete v.snap;
   key = JSON.stringify(v);
   // Chips change constantly; redraw the rest only when it really changed so animations don't restart.
   if (key !== prev) {
     prev = key;
     prevDone = 99;
     $('chips').className = v.reveal ? 'reveal' : ''; // who bet what waits for the answer
+    showLook(v);
     chips(c, v.menu);
     draw(v);
     kept = null;
@@ -714,3 +733,10 @@ function showTime() {
   lastSec = s;
 }
 setInterval(showTime, 200);
+// Handwriting (tv-look.css) is there from the start, or its first screen would be measured in other letters.
+if (document.fonts)
+  document.fonts.load('bold 20px "Couchbox Hand"').then(function () {
+    offCenter = {};
+    capHeights = {};
+    fit();
+  });

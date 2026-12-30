@@ -144,7 +144,8 @@ function rules() {
   if (!made.rules.length) complain("There are no rules. Two or three short ones: rules: [say('...')]");
   if (made.rules.length > 5) complain(made.rules.length + ' rules is too many to read in 14 seconds. Five at most');
   const say = v => parts.say.render('en', v);
-  for (const r of made.rules) if (say(r).length > 90) complain('This rule is long: “' + say(r) + '”');
+  for (const r of made.rules.map(r => r.text || r))
+    if (say(r).length > 90) complain('This rule is long: “' + say(r) + '”');
   if (made.name.length > 16) complain('The name is too long for its card: 16 letters at most');
   if (say(made.blurb).length > 45) complain('The blurb is too long for its card: 45 letters at most');
 

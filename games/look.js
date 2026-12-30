@@ -1,0 +1,38 @@
+// How a game looks on the TV: exports.look = { page: ['#7ec850', '#3c8d2f'], pattern: 'hills', field: 'full' }. All keys are optional, and a game
+// without any looks as games always did. What isn't in here is ignored, with a line in the log. public/tv-look.js and tv-look.css do the rest.
+const color = v => typeof v === 'string' && /^#[\da-f]{6}$/i.test(v),
+  colors = v => color(v) || (Array.isArray(v) && v.length === 2 && v.every(color));
+const KEYS = {
+  page: colors, // behind everything: a color, or two from top to bottom
+  pattern: ['none', 'dots', 'lines', 'wood', 'felt', 'stars', 'rays', 'hills', 'doodles'], // over that, drawn once
+  accent: color, // what stands out: the round, the pot
+  text: ['light', 'dark'], // for a dark or a light page
+  font: ['normal', 'hand', 'book', 'typed', 'poster'],
+  round: ['bar', 'chip', 'label', 'hidden'], // how it looks. bar: only the words, as always. label: a strip of paper
+  roundAt: ['left', 'center'],
+  clock: ['chip', 'round', 'label', 'bare'],
+  // full: the picture fills the screen, and round and clock lie on its corners. wide: nearly, with those on a strip above it, for when
+  // something important may be in a corner
+  field: ['normal', 'full', 'wide'],
+  players: ['bottom', 'sides', 'hidden'], // sides: icons and points left and right of the picture
+  answers: ['round', 'square', 'notes', 'clouds'],
+  phone: color, // the phone's page during this game
+};
+exports.KEYS = KEYS;
+const complained = new Set();
+exports.clean = (id, look, log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a)) => {
+  if (!look || typeof look !== 'object') return undefined;
+  const good = {};
+  for (const [key, v] of Object.entries(look)) {
+    const may = Object.hasOwn(KEYS, key) && KEYS[key];
+    if (may && (Array.isArray(may) ? may.includes(v) : may(v))) {
+      good[key] = v;
+      continue;
+    }
+    const what = `${id}: look.${key} ${may ? 'can’t be ' + JSON.stringify(v) : 'doesn’t exist'}, so it’s ignored`;
+    if (complained.has(what)) continue;
+    complained.add(what);
+    log(what + (may ? (Array.isArray(may) ? '. ' + may.join(', ') : '. A color is #rrggbb') : '. ' + Object.keys(KEYS).join(', '))); // prettier-ignore
+  }
+  return good;
+};
