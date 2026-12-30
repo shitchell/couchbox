@@ -6,7 +6,6 @@
 // The game's book is S.bet while it's open and S.stakes after that. A round's is g.side: {n, base: scores before it, stakes once closed}.
 const { who, num } = require('./lib'),
   points = require('./points'),
-  { STANDARD } = require('../config'),
   say = require('./say');
 const LEAST = 50, // or everything, if that's less
   ON_GAME = { most: 0.5, start: 0.05 }, // parts of what somebody can use
@@ -129,10 +128,7 @@ exports.open = c => {
   c.S.stakes = [];
   c.S.results = null;
   const worth =
-    c.settings.bets &&
-    !c.game.ownBank &&
-    runners(c).length > 1 &&
-    c.near.some(p => points.usable(c, p) > 0);
+    c.settings.bets && !c.game.ownBank && runners(c).length > 1 && c.near.some(p => points.usable(c, p) > 0);
   c.S.bet = worth ? book(c) : null;
 };
 const closeRound = c => {
@@ -201,7 +197,7 @@ exports.settle = c => {
   if (c.g.side && c.g.side.stakes) endRound(c);
   c.g.side = null; // or a round that never came: nobody has paid for that
   const all = pay(c, c.S.stakes || [], p => p.score),
-    last = (c.config || STANDARD).lastBreather ? null : c.g.betNews; // of the round nobody saw the end of
+    last = c.config.lastBreather ? null : c.g.betNews; // of the round nobody saw the end of
   c.S.results = last ? { mine: { ...last.mine, ...all.mine }, all: [...all.all, ...last.all] } : all;
   c.S.stakes = [];
 };
@@ -249,7 +245,7 @@ exports.phone = (c, p) => {
               : say('{n} on {who}!', { n: num(bet.amt), who: c.byId(bet.who).name }),
         }
       : null,
-    closedSecs: (c.config || STANDARD).betsClosedSecs,
+    closedSecs: c.config.betsClosedSecs,
   };
 };
 // How this player's own bet went: on the round, for as long as the TV shows it, or on the game, on the results screen.

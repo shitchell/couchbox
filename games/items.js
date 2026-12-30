@@ -38,7 +38,7 @@ function fitting(c, list, key) {
   return [best, spoken, list].find(l => l.length) || list;
 }
 function weigh(c, list, key) {
-  const players = c.memory ? c.here.filter(p => !p.bot) : [],
+  const players = c.here.filter(p => !p.bot),
     ids = list.map(x => itemId(key(x))),
     viewers = ids.map(() => 0),
     fresh = ids.map(() => 0);
@@ -152,7 +152,7 @@ exports.above = c => {
 };
 // Write down what everybody can see right now. The room calls this after every tick; games say what's up with showing(c, p).
 exports.remember = c => {
-  if (!c.memory) return;
   for (const p of c.here)
-    if (!p.bot) for (const text of c.game.showing(c, p)) if (text) c.memory.saw(p.id, itemId(text), c.now, c.g.began || 0);
+    if (!p.bot)
+      for (const text of c.game.showing(c, p)) if (text) c.memory.saw(p.id, itemId(text), c.now, c.g.began || 0);
 };
