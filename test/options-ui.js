@@ -62,7 +62,7 @@ browserTest(async ({ phone, bot, state }) => {
   await shot(phone, 'level-ui');
   // Either answer goes back to where that was in Settings.
   const top = () => phone.evaluate(() => $('modal').scrollTop);
-  await level('Only grown-ups').scrollIntoViewIfNeeded();
+  await level('Only grown-ups').evaluate(e => e.scrollIntoView({ block: 'center' })); // at once: it may be drawn anew any moment
   const before = await top();
   assert(before > 50, 'nothing to scroll: ' + before);
   await level('Only grown-ups').tap();

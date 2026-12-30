@@ -198,6 +198,18 @@ browserTest(
     await begin({ ...base });
     await p.show({ ...base, brandNew: { some: 'control' } });
     assert(!(await kept()), 'a new control would never appear');
+    // One without a row in CONTROLS, such as a pack's whose script isn't there yet, is left out. With one it's there, below what we know.
+    const mixed = { ...base, title: 'New', brandNew: { some: 'control' }, options: [{ label: 'Yes', pick: 0 }] },
+      drawn = () => p.evaluate(() => document.getElementById('main').innerText.split(/\s+/).join());
+    await p.show(mixed);
+    assert.equal(await drawn(), 'New,Yes');
+    await p.evaluate(() => {
+      CONTROLS.brandNew = { form: (m, value) => m.appendChild(document.createElement('p')).append(value.some) };
+    });
+    await p.show({ ...mixed, title: 'Newer' });
+    assert.equal(await drawn(), 'Newer,Yes,control');
+    assert.equal(await p.evaluate(v => todoOf(v), mixed), 'options,brandNew New');
+    assert.equal(await p.evaluate(v => todoOf(v), { ...base, poker: { hole: [] }, buttons: [{}] }), '');
     await begin({ ...base, drawing: [{ c: 1, p: [0, 0, 1000, 1000] }] });
     const picture = () => p.evaluate(() => document.querySelector('.thumb').toDataURL());
     const first = await picture();

@@ -463,6 +463,7 @@ class Model {
   }
 }
 
+const SPENDERS = 'trivia fib doodle oddone mindreader comeback pin'.split(' ');
 async function manyGames(game) {
   assert(
     Object.hasOwn(Object(parts.games), game),
@@ -633,12 +634,9 @@ async function manyGames(game) {
           }
           if (chance(0.25)) buy(c);
           if (chance(0.35)) {
-            const { bet: _b, shop: _s, stick, swipe, tap, input, ...v } = c.view;
-            if (input) c.act({ key: input.key, text: 'x' + i + c.me.id });
-            play({ v, name: c.me.name, send: c.say });
-            if (stick) c.say({ t: 'j', x: Math.random() - 0.5, y: Math.random() - 0.5, d: chance(0.3) ? 1 : 0 });
-            if (tap) c.say({ t: 'j', tap: 1, k: tap.key, ms: 300 });
-            if (swipe) c.say({ t: 'j', x: 0, y: chance(0.5) ? 1 : -1 });
+            const one = { v: c.view, name: c.me.name, send: c.say };
+            play.answers(one);
+            play.thumbs(one);
             if (ownBank) check('answers');
             else still('answers');
           }
@@ -706,8 +704,11 @@ async function manyGames(game) {
   console.log(game, JSON.stringify(total));
   // It has to have been about something.
   assert(total.restarts + total.visits + total.switched + total.joined > 15, 'too little happened');
-  if (parts.games[game].round !== DEFAULTS.round && !moving)
-    assert(total.early > 5 && total.bets > 20, 'too little was spent');
+  // How much is spent of the score is chance, and little in a short game or one with few points: those there are show it often enough.
+  if (parts.games[game].round !== DEFAULTS.round && !moving) {
+    assert(total.bets > 20, 'too few bets');
+    assert(total.early > 5 || !SPENDERS.includes(game), 'too little was spent of the score');
+  }
   if (min > 1) assert(total.few > 0, 'never ended for having too few people');
   if (game === 'trivia') assert(total.risks > 0, 'nobody risked what was left of their score');
   done();

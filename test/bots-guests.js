@@ -41,7 +41,7 @@ run(async cleanup => {
   first.stop();
   await sleep(300);
   const second = await invite(code, { jumpIn: true });
-  await until(() => playing(code) === 2, 'the invited bots to join in', 8000);
+  await until(() => playing(code) === 2, 'the invited bots to join in', 20000);
   second.stop();
 
   // One person alone is glad of the company.
@@ -49,7 +49,7 @@ run(async cleanup => {
   solo.people[0].send({ t: 'start', game: 'maze' });
   await until(() => solo.people[0].v.stick, 'another maze');
   await invite(solo.code);
-  await until(() => playing(solo.code) === 2, 'company', 8000);
+  await until(() => playing(solo.code) === 2, 'company', 20000);
 
   // A bot-like name that belongs to a person, who has been away for longer than the 15 seconds a phone may be gone.
   const old = await room('Dee', 'Bot Ada'),

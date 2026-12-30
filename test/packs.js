@@ -310,7 +310,7 @@ run(async cleanup => {
   );
   write(
     'office/questions/mindreader.txt',
-    'At Work|{P} at nine|Awake|Asleep|On the bus|In a meeting\nAt Work|{P} at ten|Awake\n'
+    'At Work|{P} at nine|Awake|Asleep|On the bus|In a meeting\nAt Work|{P} at ten|Awake\nAt Work|{P} at noon|Eating|Asleep|Asleep.|Out\nAt Work|{P} at two|A|B|C|An answer that is far too long for a button on a phone\n'
   );
   write('office/questions/nope.txt', 'x');
   write('office/questions/snake.txt', 'x');
@@ -331,6 +331,8 @@ run(async cleanup => {
     /mindreader.txt, line 2 is left out: it has 3 parts, and should have 6/,
     /nope.txt waits for a game called nope, which isn’t here/,
     /snake.txt has no effect: Snake Pit takes no questions/,
+    /line 3 is left out: it has the same answer twice/,
+    /line 4 is left out: an answer is empty or longer than 44 letters: An answer that/,
     /as we have it: A terrible slogan/,
   ])
     // prettier-ignore
