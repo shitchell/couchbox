@@ -195,7 +195,7 @@ function battleItem(S, t) {
           steps.forEach(function (s) {
             S.on('coffee', s[1][0] === 'c' ? s[1][1] : null, s[1][2]);
           });
-        S.soaking = { steps: steps, part: 1 - Math.pow(1 - part, 2.5) };
+        S.soaking = { steps: steps, part: soakedAt(part) };
       },
       function () {
         S.soaking = null;
@@ -328,11 +328,16 @@ function healthOf(S, i) {
       })[0],
     ms,
     h;
-  if (!m) return { h: 1, wet: false, moving: false };
+  if (!m) return { h: 1, wet: false, early: false, moving: false };
   ms = H.at ? Math.max(0, net.now() - H.at) : 0;
   h = m[2] ? m[1] - H.down * Math.max(0, ms - m[3]) : m[1] + H.up * ms;
   h = Math.max(0, Math.min(1, h));
-  return { h: h, wet: !!m[2], moving: !!H.at && !net.paused() && (m[2] ? h > 0 : h < 1 && H.up > 0) };
+  return {
+    h: h,
+    wet: !!m[2],
+    early: !!m[2] && ms < m[3],
+    moving: !!H.at && !net.paused() && (m[2] ? h > 0 : h < 1 && H.up > 0),
+  };
 }
 // Does anybody's ring change by itself?
 function healthMoves(S) {
@@ -352,13 +357,13 @@ function paintHealth(x, S, m, i) {
     X = m.x + r * 0.78,
     Y = m.y - r * 0.78,
     danger = now.wet && now.h < 0.5;
-  if (now.h > 0.995 && !now.wet) return;
+  if (now.h > 0.995 && (!now.wet || now.early)) return; // the coffee isn't there yet
   x.save();
   x.lineCap = 'butt';
   ring(OLD_INK, 13, 1);
   ring('#fffaf0', 9, 1);
   if (now.h > 0.005) ring(now.h > 0.67 ? '#2c9c58' : now.h > 0.34 ? '#e8920c' : '#d62f2f', 9, now.h);
-  if (now.wet) {
+  if (now.wet && !now.early) {
     x.fillStyle = danger ? '#d62f2f' : '#7a4818';
     x.strokeStyle = '#fffaf0';
     x.lineWidth = 3;
@@ -433,6 +438,11 @@ function stainEdge(x, S, s, back) {
     x[k ? 'lineTo' : 'moveTo'](q[0], q[1]);
   }
   x.closePath();
+}
+// How far it has got after a part of its time: quick at first. Pieces start to lose health when it gets to them, so games/coffee.js has
+// both of these too.
+function soakedAt(t) {
+  return 1 - Math.pow(1 - Math.min(1, t), 2.5);
 }
 // Halfway from one to the other
 function stainBetween(S, before, after, part) {

@@ -36,7 +36,7 @@ const R = 28, // a piece
   // Health, which only coffee takes, in percent per second. In options.json as battle.drain and battle.dries.
   DRAIN = 19, // of a piece in coffee, whoever's turn it is: gone after a bit more than 5 seconds
   DRIES = 3, // what a dry one gets back: a dip costs something for the next few turns
-  FAIR = 4, // seconds of their turn before that starts for pieces a new spill has caught, if they're next
+  SPLASH = 1.5, // seconds a new spill has for itself. It grows a bit longer than that, but whoever is next has pieces to save
   LATE = 3, // the last round somebody new can still bring an army
   DOODLES = 5,
   POINTS = { hit: 250, box: 100, outlast: 200, win: 750 };
@@ -422,6 +422,7 @@ function look(c, secs) {
 }
 function nextTurn(c) {
   const g = c.g;
+  settle(c, true);
   if (armies(g).length < 2 && !g.late.length) return over(c);
   g.n++;
   g.said = null;
@@ -452,13 +453,13 @@ function newRound(c) {
   g.round++;
   g.at = -1;
   const spilled = spillsAt(g, g.round);
-  if (spilled) pour(g);
+  const steps = spilled && pour(g);
   // It's announced as long before as there are rounds between spills, so nobody is ever surprised by it. The first one
   // may be sooner than that: then it's announced as the battle starts.
   if (!g.coffee.next && comesWithin(g, every(g))) ahead(g);
   if (spilled) {
-    splash(g);
-    look(c, 3);
+    look(c, SPLASH);
+    splash(c, steps);
     return true;
   }
   if (!royale(g) && g.round > 1 && lulled(c)) return true;
@@ -513,7 +514,8 @@ function hard(g, steps) {
 // Nobody can wait forever: coffee soaks into the sheet, more of it each time.
 function pour(g) {
   if (!g.coffee.next) ahead(g);
-  for (const [before, after] of g.coffee.next) {
+  const steps = g.coffee.next;
+  for (const [before, after] of steps) {
     g.ink.push(['t', -1, before, after]);
     const i = g.coffee.stains.findIndex(s => JSON.stringify(s) === JSON.stringify(before));
     if (i < 0) g.coffee.stains.push(after);
@@ -523,9 +525,10 @@ function pour(g) {
   g.coffee.all = coffee.everywhere(g.coffee.stains);
   g.coffee.next = null;
   g.said = say('The coffee is spreading!');
+  return steps;
 }
-// ---- health. A piece has h, 1 to 0. It only changes while somebody has their turn, so not during a splash, while an army is placed, or in
-// a pause. g.flow is that clock: {at: since when h is what's in m.h, paused: what g.pausedFor was then}: how much more that is now is
+// ---- health. A piece has h, 1 to 0. It changes while somebody has their turn, and from the moment a new spill
+// gets to it: not while a shot flies or an army is placed, nor in a pause. g.flow is that clock: {at: since when h is what's in m.h, paused: what g.pausedFor was then}: how much more that is now is
 // how long it was paused since. Screens get the same and count by themselves: see healthOf in public/battle-sheet.js.
 // m.wet: in coffee. m.safe: for so many seconds more nothing happens to it there.
 const inCoffee = (g, m) => coffee.wet(g.coffee.stains, m.x, m.y),
@@ -582,18 +585,18 @@ function drown(c) {
     );
     return true;
   }
-  if (!nothingLeft(g)) return false;
+  // While a spill is shown it's nobody's turn.
+  if (g.phase === 'look' ? armies(g).length > 1 || g.late.length : !nothingLeft(g)) return false;
   endTurn(c, 2.5);
   return true;
 }
-// Coffee has just come. Pieces it caught get a moment to walk away if they're next, unless there's nowhere to go.
-function splash(g) {
-  const next = g.order.find(id => men(g, id).length);
+// Coffee has just come. "it should probably be immediately after they're caught in the spill zone that they start taking on damage": as soon
+// as people see it get to them.
+function splash(c, steps) {
+  const g = c.g;
   for (const m of g.men)
-    if (m.s < 2 && !m.wet && inCoffee(g, m)) {
-      m.wet = true;
-      m.safe = g.who[m.w] === next && !g.coffee.all ? FAIR : 0;
-    }
+    if (m.s < 2 && !m.wet && inCoffee(g, m)) m.safe = Math.round(coffee.arrives(steps, m.x, m.y) * 1000) / 1000;
+  flow(c);
 }
 // Without coffee: when nobody gets anybody any more, it's over. Everybody hears so in time. Returns whether there's something to say.
 function lulled(c) {
@@ -823,7 +826,7 @@ function upgrade(c) {
   }
   // And one from before pieces had health: everybody is well, and has a moment to get out of it.
   const old = g.men.filter(m => m.h == null);
-  old.forEach(m => Object.assign(m, { h: 1, safe: FAIR }));
+  old.forEach(m => Object.assign(m, { h: 1, safe: 4 }));
 }
 exports.tick = c => {
   const g = c.g,
@@ -856,6 +859,7 @@ exports.tick = c => {
     if (!g.t.shot && !g.t.moved.length) passed(g, g.t.id);
     endTurn(c, 0.8);
   } else if (g.phase === 'look') {
+    if (drown(c)) return;
     if (late(c)) nextTurn(c);
   } else if (g.phase === 'reveal' && late(c)) c.finish();
 };
@@ -977,4 +981,4 @@ exports.phone = (c, p) => {
   const more = { map: isOn(g.opt.map), base: bases(g) ? g.size : 0 };
   return { paper: { ...sizes, ...more }, sheet: sheetFor(c, p) };
 };
-exports._ = { ahead, hard, DRAIN, DRIES, FAIR, R, DASH, DASHES, SHOT, FLICK, calm, every, spillsAt, isWet, LULL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere, placeBase }; // prettier-ignore
+exports._ = { ahead, hard, DRAIN, DRIES, SPLASH, R, DASH, DASHES, SHOT, FLICK, calm, every, spillsAt, isWet, LULL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere, placeBase }; // prettier-ignore
