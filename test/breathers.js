@@ -61,6 +61,7 @@ const PHASES = {
   maze: { countdown: 'intro ready run', breather: 'reveal' },
   snake: { countdown: 'setup intro ready play', breather: 'reveal' },
   blast: { countdown: 'intro ready aim', breather: 'fly reveal' },
+  battle: { countdown: 'setup intro draw place turn', breather: 'look reveal' },
   poker: { countdown: 'setup intro bet', breather: 'show', maybe: 'runout' }, // draw: only in one kind
   pin: { countdown: 'setup intro ask', breather: 'reveal scores' }, // loading and locate: see pin.js
 };

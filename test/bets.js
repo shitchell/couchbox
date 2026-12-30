@@ -320,6 +320,7 @@ const ROUNDS = {
   blast: { open: 'reveal' },
   snake: { open: 'reveal' },
   telephone: null, // no rounds
+  battle: null, // one battle is the game
   poker: null, // bets of its own
 };
 assert.deepEqual(Object.keys(ROUNDS).sort(), Object.keys(parts.games).sort());

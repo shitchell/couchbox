@@ -1,7 +1,8 @@
 // Usage: node test/jumpin.js <game>. Somebody connects partway through every phase of a game and jumps in: they start
 // with 0 points, nothing breaks for anyone, and they get to play.
 const { assert, run, sleep, startServer, TOWN, until } = require('./helpers'),
-  WebSocket = require('ws');
+  WebSocket = require('ws'),
+  play = require('../bots/random');
 const { games } = require('../games'),
   id = process.argv[2];
 assert(Object.hasOwn(Object(games), id), 'usage: node test/jumpin.js ' + Object.keys(games).join('|'));
@@ -22,7 +23,8 @@ run(async cleanup => {
       if (m.t === 'me') c.token = m.me.token;
       if (m.t !== 'view') return;
       const v = (c.view = m.v);
-      for (const k of ['input', 'draw', 'map', 'sling', 'stick', 'swipe', 'poker', 'options']) if (v[k]) c.did.add(k);
+      for (const k of ['input', 'draw', 'map', 'sling', 'stick', 'swipe', 'paper', 'poker', 'options'])
+        if (v[k]) c.did.add(k);
       if (v.input) act({ key: v.input.key, text: name + ' says ' + n++ });
       if (v.draw) act({ key: v.draw.key, drawing: [{ c: 1, p: [1, 1, 500, 500] }] });
       if (v.locate) c.say(TOWN);
@@ -30,6 +32,7 @@ run(async cleanup => {
       if (v.sling) act({ fire: 1, k: v.sling.k, weapon: 'rocket', x: Math.random() - 0.5, y: -0.5 });
       if (v.swipe) c.say({ t: 'j', x: 0, y: Math.random() < 0.5 ? 1 : -1 });
       if (v.stick) c.say({ t: 'j', x: Math.random() - 0.5, y: Math.random() - 0.5 });
+      if (v.paper) play({ v, name, send: c.say });
       if (v.poker && v.poker.turn) act({ k: v.poker.turn.k, do: 'call' });
       if (v.poker && v.poker.draw) act({ swap: [] });
       if (v.options) {

@@ -16,7 +16,7 @@ assert(Object.hasOwn(Object(games), id), 'usage: node test/pretend.js ' + Object
 const HIDDEN = new Set(
   (
     't id uid icon color colors key code url qr lang v set photo drawing send open game items me token wave kind ' +
-    'cards board mine weapon snd q hole'
+    'cards board mine weapon snd q hole do'
   ).split(' ')
 );
 const names = ['Qann', 'Qbob', 'Qcy', 'Qbot'],

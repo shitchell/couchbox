@@ -651,11 +651,13 @@ var net = connect(openTv, function (msg) {
   var v = msg.v,
     c = v.chips,
     chipsKey = JSON.stringify(c),
+    sheet = v.sheet, // changes with every stroke, and is drawn onto what's there (tv-battle.js)
     key,
     again = false;
   delete v.chips;
   showBets(v.bets || 0);
   delete v.bets;
+  delete v.sheet;
   key = JSON.stringify(v);
   // Chips change constantly; redraw the rest only when it really changed so animations don't restart.
   if (key !== prev) {
@@ -672,6 +674,7 @@ var net = connect(openTv, function (msg) {
       tone(784, 0.5, 2.2);
     } else tone(440, 0.12);
   }
+  if (sheet && arena && arena.battle) battleTv(arena, sheet);
   if (again || chipsKey !== prevChips) chips(c, v.menu);
   prevChips = chipsKey;
   // Somebody new can start another row: then there's less room for the rest.

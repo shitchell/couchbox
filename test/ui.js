@@ -2,6 +2,7 @@
 // checking that nothing spills off any screen and that unsent text survives a reload.
 const { assert, browserTest, choose, crookedRows, join, PHONE, shot, sleep, TOWN } = require('./helpers');
 const { games } = require('../games'),
+  randomly = require('../bots/random'),
   id = process.argv[2];
 assert(Object.hasOwn(Object(games), id), 'usage: node test/ui.js ' + Object.keys(games).join('|'));
 const BOTS = 10,
@@ -24,6 +25,7 @@ function botPlay(v, ws) {
       ws.say({ t: 'j', x: [1, 0, -1, 0][k], y: [0, 1, 0, -1][k] });
     }, 200);
   const answer = () => {
+    if (v.paper) randomly({ v, name: 'Bot', send: ws.say });
     if (v.input) act({ key: v.input.key, text: (n++ + WORDY).slice(0, 80) });
     if (v.draw) act({ key: v.draw.key, drawing: [{ c: 1, p: [10, 10, 500, 900, 990, 20] }] });
     if (v.map) act({ n: v.map.n, pin: [((n++ * 777) % 8000) - 4000, ((n * 1333) % 8000) - 4000] });
@@ -38,7 +40,7 @@ function botPlay(v, ws) {
       act({ pick: o.pick, q: o.q });
     }
   };
-  setTimeout(answer, v.poker ? 90 : 900); // poker waits for each player in turn
+  setTimeout(answer, v.poker || v.paper ? 90 : 900); // these wait for each player in turn
 }
 
 browserTest(
@@ -90,6 +92,11 @@ browserTest(
         aboveFold(await (await p.$('.mapwrap + button')).boundingBox(), 'the lock-in button');
         await p.touchscreen.tap(box.x + 60 + ((n++ * 37) % 200), box.y + 60 + ((n * 53) % 200));
         await p.click('text=Lock it in', { timeout: 500 });
+      },
+      '.paper': async (p, box) => {
+        aboveFold(await (await p.$('.guns')).boundingBox(), 'the buttons');
+        await drag(p, [box.x + 180, box.y + 60], [box.x + 100 + (n++ % 160), box.y + 150]);
+        await p.mouse.up();
       },
       '.swipe': async (p, box) => {
         aboveFold(box, 'the swipe pad');

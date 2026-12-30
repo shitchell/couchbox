@@ -670,6 +670,27 @@ html.tvtop:not(.typing) #over {
   background: #ff5a3c; /* fire */
   color: var(--text);
 }
+/* Paper Army: the sheet, and your own piece from close by */
+.paper {
+  display: block;
+  width: 100%;
+  height: 74vh;
+  min-height: 190px;
+  margin-bottom: var(--phone-space-3);
+  border-radius: var(--phone-radius);
+  background: none; /* the paper is drawn on it, and no larger than it is */
+}
+.paperline {
+  margin: 0 0 var(--phone-space-3);
+  font-size: var(--phone-text-4);
+  font-weight: bold;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.paperline.on {
+  color: var(--accent);
+}
 .mycards {
   font-size: 46px; /* sizes the cards, which are in em: two of them, */
   margin: var(--phone-space-2) 0 var(--phone-space-3);

@@ -16,6 +16,7 @@ No app store, no accounts. It runs on your own wifi from a laptop or even an And
 | Mind Reader | 2+ | How well do you know each other? |
 | Lights Out | 1+ | Escape a dark maze |
 | Blast Radius | 2+ | Slingshot artillery on a hill you can blow up |
+| Paper Army | 2+ | Draw a battlefield together, then flick your pen at each other |
 | Snake Pit | 1+ | Swipe to steer, eat to grow, cut each other off |
 | Points Poker | 1+ | Hold'em, five-card draw or blackjack, played with points won in the other games. Alone, it's blackjack |
 

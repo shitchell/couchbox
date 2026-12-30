@@ -293,7 +293,7 @@ var colors = []; // [{color, taken}]
 // What draw() shows outside the main area, or keeps up to date in place. Anything else redraws the main area when it changes, so
 // a new control can't be forgotten. If one is there that changes all the time and is drawn elsewhere, add it: a redraw takes the
 // joystick from under a thumb and closes the keyboard (test/redraw.js).
-var APART = ['me', 'you', 'score', 'colors', 'ctl', 'settings', 'shop', 'favs', 'horn', 'bet', 'near'];
+var APART = ['sheet', 'me', 'you', 'score', 'colors', 'ctl', 'settings', 'shop', 'favs', 'horn', 'bet', 'near'];
 function mainPart(v) {
   return JSON.stringify(
     Object.keys(v)
@@ -352,7 +352,7 @@ function draw(v) {
   if (v.join && nearCode) fillNear(v.near);
   if (!v.join) nearCode = null;
   var key = mainPart(v);
-  if (key === shown) return;
+  if (key === shown) return showSheet(v.sheet);
   shown = key;
   pad = null;
   stick = null;
@@ -404,6 +404,7 @@ function draw(v) {
   if (v.stick) stickForm(m, v.stick);
   if (v.sling) slingForm(m, v.sling);
   if (v.swipe) swipeForm(m, v.swipe);
+  if (v.paper) paperForm(m, v.paper, v.sheet); // then showSheet() keeps it up to date
   if (v.poker) pokerForm(m, v.poker);
   if (v.input) textForm(m, v.input);
   if (v.draw) drawForm(m, v.draw);

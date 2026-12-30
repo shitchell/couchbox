@@ -107,7 +107,7 @@ function playAll(names, watch = () => {}) {
   const maps = require('../geo'); // only now: it looks at GEO_DIR as it starts
   let n = 0;
   for (const [i, game] of Object.keys(parts.games).entries()) {
-    const r = open('BCD' + 'FGHJKLMNPQRST'[i], { geo: { open: () => maps.open({ key: maps.latest() }) }, speed: 1 });
+    const r = open('BCD' + 'FGHJKLMNPQRSTVWXZ'[i], { geo: { open: () => maps.open({ key: maps.latest() }) }, speed: 1 });
     r.tv();
     const crowd = names.map(name => r.join(name)),
       [host] = crowd;

@@ -39,6 +39,7 @@ const jobs = [
     'brawl',
     'snake',
     'blast',
+    'battle',
     'themes',
     'net',
     'units',
