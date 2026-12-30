@@ -1,9 +1,7 @@
 // Snakes on one shared grid. The server moves everyone a cell at a time and sends each move once; the TV glides between
 // them. Crashing isn't the end: you're back in a few seconds, and what's left of you is food.
-const setup = require('./setup'),
-  say = require('./say'),
-  { flip, fx, soon, until } = require('./shop');
-const { award, chips, enter, breathe, betRound, late, note, scoreboard, who } = require('./lib');
+module.exports = ({ award, betRound, breathe, chips, enter, late, note, say, scoreboard, setup, shop: { flip, fx, soon, until }, who }) => {
+const exports = {};
 const W = 40,
   H = 22,
   ROUNDS = 2,
@@ -29,6 +27,7 @@ exports.options = before.options;
 exports.name = 'Snake Pit';
 exports.min = 1;
 exports.color = '#4d8b31';
+exports.icon = '<path d="M8 40h24a7 7 0 0 0 0-14H16a7 7 0 0 1 0-14h18"/><circle cx="37" cy="12" r="4"/>';
 exports.blurb = say('Eat, grow, and cut each other off');
 exports.rules = [
   { text: say('Eat to grow'), pic: 'apple' },
@@ -56,6 +55,7 @@ exports.look = {
   phone: '#0f2e0d',
 };
 exports.shot = true;
+exports.brain = require('../lib/snake-bot');
 exports.start = c => {
   c.g.n = 0;
   before.open(c);
@@ -303,3 +303,5 @@ exports.sells = [
   },
   { ...flip, ok: (c, t) => c.g.phase === 'play' && !!c.g.s[t.id] && c.g.s[t.id].body.length > 0 },
 ];
+return exports;
+};

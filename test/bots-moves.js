@@ -2,8 +2,9 @@
 const { assert, run } = require('./helpers'),
   { games } = require('../games'),
   { imagine } = require('../bots/moving'),
+  kit = require('../bots/kit'),
   maze = require('../bots/brains/maze'),
-  snake = require('../bots/brains/snake'),
+  snake = games.snake.brain(kit),
   brawl = require('../bots/brains/brawl'),
   blast = require('../bots/brains/blast');
 

@@ -16,7 +16,6 @@ const listed = {
   maze: require('./maze'),
   blast: require('./blast'),
   poker: require('./poker'),
-  snake: require('./snake'),
   scribble: require('./scribble'),
   battle: require('./battle'),
 };
