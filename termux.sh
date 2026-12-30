@@ -37,7 +37,7 @@ command -v node >/dev/null || pkg install -y nodejs-lts || { echo "Couldn't inst
 command -v termux-wake-lock >/dev/null && termux-wake-lock
 stop() { trap - INT TERM EXIT; [ -n "$pid" ] && kill "$pid" 2>/dev/null; [ -n "$fetcher" ] && kill "$fetcher" 2>/dev/null; command -v termux-wake-unlock >/dev/null && termux-wake-unlock; echo; echo "Stopped. Scores are saved."; exit 0; }
 trap stop INT TERM EXIT
-export PORT="${PORT:-8080}"
+export PORT="${PORT:-8080}" RESTARTS=1 # the loop below starts it again, so it can end by itself after an update
 if [ "$(git branch --show-current 2>/dev/null)" = dev ]; then
   export SITE_LABEL="${SITE_LABEL-dev}"
   echo "This is dev. Back to the usual one: bash termux.sh main"

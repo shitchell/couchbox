@@ -57,7 +57,7 @@ WORDS.tl = {
   'Place bet': 'Mag-bet',
 
   // ---- play-controls.js
-  'DASH!': 'DASH!',
+  'or the space bar': 'o ang space bar',
   unlimited: 'unlimited',
   '{n} left': '{n} pa',
   'Pull back to aim': 'Hilahin para mag-aim',
@@ -194,6 +194,8 @@ WORDS.tl = {
   Remove: 'Tanggalin',
   'This phone': 'Phone na ’to',
   'TV on top': 'TV sa itaas',
+  'Joystick on the right': 'Joystick sa kanan',
+  'And the button beside it on the left': 'At sa kaliwa ang button na katabi nito',
   'See the TV above your controls': 'Makikita ang TV sa itaas ng controls mo',
   Honk: 'Bumusina',
   Paused: 'Naka-pause',
@@ -219,6 +221,7 @@ WORDS.tl = {
     'Isang beses lang gagana, sa loob ng 10 minutes. Huwag ipakita sa iba: magiging ikaw ang mag-type nito.',
   'Code from the other phone': 'Code galing sa kabilang phone',
   'One moment…': 'Sandali lang…',
+  'Still nothing? Restart the Couchbox server': 'Wala pa rin? I-restart ang Couchbox server',
   'Bring my player here': 'Dalhin dito ang player ko',
   'You’re {name} here already': 'Ikaw na si {name} dito',
   'Take over the points and history from the other phone?': 'Kunin ang points at history galing sa kabilang phone?',
@@ -333,6 +336,7 @@ WORDS.tl = {
 
   // ---- public/tv-splash.js: what your thumb does
   Steer: 'Imaneho',
+  'Two thumbs': 'Dalawang thumbs',
   Swipe: 'I-swipe',
   Tap: 'I-tap',
   Type: 'Mag-type',

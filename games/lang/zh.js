@@ -93,6 +93,7 @@ module.exports = {
 
   // ---- games/brawl.js: Bumper Brawl
   'Drag anywhere here to roll': '在这里随便拖动来滚动',
+  'DASH!': '冲刺！',
   'Shove everyone off the platform': '把所有人都挤下平台',
   'Round {n} of {total}': '第 {n}/{total} 轮',
   '{name} is the last one standing!': '{name}坚持到了最后！',
@@ -502,6 +503,7 @@ module.exports = {
   'No betting or mean tricks': '不押注，不捣乱',
   Everybody: '所有人',
   // Packs: what each is about, and more of them on the menu
+  'Couchbox was updated. Restart the server for the new version': 'Couchbox 已更新。重启服务器就能用新版本',
   'More games': '更多游戏',
   '{n} questions': '{n} 道题',
   'Needs {pack}': '需要 {pack}',

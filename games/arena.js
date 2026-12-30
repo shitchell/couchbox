@@ -13,6 +13,8 @@
 //   body       a picture to be, such as 'basket', instead of a ball
 //   hint       the words on the joystick
 //   feel       of the joystick, if it should be another: { travel: 44, follow: true }. See stickForm in public/play-controls.js
+//   button     beside the joystick, for the other thumb: { label: say('Throw'), wait: 1, press(c, b) {} }. wait: seconds until it works
+//              again (1). press: what it does. b.look is which way they pushed last, { x, y } and 1 long
 //   kinds      what else there is: { apple: { r: 30, picture: 'apple', good: true } }
 //                r (30), and how it looks: picture (a name from public/pictures*.js, or a player's icon such as 'pizza'), svg (your own:
 //                what goes in a 100 x 100 svg), word (a letter, a number), or shape: 'ball', 'box', 'star', 'ring', 'cloud'; color
@@ -28,7 +30,7 @@
 // around them), faint, holds (a kind they carry), tag (a number under their name). Things are field.things(c, kind): { kind, x, y, vx,
 // vy } and size, faint, word (its own letter or number), or anything a game wants to remember. g.t is the seconds since the round began.
 // The rest is at the bottom: what can be done with them. The state is all in c.g, and plain.
-const { award, stick, who } = require('./lib'),
+const { award, looks, press, pressed, stick, who } = require('./lib'),
   say = require('./say');
 const W = 1600,
   H = 900,
@@ -52,11 +54,13 @@ module.exports = ({
   body,
   hint,
   feel = {},
+  button,
   kinds = {},
   place,
   step = () => {},
 }) => {
   const names = Object.keys(kinds),
+    again = button && (button.wait == null ? 1 : button.wait), // seconds
     kindOf = o => {
       const k = kinds[o.kind];
       if (!k) throw Error('no such kind: ' + o.kind + '. There are: ' + names.join(', '));
@@ -73,7 +77,9 @@ module.exports = ({
       return { x: W / 2 + Math.cos(a) * 520, y: H / 2 + Math.sin(a) * 300 };
     },
     person = (c, p, i, n, at) => {
-      const b = { id: p.id, vx: 0, vy: 0, ix: 0, iy: 0, ...spot(i, n), ...at, ...(place && place(c, p, i, n)) };
+      const b = { id: p.id, vx: 0, vy: 0, ix: 0, iy: 0, ...spot(i, n), ...at, ...(place && place(c, p, i, n)) },
+        far = Math.hypot(W / 2 - b.x, H / 2 - b.y);
+      b.look = far ? { x: (W / 2 - b.x) / far, y: (H / 2 - b.y) / far } : { x: 1, y: 0 }; // to the middle, until they push
       return (c.g.b[p.id] = b);
     },
     under = (a, b) => !!kindOf(b).under - !!kindOf(a).under,
@@ -159,8 +165,10 @@ module.exports = ({
         travel: 44,
         ...feel,
         tall: true, // for small hands
+        ...(button && { button: { label: button.label } }),
         hint: hint || (ways === 'x' ? say('Slide left and right') : say('Push to run')),
       },
+      ...(button && c.g.b && c.g.b[p.id] && { press: pressed(c.g.b[p.id], again, c.g.phase !== 'play') }),
     }),
     // What a game with a field also needs, besides what rounds() gives it.
     parts: {
@@ -174,7 +182,15 @@ module.exports = ({
       },
       input(c, p, m) {
         const b = c.g.b && c.g.b[p.id];
-        if (b && !m.d && !m.tap) ({ x: b.ix, y: b.iy } = stick(m));
+        if (!b || m.tap) return;
+        if (m.d) {
+          if (button && c.g.phase === 'play' && !(b.stuck > c.g.t) && press(b, c.g.t, again)) button.press(c, b);
+          return;
+        }
+        const v = stick(m);
+        b.ix = v.x;
+        b.iy = v.y;
+        looks(b, { x: ways === 'y' ? 0 : v.x, y: ways === 'x' ? 0 : v.y });
       },
       frame(c, secs) {
         const g = c.g;

@@ -122,6 +122,9 @@ textarea {
 .later {
   animation: later 0.3s 1.5s both;
 }
+.later.much {
+  animation-delay: 10s;
+}
 @keyframes later {
   from {
     opacity: 0;

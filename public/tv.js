@@ -538,7 +538,7 @@ function draw(v) {
     return;
   }
   if (lacks) {
-    put(m, el('div', 'note later', T('One moment…')));
+    oneMoment(m);
     return;
   }
   if (v.arena) {
@@ -614,7 +614,7 @@ function draw(v) {
   // Nothing at all: a pack's screen, and its script isn't here yet
   if (!m.firstChild && !scriptsReady()) {
     lacks = true;
-    put(m, el('div', 'note later', T('One moment…')));
+    oneMoment(m);
   }
 }
 
@@ -676,6 +676,11 @@ function sayShown(mark) {
       if (!net.send({ t: 'shown', k: mark, at: at === null ? undefined : Math.round(at) })) marked = null; // again with the next view
     });
   });
+}
+// Instead of a game's picture. It's tried again and again; if it takes long, something is wrong with the server.
+function oneMoment(m) {
+  put(m, el('div', 'note later', T('One moment…')));
+  put(m, el('div', 'note later much', T('Still nothing? Restart the Couchbox server')));
 }
 // A game's scripts have come, or a new version of them (common.js): for what needs them now. The rules don't, so they stay as they are.
 function scriptsHere() {

@@ -9,7 +9,7 @@
 //              refused it: b.tries says how often that has happened and b.refused why
 //   claude(b)  {prompt, image, read(text)} for the opt-in Claude brain; read turns the reply into what answer() returns, or null
 //   steers(b)  true while a joystick, swipe pad or big button is mine
-//   steer(b)   about 15 times a second: {x, y}, {d: 1} to dash, {tap: 1} to press, a list of those, or nothing to carry on
+//   steer(b)   about 15 times a second: {x, y}, {d: 1} for the button beside it, {tap: 1} to press, a list of those, or nothing to carry on
 // b:
 //   v          this phone's screen; board.v the TV's screen, board.f its newest frame, board.at when that arrived (Date.now)
 //   game       the id of the game that's on, or null

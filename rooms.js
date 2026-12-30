@@ -44,7 +44,8 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
     secret = crypto.randomBytes(32); // for owners of bots, new at each start
   const file = (code, kind = '') => path.join(dir, code + kind + '.json');
   const allCodes = () => fs.readdirSync(dir).flatMap(f => (/^[A-Z]{4}\.json$/.test(f) ? [f.slice(0, 4)] : []));
-  let clientVersion = 0,
+  let outdated = false,
+    clientVersion = 0,
     size = { at: -Infinity, bytes: 0 }; // of the folder
   function folderSize() {
     if (performance.now() - size.at > 60000) {
@@ -81,6 +82,7 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
       },
     });
     room.setClientVersion(clientVersion);
+    if (outdated) room.outdated();
     rooms.set(code, room);
     return room;
   }
@@ -300,6 +302,13 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
     frame: seconds => each('frame', r => r.frame(seconds)),
     flush: () => each('flush', r => r.flush()),
     reloaded: () => each('reload', r => r.reloaded()),
+    // Is anybody playing? One where everybody has gone can go on after a restart just as well.
+    playing: () => [...rooms.values()].some(r => r.game() && !r.emptyFor()),
+    // There's a newer version on the disk, and only a restart brings it in (updated.js): the hosts should know.
+    outdated() {
+      outdated = true;
+      each('outdated', r => r.outdated());
+    },
     setClientVersion(v) {
       clientVersion = v;
       each('version', r => r.setClientVersion(v));

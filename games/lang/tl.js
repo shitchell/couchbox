@@ -98,6 +98,7 @@ module.exports = {
 
   // ---- games/brawl.js: Bumper Brawl
   'Drag anywhere here to roll': 'Mag-drag kahit saan dito para gumulong',
+  'DASH!': 'DASH!',
   'Shove everyone off the platform': 'Itulak silang lahat hanggang mahulog',
   'Round {n} of {total}': 'Round {n} of {total}',
   '{name} is the last one standing!': 'Si {name} ang huling natira!',
@@ -515,6 +516,8 @@ module.exports = {
   'No betting or mean tricks': 'Walang pustahan at walang pang-aasar',
   Everybody: 'Lahat',
   // Packs: what each is about, and more of them on the menu
+  'Couchbox was updated. Restart the server for the new version':
+    'May bagong bersyon ng Couchbox. I-restart ang server para magamit ito',
   'More games': 'Iba pang laro',
   '{n} questions': '{n} tanong',
   'Needs {pack}': 'Kailangan ng {pack}',
