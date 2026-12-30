@@ -510,10 +510,11 @@ function inCoffee(g, m) {
   w.g.deadline += 60000;
   w.wait(50000);
   near(w.health(), 0.7, 'somebody waited');
-  // In a pause, and in the night: the room moves the deadline by how long it was (setPaused in room.js)
+  // In a pause, and in the night: the room says how long it was (setPaused in room.js)
   w = puddle();
   w.wait(1000);
   w.g.deadline += 3600000;
+  w.g.pausedFor = 3600000;
   w.g = w.c.g = JSON.parse(JSON.stringify(w.g));
   w.wait(3600000);
   assert.equal(w.g.men[0].s, 0, 'gone overnight');
@@ -798,8 +799,13 @@ console.log('PASS');
   again();
   r.wait();
   assert(wet(), 'gone with a restart');
+  // Still the same turn: the host skips it, and none of those pauses count after all
+  const { n } = r.g();
+  ann.say({ t: 'skip' });
+  r.wait();
+  assert(r.g().n > n && wet(), 'gone when the host skipped ahead');
   for (let i = 0; wet(); i++) {
-    assert(i < 30, 'it lives forever');
+    assert(i < 60, 'it lives forever');
     r.wait();
   }
 }

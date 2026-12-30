@@ -130,7 +130,7 @@ function rules() {
     tips.add('A let at the top is shared by all rooms and forgotten at a restart. What changes belongs in c.g');
   // The room keeps its own things in c.g too.
   const TAKEN =
-      'uid waiting ids phase deadline began banks draft breather ending noClock held asked purse side shop pairs betNews practice few fx part ownBank'.split(
+      'uid waiting ids phase deadline began banks draft breather ending noClock held asked purse side shop pairs betNews practice few fx part ownBank pausedFor'.split(
         ' '
       ),
     given = [

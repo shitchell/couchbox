@@ -398,7 +398,6 @@ function awake(c, id) {
   if (!g.deadline) return void delete g.idle[id]; // the host skips ahead
   const more = ((secs[0] - patience(g, secs, id)) * 1000) / c.speed;
   g.deadline += more;
-  if (g.flow) g.flow.due += more;
   delete g.idle[id];
 }
 const current = g => (g.phase === 'place' ? g.turns[0] : g.phase === 'turn' ? g.t.id : null);
@@ -473,12 +472,12 @@ function pour(g) {
   g.said = say('The coffee is spreading!');
 }
 // ---- health. A piece has h, 1 to 0. It only changes while somebody has their turn, so not during a splash, while an army is placed, or in
-// a pause. g.flow is that clock: {at: since when h is what's in m.h, due: what g.deadline was then}. A pause moves the deadline, so the
-// difference is how long it was. Screens get the same and count by themselves: see healthOf in public/battle-sheet.js.
+// a pause. g.flow is that clock: {at: since when h is what's in m.h, paused: what g.pausedFor was then}: how much more that is now is
+// how long it was paused since. Screens get the same and count by themselves: see healthOf in public/battle-sheet.js.
 // m.wet: in coffee. m.safe: for so many seconds more nothing happens to it there.
 const inCoffee = (g, m) => coffee.wet(g.coffee.stains, m.x, m.y),
   perSec = g => ({ down: (g.opt.drain || DRAIN) / 100, up: (g.opt.dries ?? DRIES) / 100 }),
-  since = g => g.flow.at + Math.max(0, g.deadline - g.flow.due),
+  since = g => g.flow.at + (g.pausedFor || 0) - (g.flow.paused || 0),
   // Below 0, the further the longer it has been gone
   after = (g, m, secs) => {
     const { down, up } = perSec(g);
@@ -487,7 +486,7 @@ const inCoffee = (g, m) => coffee.wet(g.coffee.stains, m.x, m.y),
 function flow(c) {
   const g = c.g;
   for (const m of g.men) if (m.s < 2) m.wet = inCoffee(g, m);
-  g.flow = { at: c.now, due: g.deadline };
+  g.flow = { at: c.now, paused: g.pausedFor || 0 };
 }
 const passedSecs = c => (Math.max(0, c.now - since(c.g)) * c.speed) / 1000;
 // Everybody's health is what it is now.
