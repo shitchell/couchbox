@@ -67,10 +67,11 @@ const FROM = {
   values: COUNTRIES,
   also: code => [...(ALSO[code] || '').split(', '), ...['fil', 'zh-Hant'].map(l => say.regionName(l, code))],
   none: (c, p) => where(p) || say('Not set'),
-  // Who hasn't said: our guess. Then where the others here are from, and the countries we have questions about.
+  // Who hasn't said: our guess. Then what the others here have said (a guess about somebody is only for them and the host), and the countries
+  // we have questions about.
   likely(c, p) {
     const guess = p.guess || p.region,
-      others = c.around.filter(x => x !== p && !x.bot).flatMap(countriesOf);
+      others = c.around.filter(x => x !== p && !x.bot).flatMap(said);
     return [
       ...(guess ? [{ v: guess, note: say('Our guess') }] : []),
       ...[...others, ...labels.countries()].map(v => ({ v })),

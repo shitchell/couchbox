@@ -92,6 +92,34 @@ browserTest(
       });
     let s = await sizes();
     assert(s.row >= 48 && s.tick > 250 && s.room > 190 && s.page <= s.bar && s.scrolls <= 0, JSON.stringify(s));
+    // On its side, and with the TV on top: two rows at least, and a way out
+    for (const [width, height, tv] of [
+      [568, 320],
+      [664, 300],
+      [667, 375],
+      [320, 568, true],
+      [375, 553, true],
+    ]) {
+      await kid.evaluate(on => tvOnTop(on), !!tv);
+      await kid.setViewportSize({ width, height });
+      await kid.waitForTimeout(150);
+      s = await sizes();
+      const at = [width, height, tv].join();
+      assert(s.room >= 96 && s.scrolls <= 0 && s.ends <= s.page, at + ': ' + JSON.stringify(s));
+      assert(await kid.isVisible('.sheet button:text-is("Done"):visible'), at);
+      assert.deepEqual(await spills(kid), [], at);
+    }
+    await kid.evaluate(() => tvOnTop(false));
+    await kid.setViewportSize({ width: 320, height: 568 });
+    // Full screen on or off, or an answer that comes twice, doesn't lose the place
+    const kept = await kid.evaluate(() => {
+      var rows = document.querySelector('.rows');
+      rows.scrollTop = 1500;
+      full.told();
+      gotValues({ of: 'mine.from', lang: lang, list: [] });
+      return document.querySelector('.rows').scrollTop;
+    });
+    assert.equal(kept, 1500);
     // With the keyboard laid over the page there are still a few rows above it
     await kid.focus('.find');
     await kid.evaluate(() => {

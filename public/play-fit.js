@@ -80,6 +80,8 @@ function fitSheet() {
   var v = window.visualViewport,
     under = typing && v && v.scale < 1.01 ? window.innerHeight - v.offsetTop - v.height : 0;
   $('modal').style.bottom = under > 1 ? under + 'px' : '';
+  // On its side, or with the TV on top: a long list needs the room more than its title does.
+  $('modal').classList.toggle('low', typing || $('modal').clientHeight < 460);
 }
 // Once everything has loaded: play.js calls it.
 function watchScreen() {
