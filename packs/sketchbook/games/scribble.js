@@ -1,8 +1,7 @@
 // Scribble Swap: everybody draws any little start, the starts are dealt out as cards, and everybody turns theirs into something else.
-const { enter, breathe, late, shuffle, chips, drawing, pastGrace, allDone, award, note, who, valid } = require('./lib');
-const setup = require('./setup'),
-  say = require('./say'),
-  STARTS = require('./scribble-starts');
+const STARTS = require('../lib/scribble-starts');
+module.exports = ({ allDone, award, breathe, chips, drawing, enter, late, note, pastGrace, say, setup, shuffle, valid, who }) => {
+const exports = {};
 const START = 15, // seconds for a start
   PICK = 15, // ...and to pick one
   LAST = 1.5, // the only one left goes to whoever's turn it is by itself, after a look at it
@@ -11,7 +10,7 @@ const START = 15, // seconds for a start
   SMALL = 1200, // numbers in a start: all of them are on the TV at once. See drawing() in lib.js
   ALL = 24000, // ...and in all finished drawings together, as every screen gets them, though no more than MOST in one
   MOST = 8000,
-  DRAWS = 6.5, // seconds the finished ones take to draw themselves on the TV: see public/tv-art.js
+  DRAWS = 6.5, // seconds the finished ones take to draw themselves on the TV: see public/tv-scribble.js
   QUIET = 5, // seconds without a new heart before everybody counts as ready
   POINTS = { made: 300, heart: 50, super: 100 }; // mostly for taking part, so the hearts are a present and not a verdict
 const before = setup('scribble', {
@@ -31,6 +30,7 @@ exports.options = before.options;
 exports.name = 'Scribble Swap';
 exports.min = 1;
 exports.color = '#7b4fd0';
+exports.icon = '<path d="M6 12h22v28H6z"/><path d="M12 32c0-10 9-14 9-7s-7 5-4-3"/><path d="M34 9a13 13 0 0 1 8 13M42 22l-5-4M42 22l3-6"/>';
 exports.blurb = say('Turn each other’s scribbles into something else');
 exports.rules = [
   { text: say('Everybody draws a little something. Anything!'), pic: 'pencil' },
@@ -56,6 +56,7 @@ exports.look = {
   phone: '#43285f',
 };
 exports.shot = true;
+exports.brain = require('../lib/scribble-bot');
 exports.start = c => {
   Object.assign(c.g, { n: 0, starts: [], hand: {}, work: {}, sent: {}, show: [] });
   before.open(c);
@@ -103,7 +104,7 @@ function dealOut(c) {
   ids.forEach((id, k) => {
     if (k < cards.length) g.hand[id] = cards[k];
   });
-  breathe(c, 'deal', 4.1 + g.starts.length * 0.22); // as long as it takes in public/tv-deal.js
+  breathe(c, 'deal', 4.1 + g.starts.length * 0.22); // as long as it takes in public/tv-scribble.js
 }
 // The circle begins one further each round: with the next one round the table after whoever began the last.
 function openPicking(c) {
@@ -400,4 +401,16 @@ exports.phone = (c, p) => {
   }
   return look;
 };
+// Its own controls on the phone: public/play-scribble.js
+exports.answers = {
+  art: null,
+  pictures({ k, hearts, list }, { act, next }) {
+    const free = list.filter(x => !x.off);
+    if (!free.length) return;
+    const n = next();
+    act({ k, [hearts ? 'heart' : 'take']: free[n % free.length].i, taps: 1 + ((n + 1) % 3) });
+  },
+};
 exports._ = { POINTS };
+return exports;
+};

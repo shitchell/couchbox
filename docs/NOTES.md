@@ -353,8 +353,8 @@ None of these know about a game, and none need files or emoji.
 - **Moving** (`public/tv-moving.js`): `between` and `glide` between two frames from the server, `burst` and `floatNote` for flying bits and numbers, `springy` for what pops up, `outlined` text.
 - **Rules for who can't read:** `exports.demo = 'name'`, and a `DEMOS.name` in the game's own file: a small moving picture above the rules.
 
-**Drawings on the TV:** `cardTable` in `public/tv-deal.js` lays out cards with any picture on them, with whose they are, and can flip, shuffle and deal them off the bottom edge, or give one to somebody.
-`public/tv-art.js` uses it for a view's `deal`; with `plays` the drawings draw themselves, all at once, from their start. Put a drawing's numbers in a field called `drawing`, or `say.js` goes through all of them, and
+**Drawings on the TV:** `cardTable` in `packs/sketchbook/public/tv-scribble.js` lays out cards with any picture on them, with whose they are, and can flip, shuffle and deal them off the bottom edge, or give one to somebody.
+The same file uses it for a view's `deal`; with `plays` the drawings draw themselves, all at once, from their start. Put a drawing's numbers in a field called `drawing`, or `say.js` goes through all of them, and
 ask `drawing(d, most)` in `lib.js` for a smaller copy when many are on screen at once. While drawings are up, neither the TV's view nor a phone's may change, or all of them are sent again: Scribble Swap sends
 hearts to the TV through `frame()`, and a phone remembers by itself what it gave.
 

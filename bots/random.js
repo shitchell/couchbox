@@ -76,10 +76,6 @@ const ANSWERS = {
     if (moves.length) send(moves[any(moves.length)].send);
   },
   draw: ({ key }, { act }) => act({ key, drawing: [{ c: 1, p: [10, 10, 500, 900, 990, 20] }] }),
-  pictures({ k, hearts, list }, { act }) {
-    const free = list.filter(x => !x.off);
-    if (free.length) act({ k, [hearts ? 'heart' : 'take']: free[n++ % free.length].i, taps: 1 + (n % 3) });
-  },
   options(list, { act, v }) {
     const o = list.filter(x => !x.mine);
     if (!o.length) return; // the only answer is our own

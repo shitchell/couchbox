@@ -15,7 +15,6 @@ const brains = [
   require('./bluff'),
   require('./comeback'),
   require('./oddone'),
-  require('./scribble'),
 ];
 for (const [id, { brain }] of Object.entries(games))
   if (brain)

@@ -14,7 +14,6 @@ const listed = {
   mindreader: require('./mindreader'),
   blast: require('./blast'),
   poker: require('./poker'),
-  scribble: require('./scribble'),
   battle: require('./battle'),
 };
 exports.screens = require('./screens');

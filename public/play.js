@@ -153,7 +153,7 @@ function isDouble(b) {
 }
 // The controls on a page (CONTROLS in play-forms.js), from top to bottom. One that isn't in here comes after these, or before if it says first.
 var ORDER =
-  'art picks more cards map locate stick sling swipe tap silly paper poker input draw pictures options buttons'.split(
+  'picks more cards map locate stick sling swipe tap silly paper poker input draw options buttons'.split(
     ' '
   );
 function controlsIn(v) {

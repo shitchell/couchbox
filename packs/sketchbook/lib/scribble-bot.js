@@ -1,7 +1,6 @@
 // Scribble Swap: a little start, and then something simple around somebody else's: a face, wheels, a flower pot...
-const STARTS = require('../../games/scribble-starts'),
-  { strokes } = require('../doodles'),
-  { sketch } = require('../forms');
+const STARTS = require('./scribble-starts');
+module.exports = ({ doodles: { strokes }, forms: { sketch } }) => {
 const mine = x => x && x.key.startsWith('scr ');
 // Somewhere else, a bit larger or smaller, and not as neat.
 function start(b) {
@@ -98,8 +97,7 @@ function finish(b) {
   m.a.turn = turn;
   return m;
 }
-module.exports = {
-  games: ['scribble'],
+return {
   delay: b => (b.v.draw ? (b.v.draw.start ? [12, 40] : [3, 9]) : b.v.pictures.hearts ? [6, 12] : [2, 6]),
   asks(b) {
     const { draw, pictures } = b.v;
@@ -116,4 +114,5 @@ module.exports = {
     // Asked again every few seconds, so now and then one
     if (b.chance(0.7)) return { t: 'act', a: { k, heart: b.pick(free).i, taps: b.chance(0.25) ? 3 : 1 } };
   },
+};
 };

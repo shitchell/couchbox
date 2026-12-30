@@ -41,4 +41,5 @@ module.exports = {
   'But whatever anybody lights up stays lit': '但任何人照亮的地方会一直亮着',
   'Find the green exit before time runs out!': '在时间用完前找到绿色出口！',
   'the faster, the more': '越快越多',
+  'How should it play?': '怎么玩？',
 };

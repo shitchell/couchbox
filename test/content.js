@@ -121,7 +121,6 @@ for (const page of ['tv.html', 'play.html']) {
 // Everything a phone can show, also what comes with a pack, has somebody who can answer it, or no bot and no test would ever get past it.
 {
   const NOBODY = {
-      art: 'only to look at',
       cards: 'the menu: bots/brains/room.js votes',
       more: 'opens something on the phone itself',
       picks: 'before a game: the host chooses, or leaves it as it is',

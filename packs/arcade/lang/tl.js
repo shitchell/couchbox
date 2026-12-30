@@ -41,4 +41,5 @@ module.exports = {
   'But whatever anybody lights up stays lit': 'Pero ang nailawan ng kahit sino, mananatiling maliwanag',
   'Find the green exit before time runs out!': 'Hanapin ang green na exit bago maubos ang oras!',
   'the faster, the more': 'mas mabilis, mas marami',
+  'How should it play?': 'Paano natin lalaruin?',
 };

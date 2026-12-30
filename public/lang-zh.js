@@ -258,8 +258,6 @@ WORDS.zh = {
   'Try again': '重试',
 
   // ---- play-draw.js, and the pad's button in play-forms.js
-  'Drawing {n}': '第 {n} 幅画',
-  Yours: '你的',
   Turn: '转一转',
 
   // ---- tv-arena.js, tv-blast.js
