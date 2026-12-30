@@ -824,6 +824,10 @@ module.exports = {
   'The first player’s very first turn': '先手玩家的第一个回合',
   'Move or fire': '移动或开火',
   'A whole turn': '完整回合',
+  Drip: 'Drip',
+  'It never stops growing': '会一直漫开',
+  'Coffee! Every spill keeps growing and drains your pieces. Get out!':
+    '咖啡来了！每一滩都会越漫越大，泡着的小兵会掉血，快出来！',
   'First coffee': '第一次漫咖啡',
   'More coffee': '之后多久漫一次',
   'How much each time': '每次漫多少',

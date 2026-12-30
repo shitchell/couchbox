@@ -841,6 +841,10 @@ module.exports = {
   'The first player’s very first turn': 'Pinakaunang turn ng mauuna',
   'Move or fire': 'Galaw o tira',
   'A whole turn': 'Buong turn',
+  Drip: 'Drip',
+  'It never stops growing': 'Hindi tumitigil sa paglaki',
+  'Coffee! Every spill keeps growing and drains your pieces. Get out!':
+    'Kape! Lumalaki nang lumalaki ang bawat tapon, at nauubos ang piyesang nakababad. Labas!',
   'First coffee': 'Unang kape',
   'More coffee': 'Dagdag na kape',
   'How much each time': 'Gaano karami bawat buhos',

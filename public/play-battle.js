@@ -527,7 +527,7 @@ function paperForm(m, z, first) {
     if (S.B.todo.length || !loaded() || lesson || glide) paint();
     else {
       was = 0;
-      if (healthMoves(S) && !ticking) ticking = setTimeout(again, 50);
+      if ((healthMoves(S) || coffeeGrows(S)) && !ticking) ticking = setTimeout(again, healthMoves(S) ? 50 : 300);
     }
   }
   // Only a ring that goes round

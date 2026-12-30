@@ -317,10 +317,10 @@ for (const [first, then] of [
 // ---- nobody does anything: it ends all the same, in every mode, and nothing gets wet without a warning of at least a round
 {
   const every = [1, 2, 3, 5],
-    kinds = ['edges', 'wander', 'spills'].flatMap(flavor => every.map(every => ({ flavor, every }))),
+    kinds = ['edges', 'wander', 'spills', 'drip'].flatMap(flavor => every.map(every => ({ flavor, every }))),
     soon = [{ flavor: 'spills', first: 1, every: 3 }, { flavor: 'edges', first: 2, amount: 'lots' }, { flavor: 'spills', first: 9, amount: 'little' }], // prettier-ignore
     all = [...kinds, ...soon, ...kinds.filter(o => o.flavor === 'spills'), { coffee: false }].flatMap(o => [2, 5].map(n => [n, o])); // prettier-ignore
-  for (const [n, opt] of [...all, [12, { flavor: 'spills' }], [12, { flavor: 'wander' }]]) {
+  for (const [n, opt] of [...all, [12, { flavor: 'spills' }], [12, { flavor: 'wander' }], [12, { flavor: 'drip' }]]) {
     const w = world(n, { pieces: '5', ...opt }),
       { g, c } = w,
       came = new Set(),
@@ -340,7 +340,7 @@ for (const [first, then] of [
         assert(!full || came.has(g.round), 'it spills although everything is wet');
         came.add(g.round);
         full = !!g.coffee.all;
-        const since = told.get(JSON.stringify(after));
+        const since = told.get(JSON.stringify(after.slice(0, 5))); // without from when it grows
         assert(
           since != null && since < g.round,
           JSON.stringify(opt) + ': coffee without a warning in round ' + g.round
@@ -380,7 +380,7 @@ function inCoffee(g, m) {
   require('vm').runInContext(
     require('fs')
       .readFileSync(__dirname + '/../public/battle-sheet.js', 'utf8')
-      .match(/function (stainRim|soakedAt|stainBetween)\([\s\S]*?\n}/g)
+      .match(/function (stainRim|soakedAt|stainBetween|stainsNow)\([\s\S]*?\n}/g)
       .join('\n'),
     page
   );
@@ -709,6 +709,64 @@ function inCoffee(g, m) {
     assert.equal(w.g.phase, 'look');
     for (let i = 0; i < 30 && w.g.phase === 'look'; i++) w.wait();
     assert.equal(w.g.phase, phase === 'look' ? 'turn' : phase);
+  }
+
+  // Drip: a stain goes on growing by itself, on the clock that health has. Nothing is sent for it, and screens have it exactly as large.
+  {
+    const page = require('vm').createContext({ Math, net: { now: () => w.c.now } }),
+      code = require('fs').readFileSync(__dirname + '/../public/battle-sheet.js', 'utf8');
+    require('vm').runInContext(code.match(/function (stainRim|stainsNow|healthOf)\([\s\S]*?\n}/g).join('\n'), page); // prettier-ignore
+    page.net.paused = () => false;
+    const sheet = () => G.phone(w.c, w.ps[0]).sheet,
+      see = () => {
+        const v = sheet();
+        return { brew: v.brew, health: v.health };
+      },
+      large = () => page.stainsNow(see(), JSON.parse(JSON.stringify(w.g.coffee.stains)))[0][3],
+      ring = i => page.healthOf(see(), i);
+    w = puddle([['c', 300, 450, 60, 1, 0]], { flavor: 'drip', amount: 'lots', every: 1 });
+    w.g.coffee.next = null;
+    const speed = G._.drip(w.g);
+    assert(speed > 3 && speed < 30, speed + ' px per second');
+    w.g.men[0].x = 420; // it will get there
+    w.g.men[1].x = 900;
+    w.g.brew = 0;
+    w.g.flow = null;
+    w.wait(0);
+    const was = JSON.stringify(sheet()),
+      secs = coffee.until(w.g.coffee.stains, 0, speed, 420, 450);
+    assert(secs > 1 && secs < 20 && large() === 60, [secs, large()].join());
+    assert(!ring(0).wet && ring(0).h === 1);
+    for (let t = 0; t + 0.2 < secs; t += 0.2) {
+      w.wait();
+      assert.equal(large(), Math.round(60 + speed * (w.c.now - w.g.flow.at) / 1000)); // prettier-ignore
+    }
+    assert.equal(w.g.men[0].s, 0);
+    assert(ring(0).h > 0.95, 'it hurts before it gets there');
+    assert.equal(JSON.stringify(sheet()), was, 'something is sent while it grows');
+    w.wait(2000);
+    assert(ring(0).wet && ring(0).h < 0.6 && ring(0).h > 0.35, JSON.stringify(ring(0)));
+    // What the server takes for wet is what people see, also after a pause, and for one that looks at it for the first time
+    const h = ring(0).h,
+      r = large();
+    w.g.deadline += 3600000;
+    w.g.pausedFor = 3600000;
+    w.g = w.c.g = JSON.parse(JSON.stringify(w.g));
+    w.wait(3600000);
+    assert.deepEqual([ring(0).h.toFixed(3), large()], [h.toFixed(3), r], 'it grew in a pause');
+    w.act({ dash: { m: 2, a: 0, v: 1 } }, 1);
+    assert(Math.abs(large() - r) <= 1 && Math.abs(G._.stainsAt(w.g)[0][3] - large()) <= 0.5);
+    w.act({ done: 1 }, 1);
+    const then = large();
+    w.g.deadline += 60000;
+    w.wait(50000);
+    assert.equal(large(), then, 'it grew while it was nobody’s turn');
+    // A new one starts small and is announced. The old one isn't.
+    Object.assign(w.g, { round: 20 });
+    w.g.coffee.next = null;
+    G._.ahead(w.g);
+    assert.equal(w.g.coffee.next.length, 1);
+    assert.equal(w.g.coffee.next[0][0], null);
   }
 
   // New coffee isn't announced where it would take somebody more dashes than they have to get everybody out, or on a piece that can't move

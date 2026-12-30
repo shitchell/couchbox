@@ -39,6 +39,7 @@ const R = 28, // a piece
   SPLASH = 1, // seconds a new spill has for itself. It grows a bit longer than that, but whoever is next has pieces to save
   LATE = 3, // the last round somebody new can still bring an army
   DOODLES = 5,
+  DRIP = 180, // how many px a stain that never stops grows in a usual round, with as much coffee as there can be
   POINTS = { hit: 250, box: 100, outlast: 200, win: 750 };
 const SHAPES = { 1: say('1 shape each'), 2: say('2 shapes each'), 3: say('3 shapes each') },
   PLACING = { base: say('One tap for a base'), each: say('Place each piece') },
@@ -47,6 +48,7 @@ const SHAPES = { 1: say('1 shape each'), 2: say('2 shapes each'), 3: say('3 shap
     edges: { label: say('Ristretto'), sub: say('In from the edges') },
     wander: { label: say('To Go'), sub: say('The dry part moves') },
     spills: { label: say('Macchiato'), sub: say('Spills here and there') },
+    drip: { label: say('Drip'), sub: say('It never stops growing') },
   },
   // Going first is worth something. Only about round 1, and only whoever starts.
   OPENINGS = { half: say('Move or fire'), full: say('A whole turn') },
@@ -138,6 +140,11 @@ exports.rules = [
     pic: 'coffeeSpills',
     when: comes('spills'),
   },
+  {
+    text: say('Coffee! Every spill keeps growing and drains your pieces. Get out!'),
+    pic: 'coffeeDrip',
+    when: comes('drip'),
+  },
   { text: say('The last army standing wins'), pic: 'trophy', when: o => !isOn(o.coffee) },
 ];
 exports.scoring = [
@@ -167,6 +174,9 @@ const royale = g => isOn(g.opt.coffee),
   comesWithin = (g, rounds) => Array.from({ length: rounds }, (_, i) => g.round + 1 + i).some(r => spillsAt(g, r)),
   // A rarer spill is a bigger one, or battles would take forever.
   muchOf = g => (coffee.AMOUNTS[g.opt.amount] || coffee.AMOUNTS.normal) * (1 + (every(g) - 1) * 0.35);
+// Drip: how fast it grows, in px per second. The same in each round of a battle, but slower with more armies, whose rounds take longer.
+const USUAL = 9, // seconds of a turn
+  drip = g => (g.opt.flavor === 'drip' ? (DRIP * muchOf(g)) / (USUAL * Math.max(2, g.who.length)) : 0);
 const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(Math.random() * 6.283);
 
 exports.start = c => before.open(c);
@@ -455,27 +465,33 @@ function newRound(c) {
   if (!g.round) g.idle = {}; // the first turn is new to everybody
   g.round++;
   g.at = -1;
+  if (drip(g)) g.coffee.all = coffee.everywhere(stainsAt(g));
   const spilled = spillsAt(g, g.round);
-  const steps = spilled && pour(g);
+  const caught = new Set(g.men.filter(m => inCoffee(g, m))),
+    steps = spilled && pour(g);
   // It's announced as long before as there are rounds between spills, so nobody is ever surprised by it. The first one
   // may be sooner than that: then it's announced as the battle starts.
   if (!g.coffee.next && comesWithin(g, every(g))) ahead(g);
   if (spilled) {
     look(c, SPLASH);
-    splash(c, steps);
+    splash(c, steps, caught);
     return true;
   }
   if (!royale(g) && g.round > 1 && lulled(c)) return true;
   g.at = 0;
   return false;
 }
+// ---- the coffee as it is now: some of it may be growing. Its clock is the one that health has, g.brew: the seconds that have passed in
+// this battle while somebody could do something about it.
+const stainsAt = g => coffee.at(g.coffee.stains, g.brew || 0, drip(g));
 // Is this in the coffee, or too close to it for a piece?
 const isWet = (g, x, y) =>
-  coffee.wet(g.coffee.stains, x, y) ||
-  (g.coffee.stains.length > 0 && [0, 1, 2, 3, 4, 5].some(k => coffee.wet(g.coffee.stains, x + R * Math.cos(k * 1.047), y + R * Math.sin(k * 1.047)))); // prettier-ignore
+  coffee.wet(stainsAt(g), x, y) ||
+  (g.coffee.stains.length > 0 && [0, 1, 2, 3, 4, 5].some(k => coffee.wet(stainsAt(g), x + R * Math.cos(k * 1.047), y + R * Math.sin(k * 1.047)))); // prettier-ignore
 function ahead(g) {
   const { free } = sheetOf(g),
-    { stains, times } = g.coffee;
+    { times } = g.coffee,
+    stains = stainsAt(g);
   g.coffee.next = coffee.next(
     g.opt.flavor || 'edges',
     stains,
@@ -493,7 +509,7 @@ const SPARE = 1, // dashes they should have left
   SPARED = 4; // times
 function hard(g, steps) {
   const { ink } = sheetOf(g),
-    { stains } = g.coffee,
+    stains = stainsAt(g),
     then = coffee.after(stains, steps),
     // The fewest dashes in a straight line to where it's dry, or one more than they have
     way = m => {
@@ -518,6 +534,12 @@ function hard(g, steps) {
 function pour(g) {
   if (!g.coffee.next) ahead(g);
   const steps = g.coffee.next;
+  if (drip(g))
+    for (const step of steps) {
+      // From when it has soaked in it goes on by itself. The rest of the cup comes from the largest one, however large that is by now.
+      if (!step[0]) step[1].push(Math.round(((g.brew || 0) + coffee.SOAKS) * 1000) / 1000);
+      else step[0] = g.coffee.stains.find(s => s[1] === step[0][1] && s[2] === step[0][2]);
+    }
   for (const [before, after] of steps) {
     g.ink.push(['t', -1, before, after]);
     const i = g.coffee.stains.findIndex(s => JSON.stringify(s) === JSON.stringify(before));
@@ -525,26 +547,40 @@ function pour(g) {
     else g.coffee.stains[i] = after;
   }
   g.coffee.times++;
-  g.coffee.all = coffee.everywhere(g.coffee.stains);
+  g.coffee.all = coffee.everywhere(stainsAt(g));
   g.coffee.next = null;
   g.said = say('The coffee is spreading!');
   return steps;
 }
-// ---- health. A piece has h, 1 to 0. It changes while somebody has their turn, and from the moment a new spill
-// gets to it: not while a shot flies or an army is placed, nor in a pause. g.flow is that clock: {at: since when h is what's in m.h, paused: what g.pausedFor was then}: how much more that is now is
-// how long it was paused since. Screens get the same and count by themselves: see healthOf in public/battle-sheet.js.
-// m.wet: in coffee. m.safe: for so many seconds more nothing happens to it there.
-const inCoffee = (g, m) => coffee.wet(g.coffee.stains, m.x, m.y),
+// ---- health. A piece has h, 1 to 0. It changes while somebody has their turn, and from the moment a new spill gets
+// to it: not while a shot flies or an army is placed, nor in a pause. g.flow is that clock: {at: since when h is what's in m.h, paused:
+// what g.pausedFor was then}: how much more that is now is how long it was paused since. Screens get the same and count by themselves: see healthOf in public/battle-sheet.js.
+// m.wet: in coffee, or it will be. m.safe: that starts in so many seconds. Until then it's as dry as any.
+const inCoffee = (g, m) => coffee.wet(stainsAt(g), m.x, m.y),
   perSec = g => ({ down: (g.opt.drain || DRAIN) / 100, up: (g.opt.dries ?? DRIES) / 100 }),
   since = g => g.flow.at + (g.pausedFor || 0) - (g.flow.paused || 0),
   // Below 0, the further the longer it has been gone
   after = (g, m, secs) => {
     const { down, up } = perSec(g);
-    return m.wet ? m.h - down * Math.max(0, secs - (m.safe || 0)) : Math.min(1, m.h + up * secs);
+    if (!m.wet) return Math.min(1, m.h + up * secs);
+    const dry = Math.min(secs, m.safe || 0);
+    return Math.min(1, m.h + up * dry) - down * (secs - dry);
   };
 function flow(c) {
   const g = c.g;
-  for (const m of g.men) if (m.s < 2) m.wet = inCoffee(g, m);
+  for (const m of g.men) {
+    if (m.s === 2) continue;
+    if (inCoffee(g, m)) {
+      if (m.grows) m.safe = 0; // it has walked into it
+      m.wet = true;
+      m.grows = false;
+      continue;
+    }
+    // Growing coffee will get to it, if it stays where it is.
+    const secs = drip(g) ? coffee.until(g.coffee.stains, g.brew || 0, drip(g), m.x, m.y) : Infinity;
+    m.wet = m.grows = secs < 1e4;
+    m.safe = m.wet ? Math.round(secs * 1000) / 1000 : 0;
+  }
   g.flow = { at: c.now, paused: g.pausedFor || 0 };
 }
 const passedSecs = c => (Math.max(0, c.now - since(c.g)) * c.speed) / 1000;
@@ -558,6 +594,7 @@ function settle(c, stop) {
     m.h = Math.max(0, Math.round(after(g, m, secs) * 1000) / 1000);
     m.safe = m.wet ? Math.max(0, (m.safe || 0) - secs) : 0;
   }
+  g.brew = Math.round(((g.brew || 0) + secs) * 1000) / 1000;
   if (stop) g.flow = null;
   else flow(c);
 }
@@ -595,10 +632,12 @@ function drown(c) {
 }
 // Coffee has just come. "it should probably be immediately after they're caught in the spill zone that they start taking on damage": as soon
 // as people see it get to them.
-function splash(c, steps) {
-  const g = c.g;
+function splash(c, steps, caught) {
+  const g = c.g,
+    seen = steps.map(([before, after]) => [before && coffee.at([before], g.brew || 0, drip(g))[0], after]);
   for (const m of g.men)
-    if (m.s < 2 && !m.wet && inCoffee(g, m)) m.safe = Math.round(coffee.arrives(steps, m.x, m.y) * 1000) / 1000;
+    if (m.s < 2 && !caught.has(m) && inCoffee(g, m))
+      Object.assign(m, { grows: false, safe: Math.round(coffee.arrives(seen, m.x, m.y) * 1000) / 1000 });
   flow(c);
 }
 // Without coffee: when nobody gets anybody any more, it's over. Everybody hears so in time. Returns whether there's something to say.
@@ -898,14 +937,14 @@ exports.leave = (c, p) => {
 
 // ---- what the screens get
 const sizes = { w: W, h: H, r: R, dash: DASH, shot: SHOT, flick: FLICK, line: LINE, doodle: 700 };
-// Of the pieces that aren't well and dry: [which, health, 1 if in coffee, ms before that starts to count]. at: since when, on the server's
+// Of the pieces that aren't well and dry: [which, health, 1 if in coffee or 2 if that's growing towards it, ms before that starts to count]. at: since when, on the server's
 // clock, or 0 while it stands still. down and up: how much per ms.
 function healthFor(c) {
   const g = c.g,
     { down, up } = perSec(g),
     ms = secs => Math.round((secs * 1000) / c.speed),
     men = g.men.flatMap((m, i) =>
-      m.s < 2 && (m.h < 1 || m.wet) ? [[i, m.h, +!!m.wet, m.wet ? ms(m.safe || 0) : 0]] : []
+      m.s < 2 && (m.h < 1 || m.wet) ? [[i, m.h, m.wet ? (m.grows ? 2 : 1) : 0, m.wet ? ms(m.safe || 0) : 0]] : []
     );
   if (!men.length) return null;
   return { at: g.flow ? since(g) : 0, down: (down * c.speed) / 1000, up: (up * c.speed) / 1000, men };
@@ -924,6 +963,8 @@ function sheetFor(c, p) {
       // Where it goes next, and whether that's as soon as this round is over
       coffee: g.coffee.next && { next: g.coffee.next, soon: spillsAt(g, g.round + 1) },
       health: healthFor(c),
+      // For stains that grow by themselves: how much time had passed for them at that moment, and how fast they are, per ms
+      brew: drip(g) ? { at: g.flow ? since(g) : 0, t: g.brew || 0, speed: drip(g), per: c.speed / 1000 } : null,
       said: g.said,
       round: g.round,
       won: g.winners ? g.winners.map(x => g.who.indexOf(x)) : null,
@@ -984,4 +1025,4 @@ exports.phone = (c, p) => {
   const more = { map: isOn(g.opt.map), base: bases(g) ? g.size : 0 };
   return { paper: { ...sizes, ...more }, sheet: sheetFor(c, p) };
 };
-exports._ = { ahead, hard, DRAIN, DRIES, SPLASH, R, DASH, DASHES, SHOT, FLICK, calm, every, spillsAt, isWet, LULL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere, placeBase }; // prettier-ignore
+exports._ = { stainsAt, drip, ahead, hard, DRAIN, DRIES, SPLASH, R, DASH, DASHES, SHOT, FLICK, calm, every, spillsAt, isWet, LULL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere, placeBase }; // prettier-ignore
