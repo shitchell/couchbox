@@ -528,4 +528,4 @@ Then `before.action(c, p, a)` and `before.tick(c)` while the phase is `setup`, a
 - Pin Drop's sources are free public services meant for light use. With many rooms in many towns, host the map data or pay for it.
 - Bots that hosts add take 25 to 75 MB beside the server's own memory, and up to a third of a processor for 12 of them in Bumper Brawl. Under systemd,
   set `OOMPolicy=continue`: when memory runs out, the bots are the first to go, and without that the whole service stops with them.
-- Not done: accounts, and any moderation of names or drawings.
+- Not done: accounts, and any moderation of drawings. Rude names are refused, and rude words in what people type are hidden (`games/censor.js`).
