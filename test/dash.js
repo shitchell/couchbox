@@ -189,6 +189,8 @@ assert(offers > EACH, 'hardly ever a suggestion');
   let made = 0,
     all = 0;
   for (let s = 0; s < EACH / 20; s++) {
+    w.g.opt.size = ['small', 'medium', 'large'][s % 3]; // of the paper: everything else on it is larger or smaller
+    const { R, DASH } = G._.dims(w.g);
     w.g.ink = Array.from({ length: 6 }, () => [
       'l',
       0,
@@ -206,7 +208,7 @@ assert(offers > EACH, 'hardly ever a suggestion');
     for (const m of w.g.men)
       for (let i = 0; i < 8; i++) {
         const stop = inWay(w.g, m),
-          given = [stroke(m.x, m.y, way(), between(40, 110), { bend: gauss(), shaky: 2 }), { x: m.x, y: m.y, r: R * 1.2 }, (x, y) => !stop(x, y), DASH], // prettier-ignore
+          given = [stroke(m.x, m.y, way(), between(0.6, 1.7) * DASH, { bend: gauss(), shaky: 2 }), { x: m.x, y: m.y, r: R * 1.2 }, (x, y) => !stop(x, y), DASH], // prettier-ignore
           r = dash.fit(...given),
           offer = r.line && r.off * 100 <= DIFFERS ? null : dash.offer(...given);
         all++;

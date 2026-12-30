@@ -102,8 +102,9 @@ function paintBattle(A) {
     tip;
   P.at = now;
   if (!v || P.still) return;
-  // Only rings that go round: a few times a second is smooth enough, and all an old TV should have to do for it.
-  if (P.rings && now - P.drawn < 60) return;
+  // Only rings that go round, or coffee that grows a px or two per second: a few times a second is smooth enough, and all an old TV should
+  // have to do for it.
+  if (P.rings && now - P.drawn < P.rings) return;
   P.drawn = now;
   tip = inkStep(S.B, secs);
   if (tip) pens.push(tip);
@@ -156,7 +157,7 @@ function paintBattle(A) {
   x.setTransform(1, 0, 0, 1, 0, 0);
   if (v.do === 'reveal' && !S.B.todo.length) paintNote(x, v);
   P.still = !S.B.todo.length && !P.fx.length && !pens.length && !Object.keys(P.live).length && facesReady(v);
-  P.rings = P.still && healthMoves(S);
+  P.rings = P.still && (healthMoves(S) ? 60 : coffeeGrows(S) ? 100 : 0);
   if (P.rings) P.still = false;
 }
 // Icons load in a moment: keep drawing until they're there.
