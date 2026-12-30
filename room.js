@@ -770,7 +770,7 @@ module.exports = function createRoom(options) {
       if (ICONS.includes(m.icon)) p.icon = m.icon;
     },
     prefer(p, m) {
-      const v = parts.settings.check(parts.settings.MINE, m.id, m.value);
+      const v = parts.settings.check(parts.settings.MINE, m.id, m.value, p.prefs[m.id]);
       if (v !== undefined) p.prefs[m.id] = v;
     },
     // A long list was opened on this phone: here's what's in it (games/lists.js).

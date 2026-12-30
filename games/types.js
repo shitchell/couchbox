@@ -24,6 +24,14 @@ const keyOf = (values, v) => (isText(v) && Object.hasOwn(values, v) ? String(v) 
 exports.keyOf = keyOf;
 const only = (list, values) => [...new Set(list.map(v => keyOf(values, v)))].filter(v => v !== undefined);
 exports.only = only;
+// What a phone means by v for one of these: { toggle: 'a' } is all of now with that one switched, or a whole list. null: neither.
+const listOf = (def, v, now) => {
+  const one = v && keyOf(def.values, v.toggle);
+  if (one !== undefined && Array.isArray(now))
+    return Object.keys(def.values).filter(x => now.includes(x) !== (x === one)); // in our order, or it would look changed
+  return Array.isArray(v) ? only(v, def.values) : null;
+};
+exports.listOf = listOf;
 const tidy = n => +n.toFixed(6); // 0.1 + 0.2
 
 const TYPES = {
@@ -43,8 +51,10 @@ const TYPES = {
   },
   many: {
     standard: def => def.default || [],
-    check(def, v) {
-      const list = Array.isArray(v) ? only(v, def.values) : null;
+    // now: what's on, for { toggle: 'a' }, which is what a tap on the phone sends. With a whole list, a quick tap would undo the one before it
+    // whenever the page was still behind.
+    check(def, v, now) {
+      const list = listOf(def, v, now);
       return list && list.length >= (def.least || 0) ? list : undefined;
     },
     // The values of a long one don't travel with every view: the phone asks for them when it's opened (lists.js). of: what to ask for

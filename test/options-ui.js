@@ -108,8 +108,38 @@ browserTest(async ({ phone, bot, state }) => {
   });
   assert.deepEqual([found.dead, found.quiet], [7, 0]);
   assert.deepEqual(found.kept, [0, 'Keep at least one']);
-  assert.deepEqual(found.sent, [['a', 'b'], ['b']]);
+  assert.deepEqual(found.sent, [{ toggle: 'b' }, { toggle: 'a' }]);
   assert.equal(found.name, 'Which?');
   assert.equal(found.says.split('Or it takes all night').length, 5);
   await sleep(50);
+
+  // Quick taps with the server far away: every one counts, and what's tapped stays that way while older answers come in
+  bot('Kim');
+  bot('Lee');
+  await until(() => state().players.length === 4, 'four people');
+  await phone.evaluate(() => {
+    closeModal();
+    net.send({ t: 'menu' });
+    net.send({ t: 'start', game: 'mindreader' });
+  });
+  await phone.waitForSelector('.picks.many');
+  const { all, back } = await phone.evaluate(async () => {
+    const real = net.send,
+      wait = ms => new Promise(r => setTimeout(r, ms)),
+      buttons = () => [...document.querySelectorAll('.picks.many button')],
+      back = [];
+    net.send = m => (setTimeout(() => real(m), 250), true);
+    const all = buttons().map(b => b.textContent);
+    for (let i = 0; i < 6; i++) {
+      buttons()[i].click();
+      await wait(110);
+      buttons().forEach((b, k) => k <= i && b.className.includes(' on') && back.push(all[k] + ' after ' + all[i]));
+    }
+    await wait(600);
+    net.send = real;
+    return { all, back };
+  });
+  assert.deepEqual(back, [], 'jumped back');
+  await until(() => opt().cats.length === all.length - 6, 'all six taps: ' + opt().cats);
+  assert.equal(await phone.locator('.picks.many .on').count(), all.length - 6);
 });

@@ -178,10 +178,10 @@ exports.RULES = [
 exports.defaults = list => Object.fromEntries(list.map(item => [item.id, standard(item)]));
 // Whichever of these are real choices, each once.
 exports.only = only;
-// The value if it's allowed for this setting, or undefined. (Phones can send anything.)
-exports.check = (list, id, value) => {
+// The value if it's allowed for this setting, or undefined. (Phones can send anything.) now: what it is
+exports.check = (list, id, value, now) => {
   const item = list.find(x => x.id === id);
-  return item && check(item, value);
+  return item && check(item, value, now);
 };
 // A player's own ones, for the Settings screen. The room's: forms in options.js.
 exports.mine = (c, p) =>
