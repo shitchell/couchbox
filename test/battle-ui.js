@@ -472,6 +472,37 @@ browserTest(
       await sleep(400);
       await shot(tv, 'battle-coffee-' + name);
     }
+    // Drip: it grows by itself on every screen, the same on one that has just come, and stands still with everybody's health
+    {
+      const DROP = ['c', 700, 450, 100, 1, 3],
+        ink = [...men, ['t', -1, null, DROP], ['t', -1, null, ['c', 1100, 600, 80, 4, 5]]],
+        brew = { at: Date.now(), t: 10, speed: 12, per: 1 / 1000 },
+        health = { at: brew.at, down: DOWN, up: 0, men: [[0, 1, 2, 1500]] },
+        large = page => page.evaluate(() => stainsNow(arena.battle.S, arena.battle.S.stains).map(s => s[3])),
+        dark = async page => (await along(page, 700, 450, 1430, 450)).filter(a => a > 0).length,
+        fresh = await open(TV, '/tv');
+      await onTv(tv, ink, { e: 'drip', brew, health });
+      await tv.waitForFunction(() => arena.battle.S.wet && arena.battle.S.wet.key && arena.battle.rings);
+      const [r0, d0] = [await large(tv), await dark(tv)];
+      assert(r0[0] >= 184 && r0[1] >= 140, r0.join());
+      assert(!(await tv.evaluate(() => healthOf(arena.battle.S, 0).wet)));
+      await sleep(2500);
+      const [r1, d1] = [await large(tv), await dark(tv)];
+      assert(r1[0] - r0[0] >= 28 && r1[0] - r0[0] < 90 && d1 > d0, [r0, r1, d0, d1].join());
+      assert(await tv.evaluate(() => healthOf(arena.battle.S, 0).wet), 'it got to a piece');
+      await onTv(fresh, ink, { e: 'drip', brew: { ...brew, at: 0, t: 14 }, health: { ...health, at: 0 } });
+      await onTv(tv, ink, { e: 'drip', brew: { ...brew, at: 0, t: 14 }, health: { ...health, at: 0 } });
+      for (const page of [tv, fresh]) await ready(page);
+      const picture = page => page.evaluate(() => arena.battle.S.wet.cv.toDataURL());
+      assert.equal(await picture(tv), await picture(fresh), 'it looks different after a reload');
+      const still = await large(tv);
+      await sleep(500);
+      assert.deepEqual([still, await large(tv)], [[232, 188], [232, 188]]); // prettier-ignore
+      await onTv(tv, ink, { e: 'drip', brew: { ...brew, at: 0, t: 14 }, coffee: { next: [[null, ['c', 420, 640, 90, 3]]], soon: true }, health: { at: 0, down: DOWN, up: 0, men: [[0, 0.72, 1, 0]] } }); // prettier-ignore
+      await sleep(400);
+      await shot(tv, 'battle-coffee-drip');
+      await fresh.close();
+    }
     // Rings that run don't keep an old TV busy: a few pictures a second, and none once they're done
     await onTv(tv, men, { e: 'x', health: health(Date.now(), [[0, 1, 1, 0]]) });
     await tv.waitForFunction(() => arena.battle.rings);

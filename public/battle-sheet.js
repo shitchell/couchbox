@@ -573,12 +573,18 @@ function paintPuddle(S, next) {
 }
 // The coffee, over finished ink. Only when it has changed is there more to do than to put its picture there.
 function paintCoffee(x, S, next) {
-  var key;
+  var key,
+    sheet = JSON.stringify([S.e, S.stains, next]),
+    now;
   if (!S.stains.length && !S.soaking && !next) return;
   key = S.soaking ? null : JSON.stringify([S.e, stainsNow(S, S.stains), next]);
-  if (!S.wet || !key || S.wet.key !== key) {
+  // What only grows can wait: a dozen stains are much work for an old TV, which then has nearly all of its time for the rest.
+  if (!S.wet || !key || (S.wet.key !== key && !(S.wet.sheet === sheet && Date.now() < S.wet.next && coffeeGrows(S)))) {
+    now = Date.now();
     paintPuddle(S, next);
     S.wet.key = key;
+    S.wet.sheet = sheet;
+    S.wet.next = Date.now() + Math.max(100, Math.min(1000, (Date.now() - now) * 15));
   }
   x.drawImage(S.wet.cv, 0, 0, S.z.w, S.z.h);
 }
