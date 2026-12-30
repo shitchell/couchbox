@@ -879,4 +879,9 @@ module.exports = {
   'Nobody hits anything! {n} more rounds, and the most pieces win':
     'Walang tumatama! {n} round na lang, panalo ang may pinakamaraming piece',
   'Last round! Then the most pieces win': 'Last round na! Panalo ang may pinakamaraming piece',
+  '3 shapes each': '3 shape bawat isa',
+  'One tap for a base': 'Isang tap para sa base',
+  'Place each piece': 'Isa-isang ilagay',
+  'Whole map on phones': 'Buong mapa sa phone',
+  'Map only on the TV': 'Mapa sa TV lang',
 };

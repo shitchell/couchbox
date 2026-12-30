@@ -8,6 +8,8 @@ browserTest(
     const zoe = bot('Zoe');
     await sleep(400);
     await choose(phone, 'Paper Army');
+    await phone.tap('text=Place each piece');
+    await phone.tap('text=1 shape each');
     await phone.tap('text=Let’s go!');
     await phone.tap('text=Skip ahead');
     await phone.waitForSelector('.paper', { timeout: 9000 });

@@ -293,4 +293,6 @@ WORDS.zh = {
   'POOF!': '噗！',
   'Very first turn: move or fire, not both': '第一个回合：移动或开火，只选一样',
   'It’s boxed in! It can fire, but not move': '被框住了！能开火，不能移动',
+  'Tap where your base goes': '点一下放你的基地',
+  '{name} sets up an army': '{name}正在布阵',
 };

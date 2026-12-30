@@ -138,6 +138,7 @@ function paperForm(m, z, first) {
     } else if (finger && finger.kind === 'flick') finger = null;
     if (finger && finger.kind === 'place' && !(v.do === 'place' && myTurn(v))) finger = null;
     if (finger && finger.kind === 'line' && !v.draws && !v.doodles) finger = null;
+    if (mine().indexOf(chosen) < 0) pick(mine()[0]); // also when it isn't our turn, for without the map
     words();
     layout();
     paint();
@@ -165,10 +166,14 @@ function paperForm(m, z, first) {
     else if (v.waits) text = T('Your army comes with the next round');
     else if (v.do === 'place')
       text = mineNow
-        ? v.todo > 1
-          ? T('Tap where a piece goes ({n} left)', { n: v.todo })
-          : T('Tap where your piece goes')
-        : T('{name} places a piece', { name: name });
+        ? v.base
+          ? T('Tap where your base goes')
+          : v.todo > 1
+            ? T('Tap where a piece goes ({n} left)', { n: v.todo })
+            : T('Tap where your piece goes')
+        : v.base
+          ? T('{name} sets up an army', { name: name })
+          : T('{name} places a piece', { name: name });
     else if (flicking && v.half && !said && !v.shot) text = T('Very first turn: move or fire, not both');
     else if (flicking) text = said || (mode === 'fire' ? T('Flick to fire!') : T('Flick to move, dash by dash'));
     else if (v.doodles) text = T('You’re out! Doodle something in pencil');
@@ -190,6 +195,8 @@ function paperForm(m, z, first) {
   }
 
   // ---- where everything is
+  // z.map: is the whole sheet here too while we play? If not, that's what the TV is for, and your piece gets all the room, also while
+  // others have their turn. To draw and to place something everybody needs all of it.
   function layout() {
     var wide = W / H > 1.75,
       close = myTurn(v) && v.do === 'turn',
@@ -201,6 +208,11 @@ function paperForm(m, z, first) {
     board.y = 0;
     if (!close || wide) board.y = close || wide ? (H - board.h) / 2 : 0;
     near = null;
+    if (!z.map && (v.do === 'turn' || v.do === 'look') && mine().length) {
+      board = null;
+      near = { x: 0, y: 0, w: W, h: H, k: Math.max(0.4, Math.min(0.55, W / 700)) };
+      return;
+    }
     if (!close) return;
     near = wide
       ? { x: board.w + 8, y: 0, w: W - board.w - 8, h: H }
@@ -278,9 +290,9 @@ function paperForm(m, z, first) {
   // ---- fingers
   flicks(cv, {
     down: function (X, Y) {
-      var p = onSheet(X, Y),
+      var p = board ? onSheet(X, Y) : null,
         man,
-        best = 30 / board.k; // a fingertip
+        best = board && 30 / board.k; // a fingertip
       if (v.do === 'draw' ? v.draws : v.doodles && v.turn !== v.me) {
         finger = {
           kind: 'line',
@@ -294,7 +306,11 @@ function paperForm(m, z, first) {
         paint();
         return;
       }
-      if (!myTurn(v)) return false;
+      if (!myTurn(v)) {
+        if (!near) return false;
+        finger = { kind: 'look', x: X, y: Y, far: 0 }; // at our other pieces, while somebody else has their turn
+        return;
+      }
       net.send({ t: 'j', hi: 1 }); // we're awake: see patience() in games/battle.js
       if (v.do === 'place') {
         finger = { kind: 'place', p: p };
@@ -320,10 +336,8 @@ function paperForm(m, z, first) {
     move: function (X, Y, aim) {
       if (!finger) return;
       if (finger.kind === 'place') finger.p = onSheet(X, Y);
-      if (finger.kind === 'flick') {
-        finger.aim = aim || finger.aim;
-        finger.far = Math.max(finger.far, Math.abs(X - finger.x), Math.abs(Y - finger.y));
-      }
+      if (finger.kind === 'flick') finger.aim = aim || finger.aim;
+      if (finger.far != null) finger.far = Math.max(finger.far, Math.abs(X - finger.x), Math.abs(Y - finger.y));
       if (finger.kind === 'line') {
         var p = onSheet(X, Y),
           n = finger.p.length,
@@ -350,6 +364,7 @@ function paperForm(m, z, first) {
         act(v.do === 'draw' ? { line: f.p } : { pencil: f.p });
         wait({ kind: 'line', p: f.p });
       }
+      if (f.kind === 'look' && f.far < 14) tapped(f.x, f.y);
       if (f.kind === 'flick') shootOrStep(flick, why, f.tap || (!flick && f.far < 14 && tapped(f.x, f.y)));
       words();
       paint();
@@ -426,7 +441,7 @@ function paperForm(m, z, first) {
     was = now;
     x.setTransform(1, 0, 0, 1, 0, 0);
     x.clearRect(0, 0, cv.width, cv.height);
-    part(board, board.x, board.y, board.k, false);
+    if (board) part(board, board.x, board.y, board.k, false);
     if (!near) tips();
     if (near && S.men[chosen]) {
       follow(now);
@@ -539,7 +554,7 @@ function paperForm(m, z, first) {
   // The sheet inside a box, with its corner at (ox, oy)
   function part(b, ox, oy, k, close) {
     var man = S.men[chosen],
-      turning = near || (myTurn(v) && v.do === 'turn'),
+      turning = myTurn(v) && v.do === 'turn',
       aim;
     x.save();
     x.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -590,10 +605,22 @@ function paperForm(m, z, first) {
       1e9
     );
   }
+  // A base: about where everybody will stand. The server looks for free places.
   function spot(p) {
+    var i,
+      a,
+      far = v.base ? (z.base === 2 ? 68 : 88) : 0;
     x.save();
     x.globalAlpha = 0.6;
-    paintMan(x, S, { w: v.me, x: p[0], y: p[1], s: 0, grown: 1 }, { mine: true });
+    for (i = 0; i < (v.base ? z.base : 1); i++) {
+      a = v.base ? -1.57 + (i / z.base) * 6.283 : 0;
+      paintMan(
+        x,
+        S,
+        { w: v.me, x: p[0] + far * Math.cos(a), y: p[1] + far * Math.sin(a), s: 0, grown: 1 },
+        { mine: true }
+      );
+    }
     x.restore();
   }
   // Which way it goes, in pencil: straight, as the pen's own wobble is the server's

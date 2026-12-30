@@ -373,6 +373,79 @@ for (const [n, opt] of [
   assert(!keys().includes('every') && keys().includes('coffee'));
   assert(!JSON.stringify(G.rulesNow(c)).includes('coffee'));
 }
+// ---- one tap for a base: wherever that is on many drawn sheets, everybody is there, on free paper and in one bunch, not in a line
+{
+  const { shape } = require('../bots/brains/battle')._,
+    b = { chance: p => Math.random() < p, pick: l => l[Math.floor(Math.random() * l.length)] },
+    corners = [[0, 0], [W, 0], [0, H], [W, H], [W / 2, 0], [W / 2, H], [0, H / 2], [W, H / 2]]; // prettier-ignore
+  let bases = 0,
+    close = 0,
+    two = 0,
+    shots = 0,
+    longest = 0;
+  for (let sheet = 0; sheet < 14; sheet++) {
+    const w = world(5, { placing: 'base', shapes: '3', pieces: '5' }),
+      { g, c } = w;
+    while (g.phase !== 'draw') w.wait();
+    for (const p of w.ps) {
+      g.left[p.id] = 3;
+      for (let i = 0; i < 9 && g.left[p.id]; i++) G.action(c, p, { line: shape(b) });
+    }
+    g.near = 200;
+    const { room, free } = G._.sheetOf(g),
+      lines = g.ink.filter(x => x[0] === 'l').map(x => x.slice(2)),
+      spots = [...corners, ...lines.map(l => [l[0], l[1]]), ...lines.map(l => paper.middle(paper.cellAt(l[0], l[1])))]; // on the lines, too
+    for (let i = 0; i < 30; i++) spots.push([Math.random() * W, Math.random() * H]);
+    for (const [k, [x, y]] of spots.entries()) {
+      // Now and then in the middle of what others have placed, and after the coffee came.
+      if (k % 6 === 0) {
+        g.men = [];
+        g.coffee = k % 4 ? 0 : 85;
+      }
+      g.size = 2 + (k % 4);
+      const before = g.men.length,
+        t = process.hrtime.bigint();
+      G._.placeBase(g, k % 5, x, y);
+      longest = Math.max(longest, Number(process.hrtime.bigint() - t) / 1e6);
+      const mine = g.men.slice(before),
+        where = JSON.stringify({ sheet, x, y, mine });
+      bases++;
+      assert.equal(mine.length, g.size, 'somebody is missing: ' + where);
+      const walk = new Set(paper.around(mine[0].x, mine[0].y, i => free.in[i]));
+      for (const m of mine) {
+        const i = paper.cellAt(m.x, m.y);
+        assert(room[i] >= R && Math.min(m.x, m.y, W - m.x, H - m.y) >= g.coffee + R, 'in something: ' + where);
+        assert(walk.has(i), 'behind a wall: ' + where);
+        for (const q of g.men)
+          assert(q === m || dist(q.x, q.y, m.x, m.y) >= 2 * R + 6, 'on top of each other: ' + where);
+      }
+      const gaps = mine.flatMap((m, i) => mine.slice(i + 1).map(q => dist(m.x, m.y, q.x, q.y)));
+      if (Math.min(...gaps) < 120) close++;
+      // A perfect shot at one of them from anywhere: does it take a second one?
+      for (let i = 0; i < 40; i++) {
+        const [m] = mine,
+          a = Math.random() * 6.283,
+          d = 250 + Math.random() * 350,
+          line = [m.x + d * Math.cos(a), m.y + d * Math.sin(a), m.x - 200 * Math.cos(a), m.y - 200 * Math.sin(a)];
+        shots++;
+        if (mine.some(q => q !== m && paper.nearest(line, q.x, q.y).d < R * G._.DEAD)) two++;
+      }
+    }
+  }
+  console.log(`${bases} bases: ${close} with somebody closer than usual, a perfect shot at one takes two in ${((100 * two) / shots).toFixed(0)}%, the slowest took ${longest.toFixed(0)} ms`); // prettier-ignore
+  assert(close < bases * 0.35 && two < shots * 0.35, close + ' ' + two);
+}
+{
+  // Everybody taps once, and nobody has to: then it's anywhere. One who comes later gets a whole army as well.
+  const w = world(3, { placing: 'base' }),
+    { g, c } = w;
+  while (g.phase !== 'place') w.wait();
+  assert.equal(g.turns.length, 3);
+  assert(!G.action(c, c.byId(g.turns[0]), { k: g.n, at: [0, 0] }), 'a corner is fine');
+  assert(g.men.length === 3 && g.men.every(m => m.x < 400 && m.y < 400));
+  for (let i = 0; i < 400 && g.phase === 'place'; i++) w.wait();
+  assert.deepEqual(armies(g).map(id => men(g, id).length), [3, 3, 3]); // prettier-ignore
+}
 // ---- whole battles: the last army standing has the most points, everything is plain data, and it stays small
 for (const [n, opt] of [
   [2, {}],

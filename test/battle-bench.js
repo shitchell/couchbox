@@ -44,7 +44,7 @@ function world(n, opt = {}) {
       ids: ps.map(p => p.id),
       phase: 'intro',
       deadline: 0,
-      opt: { pieces: '3', shapes: '1', coffee: 'on', every: '1', ...opt },
+      opt: { pieces: '3', shapes: '1', placing: 'each', map: 'on', coffee: 'on', every: '1', ...opt },
     },
     w = { ps, g, over: false };
   w.c = {

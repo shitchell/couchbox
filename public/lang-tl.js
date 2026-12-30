@@ -300,4 +300,6 @@ WORDS.tl = {
   'POOF!': 'POOF!',
   'Very first turn: move or fire, not both': 'Unang turn: galaw o tira, ’di pareho',
   'It’s boxed in! It can fire, but not move': 'Nakakahon! Tira lang, bawal gumalaw',
+  'Tap where your base goes': 'I-tap kung saan ang base mo',
+  '{name} sets up an army': 'Nilalatag ni {name} ang army',
 };

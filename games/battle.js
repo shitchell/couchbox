@@ -41,9 +41,15 @@ const OPTIONS = {
     every: Object.fromEntries(
       [1, 2, 3, 5].map(n => [n, { label: n > 1 ? say('Every {n} rounds', { n }) : say('Every round') }])
     ),
-    shapes: { 1: { label: say('1 shape each') }, 2: { label: say('2 shapes each') } },
+    shapes: {
+      1: { label: say('1 shape each') },
+      2: { label: say('2 shapes each') },
+      3: { label: say('3 shapes each') },
+    },
+    placing: { base: { label: say('One tap for a base') }, each: { label: say('Place each piece') } },
+    map: { on: { label: say('Whole map on phones') }, off: { label: say('Map only on the TV') } },
   },
-  DEFAULTS = { pieces: '3', shapes: '1', coffee: 'on', every: '1' };
+  DEFAULTS = { pieces: '3', shapes: '2', placing: 'base', map: 'on', coffee: 'on', every: '1' };
 exports.name = 'Paper Army';
 exports.min = 2;
 exports.color = '#3d6b8f';
@@ -70,7 +76,9 @@ const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(Math.
 exports.start = c => setup.open(c, 'battle', OPTIONS, DEFAULTS);
 // With many people everybody gets fewer, or nobody's turn would ever come.
 const armySize = (g, n) => Math.min(+g.opt.pieces, n < 5 ? 5 : n < 7 ? 3 : 2),
-  shapesEach = (g, n) => (n < 7 ? +g.opt.shapes : 1);
+  shapesEach = (g, n) => Math.min(+g.opt.shapes, n < 5 ? 3 : n < 7 ? 2 : 1),
+  // One tap places everybody of an army
+  bases = g => g.opt.placing === 'base';
 
 // ---- the sheet. What the lines make of it follows from them, so it isn't saved.
 const known = new WeakMap(); // g -> {lines, sheet}
@@ -125,7 +133,7 @@ exports.join = (c, p) => {
   enlist(g, p.id);
   if (phase === 'place') {
     g.order.push(p.id);
-    for (let i = 0; i < g.size; i++) g.turns.push(p.id);
+    for (let i = 0; i < (bases(g) ? 1 : g.size); i++) g.turns.push(p.id);
   } else if (phase !== 'draw') g.late.push(p.id); // their army comes with the next round
 };
 
@@ -188,7 +196,7 @@ function placing(c, ids) {
     total = armed.length * g.size + g.men.filter(m => m.s < 2).length;
   g.turns = [];
   // There and back, so whoever starts isn't always first.
-  for (let i = 0; i < g.size; i++) g.turns.push(...(i % 2 ? armed.slice().reverse() : armed));
+  for (let i = 0; i < (bases(g) ? 1 : g.size); i++) g.turns.push(...(i % 2 ? armed.slice().reverse() : armed));
   // Not so close to an enemy that the first shot can't miss, if there's room for that.
   g.near = Math.round(Math.min(250, 0.6 * Math.sqrt((free.share * W * H) / Math.max(1, total))));
   nextPlace(c);
@@ -229,6 +237,67 @@ function placeAt(g, w, x, y) {
     }
   return why;
 }
+// A whole army around (x, y), in a loose bunch: always all of it, on free paper, wherever that is. When it doesn't fit there (an edge,
+// a corner, a shape, somebody else's army), it goes to the nearest place where it does. Pieces are far enough from each other that a
+// shot has to come from just the right side to take two, and no three are in a line. Where it's too narrow for that they stand closer.
+const LOOSE = 135, // from one piece to the next
+  NARROW = [1, 0.8, 0.65, 0.5]; // of that, down to pieces that nearly touch
+function placeBase(g, w, x, y) {
+  const { free } = sheetOf(g),
+    n = g.size;
+  for (const near of [g.near, g.near / 2, 0]) {
+    // Every cell where one of them could stand, if it was alone
+    const others = g.men.filter(m => m.s < 2),
+      open = i => {
+        if (!free.in[i]) return false;
+        const [X, Y] = paper.middle(i);
+        if (Math.min(X, Y, W - X, H - Y) < g.coffee + R + 3) return false;
+        return others.every(m => dist(m.x, m.y, X, Y) >= Math.max(2 * R + 12, m.w === w ? 0 : near));
+      };
+    let start = null;
+    for (let i = 0; i < paper.SIZE; i++) {
+      const [X, Y] = paper.middle(i),
+        d = dist(X, Y, x, y);
+      if ((!start || d < start.d) && open(i)) start = { d, X, Y };
+    }
+    if (!start) continue;
+    // Nearest on foot, so nobody ends up behind a wall.
+    const cells = paper.around(start.X, start.Y, open).map(paper.middle);
+    for (const tight of NARROW) {
+      const found = bunch(cells, n, Math.max(2 * R + 10, LOOSE * tight), tight > 0.6);
+      if (found) return found.forEach(([X, Y]) => place(g, w, Math.round(X), Math.round(Y)));
+    }
+  }
+  // Hardly any paper left: one by one, wherever there's room.
+  for (let i = 0; i < n; i++) placeAnywhere(g, w);
+}
+// n of these places, the first ones being best, at least apart from each other. Tried from a few of the first, as the very nearest can
+// be a bad beginning in a corner. strict: no three in a line.
+function bunch(cells, n, apart, strict) {
+  let best = null;
+  for (let from = 0; from < Math.min(cells.length, 400); from += 40) {
+    const list = [cells[from]];
+    for (let i = 0; i < cells.length && list.length < n; i++) {
+      const [x, y] = cells[i];
+      if (list.some(([X, Y]) => dist(x, y, X, Y) < apart) || (strict && inLine(list, x, y))) continue;
+      list.push(cells[i]);
+    }
+    if (list.length < n) continue;
+    const wide = Math.max(...list.flatMap(([x, y]) => list.map(([X, Y]) => dist(x, y, X, Y)))),
+      off = dist(...cells[0], list.reduce((s, p) => s + p[0], 0) / n, list.reduce((s, p) => s + p[1], 0) / n);
+    if (!best || wide + off < best.score) best = { list, score: wide + off };
+  }
+  return best && best.list;
+}
+// Could one shot take this place and two of these?
+const inLine = (list, x, y) =>
+  list.some(([ax, ay], i) =>
+    list.slice(i + 1).some(([bx, by]) => {
+      const long = Math.max(dist(ax, ay, bx, by), dist(ax, ay, x, y), dist(bx, by, x, y)),
+        area = Math.abs((bx - ax) * (y - ay) - (x - ax) * (by - ay));
+      return area / long < 1.7 * R;
+    })
+  );
 function placeAnywhere(g, w) {
   for (let i = 0; i < 900; i++) {
     const x = Math.round(R + Math.random() * (W - 2 * R)),
@@ -460,7 +529,7 @@ exports.action = (c, p, a) => {
   if (g.phase === 'place') {
     const [x, y] = Array.isArray(a.at) ? a.at : [];
     if (!Number.isFinite(x) || !Number.isFinite(y)) return;
-    const no = placeAt(g, w, x, y);
+    const no = bases(g) ? placeBase(g, w, x, y) : placeAt(g, w, x, y);
     if (no) return no;
     g.turns.shift();
     return nextPlace(c);
@@ -536,7 +605,8 @@ exports.tick = c => {
     const id = g.turns[0];
     if (!late(c) && on(id)) return;
     passed(g, id);
-    placeAnywhere(g, g.who.indexOf(id));
+    if (bases(g)) placeBase(g, g.who.indexOf(id), Math.random() * W, Math.random() * H);
+    else placeAnywhere(g, g.who.indexOf(id));
     g.turns.shift();
     nextPlace(c);
   } else if (g.phase === 'turn') {
@@ -596,7 +666,8 @@ function sheetFor(c, p) {
       won: g.winners ? g.winners.map(x => g.who.indexOf(x)) : null,
     };
   if (g.phase === 'turn') Object.assign(v, { left: g.t.left, shot: g.t.shot, half: g.t.half });
-  if (g.phase === 'place') Object.assign(v, { near: g.near, todo: g.turns.filter(x => x === id).length });
+  if (g.phase === 'place')
+    Object.assign(v, { near: g.near, base: bases(g), todo: g.turns.filter(x => x === id).length });
   if (!p) return v;
   return {
     ...v,
@@ -613,6 +684,7 @@ const described = opt =>
     '  ·  ',
     say('{n} pieces each', { n: opt.pieces }),
     OPTIONS.shapes[opt.shapes].label,
+    OPTIONS.placing[opt.placing].label,
     OPTIONS.coffee[opt.coffee].label
   );
 exports.tv = c => {
@@ -644,6 +716,8 @@ exports.phone = (c, p) => {
           note: say('With many players everybody gets fewer.'),
           buttons: [setup.go()],
         };
-  return { paper: sizes, sheet: sheetFor(c, p) };
+  // map: whether the whole sheet is on the phone too while people play; base: how many pieces a tap places
+  const more = { map: g.opt.map !== 'off', base: bases(g) ? g.size : 0 };
+  return { paper: { ...sizes, ...more }, sheet: sheetFor(c, p) };
 };
-exports._ = { R, DASH, DASHES, SHOT, FLICK, calm, spillsAt, LULL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere }; // prettier-ignore
+exports._ = { R, DASH, DASHES, SHOT, FLICK, calm, spillsAt, LULL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere, placeBase }; // prettier-ignore

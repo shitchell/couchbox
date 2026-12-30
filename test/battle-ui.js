@@ -2,7 +2,18 @@
 const { assert, browserTest, PHONE, shot, sleep, toucher } = require('./helpers');
 const ME = { name: 'Mom', color: '#e83e9c', icon: 'cat' },
   ZOE = { name: 'Zoe', color: '#2f7fff', icon: 'bear' },
-  PAPER = { w: 1440, h: 900, r: 28, dash: 64, shot: [150, 820], flick: [0.3, 2.6], line: 1900, doodle: 700 },
+  PAPER = {
+    w: 1440,
+    h: 900,
+    r: 28,
+    dash: 64,
+    shot: [150, 820],
+    flick: [0.3, 2.6],
+    line: 1900,
+    doodle: 700,
+    map: true,
+    base: 0,
+  },
   INK = [
     ['c', 0, 0, 500, 400],
     ['c', 1, 1, 1000, 420],
@@ -140,6 +151,33 @@ browserTest(
     assert.deepEqual([await on(), await grey()], ['Fire', 'Move']);
     await show({ ink: [...INK, ['x', 0, 2], ['x', 0, 3]], k: 5, e: 1 });
     await p.waitForFunction(() => sheetForm.arrows().length === 0);
+
+    // ---- without the map: your piece has all the room, also while somebody else has their turn, and then you can look around
+    await show({ k: 6, e: 2 }, { map: false });
+    const all1 = await p.evaluate(() => sheetForm.close()),
+      now = await (await p.$('.paper')).boundingBox();
+    assert(Math.abs(all1.w - now.width) < 2 && Math.abs(all1.h - now.height) < 2, JSON.stringify(all1));
+    await arrived();
+    await shot(p, 'battle-nomap');
+    const first = await which(),
+      count = (await acts()).length;
+    await show({ k: 7, e: 2, turn: 1 }, { map: false });
+    await tap(...(await arrow(1)));
+    assert.notEqual(await which(), first);
+    await flick(cx, cy, 100, 40);
+    assert.equal((await acts()).length, count, 'out of turn');
+    // To draw and to place, all of it is there. A base shows about where everybody goes.
+    await show(
+      { k: 8, e: 2, do: 'place', near: 200, todo: 1, base: true, ink: INK.slice(1, 2) },
+      { map: false, base: 5 }
+    );
+    assert.equal(await p.evaluate(() => sheetForm.close()), null);
+    assert.equal(await line(), 'Tap where your base goes');
+    await touch('touchStart', [now.x + 100, now.y + 90]);
+    await sleep(150);
+    await shot(p, 'battle-base');
+    await touch('touchEnd');
+    assert((await acts()).at(-1).at);
     assert.deepEqual(errors, []);
   },
   { secs: 60 }

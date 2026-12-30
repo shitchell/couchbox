@@ -835,4 +835,9 @@ module.exports = {
   'The last army standing wins.': '最后剩下的队伍获胜。',
   'Nobody hits anything! {n} more rounds, and the most pieces win': '一直没人打中！再过 {n} 轮，小兵最多的获胜',
   'Last round! Then the most pieces win': '最后一轮！然后小兵最多的获胜',
+  '3 shapes each': '每人 3 个图形',
+  'One tap for a base': '点一下放整队',
+  'Place each piece': '一个一个放',
+  'Whole map on phones': '手机上显示全图',
+  'Map only on the TV': '全图只在电视上',
 };
