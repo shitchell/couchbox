@@ -354,6 +354,14 @@ On the phone nothing but a tap changes between Move and Fire: whoever thinks the
 In Snake Pit whoever's head is right beside a body goes faster (`slipstream` in `packs/arcade/games/snake.js`, `snake.slipstream` in `options.json`, in percent; 0 is off). So each snake has its own time until its next move (`wait`), and two hardly ever move at the
 same moment. `ranInto()` decides whose fault a crash is so that it comes to the same as when all move together. With it off they do.
 
+**Jeepney Crew** (`packs/philippines/games/jeepney.js`): all its numbers are in `TWEAK` at the top, and its `lib/` has the words, the drawings, the group things and the bot. Good to know:
+
+- To add something to yell, add a line to `THINGS` in `lib/jeepney-words.js`, and its translations. An order needs the noun of its button in every language, and one line of a phone. `test/jeepney.js` checks the length.
+- Two clocks: `played(c)` is the round's, and `time(c)` stands still during a group thing. Orders go by the second.
+- Drawings come with the view as svg. Only the large words on the TV are drawn by a script (`public/tv-jeepney.js`), as those need the TV's language.
+- Whose phone seems to have been put down (`sleeps`) is hardly asked, and costs nothing. Pressing anything, or an order of theirs that somebody pressed, says they're there.
+- A bot's phone says which of its buttons are `wanted`, as it can't hear anybody. What bots and small children need is over their heads on the TV.
+
 For options before a game (speed, edges, theme), use `games/setup.js` (`setup` in the kit), for the screens around them too: see [Options](#options). `packs/arcade/games/snake.js` is the shortest example, and
 `mindreader.js` has a list where any number can be on. Power-ups and sabotage: a game's own list, `exports.sells`, with what most need from `games/shop.js` (`flip` turns the controls around, `mono` leaves one color, `fx` keeps who has what).
 Anything moving on the TV that needs a drawing of its own gets a `public/tv-*.js`, which adds itself to `PAINTERS` (described at the top of `tv-arena.js`).
@@ -596,7 +604,7 @@ Then `before.action(c, p, a)` and `before.tick(c)` while the phase is `setup`, a
 - **A `many` with more than 12 values** is a dropdown on the phone: a button that says what's chosen, which opens a sheet with a search and checkboxes (`public/play-list.js`). It works by itself. The search looks at the label in all our languages; `also`, `likely` and `none` (`games/types.js`)
   add other words to find a value by, what belongs on top, and what it says with nothing chosen. The values aren't in the views, as a view goes out with every tap: the phone asks for them when it opens the list (`games/lists.js`).
 - `label` can be left out when the values speak for themselves.
-- A draft can have them too, under its whole id: `setup('draft-jeepney', ...)`. With `rounds()`: call `before.open(c)` at the end of `start`, and `before.tick(c)` instead of its tick while the phase is `setup`.
+- A draft can have them too, under its whole id: `setup('draft-NAME', ...)`. With `rounds()`: call `before.open(c)` at the end of `start`, and `before.tick(c)` instead of its tick while the phase is `setup`.
 
 ## Settings
 

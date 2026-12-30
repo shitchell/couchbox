@@ -46,6 +46,7 @@ const jobs = [
     'snake',
     'farm',
     'hop',
+    'jeepney',
     'blast',
     'scribble',
     'battle',

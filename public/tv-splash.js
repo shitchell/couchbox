@@ -70,11 +70,12 @@ function shotBox(s) {
   var box = el('div', 'sp-shot'),
     own = myShots(s.id),
     list = own.length ? own : s.shot ? [s.shot] : [];
-  // The game has a drawing that explains it: always that one
-  if (s.poster) {
-    box.innerHTML = '<svg viewBox="0 0 160 90" width="100%" height="100%">' + s.poster.svg + '</svg>';
-    return box;
-  }
+  // The game has a drawing that explains it: that first, and then what it looks like
+  if (s.poster)
+    list = [
+      'data:image/svg+xml;charset=utf-8,' +
+        encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90" width="960" height="540">' + s.poster.svg + '</svg>'), // prettier-ignore
+    ].concat(list.slice(0, 1));
   // Below them, so it's never empty: they may take a moment, or not come at all.
   put(box, icon(s.id, s.icon));
   list.forEach(function (src, i) {
@@ -86,7 +87,7 @@ function shotBox(s) {
     img.src = src;
     put(box, img);
   });
-  if (own.length) put(box, el('div', 'sp-own', T('From your last game')));
+  if (own.length && !s.poster) put(box, el('div', 'sp-own', T('From your last game')));
   return box;
 }
 

@@ -163,6 +163,25 @@ function paintThing(x, look, X, Y, size, flip) {
       stampFace(x, { icon: kind.picture, color: kind.color || '#ffd23f' }, X, Y, size * 0.72);
   }
 }
+// The size for a name, and what of it fits in so many pixels: {text, size}. Without room it's as it is.
+var fitted = {};
+function nameIn(x, text, room) {
+  var size = 17,
+    id = room + text,
+    short = text;
+  if (!room) return { text: text, size: size };
+  if (owns(fitted, id)) return fitted[id];
+  function wide() {
+    x.font = 'bold ' + size + 'px sans-serif';
+    return x.measureText(short).width;
+  }
+  while (wide() > room && size > 13) size--; // smaller can't be read from a couch
+  while (wide() > room && text.length > 1) {
+    text = text.slice(0, -1);
+    short = text.trim() + '…';
+  }
+  return (fitted[id] = { text: short, size: size });
+}
 // A name, or a number under it: written once, and then copied.
 var labels = {};
 function paintLabel(x, text, X, Y, size, color) {
@@ -214,6 +233,7 @@ function paintField(A) {
     var w = A.who[q[0]],
       r = (F.z.r * k * q[5]) / 100,
       ring = q[3],
+      name,
       top,
       low;
     if (!w) return;
@@ -230,7 +250,8 @@ function paintField(A) {
     x.globalAlpha = 1;
     top = Y - r - (F.looks[q[6]] ? r * 1.3 : 0) - 13;
     low = top < 14; // no room above them
-    paintLabel(x, w.name, X, low ? Y + r + 14 : top, 17, '#fff');
+    name = nameIn(x, w.name, F.z.names && F.z.names * k);
+    paintLabel(x, name.text, X, low ? Y + r + 14 : top, name.size, '#fff');
     if (q[7] === '') return;
     if (Y + r + 24 > 540) top -= 22;
     else top = Y + r + (low ? 36 : 14);

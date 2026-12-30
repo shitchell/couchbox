@@ -83,7 +83,7 @@ All of it is optional, and plain values, so it can be changed in a minute.
 | `scoring` | What counts, up to 4: `[{ n: '+50', what: say('a bite'), when }]` |
 | `thumb` | What your thumb does, shown on a small phone: `stick` `both` (a joystick and a button) `swipe` `tap` `type` `draw` `pick` `flick` `aim` `map` `cards` |
 | `shot` | `true` if there's a `shot-ID.jpg` in its pack's `public/`. `node test/shots.js ID` makes it. Not for a draft: it shows its icon |
-| `poster` | `{ svg }`, 160 x 90: a drawing that explains the game, in the place of its picture |
+| `poster` | `{ svg }`, 160 x 90: a drawing that explains the game. It takes turns with its picture |
 | `look` | How it looks on the TV: see below. What `tv(c)` returns as `look` goes over it, for another place in each round |
 
 `when: (options, c) => true` leaves a rule out unless it's true. `options` is what was chosen before the game: `when: o => o.coffee` for a switch, `when: o => o.speed === 'fast'` for a choice.
@@ -146,6 +146,7 @@ It also does "Round 2 of 3", "+500" on the phones, and bets on rounds. `played(c
 | `slip` | 0.5 is like ice. `solid: true`: people bump into each other |
 | `walls` | At the edge people `'stop'`, or `'wrap'`: they come out on the other side |
 | `body` | A picture to be: `'basket'`, `'car'`. Otherwise a ball with their face |
+| `names: 165` | How wide a name may be, where people are always close together: a longer one gets smaller, and then it's cut |
 | `hint` | The words on the joystick: `say('Push to swim')` |
 | `feel` | Of the joystick, if it should be another: `{ travel: 44, follow: true }`. Its center stays where the thumb came down until that's lifted; with `follow` it trails behind the thumb |
 | `button` | Beside the joystick, for the other thumb: `{ label: say('THROW!'), wait: 1, press(c, b) {} }`. See the recipe below |

@@ -914,3 +914,8 @@ html[data-site]::after {
   border-radius: var(--frame-radius);
   cursor: pointer;
 }
+/* A field that goes all the way up may have something important at the top */
+.look-cover #quiet {
+  top: auto;
+  bottom: calc(var(--bar-height) + var(--frame-space-3));
+}

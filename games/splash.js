@@ -2,7 +2,7 @@
 //   rules     what to know, in order, 2 to 4: a text, or { text, pic, when }. pic: a name in public/signs.js, or in PICTURES
 //   scoring   what counts, at most 4: { n: '+50', what: say('a bite'), when }
 //   thumb     what your thumb does: a name in THUMBS in public/tv-splash.js, or (options, c) => one
-//   poster    { svg }: a drawing in the place of the picture of the game, 160 x 90, for when that says better what it's about
+//   poster    { svg }: a drawing of 160 x 90 that takes turns with the picture of the game, for when that says better what it's about
 //   demo, legend   for those who can't read: see docs/NOTES.md
 // when: (options, c) => is this one for what was chosen? options is c.g.opt, so { when: o => o.coffee }.
 const say = require('./say'),
