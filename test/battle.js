@@ -875,9 +875,9 @@ function inCoffee(g, m) {
     assert.deepEqual(lost(w), [0, 0, 0]);
     assert.equal(english(w.g.said), w.ps[0].name + ' gives up. Well fought!');
     assert.deepEqual(ctl(w, 0), []);
-    const from = w.now;
+    const from = w.secs();
     turn(w);
-    assert(w.now - from > 3500, 'the next turn begins before all are crossed out');
+    assert(w.secs() - from > 3.5, 'the next turn begins before all are crossed out');
     assert.equal(w.g.t.id, 'p1');
     assert.deepEqual(scores(w), [0, 200, 200]);
     assert(G.phone(w.c, w.ps[0]).sheet.doodles > 0, 'out, but nothing to doodle with');
