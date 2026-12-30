@@ -5,7 +5,7 @@
 //   npm run options -- ABCD                            as it is in that room, with what people chose there
 const fs = require('fs'),
   path = require('path'),
-  { games, options, optionsCheck, say } = require('./games');
+  { censor, games, labels, options, optionsCheck, say } = require('./games');
 const { check } = require('./games/types');
 const words = process.argv.slice(2),
   stop = why => {
@@ -124,6 +124,8 @@ for (const [name, about] of Object.entries(options.ABOUT)) {
   const [first, second] = name.split('.');
   console.log('  ' + name.padEnd(18) + show(world[first][second] ?? null).padEnd(8) + ' ' + about);
 }
+for (const what of [...labels.wrong, ...censor.wrong.map(l => 'censor.txt has a line nobody can read: ' + l)])
+  console.log('\n!! ' + what);
 const wrong = optionsCheck.problems(games);
 console.log(
   wrong.length ? '\n!! games/options.json:\n' + wrong.map(w => '  - ' + w).join('\n') : '\ngames/options.json is fine.'

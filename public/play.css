@@ -781,6 +781,9 @@ html.tvtop:not(.typing) #over {
   background: var(--paper);
   color: var(--page);
 }
+.ghost.on small {
+  color: inherit; /* the soft one can't be read on white */
+}
 .picks {
   display: flex;
   flex-wrap: wrap;

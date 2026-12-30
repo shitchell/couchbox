@@ -9,6 +9,7 @@ const fs = require('fs'),
   { ROOM, RULES } = require('./settings'),
   { countriesOf, langOf, tvLang } = require('./people'),
   { check, draw, only, range, standard } = require('./types'),
+  labels = require('./labels'),
   { matches, parse } = require('./when/expr'),
   { explain } = require('./when/rules');
 const FILE = path.join(__dirname, 'options.json');
@@ -66,6 +67,7 @@ exports.ABOUT = {
   'tv.lang': 'its language',
   'time.hour': 'on the server’s clock, 0 to 23',
   'time.day': 'mon, tue, wed, thu, fri, sat or sun',
+  'questions.ratings': 'which ratings there are questions for, such as ["G", "PG", "PG-13"]',
   'game.id': 'the game that’s on, or null',
 };
 // A choice called "2" is a number here, as nobody can see that it isn't one.
@@ -93,6 +95,7 @@ function look(c, game, room, options) {
       },
     },
     time: { hour: now.getHours(), day: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][now.getDay()] },
+    questions: { ratings: labels.ratings() },
     game: { id: game || (c.g && S.gameId) || null },
   };
   for (const k of Object.keys(assume))
@@ -122,10 +125,13 @@ function fromOld(last, defs) {
 }
 const chosen = (S, scope) =>
   scope === 'room' ? S.settings || {} : own(S.chosen, scope) || fromOld(own(S.prefs, scope), known[scope]);
+// "Kids are playing" was a switch until 2026-12-30, and is a level now.
+const noKids = ({ kids, ...rest } = {}) => (kids === true && !rest.level ? { ...rest, level: 'PG' } : rest);
+exports.noKids = noKids;
 // For a room that was saved before that.
 exports.onlyChosen = settings =>
   Object.fromEntries(
-    Object.entries(settings || {}).filter(([id, v]) => own(known.room, id) && !same(v, standard(known.room[id])))
+    Object.entries(noKids(settings)).filter(([id, v]) => own(known.room, id) && !same(v, standard(known.room[id])))
   );
 // Of a list that has everything at first we keep what was left out, so whatever an update adds is on.
 const isAll = def => def.type === 'many' && standard(def).length === Object.keys(def.values).length,

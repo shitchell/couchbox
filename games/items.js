@@ -19,15 +19,21 @@ const SEEN = 0.001,
 // above SEEN, so one more person having seen an item always counts for more than when they did.
 const weight = (viewers, freshness) => SEEN ** viewers * RECENT ** freshness;
 exports.weight = weight;
+// What may be asked at the level the host picked (the settings' "level"). Unlike everything below this never gives way: with nothing left
+// it fails, and the room ends a game that keeps failing. test/content.js sees to it that plenty is left, in every category, for small children.
+const STANDARD = 'PG-13';
+const highest = c => c.settings.level || STANDARD;
+const allowed = (c, all, key) => {
+  const list = all.filter(x => labels.within(labels.of(key(x)), highest(c)));
+  if (all.length && !list.length) throw Error('Nothing left to ask that’s rated ' + highest(c) + ' or below');
+  return list;
+};
 // The ones that make sense for everybody here (see labels.js). When there are none, the rule about places gives way first and
-// the one about languages after it, so no game ever stalls. The rating never gives way:
-// test/content.js sees to it that plenty is left for children.
-const highest = c => (c.settings.kids ? 'PG' : 'PG-13');
-function fitting(c, all, key) {
+// the one about languages after it, so no game ever stalls.
+function fitting(c, list, key) {
   const knows = people.knows(c),
     speaks = people.speaks(c),
     label = x => labels.of(key(x)),
-    list = all.filter(x => labels.within(label(x), highest(c))),
     spoken = list.filter(x => speaks(label(x))),
     best = spoken.filter(x => knows(label(x)));
   return [best, spoken, list].find(l => l.length) || list;
@@ -81,8 +87,9 @@ const oldest = (c, list, key = same) => {
   return list.reduce((a, b) => (at(b) < at(a) ? b : a));
 };
 exports.oldest = oldest;
-exports.pick = (c, list, key = same) => {
-  const left = fitting(c, unasked(c, list, key), key),
+exports.pick = (c, all, key = same) => {
+  const list = allowed(c, all, key),
+    left = fitting(c, unasked(c, list, key), key),
     x = left.length ? draw(left, weigh(c, left, key)) : oldest(c, fitting(c, list, key), key);
   mark(c, key(x));
   return x;
@@ -90,8 +97,9 @@ exports.pick = (c, list, key = same) => {
 
 // Up to 3 categories to choose from, not the previous one (g.cat) if there's another with something left to ask. One where
 // everybody has seen everything is as unlikely as its best question.
-exports.topics = (c, pool, key) => {
-  const free = fitting(c, unasked(c, pool, key), key),
+exports.topics = (c, whole, key) => {
+  const pool = allowed(c, whole, key),
+    free = fitting(c, unasked(c, pool, key), key),
     best = {},
     out = [];
   weigh(c, free, key).forEach((w, i) => (best[free[i].cat] = Math.max(best[free[i].cat] || 0, w)));
@@ -110,15 +118,17 @@ exports.topics = (c, pool, key) => {
   return out;
 };
 // A question from that category, or from any other if it has nothing left (or is gone, after an update). Use the item's cat.
-exports.fromTopic = (c, pool, cat, key) => {
-  const left = fitting(c, unasked(c, pool, key), key),
+exports.fromTopic = (c, whole, cat, key) => {
+  const pool = allowed(c, whole, key),
+    left = fitting(c, unasked(c, pool, key), key),
     here = left.filter(x => x.cat === cat);
   return exports.pick(c, here.length ? here : left.length ? left : pool, key);
 };
 
 // A question from any of these categories, but not the previous one's (g.cat) if there's another with something left to ask.
-exports.fromTopics = (c, pool, cats, key) => {
-  const these = pool.filter(x => cats.includes(x.cat)),
+exports.fromTopics = (c, whole, cats, key) => {
+  const pool = allowed(c, whole, key),
+    these = pool.filter(x => cats.includes(x.cat)),
     list = these.length ? these : pool; // they're gone, after an update
   return exports.fromTopic(c, list, exports.topics(c, list, key)[0], key);
 };
@@ -137,6 +147,11 @@ exports.rotate = (c, bucket, list, key = same) => {
   return x;
 };
 
+// Is something on the screens that's above the level now? The host has just gone down.
+exports.above = c => {
+  const { showing } = c.games[c.S.gameId];
+  return !!showing && c.here.some(p => showing(c, p).some(t => t && !labels.within(labels.of(t), highest(c))));
+};
 // Write down what everybody can see right now. The room calls this after every tick; games say what's up with showing(c, p).
 exports.remember = c => {
   const { showing } = c.games[c.S.gameId];

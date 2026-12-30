@@ -48,6 +48,7 @@ const START_BANK = 2000,
   FAILING = 5000, // ...this long, from its first failure to its latest
   FINE = 1500, // and this long without any means it's all right again
   REMOVED = 30 * 60000, // that somebody the host removed can't come back
+  GROWN_UP = 6 * 3600000, // with everybody gone, before a level for grown-ups is forgotten
   LONELY = 10 * 60000; // without any people, before the bots go home
 
 const newPlayer = () => {
@@ -634,6 +635,11 @@ module.exports = function createRoom(options) {
     while (named(name.slice(0, 10) + ' ' + n)) n++;
     return name.slice(0, 10) + ' ' + n;
   }
+  // A new name is seen all evening, so a rude one isn't hidden but refused.
+  const rudeName = name =>
+    settings().censor !== 'off' && parts.censor.rude(name, settings().level)
+      ? say('Pick another name for this group')
+      : null;
   const isFull = () => S.players.filter(p => !p.out).length >= COLORS.length;
   // Drops a bot, even in the middle of a game, but rather one that has left. Without bots, whoever has been away the longest. A bot
   // can't push out anybody except a bot that has left.
@@ -652,6 +658,12 @@ module.exports = function createRoom(options) {
     if (first.run) S.botNews = why;
     return true;
   }
+  // A level for grown-ups ends once everybody has been gone for a while: next time it may be children who turn on the TV.
+  function backToAll() {
+    const { level } = S.settings,
+      last = Math.max(...S.players.filter(p => !p.bot).map(p => p.left || Date.now()));
+    if (['R', 'NC-17'].includes(level) && Date.now() - last > GROWN_UP) delete S.settings.level;
+  }
   // Somebody new: {id, token, name, bot, run, by}
   function seat(who) {
     const color = COLORS.find(c => !S.players.some(x => x.color === c)),
@@ -668,6 +680,7 @@ module.exports = function createRoom(options) {
   // m: {name, me: {id, token, ...}, seen} from a phone that has played before, or just {name} from a new one.
   // bot: true makes a new player a bot. Nobody ever changes from one to the other.
   function join(ws, m) {
+    if (!somePhone()) backToAll();
     const me = m.me && isTheirs(m.me) ? m.me : null,
       isRemoved = key => Date.now() < removed.get(key);
     const bot = m.bot === true;
@@ -688,6 +701,7 @@ module.exports = function createRoom(options) {
         p = null;
       }
       if (!p) {
+        if (!me && rudeName(name)) return rudeName(name); // one they've had elsewhere is only hidden
         if (isFull() && !makeRoom(name, bot)) return say('The room is full');
         const { id, token } = me || newPlayer();
         p = seat({ id, token, name, ...(bot && { bot }) });
@@ -720,6 +734,9 @@ module.exports = function createRoom(options) {
       const a = m.a || {},
         g = running();
       if (!g) return;
+      const { censor, level } = settings();
+      if (censor === 'block' && typeof a.text === 'string' && parts.censor.rude(a.text, level))
+        return say('Not with that word. Try it another way');
       if (inGame(p)) return mayFail('action', g.action(ctx(), p, a));
     },
     // Fine while paused too: the clock isn't running. Too late gets its own answer, for the sheet that's open on that phone.
@@ -735,6 +752,7 @@ module.exports = function createRoom(options) {
         other = named(name);
       if (!name) return say('Type your name first');
       if (other && other !== p) return say('Somebody already has that name');
+      if (name !== p.name && rudeName(name)) return rudeName(name);
       if (m.color !== p.color && COLORS.includes(m.color)) {
         if (!colorFree(m.color, p)) return say('Somebody already has that color');
         p.color = p.likes = m.color;
@@ -866,7 +884,12 @@ module.exports = function createRoom(options) {
     return ws.tv ? tvLang({ settings: settings(), host: host() }) : langOf(player(ws.pid));
   };
   // Everything goes through here, so nothing leaves without being put in the reader's language.
-  const send = (ws, o) => tell(ws, JSON.stringify(parts.say.render(langOf(ws), o)));
+  // typed: hides rude words in what people typed (games/censor.js), unless that's off. Bots may see them.
+  const typed = (ws, { censor, level }) =>
+    ws.bot || censor === 'off' ? undefined : text => parts.censor.hide(text, level, censor, langOf(ws));
+  const KEPT = ['me', 'seen', 'played']; // what a phone keeps has to stay as it is
+  const send = (ws, o) =>
+    tell(ws, JSON.stringify(parts.say.render(langOf(ws), o, KEPT.includes(o.t) ? undefined : typed(ws, settings()))));
   const toTvs = o => clients.forEach(ws => ws.tv && send(ws, o));
   const toPlayer = (id, o) => clients.forEach(ws => ws.pid === id && send(ws, o));
 
@@ -940,7 +963,7 @@ module.exports = function createRoom(options) {
         const view = ws.tv ? parts.screens.tv(c, broken) : p && parts.screens.phone(c, p, broken);
         if (!view) return;
         const lang = langOf(ws), // for what's written in the page itself
-          v = parts.say.render(lang, view),
+          v = parts.say.render(lang, view, typed(ws, c.settings)),
           json = JSON.stringify({ ...shared, lang, v });
         if (json === ws.sent) return;
         ws.sent = json;
@@ -962,6 +985,7 @@ module.exports = function createRoom(options) {
   function fillInAll() {
     // Until 2026-12-30 every setting was in there, also the ones nobody had touched. S.chosen came with that change.
     if (!S.chosen) Object.assign(S, { settings: parts.options.onlyChosen(S.settings), chosen: {} });
+    S.settings = parts.options.noKids(S.settings);
     S.players.forEach(fillIn);
   }
   // Call after the hot-reloaded code changes.
@@ -1041,6 +1065,7 @@ module.exports = function createRoom(options) {
             mend();
             if (S.screen === 'game') parts.bets.tick(ctx());
           };
+          if (parts.items.above(ctx())) S.g.deadline = 0; // the level went down: on to the next one
           const few = tooFew();
           if (few) finish(few);
           else if (!S.g.held) step();

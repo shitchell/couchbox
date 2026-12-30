@@ -1,7 +1,7 @@
 // The forms for options, on the screen before a game and in Settings: one for each type (games/types.js), so they look the same in both.
 // The server says what there is, and what to call it. o: {type, label, sub, fixed: it's only there to see, and what that type needs}
 
-// A row of choices, each {v, label, sub: what it does, on}. pick(choice, its button) is called with a tapped one.
+// A row of choices, each {v, label, sub: what it does, on, confirm: ask this first}. pick(choice, its button) is called with a tapped one.
 function choices(o, list, pick) {
   var row = el('div', 'picks' + (o.many ? ' many' : ''));
   row.setAttribute('role', 'group');
@@ -11,7 +11,15 @@ function choices(o, list, pick) {
       'ghost' + (x.on ? ' on' : ''),
       x.label,
       function () {
-        pick(x, b);
+        if (!x.confirm || x.on) return pick(x, b);
+        confirmModal(
+          function () {
+            return x.confirm;
+          },
+          function () {
+            pick(x, b);
+          }
+        );
       },
       x.sub
     );

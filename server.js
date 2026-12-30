@@ -32,10 +32,20 @@ const CONFIG = config.read(
 // ---- live reloading: saving a file in games/ swaps the rules in place; public/ reloads every screen
 const parts = {};
 let real = {}; // the games without the drafts
+// Questions left out because of their label, each once. Drafts bring their own.
+const told = new Set();
+function tellWrong() {
+  for (const what of parts.labels.wrong)
+    if (!told.has(what)) {
+      told.add(what);
+      log('!! questions:', what);
+    }
+}
 // Returns whether a draft came, went or changed.
 function addDrafts() {
   const { games, changed } = drafts.load(parts.kit);
   parts.games = { __proto__: null, ...games, ...real };
+  tellWrong();
   return changed;
 }
 function loadGames() {

@@ -9,8 +9,10 @@ The owner decided what's quoted. The rest is Claude's, with Claude's reasons, an
 ## In short
 
 1. **Every question has a rating**, as films do. Built: `games/labels.js`.
-2. **The host sets the level**, one choice that takes the place of "Kids are playing". Above it nothing is asked, listed or shown. Not built: it comes after the typed settings with `when` rules are merged.
-3. **A censor** for what people type, as the last resort. Not built.
+2. **The host sets the level**, one choice that takes the place of "Kids are playing". Above it nothing is asked. Built: `level` in `games/settings.js`.
+3. **A censor** for what people type, as the last resort. Built: `games/censor.js`.
+
+What differs from the plan below, and what's left, is at the end.
 
 ## 1. Ratings (built)
 
@@ -25,7 +27,7 @@ The owner decided what's quoted. The rest is Claude's, with Claude's reasons, an
 | A rating never gives way | A repeated question is better than the wrong one. Places and languages do give way |
 | Until there's a setting: PG while "Kids are playing" is on, PG-13 otherwise | That's how it was |
 
-## 2. The level (to build)
+## 2. The level (built)
 
 A `choice` among the room's settings, `level`, at the top:
 
@@ -56,7 +58,7 @@ A `choice` among the room's settings, `level`, at the top:
 
 "Office" isn't a level: a joke can be G and still wrong with the boss there. It's a **tag** (`office`, `couples`, `deep`), and tags choose packs and categories, while ratings forbid. Tags wait for the packs.
 
-## 3. The censor (to build)
+## 3. The censor (built)
 
 **Where.** In `say.render`, where everything is made ready for a screen. What Couchbox says is an object there (`$say`, `$from`), and what somebody typed is a plain string: so typed text can be told from ours in one place, and no game has to think of it. Names of games are plain too; they're on no list. Fields that aren't for reading (ids, colors, drawings) are left out by name, as drawings are now.
 
@@ -88,6 +90,22 @@ What's stored stays as typed. So answers are still compared and scored rightly, 
 | A level per player (a teenager's phone shows less) | Large: all see the same TV | | Unlikely | No |
 | A rating for each answer, not each question | Medium | A few questions kept | Unlikely | No: rewrite the question |
 | Judging typed text with a language model | Medium, needs internet and time | What lists miss | Not at a party without internet | No |
+
+## Built differently
+
+| Planned | Built | Reason (Claude's) |
+|---|---|---|
+| R only listed when there are questions for it | Always listed. NC-17 only then | It also lets rude words through, which is what a grown-up evening wants without any pack |
+| The censor's default is off at R and up | One default, stars | Nothing to add: at R the words rated R are allowed anyway. Slurs stay hidden |
+| `ceiling` in config.json | Not built | Without a pack there's nothing above PG-13 to hold back, and a rule in `options.json` can already fix the level. With packs |
+| A button to take an answer off the TV | Not built | Every game shows answers in its own way, so it's bigger than it looked. *Skip ahead* works. A good next step |
+| Categories, packs and games above the level not listed | Categories in Brain Freeze and Mind Reader are never picked when nothing in them is left. The rest comes with packs | There are none yet |
+| History and the rules page | Nothing to hide: neither shows questions | |
+| A label nobody can read stops the server | The question is left out, with a line in the log | The owner's phone takes updates during a party. The tests are strict instead |
+
+**Known gaps.** Place names on Pin Drop's map are plain text, so a "Dick Street" gets stars. A draft game's own texts are too. A name that was fine at another party is only hidden, not refused, or that person couldn't join. Going back to a version from before this forgets that children were playing.
+
+**Undoing it.** The censor: `{ "room": { "censor": { "default": "off", "show": false } } }` in `options.json`. The level: `"level": { "show": false }` leaves it at PG-13, or at another `default`. Neither changes anything that's saved in a game.
 
 ## For him to decide
 

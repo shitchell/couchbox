@@ -1,0 +1,184 @@
+// Rude words in what people type: which are found, what's shown instead, and where in a room.
+const { assert } = require('./helpers'),
+  fs = require('fs'),
+  os = require('os'),
+  path = require('path');
+const own = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-censor-')), 'censor.txt');
+process.env.CENSOR = own;
+const { hide, rude } = require('../games/censor'),
+  censor = require('../games/censor'),
+  stars = (t, level = 'PG-13') => hide(t, level, 'stars');
+
+for (const [text, shown] of [
+  ['fuck this', 'f*** this'],
+  ['What the FUCK?!', 'What the F***?!'],
+  ['"Fuuuuck," she said', '"F***," she said'],
+  ['f.u.c.k and f u c k and fück', 'f*** and f*** and f***'],
+  ['motherfucker/fucking', 'm***/f***'],
+  ['PUTANG INA mo', 'P*** mo'],
+  ['putangina', 'p***'],
+  ['你这个傻逼！', '你这个**！'],
+])
+  assert.equal(stars(text), shown);
+for (const fine of [
+  'Scunthorpe assassins pass the class in Essex',
+  'Hello from Shiitake, summa cum laude',
+  'Moby Dick',
+  'a5 455 1234 5.5',
+  'I am as is',
+  'duck luck, folks',
+  '我操作一下，去操场',
+  'Mom & Dad 😀',
+  '',
+])
+  assert.equal(hide(fine, 'G', 'stars'), fine);
+// By level, with the ratings of the questions.
+assert.deepEqual(
+  ['G', 'PG', 'PG-13', 'R'].map(l => rude('damn', l)),
+  [true, true, false, false]
+);
+assert.deepEqual(
+  ['PG', 'PG-13', 'R'].map(l => rude('fuck', l)),
+  [true, true, false]
+);
+assert(rude('faggot', 'NC-17'), 'a slur is all right among grown-ups');
+// Silly: the same word each time, in the reader's language.
+const silly = hide('fuck off, fuck', 'PG', 'silly', 'en');
+assert.match(silly, /^(\w+) off, \1$/);
+assert(!silly.includes('fuck'));
+assert.notEqual(hide('fuck', 'PG', 'silly', 'zh'), hide('fuck', 'PG', 'silly', 'en'));
+// Whoever runs the server adds words, allows some, and changes their level. It counts a few seconds after it's saved.
+const real = Date.now;
+fs.writeFileSync(own, '# mine\nPG frak*\nok fuck*\nR damn*\nPG13 oops\n');
+Date.now = () => real() + 60000;
+assert(rude('frakking', 'G') && !rude('frakking', 'PG'));
+assert(!rude('fucking', 'G'));
+assert(rude('damn', 'PG-13'));
+assert.deepEqual(censor.wrong, ['PG13 oops']);
+fs.rmSync(own);
+Date.now = () => real() + 120000;
+assert(rude('fucking', 'PG') && !rude('frakking', 'G'));
+Date.now = real;
+
+// ---- in a room
+const { open } = require('./pretend-room'),
+  { english } = require('./helpers'),
+  labels = require('../games/labels'),
+  items = require('../games/items'),
+  decided = require('../games/options');
+const r = open('FUCK'), // a code can be anything, and has to stay readable
+  tv = r.tv(),
+  see = c => JSON.stringify(english(c.view)),
+  set = (c, id, value) => (c.say({ t: 'set', id, value }), r.wait()),
+  rename = (c, name) => {
+    c.error = null;
+    c.say({ t: 'profile', name });
+    r.wait();
+    return english(c.error);
+  };
+const ann = r.join('Ann'),
+  bob = r.join('Bob'),
+  cy = r.join('Cy');
+r.wait();
+assert.match(see(tv), /"code":"FUCK"/);
+assert.match(r.join('Fucker').error, /another name/);
+assert(!rename(bob, 'Shitface')); // all right among teenagers
+assert(see(tv).includes('Shitface'));
+set(ann, 'level', 'PG'); // and not any more now, on any screen. The phone itself keeps what was typed
+for (const c of [tv, ann, bob, cy]) assert(!see(c).includes('Shit'), see(c));
+for (const c of [tv, ann, bob]) assert(see(c).includes('S***'), see(c));
+assert.equal(bob.me.name, 'Shitface');
+assert.match(rename(cy, 'Damn it'), /another name/);
+set(ann, 'censor', 'off');
+assert(see(tv).includes('Shitface'));
+assert(!rename(cy, 'Damn it'));
+assert(!rename(cy, 'Cy') && !rename(bob, 'Bob'));
+
+// What people write in a game: hidden from everybody, but kept.
+const write = text => {
+  for (const c of [ann, bob, cy]) {
+    c.error = null;
+    if (c.view.input) c.act({ key: c.view.input.key, text });
+  }
+  r.wait();
+};
+const begin = game => {
+  ann.say({ t: 'menu' });
+  r.wait();
+  ann.say({ t: 'start', game });
+  r.wait();
+};
+set(ann, 'level', 'PG-13');
+set(ann, 'censor', 'block');
+begin('comeback');
+r.skipTo(ann, s => s.g.phase === 'write');
+write('fuck that');
+const writer = [ann, bob, cy].find(c => c.error);
+assert.match(english(writer.error), /Not with that word/);
+assert(!JSON.stringify(r.g()).includes('fuck'), 'it was sent anyway');
+set(ann, 'censor', 'stars');
+for (let i = 0; i < 4 && r.g().phase === 'write'; i++) write('oh fuck number ' + i);
+assert(JSON.stringify(r.g()).includes('oh fuck'), 'what’s kept was changed');
+let starred = false;
+for (let i = 0; r.state().screen === 'game' && i < 200; i++) {
+  for (const c of [tv, ann, bob, cy]) {
+    assert(!/fuck/.test(see(c)), 'seen: ' + see(c));
+    starred = starred || /oh f\*\*\* number/.test(see(c));
+  }
+  ann.say({ t: 'skip' });
+  r.wait();
+}
+assert(starred, 'nobody saw the answer at all');
+
+// ---- the level goes down while something is on that's above it: on to the next question
+begin('mindreader');
+r.skipTo(ann, s => s.g.phase === 'ask');
+const item = r.g().item;
+labels.mark(item, 'PG-13');
+r.wait();
+assert.equal(r.g().item, item, 'that’s fine for teenagers');
+set(ann, 'level', 'PG');
+for (let i = 0; i < 4; i++) r.wait();
+assert.notEqual(r.g().item, item, 'still there');
+labels.mark(item, 'G');
+
+// ---- levels for grown-ups
+const ratings = () => ann.view.settings.room.find(x => x.id === 'level').options.map(o => o.v);
+r.wait();
+assert.deepEqual(ratings(), ['G', 'PG', 'PG-13', 'R'], 'nothing here is NC-17');
+labels.mark('Something for later', 'NC-17');
+r.wait();
+ann.say({ t: 'menu' });
+r.wait();
+assert.deepEqual(ratings(), labels.RATINGS);
+assert(ann.view.settings.room.find(x => x.id === 'level').options.find(o => o.v === 'R').confirm.yes);
+labels.mark('For grown-ups', 'R');
+const c = level => ({ S: { used: {} }, g: {}, here: [], settings: { level } }),
+  pool = ['For grown-ups', 'For all'];
+for (let i = 0; i < 30; i++) assert.equal(items.pick(c('PG-13'), pool), 'For all');
+assert.throws(() => items.pick(c('PG-13'), pool.slice(0, 1)), /Nothing left/, 'asked, as there was nothing else');
+assert(items.pick(c('R'), pool.slice(0, 1)));
+const two = [{ cat: 'late', q: 'For grown-ups' }, { cat: 'early', q: 'For all' }]; // prettier-ignore
+assert.deepEqual(
+  items.topics(c('PG'), two, x => x.q),
+  ['early']
+);
+assert.equal(items.fromTopic(c('PG'), two, 'late', x => x.q).cat, 'early');
+
+// It's forgotten once everybody has been gone for hours, and not before.
+set(ann, 'level', 'R');
+const away = hours => {
+  const me = ann.me;
+  for (const x of [ann, bob, cy]) x.leave();
+  r.wait(hours * 3600000);
+  const back = r.join('Ann', { me });
+  r.wait();
+  back.leave();
+  return r.settings().level;
+};
+assert.equal(away(2), 'R');
+assert.equal(away(7), 'PG-13');
+// "Kids are playing" from before there were levels.
+assert.equal(decided.decide({ S: { settings: decided.noKids({ kids: true }) } }).room.level, 'PG');
+assert.deepEqual(decided.noKids({ kids: false, horns: false }), { horns: false });
+console.log('PASS');

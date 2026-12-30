@@ -238,7 +238,7 @@ assert.equal(
   });
   assert.deepEqual([x.setting('bets').on, x.setting('bets').fixed, x.setting('horns').on], [true, true, false]);
   assert.equal(x.setting('shake'), undefined, 'no horns, so no shaking either');
-  x.ann.say({ t: 'set', id: 'kids', value: true });
+  x.ann.say({ t: 'set', id: 'level', value: 'PG' });
   assert.deepEqual(
     [x.setting('bets').on, x.setting('bets').sub, x.setting('horns').on],
     [false, 'Off while kids are playing', true]
@@ -318,8 +318,8 @@ for (const [file, ...said] of [
     'rule 1, when: there’s no players.cuont, so that’s always null',
   ],
   [
-    { rules: [{ when: 'kids', set: { 'room.bets': false } }] },
-    'there’s no kids, so that’s always null. Did you mean room.kids?',
+    { rules: [{ when: 'horns', set: { 'room.bets': false } }] },
+    'there’s no horns, so that’s always null. Did you mean room.horns?',
   ],
   [{ rules: [{ when: 'coffee', set: { 'brew.spill': 3 } }] }, 'Did you mean options.coffee?'],
   [{ rules: [{ when: 'options.speed', set: { 'brew.spill': 3 } }] }, 'there’s no options.speed in brew'],
@@ -411,7 +411,7 @@ assert(!logs.some(l => l.includes('!!')), logs.join('\n'));
     assert(!/\npin/.test(list('snake')));
     assert.match(list('snake', 'players.count=7'), /\[fast\].*<- set by rule 1: players\.count > 6/);
     assert.match(list('snake', 'options.edges=walls'), /\[walls\].*<- as if chosen by hand/);
-    assert.match(list('room', 'room.kids=true'), /bets +switch +shown +on +\[off\].*room\.kids/);
+    assert.match(list('room', 'room.level=PG'), /bets +switch +shown +on +\[off\].*room\.level/);
     fs.mkdirSync(rooms);
     fs.writeFileSync(
       path.join(rooms, 'BCDF.json'),

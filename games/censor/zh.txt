@@ -1,0 +1,22 @@
+# As in en.txt. Without spaces between words, each of these is looked for anywhere
+PG-13 混蛋
+PG-13 王八蛋
+PG-13 滚蛋
+PG-13 贱人
+PG-13 去死
+PG-13 卧槽
+PG-13 牛逼
+PG-13 装逼
+R 他妈的
+R 操你
+R 我操
+R 草泥马
+R 傻逼
+R 傻屄
+R 鸡巴
+R 婊子
+R 肏
+ok 我操作
+ok 我操场
+ok 我操心
+ok 去死海

@@ -2,6 +2,7 @@ node_modules/
 state.json*
 rooms/
 geo-cache/
+censor.txt
 history.jsonl
 
 # Draft games stay on this machine: see docs/NEW-GAME.md

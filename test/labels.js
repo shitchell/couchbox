@@ -32,6 +32,13 @@ for (const bad of [
   'PG-13 US',
   'only R',
   'PG; R',
-])
-  assert.throws(() => labels.lines('x [' + bad + ']'), /Not a label/, bad);
+]) {
+  const [text] = labels.lines(bad + '? [' + bad + ']');
+  assert.equal(text, bad + '?', 'the label stayed in the text');
+  assert(!labels.within(labels.of(text), 'NC-17'), 'still asked: ' + bad);
+  assert(
+    labels.wrong.at(-1).includes('[' + bad + ']') && labels.wrong.at(-1).includes(text),
+    'nobody hears about ' + bad
+  );
+}
 console.log('PASS');

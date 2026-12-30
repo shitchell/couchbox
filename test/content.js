@@ -118,6 +118,7 @@ const LIMITS = {
 assert.deepEqual(Object.keys(LIMITS).sort(), Object.keys(POOLS).sort(), 'every pool needs its limits here');
 const local = (where, country) => !where.length || where.includes(country),
   spoken = ({ only, not }, lang) => (!only.length || only.includes(lang)) && !not.includes(lang);
+assert.deepEqual(labels.wrong, [], 'labels nobody can read');
 for (const [name, { long, button = 0, all }] of Object.entries(LIMITS)) {
   const { file: pool, key, texts: whole } = POOLS[name],
     texts = x => (all ? whole(x) : whole(x).slice(0, 1)), // what may be asked, none of it twice
@@ -186,13 +187,17 @@ for (const [name, { long, button = 0, all }] of Object.entries(LIMITS)) {
   // The rating never gives way (fitting() in games/items.js), so it may only ever take a few from children. And nothing above PG-13
   // belongs in this repository.
   const total = {},
-    left = {};
+    left = {}, // for children
+    tiny = {}; // for small ones
   for (const x of items) {
     const cat = x.cat || 'all';
     total[cat] = (total[cat] || 0) + 1;
     left[cat] = (left[cat] || 0) + labels.within(labels.of(key(x)), 'PG');
+    tiny[cat] = (tiny[cat] || 0) + labels.within(labels.of(key(x)), 'G');
   }
   for (const x of items) assert(labels.within(labels.of(key(x)), 'PG-13'), pool + ' has one for adults: ' + key(x));
+  for (const cat in total)
+    assert(tiny[cat] >= total[cat] * 0.85, pool + ' has only ' + tiny[cat] + ' for small children in ' + cat);
   for (const cat in total)
     assert(left[cat] >= total[cat] * 0.9, pool + ' has only ' + left[cat] + ' for kids in ' + cat);
   for (const cat in us) {

@@ -53,6 +53,22 @@ browserTest(async ({ phone, bot, state }) => {
   assert.deepEqual(state().settings, { horns: false });
   await phone.tap('text=Close');
 
+  // Who's playing: grown-ups are asked twice, and nothing is sent before that.
+  const level = v => phone.locator('.choice:has-text("Who’s playing?") button:has-text("' + v + '")');
+  await menu(phone, 'Settings');
+  await level('Children from about 8').tap();
+  await until(() => state().settings.level === 'PG', 'the level');
+  await phone.waitForSelector('.switch:disabled:has-text("Side bets")');
+  await shot(phone, 'level-ui');
+  await level('Only grown-ups').tap();
+  await phone.waitForSelector('text=Only grown-ups here?');
+  await phone.tap('text=Cancel');
+  assert.equal(state().settings.level, 'PG');
+  await menu(phone, 'Settings');
+  await level('Only grown-ups').tap();
+  await phone.tap('text=Yes, only grown-ups');
+  await until(() => state().settings.level === 'R', 'the level for grown-ups');
+
   // What a rule has fixed: there to see, greyed out, and no tap does anything. And a list that needs at least one.
   const found = await phone.evaluate(() => {
     const sent = [],

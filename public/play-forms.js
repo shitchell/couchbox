@@ -399,7 +399,7 @@ function openProfile() {
   var chosen = me.icon,
     color = me.color,
     name = el('input');
-  name.value = me.name;
+  name.value = (keep.me() || me).name; // as typed: on the screen it may be hidden in part
   name.maxLength = 12;
   name.autocomplete = 'off';
   // What's chosen so far is kept above, because this is drawn again when the language changes.

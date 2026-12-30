@@ -81,6 +81,18 @@ run(async cleanup => {
   const before = loaded();
   write('games/lang/xx/yy/new.js', 'module.exports = { a: 1 };');
   await until(() => loaded() > before, 'a change in the new folder', 5000);
+  // A question with a label nobody can read is left out, and the rest of it loads.
+  const asks = fs.readFileSync(path.join(dir, 'games/oddone-questions.js'), 'utf8'),
+    odd = asks.replace(/\[PG-13\]/, '[not kids]'),
+    then = loaded();
+  assert.notEqual(odd, asks);
+  write('games/oddone-questions.js', odd);
+  await until(() => loaded() > then, 'the questions', 5000);
+  await until(
+    () => /!! questions: Not a label: \[not kids\].*left out: How old/.test(log),
+    'a line about it\n' + log,
+    5000
+  );
   // A new language works at once, also for somebody who isn't in a room yet.
   let refused;
   const eve = connect({ url: 'http://127.0.0.1:' + port, visit: true, on: { error: text => (refused = text) } });

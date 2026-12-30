@@ -50,25 +50,33 @@ const isText = v =>
 const PRETEND = process.env.PRETEND === '1',
   bracket = s => '⟦' + s + '⟧';
 const plain = text => text.replace(/##.*$/, '');
-const fill = (lang, text, values = {}) =>
-  text.replace(/\{(\w+)\}/g, (all, k) => (Object.hasOwn(values, k) ? render(lang, values[k]) : all));
+// Fields nobody reads: ids, colors, addresses, what a button sends back. The room's code could be anything.
+const UNREAD = new Set(
+  't id uid icon color colors key code url qr lang v set photo open token kind svg shape sound field do type game gameId send'.split(
+    ' '
+  )
+);
+const fill = (lang, text, values = {}, typed) =>
+  text.replace(/\{(\w+)\}/g, (all, k) => (Object.hasOwn(values, k) ? render(lang, values[k], typed) : all));
 function fromPool(lang, { $from: from, item, text }) {
   const { items, texts } = POOLS[from],
     theirs = lang !== 'en' && own(words[lang].pools[from], item),
     x = items.get(item);
   return (theirs && x && texts(theirs)[texts(x).indexOf(text)]) || text;
 }
-// v: anything made of plain objects, with texts anywhere inside it.
-function render(lang, v) {
-  if (Array.isArray(v)) return v.map(x => render(lang, x));
+// v: anything made of plain objects, with texts anywhere inside it. typed(text): what to show for a plain string, which is what somebody
+// typed (or the name of a game): ours are all objects.
+function render(lang, v, typed) {
+  if (typeof v === 'string') return typed ? typed(v) : v;
+  if (Array.isArray(v)) return v.map(x => render(lang, x, typed));
   if (!v || typeof v !== 'object') return v;
   if (Object.hasOwn(v, '$join'))
     return v.$join
-      .map(x => render(lang, x))
+      .map(x => render(lang, x, typed))
       .filter(Boolean)
       .join(v.between);
-  if (Object.hasOwn(v, '$in')) return render(v.$in, v.text);
-  if (Object.hasOwn(v, '$upper')) return String(render(lang, v.$upper)).toUpperCase();
+  if (Object.hasOwn(v, '$in')) return render(v.$in, v.text, typed);
+  if (Object.hasOwn(v, '$upper')) return String(render(lang, v.$upper, typed)).toUpperCase();
   if (typeof v.$say === 'string' || typeof v.$from === 'string') {
     const pretend = PRETEND && lang !== 'en',
       text = v.$from
@@ -76,10 +84,13 @@ function render(lang, v) {
           ? v.text
           : fromPool(lang, v)
         : (lang !== 'en' && !pretend && own(words[lang].ui, v.$say)) || plain(v.$say);
-    return pretend ? bracket(fill(lang, text, v.with)) : fill(lang, text, v.with);
+    return pretend ? bracket(fill(lang, text, v.with, typed)) : fill(lang, text, v.with, typed);
   }
   const out = {};
-  for (const k in v) out[k] = k === 'drawing' || k === 'ink' ? v[k] : render(lang, v[k]); // drawings are thousands of numbers
+  for (const k in v)
+    if (k === 'drawing' || k === 'ink')
+      out[k] = v[k]; // thousands of numbers
+    else out[k] = render(lang, v[k], UNREAD.has(k) ? undefined : typed);
   return out;
 }
 

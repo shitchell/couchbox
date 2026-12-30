@@ -1,4 +1,4 @@
-// "Kids are playing": some questions never come up, bets, sabotage and shaking are off, and turning it off puts everything back.
+// The host says that children are playing: some questions never come up, bets, sabotage and shaking are off, and turning it off puts everything back.
 const { assert, english } = require('./helpers'),
   createRoom = require('../room'),
   fs = require('fs'),
@@ -12,14 +12,14 @@ const parts = require('../games'),
   { itemId } = require('../seen');
 
 // ---- the settings themselves
-const saved = { kids: true, roundBets: false },
+const saved = { level: 'PG', roundBets: false },
   before = JSON.stringify(saved),
   now = decide({ S: { settings: saved } }).room;
 for (const id of ['bets', 'roundBets', 'sabotage', 'shake']) assert.equal(now[id], false, id + ' is still on');
 for (const id of ['horns', 'powerups', 'wagers', 'secretBets']) assert.equal(now[id], true, id + ' went off too');
 assert.equal(JSON.stringify(saved), before, 'the host’s own choices were changed');
-assert.equal(decide({ S: { settings: { ...saved, kids: false } } }).room.bets, true);
-assert.equal(settings.defaults(settings.ROOM).kids, false);
+assert.equal(decide({ S: { settings: { ...saved, level: 'PG-13' } } }).room.bets, true);
+assert.equal(settings.defaults(settings.ROOM).level, 'PG-13');
 
 // ---- questions: every pool, asked until long after it has run out
 const POOLS = {
@@ -32,7 +32,13 @@ const POOLS = {
 };
 const isFor = text => labels.within(labels.of(text), 'PG'),
   player = { id: 'a', prefs: { lang: 'tl', from: ['PH'] } };
-const context = kids => ({ S: { used: {} }, g: {}, here: [player], settings: { kids, places: 'mix' }, host: player });
+const context = kids => ({
+  S: { used: {} },
+  g: {},
+  here: [player],
+  settings: { level: kids ? 'PG' : 'PG-13', places: 'mix' },
+  host: player,
+});
 let hidden = 0;
 for (const [file, key] of Object.entries(POOLS)) {
   const pool = require('../games/' + file),
@@ -108,7 +114,7 @@ assert(kid.view.bet, 'no bets to begin with');
 const bank = () => state().players.map(p => p.bank);
 say(kid, { t: 'bet', id: kid.view.bet.id, who: kid.view.bet.who[0].id, amt: 100 });
 assert(state().S !== null && Object.keys(state().bet.placed).length === 1);
-set('kids', true);
+set('level', 'PG');
 assert.equal(kid.view.bet, null, 'can still bet');
 assert.equal(state().bet, null);
 assert.deepEqual([shown('bets').on, shown('bets').fixed, shown('horns').fixed], [false, true, undefined]);
@@ -132,7 +138,7 @@ const honks = () => {
   return Math.max(...tv.got.filter(m => m.t === 'horn').map(m => m.n));
 };
 assert.equal(honks(), 4, 'the TV shakes');
-set('kids', false);
+set('level', 'PG-13');
 assert.deepEqual(
   [shown('bets').on, shown('sabotage').on, shown('shake').on, shown('roundBets').on],
   [true, true, true, true]

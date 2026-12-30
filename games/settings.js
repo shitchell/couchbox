@@ -5,13 +5,40 @@
 const say = require('./say'),
   { check, draw, only, standard } = require('./types'),
   { COUNTRIES } = require('./people');
+const GROWN_UPS = {
+  title: say('Only grown-ups here?'),
+  note: say(
+    'Questions and words may not be for children. It goes back by itself when everybody has been gone for a while.'
+  ),
+  yes: say('Yes, only grown-ups'),
+};
 exports.ROOM = [
   {
-    id: 'kids',
-    type: 'switch',
-    label: say('Kids are playing'),
-    sub: say('No betting or mean tricks, and only questions that suit them'),
-    default: false,
+    // How grown-up it may get, by the ratings in labels.js: what's asked (items.js) and which typed words are hidden (censor.js)
+    id: 'level',
+    type: 'choice',
+    label: say('Who’s playing?'),
+    sub: say('Decides which questions come up, and which words are hidden'),
+    values: {
+      G: { label: say('Small children too'), sub: say('No betting or mean tricks') },
+      PG: { label: say('Children from about 8'), sub: say('No betting or mean tricks') },
+      'PG-13': { label: say('Teenagers and up') },
+      R: { label: say('Only grown-ups'), sub: say('Rude words are fine'), confirm: GROWN_UPS },
+      'NC-17': { label: say('Grown-ups, no limits'), when: '"NC-17" in questions.ratings', confirm: GROWN_UPS },
+    },
+    default: 'PG-13',
+  },
+  {
+    id: 'censor',
+    type: 'choice',
+    label: say('Rude words people type'),
+    sub: say('Those that don’t suit who’s playing'),
+    values: {
+      stars: say('Stars: f***'),
+      silly: say('Silly words: banana'),
+      block: say('Don’t let them send it'),
+      off: say('Leave them'),
+    },
   },
   {
     id: 'botSkill',
@@ -77,12 +104,12 @@ exports.MINE = [
     values: { auto: say('Automatic'), imperial: say('Miles'), metric: say('Kilometers') },
   },
 ];
-// "Kids are playing" switches these off for as long as it's on. The host's own choices stay saved below that, and are back afterwards. It's
+// These are off while children are playing. The host's own choices stay saved below that, and are back afterwards. It's
 // a rule like the ones in options.json, but it comes after those, so that none of them can switch betting on again by accident.
 const NOT_FOR_KIDS = ['sabotage', 'bets', 'roundBets', 'shake'];
 exports.RULES = [
   {
-    when: 'room.kids',
+    when: 'room.level in ["G", "PG"]',
     set: Object.fromEntries(NOT_FOR_KIDS.map(id => ['room.' + id, false])),
     why: say('Off while kids are playing'),
   },
