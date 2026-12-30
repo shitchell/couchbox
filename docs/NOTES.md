@@ -283,7 +283,14 @@ Return these from `phone(c, player)`; each is drawn by the matching form in `pub
 | `silly` | A small child's big button. `screens.js` adds it by itself |
 | `poker` | Your cards and the table's. With `turn` or `draw` also poker's buttons; with `stake`, only a slider for a bet; `open` for cards that aren't secret |
 
-A new control needs its form in `draw()` in `public/play.js`, a size that fits (see The phone's page, and add it to `test/bar-fits.js`), and a place in `todoOf` in `public/play-bets.js`, so the bet sheet gets out of its way. Any change to what a phone gets redraws its main
+**A new control** is two things. `test/content.js` fails when one of them is missing:
+
+1. **Its form with its row**, in a `public/play-*.js`: `CONTROLS.shake = { form: shakeForm };`, with `form(m, value, v)` putting it on the page. The page and the bet sheet go by that. `asks: function (v) { ... }` if it's only sometimes something to do, or `asks: never`. It's drawn below the ones in `ORDER` in `play.js`, unless you add it there. One without a row is left out, not an error.
+2. **Its answer** in `bots/random.js`: in `THUMBS` if it's used all the time, such as a joystick, or else in `ANSWERS`. Every test that plays, and bots in a game without a brain, get it from there.
+
+By hand: a size that fits (see The phone's page) with its worst case in `test/bar-fits.js`, and what may not interrupt it in `test/redraw.js`; in `test/ui.js` what a finger does with it; its line in the table above; and `FINE` in `play-lock.js` if it sends a new kind of message.
+
+Any change to what a phone gets redraws its main
 area, except the fields in `APART` in `play.js`, which are shown elsewhere. So don't send something that changes all the time (a clock, a count) next to a joystick or a drawing: `test/redraw.js` plays every
 game and fails if a control is drawn again while it's still the same.
 
@@ -359,7 +366,7 @@ seats are cleared as soon as no game is on. A person who joins a full room gets 
 | `bots/keeper.js`, `bots/crew.js` | The host's bots: the server's side, and the program that plays them |
 | `games/bots.js` | What the host sees about bots |
 | `bots/claude.js` | Asking Claude through the installed `claude` program: opt-in, no tools, with a limit, and the ordinary brain takes over if it's late |
-| `bots/client.js`, `bots/random.js` | The socket, and pressing things at random; `test/sim.js` uses both |
+| `bots/client.js`, `bots/random.js` | The socket, and pressing things at random: the only place that knows how to answer each control. `test/sim.js` uses both |
 
 The command line's wait until a person is in the room, and leave alone a game that several people started without them (`--jump-in` overrides). The server only lets a bot into a game that counts if it's from its own network or the host's. Run them on the server's
 own machine: Pin Drop's bots look targets up in its map cache, and guess near the middle without it.
