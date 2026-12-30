@@ -56,7 +56,7 @@ browserTest(
     await phone.evaluate(
       source => {
         const module = {};
-        new Function('module', source)(module);
+        new Function('module', 'require', source)(module, () => ({ games: {} })); // it needs nothing of a pack's game
         const mom = { name: 'Mom', send: m => net.send(m) };
         const real = draw;
         window.draw = v => {
