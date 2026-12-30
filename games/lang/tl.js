@@ -868,7 +868,7 @@ module.exports = {
   'Whole map on phones': 'Buong mapa sa phone',
   'Otherwise it’s only on the TV': 'Kung hindi, nasa TV lang',
   Ristretto: 'Ristretto',
-  'To Go': 'To Go',
+  Regular: 'Regular',
   Macchiato: 'Macchiato',
   'In from the edges': 'Mula sa gilid papasok',
   'The dry part moves': 'Lumilipat ang tuyo',

@@ -31,7 +31,7 @@ adjustable how long until the coffee starts spilling?" The numbers and the rest 
 
 - **Less of it:** Normal is 0.4 of what came before, A little half of that, A lot about what it was. Round stains take the square root, so it's the same amount of coffee in each flavor.
 - **Macchiato** put each new spill at an edge or in a corner. Now it's anywhere on free paper.
-- **Ristretto** gets a splash in the middle about every third time, only where everybody can get out. **To Go** stays as it was: its dry part moves by itself.
+- **Ristretto** gets a splash in the middle about every third time, only where everybody can get out. **Regular** (called To Go until that evening; its key is still `wander`) stays as it was: its dry part moves by itself.
 - **A fair chance:** everybody has a turn between the announcement and the coffee. So nothing is announced where an army needs more than 4 of its 5 dashes to get out, or, the first four times, on a piece that's boxed in.
   Not for good, or two of those behind walls would wait for each other forever.
 - **The dry part stays in one piece** where that's possible. Without that, spills all over left bots on islands, and in a third of the battles of four the last of the coffee decided.

@@ -468,7 +468,7 @@ function inCoffee(g, m) {
   assert(first.filter(([, s]) => s[1] < W / 4).length > 60 && first.filter(([, s]) => s[2] < H / 4).length > 60, 'only in the middle'); // prettier-ignore
   const right = k => paper.middle(k)[0] > W / 2;
   for (let i = 0; i < 50; i++) assert(coffee.next('spills', [], 0, 0.4, right)[0][1][1] > W / 2 - paper.CELL);
-  // Coming in from the edges, it splashes into the middle now and then, away from the new edges, but not the first time. To Go never does.
+  // Coming in from the edges, it splashes into the middle now and then, away from the new edges, but not the first time. Regular never does.
   const edges = [box(40)];
   let splashes = 0;
   for (let i = 0; i < 300; i++) {
@@ -496,7 +496,7 @@ function inCoffee(g, m) {
     });
     assert(little * 1.5 < normal && normal * 1.5 < lots && normal < 0.45, [flavor, little, normal, lots].join(' '));
   }
-  // To Go doesn't stay in the middle.
+  // Regular doesn't stay in the middle.
   const middles = Array.from({ length: 40 }, () => {
     let s = null;
     for (let n = 0; n < 4; n++) [[, s]] = coffee.next('wander', s ? [s] : [], n, 1, () => true);
@@ -863,6 +863,9 @@ function inCoffee(g, m) {
   assert.equal(g.opt.every, 3);
   assert.deepEqual([g.opt.drain, g.opt.dries], [19, 3]);
   assert.deepEqual([g.opt.first, g.opt.amount], [0, 'normal']);
+  // The standard one comes first in the list, though another one is on. Its key is from when it was called To Go.
+  const flavors = english(G.phone(c, ann)).picks.find(x => x.key === 'flavor').options;
+  assert.deepEqual([flavors[0].v, flavors[0].label, flavors.find(x => x.on).v], ['wander', 'Regular', 'spills']);
   assert.deepEqual(keys().filter(k => ['first', 'every', 'amount'].includes(k)), ['first', 'every', 'amount']); // prettier-ignore
   G.action(c, ann, { set: 'coffee', v: false });
   assert.deepEqual([g.opt.first, g.opt.every, g.opt.amount, g.opt.flavor], [null, null, null, null]);
