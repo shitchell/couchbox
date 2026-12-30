@@ -23,6 +23,8 @@ function battleSheet(sizes, scale, on) {
     soaking: null, // the coffee that's spreading right now: {steps: [[before, after]], part: 0 to 1}
     wet: null, // all of that as a picture of its own: {cv, key: what's on it}
     given: {}, // whose lines have been here already, as they were drawn
+    strokes: {}, // whose dash we've seen being drawn: its points, until we hear what came of it
+    easing: [], // those on their way from how they were drawn to how they fit: {from, to: points, part: 0 to 1, color}
   };
 }
 // What the server says the sheet is now. New items draw themselves, unless this is the first we see of it.
@@ -38,6 +40,7 @@ function battleNews(S, v) {
     S.shot = S.crossOut = null;
     S.stains = [];
     S.drops = [];
+    S.easing = [];
     S.reached = {};
     S.soaking = null;
   }
@@ -113,26 +116,45 @@ function battleItem(S, t) {
       S.crossOut = [t[3], t[4]];
     });
   if (kind === 'd') {
-    var dx = t[5] - t[3],
-      dy = t[6] - t[4],
-      l = Math.sqrt(dx * dx + dy * dy) || 1,
-      gap = Math.min(11, l / 4);
+    // One that was flicked has two points, and doesn't go quite from piece to piece: there's a gap between dashes. One that was drawn by
+    // hand looks as the finger made it.
+    var way = t.slice(3),
+      byHand = way.length > 4,
+      route = null, // of the piece, from where it stands
+      l = wayLong(way) || 1,
+      gap = Math.min(11, l / 4) / l,
+      seen = byHand ? way : wayPart(way, gap, 1 - gap),
+      drawn = S.strokes[t[1]];
+    delete S.strokes[t[1]];
     inkWait(B, 0, null, function () {
       S.shot = null;
       S.on('dash', t[3], t[4]);
     });
-    inkLine(B, [t[3] + (dx / l) * gap, t[4] + (dy / l) * gap, t[5] - (dx / l) * gap, t[6] - (dy / l) * gap], {
-      color: color,
-      width: 5.5,
-      speed: 420,
-    });
+    // Somebody has just drawn it by hand, on this screen too: their own line becomes this one.
+    if (drawn && drawn.length > 3) {
+      drawn = { from: drawn, to: seen, part: 0, color: color };
+      S.easing.push(drawn);
+      inkWait(
+        B,
+        0.18,
+        function (part) {
+          drawn.part = part;
+        },
+        function () {
+          S.easing.splice(S.easing.indexOf(drawn), 1);
+        }
+      );
+    }
+    inkLine(B, seen, { color: color, width: 5.5, smooth: byHand, steady: byHand ? 1 : 0, speed: drawn ? 0 : 420 });
     // The piece hops after the pen.
     inkWait(
       B,
       0.13,
       function (part) {
-        man().x = t[3] + dx * part;
-        man().y = t[4] + dy * part - Math.sin(part * 3.14) * 9;
+        route = route || [man().x, man().y].concat(byHand ? way : way.slice(2));
+        var at = wayAt(route, part);
+        man().x = at[0];
+        man().y = at[1] - Math.sin(part * 3.14) * 9;
       },
       function () {
         if (S.crossOut) cross(S.crossOut[0], S.crossOut[1], color, true);
@@ -242,6 +264,47 @@ function battleItem(S, t) {
     });
     first(curls);
   }
+}
+// ---- lines as lists of points: how long, where this part of the way along (0 to 1), and what's between two of those
+function wayLong(p) {
+  var l = 0,
+    i;
+  for (i = 2; i < p.length; i += 2)
+    l += Math.sqrt((p[i] - p[i - 2]) * (p[i] - p[i - 2]) + (p[i + 1] - p[i - 1]) * (p[i + 1] - p[i - 1]));
+  return l;
+}
+function wayAt(p, part) {
+  var left = part * wayLong(p),
+    i,
+    l;
+  for (i = 2; i < p.length; i += 2) {
+    l = wayLong(p.slice(i - 2, i + 2));
+    if (l && l >= left)
+      return [p[i - 2] + ((p[i] - p[i - 2]) * left) / l, p[i - 1] + ((p[i + 1] - p[i - 1]) * left) / l];
+    left -= l;
+  }
+  return p.slice(-2);
+}
+function wayPart(p, from, to) {
+  var n = p.length > 4 ? 12 : 1,
+    out = [],
+    i;
+  for (i = 0; i <= n; i++) out = out.concat(wayAt(p, from + ((to - from) * i) / n));
+  return out;
+}
+// Halfway from one line to another. It starts quickly and lands softly.
+function wayBetween(a, b, part) {
+  var out = [],
+    s = 1 - (1 - part) * (1 - part),
+    i,
+    p,
+    q;
+  for (i = 0; i <= 32; i++) {
+    p = wayAt(a, i / 32);
+    q = wayAt(b, i / 32);
+    out.push(p[0] + (q[0] - p[0]) * s, p[1] + (q[1] - p[1]) * s);
+  }
+  return out;
 }
 // A color as a pencil would give it.
 function paler(color) {
@@ -622,6 +685,15 @@ function paintNextCoffee(x, S, next) {
 // Everything that isn't finished ink, over the sheet. x is in the sheet's units. o: {me: my place in who, lit: whose pieces are
 // highlighted}. The coffee goes below it: paintCoffee.
 function paintOver(x, S, o) {
+  S.easing.forEach(function (e) {
+    inkPart(
+      x,
+      inkPath(wayBetween(e.from, e.to, e.part), { smooth: true, steady: 1 }),
+      { color: e.color, width: 5.5 },
+      0,
+      1e9
+    );
+  });
   S.men.forEach(function (m) {
     if (m && m.s < 2) paintMan(x, S, m, { mine: o.me === m.w, lit: o.lit === m.w });
   });

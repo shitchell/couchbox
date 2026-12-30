@@ -318,9 +318,16 @@ game and fails if a control is drawn again while it's still the same.
   their turn. Send only those two and let the server decide what comes of it. `HANDS` in `test/battle-bench.js` are thumbs that flick like people do, for tuning.
 - `public/ink.js`: a sheet of paper on which lines draw themselves, wobbly, one after another, with the scratch of the pen. Finished ink is never drawn again.
 - `games/paper.js`: what lines on a sheet enclose (small gaps are closed), how much room there is anywhere, strokes that fill something in, and following a line until something is in its way.
+- `games/dash.js`: a short line somebody drew with a finger, made to fit: where it has to start, no longer than it may be, around what's in its way, and otherwise as they drew it. It also says how far that is
+  from what they drew, in one number, and can suggest a line when it's too far.
 
 Paper Army's `g.ink` is a list of everything that was ever drawn, and screens draw what they don't have yet. So a TV that joins or reloads needs nothing special. Keep it that way: only add to the end, or raise `g.e`
 to have screens start over. `node test/battle-bench.js` shows how often people hit at which distance, whether going first helps, and how long battles are.
+
+**Moving: Flick or Draw** (`moving` in `battle.js`; [the design](plans/2026-12-30-draw-move-design.md)): with Draw, each dash is drawn by hand. The phone sends the finger's line as it is (`{draw: {m, p}}`), the server fits it (what fits stays exactly as drawn), and
+every screen that saw it being drawn lets it glide into what came of it (`S.easing` in `battle-sheet.js`). So a `d` in `g.ink` can have more than two points: it begins somewhere on the piece and ends where that goes, its last two numbers. A line that would
+have to change by more than `battle.differs` percent (35) isn't made and costs nothing; after `battle.tries` (3) of those in a row the phone shows a dash they may have meant. Both are in `games/options.json`, not on the host's phone.
+Bots go on flicking. `node test/dash.js 3000` shows for many kinds of strokes how often they're made and how much they change: look at that when you change something in `dash.js`.
 
 **Coffee and health** (`drown`, `settle` and `g.flow` in `battle.js`; [the design](plans/2026-12-30-coffee-design.md)): a piece in coffee loses 19% of its health per second, whoever's turn it is, so it lasts a bit more than 5 seconds, and gets 3% back per second when it's dry.
 `battle.drain` and `battle.dries` in `games/options.json` change that. The clock runs during turns, and from the moment people see a new spill get to a piece (`arrives` in `coffee.js`): a shot that flies, a pause or a sleeping room cost nothing. Screens get `health` in the sheet, since when and how fast, and
