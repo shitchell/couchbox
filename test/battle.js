@@ -244,6 +244,37 @@ for (const [first, then] of [
   w.act({ [then]: { m: 0, a: 2, v: 1 } });
   assert.equal(w.g.ink.length, length, 'both in the very first turn');
 }
+// ---- whoever seems to be asleep gets less time, and nobody else; one touch gives it back
+{
+  const w = stage([[[300, 450]], [[1200, 450]]]), // prettier-ignore
+    { g, c } = w,
+    secs = () => (g.deadline - c.now) / 1000,
+    next = id => {
+      while (g.phase !== 'turn' || g.t.id !== id) {
+        if (g.phase === 'turn') w.act({ done: 1 }, w.ps.indexOf(c.byId(g.t.id)));
+        w.wait();
+      }
+    },
+    sleep = () => {
+      const { n } = g;
+      while (g.n === n) w.wait();
+    };
+  sleep();
+  next('p1');
+  assert.equal(secs(), 20, 'hurried because of somebody else');
+  next('p0');
+  assert.equal(secs(), 10);
+  sleep();
+  next('p0');
+  assert.equal(secs(), 6);
+  G.input(c, w.ps[1], { hi: 1 });
+  assert.equal(secs(), 6, 'somebody else’s touch');
+  for (let i = 0; i < 2; i++) G.input(c, w.ps[0], { hi: 1 });
+  assert.equal(secs(), 20);
+  sleep();
+  next('p0');
+  assert.equal(secs(), 10, 'that was the first again');
+}
 // ---- nobody does anything: the coffee ends it
 for (const n of [2, 5]) {
   const w = world(n, { pieces: '5' });

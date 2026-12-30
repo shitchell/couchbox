@@ -34,6 +34,8 @@ function paperForm(m, z, first) {
     sentLines = 0,
     painting = false,
     was = 0,
+    learned = store('flicked') === '1', // whether this phone ever did it right
+    lesson = 0, // when we began to show how
     rub = btn('ghost', T('Rub it out'), function () {
       act({ undo: 1 });
     }),
@@ -47,7 +49,7 @@ function paperForm(m, z, first) {
       act({ done: 1, k: v.k });
     });
   put(m, line, cv, row);
-  sheetForm = { cv: cv, news: news };
+  sheetForm = { cv: cv, news: news, teaching: teaching };
 
   function heard(what) {
     if (what === 'poof' && navigator.vibrate) navigator.vibrate(60);
@@ -69,6 +71,10 @@ function paperForm(m, z, first) {
     var before = v && v.ink.length;
     v = now;
     battleNews(S, v);
+    if (ghost && ghost.kind === 'flick' && v.ink.length > before && !learned) {
+      learned = true;
+      store('flicked', '1');
+    }
     if (v.ink.length !== before || (ghost && ghost.k !== v.k)) ghost = null;
     if (myTurn(v) && v.do === 'turn') {
       if (turn !== v.k) {
@@ -190,6 +196,7 @@ function paperForm(m, z, first) {
         return;
       }
       if (!myTurn(v)) return false;
+      net.send({ t: 'j', hi: 1 }); // we're awake: see patience() in games/battle.js
       if (v.do === 'place') {
         finger = { kind: 'place', p: p };
         paint();
@@ -316,8 +323,74 @@ function paperForm(m, z, first) {
       var man = S.men[chosen];
       part(near, near.x + near.w / 2 - man.x * near.k, near.y + near.h / 2 - man.y * near.k, near.k, true);
     }
-    if (S.B.todo.length || !loaded()) paint();
+    if (teaching()) teach(now);
+    else lesson = 0;
+    if (S.B.todo.length || !loaded() || lesson) paint();
     else was = 0;
+  }
+  // Until somebody's first good flick, a finger on the paper shows how: down on your own piece, and off quickly towards an enemy.
+  function teaching() {
+    return !learned && !finger && !ghost && myTurn(v) && v.do === 'turn' && !!S.men[chosen] && !S.B.todo.length;
+  }
+  function teach(now) {
+    var man = S.men[chosen],
+      b = near || board,
+      X = near ? near.x + near.w / 2 : board.x + man.x * board.k,
+      Y = near ? near.y + near.h / 2 : board.y + man.y * board.k,
+      best = Infinity,
+      a = -0.5,
+      t,
+      part,
+      far,
+      i;
+    lesson = lesson || now;
+    S.men.forEach(function (q) {
+      if (!q || q.s === 2 || q.w === v.me) return;
+      var d = Math.sqrt((q.x - man.x) * (q.x - man.x) + (q.y - man.y) * (q.y - man.y));
+      if (d < best) {
+        best = d;
+        a = Math.atan2(q.y - man.y, q.x - man.x);
+      }
+    });
+    t = ((now - lesson) % 1900) / 1000; // lands, waits, flicks, lifts, and again
+    part = Math.max(0, Math.min(1, (t - 0.6) / 0.22));
+    far = part * part * Math.min(120, b.h * 0.42);
+    x.save();
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    x.beginPath();
+    x.rect(b.x, b.y, b.w, b.h);
+    x.clip();
+    x.globalAlpha = t < 0.25 ? t * 4 : t > 1 ? Math.max(0, 1 - (t - 1) * 3) : 1;
+    x.strokeStyle = 'var(--accent)';
+    x.lineCap = 'round';
+    for (i = 0; i < 8 && far; i++) {
+      x.lineWidth = 3 + i * 1.6; // wider towards the finger
+      x.beginPath();
+      x.moveTo(X + (Math.cos(a) * far * i) / 8, Y + (Math.sin(a) * far * i) / 8);
+      x.lineTo(X + (Math.cos(a) * far * (i + 1)) / 8, Y + (Math.sin(a) * far * (i + 1)) / 8);
+      x.stroke();
+    }
+    x.translate(X + Math.cos(a) * far, Y + Math.sin(a) * far);
+    if (t > 0.82) x.translate(0, -(t - 0.82) * 40); // it leaves the glass
+    x.rotate(-0.45);
+    x.fillStyle = '#f2c39b'; // a fingertip, from below right as it is on a real phone
+    x.strokeStyle = OLD_INK;
+    x.lineWidth = 2.5;
+    x.beginPath();
+    x.arc(0, 4, 13, Math.PI, 0);
+    x.lineTo(15, 64);
+    x.lineTo(-15, 64);
+    x.closePath();
+    x.fill();
+    x.stroke();
+    x.fillStyle = '#fbe3d0';
+    x.beginPath();
+    x.arc(0, 2, 7.5, Math.PI, 0);
+    x.lineTo(7, 12);
+    x.lineTo(-7, 12);
+    x.closePath();
+    x.fill();
+    x.restore();
   }
   // Below the sheet, on a phone that's upright: what this is about, while there's nothing from close by
   function tips() {

@@ -67,6 +67,8 @@ browserTest(
       return g().phase === 'turn' && g().t.id === id && !g().t.half;
     }, 'our turn'); // prettier-ignore
     await phone.waitForSelector('text=Flick to fire!');
+    await phone.waitForFunction(() => sheetForm.teaching(), null, { timeout: 5000 }); // a finger shows how
+    await shot(phone, 'battle-lesson');
     await sleep(300);
     // In our turn the sheet is smaller, to make room for the piece from close by.
     const small = Math.min(box.width / W, (box.height * 0.52) / H),
@@ -92,6 +94,7 @@ browserTest(
     assert.equal(g().t.shot, false, 'that cost the shot');
     await flick(110, -45);
     await until(() => last('s'), 'the shot');
+    await phone.waitForFunction(() => !sheetForm.teaching() && store('flicked') === '1', null, { timeout: 3000 });
     const s = last('s'),
       a = Math.atan2(s[5] - s[3], s[4] - s[2]);
     console.log('flicked at', Math.atan2(-45, 110).toFixed(2), 'and it went at', a.toFixed(2));

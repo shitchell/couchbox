@@ -26,8 +26,8 @@ const R = 28, // a piece
   TOUCH = 3, // half as thick as the pen
   LINE = 1900, // how much ink there is for a shape
   DRAW = 50, // seconds
-  PLACE = 12,
-  TURN = 20,
+  PLACE = [12, 6, 4], // the first time, after they let one pass without touching their phone, after two or more
+  TURN = [20, 10, 6], // the same
   CALM = 5, // rounds before the coffee, or two more than the pieces in an army if that's more
   SPILL = 85, // how much further it comes each round
   LATE = 3, // the last round somebody new can still bring an army
@@ -78,7 +78,18 @@ const men = (g, id) => g.men.filter(m => g.who[m.w] === id && m.s < 2),
 function begin(c) {
   const g = c.g;
   Object.assign(g, { who: [], ink: [], men: [], left: {}, doodles: {}, gain: {}, ev: [], late: [] });
-  Object.assign(g, { e: 0, n: 1, round: 0, turns: [], t: null, coffee: 0, winners: null, said: null, owed: [] });
+  Object.assign(g, {
+    e: 0,
+    n: 1,
+    round: 0,
+    turns: [],
+    t: null,
+    coffee: 0,
+    winners: null,
+    said: null,
+    owed: [],
+    idle: {},
+  });
   g.size = armySize(g, c.here.length);
   g.shapes = shapesEach(g, c.here.length);
   c.here.forEach(p => enlist(g, p.id));
@@ -169,7 +180,7 @@ function nextPlace(c) {
   const g = c.g;
   g.n++;
   if (!g.turns.length) return look(c, 1.5);
-  enter(c, 'place', PLACE);
+  enter(c, 'place', patience(g, PLACE, g.turns[0]));
 }
 // Why nothing can be placed there, or null.
 function badSpot(g, w, x, y, near = g.near) {
@@ -210,6 +221,15 @@ function placeAnywhere(g, w) {
 }
 
 // ---- turns
+// Whoever seems to be asleep gets less time. Only they do, so nobody who's playing is hurried for it, and one touch gives it all back.
+const patience = (g, secs, id) => secs[Math.min(secs.length - 1, g.idle[id] || 0)],
+  passed = (g, id) => (g.idle[id] = (g.idle[id] || 0) + 1);
+function awake(c, id) {
+  const g = c.g,
+    secs = g.phase === 'place' ? PLACE : TURN;
+  g.deadline += ((secs[0] - patience(g, secs, id)) * 1000) / c.speed;
+  delete g.idle[id];
+}
 const current = g => (g.phase === 'place' ? g.turns[0] : g.phase === 'turn' ? g.t.id : null);
 function look(c, secs) {
   breathe(c, 'look', secs);
@@ -228,7 +248,7 @@ function nextTurn(c) {
     if (id && men(g, id).length) {
       // Going first is worth something, so that turn is only half a one: a move or a shot.
       g.t = { id, left: DASHES, shot: false, mover: null, half: g.round === 1 && g.at === 0 };
-      return enter(c, 'turn', TURN);
+      return enter(c, 'turn', patience(g, TURN, id));
     }
   }
 }
@@ -241,6 +261,7 @@ function newRound(c) {
     placing(c, ids);
     return true;
   }
+  if (!g.round) g.idle = {}; // the first turn is new to everybody
   g.round++;
   g.at = -1;
   if (g.round > calm(g) && spill(c)) return true;
@@ -396,6 +417,7 @@ exports.action = (c, p, a) => {
   }
   if (a.pencil) return doodle(g, p, a.pencil);
   if (a.k !== g.n || current(g) !== p.id) return;
+  if (g.idle[p.id]) awake(c, p.id);
   const w = g.who.indexOf(p.id);
   if (g.phase === 'place') {
     const [x, y] = Array.isArray(a.at) ? a.at : [];
@@ -434,6 +456,7 @@ exports.action = (c, p, a) => {
 // What somebody is drawing right now, for the TVs only. It isn't kept: the finished line comes as an action.
 exports.input = (c, p, m) => {
   const g = c.g;
+  if (m.hi && g.who && current(g) === p.id && g.idle[p.id] && !late(c)) return awake(c, p.id);
   if (!g.who || !Array.isArray(m.p) || !Number.isInteger(m.n)) return;
   const w = g.who.indexOf(p.id);
   if (w < 0 || g.ev.length > 60 || !(g.phase === 'draw' ? g.left[p.id] > 0 : mayDoodle(g, p.id))) return;
@@ -473,11 +496,14 @@ exports.tick = c => {
   } else if (g.phase === 'place') {
     const id = g.turns[0];
     if (!late(c) && on(id)) return;
+    passed(g, id);
     placeAnywhere(g, g.who.indexOf(id));
     g.turns.shift();
     nextPlace(c);
   } else if (g.phase === 'turn') {
-    if (late(c) || !on(g.t.id)) endTurn(c, 0.8);
+    if (!late(c) && on(g.t.id)) return;
+    if (!g.t.shot && g.t.mover === null) passed(g, g.t.id);
+    endTurn(c, 0.8);
   } else if (g.phase === 'look') {
     if (late(c)) nextTurn(c);
   } else if (g.phase === 'reveal' && late(c)) c.finish();
