@@ -5,12 +5,13 @@
 // that joins or reloads gets the whole battle. Every item starts with [kind, whose (a place in g.who), ...]:
 //   l x y x y...     a line of a shape          h [x y...] [x y...]   strokes that fill in what became enclosed
 //   c man x y        a piece is placed          m man x y             it leaves this place, which is crossed out
-//   d man x y X Y    one dash of a move         s x y x y...          a shot
+//   d man x y ... X Y  one dash of a move, straight or as somebody drew it   s x y x y...  a shot
 //   x man            a piece goes poof          b man                 a box around it: frozen
 //   t [before] [after]  coffee spreads (coffee.js)  p x y x y...          a doodle in pencil, by somebody who's out
 const { enter, breathe, late, shuffle, allDone, chips, who, award, note } = require('./lib');
 const { fx, has } = require('./shop'),
   coffee = require('./coffee'),
+  sketch = require('./dash'),
   paper = require('./paper'),
   say = require('./say'),
   setup = require('./setup');
@@ -37,12 +38,16 @@ const R = 28, // a piece
   DRAIN = 19, // of a piece in coffee, whoever's turn it is: gone after a bit more than 5 seconds
   DRIES = 3, // what a dry one gets back: a dip costs something for the next few turns
   FAIR = 4, // seconds of their turn before that starts for pieces a new spill has caught, if they're next
+  // Drawing dashes instead of flicking them. In options.json as battle.differs and battle.tries.
+  DIFFERS = 35, // percent: a dash that fits and is further than this from what somebody drew isn't made. See difference() in dash.js
+  TRIES = 3, // after so many of those in a row we ask whether they mean this one
   LATE = 3, // the last round somebody new can still bring an army
   DOODLES = 5,
   POINTS = { hit: 250, box: 100, outlast: 200, win: 750 };
 const SHAPES = { 1: say('1 shape each'), 2: say('2 shapes each'), 3: say('3 shapes each') },
   PLACING = { base: say('One tap for a base'), each: say('Place each piece') },
   // Each is called what it does: a ristretto is a "restricted" one, and a macchiato is "stained".
+  MOVING = { flick: say('Flick'), draw: say('Draw') },
   FLAVORS = {
     edges: { label: say('Ristretto'), sub: say('In from the edges') },
     wander: { label: say('To Go'), sub: say('The dry part moves') },
@@ -53,6 +58,7 @@ const before = setup('battle', {
   pieces: { type: 'number', min: 2, max: 5, unit: n => say('{n} pieces each', { n }), default: 3 },
   shapes: { type: 'choice', values: SHAPES, default: '2' },
   placing: { type: 'choice', values: PLACING, default: 'base' },
+  moving: { type: 'choice', label: say('Moving'), values: MOVING, default: 'flick' },
   map: {
     type: 'switch',
     label: say('Whole map on phones'),
@@ -107,6 +113,25 @@ const before = setup('battle', {
     show: false,
     when: 'options.coffee',
   },
+  differs: {
+    type: 'number',
+    label: say('A drawn dash can differ by'),
+    min: 5,
+    max: 100,
+    unit: n => say('{n}%', { n }),
+    default: DIFFERS,
+    show: false,
+    when: "options.moving == 'draw'",
+  },
+  tries: {
+    type: 'number',
+    label: say('Misses before we suggest a dash'),
+    min: 1,
+    max: 10,
+    default: TRIES,
+    show: false,
+    when: "options.moving == 'draw'",
+  },
 });
 exports.options = before.options;
 exports.name = 'Paper Army';
@@ -119,6 +144,7 @@ const isOn = v => v !== false && v !== 'off',
 exports.rules = [
   { text: say('Draw the battlefield together. Lines are walls'), pic: 'field' },
   { text: say('Place your army. Then, each turn: move, fire, or both'), pic: 'army' },
+  { text: say('To move, draw up to 5 short dashes, one at a time'), pic: 'dashes', when: o => o.moving === 'draw' },
   { text: say('Hit a piece: poof! Only its edge: boxed in'), pic: 'flick' },
   {
     text: say('Coffee! It comes in from the edges and drains your pieces. Get out!'),
@@ -708,14 +734,18 @@ function shoot(c, m, a, v) {
 }
 // One dash. Returns why not, if it can't be drawn at all.
 function dash(c, m, a) {
-  const g = c.g,
-    sheet = sheetOf(g),
-    long = DASH * (1 + Math.max(-0.12, Math.min(0.12, gauss() * 0.06))),
+  const long = DASH * (1 + Math.max(-0.12, Math.min(0.12, gauss() * 0.06))),
     b = a + gauss() * 0.05,
     line = [m.x, m.y, m.x + Math.cos(b) * long, m.y + Math.sin(b) * long],
+    { p } = paper.follow(line, inWay(c.g, m));
+  return walk(c, m, [m.x, m.y, ...p.slice(-2).map(Math.round)]);
+}
+// What a piece bumps into: (x, y) => is it in the way there?
+function inWay(g, m) {
+  const sheet = sheetOf(g),
     room = sheet.room[cellAt(m.x, m.y)],
     others = g.men.filter(q => q !== m && q.s < 2).map(q => ({ q, d: dist(q.x, q.y, m.x, m.y) }));
-  const { p } = paper.follow(line, (x, y) => {
+  return (x, y) => {
     const i = cellAt(x, y);
     // Never into anything. Away from it is always fine, also when it's already too close.
     if (i < 0 || (sheet.room[i] < R + 3 && sheet.room[i] <= Math.min(room, R + 3))) return true;
@@ -723,18 +753,53 @@ function dash(c, m, a) {
       const now = dist(q.x, q.y, x, y);
       return now < 2 * R + 4 && now < d;
     });
-  });
-  const x = Math.round(p.at(-2)),
-    y = Math.round(p.at(-1));
+  };
+}
+// A piece goes along a line, which starts where it is. Returns why not, if that's no way at all.
+function walk(c, m, line) {
+  const g = c.g,
+    [x, y] = line.slice(-2);
   if (dist(x, y, m.x, m.y) < 12) return say('Something’s in the way');
   const w = m.w,
     n = g.men.indexOf(m);
   if (!g.t.moved.includes(n)) g.ink.push(['o', w, n, m.x, m.y]);
-  g.ink.push(['d', w, n, m.x, m.y, x, y]);
+  g.ink.push(['d', w, n, ...line]);
   settle(c); // up to here it was where it was
   Object.assign(m, { x, y });
   flow(c);
 }
+// One dash as somebody drew it, or as near to that as there's room for. If that's something else than what they drew, it isn't made and
+// costs nothing. g.t.miss: {n: how many so far in this turn, row: how many in a row, m: which piece, say: why, offer: a dash they may mean}
+const HINTS = {
+  place: say('Start at your piece'),
+  wall: say('Something’s in the way. Go around it'),
+  long: say('One short dash at a time'),
+  short: say('Draw it a bit longer'),
+};
+function draw(c, m, given) {
+  const g = c.g,
+    { t } = g,
+    stop = inWay(g, m),
+    ways = [given, { x: m.x, y: m.y, r: R }, (x, y) => !stop(x, y), DASH],
+    { line, off, why } = sketch.fit(...ways);
+  if (line && off * 100 <= (g.opt.differs || DIFFERS)) return walk(c, m, line);
+  const { n = 0, row = 0 } = t.miss || {};
+  t.miss = { n: n + 1, row: row + 1, m: g.men.indexOf(m), say: HINTS[why] };
+  if (t.miss.row < (g.opt.tries || TRIES)) return MISSED;
+  t.miss.offer = sketch.offer(...ways);
+  t.miss.row = 0;
+  if (!t.miss.offer) t.miss.say = say('No way through there. Try somewhere else');
+  return MISSED;
+}
+const MISSED = 'missed',
+  // The dash we've suggested, if the way is still free
+  offered = (c, m) => {
+    const { offer } = c.g.t.miss,
+      stop = inWay(c.g, m);
+    return offer[0] === m.x && offer[1] === m.y && sketch.clear(offer, (x, y) => !stop(x, y))
+      ? walk(c, m, offer)
+      : say('Something’s in the way');
+  };
 
 exports.action = (c, p, a) => {
   const g = c.g;
@@ -764,8 +829,13 @@ exports.action = (c, p, a) => {
     g.said = say('{name} waits', { name: p.name });
     return endTurn(c, 1);
   }
-  const f = a.fire || a.dash;
-  if (!f || !Number.isFinite(f.a) || !Number.isFinite(f.v)) return;
+  const offer = t.miss && t.miss.offer;
+  if (a.no) return void (offer && delete t.miss.offer);
+  if (a.yes && !offer) return;
+  // Bots flick in any case.
+  const drawn = g.opt.moving === 'draw' && a.draw,
+    f = a.yes ? { m: t.miss.m } : a.fire || a.dash || drawn;
+  if (!f || (f !== drawn && !a.yes && !(Number.isFinite(f.a) && Number.isFinite(f.v)))) return;
   const m = Number.isInteger(f.m) ? g.men[f.m] : null;
   if (!m || m.w !== w || m.s === 2) return;
   if (f.v < FLICK[0]) return say('Flick a bit faster');
@@ -777,8 +847,9 @@ exports.action = (c, p, a) => {
   }
   if (m.s) return say('It’s boxed in: it can only fire');
   if (!t.left) return;
-  const no = dash(c, m, f.a);
-  if (no) return no;
+  const no = a.yes ? offered(c, m) : f === drawn ? draw(c, m, f.p) : dash(c, m, f.a);
+  if (no) return no === MISSED ? undefined : no;
+  if (t.miss) Object.assign(t.miss, { row: 0, say: null, offer: null });
   if (!t.moved.includes(f.m)) t.moved.push(f.m); // the dashes can go to several pieces
   t.left--;
   if (t.half) t.shot = true;
@@ -790,15 +861,17 @@ exports.input = (c, p, m) => {
   if (m.hi && g.who && current(g) === p.id && g.idle[p.id] && !late(c)) return awake(c, p.id);
   if (!g.who || !Array.isArray(m.p) || !Number.isInteger(m.n)) return;
   const w = g.who.indexOf(p.id);
-  if (w < 0 || g.ev.length > 60 || !(g.phase === 'draw' ? g.left[p.id] > 0 : mayDoodle(g, p.id))) return;
+  if (w < 0 || g.ev.length > 60 || !(g.phase === 'draw' ? g.left[p.id] > 0 : mayDoodle(g, p.id) || sketches(g, p.id)))
+    return;
   const at = m.p.slice(0, 80).map((v, i) => Math.max(0, Math.min(i % 2 ? H : W, Math.round(+v) || 0)));
-  if (at.length % 2 === 0) g.ev.push([w, m.n, g.phase === 'draw' ? 0 : 1, ...at]);
+  if (at.length % 2 === 0) g.ev.push([w, m.n, g.phase === 'draw' ? 0 : sketches(g, p.id) ? 2 : 1, ...at]);
 };
 exports.frame = c => {
   const g = c.g;
   if (!g.ev || !g.ev.length) return null;
   return { live: g.ev.splice(0) };
 };
+const sketches = (g, id) => g.phase === 'turn' && g.t.id === id && g.t.left > 0 && g.opt.moving === 'draw';
 // Out of the game, but not out of ink: small doodles in pencil, which are in nobody's way.
 const mayDoodle = (g, id) =>
   ['turn', 'look'].includes(g.phase) && !men(g, id).length && !g.late.includes(id) && (g.doodles[id] || 0) < DOODLES;
@@ -921,7 +994,8 @@ function sheetFor(c, p) {
       round: g.round,
       won: g.winners ? g.winners.map(x => g.who.indexOf(x)) : null,
     };
-  if (g.phase === 'turn') Object.assign(v, { left: g.t.left, shot: g.t.shot, half: g.t.half });
+  if (g.phase === 'turn')
+    Object.assign(v, { left: g.t.left, shot: g.t.shot, half: g.t.half, missed: (g.t.miss || {}).n || 0 });
   if (g.phase === 'place')
     Object.assign(v, { near: g.near, base: bases(g), todo: g.turns.filter(x => x === id).length });
   if (!p) return v;
@@ -930,6 +1004,7 @@ function sheetFor(c, p) {
     me: w,
     draws: g.phase === 'draw' ? g.left[p.id] || 0 : 0,
     drawn: g.phase === 'draw' && w >= 0 ? g.shapes - g.left[p.id] : 0,
+    miss: (g.phase === 'turn' && g.t.id === p.id && g.t.miss) || null,
     waits: g.late.includes(p.id),
     doodles: mayDoodle(g, p.id) ? DOODLES - (g.doodles[p.id] || 0) : 0,
     gain: g.gain[p.id] || 0,
@@ -941,6 +1016,7 @@ const described = opt =>
     say('{n} pieces each', { n: opt.pieces }),
     SHAPES[opt.shapes],
     PLACING[opt.placing],
+    opt.moving === 'draw' ? say('Draw to move') : '',
     opt.coffee ? say('Coffee Royale') : say('No coffee'),
     opt.coffee ? FLAVORS[opt.flavor].label : ''
   );
@@ -974,10 +1050,10 @@ exports.phone = (c, p) => {
           buttons: [setup.go()],
         };
   // map: whether the whole sheet is on the phone too while people play; base: how many pieces a tap places
-  const more = { map: isOn(g.opt.map), base: bases(g) ? g.size : 0 };
+  const more = { map: isOn(g.opt.map), draw: g.opt.moving === 'draw', base: bases(g) ? g.size : 0 };
   return { paper: { ...sizes, ...more }, sheet: sheetFor(c, p) };
 };
-exports._ = { ahead, hard, DRAIN, DRIES, FAIR, R, DASH, DASHES, SHOT, FLICK, calm, every, spillsAt, isWet, LULL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere, placeBase }; // prettier-ignore
+exports._ = { inWay, DIFFERS, TRIES, ahead, hard, DRAIN, DRIES, FAIR, R, DASH, DASHES, SHOT, FLICK, calm, every, spillsAt, isWet, LULL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere, placeBase }; // prettier-ignore
 
 // ---- the shop
 // Has pieces left, and the battle is on
