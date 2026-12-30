@@ -65,7 +65,8 @@ function wrongWith(g) {
   return out;
 }
 // files(): {id: file} of all there are now. kept: the name of a file in the rooms folder, for those that are left out. draft: they're drafts.
-exports.open = ({ files, kept, draft = false }) => {
+// also(id): more that it's loaded again for when it changes, as text.
+exports.open = ({ files, kept, draft = false, also = () => '' }) => {
   const known = new Map(), // id -> {file, stamp, hash, game, waiting}
     leftOut = new Map(); // id -> {hash, why}: until its file is another one
   let remembered = false;
@@ -138,7 +139,7 @@ exports.open = ({ files, kept, draft = false }) => {
       let stamp;
       try {
         const s = fs.statSync(file);
-        stamp = [file, s.mtimeMs, s.size, s.ino].join(' ');
+        stamp = [file, s.mtimeMs, s.size, s.ino, also(id)].join(' ');
       } catch {
         continue; // it went just now
       }

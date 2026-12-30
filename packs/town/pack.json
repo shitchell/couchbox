@@ -1,1 +1,1 @@
-{ "name": "Around Town", "about": "On the map", "kit": 1, "games": ["pin"] }
+{ "name": "Around Town", "about": "On the map", "version": "1.0", "games": ["pin"] }

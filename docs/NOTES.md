@@ -30,7 +30,8 @@ What's next: [TODO.md](TODO.md). What words mean: [GLOSSARY.md](GLOSSARY.md). Wh
 | `moves.js` | "Move my player": holds a player under a code until another phone types it |
 | `keys.js`, `ledger.js` | Which id belongs to a key, and which room gave a player which points |
 | `loader.js`, `drafts.js` | Loading a game from a file of its own while the server runs, and keeping a bad one from doing harm. Drafts are in `games/drafts/` and the folder in `DRAFTS` |
-| `packs/`, `packs.js`, `games/packs.js` | Games that are switched on and off together: what's in each pack, loading them, and which are on in a room. See [Packs](#packs) |
+| `packs/`, `packs.js`, `games/packs.js` | Games and questions that are switched on and off together: what's in each pack, loading them, and which are on in a room. See [Packs](#packs) |
+| `needs.js`, `check-packs.js` | Whether what a pack needs is here, in the right version, and `npm run packs` |
 | `config.js` | What `config.json` can set, and the defaults |
 | `net.js` | Picking an address, and spotting phones on the TV's network |
 | `public/tv*.js`, `public/play*.js` | Draw whatever `screens.js` describes. `common.*`, `icons.js` and `avatars.js` are used by both |
@@ -476,22 +477,29 @@ and `npm run options -- ABCD` how it is in that room.
 
 ### Packs
 
-A pack is a folder in `packs/` with a `pack.json`. Everything is installed, and a pack's switch says whether its games are on the menu. Games in no pack are the core and always there. The design, and what isn't built: [here](plans/2026-12-30-packs-design.md).
+A pack is a folder in `packs/` with a `pack.json`. **How to make one is in [PACKS.md](PACKS.md)**; this is how they work. Everything is installed, and a pack's switch says whether its games are on the menu. Games in no pack are the core and always there. The design is [here](plans/2026-12-30-packs-design.md).
 
 ```json
-{ "name": "Farm", "about": "For small children", "kit": 1, "on": "room.level == 'G'", "games": ["farm", "hop"] }
+{ "name": "Farm", "about": "For small children", "version": "1.0", "on": "room.level == 'G'", "games": ["farm", "hop"] }
 ```
 
-- **Another name, or a game in another pack:** change `name` or `games` in these files. That's the only place. A new `about` needs its translations in `games/lang/`. Don't rename the folder: that's the id, and what hosts chose goes by it.
+- **Another name, or a game in another pack:** change `name` or `games` in these files. That's the only place. `games` is for those that still lie in our `games/`. A new `about` needs its translations in `games/lang/`. Don't rename the folder: that's the id, and what hosts chose goes by it.
+- **`npm run packs`** lists them and says what's wrong. `npm run packs -- NAME` or `-- FOLDER` looks at one.
+- **`needs`** (`needs.js`): packs, or `couchbox`, and versions. If one isn't met the pack is *set aside*: off, not to be switched on, with the reason in Settings and in the log. Its games aren't loaded, but one that's loaded already stays until the server restarts, only off the menu, as somebody may be playing it.
+  To be needed is to be installed, not switched on, so packs may need each other. Questions for a game that isn't here are no error: they wait (`waiting` in `games/pools.js`).
+- **Our own version**, in `package.json`, is what packs go by. Raise it when `games/kit.js` gets something new, or something changes that they'd notice: the second number, while the first is 0. `test/packs-needs.js` reminds you.
 - **`on`** is what it is at first: `true`, `false` or a condition. New rooms get what suits everybody; the Farm comes by itself when the host says that small children are playing.
-- **The host** has a switch for each in Settings, Packs, and a button for those that are off on top of the menu. It counts for that room. A game that's on when its pack goes off is played to the end.
+- **The host** has a switch for each in Settings, Packs, and a button for those that are off on top of the menu. It counts for that room. A game that's on when its pack goes off is played to the end, and the host reads that it's off the menu after that (`tellIfHidden` in `room.js`).
 - **What a room has played stays on its menu** (`keep`), whatever is usual, until its host switches it off. So a game can move into a pack that's off, and nobody loses it.
 - **In `options.json`** packs are a scope like `room`: `"packs": { "cards": { "default": false } }` has it off at first, with `"show": false` too it's off for good, and rules can say `packs.cards`. From strong to weak: `set`, the host, a rule's `default`, played here, the file's `default`, `pack.json`.
   `npm run options -- packs` lists them.
 - **Games that lie in the pack** (`packs/playground/games/tag.js`) are written as drafts are, `module.exports = kit => ({ ... })`, and are loaded while the server runs. The id is the file's name. Those that `games` names are still in `games/`, with their scripts in `public/`.
 - **Questions** are text in the pack's `questions/`, a file for each pool of `games/pools.js`: `packs/usa/questions/trivia.txt`. A line is a question in the same shape as in our own file, with its label, and its translations are below it, indented (`  tl: ...`). They take effect a second after they're saved. A line that can't be used is left out, and the log says which and why.
   All of them are in the pools with ours (`filled`), so bots, translations and tests know them; `items.js` leaves out those of a pack that's off in this room. What somebody has seen stays seen when a question moves, as its id is made from its text.
-- **How often:** `share` in `pack.json` is how much of what's asked comes from it at least (0.2 without it), as long as there's one that nobody here has seen, or nobody would notice a pack with ten questions. The Philippines, USA and Christmas have 0: they're as frequent as before they were packs. The host's *Lots of them* makes it about half. All packs together leave room for our own: `shared()` in `items.js`.
+- **How often:** a pack with questions can be off, on, lots or only. In conditions, `options.json` and `c.packs` that's `false`, `true`, `"lots"` and `"only"`.
+  - *On:* `share` in `pack.json` is how much of what's asked comes from it at least (0.2 without it), as long as there's one that nobody here has seen, or nobody would notice a pack with ten questions. The Philippines, USA and Christmas have 0: they're as frequent as before they were packs.
+  - *Lots:* about half. All packs together leave room for our own: `shared()` in `items.js`.
+  - *Only:* nothing else, as long as it has one that suits everybody here and is new to at least half of them. After that the usual ones come too, for that kind of question, so no game stops and nobody hears the same ten all evening (`only()` in `items.js`). Several on *Only* share, and packs that are merely on wait. Settings say how many are left for each game.
 - **More packs from elsewhere:** `PACKS=/some/folder:/another`, folders with packs in them. Their games are programs, so only from people you'd give the server to.
 
 ### Conditions

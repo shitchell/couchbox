@@ -1,6 +1,6 @@
 # Packs: design
 
-The owner decided what's quoted. The rest is Claude's, with Claude's reasons, and open to change. The riskiest parts were tried in a throwaway copy: see [What was tried](#what-was-tried). **Built so far: steps 1 to 3**, see [What's built](#whats-built).
+The owner decided what's quoted. The rest is Claude's, with Claude's reasons, and open to change. The riskiest parts were tried in a throwaway copy: see [What was tried](#what-was-tried). **Built so far: steps 1 to 3**, see [What's built](#whats-built). The owner has answered all eight questions at the end: see [His answers](#his-answers).
 
 **What he asked for (2026-12-30).**
 
@@ -16,7 +16,7 @@ The owner decided what's quoted. The rest is Claude's, with Claude's reasons, an
 - **Questions are text files, without code.** So a question pack is harmless, and anybody can write one. A pack with games is a program, and only comes from people you'd let onto the server.
 - **A pack's switch is an ordinary option.** `games/options.js` (types, `when`, rules, `options.json`) does it all already: the server's say, the host's say, "off when children play", and the reason why on the phone.
 - **The host can switch every installed pack,** both ways, live, from their phone. The server's settings are where the switches start, unless one is locked there on purpose.
-- **Seven games stay in the core,** those that question packs can fill, and one for thumbs. Thirteen move into seven packs.
+- **Nine games stay in the core:** those that question packs can fill, and three that suit everybody. Eleven move into six packs. (It was seven and thirteen until he answered.)
 - **Seven steps,** each of which works and can go live by itself. About 21k tokens of new code and tests; the games themselves are moved, not rewritten.
 
 ## What's built
@@ -38,10 +38,36 @@ What's different from the text below, or wasn't in it. All of it is Claude's:
 | `PACKS` is there already | One line, and the tests need it. The word for private packs isn't |
 | Drafts have no switch | Who puts one there wants it now |
 | No `rating` in `pack.json` yet | Every question has its own, and that's what counts. A pack of nothing but R would need it, to be grey on the phone |
-| Question packs are switches too, and *Lots of them* is a second one below | Off, On and Lots as one choice would make `packs.usa` a word instead of yes or no in conditions |
+| Question packs have one choice: Off, On, Lots, Only | His words. In conditions it's `false`, `true`, `"lots"` or `"only"`, so `packs.usa` still means "not off" |
+| *Only* gives way when a pack has nothing new left | With ten questions it's empty after a game or two. The usual ones come then, rather than the same ten again. "New" is: to at least half of those here, so that one who knows a pack doesn't take it from the others |
+| Two packs on *Only* share, and packs that are merely on wait | Whoever taps *Only* twice wants both. The other way, that the second tap takes it from the first, would change something nobody touched |
+| *Only* gives in to labels and the level | A question about a mall in Manila is no fun for a family from Ohio. The host reads why nothing comes |
 | "At least every fifth" is `share` in `pack.json`, and 0 for the three we made | They were in the game before, about as often as people liked. At a fifth each, more than half of all questions would be about them |
 | Three question packs, made from what was there: Philippines (207), USA (127), Christmas (137) | Everything that's only for people from there, and what's about Christmas in every game, wherever it's from. Office, Kids and the others need new questions, and the owner looks at those first |
 | Christmas is on from September to January | In the Philippines it begins in September. Not in the core: a stocking in May is odd |
+
+## His answers
+
+2026-12-30, in the evening. They count more than the text below.
+
+> "honestly, I love it."
+
+| Question | His answer |
+|---|---|
+| 1. The core | Blast Radius and Paper Army too, so **nine**: Brain Freeze, Mind Reader, Fib Factory, Comeback, Odd One Out, Doodle Bluff, Bumper Brawl, Blast Radius, Paper Army. The Arcade keeps Snake Pit and Lights Out, and War on Paper is gone |
+| 2. A switch counts for | The room |
+| 3. Off in the server's file | The host can switch it on, unless it's locked there |
+| 4. How question packs mix in | "ooh, I like off, on, lots, and only" |
+| 5. After Dark | "I'd go ahead and have after dark on the public server and freely listed like any other pack, just toggled off by default" |
+| 6. Tonight | Yes, as the last step |
+| 7. Off while its game is on | Played to the end. "I might send a toast to the host that the current game was toggled off and will be hidden after this game is over" |
+| 8. First after the loader | Questions |
+
+Built that evening: the core, the four positions, the note to the host, and [packs that need others](#packs-that-need-others).
+
+And about packs that need others, which the text below says no to:
+
+> "I would go ahead and build the packs-need-other-packs bit — dependency declarations, possibly even with versions? I do want to expand this with quite a few more games and packs, and it would be nice to see reasonable errors if I try to add an extension pack for a game that isn't installed? granted, that shouldn't cause an error... idk if there are dependency cases which would cause errors"
 
 ## 1. What a pack is
 
@@ -211,7 +237,7 @@ Limits for all packs, as drafts have them: 2 seconds a call, left out when it ha
 - If one can't be loaded, the page tries again every second. The rules show normally; while playing, the TV says so and the phones go on.
 - **The offline page** changes nothing: it keeps no copy of the game's pages, and mustn't start with packs.
 
-**Versions.** One number, `"kit": 1`. It goes up when we change something that packs use, in a way that breaks them. A pack with a number we don't know isn't loaded, and says why. *Alternative: `">=0.4 <0.6"` as in VS Code. We have no version numbers that anybody keeps, and one person writes most of the packs.*
+**Versions.** (Not like this any more: `"needs": { "couchbox": "^0.2" }` says it, in the same way as for other packs.) One number, `"kit": 1`. It goes up when we change something that packs use, in a way that breaks them. A pack with a number we don't know isn't loaded, and says why. *Alternative: `">=0.4 <0.6"` as in VS Code. We have no version numbers that anybody keeps, and one person writes most of the packs.*
 
 ## 5. The way there
 
@@ -247,7 +273,7 @@ First: `feature/when`, `feature/looks`, `feature/settings-ui` and the ratings ar
 | Looks for existing games (Christmas) | A few lines | | Likely, in 12 months | When there's one |
 | A pack adds a mode to somebody else's game | Medium: every game needs places for it | | One case so far (coffee in Paper Army) | Not yet. When a second one comes: `kit.add('battle.coffee', { ... })` |
 | Languages as packs | Medium | | One a year | No |
-| Packs that need other packs | Medium | | Unlikely with this core | No |
+| Packs that need other packs | Small, as it turned out | Riddles in the log | He wants it | [Built](#packs-that-need-others) |
 | A shop, a list to browse, ratings by users | Large | | No | No |
 | A real sandbox for games | Very large | Trusting strangers' code | Unlikely | No: data for strangers, code from friends |
 | Settings per pack on their own page | Small | | A game's options do that | No |
@@ -301,13 +327,33 @@ Not tried: phone scripts from a pack, a real TV, a phone as the server, updates 
 
 **Order matters in one place:** question packs have to be loaded before the games, as some games list their categories when they load.
 
-## For him to decide
+## Packs that need others
 
-1. The seven in the core, and the packs with their names.
-2. Does the host's switch count for the room, or for the whole server? (Suggested: the room.)
-3. Can a host switch on what the server has off? (Suggested: yes, unless it's locked.)
-4. Off, On and Lots for question packs? (Suggested: yes.)
-5. Where After Dark is installed, and whether with a word. (Suggested: a private repository; on the public server only with a word.)
-6. *Tonight*: evenings as one choice. (Suggested: yes, last.)
-7. A game that's on when its pack is switched off: to the end, or stop? (Suggested: to the end.)
-8. What comes first after the loader: questions or games? (Suggested: questions.)
+> "idk if there are dependency cases which would cause errors"
+
+There are, but only two kinds. Everything else merely has no effect:
+
+| Case | Without a check | Does it break? | What happens now |
+|---|---|---|---|
+| Questions for a game that isn't here | Nobody asks them | No | They wait. A line in the log, and one in Settings |
+| A look for a game that isn't here | Nobody looks at it | No | The same, once packs can bring looks |
+| A game uses code of another pack, and that isn't here | It doesn't load, or stops in the middle | **Yes, that game** | Set aside: "Needs Arcade" |
+| A game uses something that only a newer Couchbox has | "undefined is not a function", maybe only in round 3 | **Yes, that game** | Set aside: "Needs a newer Couchbox" |
+| The other pack is there, but too old or too new | As one of the two above | **Yes, that game** | Set aside, with both versions in the log |
+| The other pack is there, but the host has switched it off | Its code is still loaded | No | Nothing. The switch is for the menu |
+| A needs B, and B needs A | Nothing, as "needs" is no order of loading | No | Both work |
+| A needs B, and B is set aside | As if B weren't there | **Yes, that game** | A is set aside too |
+| Two packs with the same id | One would replace the other, by chance | It could | The first counts: `packs/`, then the folders in `PACKS` in their order. If that's another version than somebody needs, see above |
+| What a pack needs is taken away while its game is on | The code is loaded, so it goes on | No | Played to the end, then off the menu |
+| A pack is taken away while its game is on | The room has no game any more | The room goes to the menu | As before. Points, hearts and history stay |
+
+Even then it was one game that broke, never the server: the loader sees to that. So all of this is about saying it clearly, and before the game begins.
+
+| Decision (Claude's) | Why |
+|---|---|
+| To need is to have installed, not to have switched on | The host's switches are for taste. If one took others along, the reason would be hard to see on a phone |
+| `couchbox` is one of the needs, and `"kit": 1` is gone | One way to say it, not two |
+| A small part of npm's ranges, 30 lines of our own | A library for this is bigger than all of it. What isn't in there (`~`, `\|\|`, `x`) is refused with a sentence, not misread |
+| No loading in order, no fetching of what's missing | Nothing needs an order yet, and a pack with a game is a program: it shouldn't come by itself |
+| `package.json` says 0.2.0 now | It has said 0.1.0 since the first day, and packs need a number that means something. A test fails when what packs get changes without a new one |
+| Code of another pack is used with `require` | A way of our own would need an order of loading. With `needs` it's safe, and a change in such a file loads the game again |

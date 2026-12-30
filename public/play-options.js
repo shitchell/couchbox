@@ -3,7 +3,13 @@
 
 // A row of choices, each {v, label, sub: what it does, on, confirm: ask this first}. pick(choice, its button) is called with a tapped one.
 function choices(o, list, pick) {
-  var row = el('div', 'picks' + (o.many ? ' many' : ''));
+  // Four short ones, such as Off, On, Lots and Only, fit next to each other.
+  var four =
+      list.length === 4 &&
+      list.every(function (x) {
+        return !x.sub && x.label.length < 9;
+      }),
+    row = el('div', 'picks' + (o.many ? ' many' : four ? ' four' : ''));
   row.setAttribute('role', 'group');
   row.setAttribute('aria-label', o.label);
   list.forEach(function (x) {

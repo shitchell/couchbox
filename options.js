@@ -81,6 +81,7 @@ const WHY = {
   hand: () => (code ? 'chosen in this room' : 'as if chosen by hand'),
   default: r => 'default of rule ' + r.n + ': ' + (r.when || 'always'),
   set: r => (r.n ? 'set by rule ' + r.n : 'set') + ': ' + (r.when || 'always'),
+  no: () => 'it lacks what it needs: npm run packs',
   left: () => 'nothing else is possible',
 };
 function list(scope, title) {
