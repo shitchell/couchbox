@@ -143,3 +143,5 @@ function mapForm(m, o) {
   });
   pad = { sent: false, send: send };
 }
+
+CONTROLS.map = { form: mapForm };
