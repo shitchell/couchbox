@@ -104,12 +104,10 @@
   color: var(--ink);
   border-top-right-radius: var(--tv-radius);
 }
-.sp-none {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.sp-none .icon {
+.sp-shot .icon {
+  position: absolute;
+  top: 2.5rem; /* the middle of what the phone leaves free */
+  left: 7rem;
   width: 15rem;
   height: 15rem;
 }
@@ -117,9 +115,8 @@
 .sp-phone {
   position: absolute;
   right: -0.6rem;
-  bottom: 0;
+  bottom: 0.9rem;
   width: 10rem;
-  text-align: center;
 }
 .sp-handset {
   width: 9.4rem;
@@ -130,9 +127,10 @@
   overflow: visible;
 }
 .sp-thumb {
-  position: relative;
-  display: inline-block;
-  margin: -0.9rem 0 0 -6rem; /* over the phone's lower edge, and wider than it when it has to be */
+  position: absolute;
+  left: 50%;
+  bottom: -0.9rem; /* over the phone's lower edge */
+  transform: translateX(-50%); /* may be wider than the phone */
   padding: var(--tv-space-1) var(--tv-space-4);
   font-size: var(--tv-text-3);
   white-space: nowrap;

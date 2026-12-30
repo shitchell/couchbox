@@ -111,8 +111,7 @@ run(async cleanup => {
           out.push('sticks out: ' + what(b)); // prettier-ignore
       const text = document.querySelector('.sp-text');
       if (text && parseFloat(getComputedStyle(text).fontSize) < 24) out.push('too small to read'); // of 720
-      if (document.querySelector('.splash') && !document.querySelector('.sp-shot img, .sp-none'))
-        out.push('no picture');
+      if (document.querySelector('.splash') && !document.querySelector('.sp-shot .icon svg')) out.push('no picture');
       return out;
     });
   let k = 0;
@@ -187,6 +186,11 @@ run(async cleanup => {
   assert((await srcs()).every(x => x.startsWith('data:')) && (await srcs()).length === 1);
   await show({ ...game, v: { ...rules('catch').v, splash: { ...rules('catch').v.splash, rules: [{ text: 'Catch' }], legend: null } } }); // prettier-ignore
   assert.deepEqual(await srcs(), ['/shot-catch.jpg']);
+  // One that doesn't come: the game's icon is there instead.
+  await page.route('**/shot-frog.jpg', r => r.abort());
+  await show({ ...game, v: { ...rules('frog').v, splash: { ...rules('frog').v.splash, rules: [{ text: 'Tap' }], legend: null } } }); // prettier-ignore
+  await page.waitForFunction(() => !document.querySelector('.sp-shot img'));
+  assert(await page.evaluate(() => document.querySelector('.sp-shot .icon svg').getBoundingClientRect().width > 100));
   // Switched off by the host, or another room: gone.
   await show({ ...game, v: { ...game.v, snap: false } });
   assert.deepEqual((await kept()).games, {});

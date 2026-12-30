@@ -67,22 +67,20 @@ function bigName(name) {
 function shotBox(s) {
   var box = el('div', 'sp-shot'),
     own = myShots(s.id),
-    list = own.length ? own : s.shot ? ['/shot-' + s.id + '.jpg'] : [],
-    big;
+    list = own.length ? own : s.shot ? ['/shot-' + s.id + '.jpg'] : [];
+  // Below them, so it's never empty: they may take a moment, or not come at all.
+  put(box, icon(s.id, s.icon));
   list.forEach(function (src, i) {
     var img = el('img', list.length > 1 ? 'sp-fade sp-of' + list.length : '');
     img.style.animationDelay = i * 4 + 's';
     img.onerror = function () {
-      if (img.parentNode) img.parentNode.removeChild(img);
+      if (img.parentNode) img.parentNode.removeChild(img); // no browser's sign for a broken picture
     };
     img.src = src;
     put(box, img);
   });
   if (own.length) put(box, el('div', 'sp-own', T('From your last game')));
-  if (list.length) return box;
-  big = icon(s.id, s.icon);
-  box.className += ' sp-none';
-  return put(box, big);
+  return box;
 }
 
 function splash(v, m) {
