@@ -166,7 +166,9 @@ function fit(given, from, open, long) {
     },
     why = Object.keys(far).reduce((a, b) => (far[b] > far[a] ? b : a));
   // Nearly back to where it began, or hardly any of it is left: that isn't worth a dash
-  const least = free ? 0.3 * long : Math.max(12, Math.min(0.35 * long, dist(from.x, from.y, ...drawn.slice(-2)) / 2));
+  const least = free
+    ? 0.3 * long
+    : Math.max(0.19 * long, Math.min(0.35 * long, dist(from.x, from.y, ...drawn.slice(-2)) / 2));
   if (gone < least) return { line: null, off: Math.max(1, off), why: free ? 'short' : 'wall' };
   return { line, off, why };
 }

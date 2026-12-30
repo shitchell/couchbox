@@ -190,6 +190,8 @@ const royale = g => isOn(g.opt.coffee),
   comesWithin = (g, rounds) => Array.from({ length: rounds }, (_, i) => g.round + 1 + i).some(r => spillsAt(g, r)),
   // A rarer spill is a bigger one, or battles would take forever.
   muchOf = g => (coffee.AMOUNTS[g.opt.amount] || coffee.AMOUNTS.normal) * (1 + (every(g) - 1) * 0.35);
+// How large things are on this sheet: the same on all of them so far. New code asks this, for papers of other sizes.
+const dims = () => ({ R, DASH });
 const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(Math.random() * 6.283);
 
 exports.start = c => before.open(c);
@@ -746,6 +748,7 @@ function dash(c, m, a) {
 // What a piece bumps into: (x, y) => is it in the way there?
 function inWay(g, m) {
   const sheet = sheetOf(g),
+    { R } = dims(g),
     room = sheet.room[cellAt(m.x, m.y)],
     others = g.men.filter(q => q !== m && q.s < 2).map(q => ({ q, d: dist(q.x, q.y, m.x, m.y) }));
   return (x, y) => {
@@ -782,6 +785,7 @@ const HINTS = {
 function draw(c, m, given) {
   const g = c.g,
     { t } = g,
+    { R, DASH } = dims(g),
     stop = inWay(g, m),
     ways = [given, { x: m.x, y: m.y, r: R }, (x, y) => !stop(x, y), DASH],
     { line, off, why } = sketch.fit(...ways);
