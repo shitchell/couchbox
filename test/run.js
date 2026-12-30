@@ -59,6 +59,7 @@ const jobs = [
     'broken',
     'fetch-drafts',
     'termux',
+    'updated',
     'options',
     'when',
     'geo-limits',

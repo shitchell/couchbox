@@ -32,6 +32,7 @@ const ranked = c =>
     );
 // S.menu.stopped: we're here because of that.
 exports.STOPPED = say('That game had a problem, so it stopped');
+exports.UPDATED = say('Couchbox was updated. Restart the server for the new version');
 exports.open = c => {
   // Phones keep this order while the menu is up, so cards don't jump under your thumb; the TV re-sorts as hearts come in.
   c.S.menu = { votes: {}, deadline: 0, result: null, order: ranked(c) };
@@ -120,11 +121,14 @@ exports.phone = (c, p) => {
   if (m.result) return { title: c.games[m.result.id].name + '!', note: say('Here we go…') };
   return {
     title: say('What should we play?'),
-    note: mine
-      ? say('Tap another to change your vote')
-      : m.stopped && !m.deadline
-        ? exports.STOPPED
-        : say('Everybody votes. Tap your pick!'),
+    note:
+      c.outdated && p === c.host
+        ? exports.UPDATED
+        : mine
+          ? say('Tap another to change your vote')
+          : m.stopped && !m.deadline
+            ? exports.STOPPED
+            : say('Everybody votes. Tap your pick!'),
     favs: p.favs,
     more: p === c.host ? packs.more(c) : null,
     cards: cards(c, order).map(x => ({

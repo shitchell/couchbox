@@ -246,7 +246,7 @@ exports.tv = c => {
         : say('Nobody survived that!'),
       rows: rows(c),
     };
-  return { kicker: k, arena: true, count: g.phase === 'ready', who: c.players.map(p => ({ id: p.id, ...who(p) })) };
+  return { kicker: k, arena: 'brawl', count: g.phase === 'ready', who: c.players.map(p => ({ id: p.id, ...who(p) })) };
 };
 exports.phone = (c, p) => {
   const g = c.g,

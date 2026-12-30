@@ -105,7 +105,7 @@ browserTest(
       photo: { photo: '/nothing.jpg', title: 'Where is this?', note: 'Look closely' },
       map: { map: { id: 'none' }, title: 'Where is this?' },
       drawing: { drawing: [{ c: 1, p: [1, 1, 900, 900] }], title: 'What is this?' },
-      arena: { arena: true, who: [] },
+      arena: { arena: 'brawl', who: [] },
     })) {
       await tv.evaluate(v => {
         draw(v);

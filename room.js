@@ -130,7 +130,8 @@ module.exports = function createRoom(options) {
     fewSince = 0, // when a game that's on got too few people
     basics = { ids: [], waiting: [] }, // what every game has in S.g. A game that replaces that gets these back
     failing = null, // {since, last}: a game's failures
-    newGames = false; // finished ones that aren't on disk yet
+    newGames = false, // finished ones that aren't on disk yet
+    outdated = false;
 
   // The network of somebody's phone. Friends of the host's are often on the same one.
   const netOf = p => ([...clients].find(ws => p && ws.pid === p.id) || {}).net; // none if they aren't connected
@@ -189,6 +190,7 @@ module.exports = function createRoom(options) {
       tv: [...clients].some(ws => ws.tv && counts(ws)),
       tvs: [...clients].filter(ws => ws.tv && counts(ws)).length,
       started: defaults,
+      outdated, // is there a newer version on the disk, for which somebody has to restart the server?
       get settings() {
         return (decided = decided || parts.options.decide(this)).room;
       },
@@ -1148,6 +1150,12 @@ module.exports = function createRoom(options) {
     reloaded,
     setClientVersion(v) {
       clientVersion = v;
+    },
+    outdated() {
+      outdated = true;
+      const h = host();
+      if (h) toPlayer(h.id, { t: 'say', m: parts.menu.UPDATED });
+      flush();
     },
   };
 };

@@ -214,6 +214,7 @@ WORDS.zh = {
     '10 分钟内有效，只能用一次。别给别人看：谁输入它，谁就变成你。',
   'Code from the other phone': '另一部手机上的码',
   'One moment…': '稍等…',
+  'Still nothing? Restart the Couchbox server': '还是没有？请重启 Couchbox 服务器',
   'Bring my player here': '把我的玩家转到这里',
   'You’re {name} here already': '你在这里已经是{name}了',
   'Take over the points and history from the other phone?': '要用另一部手机上的积分和战绩吗？',
