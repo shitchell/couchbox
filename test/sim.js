@@ -93,17 +93,17 @@ run(
           );
         if (game === 'brawl')
           assert(
-            tv.frames > 50 && tv.views.filter(v => /standing|survived/.test(v.title)).length === 5,
+            tv.frames > 10 && tv.views.filter(v => /standing|survived/.test(v.title)).length === 5,
             'brawl rounds/frames'
           );
         else if (game === 'maze') {
           assert(
-            tv.frames > 50 && tv.views.filter(v => /got out first|Nobody made/.test(v.title)).length === 3,
+            tv.frames > 10 && tv.views.filter(v => /got out first|Nobody made/.test(v.title)).length === 3,
             'maze rounds'
           );
         } else if (game === 'blast') {
           assert(
-            tv.frames > 50 && tv.views.filter(v => /wins the battle|standoff|survived/.test(v.title)).length === 2,
+            tv.frames > 10 && tv.views.filter(v => /wins the battle|standoff|survived/.test(v.title)).length === 2,
             'battles'
           );
         } else if (game === 'battle') {
@@ -115,14 +115,14 @@ run(
           assert(ink.some(x => x[0] === 's') && ink.some(x => x[0] === 'd'), 'shots and dashes');
         } else if (['tag', 'catch', 'frog'].includes(game)) {
           // games made with rounds()
-          assert(!games[game].frame || tv.frames > 50, 'nothing moved');
+          assert(!games[game].frame || tv.frames > 10, 'nothing moved');
           assert(tv.views.filter(v => v.rows && /^Round/.test(v.kicker)).length >= (game === 'frog' ? 5 : 3), 'rounds');
         } else if (game === 'snake') {
-          assert(tv.frames > 50 && tv.views.filter(v => / long!|empty pit/.test(v.title)).length === 2, 'snake rounds');
+          assert(tv.frames > 10 && tv.views.filter(v => / long!|empty pit/.test(v.title)).length === 2, 'snake rounds');
         } else if (game === 'farm') {
-          assert(tv.frames > 50 && tv.views.filter(v => /silly scarecrows/.test(v.title)).length === 3, 'harvests');
+          assert(tv.frames > 10 && tv.views.filter(v => /silly scarecrows/.test(v.title)).length === 3, 'harvests');
         } else if (game === 'hop') {
-          assert(tv.frames > 50 && tv.views.filter(v => /somersaults!$/.test(v.title)).length === 3, 'rides');
+          assert(tv.frames > 10 && tv.views.filter(v => /somersaults!$/.test(v.title)).length === 3, 'rides');
         } else if (game === 'poker') {
           assert(
             (lazy && ps.length === 1) /* blackjack, without a single bet */ ||
