@@ -104,7 +104,7 @@ It only costs its own room that game, whatever it does. `test/broken.js` has one
 
 Why it is the way it is, and what isn't built: [the design](plans/2026-12-29-kids-design.md).
 
-- **"Suitable for"** (`level`, the host's) is how grown-up it may get: G, PG, PG-13, R or NC-17. At G and PG a rule at the end of `games/settings.js` switches betting and mean tricks off, over what the host has chosen: read `c.settings`, never `S.settings`.
+- **"Suitable for"** (`level`, the host's) is how grown-up it may get: G, PG, PG-13, R or NC-17. A room starts at PG (`STANDARD` in `labels.js`). At G, for small children, a rule at the end of `games/settings.js` switches betting and mean tricks off, over what the host has chosen: read `c.settings`, never `S.settings`.
 - **Only questions up to that level come up**, and that never gives way. The ratings are labels in the pools, such as `[PG-13]`; what belongs where is in `labels.js`. In a game, always pick through `games/items.js`, or it isn't checked. A game with questions needs `showing(c, p)`: with it, one that's on is skipped when the level goes down.
 - **What people type** goes through `games/censor.js` on its way to a screen, never in what's kept. That's done in `say.render`, for every plain string: so send our own texts with `say()`, and give a field that isn't for reading a name in `UNREAD` there. The words are in `games/censor/*.txt`. Whoever runs the server can add or allow some in `censor.txt`, next to `config.json`: how is at the top of `censor.js`. Why all this is as it is: [the design](plans/2026-12-30-maturity-design.md).
 - **The child lock** (`public/play-lock.js`) is kept on the phone, and the server knows it as `p.little`. While it's on, `net.send` only lets the messages in `FINE` through. A new

@@ -56,9 +56,9 @@ browserTest(async ({ phone, open, state, code }) => {
   await show(phone);
   assert.deepEqual(await opened(phone), ['bets', 'tricks']);
   // That children are playing is somebody's choice, but what it switches off isn't
-  await set('level', 'PG');
+  await set('level', 'G');
   await phone.waitForSelector('[data-section=people] .changed');
-  assert.deepEqual(await yellow('people'), ['Children from about 8']);
+  assert.deepEqual(await yellow('people'), ['Small children too']);
   assert.equal(await phone.locator('.item.changed').count(), 0);
   await tap(phone, 'people');
   await phone.waitForSelector('.rival:has-text("Kid")');
@@ -86,5 +86,5 @@ browserTest(async ({ phone, open, state, code }) => {
   }
   await kid.evaluate(() => net.send({ t: 'unset', section: 'people' }));
   await kid.evaluate(() => net.send({ t: 'set', id: 'horns', value: false }));
-  assert.equal(state().settings.level, 'PG', 'somebody else changed the host’s settings');
+  assert.equal(state().settings.level, 'G', 'somebody else changed the host’s settings');
 });

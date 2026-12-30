@@ -994,7 +994,9 @@ module.exports = function createRoom(options) {
   function fillInAll() {
     // Until 2026-12-30 every setting was in there, also the ones nobody had touched. S.chosen came with that change.
     if (!S.chosen) Object.assign(S, { settings: parts.options.onlyChosen(S.settings), chosen: {} });
-    S.settings = parts.options.noKids(S.settings);
+    // What PG means changed with version 2 (noKids).
+    S.settings = parts.options.noKids(S.settings, !(S.version >= 2));
+    S.version = Math.max(S.version || 0, 2);
     S.players.forEach(fillIn);
   }
   // Call after the hot-reloaded code changes.

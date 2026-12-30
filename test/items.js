@@ -26,7 +26,7 @@ function world(count, more = {}) {
       byId: id => all.find(p => p.id === id),
       host: all[0],
       lead: all[0],
-      settings: {},
+      settings: { level: 'PG-13' },
       games,
       finish: () => (w.over = true),
       quit: () => (w.over = true),
@@ -286,7 +286,7 @@ function tally(size, seenBy, picks = 1000, here = people) {
     for (const [p, minute] of Object.entries(seenBy(i))) (seen['p' + p] = seen['p' + p] || {})[itemId(x)] = minute;
   });
   for (let i = 0; i < picks; i++)
-    count[some.indexOf(items.pick({ g: {}, here, settings: {}, memory: memory(seen) }, some))]++;
+    count[some.indexOf(items.pick({ g: {}, here, settings: { level: 'PG-13' }, memory: memory(seen) }, some))]++;
   return count;
 }
 const sum = list => list.reduce((a, b) => a + b, 0),
@@ -349,7 +349,7 @@ for (const [name, minute] of [
   const QS = range(40, i => ({ cat: 'cat ' + (i % 8), q: 'question ' + i })),
     q = x => x.q,
     seen = { p0: Object.fromEntries(QS.filter(x => x.cat > 'cat 2').map(x => [itemId(x.q), 100])) },
-    c = { g: { cat: 'cat 0' }, here: people, settings: {}, memory: memory(seen) };
+    c = { g: { cat: 'cat 0' }, here: people, settings: { level: 'PG-13' }, memory: memory(seen) };
   let fresh = 0;
   for (let i = 0; i < 1000; i++) {
     const cats = items.topics(c, QS, q);
@@ -499,7 +499,7 @@ for (const [id, first, phases, item] of [
       now: 1,
       speed: 1,
       memory: { of: () => known },
-      settings: {},
+      settings: { level: 'PG-13' },
       byId: id => all.find(p => p.id === id),
     };
   let old = 0;
@@ -519,7 +519,7 @@ for (const [id, first, phases, item] of [
   items.remember({ ...w.c(), memory: m });
   const [id] = Object.keys(m.of('Ann')),
     again = range(1000, () =>
-      items.pick({ g: {}, here: [w.all[0]], settings: {}, memory: m }, bank('doodle-prompts'))
+      items.pick({ g: {}, here: [w.all[0]], settings: { level: 'PG-13' }, memory: m }, bank('doodle-prompts'))
     ).filter(x => itemId(x) === id);
   assert(again.length < 5, 'as likely as ever: ' + again.length); // 20 if it didn't count
 }

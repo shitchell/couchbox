@@ -29,6 +29,8 @@ What differs from the plan below, and what's left, is at the end.
 
 ## 2. The level (built)
 
+**Changed later the same day.** A room starts at PG: "i might only suggest that the default for new rooms is PG :)" (the owner). So PG is called "Everybody" now, and only G switches off betting, round bets, sabotage and the shake; otherwise every new room would have lost them. "Kids are playing", and a PG chosen before this, became G. The table and the rule below are as it was first built.
+
 A `choice` among the room's settings, `level`, at the top:
 
 | Value | On the phone | |

@@ -267,10 +267,10 @@ assert.equal(
   });
   assert.deepEqual([x.setting('bets').on, x.setting('bets').fixed, x.setting('horns').on], [true, true, false]);
   assert.equal(x.setting('shake'), undefined, 'no horns, so no shaking either');
-  x.ann.say({ t: 'set', id: 'level', value: 'PG' });
+  x.ann.say({ t: 'set', id: 'level', value: 'G' });
   assert.deepEqual(
     [x.setting('bets').on, x.setting('bets').sub, x.setting('horns').on],
-    [false, 'Off while kids are playing', true]
+    [false, 'Off while small children are playing', true]
   );
 }
 // The room's settings can be hidden and have another default, also in a room that has existed for a while
@@ -440,7 +440,7 @@ assert(!logs.some(l => l.includes('!!')), logs.join('\n'));
     assert(!/\npin/.test(list('snake')));
     assert.match(list('snake', 'players.count=7'), /\[fast\].*<- set by rule 1: players\.count > 6/);
     assert.match(list('snake', 'options.edges=walls'), /\[walls\].*<- as if chosen by hand/);
-    assert.match(list('room', 'room.level=PG'), /bets +switch +shown +on +\[off\].*room\.level/);
+    assert.match(list('room', 'room.level=G'), /bets +switch +shown +on +\[off\].*room\.level/);
     fs.mkdirSync(rooms);
     fs.writeFileSync(
       path.join(rooms, 'BCDF.json'),
@@ -497,7 +497,7 @@ assert(!logs.some(l => l.includes('!!')), logs.join('\n'));
 // ---- Settings: which section, what isn't as usual, and back again
 {
   const { known } = options,
-    x = room('snake', { room: { horns: { default: false } }, rules: [{ when: 'room.level == "PG"', default: { 'room.powerups': false } }] }),
+    x = room('snake', { room: { horns: { default: false } }, rules: [{ when: 'room.level == "R"', default: { 'room.powerups': false } }] }),
     item = id => x.setting(id),
     usual = () => x.ann.view.settings.room.filter(o => o.usual !== undefined).map(o => o.id + ' ' + english(o.usual)).join(); // prettier-ignore
   const set = (id, value) => x.ann.say({ t: 'set', id, value });
@@ -520,10 +520,10 @@ assert(!logs.some(l => l.includes('!!')), logs.join('\n'));
   set('horns', true);
   assert.equal(usual(), 'spend All your points,horns Off', 'one that wasn’t there just then is still changed');
   set('powerups', true);
-  set('level', 'PG');
+  set('level', 'R');
   assert.equal(
     usual(),
-    'level Teenagers and up,powerups Off,spend All your points,horns Off',
+    'level Everybody,powerups Off,spend All your points,horns Off',
     'a rule’s default is the usual one'
   );
   x.bob.say({ t: 'unset', section: 'bets' });
@@ -531,7 +531,7 @@ assert(!logs.some(l => l.includes('!!')), logs.join('\n'));
     x.ann.say({ t: 'unset', ...junk });
   assert.equal(x.r.state().settings.spend, 'game', 'nobody asked for that');
   x.ann.say({ t: 'unset', section: 'bets' });
-  assert.equal(usual(), 'level Teenagers and up,powerups Off,horns Off');
+  assert.equal(usual(), 'level Everybody,powerups Off,horns Off');
   x.ann.say({ t: 'unset', id: 'level' });
   assert.equal(usual(), 'horns Off');
   // One from elsewhere, such as a pack: where it says, or at the end. A section without anything isn't there.

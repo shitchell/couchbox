@@ -187,7 +187,7 @@ for (const [name, { long, button = 0, all }] of Object.entries(LIMITS)) {
   // The rating never gives way (fitting() in games/items.js), so it may only ever take a few from children. And nothing above PG-13
   // belongs in this repository.
   const total = {},
-    left = {}, // for children
+    left = {}, // at PG, which is where every room starts
     tiny = {}; // for small ones
   for (const x of items) {
     const cat = x.cat || 'all';

@@ -1,7 +1,7 @@
 // `npm run options`: every option that games have before they start, and the room's settings: what each can be, what it is now, and why. And
 // what's wrong with games/options.json, which is where to change that (docs/NOTES.md, Options). Saving it is enough: no restart.
 //   npm run options -- snake room                      only these
-//   npm run options -- battle players.count=8          what if there were eight? room.level=PG and options.pieces=5 are as if chosen by hand
+//   npm run options -- battle players.count=8          what if there were eight? room.level=G and options.pieces=5 are as if chosen by hand
 //   npm run options -- ABCD                            as it is in that room, with what people chose there
 const fs = require('fs'),
   path = require('path'),

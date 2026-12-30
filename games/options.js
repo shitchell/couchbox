@@ -125,8 +125,10 @@ function fromOld(last, defs) {
 }
 const chosen = (S, scope) =>
   scope === 'room' ? S.settings || {} : own(S.chosen, scope) || fromOld(own(S.prefs, scope), known[scope]);
-// "Kids are playing" was a switch until 2026-12-30, and is a level now.
-const noKids = ({ kids, ...rest } = {}) => (kids === true && !rest.level ? { ...rest, level: 'PG' } : rest);
+// "Kids are playing" was a switch until 2026-12-30, and is a level now: the one without betting and mean tricks. For a few hours that was
+// PG too, so a room from then that says PG means the same. before: it was saved before PG was for everybody (S.version, in room.js)
+const noKids = ({ kids, ...rest } = {}, before = true) =>
+  before && (rest.level === 'PG' || (kids === true && !rest.level)) ? { ...rest, level: 'G' } : rest;
 exports.noKids = noKids;
 // For a room that was saved before that.
 exports.onlyChosen = settings =>
