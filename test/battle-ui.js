@@ -503,6 +503,29 @@ browserTest(
       await shot(tv, 'battle-coffee-drip');
       await fresh.close();
     }
+    // Small and large paper: on the phone a piece is as large from close by, on the TV it isn't
+    const near = {};
+    for (const size of ['small', 'medium', 'large']) {
+      const { R, DASH, SHOT } = G._.dims({ opt: { size } }),
+        paper = { ...PAPER, r: R, dash: DASH, shot: SHOT },
+        q = await open(PHONE);
+      await q.evaluate(v => window.show(v), { me: ME, score: '5', paper, sheet: { ...SHEET, health: { at: 0, down: DOWN, up: 0, men: [[0, 0.6, 1, 0]] } } }); // prettier-ignore
+      await q.waitForFunction(() => sheetForm.close());
+      near[size] = (await q.evaluate(() => sheetForm.close().k)) * R;
+      await sleep(400);
+      await shot(q, 'battle-paper-' + size + '-phone');
+      await q.close();
+      const t = await open(TV, '/tv');
+      await t.evaluate(v => window.show(v), {
+        kicker: 'Paper Army', arena: true, paper, who: [ME, ZOE], look: G.look, chips: [],
+        sheet: { ...SHEET, me: -1, turn: 1, ink: [...men, ['b', 1, 1], ['s', 0, 640, 300, 640 + SHOT[1], 500]], health: { at: 0, down: DOWN, up: 0, men: [[0, 0.6, 1, 0]] } },
+      }); // prettier-ignore
+      await sleep(600);
+      await shot(t, 'battle-paper-' + size);
+      await t.close();
+    }
+    assert(Math.abs(near.small - near.medium) < 0.5 && Math.abs(near.large - near.medium) < 0.5, JSON.stringify(near));
+
     // Rings that run don't keep an old TV busy: a few pictures a second, and none once they're done
     await onTv(tv, men, { e: 'x', health: health(Date.now(), [[0, 1, 1, 0]]) });
     await tv.waitForFunction(() => arena.battle.rings);

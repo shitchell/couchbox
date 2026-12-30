@@ -2,13 +2,15 @@
 // to be shot at. Then it flicks with a hand like a person's: that's where skill shows.
 const paper = require('../../games/paper'),
   { at, wet } = require('../../games/coffee'),
-  { R, DASH, SHOT, FLICK } = require('../../games/battle')._,
+  { FLICK } = require('../../games/battle')._,
   { between, gauss } = require('../moving');
 const { W, H, CELL, SIZE, cellAt, middle, dist } = paper;
 
 // What's on our phone: the pieces that are left, and what the lines make of the sheet.
+let R, DASH, SHOT; // on this paper: from the phone
 let last = {}; // working that out takes a while, and all bots of a room look at the same sheet
-function read(v) {
+function read(v, z) {
+  [R, DASH, SHOT] = [z.r, z.dash, z.shot];
   const men = [],
     lines = [],
     wetNow = [],
@@ -99,8 +101,8 @@ function step(s, m, n, worth) {
   }
   return best;
 }
-function think(v) {
-  const s = read(v),
+function think(v, z) {
+  const s = read(v, z),
     movers = v.left > 0 ? s.mine.filter(m => !m.s) : []; // prettier-ignore
   if (!s.others.length) return { done: 1 };
   const far = v.shot || !movers.length ? null : walk(s);
@@ -187,7 +189,7 @@ module.exports = {
     if (v.do === 'draw') return act({ line: shape(b) });
     if (v.do === 'place') {
       // Somewhere with a view, but behind something if it can be
-      const s = read(v);
+      const s = read(v, b.v.paper);
       let best = null;
       for (let i = 0; i < 40; i++) {
         const x = Math.round(60 + Math.random() * (W - 120)),
@@ -197,7 +199,7 @@ module.exports = {
       }
       return act({ at: best.at });
     }
-    const { fire, dash } = b.tries > 3 ? {} : think(v);
+    const { fire, dash } = b.tries > 3 ? {} : think(v, b.v.paper);
     if (fire) {
       const { from, to } = fire,
         d = dist(from.x, from.y, to.x, to.y) * 1.25 * (1 + gauss() * 0.12),

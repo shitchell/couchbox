@@ -920,6 +920,55 @@ function inCoffee(g, m) {
   for (let i = 0; i < 400 && g.phase === 'place'; i++) w.wait();
   assert.deepEqual(armies(g).map(id => men(g, id).length), [3, 3, 3]); // prettier-ignore
 }
+// ---- paper sizes: the sheet is the same to the game, and what's on it is larger or smaller. A crowd finds a place on the smallest too.
+{
+  const at = [[[300, 450]], [[1100, 450]]], // prettier-ignore
+    far = {};
+  for (const size of ['small', 'medium', 'large']) {
+    const w = stage(at),
+      { g } = w;
+    g.opt.size = size;
+    const d = G._.dims(g),
+      z = G.phone(w.c, w.ps[0]).paper,
+      tv = G.tv(w.c).paper;
+    assert.deepEqual([z.r, z.dash, z.shot, z.w, z.h], [d.R, d.DASH, d.SHOT, W, H]);
+    assert.deepEqual([tv.r, tv.dash], [d.R, d.DASH]);
+    w.act({ dash: { m: 0, a: 0, v: 1 } });
+    const step = g.men[0].x - 300;
+    assert(Math.abs(step - d.DASH) < d.DASH * 0.2, size + ': a step of ' + step);
+    w.act({ fire: { m: 0, a: Math.PI / 2, v: FLICK[1] } });
+    const shot = paper.lengthOf(g.ink.findLast(x => x[0] === 's').slice(2));
+    assert(shot <= d.SHOT[1] * 1.02);
+    far[size] = d;
+  }
+  assert.deepEqual([far.medium.R, far.medium.DASH, far.medium.SHOT], [R, DASH, SHOT]);
+  for (const k of ['R', 'DASH']) assert(far.small[k] > far.medium[k] * 1.2 && far.large[k] < far.medium[k] * 0.8);
+  // Two steps past a piece, or right through it: that depends on how large it is here
+  for (const [size, hit] of [
+    ['small', 1],
+    ['large', 0],
+  ]) {
+    // prettier-ignore
+    const w = stage([[[300, 450]], [[500, 450 + 33]]]); // prettier-ignore
+    Object.assign(w.g.opt, { size });
+    w.straight(0, FLICK[1]);
+    assert.equal(+(w.g.men[1].s > 0), hit, size);
+  }
+  for (const [size, n, placing] of [
+    ['small', 20, 'base'],
+    ['small', 9, 'each'],
+    ['large', 5, 'base'],
+  ]) {
+    // prettier-ignore
+    const { g } = battle(n, { size, placing, shapes: '2', pieces: '5' }),
+      placed = g.ink.filter(x => x[0] === 'c'),
+      { R } = G._.dims(g);
+    assert.equal(placed.length, n * g.size, 'not everybody has a place on ' + size);
+    for (const a of placed) for (const b of placed) assert(a === b || dist(a[3], a[4], b[3], b[4]) > 2 * R, 'on top of each other'); // prettier-ignore
+    assert(g.winners.length);
+  }
+}
+
 // ---- whole battles: the last army standing has the most points, everything is plain data, and it stays small
 for (const [n, opt] of [
   [2, {}],

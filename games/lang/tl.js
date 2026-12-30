@@ -852,6 +852,10 @@ module.exports = {
   'It never stops growing': 'Hindi tumitigil sa paglaki',
   'Coffee! Every spill keeps growing and drains your pieces. Get out!':
     'Kape! Lumalaki nang lumalaki ang bawat tapon, at nauubos ang piyesang nakababad. Labas!',
+  Paper: 'Papel',
+  Small: 'Maliit',
+  Medium: 'Katamtaman',
+  Large: 'Malaki',
   'First coffee': 'Unang kape',
   'More coffee': 'Dagdag na kape',
   'How much each time': 'Gaano karami bawat buhos',
