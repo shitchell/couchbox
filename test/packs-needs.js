@@ -66,9 +66,13 @@ assert.deepEqual([version.split('.').slice(0, 2).join('.'), Object.keys(parts.ki
 // The same for how bots play them (bots/kit.js)
 assert.equal(
   Object.keys(require('../bots/kit')).sort().join(' '),
-  'between claude clock doodles feel forms gauss imagine picture pool sign words'
+  'area between claude clock doodles feel forms gauss imagine picture pool sign words'
 );
 assert.deepEqual(parts.kit.pool('doodle'), require('../games/doodle-prompts'));
+assert.deepEqual(
+  ['items', 'units'].map(k => Object.keys(parts.kit[k]).join(' ')),
+  ['mark oldest pick rotate unasked', 'distance radius']
+);
 assert.throws(() => parts.kit.pool('jokes'), /no questions called jokes, only trivia/);
 
 const GAME = title => `module.exports = ({ rounds, say }) => ({
@@ -219,6 +223,6 @@ run(async cleanup => {
 function KIT() {
   return [
     '0.2',
-    'INTRO allDone any arena asking award believed betRound breathe chips choices drawing enter excused items late namesOf norm note num pastGrace picked played pool quick reaction rounds rows say scoreboard secretly setup shop shuffle skipping stick text valid votersFor waitFor waiting who whole',
+    'INTRO allDone any arena asking award believed betRound breathe chips choices drawing enter excused items late namesOf norm note num pastGrace picked played pool quick reaction rounds rows say scoreboard secretly setup shop shuffle skipping stick text units valid votersFor waitFor waiting who whole',
   ];
 }

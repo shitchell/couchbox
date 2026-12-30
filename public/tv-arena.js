@@ -9,9 +9,10 @@ var PAINTERS = {};
 var arena = null;
 var kept = null; // the arena from before it's drawn anew (relabel, scriptsHere in tv.js): while paused, no new positions come
 
-// A map, photo, drawing or arena is as tall as the space there is, also when full screen changes that.
+// A drawing, an arena, or anything with the class 'fits' is as tall as the space there is, also when full screen changes that. If that's a
+// canvas it's square. How wide anything else is, its style says.
 function fitPicture(m) {
-  var e = m.querySelector('.map, .photo, .arena, .half canvas'),
+  var e = m.querySelector('.fits, .arena, .half canvas'),
     h = m.clientHeight,
     w = h,
     room;
@@ -22,8 +23,8 @@ function fitPicture(m) {
     room = m.clientWidth - 2 * parseFloat(getComputedStyle(m).paddingLeft); // players may be on the sides
     w = Math.min(room, (h * 16) / 9);
     h = Math.min(h, (w * 9) / 16);
-  } else if (e.className === 'photo') w = 0;
-  else if (e.className !== 'map') w = h = Math.min(e.clientWidth, h);
+  } else if (!e.classList.contains('fits')) w = h = Math.min(e.clientWidth, h);
+  else if (e.tagName !== 'CANVAS') w = 0;
   if (w) e.style.width = w + 'px';
   e.style.height = h + 'px';
 }

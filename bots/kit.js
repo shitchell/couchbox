@@ -12,5 +12,6 @@ module.exports = {
   words: { once, sentence }, // something silly to say
   doodles: { draw, rank, strokes }, // drawings of what a text says, and the other way round
   claude: { ask, choice, drawingPrompt, line, readDrawing }, // for claude(b)
+  area: require('./area'), // the map of where we are, with all that's on it: area(the id in the view's map)
   picture: require('./picture'), // drawings as an image, for claude(b)
 };

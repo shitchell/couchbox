@@ -3,7 +3,8 @@
 const lib = require('./lib'),
   rounds = require('./rounds'),
   { fx, flip, mono, has, soon, until } = require('./shop'),
-  { pick } = require('./items'),
+  { mark, oldest, pick, rotate, unasked } = require('./items'),
+  { distance, radius } = require('./units'),
   { pool } = require('./pools');
 module.exports = {
   say: require('./say'),
@@ -14,7 +15,9 @@ module.exports = {
   setup: require('./setup'), // what the host can choose before the game
   shop: { fx, flip, mono, has, soon, until }, // for power-ups and sabotage
   pool, // the questions of a kind that's there already: pool('doodle')
-  items: { pick }, // one of them that these people haven't seen, or not for long
+  // pick: one of them that these people haven't seen, or not for long. The rest is for things that aren't questions, such as streets
+  items: { mark, oldest, pick, rotate, unasked },
+  units: { distance, radius }, // how far, as text: in miles or kilometers, as they like
   ...lib,
   // One of a list
   any: list => list[Math.floor(Math.random() * list.length)],

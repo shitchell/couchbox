@@ -221,7 +221,7 @@ function place(v, m) {
     i;
   m.className = 'side place' + (v.rows && v.rows.length > 6 ? ' tight' : '');
   if (v.map) {
-    cv = el('canvas', 'map');
+    cv = el('canvas', 'map fits');
     cv.width = cv.height = 900;
     fitPicture(put(m, cv));
     getMap(v.map.id, cv, function (map) {
@@ -266,7 +266,7 @@ function place(v, m) {
       x.fillText(T('\u00a9 OpenStreetMap contributors'), 890, 890);
     });
   } else {
-    i = el('div', 'photo');
+    i = el('div', 'photo fits');
     i.style.backgroundImage = 'url("' + v.photo + '")';
     fitPicture(put(m, i));
   }

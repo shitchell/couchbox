@@ -132,7 +132,7 @@ SCREENS.shells = {
 };
 ```
 
-What else it can have is in `public/tv-moving.js`.
+What else it can have is in `public/tv-moving.js`. A picture that should be as tall as there's room gets the class `fits`, and `fitPicture(m)` once it's in `m`; a canvas is square then.
 
 What a painter or a control has to be is described on top of `public/tv-arena.js` and in [Controls to reuse](NOTES.md#controls-to-reuse).
 
