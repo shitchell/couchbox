@@ -415,52 +415,20 @@ body {
   flex: none;
   margin-bottom: var(--tv-space-4);
 }
-/* Next to a drawing: who made it, and who likes it */
-.artist {
-  margin-bottom: var(--tv-space-4);
-}
-.artist .face {
-  font-size: 7rem; /* no letters in it */
-}
-.hearts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  height: 10rem; /* two rows, which can come later */
-}
-.hearts > * {
-  margin: var(--tv-space-2);
-}
-.hearts .heart {
-  width: 4rem;
-  height: 4rem;
-}
-.hearts .face {
-  font-size: 2.6rem; /* no letters in it */
-}
-.fan {
-  animation: arrive 0.4s ease-out;
-}
-@keyframes arrive {
-  from {
-    transform: scale(0);
-  }
-  70% {
-    transform: scale(1.3);
-  }
-}
-.floating {
+/* A heart on its way from a drawing: flyHearts in tv-art.js */
+.flyheart {
   position: absolute;
-  bottom: 0;
-  font-size: 6vw; /* no letters in it */
-  animation: float 2s ease-in both;
+  width: 1em;
+  height: 1em;
+  margin: -0.5em 0 0 -0.5em;
+  line-height: 0;
+  transform: scale(0.3);
+  transition:
+    transform 1.4s ease-out,
+    opacity 1.4s ease-in;
 }
-@keyframes float {
-  to {
-    transform: translateY(-60vh);
-    opacity: 0;
-  }
+.flyheart .heart {
+  display: block;
 }
 #fx {
   position: fixed;

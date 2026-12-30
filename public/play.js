@@ -417,7 +417,6 @@ function draw(v) {
   if (v.input) textForm(m, v.input);
   if (v.draw) drawForm(m, v.draw);
   if (v.pictures) picturesForm(m, v.pictures);
-  if (v.heart) heartForm(m, v.heart);
   (v.options || []).forEach(function (o) {
     var b = btn('opt', o.label, function () {
       act({ pick: o.pick, q: o.q });

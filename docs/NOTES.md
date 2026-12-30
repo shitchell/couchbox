@@ -251,8 +251,7 @@ Return these from `phone(c, player)`; each is drawn by the matching form in `pub
 |---|---|
 | `input` | A text box. `key` must be unique to the question, so drafts aren't mixed up |
 | `draw` | A drawing pad. Unsent text and drawings are sent automatically at zero: use `pastGrace` to wait for them. Options, all in `drawForm`: `start` (somebody else's lines underneath, which stay), `turns` (a button that turns the page; the answer has `turn`, in quarter turns), `plain` (one pen), and `save` (every so many seconds what's there arrives with `part: 1`, so nothing is lost when a phone goes off or the host skips) |
-| `pictures` | Drawings to pick one from with a tap |
-| `heart` | One very big heart to give |
+| `pictures` | Drawings, as large as they can be with all of them in view. A tap picks one. With `hearts`, every tap sends a heart, and three quick ones a super heart: `{heart: which, k, taps: how many in a row}` |
 | `options`, `buttons` | Big buttons. Include something like `q: g.n` and check it, or a double tap can answer the next question |
 | `map` | A map to drop a pin on |
 | `stick` | A joystick. Each game sets its feel with `travel`, `follow`, `full` and `dash` (see `stickForm`): long and graded in Bumper Brawl, short and crisp in the maze |
@@ -277,6 +276,10 @@ game and fails if a control is drawn again while it's still the same.
 Paper Army's `g.ink` is a list of everything that was ever drawn, and screens draw what they don't have yet. So a TV that joins or reloads needs nothing special. Keep it that way: only add to the end, or raise `g.e`
 to have screens start over. `node test/battle-bench.js` shows how often people hit at which distance, and whether going first helps.
 
+**`games/options.json` has the last word on those options,** for whoever runs the server: `{"snake": {"speed": {"default": "chill", "show": false}}}`. `default` is what it is until somebody
+chooses, and `show: false` takes it off the screen before the game: then it's always that. With nothing left to choose, a game starts with its rules. Saving the file is enough, no restart, and a mistake in it
+is in the log while the built-in defaults go on. `npm run options` lists every game's options, their values, and what's in effect. New options work with it by themselves, if they're groups for `setup.open`.
+
 For options before a game (speed, edges, theme), use `games/setup.js`, for the screens around them too: `snake.js` is the shortest example, and
 `mindreader.js` has a list where any number can be on. Power-ups and sabotage are lists in `games/shop.js`.
 Anything moving on the TV that needs a drawing of its own gets a `public/tv-*.js`, which adds itself to `PAINTERS` (described at the top of `tv-arena.js`).
@@ -293,8 +296,9 @@ None of these know about a game, and none need files or emoji.
 - **Rules for who can't read:** `exports.demo = 'name'`, and a `DEMOS.name` in the game's own file: a small moving picture above the rules.
 
 **Drawings on the TV:** `cardTable` in `public/tv-deal.js` lays out cards with any picture on them, with whose they are, and can flip, shuffle and deal them off the bottom edge, or give one to somebody.
-`public/tv-art.js` uses it for a view's `deal`, and plays back a drawing with its start for `art`. Put a drawing's numbers in a field called `drawing`, or `say.js` goes through all of them, and
-ask `drawing(d, most)` in `lib.js` for a smaller copy when many are on screen at once. Something that changes while a drawing is up, such as `hearts`, is taken out of the view before `tv.js` compares it, or the drawing starts over.
+`public/tv-art.js` uses it for a view's `deal`; with `plays` the drawings draw themselves, all at once, from their start. Put a drawing's numbers in a field called `drawing`, or `say.js` goes through all of them, and
+ask `drawing(d, most)` in `lib.js` for a smaller copy when many are on screen at once. While drawings are up, neither the TV's view nor a phone's may change, or all of them are sent again: Scribble Swap sends
+hearts to the TV through `frame()`, and a phone remembers by itself what it gave.
 
 
 ### Things that have bitten us

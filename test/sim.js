@@ -133,14 +133,14 @@ run(
           assert(b.every(x => x >= 0));
           console.log('     banks', b.join(' '));
         } else if (game === 'scribble') {
-          const all = tv.views.filter(v => v.art);
+          const all = tv.views.filter(v => v.deal && v.deal.plays);
           assert(
             tv.views.filter(v => v.deal && v.deal.step === 2).length >= 3 &&
               (all.length >= 3 || (lazy && ps.length === 1)),
             'cards and drawings'
           );
           assert(
-            all.every(v => v.art.start.drawing.length),
+            all.every(v => v.deal.cards.every(c => c.start.drawing.length)),
             'made from nothing'
           );
         } else if (game === 'pin') {

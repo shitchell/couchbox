@@ -70,6 +70,7 @@ for (const units of ['auto', 'imperial', 'metric'])
               world = c(map, p, tvUnits),
               data = world.geo.data && { ...world.geo.data, name: 'Town', photosDone: false };
             Object.assign(world, {
+              S: { gameId: 'pin' },
               players: [p],
               here: [p],
               lead: p,

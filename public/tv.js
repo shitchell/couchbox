@@ -482,7 +482,7 @@ function draw(v) {
   clearInterval(spin);
   arena = board = null;
   document.body.style.background = (v.big && v.big.color) || '';
-  $('chips').style.display = v.menu || v.art || v.deal || v.field ? 'none' : ''; // the menu has its own place for them, and pictures need the room
+  $('chips').style.display = v.menu || v.deal || v.field ? 'none' : ''; // the menu has its own place for them, and pictures need the room
   $('kicker').textContent = v.kicker || '';
   clear($('foot'));
   if (v.foot) put($('foot'), el('span', '', v.foot.url), el('b', '', v.foot.code));
@@ -511,10 +511,6 @@ function draw(v) {
   }
   if (v.deal) {
     showCards(v, m);
-    return;
-  }
-  if (v.art) {
-    showArt(v, m);
     return;
   }
   if (v.lobby) {
@@ -661,19 +657,18 @@ var net = connect(openTv, function (msg) {
     return;
   }
   if (msg.t === 'f') {
-    frame(msg.f);
+    if (msg.f.hearts) flyHearts(msg.f.hearts);
+    else frame(msg.f);
     return;
   }
   if (msg.t !== 'view') return;
   var v = msg.v,
     c = v.chips,
-    hearts = v.hearts,
     chipsKey = JSON.stringify(c),
     sheet = v.sheet, // changes with every stroke, and is drawn onto what's there (tv-battle.js)
     key,
     again = false;
   delete v.chips;
-  delete v.hearts;
   showBets(v.bets || 0);
   delete v.bets;
   delete v.sheet;
@@ -694,7 +689,6 @@ var net = connect(openTv, function (msg) {
     } else if (v.big && v.big.sound) sound(v.big.sound);
     else tone(440, 0.12);
   }
-  if (hearts) giveHearts(hearts);
   if (sheet && arena && arena.battle) battleTv(arena, sheet);
   if (again || chipsKey !== prevChips) chips(c, v.menu);
   prevChips = chipsKey;

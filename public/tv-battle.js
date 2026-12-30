@@ -60,7 +60,8 @@ function battleTv(A, v) {
 function battleTitle(v) {
   var name = v.turn >= 0 ? v.who[v.turn].name : '';
   if (v.do === 'draw') return T('Draw your battlefield! Everybody at once');
-  if (v.do === 'place') return T('{name} places a piece', { name: name });
+  if (v.do === 'place')
+    return v.base ? T('{name} sets up an army', { name: name }) : T('{name} places a piece', { name: name });
   if (v.said) return v.said;
   if (v.do === 'turn') return T('{name}’s turn', { name: name });
   return T('Get ready');

@@ -100,17 +100,20 @@ function finish(b) {
 }
 module.exports = {
   games: ['scribble'],
-  delay: b => (b.v.draw ? (b.v.draw.start ? [12, 40] : [3, 9]) : b.v.heart ? [4, 12] : [2, 6]),
+  delay: b => (b.v.draw ? (b.v.draw.start ? [12, 40] : [3, 9]) : b.v.pictures.hearts ? [6, 12] : [2, 6]),
   asks(b) {
-    const { draw, pictures, heart } = b.v;
+    const { draw, pictures } = b.v;
     if (mine(draw)) return draw.key;
-    if (pictures) return 'scribble pick ' + pictures.k;
-    if (heart && !heart.on) return 'scribble heart ' + heart.k + ' ' + b.v.title;
+    if (pictures) return 'scribble ' + (pictures.hearts ? 'hearts ' : 'pick ') + pictures.k;
   },
   answer(b) {
-    const { draw, pictures, heart } = b.v;
+    const { draw, pictures } = b.v;
     if (draw) return draw.start ? finish(b) : sketch(b, start(b));
-    if (pictures) return { t: 'act', a: { k: pictures.k, take: b.pick(pictures.list.filter(x => !x.off)).i } };
-    if (heart && b.chance(0.6)) return { t: 'act', a: { heart: heart.k } };
+    const { k, hearts, list } = pictures,
+      free = list.filter(x => !x.off);
+    if (!free.length) return;
+    if (!hearts) return { t: 'act', a: { k, take: b.pick(free).i } };
+    // Asked again every few seconds, so now and then one
+    if (b.chance(0.7)) return { t: 'act', a: { k, heart: b.pick(free).i, taps: b.chance(0.25) ? 3 : 1 } };
   },
 };

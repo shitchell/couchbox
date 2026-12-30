@@ -20,7 +20,18 @@ const SIZES = [
   })),
   shop = [1, 2, 3].map(i => ({ id: 'x' + i, label: 'Double points ' + i, cost: '1,500', bad: i > 1, who: [] }));
 // Paper Army, with the buttons and the piece from close by.
-const PAPER = { w: 1440, h: 900, r: 28, dash: 64, shot: [150, 820], flick: [0.3, 2.6], line: 1900, doodle: 700 },
+const PAPER = {
+    w: 1440,
+    h: 900,
+    r: 28,
+    dash: 64,
+    shot: [150, 820],
+    flick: [0.3, 2.6],
+    line: 1900,
+    doodle: 700,
+    map: true,
+    base: 0,
+  },
   SHEET = {
     e: 0,
     k: 1,
@@ -34,7 +45,6 @@ const PAPER = { w: 1440, h: 900, r: 28, dash: 64, shot: [150, 820], flick: [0.3,
     me: 0,
     left: 5,
     shot: false,
-    mover: null,
     coffee: [0, 0],
   };
 // More than the games happened to show: long questions, everything in the shop, a host's buttons.
@@ -62,6 +72,7 @@ const HOST = ['Pause', 'Skip ahead', 'End game'].map(label => ({ label, send: { 
     'worst silly': { ...base, title: 'Tap it!', silly: true },
     'worst sling': { ...base, sling: { k: 1, hp: 100, color: '#e83e9c', weapons } },
     'worst sheet': { ...base, paper: PAPER, sheet: SHEET },
+    'worst sheet without the map': { ...base, paper: { ...PAPER, map: false }, sheet: SHEET },
     'worst text': { ...base, title: LONG, input: { key: 'k', max: 80, placeholder: 'x' } },
   };
 

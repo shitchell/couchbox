@@ -8,6 +8,7 @@
     "start": "node server.js",
     "bots": "node bots",
     "test": "node test/run.js",
+    "options": "node options.js",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write ."
   },

@@ -90,6 +90,7 @@ and keep **game** for one play-through: "15 game types", "we played 9 games".
 |---|---|
 | **Pad** | Where you draw on the phone |
 | **Start** | In Scribble Swap, the little something that somebody else drew. It stays visible in a color of its own |
+| **Super heart** | What three quick taps by one person on a drawing make. Counts once per person and drawing, instead of an ordinary heart |
 | **Turning the page** | A quarter turn of everything drawn so far |
 
 ## Languages

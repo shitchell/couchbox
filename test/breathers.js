@@ -56,7 +56,7 @@ const PHASES = {
   oddone: { countdown: 'intro write vote', breather: 'reveal scores' },
   mindreader: { countdown: 'setup intro ask', breather: 'reveal scores' },
   comeback: { countdown: 'intro write vote', breather: 'reveal scores' },
-  scribble: { countdown: 'setup intro start make', breather: 'gallery deal show wall' }, // pick: only if chosen, see scribble.js
+  scribble: { countdown: 'setup intro start make show', breather: 'gallery deal thanks' }, // pick: only if chosen, see scribble.js
   telephone: { countdown: 'intro make vote', breather: 'show reveal' },
   brawl: { countdown: 'intro ready fight', breather: 'reveal' },
   maze: { countdown: 'intro ready run', breather: 'reveal' },
