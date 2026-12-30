@@ -326,6 +326,7 @@ function rules() {
         play({ v, name: 'P' + k, send: c.say });
         const a = Math.random() * 6.28;
         if (stick && i % 4 === 0) c.say({ t: 'j', x: Math.cos(a), y: Math.sin(a) });
+        if (stick && stick.button) c.say({ t: 'j', d: 1 });
         if (swipe) c.say({ t: 'j', x: Math.random() < 0.5 ? 1 : -1, y: 0 });
         if (tap && Math.random() < 0.4) c.say({ t: 'j', tap: 1, k: tap.key, ms: 300 });
       });

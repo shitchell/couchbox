@@ -43,6 +43,7 @@ run(async cleanup => {
         play({ v, name: c.me.name, send: c.say });
         const a = Math.random() * 6.28;
         if (stick) c.say({ t: 'j', x: Math.cos(a), y: Math.sin(a) });
+        if (stick && stick.button) c.say({ t: 'j', d: 1 });
         if (swipe) c.say({ t: 'j', x: 0, y: Math.random() < 0.5 ? 1 : -1 });
         if (tap && Math.random() < 0.3) c.say({ t: 'j', tap: 1, k: tap.key, ms: 200 + k * 30 });
       });
