@@ -25,4 +25,4 @@ run(async cleanup => {
     })
   );
   assert(!played.some(Boolean), played.join('\n'));
-}, 90);
+}, 200); // 25 s alone, and 80 with everything else going on

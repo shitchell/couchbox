@@ -46,6 +46,7 @@ exports.start = (dir, log, secs = SECS) => {
   worker.on('error', e => log('!! the watchdog stopped:', e.message)); // the games go on without it
   worker.unref();
   const moves = new Int32Array(shared, 0, 2);
+  Atomics.add(moves, 0, 1); // a game can get stuck before the first of these, as one that was on does when a room comes back
   setInterval(() => Atomics.add(moves, 0, 1), 100).unref();
 };
 // This room is about to run something of this game's. at(): it's done.

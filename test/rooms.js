@@ -155,8 +155,7 @@ run(async cleanup => {
   assert(named('Zoe'), 'only the host can');
   boss.say({ t: 'kick', id: out.me.id });
   await until(() => out.gone, 'the news');
-  await sleep(200);
-  assert(out.view.join && !named(out.me.name));
+  await until(() => out.view.join && !named(out.me.name), 'the end of Zoe');
   out.say({ t: 'horn' });
   out.say({ t: 'profile', name: 'Ghost' });
   await sleep(200);

@@ -416,7 +416,11 @@ module.exports = {
         await until(() => s.state(ann.code).gameId === game, game);
         ann.send({ t: 'act', a: {} });
       }
-      await s.died(15000);
+      // On a busy computer it's left alone for longer: see WORKED in watchdog.js.
+      await s.died(15000).catch(e => {
+        const { screen, gameId, g } = s.state(ann.code);
+        throw Error(game + ': ' + e.message + JSON.stringify([ann.up, ann.error, screen, gameId, g && g.phase]));
+      });
       assert.match(s.log().slice(before), /!! nothing moved for 2 seconds/);
       const line = s
         .log()
