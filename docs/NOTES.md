@@ -303,7 +303,7 @@ Return these from `phone(c, player)`; each is drawn by the matching form in `pub
 **A joystick with a button beside it:** `stick: { ..., button: { label: say('DASH!') } }`, and `press: pressed(b, wait, off)` next to it in the phone's view. A press comes in as `{d: 1}`; `press(b, t, wait)` says whether it works
 (all in `games/lib.js`; `arena({ button })` does all of it). The finger that came down on the joystick steers until it's lifted, wherever it goes, also if the page is drawn again meanwhile; the button works with any other finger, the moment
 it comes down. What changes is only in `press`, which is in `APART`, so a joystick is never drawn again for it: `n` goes up each time it worked, `secs` is the wait. The phone starts the wait when it's pressed and doesn't ask
-first; if `n` doesn't go up within a second it takes that back. With a mouse the space bar is the button. Which side is which: a switch under Settings, This phone. `test/two-thumbs.js`
+first; if `n` doesn't go up within a second it takes that back. With a mouse the space bar is the button. Which side is which: Swap sides below the two boxes, if there's room, or the switch under Settings, This phone; it's one value. `test/two-thumbs.js`
 
 **A new control** is two things. `test/content.js` fails when one of them is missing:
 
