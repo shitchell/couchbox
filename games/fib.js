@@ -15,7 +15,7 @@ exports.rules = [
 ];
 exports.scoring = [
   { n: '+1000', what: say('the truth') },
-  { n: '+500', what: say('everyone you fool') },
+  { n: '+500', what: say('for each one you fool') },
 ];
 exports.thumb = 'type';
 exports.shot = true;
