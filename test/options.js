@@ -53,6 +53,7 @@ parts.games.brew = {
     c.lead === p && c.g.phase === 'setup' ? { title: 'Brew', picks: before.picks(c) } : { title: 'Brew' },
 };
 // More values than fit on a phone. Two of them have a name that's translated.
+let looked = 0; // how often a city's other names were asked for
 const CITIES = Object.fromEntries('Oslo Bern Rome Lima Riga Cork Kyiv Bonn Nice Baku Doha'.split(' ').map(x => [x, x])),
   packing = setup('pack', {
     where: {
@@ -61,7 +62,7 @@ const CITIES = Object.fromEntries('Oslo Bern Rome Lima Riga Cork Kyiv Bonn Nice 
       default: ['Rome', 'mild'],
       least: 1,
       likely: () => [{ v: 'Oslo', note: say('Our guess') }, { v: 'nowhere' }],
-      also: v => (v === 'Rome' ? ['Roma'] : []),
+      also: v => (looked++, v === 'Rome' ? ['Roma'] : []),
     },
   });
 parts.games.pack = {
@@ -504,6 +505,9 @@ assert(!logs.some(l => l.includes('!!')), logs.join('\n'));
   );
   const { list } = ask(x.ann);
   assert.equal(list.length, 13);
+  const before = looked;
+  assert.deepEqual(ask(x.ann).list, list);
+  assert.equal(looked, before, 'the names are worked out once, however often it’s opened');
   assert.deepEqual(list.slice(0, 5).map(o => [o.v, !!o.top, o.note]), [
     ['Rome', true, undefined],
     ['mild', true, undefined],

@@ -23,6 +23,22 @@ function find(c, p, of) {
   const { there, shown, value, can } = decide(c, scope === 'room' ? undefined : scope).about[of];
   return there && shown && { def: known[scope][key], on: value, can, who: p };
 }
+// What each value is called in a language, its other names, and where it comes from A to Z. Working that out for every country takes a
+// while, so it's kept until the games are loaded again.
+const kept = new WeakMap(); // option -> {language: Map of value -> {name, also, place}}
+function namesOf(def, lang) {
+  if (!kept.has(def)) kept.set(def, {});
+  const all = kept.get(def);
+  if (all[lang]) return all[lang];
+  const { compare } = new Intl.Collator(lang === 'tl' ? 'en' : lang, { numeric: true }),
+    list = offered(def).map(({ v, label }) => {
+      const name = say.render(lang, label),
+        others = [...Object.keys(say.LANGUAGES).map(l => say.render(l, label)), ...(def.also ? def.also(v) : [])];
+      return { v, name, also: [...new Set(others)].filter(x => x && x !== name) };
+    });
+  list.sort((a, b) => compare(a.name, b.name));
+  return (all[lang] = new Map(list.map(({ v, name, also }, place) => [v, { name, also, place }])));
+}
 // [{v, label, note, top: it belongs on top, also: other words for it}] in this language, or undefined.
 exports.of = (c, p, of, lang) => {
   const { def, on, can, who } = find(c, p, of) || {};
@@ -31,12 +47,11 @@ exports.of = (c, p, of, lang) => {
     likely = def.likely ? def.likely(c, who) : [],
     top = [...new Set([...all.filter(x => (on || []).includes(x.v)).map(x => x.v), ...likely.map(x => x.v)])],
     rank = v => (top.includes(v) ? top.indexOf(v) : top.length),
-    { compare } = new Intl.Collator(lang === 'tl' ? 'en' : lang, { numeric: true });
+    names = namesOf(def, lang);
   return all
-    .map(({ v, label, sub }) => {
-      const name = say.render(lang, label),
-        others = [...Object.keys(say.LANGUAGES).map(l => say.render(l, label)), ...(def.also ? def.also(v) : [])],
-        also = [...new Set(others)].filter(x => x && x !== name),
+    .sort((a, b) => rank(a.v) - rank(b.v) || names.get(a.v).place - names.get(b.v).place)
+    .map(({ v, sub }) => {
+      const { name, also } = names.get(v),
         note = (likely.find(x => x.v === v && x.note) || {}).note || sub;
       return {
         v,
@@ -45,6 +60,5 @@ exports.of = (c, p, of, lang) => {
         ...(top.includes(v) && { top: true }),
         ...(also.length && { also }),
       };
-    })
-    .sort((a, b) => rank(a.v) - rank(b.v) || compare(a.label, b.label));
+    });
 };
