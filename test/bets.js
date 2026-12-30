@@ -1,5 +1,6 @@
 // Bets on the game and on rounds: the money, when they're open and for whom in every game, and what others can find out.
 const { assert, english } = require('./helpers'),
+  { fakeGame } = require('./fake'),
   { TOWN: geo, dir, open, parts, logs } = require('./pretend-room'),
   { bets } = parts,
   fs = require('fs'),
@@ -7,30 +8,13 @@ const { assert, english } = require('./helpers'),
 
 // ---- the money, with a made-up game whose rounds we steer: w.round is what its round() returns
 function world(n, more = {}) {
-  const all = Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'N' + i, score: 0, bank: 1000 * (i + 1) })),
-    away = new Set(),
-    w = { all, away, round: null, mayBet: () => true };
-  w.S = { screen: 'game', gameId: 'x', g: { uid: 'u', ids: all.map(p => p.id), phase: 'intro' } };
-  w.c = {
-    S: w.S,
-    all,
-    games: { x: { round: () => w.round, mayBet: (...a) => w.mayBet(...a), ...more } },
-    settings: { bets: true, roundBets: true, secretBets: true },
-    get g() {
-      return w.S.g;
-    },
-    get players() {
-      return all.filter(p => w.S.g.ids.includes(p.id));
-    },
-    get here() {
-      return this.players.filter(p => !p.sit);
-    },
-    get near() {
-      return all.filter(p => !away.has(p.id));
-    },
-    isOn: p => !away.has(p.id) && !p.sit,
-    byId: id => all.find(p => p.id === id),
-  };
+  const w = fakeGame({
+      players: Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'N' + i, bank: 1000 * (i + 1) })),
+      game: { round: () => w.round, mayBet: (...a) => w.mayBet(...a), ...more },
+      g: { uid: 'u' },
+    }),
+    { all } = w;
+  Object.assign(w, { round: null, mayBet: () => true });
   w.bet = i => english(bets.phone(w.c, all[i]));
   w.place = (i, who, amt, id = (w.bet(i) || {}).id) => english(bets.place(w.c, all[i], { id, who: 'p' + who, amt }));
   w.banks = () => all.map(p => p.bank);

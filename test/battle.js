@@ -246,6 +246,7 @@ function stage(places, lines = []) {
   // Somebody new brings an army with the next round, and one who leaves takes theirs along.
   const cy = { id: 'p9', name: 'Cy', color: '#445566', icon: 'cat', score: 0 };
   w.ps.push(cy);
+  g.ids.push(cy.id);
   while (g.phase !== 'turn') w.wait();
   G.join(c, cy);
   assert(G.phone(c, cy).sheet.waits);
@@ -449,7 +450,6 @@ function inCoffee(g, m) {
     { g, c } = w,
     [ann] = w.ps,
     keys = () => G.phone(c, ann).picks.map(x => x.key);
-  c.lead = ann;
   g.phase = 'setup';
   assert(keys().includes('every') && keys().includes('flavor'));
   G.action(c, ann, { set: 'every', v: { by: 2 } });

@@ -3,6 +3,7 @@
 const { assert, copyOfUs, run, sleep, startServer, until } = require('./helpers'),
   { dir, logs, open, parts } = require('./pretend-room'),
   connect = require('../bots/client'),
+  { complete } = require('../games/every-game'),
   say = require('../games/say'),
   watchdog = require('../watchdog'),
   fs = require('fs'),
@@ -32,7 +33,7 @@ const errors = () => logs.filter(l => l.startsWith('!!'));
 let rooms = 0;
 // Ann, the host, and Bob, past the rules of a game that's broken like this. setup(game): before it starts
 function playing(broken, options) {
-  parts.games.bad = make(broken);
+  parts.games.bad = complete(make(broken));
   logs.length = 0;
   const r = open('BAD' + String.fromCharCode(65 + rooms++), options),
     ann = r.join('Ann', { net: 'lan' }),
@@ -370,7 +371,11 @@ module.exports = {
   looptimer: make({ start: () => setTimeout(loop, 1500) }),
 };`;
     fs.writeFileSync(file, base);
-    fs.writeFileSync(index, fs.readFileSync(index, 'utf8') + "\nObject.assign(exports.games, require('./bad'));\n");
+    fs.writeFileSync(
+      index,
+      fs.readFileSync(index, 'utf8') +
+        "\nfor (const [id, g] of Object.entries(require('./bad'))) exports.games[id] = complete(g);\n"
+    );
     // Writes down what it's told, and does nothing, as these games aren't drafts.
     fs.appendFileSync(
       path.join(root, 'drafts.js'),

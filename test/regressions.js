@@ -1,5 +1,6 @@
 // Bugs found in review, kept fixed. Each block says what used to happen.
 const { assert, run, skipTo, sleep, startServer, until } = require('./helpers'),
+  { fakeGame } = require('./fake'),
   WebSocket = require('ws');
 const { games, bets } = require('../games');
 run(async cleanup => {
@@ -52,33 +53,19 @@ run(async cleanup => {
     ['comeback', 'write'],
   ]) {
     const m = games[game];
-    let now = 0;
-    const players = ['a', 'b', 'c'].map(i => ({ id: i, name: i, color: '#000', score: 0, prefs: { units: 'auto' } })),
-      S = { used: {} },
-      state = { ids: ['a', 'b', 'c'], phase: 'intro', deadline: 0 },
-      c = {
-        S,
-        g: state,
-        players,
-        here: players,
-        speed: 1,
-        settings: {},
-        isOn: () => true,
-        byId: i => players.find(p => p.id === i),
-        finish() {},
-      };
-    Object.defineProperty(c, 'now', { get: () => now });
+    const w = fakeGame({ players: ['a', 'b', 'c'], game }),
+      { all: players, c, g: state } = w;
     m.start(c);
-    now = 20000;
+    w.now = 20000;
     m.tick(c);
     assert.equal(state.phase, phase);
-    now = state.deadline + 400;
+    w.now = state.deadline + 400;
     m.tick(c);
     const { input } = m.phone(c, players[0]);
     assert(input, game + ' closed the moment time ran out');
     m.action(c, players[0], { text: 'just in time', key: input.key });
     assert(JSON.stringify(state).includes('just in time'));
-    now += 3000;
+    w.now += 3000;
     m.tick(c);
     assert.notEqual(state.phase, phase, 'never closes');
   }
@@ -117,29 +104,9 @@ run(async cleanup => {
   assert.equal(g().choice, null);
   // A double tap on the last category used to place a wager.
   const { trivia, blast, oddone } = games;
-  const mini = (state, n = 3) => {
-    const players = Array.from({ length: n }, (_, i) => ({
-      id: 'p' + i,
-      name: 'N' + i,
-      color: '#0',
-      score: 0,
-      bank: 1000,
-    }));
-    return {
-      S: { used: {}, gameId: 'fib', screen: 'game' },
-      g: { ids: players.map(p => p.id), ...state },
-      players,
-      all: players,
-      near: players,
-      here: players,
-      settings: { bets: true, wagers: true },
-      games,
-      speed: 1,
-      now: 1000,
-      isOn: () => true,
-      byId: i => players.find(p => p.id === i),
-      finish() {},
-    };
+  const mini = (g, n = 3) => {
+    const players = Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'N' + i, bank: 1000 }));
+    return fakeGame({ players, game: 'fib', g, now: 1000 }).c;
   };
   let c = mini({ phase: 'wager', n: 10, wager: {}, cats: ['Food'] });
   trivia.action(c, c.players[0], { pick: 2 });

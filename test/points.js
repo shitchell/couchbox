@@ -4,6 +4,7 @@
 // to show exactly what can be used.
 const { assert } = require('./helpers'),
   { TOWN, dir, logs, open, parts } = require('./pretend-room'),
+  { DEFAULTS } = require('../games/every-game'),
   brain = require('../bots/brains/room'),
   play = require('../bots/random'),
   crypto = require('crypto'),
@@ -705,7 +706,8 @@ async function manyGames(game) {
   console.log(game, JSON.stringify(total));
   // It has to have been about something.
   assert(total.restarts + total.visits + total.switched + total.joined > 15, 'too little happened');
-  if (parts.games[game].round && !moving) assert(total.early > 20 && total.bets > 20, 'too little was spent');
+  if (parts.games[game].round !== DEFAULTS.round && !moving)
+    assert(total.early > 20 && total.bets > 20, 'too little was spent');
   if (min > 1) assert(total.few > 0, 'never ended for having too few people');
   if (game === 'trivia') assert(total.risks > 0, 'nobody risked what was left of their score');
   done();

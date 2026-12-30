@@ -1,5 +1,6 @@
 // Bots: a game with one in it is practice (no points, wins or history), and people come first for seats, names and hosting.
 const { assert, english } = require('./helpers'),
+  { fakeGame } = require('./fake'),
   { dir, logs, open, parts } = require('./pretend-room'),
   fs = require('fs'),
   path = require('path');
@@ -137,9 +138,8 @@ function winTrivia(code, bot, change = () => {}) {
   assert(r.p('Ann').score > 0);
   assert.deepEqual(banks(r), [9000, 2000, 2000]);
   assert.deepEqual([r.p('Ann').wins, r.games().length, r.state().plays.trivia], [4, 0, 0]);
-  const c = { S: r.state(), g: r.g(), games: parts.games, all: r.state().players, url: 'http://x' };
-  c.byId = id => c.all.find(p => p.id === id);
-  c.players = c.all.filter(p => c.g.ids.includes(p.id));
+  const S = r.state(),
+    { c } = fakeGame({ S, g: S.g, players: S.players });
   const tv = english(parts.screens.tv(c));
   assert(/^Just practice/.test(tv.lines[0]), tv.lines[0]);
   assert.deepEqual(tv.rows.map(x => x.tag).sort(), ['4 wins  ·  bank 9,000', 'bot']);

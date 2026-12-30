@@ -1,5 +1,6 @@
 // Brain Freeze and Odd One Out in a room with two languages. The translations are made up. (Mind Reader: mindreader.js)
 const { assert } = require('./helpers'),
+  { fakeGame } = require('./fake'),
   { games } = require('../games'),
   say = require('../games/say');
 const { tl } = say.words,
@@ -9,10 +10,7 @@ tl.ui = {}; // only the questions matter here, so everything around them stays i
 // Ann reads English, Bob Taglish. tvLang: the TV's.
 function room(game, state, tvLang = 'en') {
   const G = games[game],
-    g = { ids: ps.map(p => p.id), votes: {}, gain: {}, ...state },
-    settings = { tvLang },
-    c = { g, now: 1, speed: 1, players: ps, here: ps, host: ps[0], settings, isOn: () => true };
-  c.byId = id => ps.find(p => p.id === id);
+    { c, g } = fakeGame({ players: ps, game, g: { votes: {}, gain: {}, ...state }, settings: { tvLang }, now: 1 });
   ps.forEach(p => (p.score = 0));
   return {
     g,

@@ -2,30 +2,14 @@
 const { games } = require('../games'),
   G = games.maze,
   M = G._,
-  { assert, english } = require('./helpers');
+  { assert, english } = require('./helpers'),
+  { fakeGame } = require('./fake');
 let minStart = 99;
 for (const n of [1, 3, 12])
   for (let rep = 0; rep < 6; rep++) {
-    let now = 0,
-      over = false;
-    const ps = Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'N' + i, color: '#000', score: 0 })),
-      g = { ids: ps.map(p => p.id), phase: 'intro', deadline: 0 },
+    const w = fakeGame({ n, game: 'maze' }),
+      { all: ps, c, g } = w,
       times = [];
-    const c = {
-      S: {},
-      g,
-      get now() {
-        return now;
-      },
-      speed: 1,
-      players: ps,
-      here: ps,
-      isOn: () => true,
-      byId: id => ps.find(p => p.id === id),
-      finish: () => {
-        over = true;
-      },
-    };
     G.start(c);
     const idle = n > 1 ? ps[n - 1] : null,
       wild = n > 2 ? ps[n - 2] : null;
@@ -33,10 +17,10 @@ for (const n of [1, 3, 12])
       d,
       round = 0,
       litMax = 0;
-    while (!over) {
-      now += 33;
+    while (!w.over) {
+      w.now += 33;
       G.tick(c);
-      if (over) break;
+      if (w.over) break;
       if (g.n !== round) {
         round = g.n;
         d = M.distances(g.m, g.m.exit);

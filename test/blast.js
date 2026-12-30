@@ -2,29 +2,13 @@
 const { games } = require('../games'),
   G = games.blast,
   { W, WEAPONS, ground, alive } = G._,
-  { assert, english } = require('./helpers');
+  { assert, english } = require('./helpers'),
+  { fakeGame } = require('./fake');
 function world(n) {
-  let now = 0;
-  const ps = Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'N' + i, color: '#000', score: 0 })),
-    g = { ids: ps.map(p => p.id), phase: 'intro', deadline: 0 },
-    w = { ps, g, over: false, ev: [] };
-  w.c = {
-    S: {},
-    g,
-    get now() {
-      return now;
-    },
-    speed: 1,
-    players: ps,
-    here: ps,
-    isOn: () => true,
-    byId: id => ps.find(p => p.id === id),
-    finish: () => {
-      w.over = true;
-    },
-  };
+  const w = fakeGame({ n, game: 'blast' });
+  Object.assign(w, { ps: w.all, ev: [] });
   w.go = () => {
-    now += 33;
+    w.now += 33;
     G.tick(w.c);
     if (!w.over) {
       const f = G.frame(w.c, 0.033);

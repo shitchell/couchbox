@@ -18,6 +18,7 @@ const cores = os.cpus().length,
 const jobs = [
   ...[
     'content',
+    'fake',
     'labels',
     'kids',
     'censor',

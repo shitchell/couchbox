@@ -1,5 +1,6 @@
 // The games with typed answers, in two languages at once: our own texts are in everyone's language, what people typed is as typed.
 const { assert } = require('./helpers'),
+  { fakeGame } = require('./fake'),
   say = require('../games/say'),
   [fib, doodle, telephone, comeback] = ['fib', 'doodle', 'telephone', 'comeback'].map(id => require('../games/' + id));
 const FACTS = require('../games/fib-facts'),
@@ -26,29 +27,15 @@ only(TITLES, ...titles);
 only(PROMPTS, person);
 
 // A game with Ann, Bob and a bot. begin(): from the rules to the first thing to do.
-function world(game, g = { phase: 'intro', deadline: 0, uid: 'u', ids: ['Ann', 'Bob', 'Bot Ada'] }) {
-  const players = ['Ann', 'Bob', 'Bot Ada'].map(id => ({ id, name: id, score: 0, bot: /^Bot/.test(id) })),
-    S = { used: {} };
-  const w = { g, over: false };
-  w.c = {
-    S,
-    g,
-    players,
-    here: players,
-    settings: {},
-    host: players[0],
-    now: 1,
-    speed: 1,
-    isOn: () => true,
-    byId: id => players.find(p => p.id === id),
-    finish: () => (w.over = true),
-  };
-  [w.ann, w.bob, w.bot] = players;
+function world(game, g = { uid: 'u' }) {
+  const players = ['Ann', 'Bob', 'Bot Ada'].map(id => ({ id, bot: /^Bot/.test(id) })),
+    w = fakeGame({ players, game, g, now: 1 });
+  [w.ann, w.bob, w.bot] = w.all;
   w.act = (p, a) => say.render('en', game.action(w.c, p, a));
   w.tick = () => {
     w.c.now += 200000;
     game.tick(w.c);
-    w.c.g = w.g = JSON.parse(JSON.stringify(w.g)); // like a room that's saved and loaded
+    w.c.g = JSON.parse(JSON.stringify(w.g)); // like a room that's saved and loaded
   };
   w.tv = () => both(game.tv(w.c));
   w.phone = p => both(game.phone(w.c, p));

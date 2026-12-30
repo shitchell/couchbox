@@ -1,11 +1,9 @@
 // Going over the edge: carry on the same way, slower and smaller. The winner glides to a stop and stays on.
 const { assert, english } = require('./helpers'),
+  { fakeGame } = require('./fake'),
   { games } = require('../games'),
   brawl = games.brawl;
-const players = ['a', 'b'].map(id => ({ id, name: id, color: '#000000', score: 0, prefs: {} })),
-  g = { ids: ['a', 'b'], phase: 'intro', deadline: 0 },
-  c = { S: {}, g, now: 1, players, here: players, speed: 1, settings: {}, isOn: () => true, finish() {} };
-c.byId = id => players.find(p => p.id === id);
+const { all: players, c, g } = fakeGame({ players: ['a', 'b'], game: 'brawl', now: 1 });
 brawl.start(c);
 brawl.tick(c);
 g.phase = 'fight';

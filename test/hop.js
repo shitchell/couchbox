@@ -1,30 +1,13 @@
 // Hay Hop's rules: jumping in time, too early, too late and much too late, tumbling, getting faster and slower again, hammering, and
 // that whoever presses at random, or never, or from far away, has fun too.
 const { assert, english } = require('./helpers'),
+  { fakeGame } = require('./fake'),
   { games } = require('../games'),
   hop = games.hop,
   { ROUNDS, SECS, SPEED, EARLY, LATE, WIDE, TUMBLE, POINTS, LEVELS, step, next, height } = hop._;
 const DT = 1 / 30;
 function world(n = 1) {
-  const players = Array.from({ length: n }, (_, i) => ({
-      id: 'p' + i,
-      name: 'N' + i,
-      color: '#000000',
-      icon: 'cat',
-      score: 0,
-    })),
-    c = {
-      S: {},
-      g: { ids: [], phase: 'intro', deadline: 0 },
-      now: 1,
-      players,
-      here: players.slice(),
-      speed: 1,
-      settings: {},
-      isOn: () => true,
-    };
-  c.byId = id => players.find(p => p.id === id);
-  c.finish = () => (c.over = true);
+  const { c } = fakeGame({ n, game: 'hop', now: 1, over: false, finish: () => (c.over = true) });
   hop.start(c);
   hop.tick(c);
   c.now = c.g.deadline;

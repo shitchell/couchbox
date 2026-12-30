@@ -1,6 +1,7 @@
 // Breathers (pauses with nothing to do) and config.json: which phases are which in every game, how long the one before the winner
 // is, and that screens hear when to hide the clock.
 const { assert } = require('./helpers'),
+  { fakeGame } = require('./fake'),
   { open, parts, logs } = require('./pretend-room'),
   { read } = require('../config');
 
@@ -217,22 +218,12 @@ assert(
     ['short', 9000, false, 11],
     ['short', 0, true, 5],
   ]) {
-    const all = ['a', 'b'].map(id => ({ id, name: id, color: '#000', icon: 'ghost', score: 0, bank: 5000 })),
-      c = {
-        S: { used: {}, prefs: { poker: { len, kind: 'holdem' } } },
-        g: { ids: ['a', 'b'], phase: 'intro', deadline: 0 },
-        now: 1000,
-        speed: 1,
-        all,
-        players: all,
-        here: all,
-        host: all[0],
-        lead: all[0],
-        settings: {},
-        isOn: () => true,
-        byId: id => all.find(p => p.id === id),
-        finish: () => (c.over = true),
-      };
+    const { c, all } = fakeGame({
+      players: ['a', 'b'].map(id => ({ id, bank: 5000 })),
+      game: 'poker',
+      S: { prefs: { poker: { len, kind: 'holdem' } } },
+      now: 1000,
+    });
     poker.start(c);
     assert.equal(c.g.opt.len, len, 'a length that isn’t there any more');
     c.g.phase = 'intro';

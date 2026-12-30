@@ -1,5 +1,6 @@
 // Picking questions: never the same one twice in a game, and hardly ever one that people here have seen before.
 const { assert, english } = require('./helpers'),
+  { fakeGame } = require('./fake'),
   path = require('path');
 const NAMES = ['Ann', 'Bob', 'Cy', 'Dee', 'Eve'],
   JUMP = 200000, // ms, past any phase's clock
@@ -8,31 +9,19 @@ let { games, items } = require(GAMES);
 
 // A pretend room: S lives on from game to game, like the real one.
 function world(count, more = {}) {
-  const S = { used: {}, plays: {}, prefs: {}, gameId: null },
-    all = NAMES.slice(0, count).map(name => ({ id: name, name, color: '#000', score: 0, prefs: { units: 'auto' } })),
-    w = { S, all, now: 0, over: true };
-  w.c = () => {
-    const ids = S.g ? S.g.ids : all.map(p => p.id),
-      players = all.filter(p => ids.includes(p.id));
-    return {
-      S,
-      g: S.g,
-      now: w.now,
-      speed: 1,
-      all,
-      players,
-      here: players.filter(p => !p.sit),
-      isOn: p => !p.sit,
-      byId: id => all.find(p => p.id === id),
-      host: all[0],
-      lead: all[0],
+  const w = fakeGame({
+      players: NAMES.slice(0, count),
+      S: { screen: 'game' },
+      g: null,
       settings: { level: 'PG-13' },
-      games,
-      finish: () => (w.over = true),
-      quit: () => (w.over = true),
+      get games() {
+        return games; // these change: see reload()
+      },
       ...more,
-    };
-  };
+    }),
+    { c, S, all } = w;
+  w.c = () => c;
+  w.over = true;
   w.start = (id, first = count) => {
     for (const p of all) Object.assign(p, { score: 0, sit: false });
     S.gameId = id;
@@ -157,7 +146,8 @@ const town = (streets, places, photos) => ({
   },
 });
 
-const BANKED = Object.keys(games).filter(id => games[id].showing);
+const { DEFAULTS } = require('../games/every-game'), // the one that was loaded with these games: see reload()
+  BANKED = Object.keys(games).filter(id => games[id].showing !== DEFAULTS.showing);
 assert.deepEqual(
   [...BANKED, 'pin'].sort(),
   Object.keys(ASKED).sort(),
@@ -172,13 +162,13 @@ function comeAndGo(w) {
     const p = any(w.c().here);
     if (w.c().here.length > 2) {
       p.sit = true;
-      if (game.leave) game.leave(w.c(), p);
+      game.leave(w.c(), p);
     }
   }
   const p = all.find(x => !S.g.ids.includes(x.id));
-  if (p && Math.random() < 0.2 && !(game.busy && game.busy(w.c()))) {
+  if (p && Math.random() < 0.2 && !game.busy(w.c())) {
     S.g.ids.push(p.id);
-    if (game.join) game.join(w.c(), p);
+    game.join(w.c(), p);
   }
   S.g = JSON.parse(JSON.stringify(S.g));
   S.used = JSON.parse(JSON.stringify(S.used));
@@ -281,12 +271,12 @@ const people = range(3, i => ({ id: 'p' + i })),
 function tally(size, seenBy, picks = 1000, here = people) {
   const seen = {},
     some = list.slice(0, size),
-    count = some.map(() => 0);
+    count = some.map(() => 0),
+    { c } = fakeGame({ players: here, settings: { level: 'PG-13' }, memory: memory(seen) });
   some.forEach((x, i) => {
     for (const [p, minute] of Object.entries(seenBy(i))) (seen['p' + p] = seen['p' + p] || {})[itemId(x)] = minute;
   });
-  for (let i = 0; i < picks; i++)
-    count[some.indexOf(items.pick({ g: {}, here, settings: { level: 'PG-13' }, memory: memory(seen) }, some))]++;
+  for (let i = 0; i < picks; i++) count[some.indexOf(items.pick({ ...c, g: {} }, some))]++;
   return count;
 }
 const sum = list => list.reduce((a, b) => a + b, 0),
@@ -349,7 +339,7 @@ for (const [name, minute] of [
   const QS = range(40, i => ({ cat: 'cat ' + (i % 8), q: 'question ' + i })),
     q = x => x.q,
     seen = { p0: Object.fromEntries(QS.filter(x => x.cat > 'cat 2').map(x => [itemId(x.q), 100])) },
-    c = { g: { cat: 'cat 0' }, here: people, settings: { level: 'PG-13' }, memory: memory(seen) };
+    { c } = fakeGame({ players: people, g: { cat: 'cat 0' }, settings: { level: 'PG-13' }, memory: memory(seen) });
   let fresh = 0;
   for (let i = 0; i < 1000; i++) {
     const cats = items.topics(c, QS, q);
@@ -491,17 +481,14 @@ for (const [id, first, phases, item] of [
 {
   const prompts = bank('doodle-prompts'),
     known = Object.fromEntries(prompts.slice(0, -20).map(x => [itemId(x), 100])),
-    all = range(3, i => ({ id: 'q' + i })),
-    c = {
-      g: { secret: { q0: prompts.at(-1) }, art: {}, queue: ['q0'], phase: 'scores', deadline: 0, uid: 'u' },
-      here: all,
-      players: all,
-      now: 1,
-      speed: 1,
-      memory: { of: () => known },
+    { c } = fakeGame({
+      players: ['q0', 'q1', 'q2'],
+      game: 'doodle',
+      g: { secret: { q0: prompts.at(-1) }, art: {}, queue: ['q0'], phase: 'scores', uid: 'u' },
       settings: { level: 'PG-13' },
-      byId: id => all.find(p => p.id === id),
-    };
+      memory: { of: () => known, saw() {} },
+      now: 1,
+    });
   let old = 0;
   for (let i = 0; i < 100; i++) {
     c.g = { ...c.g, asked: [], queue: ['q0'], phase: 'scores', deadline: 0 };
@@ -519,7 +506,7 @@ for (const [id, first, phases, item] of [
   items.remember({ ...w.c(), memory: m });
   const [id] = Object.keys(m.of('Ann')),
     again = range(1000, () =>
-      items.pick({ g: {}, here: [w.all[0]], settings: { level: 'PG-13' }, memory: m }, bank('doodle-prompts'))
+      items.pick({ ...w.c(), g: {}, here: [w.all[0]], memory: m }, bank('doodle-prompts'))
     ).filter(x => itemId(x) === id);
   assert(again.length < 5, 'as likely as ever: ' + again.length); // 20 if it didn't count
 }

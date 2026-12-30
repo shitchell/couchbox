@@ -1,6 +1,7 @@
 // Usage: node test/battle-bench.js [games, default 200]. Paper Army without a server or screens: how often do people hit with a flick,
 // at which distance, and who wins? For tuning the numbers at the top of games/battle.js. Not part of npm test, but battle.js uses it.
 const { ROOT } = require('./helpers'),
+  { fakeGame } = require('./fake'),
   fs = require('fs'),
   path = require('path'),
   vm = require('vm');
@@ -38,33 +39,20 @@ thumb.read = (track, up) => page.readFlick(track, up);
 
 // ---- a room without a room
 function world(n, opt = {}) {
-  let now = 0;
-  const ps = Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'N' + i, color: '#112233', icon: 'cat', score: 0 })), // prettier-ignore
-    g = {
-      ids: ps.map(p => p.id),
-      phase: 'intro',
-      deadline: 0,
+  const w = fakeGame({
+    n,
+    game: 'battle',
+    g: {
       opt: { pieces: '3', shapes: '1', placing: 'each', map: true, coffee: true, flavor: 'spills', every: 1, ...opt },
     },
-    w = { ps, g, over: false };
-  w.c = {
-    S: { prefs: {} },
-    g,
-    get now() {
-      return now;
-    },
-    speed: 1,
-    players: ps,
-    here: ps,
     isOn: p => !p.off,
-    byId: id => ps.find(p => p.id === id),
-    finish: () => (w.over = true),
-  };
+  });
+  w.ps = w.all;
   w.wait = (ms = 200) => {
-    now += ms;
+    w.now += ms;
     G.tick(w.c);
   };
-  w.secs = () => now / 1000;
+  w.secs = () => w.now / 1000;
   return w;
 }
 // How often a flick at somebody this far away kills, and how often it only touches.

@@ -1,32 +1,11 @@
 // Snake rules one at a time: turning, edges, eating, crashing, coming back, and the longest snake.
 const { assert, english } = require('./helpers'),
+  { fakeGame } = require('./fake'),
   { games } = require('../games'),
   snake = games.snake,
   { W, H, move, cell, SPEEDS } = snake._;
 function world(n = 2, opt = {}) {
-  const players = Array.from({ length: n }, (_, i) => ({
-      id: 'p' + i,
-      name: 'N' + i,
-      color: '#000000',
-      score: 0,
-      prefs: {},
-    })),
-    g = { ids: players.map(p => p.id), phase: 'intro', deadline: 0 },
-    c = {
-      S: {},
-      g,
-      now: 1,
-      players,
-      here: players,
-      speed: 1,
-      settings: {},
-      isOn: () => true,
-      lead: players[0],
-      host: players[0],
-      over: false,
-    };
-  c.byId = id => players.find(p => p.id === id);
-  c.finish = () => (c.over = true);
+  const { c, g } = fakeGame({ n, game: 'snake', now: 1, over: false, finish: () => (c.over = true) });
   snake.start(c);
   Object.assign(g.opt, { speed: 'normal', edges: 'wrap', ...opt });
   g.phase = 'intro';
