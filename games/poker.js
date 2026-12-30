@@ -4,7 +4,7 @@ const say = require('./say'),
   setup = require('./setup'),
   blackjack = require('./blackjack'),
   table = require('./table');
-const { enter, breathe, late, excused, shuffle, num, who } = require('./lib'),
+const { enter, breathe, late, excused, shuffle, namesOf, num, who } = require('./lib'),
   { deck, best, called } = require('./cards'),
   { tooFew } = require('./menu'),
   { BUYS, LENS } = table;
@@ -408,7 +408,7 @@ const waits = (c, id) => {
 function result(c) {
   const { h } = c.g,
     ids = Object.keys(h.won),
-    names = ids.map(id => c.byId(id).name).join(' & '),
+    names = namesOf(ids.map(c.byId)),
     points = num(h.total);
   if (ids.length > 1) return say('{names} split {points}!', { names, points });
   if (!h.show) return say('{name} wins {points}!', { name: names, points });
