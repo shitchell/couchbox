@@ -186,6 +186,7 @@ module.exports = function createRoom(options) {
       host: host(),
       lead: lead(),
       tv: [...clients].some(ws => ws.tv && counts(ws)),
+      tvs: [...clients].filter(ws => ws.tv && counts(ws)).length,
       started: defaults,
       get settings() {
         return (decided = decided || parts.options.decide(this)).room;
@@ -851,8 +852,9 @@ module.exports = function createRoom(options) {
     pause() {
       if (game()) setPaused(!S.pausedAt);
     },
-    skip() {
-      if (running()) S.g.deadline = 0;
+    // of: which part they meant. That may just have ended.
+    skip(p, { of }) {
+      if (running() && (of == null || of === parts.skipping(ctx()))) S.g.deadline = 0;
     },
     geo(p, m, { net }) {
       const { guess } = map;
@@ -910,6 +912,8 @@ module.exports = function createRoom(options) {
     if (m.t === 'j') return p && stick(p, m); // joystick and horn: too frequent to redraw screens for
     if (m.t === 'horn') return p && honk(p);
     if (m.t === 'silly') return p && silly(p);
+    // A TV says when it had something on the screen: see games/quick.js. Also while paused, as that may have come right after.
+    if (m.t === 'shown') return ws.tv && counts(ws) && game() && game().shown && game().shown(ctx(), m, ws.delay || 0);
     const can = table => Object.hasOwn(table, m.t);
     let error;
     if (!p) return;

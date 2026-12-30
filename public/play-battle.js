@@ -64,9 +64,21 @@ function paperForm(m, z, first) {
   // One line, whatever it says: its place is kept, so the paper doesn't jump. Two long names get smaller letters.
   function fitLine() {
     var size;
-    line.style.fontSize = '';
+    line.style.fontSize = line.style.marginBottom = row.style.marginTop = '';
     for (size = parseFloat(getComputedStyle(line).fontSize); size > 11 && line.scrollWidth > line.clientWidth; size--)
       line.style.fontSize = size + 'px';
+    // The names of everybody in a tie: more lines. That takes the space around it, and then the room of the buttons, which aren't there
+    // at the end, so the page stays as high as it was.
+    if (line.scrollWidth <= line.clientWidth) return;
+    line.style.fontSize = '';
+    var high = line.offsetHeight,
+      more;
+    line.className += ' names';
+    line.style.fontSize = '13px';
+    more = line.offsetHeight - high;
+    size = Math.min(more, 6);
+    line.style.marginBottom = 8 - size + 'px'; // of --phone-space-3
+    row.style.marginTop = size - more + 'px';
   }
   function heard(what) {
     if (what === 'poof' && navigator.vibrate) navigator.vibrate(60);
@@ -181,17 +193,20 @@ function paperForm(m, z, first) {
     line.textContent = text;
     line.className = 'paperline' + (said && warned ? ' warn' : sheetAsks(v) ? ' on' : '');
     fitLine();
-    var buttons = flicking ? [move, fire, done] : v.do === 'draw' && v.drawn ? [rub] : [];
-    clear(row);
-    (buttons.length ? buttons : [done]).forEach(function (b) {
-      put(row, b);
-    });
-    row.style.visibility = buttons.length ? '' : 'hidden'; // it keeps its place, so the sheet doesn't jump
-    if (!flicking) return;
-    move.className = 'ghost' + (mode === 'dash' ? ' on' : '');
-    fire.className = 'ghost' + (mode === 'fire' ? ' on' : '');
-    move.disabled = !mine().some(canMove);
-    fire.disabled = v.shot;
+    // They're always there, grey when there's nothing to do with them: so nothing jumps, and there's never a gap.
+    var buttons = v.do === 'draw' ? [rub] : [move, fire, done];
+    if (row.firstChild !== buttons[0]) {
+      clear(row);
+      buttons.forEach(function (b) {
+        put(row, b);
+      });
+    }
+    rub.disabled = !v.drawn;
+    move.className = 'ghost' + (flicking && mode === 'dash' ? ' on' : '');
+    fire.className = 'ghost' + (flicking && mode === 'fire' ? ' on' : '');
+    move.disabled = !flicking || !mine().some(canMove);
+    fire.disabled = !flicking || v.shot;
+    done.disabled = !flicking;
   }
 
   // ---- where everything is

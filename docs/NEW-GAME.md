@@ -207,43 +207,51 @@ There's also `map` (Pin Drop), `sling` (Blast Radius) and `poker`: made for thei
 
 ### Tap: who is quickest, or just as often as you can
 
-The phone measures how long it took from what it showed. `key` has to change when it matters: here from `1` to `1go`. (Games on a field can use the button too: give `tap` from your own `phone` instead of `field.phone`, and take `m.tap` in your own `input`, after `...field.parts`.)
+The TV says when it was there, the phones when they were pressed, and `quick` works out who was how quick, whatever their connection. Give it the four calls below and it does the rest: `c.g.ms` is who pressed and after how many ms. Whoever is too early has no button for a moment. Phones aren't told that it's there, so don't show that on them either, except with `q.tells(c)`: that's true when there's no TV and it's there. All of it: the top of `games/quick.js`.
+
+For pressing as often as you can, or on a field, leave `quick` out: `tap: { ...who(p), picture: 'hand' }`, and `m.tap` in your own `input` (after `...field.parts`).
 
 ```js
 // The cat sleeps... and when the mouse is there, everybody grabs.
-module.exports = ({ rounds, say, allDone, award, who, reaction, played }) => ({
-  ...rounds({
-    total: 4,
-    ready: 0,
-    secs: 12,
-    secret: true, // or the clock gives it away
-    begin: c => {
-      Object.assign(c.g, { ms: {}, at: 2 + Math.random() * 5, since: 0 });
-    },
-    // Here, and not when somebody taps: everybody's screen changes right after this
-    during: c => {
-      if (!c.g.since && played(c) > c.g.at) c.g.since = c.now;
-    },
-    over: c => allDone(c, p => p.id in c.g.ms),
-    end: c =>
-      Object.keys(c.g.ms)
-        .sort((a, b) => c.g.ms[a] - c.g.ms[b])
-        .slice(0, 3)
-        .forEach((id, i) => award(c, c.g.gain, id, [500, 300, 100][i])),
-    tv: c => ({ big: c.g.since ? { picture: 'mouse', color: '#14a44d', sound: 'ding' } : { picture: 'cat' } }),
-    phone: (c, p) =>
-      p.id in c.g.ms
-        ? { title: say('Got it!') }
-        : { tap: { ...who(p), picture: 'hand', key: c.g.n + (c.g.since ? 'go' : '') } },
-  }),
-  input(c, p, m) {
-    if (m.tap && c.g.phase === 'play' && m.k === c.g.n + 'go' && !(p.id in c.g.ms))
-      c.g.ms[p.id] = reaction(c, p, m, c.g.since);
-  },
-  name: 'Grab the Mouse',
-  min: 1,
-  rules: [say('Wait for the mouse, and then grab it!')],
-});
+module.exports = ({ rounds, say, allDone, award, who, quick, played }) => {
+  const q = quick({ locked: 1.5 }); // seconds without a button after pressing too early
+  return {
+    ...rounds({
+      total: 4,
+      ready: 0,
+      secs: 12,
+      secret: true, // or the clock gives it away
+      begin: c => {
+        q.start(c);
+        c.g.at = 2 + Math.random() * 5;
+      },
+      during: c => {
+        if (played(c) > c.g.at) q.show(c);
+        q.settle(c);
+      },
+      over: c => allDone(c, p => p.id in c.g.ms),
+      end: c =>
+        Object.keys(c.g.ms)
+          .sort((a, b) => c.g.ms[a] - c.g.ms[b])
+          .slice(0, 3)
+          .forEach((id, i) => award(c, c.g.gain, id, [500, 300, 100][i])),
+      tv: c =>
+        q.isOut(c)
+          ? { big: { picture: 'mouse', color: '#14a44d', sound: 'ding' }, ...q.mark(c) }
+          : { big: { picture: 'cat' } },
+      phone: (c, p) => {
+        if (p.id in c.g.ms) return { title: say('Got it!') };
+        if (q.isLocked(c, p)) return { title: say('Too early!') };
+        return { tap: { ...who(p), picture: q.tells(c) ? 'mouse' : 'hand', ...q.button(c) } };
+      },
+    }),
+    input: q.input,
+    shown: q.shown,
+    name: 'Grab the Mouse',
+    min: 1,
+    rules: [say('Wait for the mouse, and then grab it!')],
+  };
+};
 ```
 
 ### Answer: everybody picks one

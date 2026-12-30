@@ -202,6 +202,19 @@ browserTest(
     assert.equal(await title(), 'After', 'held up by the big button');
     await touch('touchEnd');
 
+    // ---- Skip ahead twice in a row: what comes in between isn't skipped as well, until somebody can have seen it
+    const skip = of => ({ ...base, ctl: [{ label: 'Skip ahead', send: { t: 'skip', of } }] }),
+      skipNow = v => p.evaluate(v => (v && window.show(v), document.querySelector('#ctl button').click()), v);
+    await fresh(skip('a'));
+    await sleep(400);
+    await skipNow();
+    await skipNow(skip('b'));
+    await skipNow({ ...skip('b'), score: '8' }); // the same one, drawn again
+    check(await p.evaluate(() => window.sent.splice(0)), [{ t: 'skip', of: 'a' }], 'a double tap on Skip ahead');
+    await sleep(400);
+    await skipNow();
+    check(await p.evaluate(() => window.sent.splice(0)), [{ t: 'skip', of: 'b' }], 'skipping the next one');
+
     // ---- real games: every tap is what the button sends when nothing happens around it
     const count = {},
       button = '#main button.opt:enabled, #main .pair button:last-child, #main [type=range] + button',

@@ -39,6 +39,7 @@ exports.people = require('./people');
 exports.lists = require('./lists');
 exports.kit = require('./kit'); // what drafts and the games of packs are given: see loader.js
 exports.INTRO = require('./lib').INTRO;
+exports.skipping = require('./lib').skipping;
 // Now everything else is fine, so these can be made anew with this kit.
 exports.packs = require('./packs');
 const { packs, games } = loader.load(exports.kit, Object.keys(listed));
