@@ -846,6 +846,12 @@ html.tvtop:not(.typing) #over {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* On one line, also on a narrow phone: a second one would push the row under the bar */
+.pens button {
+  padding-left: var(--phone-space-2);
+  padding-right: var(--phone-space-2);
+  white-space: nowrap;
+}
 html.tvtop .paperline {
   margin-bottom: var(--phone-space-2);
   font-size: var(--phone-text-3);

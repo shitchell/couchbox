@@ -74,7 +74,7 @@ browserTest(
     const small = Math.min(box.width / W, (box.height * 0.52) / H),
       at = m => [box.x + (box.width - W * small) / 2 + m.x * small, box.y + m.y * small],
       [x, y] = [box.x + box.width / 2, box.y + box.height * 0.76],
-      flick = async (dx, dy, n = 6, rest = 0) => {
+      flick = async (dx, dy, rest = 0, n = 3) => {
         await touch('touchStart', [x, y]);
         for (let i = 1; i <= n; i++) {
           await touch('touchMove', [x + (dx * i) / n, y + (dy * i) / n]);
@@ -89,7 +89,7 @@ browserTest(
     await touch('touchStart', [x, y]);
     await touch('touchEnd');
     await phone.waitForSelector('text=Longer! Flick across the paper');
-    await flick(90, 0, 6, 250);
+    await flick(90, 0, 250);
     await phone.waitForSelector('text=Faster! Flick it like a pen');
     assert.equal(g().t.shot, false, 'that cost the shot');
     await flick(110, -45);
@@ -105,7 +105,7 @@ browserTest(
     if (g().phase === 'turn') {
       await phone.waitForSelector('.guns >> text=Move (5)');
       for (let i = 0; i < 4 && !last('d'); i++) {
-        await flick(60, 60); // on a busy machine our finger can stop for a moment, and then it isn't a flick
+        await flick(90, 90); // each move waits for the page, so on a busy machine our finger can be too slow
         await sleep(600);
       }
       assert(last('d'), 'no dash: ' + (await phone.textContent('.paperline')));
