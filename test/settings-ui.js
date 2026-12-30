@@ -38,11 +38,12 @@ browserTest(async ({ phone, open, state, code }) => {
   assert.deepEqual(await opened(phone), ['tonight']);
   await shot(phone, 'settings-tonight');
   await phone.locator('.sheet .picks button:has-text("Party")').tap();
-  await until(() => state().settings.evening === 'party', 'the party');
+  await phone.locator('.head[data-section=tonight] small:has-text("Party")').waitFor();
   assert.match(await line(phone, 'people'), /Teenagers and up/);
   assert.equal(await line(phone, 'tonight'), 'Party');
   await phone.evaluate(() => net.send({ t: 'unset', section: 'tonight' }));
-  await until(() => !('evening' in state().settings), 'as usual');
+  await phone.locator('.head[data-section=tonight] small:has-text("As usual")').waitFor();
+  assert(!('evening' in state().settings));
   await tap(phone, 'tonight');
   await phone.tap('text=Close');
   assert.match(
