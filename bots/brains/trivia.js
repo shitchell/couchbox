@@ -26,12 +26,11 @@ const topic = v => v.title === 'You pick the category!',
   wagering = v => v.options[0].q === 'wager';
 module.exports = {
   games: ['trivia'],
-  // Other games' buttons have a note above them, or no q.
   asks({ v }) {
     if (!v.options || !v.options.length) return;
     if (topic(v)) return 'trivia topic ' + v.options.map(x => x.label);
     if (wagering(v)) return 'trivia wager';
-    if (typeof v.options[0].q === 'number' && !v.note) return 'trivia ' + v.options[0].q + v.title;
+    if (typeof v.options[0].q === 'number') return 'trivia ' + v.options[0].q + v.title;
   },
   // Reading takes everybody a moment; after that, fast answers are worth more.
   delay({ v, skill }) {

@@ -1,4 +1,10 @@
-// Moving pictures: Bumper Brawl and Lights Out here; Blast Radius and Snake Pit have their own files. Positions arrive ~30 times a second and are smoothed between frames.
+// Moving pictures: Bumper Brawl and Lights Out here, the others in files of their own. Positions arrive ~30 times a second and are smoothed between frames.
+// What can be drawn: {name: {...}}. A drawing adds itself at the end of its own file, and the TV uses the one whose name is in the view.
+//   prep(z)       z: the view's field of that name. Returns what the drawing keeps: A[name]
+//   paint(A)      draws one picture. A.x is the canvas (960 x 540), A.a and A.b the last two frames (see between() in tv-moving.js), A.who the players by id
+//   moved(state, before, now, who)   a frame came in, if it wants to know
+//   early         also paint before the first frame
+var PAINTERS = {};
 var arena = null;
 var kept = null; // the arena from before a change of language: while paused, no new positions come
 
@@ -34,27 +40,27 @@ function openArena(v, m) {
     x: cv.getContext('2d'),
     who: names,
     count: v.count,
-    maze: v.maze ? prepMaze(v.maze) : null,
-    war: v.war ? { z: v.war, fx: [], land: '', cv: null } : null,
-    snake: v.snake ? prepSnake(v.snake) : null,
+    name: 'brawl', // which needs nothing but the players
     a: kept && kept.b,
     b: kept && kept.b,
     at: 0,
   };
+  Object.keys(PAINTERS).forEach(function (name) {
+    if (!v[name]) return;
+    arena.name = name;
+    arena[name] = PAINTERS[name].prep(v[name]);
+  });
   paint(arena);
 }
 
 function frame(f) {
   if (!arena) return;
-  if (f.e && arena.war)
-    f.e.forEach(function (e) {
-      arena.war.fx.push({ e: e, at: Date.now() });
-    });
+  var painter = PAINTERS[arena.name];
   if (f.h === 4) {
     tone(110, 0.35);
     tone(55, 0.5, 0.03);
   }
-  if (arena.snake) snakeMoved(arena.snake, arena.b, f);
+  if (painter.moved) painter.moved(arena[arena.name], arena.b, f, arena.who);
   arena.a = arena.b || f;
   arena.b = f;
   arena.at = Date.now();
@@ -72,35 +78,24 @@ function frame(f) {
 }
 
 function paint(A) {
-  var x,
-    k = 540 / 2160,
-    i,
-    p,
-    q,
-    t,
-    r,
-    w,
-    X,
-    Y;
   if (A !== arena) return; // replaced: that one has its own loop
   requestAnimationFrame(function () {
     paint(A);
   });
-  if (!A.b) return;
-  if (A.maze) {
-    paintMaze(A);
-    return;
-  }
-  if (A.snake) {
-    paintSnakes(A);
-    return;
-  }
-  if (A.war) {
-    paintWar(A);
-    return;
-  }
-  x = A.x;
-  t = Math.min(1, (Date.now() - A.at) / 40); // glide between server frames
+  if (A.b || PAINTERS[A.name].early) PAINTERS[A.name].paint(A);
+}
+
+function paintBrawl(A) {
+  var x = A.x,
+    k = 540 / 2160,
+    t = between(A),
+    i,
+    p,
+    q,
+    r,
+    w,
+    X,
+    Y;
   x.fillStyle = 'var(--page)';
   x.fillRect(0, 0, 960, 540);
   r = (A.a.R + (A.b.R - A.a.R) * t) * k;
@@ -139,12 +134,9 @@ function paint(A) {
       x.fillText(w.name, X, Y - r - 6);
     }
   }
-  if (A.count && net.left() > 0) {
-    x.font = 'bold 150px sans-serif';
-    x.fillStyle = 'var(--page)';
-    x.fillText(net.left(), 480, 322);
-  }
+  paintCount(A, true);
 }
+PAINTERS.brawl = { paint: paintBrawl };
 
 // The lit part of the maze builds up on its own canvas, so each frame only adds newly lit cells.
 function prepMaze(z) {
@@ -210,7 +202,7 @@ function paintMaze(A) {
   var M = A.maze,
     x = A.x,
     s = M.s,
-    t = Math.min(1, (Date.now() - A.at) / 40),
+    t = between(A),
     e = M.z.exit,
     ex = M.ox + ((e % M.z.w) + 0.5) * s,
     ey = M.oy + (Math.floor(e / M.z.w) + 0.5) * s,
@@ -267,12 +259,6 @@ function paintMaze(A) {
       x.fillText(w.name, X, Y - r - 7);
     }
   }
-  if (A.count && net.left() > 0) {
-    x.font = 'bold 130px sans-serif';
-    x.lineWidth = 12;
-    x.strokeStyle = '#0d0920';
-    x.strokeText(net.left(), 480, 315);
-    x.fillStyle = 'var(--accent)';
-    x.fillText(net.left(), 480, 315);
-  }
+  paintCount(A, true);
 }
+PAINTERS.maze = { prep: prepMaze, paint: paintMaze };

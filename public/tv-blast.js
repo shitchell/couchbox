@@ -231,3 +231,14 @@ function paintWar(A) {
     x.stroke();
   }
 }
+PAINTERS.war = {
+  paint: paintWar,
+  prep: function (z) {
+    return { z: z, fx: [], land: '', cv: null };
+  },
+  moved: function (R, before, now) {
+    (now.e || []).forEach(function (e) {
+      R.fx.push({ e: e, at: Date.now() });
+    });
+  },
+};

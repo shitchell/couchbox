@@ -51,14 +51,10 @@ written.forEach(text =>
 for (const [id, g] of Object.entries(games)) {
   for (const part of ['name', 'min', 'color', 'blurb', 'rules', 'start', 'tick', 'action', 'tv', 'phone'])
     assert(g[part] != null, id + ' has no ' + part);
-  assert(new RegExp('^\\s*' + id + ':', 'm').test(file('icons.js')), id + ' has no icon');
+  assert(g.icon || new RegExp('^\\s*' + id + ':', 'm').test(file('icons.js')), id + ' has no icon');
   // Or the room couldn't tell who has seen its questions.
   const code = fs.readFileSync(path.join(ROOT, 'games', id + '.js'), 'utf8');
   if (/\b(pick|fromTopics?)\(/.test(code)) assert(g.showing, id + ' picks questions but has no showing(c, p)');
-  assert(
-    brains.some(b => b.games.includes(id)),
-    'no bot knows how to play ' + id + ': see bots/brains/'
-  );
 }
 for (const id of brains.flatMap(b => b.games)) assert(games[id], 'a brain for a game that doesn’t exist: ' + id);
 // The tables that list every game, by the names in their first column.

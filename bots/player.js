@@ -1,9 +1,9 @@
 // One bot: notices when its phone asks something, waits about as long as a person would, and lets a brain answer.
 //
 // A brain is one file in brains/ (listed in brains/index.js) and looks only at what the screens show.
-//   games      the ids of the games it plays (test/bots.js checks that it stays out of others)
+//   games      the ids of the games it plays: it's only asked in those
 // And any of:
-//   asks(b)    a key that is different for every question (undefined: this screen isn't mine)
+//   asks(b)    a key that is different for every question (undefined: nothing for me to do here)
 //   delay      [least, most] seconds to "think", or a function of b returning that
 //   answer(b)  one message to send, or a list, or nothing. Asked again if the question is still up a while later, or the server
 //              refused it: b.tries says how often that has happened and b.refused why
@@ -12,6 +12,7 @@
 //   steer(b)   about 15 times a second: {x, y}, {d: 1} to dash, {tap: 1} to press, a list of those, or nothing to carry on
 // b:
 //   v          this phone's screen; board.v the TV's screen, board.f its newest frame, board.at when that arrived (Date.now)
+//   game       the id of the game that's on, or null
 //   me         {id, name, ...}; mem an object that is emptied for every new game
 //   skill      0 to 1; chance(p) and pick(list); speed (tests run the clock faster); left() seconds on the clock
 //   send(m)    for anything unusual
@@ -81,6 +82,7 @@ module.exports = function createPlayer({
       },
       view(m) {
         b.v = m.v;
+        b.game = m.game;
         b.me = client.me;
         b.seen = Date.now();
         if (m.uid !== game) {
@@ -104,7 +106,7 @@ module.exports = function createPlayer({
 
   const asking = () => {
     if (!b.v || client.m.paused) return null;
-    for (const brain of skill === 'random' ? [room] : brains) {
+    for (const brain of skill === 'random' ? [room] : brains.of(b.game)) {
       const k = brain.asks && safely(() => brain.asks(b));
       if (k) return { brain, key: k };
     }
@@ -155,7 +157,7 @@ module.exports = function createPlayer({
   const steering = setInterval(
     () => {
       if (!b.v || !client.m || client.m.paused || skill === 'random') return;
-      const brain = brains.find(x => x.steers && safely(() => x.steers(b)));
+      const brain = brains.of(b.game).find(x => x.steers && safely(() => x.steers(b)));
       if (!brain) {
         lastPush = '';
         return;

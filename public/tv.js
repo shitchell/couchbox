@@ -411,7 +411,7 @@ function menu(v, m) {
     put(
       c,
       g.fans && g.fans.length ? fans(g.fans, v.heartCount) : null,
-      icon(g.id),
+      icon(g.id, g.icon),
       put(el('div', 'txt'), el('div', 'name', g.name), put(about, vs))
     );
   });

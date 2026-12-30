@@ -1,4 +1,5 @@
-// 48x48 line icons, drawn here because old TV browsers have few emoji.
+// 48x48 line icons, drawn here because old TV browsers have few emoji. A game can also bring its own (exports.icon), so that a new
+// one needs no change here: that would reload every screen, and mute the TV.
 var ICONS = {
   comeback: '<path d="M6 8h36v24H22l-9 9v-9H6z"/><path d="M14 17h20M14 24h12"/>',
   doodle: '<path d="M8 40l3-11L33 7l8 8-22 22z"/><path d="M28 12l8 8"/>',
@@ -22,11 +23,12 @@ var ICONS = {
     '<path d="M16 16v.1M24 24v.1M32 32v.1" stroke-width="7.6"/></g>',
   random: '<path d="M8 8h32v32H8z"/><path d="M16 16v1M32 16v1M24 24v1M16 32v1M32 32v1" stroke-width="5"/>',
 };
-function icon(id) {
+// own: what a game brought
+function icon(id, own) {
   var s = el('span', 'icon');
   s.innerHTML =
     '<svg viewBox="0 0 48 48" width="100%" height="100%" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">' +
-    (ICONS[id] || ICONS.random) +
+    (own || ICONS[id] || ICONS.random) +
     '</svg>';
   return s;
 }

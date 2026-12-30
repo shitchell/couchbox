@@ -61,10 +61,10 @@ exports.tick = c => {
 };
 const cards = (c, order) => [
   ...order.map(id => {
-    const { name, blurb, min, color } = c.games[id],
+    const { name, blurb, min, color, icon } = c.games[id],
       off = !okay(c, id),
       needs = min > 1 ? say('Needs {n} players', { n: min }) : say('Needs 1 player');
-    return { id, name, sub: off ? needs : blurb, color, off };
+    return { id, name, icon, sub: off ? needs : blurb, color, off };
   }),
   { id: 'random', name: say('Surprise me'), sub: say('Play a random game'), color: '#b8860b', off: false },
 ];
@@ -93,6 +93,7 @@ exports.phone = (c, p) => {
     cards: cards(c, order).map(x => ({
       id: x.id,
       name: x.name,
+      icon: x.icon,
       sub: x.sub,
       color: x.color,
       on: x.id === mine,

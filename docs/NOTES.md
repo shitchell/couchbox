@@ -168,7 +168,7 @@ in a rule, and has no fallback. It can use the ones above it. A name that doesn'
 
 ## Adding a game
 
-Copy a small one, such as `oddone.js`, and list it in `games/index.js`. It needs `name, min, color, blurb, rules`, an icon in `public/icons.js`, and:
+Copy a small one, such as `oddone.js`, and list it in `games/index.js`. It needs `name, min, color, blurb, rules`, an `icon` (what goes in a 48 x 48 svg drawn in lines, as in `public/icons.js`), and:
 
 - `start(c)`, `tick(c)` (5 times a second), `action(c, player, message)`, `tv(c)`, `phone(c, player)`
 - `frame(c, seconds)` and `input(c, player, stick)` if things move: `frame` runs about 30 times a second and returns what the TV should draw, or null for no news
@@ -179,7 +179,7 @@ Copy a small one, such as `oddone.js`, and list it in `games/index.js`. It needs
 
 `c` is described in `ctx()` in `room.js`. Wait for `c.here`, not `c.players`, or people who left hold everyone up, and put only them on a field. Never use anything from `action` as a key or
 number unchecked: see `valid` and `stick` in `lib.js`. `award` gives points and `note` records how two players did with each other, for their history.
-`npm test` picks the new game up by itself, and fails until it's in README's table and in the glossary's, and a bot can play it. If things move in it, tell `test/sim.js`
+`npm test` picks the new game up by itself, and fails until it's in README's table and in the glossary's. If things move in it, tell `test/sim.js`
 how to see that a round was played.
 
 Wrap every text in `say()` (see Languages), and add its Taglish to `games/lang/tl.js`.
@@ -228,7 +228,7 @@ game and fails if a control is drawn again while it's still the same.
 
 For options before a game (speed, edges, theme), use `games/setup.js`, for the screens around them too: `snake.js` is the shortest example, and
 `mindreader.js` has a list where any number can be on. Power-ups and sabotage are lists in `games/shop.js`.
-Anything moving on the TV gets its own `public/tv-*.js`, hooked into `openArena` and `paint` in `tv-arena.js`.
+Anything moving on the TV that needs a drawing of its own gets a `public/tv-*.js`, which adds itself to `PAINTERS` (described at the top of `tv-arena.js`).
 
 ### Pictures, sounds and moving parts to reuse
 
@@ -270,7 +270,7 @@ seats are cleared as soon as no game is on. A person who joins a full room gets 
 The command line's wait until a person is in the room, and leave alone a game that several people started without them (`--jump-in` overrides). The server only lets a bot into a game that counts if it's from its own network or the host's. Run them on the server's
 own machine: Pin Drop's bots look targets up in its map cache, and guess near the middle without it.
 
-A new game works with bots only after it gets a brain that lists it in `games`: `test/content.js` fails until then, and `test/bots.js` when another game's brain answers for it. `node test/bots-bench.js snake easy,easy,hard,hard` shows
+A brain is asked only in the games it lists in `games`. A game without one is played by `brains/anything.js`: at random, at a person's pace. `node test/bots-bench.js snake easy,easy,hard,hard` shows
 how often each skill wins. On a test server with `SPEED` set, give the bots the same `SPEED`.
 
 **The host's bots** are players with `run` (their skill) in the room's state. `rooms.js` tells `keeper.js` which there should be, five times a second,

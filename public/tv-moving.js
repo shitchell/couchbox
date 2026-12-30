@@ -105,9 +105,11 @@ function outlined(x, text, X, Y, size, color, most) {
   x.fillStyle = color;
   x.fillText(text, X, Y, most || 900);
 }
-// The 3-2-1 before a round, at the top, so that nobody is under it.
-function paintCount(A) {
-  if (A.count && net.left() > 0) outlined(A.x, net.left(), 480, 92, 104, 'var(--accent)');
+// The 3-2-1 before a round: at the top, so that nobody is under it, or large in the middle.
+function paintCount(A, middle) {
+  if (!A.count || !(net.left() > 0)) return;
+  if (middle) outlined(A.x, net.left(), 480, 322, 150, 'var(--accent)');
+  else outlined(A.x, net.left(), 480, 92, 104, 'var(--accent)');
 }
 // 0 to 1, a bit past it and back: for things that pop up.
 function springy(t) {

@@ -96,12 +96,7 @@ function paintSnakes(A) {
       x.fillText(w.name, head[0], head[1] - s);
     }
   });
-  if (A.count && net.left() > 0) {
-    x.font = 'bold 130px sans-serif';
-    x.textAlign = 'center';
-    x.fillStyle = 'var(--accent)';
-    x.fillText(net.left(), 480, 315);
-  }
+  paintCount(A, true);
 }
 
 // Remember where each tail was, so it can glide too.
@@ -117,3 +112,4 @@ function snakeMoved(R, before, after) {
       R.was[old[0]] = [R.ox + ((last % R.w) + 0.5) * R.s, R.oy + (Math.floor(last / R.w) + 0.5) * R.s];
   });
 }
+PAINTERS.snake = { prep: prepSnake, paint: paintSnakes, moved: snakeMoved };
