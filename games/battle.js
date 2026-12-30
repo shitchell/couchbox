@@ -9,7 +9,7 @@
 //   x man            a piece goes poof          b man                 a box around it: frozen
 //   t [before] [after]  coffee spreads (coffee.js)  p x y x y...          a doodle in pencil, by somebody who's out
 const { enter, breathe, late, shuffle, allDone, chips, who, award, note } = require('./lib');
-const { has } = require('./shop'),
+const { fx, has } = require('./shop'),
   coffee = require('./coffee'),
   paper = require('./paper'),
   say = require('./say'),
@@ -925,3 +925,31 @@ exports.phone = (c, p) => {
   return { paper: { ...sizes, ...more }, sheet: sheetFor(c, p) };
 };
 exports._ = { DRAIN, DRIES, FAIR, R, DASH, DASHES, SHOT, FLICK, calm, every, spillsAt, isWet, LULL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere, placeBase }; // prettier-ignore
+
+// ---- the shop
+// Has pieces left, and the battle is on
+const fighting = (c, t) => ['turn', 'look'].includes(c.g.phase) && c.g.men.some(m => m.s < 2 && c.g.who[m.w] === t.id);
+exports.sells = [
+  {
+    id: 'steady',
+    icon: '📏',
+    label: say('Ruler: a dead straight shot'),
+    did: names => say('{name} fires with a ruler!', names),
+    ok: (c, t) => fighting(c, t) && !has(c, 'steady', t.id),
+    use: (c, t) => {
+      fx(c.g, 'steady')[t.id] = 1;
+    },
+  },
+  {
+    id: 'shaky',
+    bad: true,
+    icon: '🥴',
+    label: say('Bump their elbow'),
+    did: names => say('{name} bumped {who}’s elbow!', names),
+    to: say('Somebody bumped your elbow! Your next shot will wobble.'),
+    ok: (c, t) => fighting(c, t) && !has(c, 'shaky', t.id),
+    use: (c, t) => {
+      fx(c.g, 'shaky')[t.id] = 1;
+    },
+  },
+];

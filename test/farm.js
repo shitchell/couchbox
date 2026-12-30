@@ -1,31 +1,13 @@
 // Tractor Time's rules on known fields: driving, turning, edges, harvesting, scarecrows, help for whoever is behind, and that a small
 // child pressing at random, or not at all, has a good time.
 const { assert, english } = require('./helpers'),
+  { fakeGame } = require('./fake'),
   { games } = require('../games'),
   farm = games.farm,
   { W, H, CELL, COLS, ROWS, ROUNDS, SECS, HIDING, UP, FLOPPED, LAUGHING, POINTS, BALE, step, width } = farm._;
 const DT = 1 / 30;
 function world(n = 1) {
-  const players = Array.from({ length: n }, (_, i) => ({
-      id: 'p' + i,
-      name: 'N' + i,
-      color: '#000000',
-      icon: 'cat',
-      score: 0,
-    })),
-    c = {
-      S: {},
-      g: { ids: players.map(p => p.id), phase: 'intro', deadline: 0 },
-      now: 1,
-      players,
-      here: players.slice(),
-      speed: 1,
-      settings: {},
-      isOn: () => true,
-      over: false,
-    };
-  c.byId = id => players.find(p => p.id === id);
-  c.finish = () => (c.over = true);
+  const { c } = fakeGame({ n, game: 'farm', now: 1, over: false, finish: () => (c.over = true) });
   farm.start(c);
   farm.tick(c);
   return c;
@@ -267,10 +249,10 @@ const crow = (c, x, y, is = UP, more) => {
   c.now = c.g.deadline;
   farm.tick(c);
   farm.leave(c, c.players[1]);
-  c.here = [c.players[0]];
+  c.players[1].sit = true;
   go(c, 0.5);
   assert(!c.g.v.p1);
-  c.here = c.players.slice(); // back: room.js doesn't call join() for that
+  c.players[1].sit = false; // back: room.js doesn't call join() for that
   go(c, 0.5);
   assert(c.g.v.p1 && c.g.order.length === 2);
 }

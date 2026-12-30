@@ -5,6 +5,7 @@ const { assert, ROOT } = require('./helpers'),
   path = require('path');
 const css = require('../css'),
   { games } = require('../games'),
+  { DEFAULTS } = require('../games/every-game'),
   { norm } = require('../games/lib'),
   { POOLS } = require('../games/say'),
   brains = require('../bots/brains');
@@ -50,8 +51,8 @@ written.forEach(text =>
 );
 const packs = fs.readdirSync(path.join(ROOT, 'packs'));
 for (const [id, g] of Object.entries(games)) {
-  for (const part of ['name', 'min', 'color', 'blurb', 'rules', 'start', 'tick', 'action', 'tv', 'phone'])
-    assert(g[part] != null, id + ' has no ' + part);
+  for (const part of ['name', 'color', 'blurb', 'rules', 'start', 'tick', 'action', 'tv', 'phone'])
+    assert(g[part] != null && g[part] !== DEFAULTS[part], id + ' has no ' + part);
   assert(g.icon || new RegExp('^\\s*' + id + ':', 'm').test(file('icons.js')), id + ' has no icon');
   // Or the room couldn't tell who has seen its questions.
   const code = fs.readFileSync(
@@ -60,7 +61,8 @@ for (const [id, g] of Object.entries(games)) {
     ),
     'utf8'
   );
-  if (/\b(pick|fromTopics?)\(/.test(code)) assert(g.showing, id + ' picks questions but has no showing(c, p)');
+  if (/\b(pick|fromTopics?)\(/.test(code))
+    assert(g.showing !== DEFAULTS.showing, id + ' picks questions but has no showing(c, p)');
 }
 for (const id of brains.flatMap(b => b.games)) assert(games[id], 'a brain for a game that doesn’t exist: ' + id);
 // The tables that list every game, by the names in their first column.

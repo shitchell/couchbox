@@ -1,5 +1,6 @@
 // The host says that children are playing: some questions never come up, bets, sabotage and shaking are off, and turning it off puts everything back.
 const { assert, english } = require('./helpers'),
+  { fakeGame } = require('./fake'),
   createRoom = require('../room'),
   fs = require('fs'),
   os = require('os'),
@@ -36,13 +37,7 @@ const POOLS = {
 };
 const isFor = text => labels.within(labels.of(text), 'PG'),
   player = { id: 'a', prefs: { lang: 'tl', from: ['PH'] } };
-const context = kids => ({
-  S: { used: {} },
-  g: {},
-  here: [player],
-  settings: { level: kids ? 'PG' : 'PG-13', places: 'mix' },
-  host: player,
-});
+const context = kids => fakeGame({ players: [player], settings: { level: kids ? 'PG' : 'PG-13', places: 'mix' } }).c;
 let hidden = 0;
 for (const [file, key] of Object.entries(POOLS)) {
   const pool = require('../games/' + file),
@@ -68,8 +63,9 @@ assert(hidden >= 15, 'only ' + hidden + ' have the label');
     c = context(true),
     seen = { [itemId(pool[0])]: 1 };
   labels.mark('Never seen', 'PG-13');
-  for (let i = 0; i < 50; i++) assert.equal(pick({ ...c, g: {}, memory: { of: () => seen } }, pool), 'Seen by all');
-  assert.equal(pick({ ...context(false), memory: { of: () => seen } }, pool), 'Never seen');
+  for (let i = 0; i < 50; i++)
+    assert.equal(pick({ ...c, g: {}, memory: { of: () => seen, saw() {} } }, pool), 'Seen by all');
+  assert.equal(pick({ ...context(false), memory: { of: () => seen, saw() {} } }, pool), 'Never seen');
 }
 
 // ---- in a room: a bet that's open is dropped, and all of it is back afterwards

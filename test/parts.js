@@ -1,6 +1,8 @@
 // The parts of new games: rounds.js, arena.js, and what's in lib.js for them.
 const { assert } = require('./helpers'),
+  { fakeGame } = require('./fake'),
   { logs, open, parts } = require('./pretend-room'),
+  { complete } = require('../games/every-game'),
   { rounds, arena, played, reaction, choices, picked, award } = parts.kit;
 const base = { name: 'X', min: 1, color: '#123456', blurb: '', rules: [], action() {} };
 let made = 0;
@@ -8,7 +10,7 @@ let made = 0;
 function start(game, n = 2) {
   const box = {},
     tick = game.tick;
-  parts.games.x = { ...base, ...game, tick: c => tick((box.c = c)) };
+  parts.games.x = complete({ ...base, ...game, tick: c => tick((box.c = c)) });
   const r = open('PRT' + 'BCDFGHJKLMNPQRSTVWXZ'[made++]),
     all = ['Ann', 'Bob', 'Cy'].slice(0, n).map(name => r.join(name)),
     tv = r.tv();
@@ -101,7 +103,7 @@ const screens = { tv: () => ({ title: 'on' }), phone: () => ({ title: 'on' }) };
 }
 // Who was quickest: the phone says how long it took, and is believed as far as it can be true.
 {
-  const c = { now: 1000, delay: p => p.delay };
+  const { c } = fakeGame({ now: 1000, delay: p => p.delay });
   assert.equal(reaction(c, { delay: 300 }, { ms: 250 }, 400), 250, 'a slow connection costs nothing');
   assert.equal(reaction(c, { delay: 20 }, { ms: 240 }, 700), 240);
   assert.equal(reaction(c, { delay: 20 }, { ms: 1 }, 0), 730, 'too good to be true');

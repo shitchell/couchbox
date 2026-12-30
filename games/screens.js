@@ -57,8 +57,8 @@ const board = c => {
     const r = rows(c),
       w = r.filter(x => x.score === r[0].score),
       names = w.map(x => x.name).join(' & '),
-      { name: played, nobodyWon } = c.games[c.S.gameId],
-      nobody = r[0].score <= 0 && nobodyWon && nobodyWon(c); // against the dealer everybody can lose
+      { name: played, nobodyWon } = c.game,
+      nobody = r[0].score <= 0 && nobodyWon(c); // against the dealer everybody can lose
     return {
       kicker: played,
       title: c.g.few
@@ -76,14 +76,14 @@ const board = c => {
                 x.wins > 1 ? say('{n} wins', { n: x.wins }) : x.wins ? say('1 win') : '',
                 say('bank {n}', { n: num(p.bank) })
               ),
-          score: c.games[c.S.gameId].ownBank ? (x.score > 0 ? '+' : '') + num(x.score) : x.score,
+          score: c.game.ownBank ? (x.score > 0 ? '+' : '') + num(x.score) : x.score,
         };
       }),
       party: !c.g.few,
-      look: look.clean(c.S.gameId, c.games[c.S.gameId].look),
+      look: look.clean(c.S.gameId, c.game.look),
       lines: [
         ...(c.g.few ? [tooFew(c)] : []),
-        ...(c.g.few && !c.g.practice && !c.games[c.S.gameId].ownBank
+        ...(c.g.few && !c.g.practice && !c.game.ownBank
           ? [say('Nobody wins this one, but you all keep your points')]
           : []),
         ...(c.g.practice
@@ -98,7 +98,7 @@ const board = c => {
       foot: bar(c),
     };
   }
-  const g = c.games[c.S.gameId];
+  const g = c.game;
   if (c.g.phase === 'intro') {
     const betting = bets.isOpen(c) ? say('Who’s going to win? Tap the points on your phone to bet') : null;
     return { ...splash.tv(c, c.S.gameId, g, betting), tame: TAME[c.settings.level], foot: bar(c) };
@@ -153,7 +153,7 @@ exports.phone = (c, p, broken) => {
     people: isHost ? people.list(c) : null,
     bots: isHost ? bots.show(c) : null,
   };
-  if (play && !broken) v.page = (look.clean(c.S.gameId, c.games[c.S.gameId].look) || {}).phone;
+  if (play && !broken) v.page = (look.clean(c.S.gameId, c.game.look) || {}).phone;
   if (play && !broken && c.g.phase !== 'intro' && !c.S.pausedAt) v.shop = shop.list(c, p);
   v.colors = c.colors.map(color => ({ color, taken: c.all.some(x => x !== p && x.color === color) }));
   v.horn = c.settings.horns;
@@ -162,8 +162,8 @@ exports.phone = (c, p, broken) => {
   return v;
 };
 const endNote = (c, broken) => {
-  const g = c.games[c.S.gameId];
-  if (!broken && g.endNote && g.endNote(c)) return g.endNote(c);
+  const own = !broken && c.game.endNote(c);
+  if (own) return own;
   return c.practice
     ? say('Bets that aren’t decided yet are returned.')
     : say('Everybody keeps the points they have. Bets that aren’t decided yet are returned.');
@@ -223,7 +223,7 @@ const view = (c, p, broken) => {
         ? [
             { label: say('Back to menu'), send: { t: 'menu' } },
             packs.isOn(c, c.S.gameId) && {
-              label: say('Play {game} again', { game: c.games[c.S.gameId].name }),
+              label: say('Play {game} again', { game: c.game.name }),
               send: { t: 'start', game: c.S.gameId },
             },
           ].filter(Boolean)
@@ -262,7 +262,7 @@ const view = (c, p, broken) => {
       buttons: [jumpIn],
       ctl,
     };
-  const g = c.games[c.S.gameId];
+  const g = c.game;
   return {
     ...base,
     ...(c.g.phase === 'intro'

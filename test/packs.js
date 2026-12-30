@@ -182,6 +182,7 @@ function party(more) {
 // ---- questions: never one of a pack that's off, plenty without them, and "lots" is about every second one
 const { POOLS } = require('../games/pools'),
   labels = require('../games/labels'),
+  { fakeGame } = require('./fake'),
   { pick, topics } = parts.items;
 {
   const x = party(),
@@ -201,7 +202,7 @@ const { POOLS } = require('../games/pools'),
         all = require('../games/' + file),
         n = {};
       for (let i = 0; i < times; i++) {
-        const c = { S: {}, g: {}, here: [pinoy], host: pinoy, settings: { places: 'mix' }, packs: on, memory: { of: () => seen } },
+        const { c } = fakeGame({ players: [pinoy], settings: { places: 'mix' }, packs: on, memory: { of: () => seen } }),
           pack = labels.packOf(key(pick(c, all, key)));
         n[pack] = (n[pack] || 0) + 1 / times;
       }
@@ -221,7 +222,7 @@ const { POOLS } = require('../games/pools'),
   const { philippines, usa } = ask('trivia', all, 600);
   assert(philippines > 0.09 && philippines < 0.24 && !usa, 'on is ' + philippines);
   const { key } = POOLS.trivia,
-    c = { S: {}, g: {}, here: [pinoy], host: pinoy, settings: {}, packs: { ...all, christmas: false } };
+    { c } = fakeGame({ players: [pinoy], packs: { ...all, christmas: false } });
   for (let i = 0; i < 200; i++) assert(!topics(c, require('../games/trivia-questions'), key).includes('Christmas'));
   // By the month
   const { decide } = options,

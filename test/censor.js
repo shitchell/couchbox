@@ -1,5 +1,6 @@
 // Rude words in what people type: which are found, what's shown instead, and where in a room.
 const { assert } = require('./helpers'),
+  { fakeGame } = require('./fake'),
   fs = require('fs'),
   os = require('os'),
   path = require('path');
@@ -173,7 +174,7 @@ r.wait();
 assert.deepEqual(ratings(), labels.RATINGS);
 assert(ann.view.settings.room.find(x => x.id === 'level').options.find(o => o.v === 'R').confirm.yes);
 labels.mark('For grown-ups', 'R');
-const c = level => ({ S: { used: {} }, g: {}, here: [], settings: { level } }),
+const c = level => fakeGame({ n: 0, settings: { level } }).c,
   pool = ['For grown-ups', 'For all'];
 for (let i = 0; i < 30; i++) assert.equal(items.pick(c('PG-13'), pool), 'For all');
 assert.throws(() => items.pick(c('PG-13'), pool.slice(0, 1)), /Nothing left/, 'asked, as there was nothing else');

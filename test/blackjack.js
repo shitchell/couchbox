@@ -1,6 +1,7 @@
 // Blackjack: the rules on known cards, then whole games in real rooms: every point accounted for, and nothing shown too early.
 // Then what good play is worth, by playing it a lot, and what can be won with the house's loan alone.
 const { assert, english } = require('./helpers'),
+  { fakeGame } = require('./fake'),
   { logs, open } = require('./pretend-room'),
   bj = require('../games/blackjack'),
   table = require('../games/table'),
@@ -51,31 +52,20 @@ for (const [mine, dealer, back, why] of [
 assert.equal(payback(25, H('As Td'), H('Ts 9d')), 63, 'whole points');
 
 // ---- one hand with chosen cards. World: people with these banks, sitting down.
-let clock = 0;
 function world(banks, opt = {}) {
-  const ps = banks.map((bank, i) => ({ id: 'p' + i, name: 'N' + i, color: '#0' + i, icon: 'ghost', score: 0, bank })),
-    w = { ps, over: false, away: new Set() };
-  w.g = { ids: ps.map(p => p.id), opt: { kind: 'blackjack', buy: 'all', len: 'short', ...opt } };
-  w.c = {
-    g: w.g,
-    get now() {
-      return clock;
-    },
-    speed: 1,
-    players: ps,
-    get here() {
-      return ps.filter(p => !p.sit);
-    },
-    isOn: p => !p.sit && !w.away.has(p.id),
-    byId: id => ps.find(p => p.id === id),
-    finish: () => (w.over = true),
-  };
+  const w = fakeGame({
+    players: banks.map((bank, i) => ({ id: 'p' + i, name: 'N' + i, bank })),
+    game: 'poker',
+    g: { opt: { kind: 'blackjack', buy: 'all', len: 'short', ...opt } },
+  });
+  const { all: ps } = w;
+  w.ps = ps;
   w.wait = secs => {
-    clock += secs * 1000;
+    w.pass(secs);
     if (!w.over) bj.tick(w.c);
   };
   w.act = (i, a) => {
-    clock += 1000; // not a double tap
+    w.pass(1); // not a double tap
     return bj.action(w.c, ps[i], a);
   };
   w.bet = (...list) => {
@@ -491,7 +481,7 @@ for (const n of [1, 1, 1, 2, 3, 5, 12, 12]) {
     bj._.deal(w.c);
     const { h } = g;
     while (g.phase === 'play' && !h.done.p0) {
-      clock += 1000;
+      w.pass(1);
       const cards = h.hole.p0;
       bj.action(w.c, w.ps[0], { k: '1.' + cards.length, do: basic(cards, h.dealer[0], cards.length === 2) });
     }

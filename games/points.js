@@ -7,25 +7,24 @@
 const { whole } = require('./lib'); // a game's numbers can be anything
 const START = 500; // what everybody can use before their first points, when only points from this game can be used
 const playing = c => c.S.screen === 'game' && !!c.g,
-  game = c => c.games[c.S.gameId],
   purse = (c, p) => (c.g.purse && c.g.purse[p.id]) || { early: 0, used: 0 }, // none yet, also in rooms from before 2026-12-27
   change = (c, p, by) => {
     const { early, used } = purse(c, p);
     c.g.purse = { ...c.g.purse, [p.id]: { early: early + (by.early || 0), used: used + (by.used || 0) } };
   };
 // What's left of the score: not in the bank, and not spent.
-const kept = (c, p) => (playing(c) && !game(c).ownBank ? Math.max(0, whole(p.score) - purse(c, p).early) : 0);
+const kept = (c, p) => (playing(c) && !c.game.ownBank ? Math.max(0, whole(p.score) - purse(c, p).early) : 0);
 // How much of that the game may still take away: its atRisk(c, p).
-const atRisk = (c, p) => (playing(c) && game(c).atRisk ? Math.min(kept(c, p), whole(game(c).atRisk(c, p))) : 0);
+const atRisk = (c, p) => (playing(c) ? Math.min(kept(c, p), whole(c.game.atRisk(c, p))) : 0);
 const free = (c, p) => p.bank + kept(c, p) - atRisk(c, p);
 
 exports.kept = kept;
 // Is there anything at all, even if it can't be used now?
 exports.any = (c, p) => p.bank + kept(c, p) > 0;
 // Do only points from this game count? Never in a game that is about the bank itself.
-exports.onlyGame = c => playing(c) && c.settings.spend === 'game' && !game(c).ownBank;
+exports.onlyGame = c => playing(c) && c.settings.spend === 'game' && !c.game.ownBank;
 exports.usable = (c, p) => {
-  if (playing(c) && game(c).has) return whole(game(c).has(c, p)); // it knows better: chips on a table
+  if (playing(c) && c.game.has) return whole(c.game.has(c, p)); // it knows better: chips on a table
   if (!exports.onlyGame(c)) return free(c, p);
   return Math.max(0, Math.min(free(c, p), START + whole(p.score) - purse(c, p).used - atRisk(c, p)));
 };
@@ -55,6 +54,6 @@ exports.earn = (c, p, n) => {
 exports.elsewhere = (c, p, n) => (n < 0 ? take(c, p, Math.min(-n, free(c, p))) : give(c, p, n));
 // The game is over, whichever way: what's left of the scores goes to the bank. Once, and after everything else.
 exports.bringHome = c => {
-  if (!playing(c) || game(c).ownBank) return;
+  if (!playing(c) || c.game.ownBank) return;
   for (const p of c.players) p.bank += kept(c, p);
 };

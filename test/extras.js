@@ -1,58 +1,13 @@
 // Shop, wagers and leaving, against the real modules. (Bets: bets.js)
 const { games, shop, screens } = require('../games'),
   { assert, english } = require('./helpers'),
+  { fakeGame } = require('./fake'),
   { isText } = require('../games/say');
 function world(n, id, on = {}) {
-  let now = 1000;
-  const all = Array.from({ length: n }, (_, i) => ({
-      id: 'p' + i,
-      name: 'N' + i,
-      color: '#' + i,
-      score: 0,
-      bank: 1000 * (i + 1),
-    })),
-    S = {
-      screen: 'game',
-      players: all,
-      used: {},
-      gameId: id,
-      g: { ids: all.map(p => p.id), phase: 'intro', deadline: 0 },
-      prefs: {},
-    },
-    w = { S, all, over: false },
-    away = (w.away = new Set());
-  w.c = {
-    S,
-    all,
-    games,
-    speed: 1,
-    geo: { fresh: () => false },
-    settings: { bets: true, sabotage: true, powerups: true, wagers: true, ...on },
-    get g() {
-      return S.g;
-    },
-    get now() {
-      return now;
-    },
-    get players() {
-      return all.filter(p => S.g.ids.includes(p.id));
-    },
-    get here() {
-      return this.players.filter(p => !p.sit);
-    },
-    get near() {
-      return all.filter(p => !away.has(p.id));
-    },
-    isOn: p => !away.has(p.id) && !p.sit,
-    host: all[0],
-    lead: all[0],
-    byId: i => all.find(p => p.id === i) || { name: '?' },
-    finish: () => {
-      w.over = true;
-    },
-  };
+  const players = Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'N' + i, color: '#' + i, bank: 1000 * (i + 1) })), // prettier-ignore
+    w = fakeGame({ players, game: id, settings: on, now: 1000 });
   w.go = s => {
-    now += s * 1000;
+    w.pass(s);
     if (!w.over) {
       games[id].tick(w.c);
       if (!w.over && games[id].frame) games[id].frame(w.c, 0.033);

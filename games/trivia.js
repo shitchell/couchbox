@@ -15,7 +15,7 @@ const {
   valid,
 } = require('./lib');
 const say = require('./say'),
-  { until, has } = require('./shop'),
+  { fx, has, soon, until } = require('./shop'),
   { kept } = require('./points'),
   { topics, fromTopic } = require('./items');
 const QS = require('./trivia-questions'),
@@ -212,3 +212,35 @@ exports.phone = (c, p) => {
         })),
       };
 };
+
+// ---- the shop
+exports.sells = [
+  {
+    id: 'half',
+    icon: '✂️',
+    label: say('50/50'),
+    did: names => say('{name} used a 50/50!', names),
+    ok: (c, t) => c.g.phase === 'ask' && !c.g.votes[t.id],
+    use: (c, t) => {
+      const g = c.g,
+        bad = g.opts
+          .map((_, i) => i)
+          .filter(i => i !== g.right)
+          .sort(() => Math.random() - 0.5)
+          .slice(0, 2);
+      fx(g, 'half')[t.id] = { n: g.n, bad };
+    },
+  },
+  {
+    id: 'ice',
+    bad: true,
+    icon: '❄️',
+    label: say('Freeze their buttons'),
+    did: names => say('{name} froze {who}!', names),
+    to: say('You’re frozen!'),
+    ok: (c, t) => c.g.phase === 'ask' && !c.g.votes[t.id],
+    use: (c, t) => {
+      fx(c.g, 'ice')[t.id] = soon(c);
+    },
+  },
+];
