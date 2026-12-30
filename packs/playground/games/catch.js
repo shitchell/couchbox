@@ -1,5 +1,5 @@
 // Catch It: things fall from the sky, and everybody slides a basket along the bottom. Each round falls faster, and brings something new.
-const { arena, rounds, say } = require('./kit');
+module.exports = ({ arena, rounds, say }) => {
 // feel: tweak these live
 const POINTS = { apple: 20, cake: 50, star: 100, bomb: -50 },
   FALL = 240, // how fast the first ones fall...
@@ -52,7 +52,7 @@ const pictures = Object.keys(POINTS).map(k => ({
   picture: k,
   word: (POINTS[k] > 0 ? '+' : '−') + Math.abs(POINTS[k]),
 }));
-module.exports = {
+return {
   ...rounds({ total: 3, secs: 30, begin: field.begin, tv: field.tv, phone: field.phone }),
   ...field.parts,
   name: 'Catch It',
@@ -76,4 +76,5 @@ module.exports = {
     { text: say('Slide your basket to catch what falls.'), pic: 'catching' },
     { text: say('Stay away from the bombs!'), pic: 'noBombs' },
   ],
+};
 };

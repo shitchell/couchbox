@@ -21,7 +21,6 @@ const listed = {
   hop: require('./hop'),
   scribble: require('./scribble'),
   battle: require('./battle'),
-  catch: require('./catch'),
   frog: require('./frog'),
 };
 exports.screens = require('./screens');

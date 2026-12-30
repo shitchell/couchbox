@@ -9,4 +9,7 @@ module.exports = {
   'If you’re it, catch somebody!': '轮到你抓人，就去抓！',
   'each second you’re free': '每躲过一秒',
   'catching somebody': '抓到一个人',
+  'Catch the good stuff, dodge the bombs': '接住好吃的，躲开炸弹',
+  'Slide your basket to catch what falls.': '左右移动篮子，接住掉下来的东西。',
+  'Stay away from the bombs!': '小心炸弹！',
 };

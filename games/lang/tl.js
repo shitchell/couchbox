@@ -652,9 +652,6 @@ module.exports = {
   '{n} jumps and {m} somersaults!': '{n} talon at {m} tumbling!',
 
   // ---- games/tag.js, catch.js and frog.js
-  'Catch the good stuff, dodge the bombs': 'Saluhin ang masarap, iwasan ang bomba',
-  'Slide your basket to catch what falls.': 'I-slide ang basket mo para saluhin ang nahuhulog.',
-  'Stay away from the bombs!': 'Umiwas sa mga bomba!',
   'Tap as soon as you see the frog': 'Mag-tap agad pag nakita ang palaka',
   'Watch the TV. When the frog is there, tap!': 'Tingnan ang TV. Pag may palaka na, mag-tap!',
   'The fastest gets 500. Too early costs you a moment.': '500 sa pinakamabilis. Pag napaaga, maghihintay ka sandali.',

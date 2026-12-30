@@ -9,4 +9,7 @@ module.exports = {
   'If you’re it, catch somebody!': 'Kung ikaw ang taya, manghuli ka!',
   'each second you’re free': 'bawat segundong malaya ka',
   'catching somebody': 'bawat nahuli',
+  'Catch the good stuff, dodge the bombs': 'Saluhin ang masarap, iwasan ang bomba',
+  'Slide your basket to catch what falls.': 'I-slide ang basket mo para saluhin ang nahuhulog.',
+  'Stay away from the bombs!': 'Umiwas sa mga bomba!',
 };

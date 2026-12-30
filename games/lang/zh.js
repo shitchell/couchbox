@@ -638,9 +638,6 @@ module.exports = {
   '{n} jumps and {m} somersaults!': '跳了 {n} 次，翻了 {m} 个跟头！',
 
   // ---- games/tag.js, catch.js and frog.js
-  'Catch the good stuff, dodge the bombs': '接住好吃的，躲开炸弹',
-  'Slide your basket to catch what falls.': '左右移动篮子，接住掉下来的东西。',
-  'Stay away from the bombs!': '小心炸弹！',
   'Tap as soon as you see the frog': '一看到青蛙就点',
   'Watch the TV. When the frog is there, tap!': '盯着电视，青蛙一出现就点！',
   'The fastest gets 500. Too early costs you a moment.': '最快的得 500 分。点早了要等一会儿。',
