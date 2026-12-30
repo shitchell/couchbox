@@ -132,7 +132,7 @@ run(async cleanup => {
     third.say({ t: 'kick', id: third.v.settings.bots.list[0]?.id });
     await third.add(0);
     third.say({ t: 'addBot' });
-    if (third.error) break;
+    if (/a lot of new bots/.test(third.error)) break; // all may be busy for a moment, as the last one is still leaving
     await sleep(20);
   }
   await until(() => /a lot of new bots/.test(third.error), 'a stop to it');
