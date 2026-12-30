@@ -330,7 +330,9 @@ for (const [first, then] of [
       told = null, // what's announced
       from = null, // after whose turn that was
       had = [], // who had a turn since then
-      turn = null;
+      turn = null,
+      turns = 0;
+    const spills = []; // after how many turns each came, and how many people were left
     for (let i = 0; !w.over; i++) {
       assert(i < 40000, 'it never ends');
       w.wait();
@@ -350,6 +352,7 @@ for (const [first, then] of [
           assert(!armies(g).includes(from) || had.at(-1) === from, 'it appeared after ' + from + ', and then ' + had);
           assert(g.round > (opt.first || (n < 7 ? 5 : 3)), 'too soon: ' + what);
           came.push(g.round);
+          spills.push({ turns, left: armies(g).length });
         }
         first = false;
         full = !!g.coffee.all;
@@ -364,6 +367,7 @@ for (const [first, then] of [
       if (g.phase === 'turn' && g.t !== turn) {
         turn = g.t;
         had.push(turn.id);
+        turns++;
         if (coffee) {
           const wait = G.phone(c, w.ps[0]).sheet.coffee;
           assert.equal(wait.soon, g.who[wait.after] === turn.id);
@@ -382,17 +386,19 @@ for (const [first, then] of [
       assert.equal([...said].filter(s => /most pieces win/.test(s)).length, 2, [...said].join());
       assert.equal(g.winners.length, n, 'nobody did anything, so nobody is better');
     } else {
-      // As often as the settings say, about: the place in the round is another one each time
-      const gaps = came.slice(1).map((r, i) => r - came[i]),
-        mean = gaps.reduce((x, y) => x + y, 0) / gaps.length,
-        N = opt.every || 1;
-      // A round less when the one it would have come after has just lost everybody
+      // As often as the settings say, about: the place in the round is another one each time. Rounds get short when few are left, so in
+      // every round it's counted in turns: one for each, and at most half as many (or two) before the outline appears. Whoever is gone by
+      // then leaves that to the next one.
+      const N = opt.every || 1;
       assert(came[0] <= (opt.first || 7) + 2, 'late: ' + came);
-      assert(
-        gaps.every(x => x >= N - 1 && x <= N + 1),
-        N + ': ' + came
-      );
-      if (gaps.length > 3) assert(mean < N + 0.8, N + ': ' + came);
+      for (let i = 1; i < came.length; i++) {
+        const { turns, left } = spills[i - 1],
+          gone = left - spills[i].left,
+          took = spills[i].turns - turns,
+          what = JSON.stringify([n, opt, came, spills]);
+        if (N === 1) assert(took > spills[i].left && took <= left + Math.max(2, Math.floor(left / 2)) + 2 * gone, what);
+        else assert(came[i] - came[i - 1] >= N - 1 && came[i] - came[i - 1] <= N + 1 + (gone > 0), what);
+      }
     }
     if (n < 5 || n > 6) console.log(n + ' sleepers ' + JSON.stringify(opt) + ': over after', g.round, 'rounds and', Math.round(w.secs() / 60), 'minutes'); // prettier-ignore
   }
