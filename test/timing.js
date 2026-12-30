@@ -10,10 +10,15 @@ const ONLY = process.argv[2] === 'only',
 async function farAway(port, ms, cleanup) {
   const late = () => ms * (1 + Math.random() * JITTER) * (Math.random() < 0.06 ? 2 : 1);
   const carry = (from, to) => {
+    const sent = []; // timers for the same ms don't always go in order
     let next = 0;
     from.on('data', data => {
       next = Math.max(next, Date.now() + late());
-      setTimeout(() => to.writable && to.write(data), next - Date.now());
+      sent.push(data);
+      setTimeout(() => {
+        const first = sent.shift();
+        if (to.writable) to.write(first);
+      }, next - Date.now());
     });
     from.on('close', () => setTimeout(() => to.destroy(), 3 * ms));
     from.on('error', () => {});
@@ -69,7 +74,7 @@ async function play(browser, cleanup, { name, tv: far, slow, phones: fars }) {
     await tv.waitForFunction(() => window.frogAt, null, { polling: 10, timeout: 15000 });
     const at = (await tv.evaluate(() => window.frogAt)) + after;
     const was = g().quick ? g().quick.locked : g().locked;
-    await Promise.all(
+    const pressed = await Promise.all(
       phones.map(p =>
         p.evaluate(at => {
           return new Promise(done =>
@@ -88,10 +93,13 @@ async function play(browser, cleanup, { name, tv: far, slow, phones: fars }) {
       )
     );
     assert(Object.keys(was).length === 0, 'somebody was locked before they pressed');
-    await sleep(1300);
-    const { ms } = g(),
-      { players } = server.state();
-    rows.push(players.map(p => (p.id in ms ? ms[p.id] - after : 'too early')));
+    assert(pressed.every(Boolean), 'a phone without a button: ' + pressed);
+    const { players } = server.state(),
+      locked = id => ((g().quick || g()).locked || {})[id],
+      done = () => players.every(p => p.id in g().ms || locked(p.id));
+    await until(done, 'everybody’s press', 4000).catch(() => {});
+    const { ms } = g();
+    rows.push(players.map(p => (p.id in ms ? ms[p.id] - after : locked(p.id) ? 'too early' : 'lost')));
     await until(() => g().phase === 'reveal' || Object.keys(g().ms).length < phones.length, 'the reveal', 9000);
     if (g().phase === 'play') await host({ t: 'skip' });
     await until(() => g().phase === 'reveal', 'the reveal');
@@ -116,7 +124,7 @@ run(async cleanup => {
     console.log(name + '. How far off each phone was, in ms:');
     for (const [i, ms] of fars.entries()) console.log('  phone', String(ms).padStart(3), 'ms away:', rows.map(r => r[i]).join(', ')); // prettier-ignore
     for (const r of rows)
-      if (r.some(x => x === 'too early' || Math.abs(x) > 60)) wrong.push(name + ': ' + r.join(', '));
+      if (r.some(x => typeof x === 'string' || Math.abs(x) > 60)) wrong.push(name + ': ' + r.join(', '));
   }
   assert(ONLY || !wrong.length, wrong.join('\n'));
 }, 110);

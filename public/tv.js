@@ -639,7 +639,7 @@ function chooseRoom(rooms, m) {
 // draw. Faces are only drawn once they've loaded. Then the next frame is being made, so when the one after that begins,
 // it's there. mark: which something, once.
 var marked = null;
-function stamp(mark) {
+function sayShown(mark) {
   if (peek || !mark || mark === marked) return (marked = mark);
   marked = mark;
   var tries = 0;
@@ -738,7 +738,7 @@ var net = connect(openTv, function (msg) {
   }
   if (again) fit();
   chipsHeight = $('chips').offsetHeight;
-  stamp(mark);
+  sayShown(mark);
 });
 
 function showTime() {
