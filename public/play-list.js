@@ -67,7 +67,7 @@ function search(list, text) {
 // Closed. name: what it's called, if it has no label
 function dropdown(o, send, name) {
   var b = btn('dropdown', o.text, function () {
-    openList(o, { title: o.label || name, note: o.label && o.sub, back: modal }, send);
+    openList(o, { title: name, back: modal }, send);
   });
   b.id = 'list-' + o.of; // so that the focus finds it again after the page was redrawn
   b.disabled = !!o.fixed;
@@ -76,7 +76,8 @@ function dropdown(o, send, name) {
   return b;
 }
 
-// about: {title, note, back: the sheet to go back to, extra(view): another button at the end: {label, fn}, or null}. send(all that are on)
+// about: {title: if it has no label, or a function, as the language may change; back: the sheet to go back to; extra(view): another button at
+// the end: {label, fn}, or null}. send(all that are on)
 function openList(o, about, send) {
   var of = o.of,
     list = null,
@@ -245,8 +246,8 @@ function openList(o, about, send) {
     put(top, put(el('div', 'field'), box, wipe), done);
     rows.onkeydown = top.onkeydown = step;
     return {
-      title: about.title,
-      note: about.note,
+      title: typeof about.title === 'function' ? about.title() : now.label || about.title,
+      note: now.label ? now.sub : null,
       kind: 'long',
       buttons: [top, chosen, count, rows, extra],
       cancel: T('Done'),

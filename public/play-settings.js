@@ -11,7 +11,7 @@ function mySetting(v, id) {
 function openFrom() {
   var o = mySetting(modalView, 'from');
   if (o)
-    openList(o, { title: o.label, note: o.sub }, function (value) {
+    openList(o, {}, function (value) {
       net.send({ t: 'prefer', id: o.id, value: value });
     });
 }
@@ -21,7 +21,9 @@ function personRow(p) {
     openList(
       p.from,
       {
-        title: T('Where is {name} from?', { name: p.name }),
+        title: function () {
+          return T('Where is {name} from?', { name: p.name });
+        },
         back: settingsModal,
         extra: function (v) {
           var now = ((v.settings || {}).people || []).filter(function (x) {

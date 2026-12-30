@@ -146,6 +146,13 @@ browserTest(
     await phone.keyboard.press('Escape');
     assert.equal(await phone.evaluate(() => document.activeElement.id), 'me');
 
+    // ---- the language changes while it's open
+    await menu(phone, 'Where I’m from');
+    await phone.waitForSelector('.tick');
+    await phone.evaluate(() => net.send({ t: 'prefer', id: 'lang', value: 'zh' }));
+    await phone.waitForSelector('.tick:has-text("菲律宾")');
+    assert.equal(await phone.textContent('.sheet h1'), '我来自哪里');
+
     // ---- only for who can see it
     const asks = of =>
       kid.evaluate(
