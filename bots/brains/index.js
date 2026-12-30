@@ -21,7 +21,6 @@ const brains = [
   require('./telephone'),
   require('./oddone'),
   require('./scribble'),
-  require('./frog'),
 ];
 for (const [id, { brain }] of Object.entries(games))
   if (brain)

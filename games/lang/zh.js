@@ -638,17 +638,6 @@ module.exports = {
   '{n} jumps and {m} somersaults!': '跳了 {n} 次，翻了 {m} 个跟头！',
 
   // ---- games/tag.js, catch.js and frog.js
-  'Tap as soon as you see the frog': '一看到青蛙就点',
-  'Watch the TV. When the frog is there, tap!': '盯着电视，青蛙一出现就点！',
-  'The fastest gets 500. Too early costs you a moment.': '最快的得 500 分。点早了要等一会儿。',
-  'Tap!': '点！',
-  'Wait…': '等等…',
-  'Wait for the frog…': '等青蛙出现…',
-  '{secs} seconds': '{secs} 秒',
-  'Too early!': '太早了！',
-  'That wasn’t the frog. Wait…': '那不是青蛙，再等等…',
-  '{name} was fastest: {secs} seconds!': '{name}最快：{secs} 秒！',
-  'The frog got away!': '青蛙跑掉了！',
 
   // ---- games/snake.js: Snake Pit
   Chill: '悠闲',

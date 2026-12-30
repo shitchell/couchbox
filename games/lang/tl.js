@@ -652,17 +652,6 @@ module.exports = {
   '{n} jumps and {m} somersaults!': '{n} talon at {m} tumbling!',
 
   // ---- games/tag.js, catch.js and frog.js
-  'Tap as soon as you see the frog': 'Mag-tap agad pag nakita ang palaka',
-  'Watch the TV. When the frog is there, tap!': 'Tingnan ang TV. Pag may palaka na, mag-tap!',
-  'The fastest gets 500. Too early costs you a moment.': '500 sa pinakamabilis. Pag napaaga, maghihintay ka sandali.',
-  'Tap!': 'Tap!',
-  'Wait…': 'Teka…',
-  'Wait for the frog…': 'Hintayin ang palaka…',
-  '{secs} seconds': '{secs} segundo',
-  'Too early!': 'Masyadong maaga!',
-  'That wasn’t the frog. Wait…': 'Hindi pa ’yon ang palaka. Teka…',
-  '{name} was fastest: {secs} seconds!': 'Pinakamabilis si {name}: {secs} segundo!',
-  'The frog got away!': 'Nakatakas ang palaka!',
 
   // ---- games/snake.js: Snake Pit
   Chill: 'Chill',

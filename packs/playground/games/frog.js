@@ -1,6 +1,6 @@
 // Leap Frog: everybody watches the TV and presses when the frog is there. From the third round on something else may come first, to trick
 // them. Pressing too early only costs a moment. Who was quickest doesn't depend on anybody's connection: see quick.js.
-const { rounds, say, allDone, any, award, played, quick, who } = require('./kit');
+module.exports = ({ allDone, any, award, played, quick, rounds, say, who }) => {
 // feel: tweak these live
 const POINTS = [500, 300, 200, 100],
   REST = 50, // for whoever comes after those
@@ -17,7 +17,7 @@ const OTHERS = [
 ];
 const q = quick({ locked: LOCKED }),
   best = ({ g }) => Object.keys(g.ms).sort((a, b) => g.ms[a] - g.ms[b]);
-module.exports = {
+return {
   ...rounds({
     total: 5,
     ready: 0,
@@ -81,4 +81,6 @@ module.exports = {
     { text: say('Watch the TV. When the frog is there, tap!'), pic: 'frog' },
     { text: say('The fastest gets 500. Too early costs you a moment.'), pic: 'duck' },
   ],
+  brain: require('../lib/frog-bot'),
+};
 };
