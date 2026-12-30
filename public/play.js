@@ -357,15 +357,19 @@ var net = connect(rejoin, function (msg) {
     keep.room(null);
     store('token', null);
     store('lock', null);
-    shown = '';
     if (msg.m) toast(msg.m, 'bad');
-    draw({ join: true, near: nearRooms });
+    taps.wait(function () {
+      shown = '';
+      draw({ join: true, near: nearRooms });
+    });
   }
   if (msg.t === 'view') {
-    gameUid = msg.uid;
     if (msg.v.join) nearRooms = msg.v.near;
     else joining = false;
-    draw(msg.v);
+    taps.wait(function () {
+      gameUid = msg.uid; // with the page it belongs to, as drafts go by it
+      draw(msg.v);
+    });
   }
 });
 net.send = lock.guard(net.send);

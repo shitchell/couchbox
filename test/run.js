@@ -99,6 +99,7 @@ const jobs = [
           'swipe',
           'tap',
           'redraw',
+          'lost-tap',
           'sling',
           'flick',
           'battle-ui',
