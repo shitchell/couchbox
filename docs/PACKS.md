@@ -115,6 +115,7 @@ PAINTERS.crab = {
 
 - `tv*.js` is loaded by the TV, `play*.js` by phones (`CONTROLS.dig = { form: ... }`), any other `.js` by both. The same goes for styles, `tv*.css` and `play*.css`. That happens when a game of the pack begins, while the rules are up.
 - They can use everything that our own scripts in `public/` have, such as `el`, `put`, `T`, `stamp` and `burst`. What's in yours is yours alone: two packs can both have a `prep`. Only what you put into `PAINTERS`, `SCREENS`, `DEMOS` or `CONTROLS` is seen by others.
+- What a script for both pages has for `tv*.js` and `play*.js` goes on `window`, under a name that says whose it is: `window.crabShell = { paint: paint };`. None of a pack's screens and controls are used before all its scripts are here, so the order doesn't matter as long as you ask for `crabShell` when you draw and not while loading.
 - The TV may be from 2017: no `const`, no `=>`. The check says so. In styles no `gap`, `grid` or `clamp()`.
 - Styles are for the whole page, so name them after your game: `.crab-pit`, not `.pit`.
 - Colors and sizes such as `var(--accent)` are in `public/vars.css`, and work in a script too.

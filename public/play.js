@@ -154,7 +154,9 @@ function isDouble(b) {
 // The controls on a page (CONTROLS in play-forms.js), from top to bottom. One that isn't in here comes after these, or before if it says first.
 var ORDER = 'picks more cards map locate stick sling swipe tap silly paper poker input draw options buttons'.split(' ');
 function controlsIn(v) {
+  // Those are from packs. They wait until all of the pack's scripts are here, as they may need each other.
   function others(first) {
+    if (!scriptsReady()) return [];
     return Object.keys(CONTROLS).filter(function (k) {
       return ORDER.indexOf(k) < 0 && !!CONTROLS[k].first === first;
     });

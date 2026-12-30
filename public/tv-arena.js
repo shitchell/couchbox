@@ -33,8 +33,9 @@ window.addEventListener('resize', function () {
   fitPicture($('main'));
 });
 
-// Which of them this view is for. Without any it's Bumper Brawl, which needs nothing but the players; or a pack's, and its script isn't here yet.
+// Which of them this view is for. Without any it's Bumper Brawl, which needs nothing but the players; or a pack's, and its scripts aren't all here yet.
 function painterOf(v) {
+  if (!scriptsReady()) return null;
   return (
     Object.keys(PAINTERS)
       .filter(function (name) {
