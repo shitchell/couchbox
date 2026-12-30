@@ -1,4 +1,4 @@
-// Add a game: drop a file here and list it. Saving any file in games/ goes live immediately.
+// Add a game: drop a file here and list it. Saving any file in games/ goes live immediately. (A draft game isn't listed: see drafts.js.)
 exports.games = {
   __proto__: null,
   comeback: require('./comeback'),
@@ -24,4 +24,5 @@ exports.settings = require('./settings');
 exports.items = require('./items');
 exports.say = require('./say');
 exports.people = require('./people');
+exports.kit = require('./kit'); // what draft games are given: see drafts.js
 exports.INTRO = require('./lib').INTRO;

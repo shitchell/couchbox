@@ -528,7 +528,13 @@ module.exports = {
   'bank {n}': 'bank {n}',
   'Just practice: bots played, so points weren’t kept':
     'Practice lang: may kasaling bots, kaya hindi na-save ang points',
+  'A brand-new game, just for fun: nobody’s points changed':
+    'Bagong-bagong game, pang-fun lang: walang nagbago sa points n’yo',
+  'New!': 'Bago!',
   'How to play': 'Paano laruin',
+  // ---- arena.js: the words on the joystick
+  'Slide left and right': 'I-slide pakaliwa at pakanan',
+  'Push to run': 'I-drag para tumakbo',
   'Who’s going to win? Tap the points on your phone to bet':
     'Sino’ng mananalo? I-tap ang points sa phone n’yo para mag-bet',
   'Leave game': 'Umalis sa game',

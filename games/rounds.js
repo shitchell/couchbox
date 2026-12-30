@@ -1,0 +1,93 @@
+// The loop that most games share: the rules, then so many rounds of 3-2-1, play, reveal, and the winner at the end. It gives a game its
+// start, tick, round, tv and phone: module.exports = { ...rounds({ ... }), name: ... }. What a game has to say for itself:
+//   total         how many rounds (3), or a function of c, asked once at the start
+//   secs          how long one lasts at most (30)
+//   ready         seconds of 3-2-1 before each (3), 0 for none
+//   secret        true hides the clock while it's on, for when the end is a surprise
+//   grace         true waits a moment longer at the end, for texts and drawings that phones send at zero by themselves
+//   show          seconds for the reveal (6)
+//   begin(c)      a new round. g.n is its number, and g.gain is empty. May return how many seconds this one lasts
+//   during(c)     5 times a second while it's on
+//   over(c)       is everybody done? Then it ends early
+//   then(c)       it's over, or time is up: return seconds to go on with another step of the same round (g.step counts them: 0, 1...)
+//   end(c)        the round is over: give the points here, with award()
+//   tv(c), phone(c, p)   the screens while it's on, 3-2-1 included. The number of the round is added
+//   title(c)      above the scores afterwards, and after(c): anything more for the TV then, such as a drawing
+// All of it is kept in g, so a restart goes on where it was: n, total, step, secs, gain, and phase: 'ready', 'play' or 'reveal'.
+const { enter, breathe, betRound, late, pastGrace, rows, secretly } = require('./lib'),
+  say = require('./say');
+const NOTHING = () => {};
+const rounds = ({
+  total = 3,
+  secs = 30,
+  ready = 3,
+  secret = false,
+  grace = false,
+  show = 6,
+  begin = NOTHING,
+  during = NOTHING,
+  over = NOTHING,
+  then = NOTHING,
+  end = NOTHING,
+  title = NOTHING,
+  after = NOTHING,
+  tv,
+  phone,
+}) => {
+  const play = (c, n) => {
+    c.g.secs = n;
+    (secret ? secretly : enter)(c, 'play', n);
+  };
+  function next(c) {
+    const { g } = c;
+    if (g.n >= g.total) return c.finish();
+    Object.assign(g, { n: g.n + 1, step: 0, gain: {} });
+    g.secs = begin(c) || secs;
+    if (ready) enter(c, 'ready', ready);
+    else play(c, g.secs);
+  }
+  return {
+    start(c) {
+      Object.assign(c.g, { n: 0, step: 0, gain: {}, total: typeof total === 'function' ? total(c) : total });
+    },
+    tick(c) {
+      const { g } = c;
+      if (g.phase === 'play') {
+        during(c);
+        if (!(grace ? pastGrace(c) : late(c)) && !over(c)) return;
+        const more = then(c);
+        if (more) {
+          g.step++;
+          return play(c, more);
+        }
+        end(c);
+        breathe(c, 'reveal', show, g.n >= g.total);
+      } else if (!late(c)) return;
+      else if (g.phase === 'ready') play(c, g.secs);
+      else next(c);
+    },
+    // Bets close when it starts, as these are over quickly and you can see who is winning.
+    round: c => betRound(c.g.n, c.g.total, c.g.phase === 'reveal', false),
+    tv(c) {
+      const { n, total, phase } = c.g,
+        kicker = say('Round {n} of {total}', { n, total });
+      if (phase !== 'reveal') return { kicker, ...tv(c) };
+      return { kicker, title: title(c) || say('Scores so far'), rows: rows(c), ...after(c) };
+    },
+    phone(c, p) {
+      const { gain, n, total, phase } = c.g,
+        got = gain[p.id];
+      if (phase !== 'reveal') return phone(c, p);
+      return {
+        title: got ? (got > 0 ? '+' : '') + got : say('No points this round'),
+        note: n < total ? say('Next round coming up') : say('Look at the TV!'),
+      };
+    },
+  };
+};
+module.exports = rounds;
+// Seconds since this round (or step) began, not counting a pause. Use this rather than c.now, which jumps when somebody pauses.
+module.exports.played = ({ g, now, speed }) => {
+  if (g.phase !== 'play') return 0;
+  return Math.max(0, Math.min(g.secs, g.secs - ((g.deadline - now) / 1000) * speed));
+};

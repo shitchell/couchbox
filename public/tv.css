@@ -125,6 +125,19 @@ body {
   border-radius: var(--tv-radius);
   margin-bottom: var(--tv-space-4);
 }
+/* One picture or word for the whole TV: showBig() in tv-field.js */
+.bigword {
+  font-size: 18rem; /* as large as a short word can be */
+  line-height: 1.1;
+}
+.bigword.long {
+  font-size: 9rem; /* two lines of it, at most */
+}
+.bigpicture {
+  display: block;
+  width: 34rem;
+  height: 34rem;
+}
 .half {
   width: 50%;
   padding: 0 var(--tv-space-5);

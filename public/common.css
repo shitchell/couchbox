@@ -57,6 +57,17 @@ textarea {
   padding: 0.1em 0.4em;
   white-space: nowrap;
 }
+/* After the name of a game that was only just made */
+.fresh {
+  display: inline-block;
+  margin-left: 0.4em;
+  padding: 0.1em 0.45em;
+  border-radius: 0.5em;
+  background: var(--accent);
+  color: var(--page);
+  font-size: 0.7em;
+  white-space: nowrap;
+}
 #timer {
   opacity: 0;
   visibility: hidden;

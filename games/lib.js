@@ -5,7 +5,12 @@ const say = require('./say'),
 exports.enter = (c, phase, secs) => {
   c.g.phase = phase;
   c.g.deadline = c.now + (secs * 1000) / c.speed;
-  c.g.breather = c.g.ending = false;
+  c.g.breather = c.g.ending = c.g.secret = false;
+};
+// The same, but no screen shows the clock, or even gets it: for when nobody may know when it ends.
+exports.secretly = (c, phase, secs) => {
+  exports.enter(c, phase, secs);
+  c.g.secret = true;
 };
 // Starts a phase with nothing to do but look, such as a reveal or the scores. Screens hide its clock.
 // last: there's no round after it, so it's kept short (lastBreather in config.json).
@@ -90,6 +95,23 @@ exports.stick = m => {
 };
 // Is i a real position in this list? (Phones can send anything.)
 exports.valid = (list, i) => Number.isInteger(i) && i >= 0 && i < list.length;
+// A choice of buttons for a phone's options, and which one somebody pressed. While rounds() (rounds.js) is playing, and for this question
+// only: a double tap can't answer the next one. picked: its number, or -1. labels: a list of texts, the same one both times
+exports.choices = (c, labels, off = () => false) =>
+  labels.map((label, i) => ({ label, pick: i, q: exports.asking(c), mine: !!off(i) })); // mine: can't be chosen
+exports.picked = (c, a, labels) =>
+  c.g.phase === 'play' && a.q === exports.asking(c) && exports.valid(labels, a.pick) ? a.pick : -1;
+exports.asking = ({ g }) => g.n + '.' + (g.step || 0); // also a good key for input and draw
+// How long somebody took to press the big button, in ms, since it changed at the server's time since. The phone measures that itself
+// (m.ms: from when it showed), as messages take up to a third of a second and not the same for everybody. It's believed as far as it
+// can be true: it can't be longer than we waited, or so short that its way here took much longer than that phone's messages do.
+const SLACK = 250; // ms
+exports.reaction = (c, p, m, since) => {
+  const most = c.now - since,
+    delay = c.delay ? c.delay(p) : 0,
+    said = Number.isFinite(m.ms) ? m.ms : most - delay;
+  return Math.round(Math.max(0, most - delay - SLACK, Math.min(most, said)));
+};
 // Has the clock not run out, and is somebody here still to do this?
 exports.waiting = (c, done) => !exports.late(c) && c.here.some(p => !done(p));
 // What a game's round(c) returns, for bets on rounds (see bets.js): which round people can bet on, and whether they can now.

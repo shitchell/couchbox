@@ -100,6 +100,48 @@ var SOUNDS = {
     ],
   },
 };
+// ---- for any game
+SOUNDS.pop = { n: [['sine', 0, 0.09, [420, 1100], 0.4]] };
+SOUNDS.ding = {
+  n: [
+    ['triangle', 0, 0.1, [988], 0.3],
+    ['triangle', 0.08, 0.3, [1319], 0.3],
+  ],
+};
+SOUNDS.boom = {
+  n: [
+    ['noise', 0, 0.55, [900, 90], 1],
+    ['sine', 0, 0.4, [150, 40], 0.8],
+  ],
+};
+SOUNDS.zap = { n: [['sawtooth', 0, 0.22, [1500, 180], 0.25]] };
+SOUNDS.tick = { n: [['square', 0, 0.03, [1000], 0.12]] };
+SOUNDS.crunch = {
+  n: [
+    ['noise', 0, 0.07, [2400], 0.8],
+    ['noise', 0.09, 0.09, [1700], 0.8],
+  ],
+};
+SOUNDS.whistle = {
+  n: [
+    ['sine', 0, 0.12, [2100, 2300], 0.25],
+    ['sine', 0.15, 0.4, [2300, 2250], 0.25],
+  ],
+};
+SOUNDS.quack = {
+  n: [
+    ['sawtooth', 0, 0.13, [420, 330], 0.4],
+    ['sawtooth', 0.17, 0.16, [400, 290], 0.4],
+  ],
+  band: 1100,
+};
+SOUNDS.sad = {
+  n: [
+    ['triangle', 0, 0.2, [392], 0.3],
+    ['triangle', 0.22, 0.2, [349], 0.3],
+    ['triangle', 0.44, 0.5, [311, 290], 0.3],
+  ],
+};
 var SILLY = ['slideDown', 'slideUp', 'boing', 'splat', 'honk', 'raspberry', 'spring', 'bonk', 'whistleFall'];
 var sounded = {}; // name -> when it last did
 

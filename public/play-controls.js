@@ -314,13 +314,15 @@ function swipeForm(m, s) {
 }
 
 // One button that fills everything above the bar, with a picture: for small children too. It sends {tap: 1} the moment it's touched.
-// s: {picture: a name from PICTURES (pictures.js), name, color, icon}
+// s: {picture: a name from PICTURES (pictures.js), name, color, icon}, and for games where being quick counts: key, something different
+// each time it changes. Then it sends that along (k), and how many ms after it showed it was pressed (ms), so a slow connection costs nothing.
 var ONE_HAND = 90; // ms: fingers that land closer together than this are one flat hand
 function tapForm(m, s) {
   var b = el('div', 'tap pad'),
     cv = el('canvas'),
     down = {}, // the fingers on it now
     last = 0,
+    shownAt = performance.now(),
     up,
     d = Math.min(2, window.devicePixelRatio || 1);
   b.setAttribute('role', 'button');
@@ -328,6 +330,9 @@ function tapForm(m, s) {
   b.style.backgroundColor = s.color;
   put(m, put(b, cv));
   noGestures(b);
+  requestAnimationFrame(function () {
+    shownAt = performance.now();
+  });
   function paint() {
     var size = Math.min(b.clientWidth, b.clientHeight) * 0.86,
       x;
@@ -345,7 +350,9 @@ function tapForm(m, s) {
     var now = Date.now();
     if (now - last < ONE_HAND && now >= last) return;
     last = now;
-    net.send({ t: 'j', tap: 1 });
+    net.send(
+      s.key == null ? { t: 'j', tap: 1 } : { t: 'j', tap: 1, k: s.key, ms: Math.round(performance.now() - shownAt) }
+    );
     b.className = 'tap pad';
     void b.offsetWidth; // start the flash again, also when it's still down
     b.className = 'tap pad down';

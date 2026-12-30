@@ -161,6 +161,7 @@ module.exports = function createRoom(options) {
       players, // everyone who started this game
       here: players.filter(p => !p.sit), // ...and hasn't left it: wait for these
       isOn: p => online(p) && !p.sit,
+      delay: p => Math.max(0, ...[...clients].filter(ws => ws.pid === p.id).map(ws => ws.delay || 0)), // ms to their phone and back
       connected: p => [...clients].some(ws => ws.pid === p.id),
       practice: practice(),
       byId: id => player(id) || { id, name: '???', color: '#888888', icon: 'ghost', score: 0, prefs: {} },
@@ -213,8 +214,8 @@ module.exports = function createRoom(options) {
     for (const bucket of old) delete S.used[bucket];
   }
 
-  // ---- practice: a game with a bot in it at any point doesn't count, and nobody's points change
-  const practice = () => !!game() && S.g.ids.some(id => player(id) && player(id).bot);
+  // ---- practice: a game with a bot in it at any point doesn't count, and nobody's points change. Nor does a draft (drafts.js)
+  const practice = () => !!game() && (!!S.g.draft || S.g.ids.some(id => player(id) && player(id).bot));
   // The points someone really has, whatever this game is doing to them.
   function noteBank(p) {
     if (game() && S.g.banks) S.g.banks[p.id] = p.bank;
@@ -344,6 +345,7 @@ module.exports = function createRoom(options) {
       deadline: Date.now() + (parts.INTRO * 1000) / speed,
       began: Date.now(),
       banks: {},
+      draft: !!parts.games[id].draft, // also when its file has gone
     };
     for (const ws of clients) guessPlace(ws);
     S.players.forEach(noteBank); // before anybody bets
@@ -786,7 +788,8 @@ module.exports = function createRoom(options) {
         uid: S.g ? S.g.uid : null,
         game: S.screen === 'game' ? S.gameId : null, // for bots: whose screens these are
         paused: !!S.pausedAt,
-        deadline: timed ? timed.deadline : 0,
+        // of a secret one only whether it's paused
+        deadline: !timed ? 0 : timed.secret ? +!!S.pausedAt : timed.deadline,
         breather: !config.breatherClock && breather(), // hide the clock
       };
     for (const ws of clients)

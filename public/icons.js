@@ -32,6 +32,10 @@ function icon(id, own) {
     '</svg>';
   return s;
 }
+// On the menu, after the name of a game that was only just made
+function freshTag(g) {
+  return g.fresh ? el('span', 'fresh', g.fresh) : null;
+}
 var SUITS = {
   s: 'M12 2C8 7 3 10 3 15a4.5 4.5 0 0 0 8 2.8L9.5 22h5L13 17.8A4.5 4.5 0 0 0 21 15c0-5-5-8-9-13z',
   h: 'M12 21C5 15 2 12 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 4-3 7-10 13z',

@@ -1,0 +1,214 @@
+// Draft games: made in a few minutes, often while people are playing. One file each, in games/drafts/ or in the folder that DRAFTS names
+// (for a hosted server: one that only root can write to, as these are programs). They're on the menu a second or two after the file is there,
+// and gone as soon after it isn't. How to make one: docs/NEW-GAME.md
+//
+// A bad one can't hurt the others: each is loaded by itself, and when a new version doesn't load, the one from before stays. Its id always
+// starts with "draft-", so it can never take the place of a real game. If one of its functions doesn't return within SECS, it's stopped and
+// left out until its file changes. That works for all of them except input(), which is called too often: for those there's watchdog.js.
+// This file isn't in games/, so that it stays as it is, with what it remembers, when those are loaded again.
+const crypto = require('crypto'),
+  fs = require('fs'),
+  path = require('path'),
+  vm = require('vm');
+const { isObject, readJson, writeSafely } = require('./files');
+const SECS = 2, // far more than any of them needs, also on a phone
+  NAME = /^[a-z][a-z0-9-]{0,30}\.js$/i, // not what an editor or a download leaves behind
+  COLORS = ['#be185d', '#0f766e', '#7c3aed', '#b45309', '#1d4ed8', '#4d7c0f'];
+const known = new Map(), // id -> {file, stamp, hash, game, waiting}
+  leftOut = new Map(); // id -> {hash, why}: until its file is another one
+let remembered = false;
+
+const folders = () =>
+  [!process.env.NO_DRAFTS && path.join(__dirname, 'games/drafts'), process.env.DRAFTS].filter(Boolean);
+const memory = () => path.join(process.env.ROOMS || path.join(__dirname, 'rooms'), 'drafts-left-out.json');
+const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
+const idOf = file => 'draft-' + path.basename(file, '.js').toLowerCase();
+const hashOf = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 16);
+// {id: file} of all there are now. Of two with the same name the first counts.
+function files() {
+  const out = {};
+  for (const dir of folders()) {
+    let names = [];
+    try {
+      names = fs.readdirSync(dir).filter(f => NAME.test(f));
+    } catch {
+      // it isn't there, or not yet
+    }
+    for (const f of names.sort()) out[idOf(f)] = out[idOf(f)] || path.join(dir, f);
+  }
+  return out;
+}
+function remember() {
+  if (remembered) return;
+  remembered = true;
+  for (const [id, x] of Object.entries(readJson(memory(), isObject) || {})) leftOut.set(id, x);
+}
+
+// ---- a time limit for one call. Node can stop a script that it runs itself, and everything that calls.
+const HERE = Symbol.for('couchbox draft'),
+  script = new vm.Script('globalThis[Symbol.for("couchbox draft")]()');
+let inside = false, // one limit is enough for whatever is called from there
+  busy = ''; // the function that was called last
+function within(secs, fn) {
+  if (inside) return fn();
+  const { user } = process.cpuUsage();
+  inside = true;
+  globalThis[HERE] = fn;
+  try {
+    return script.runInThisContext({ timeout: secs * 1000 });
+  } catch (e) {
+    if (!e || e.code !== 'ERR_SCRIPT_EXECUTION_TIMEOUT') throw e;
+    const slow = Error('it didn’t return within ' + secs + ' seconds: is there a loop that never ends?');
+    slow.endless = process.cpuUsage().user - user > secs * 0.4e6; // or was the computer asleep, or busy with something else?
+    throw slow;
+  } finally {
+    inside = false;
+  }
+}
+
+// ---- one draft
+// What's wrong with it, in words for whoever is writing it. Only what would keep it from working at all.
+function wrongWith(g) {
+  if (!isObject(g)) return ['it has to be module.exports = kit => ({ ... }), or an object: this gives ' + typeof g];
+  const out = [];
+  for (const f of ['start', 'tick', 'tv', 'phone'])
+    if (typeof g[f] !== 'function')
+      out.push('it has no ' + f + '(). ...rounds({ ... }) makes start, tick, tv and phone');
+  if (g.name != null && typeof g.name !== 'string') out.push('name has to be plain text, without say()');
+  if (g.min != null && !(Number.isInteger(g.min) && g.min >= 1 && g.min <= 12))
+    out.push('min has to be 1 to 12 players');
+  if (g.rules != null && !Array.isArray(g.rules)) out.push('rules has to be a list: [say(...), say(...)]');
+  if (g.icon != null && !/^</.test(g.icon)) out.push('icon has to be what goes inside an svg, such as <path d="..."/>');
+  return out;
+}
+// The game as the rest of the program sees it: complete, marked, and with a time limit on its functions.
+function dress(id, made) {
+  const g = { action() {}, min: 1, blurb: '', rules: [], ...made, draft: true };
+  g.name =
+    g.name ||
+    id
+      .slice(6)
+      .replace(/-/g, ' ')
+      .replace(/^./, x => x.toUpperCase());
+  g.color = /^#[\da-f]{6}$/i.test(g.color) ? g.color : COLORS[id.length % COLORS.length];
+  for (const [k, fn] of Object.entries(g))
+    if (typeof fn === 'function' && k !== 'input')
+      g[k] = (...args) => {
+        if (leftOut.has(id)) throw Error(id + ' was left out');
+        try {
+          busy = k + '()';
+          return within(SECS, () => fn.apply(g, args));
+        } catch (e) {
+          if (e && e.endless) exports.leaveOut(id, k + '(): ' + e.message);
+          throw e;
+        }
+      };
+  return g;
+}
+function read(id, file, kit) {
+  const real = fs.realpathSync(file);
+  delete require.cache[real];
+  const made = within(SECS, () => {
+      const m = require(real);
+      return typeof m === 'function' ? m(kit) : m;
+    }),
+    wrong = wrongWith(made);
+  if (wrong.length) throw Error(wrong.join('\n'));
+  return dress(id, made);
+}
+
+// Looks at the folders, and loads what is new or different, or all of them when there's a new kit (games/kit.js). Call it now and then: it's
+// quick when nothing happened. A file that changes under our eyes isn't read until it's the same twice, as it may only be half there. The
+// first time doesn't wait. Returns {games: {id: game}, changed}
+let first = true,
+  lastKit = null;
+exports.load = kit => {
+  remember();
+  const now = files();
+  let changed = false;
+  for (const [id, x] of known) {
+    if (now[id]) continue;
+    // Some editors take the old file away for a moment before they put the new one there.
+    if (x.waiting !== 'gone') x.waiting = 'gone';
+    else {
+      known.delete(id);
+      changed = true;
+      log(id, 'is gone');
+    }
+  }
+  for (const [id, file] of Object.entries(now)) {
+    const x = known.get(id) || { game: null };
+    known.set(id, x);
+    let stamp;
+    try {
+      const s = fs.statSync(file);
+      stamp = [file, s.mtimeMs, s.size, s.ino].join(' ');
+    } catch {
+      continue; // it went just now
+    }
+    const same = x.stamp === stamp;
+    if (same && kit === lastKit) {
+      x.waiting = null;
+      continue;
+    }
+    if (!same && !first && x.waiting !== stamp) {
+      x.waiting = stamp;
+      continue;
+    }
+    try {
+      const hash = hashOf(file);
+      Object.assign(x, { file, stamp, waiting: null, hash });
+      const out = leftOut.get(id);
+      if (out && out.hash === hash) {
+        if (!same) log('!!', id, 'is left out until its file changes:', out.why);
+        continue;
+      }
+      if (leftOut.delete(id)) save();
+      x.game = read(id, file, kit);
+      changed = true;
+      log(id, 'loaded');
+    } catch (e) {
+      log(
+        '!!',
+        id,
+        (x.game ? 'doesn’t load, so the one from before stays: ' : 'doesn’t load: ') + ((e && e.stack) || e)
+      );
+      if (e && e.endless) exports.leaveOut(id, 'loading it: ' + e.message);
+    }
+  }
+  for (const [id, x] of known)
+    if (x.game && leftOut.has(id)) {
+      x.game = null;
+      changed = true;
+    }
+  first = false;
+  lastKit = kit;
+  const games = {};
+  for (const [id, { game }] of known) if (game) games[id] = game;
+  return { games, changed };
+};
+
+function save() {
+  try {
+    fs.mkdirSync(path.dirname(memory()), { recursive: true });
+  } catch {
+    // then it's only until the next start
+  }
+  writeSafely(memory(), JSON.stringify(Object.fromEntries(leftOut)));
+}
+// This one got the server stuck: don't load it again, also after a restart, until its file changes. Returns whether it's a draft.
+exports.leaveOut = (id, why) => {
+  const file = typeof id === 'string' && files()[id];
+  if (!file) return false;
+  remember();
+  leftOut.set(id, { hash: hashOf(file), why: String(why) });
+  save();
+  log('!!', id, 'is left out until its file changes:', why);
+  return true;
+};
+// For test/draft.js: the same as when the server loads it, or an error that says what's wrong.
+exports.read = read;
+exports.files = files;
+exports.within = within;
+exports.busy = () => busy;
+exports.idOf = idOf;

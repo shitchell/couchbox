@@ -501,7 +501,12 @@ module.exports = {
   '1 win': '1 胜',
   'bank {n}': '存 {n}',
   'Just practice: bots played, so points weren’t kept': '只是练习：有机器人参加，所以不计积分',
+  'A brand-new game, just for fun: nobody’s points changed': '刚做出来的新游戏，玩玩而已：大家的积分都没变',
+  'New!': '新！',
   'How to play': '玩法',
+  // ---- arena.js: the words on the joystick
+  'Slide left and right': '左右滑动',
+  'Push to run': '拖动来跑',
   'Who’s going to win? Tap the points on your phone to bet': '谁会赢？点手机上的积分来下注',
   'Leave game': '退出游戏',
   'Jump in': '加入游戏',

@@ -7,7 +7,7 @@ for (const f of fs.readdirSync(__dirname + '/public').filter(f => f.endsWith('.j
   for (const m of fs.readFileSync(__dirname + '/public/' + f, 'utf8').matchAll(/^(?:function|var) ([\w$]+)/gm))
     shared[m[1]] = 'writable';
 module.exports = [
-  { ignores: ['node_modules/', 'geo-cache/'] },
+  { ignores: ['node_modules/', 'geo-cache/', 'games/drafts/'] },
   js.configs.recommended,
   { rules: { 'no-control-regex': 'off', 'no-empty': ['error', { allowEmptyCatch: true }] } },
   { files: ['**/*.js'], languageOptions: { sourceType: 'commonjs', globals: globals.node } },

@@ -412,7 +412,7 @@ function menu(v, m) {
       c,
       g.fans && g.fans.length ? fans(g.fans, v.heartCount) : null,
       icon(g.id, g.icon),
-      put(el('div', 'txt'), el('div', 'name', g.name), put(about, vs))
+      put(el('div', 'txt'), put(el('div', 'name', g.name), freshTag(g)), put(about, vs))
     );
   });
   if (v.qr) {
@@ -481,6 +481,7 @@ function draw(v) {
   clearInterval(replay);
   clearInterval(spin);
   arena = board = null;
+  document.body.style.background = (v.big && v.big.color) || '';
   $('chips').style.display = v.menu ? 'none' : ''; // the menu has its own place for them
   $('kicker').textContent = v.kicker || '';
   clear($('foot'));
@@ -553,6 +554,7 @@ function draw(v) {
   }
   put(m, t);
   if (v.demo) put(m, showDemo(v.demo));
+  if (v.big) showBig(m, v.big);
   (v.lines || []).forEach(function (l) {
     put(m, el('div', 'line', l));
   });
@@ -671,7 +673,8 @@ var net = connect(openTv, function (msg) {
       tone(523, 0.3, 1.9);
       tone(659, 0.3, 2.05);
       tone(784, 0.5, 2.2);
-    } else tone(440, 0.12);
+    } else if (v.big && v.big.sound) sound(v.big.sound);
+    else tone(440, 0.12);
   }
   if (again || chipsKey !== prevChips) chips(c, v.menu);
   prevChips = chipsKey;

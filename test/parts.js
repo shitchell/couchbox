@@ -1,0 +1,230 @@
+// The parts of new games: rounds.js, arena.js, and what's in lib.js for them.
+const { assert } = require('./helpers'),
+  { logs, open, parts } = require('./pretend-room'),
+  { rounds, arena, played, reaction, choices, picked, award } = parts.kit;
+const base = { name: 'X', min: 1, color: '#123456', blurb: '', rules: [], action() {} };
+let made = 0;
+// A room with this game on, past the rules. c: what the game last got.
+function start(game, n = 2) {
+  const box = {},
+    tick = game.tick;
+  parts.games.x = { ...base, ...game, tick: c => tick((box.c = c)) };
+  const r = open('PRT' + 'BCDFGHJKLMNPQRSTVWXZ'[made++]),
+    all = ['Ann', 'Bob', 'Cy'].slice(0, n).map(name => r.join(name)),
+    tv = r.tv();
+  all[0].say({ t: 'start', game: 'x' });
+  all[0].say({ t: 'skip' });
+  r.wait();
+  return Object.assign(box, { r, all, tv, id: i => all[i].me.id });
+}
+const screens = { tv: () => ({ title: 'on' }), phone: () => ({ title: 'on' }) };
+
+// ---- rounds: the phases, the numbers, points and bets
+{
+  const said = [],
+    game = rounds({
+      total: 2,
+      secs: 10,
+      begin: c => (c.g.n === 2 ? 20 : 0),
+      end: c => award(c, c.g.gain, c.here[0].id, 500),
+      ...screens,
+    }),
+    w = start(game);
+  let was;
+  for (let i = 0; w.r.state().screen === 'game'; i++) {
+    assert(i < 600);
+    const g = w.r.g(),
+      key = g.phase + g.n;
+    if (key !== was) {
+      said.push(key + ' ' + Math.round((g.deadline - Date.now()) / 1000) + (g.breather ? ' breather' : ''));
+      if (g.phase === 'reveal') assert.equal(w.all[0].view.title, '+500');
+      if (g.phase === 'reveal') assert.equal(w.all[1].view.title, 'No points this round');
+      if (g.phase === 'reveal') assert.equal(!!w.all[0].view.bet, g.n === 1, 'bets on the next round, if there is one');
+      assert.equal(w.tv.view.kicker, 'Round ' + g.n + ' of 2');
+    }
+    was = key;
+    w.r.wait();
+  }
+  assert.deepEqual(said, ['ready1 3', 'play1 10', 'reveal1 6 breather', 'ready2 3', 'play2 20', 'reveal2 5 breather']);
+  assert.equal(w.r.p('Ann').score, 1000);
+}
+// Over early, a second step, and a pause that doesn't count.
+{
+  const w = start(
+    rounds({
+      total: () => 1,
+      ready: 0,
+      secs: 30,
+      over: c => c.g.done,
+      then(c) {
+        c.g.done = false;
+        return c.g.step ? 0 : 15;
+      },
+      ...screens,
+    })
+  );
+  w.r.wait(4000);
+  assert.equal(Math.round(played(w.c)), 4);
+  w.all[0].say({ t: 'pause' });
+  w.r.wait(60000);
+  w.all[0].say({ t: 'pause' });
+  w.r.wait();
+  assert.equal(Math.round(played(w.c)), 4, 'a pause counted');
+  w.c.g.done = true;
+  w.r.wait();
+  assert.deepEqual([w.r.g().phase, w.r.g().step, w.r.g().secs], ['play', 1, 15]);
+  w.r.wait(16000);
+  assert.equal(w.r.g().phase, 'reveal');
+}
+// A secret end: no screen hears when, but all of them know about a pause.
+{
+  const w = start(rounds({ ready: 0, secret: true, secs: 9, ...screens })),
+    last = () => w.tv.got.filter(m => m.t === 'view').at(-1);
+  assert(w.r.g().deadline > 0);
+  assert.equal(last().deadline, 0);
+  w.all[0].say({ t: 'pause' });
+  assert(last().paused && last().deadline === 1);
+  w.all[0].say({ t: 'pause' });
+  w.r.wait(9000);
+  assert.equal(w.r.g().phase, 'reveal');
+  assert(last().deadline > 1, 'only for that phase');
+}
+// Buttons: only this question's, only while it's on.
+{
+  const list = ['A', 'B'],
+    game = rounds({ ready: 0, ...screens, phone: c => ({ options: choices(c, list) }) });
+  const w = start({ ...game, action: (c, p, a) => ((c.g.got = c.g.got || []).push(picked(c, a, list)), undefined) });
+  const [a, b] = w.all[0].view.options;
+  for (const x of [b, { ...a, q: '0.0' }, { ...a, pick: 7 }, { ...a, pick: '0' }])
+    w.all[0].act({ pick: x.pick, q: x.q });
+  assert.deepEqual(w.r.g().got, [1, -1, -1, -1]);
+}
+// Who was quickest: the phone says how long it took, and is believed as far as it can be true.
+{
+  const c = { now: 1000, delay: p => p.delay };
+  assert.equal(reaction(c, { delay: 300 }, { ms: 250 }, 400), 250, 'a slow connection costs nothing');
+  assert.equal(reaction(c, { delay: 20 }, { ms: 240 }, 700), 240);
+  assert.equal(reaction(c, { delay: 20 }, { ms: 1 }, 0), 730, 'too good to be true');
+  assert.equal(reaction(c, { delay: 20 }, { ms: 5000 }, 700), 300, 'longer than we waited');
+  assert.equal(reaction(c, { delay: 100 }, {}, 700), 200, 'an older page doesn’t say');
+  assert.equal(reaction(c, { delay: 100 }, { ms: 'x' }, 950), 0);
+}
+
+// ---- the field
+const kinds = {
+  ball: { r: 30, walls: 'bounce' },
+  apple: { r: 30 },
+  rock: { r: 40, solid: true, walls: 'stop' },
+  leaf: { falls: 500 },
+  short: { secs: 1 },
+};
+function field(options, begin = () => {}) {
+  const f = arena({ kinds, ...options }),
+    game = rounds({ ready: 0, secs: 999, begin: c => (f.begin(c), begin(c)), tv: f.tv, phone: f.phone }),
+    w = start({ ...game, ...f.parts });
+  w.f = f;
+  w.run = secs => {
+    for (let i = 0; i < secs * 30; i++) w.r.frame(1 / 30);
+    return w.c.g;
+  };
+  w.b = i => w.c.g.b[w.id(i)];
+  w.push = (i, x, y) => w.all[i].say({ t: 'j', x, y });
+  w.r.wait();
+  return w;
+}
+{
+  const w = field({ speed: 600 }),
+    { f } = w;
+  Object.assign(w.b(0), { x: 300, y: 400 });
+  w.push(0, 1, 0);
+  w.run(1);
+  assert.deepEqual([w.b(0).x, w.b(0).y].map(Math.round), [900, 400]);
+  w.run(3);
+  assert.equal(w.b(0).x, 1550, 'stops at the edge');
+  w.push(0, 0, 0);
+  // things: gone when out of sight, bounce, fall, only for a while
+  const g = w.c.g,
+    ball = f.add(w.c, 'ball', { x: 100, y: 450, vx: -400 }),
+    leaf = f.add(w.c, 'leaf', { x: 800, y: 0 });
+  f.add(w.c, 'apple', { x: 1590, y: 100, vx: 900 });
+  f.add(w.c, 'short');
+  w.run(1.1);
+  assert(ball.vx > 0 && ball.x > 30, 'bounced');
+  assert(leaf.vy > 500 && leaf.y > 250, 'fell');
+  assert.deepEqual(g.o.map(o => o.kind).sort(), ['ball', 'leaf']);
+  // touching: nearest first, not who's frozen, and collecting
+  Object.assign(w.b(0), { x: 500, y: 500 });
+  Object.assign(w.b(1), { x: 540, y: 500 });
+  const apple = f.add(w.c, 'apple', { x: 545, y: 500 });
+  assert.deepEqual(
+    f.touching(w.c, apple).map(b => b.id),
+    [w.id(1), w.id(0)]
+  );
+  f.freeze(w.c, w.b(1), 60);
+  assert(w.b(1).stuck <= g.t + 3, 'nobody is out for long');
+  assert.deepEqual(
+    f.touching(w.c, apple).map(b => b.id),
+    [w.id(0)]
+  );
+  f.collect(w.c, 'apple', b => f.score(w.c, b, 50));
+  assert.equal(w.r.state().players.length, 2);
+  assert.equal(w.c.byId(w.id(0)).score, 50);
+  f.score(w.c, w.b(0), -80);
+  assert.deepEqual([w.c.byId(w.id(0)).score, g.gain[w.id(0)]], [0, 0], 'never below what this round gave');
+  // chasing, fleeing, pushing
+  f.chase(ball, w.b(0), 100);
+  assert(Math.abs(Math.hypot(ball.vx, ball.vy) - 100) < 1);
+  const far = f.far(w.b(0), { x: 0, y: 500 });
+  f.push(w.b(0), { x: 0, y: 500 });
+  w.run(0.5);
+  assert(f.far(w.b(0), { x: 0, y: 500 }) > far + 80, 'pushed away');
+  // more than a TV can draw
+  for (let i = 0; i < 200; i++) f.add(w.c, 'ball');
+  assert(g.o.length <= 70);
+  assert.throws(() => f.add(w.c, 'pear'), /no such kind: pear. There are: ball, apple/);
+}
+{
+  // walls that wrap, people and rocks that are solid, one direction, ice
+  const w = field({ walls: 'wrap', solid: true, slip: 0.5 });
+  Object.assign(w.b(0), { x: 1500, y: 450 });
+  Object.assign(w.b(1), { x: 700, y: 100 });
+  w.push(0, 1, 0);
+  w.run(0.1);
+  assert(w.b(0).vx > 50 && w.b(0).vx < 300, 'slides slowly at first');
+  w.run(1);
+  assert(w.b(0).x < 700, 'out on the other side');
+  w.push(0, 0, 0);
+  w.run(4);
+  Object.assign(w.b(0), { x: 700, y: 110, vx: 0, vy: 0 });
+  w.run(0.1);
+  assert(w.f.far(w.b(0), w.b(1)) > 99, 'inside each other');
+  w.f.add(w.c, 'rock', { x: w.b(0).x + 5, y: w.b(0).y });
+  w.run(0.1);
+  assert(w.f.far(w.b(0), w.c.g.o[0]) > 89, 'in a rock');
+  const x = field({ ways: 'x' });
+  x.push(0, 0.5, 1);
+  const { y } = x.b(0);
+  x.run(1);
+  assert.equal(x.b(0).y, y);
+  // Every so often: at once, and then about that often.
+  let n = 0;
+  for (let i = 0; i < 1000; i++) {
+    x.c.g.t += 0.01;
+    if (x.f.every(x.c, 'a', 1)) n++;
+  }
+  assert(n >= 8 && n <= 14, n + ' times in 10 seconds');
+  // jumping in, leaving, and a restart in the middle
+  const cy = x.r.join('Cy');
+  cy.say({ t: 'sit' });
+  x.r.wait();
+  assert(x.c.g.b[cy.me.id]);
+  cy.say({ t: 'sit' });
+  assert(!x.c.g.b[cy.me.id]);
+  assert.deepEqual(JSON.parse(JSON.stringify(x.c.g)), x.r.g(), 'plain');
+}
+assert.deepEqual(
+  logs.filter(l => l.startsWith('!!')),
+  []
+);
+console.log('PASS');
+process.exit();

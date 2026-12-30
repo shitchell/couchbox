@@ -394,7 +394,10 @@ function draw(v) {
       });
       b.style.background = g.color;
       b.disabled = g.off;
-      b = put(el('div', 'gcell'), put(b, icon(g.id, g.icon), el('b', '', g.name), el('small', '', g.sub)));
+      b = put(
+        el('div', 'gcell'),
+        put(b, icon(g.id, g.icon), put(el('b', '', g.name), freshTag(g)), el('small', '', g.sub))
+      );
       put(c, g.id === 'random' ? b : put(b, heartButton(g)));
     });
     put(m, c);

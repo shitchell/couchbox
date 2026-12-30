@@ -7,12 +7,15 @@ const KINDS = ['input', 'draw', 'map', 'sling', 'poker', 'options'],
   closest = (list, me) =>
     list.sort((a, b) => Math.hypot(a[1] - me[1], a[2] - me[2]) - Math.hypot(b[1] - me[1], b[2] - me[2]))[0];
 
-// Where to go on this field, or null when nothing there says whether it's good.
+// Where to go on this field, or null when we aren't on one.
 function wish(b) {
   const { v, f } = b.board,
     { kinds } = (v && v.field) || {},
     me = kinds && f && f.b && f.b.find(x => x[0] === b.me.id);
   if (!me) return null;
+  // Somewhere else each time, rather than into a corner
+  const around = () => ({ x: Math.random() * v.field.w - me[1], y: Math.random() * v.field.h - me[2] });
+  if (!b.chance(0.4 + 0.6 * b.skill)) return around();
   const names = Object.keys(kinds),
     all = f.o || [],
     of = what => all.filter(o => kinds[names[o[3]]][what]),
@@ -20,7 +23,7 @@ function wish(b) {
     good = closest(of('good'), me);
   if (bad && Math.hypot(bad[1] - me[1], bad[2] - me[2]) < LOOK * b.skill)
     return { x: me[1] - bad[1], y: me[2] - bad[2] };
-  return good ? { x: good[1] - me[1], y: good[2] - me[2] } : null;
+  return good ? { x: good[1] - me[1], y: good[2] - me[2] } : around();
 }
 module.exports = {
   games: [],
@@ -42,7 +45,7 @@ module.exports = {
     if (now < (b.mem.turn || 0)) return;
     b.mem.turn = now + 300 + Math.random() * 900;
     if (b.v.tap) return { tap: 1 };
-    const to = b.chance(0.4 + 0.6 * b.skill) && wish(b),
+    const to = wish(b),
       a = Math.random() * 6.28,
       way = to || { x: Math.cos(a), y: Math.sin(a) },
       far = Math.hypot(way.x, way.y) || 1;

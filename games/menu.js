@@ -2,16 +2,22 @@
 const { votersFor, who } = require('./lib'),
   { rotate } = require('./items'),
   say = require('./say');
+// For a draft that has none of its own: a magic wand
+const ICON = '<path d="M7 41l22-22"/><path d="M34 5v8M34 21v2M25 14h2M39 14h4M41 7l-2 2M27 7l2 2M41 21l-2-2"/>';
 const WAIT = 20,
   SHOW = 3.5;
 const on = c => c.all.filter(c.isOn),
   isGame = (c, id) => typeof id === 'string' && !!c.games[id], // phones can send anything
   okay = (c, id) => id === 'random' || (isGame(c, id) && on(c).length >= c.games[id].min);
 const fansOf = (c, id) => c.around.filter(p => p.favs.includes(id));
-// Most hearts first, then most played, then the order in index.js.
+const fresh = (c, id) => !!c.games[id].draft;
+// Draft games first: somebody is waiting for them. Then most hearts, most played, and the order in index.js.
 const ranked = c =>
   Object.keys(c.games).sort(
-    (a, b) => fansOf(c, b).length - fansOf(c, a).length || (c.S.plays[b] || 0) - (c.S.plays[a] || 0)
+    (a, b) =>
+      fresh(c, b) - fresh(c, a) ||
+      fansOf(c, b).length - fansOf(c, a).length ||
+      (c.S.plays[b] || 0) - (c.S.plays[a] || 0)
   );
 exports.open = c => {
   // Phones keep this order while the menu is up, so cards don't jump under your thumb; the TV re-sorts as hearts come in.
@@ -42,7 +48,7 @@ exports.decide = c => {
   const random = id === 'random';
   if (random) {
     // something not played lately
-    const can = Object.keys(c.games).filter(k => okay(c, k));
+    const can = Object.keys(c.games).filter(k => okay(c, k) && !fresh(c, k)); // a draft only when people ask for it
     if (!can.length) {
       exports.open(c);
       return;
@@ -64,7 +70,15 @@ const cards = (c, order) => [
     const { name, blurb, min, color, icon } = c.games[id],
       off = !okay(c, id),
       needs = min > 1 ? say('Needs {n} players', { n: min }) : say('Needs 1 player');
-    return { id, name, icon, sub: off ? needs : blurb, color, off };
+    return {
+      id,
+      name,
+      icon: icon || (fresh(c, id) ? ICON : undefined),
+      fresh: fresh(c, id) ? say('New!') : undefined,
+      sub: off ? needs : blurb,
+      color,
+      off,
+    };
   }),
   { id: 'random', name: say('Surprise me'), sub: say('Play a random game'), color: '#b8860b', off: false },
 ];
@@ -83,7 +97,8 @@ exports.tv = c => {
 exports.phone = (c, p) => {
   const m = c.S.menu || { votes: {} },
     known = (m.order || []).filter(id => c.games[id]),
-    order = known.concat(ranked(c).filter(id => !known.includes(id))), // a game added while the menu is up goes last
+    added = ranked(c).filter(id => !known.includes(id)), // while the menu is up: they go last, or first if they're drafts
+    order = [...added.filter(id => fresh(c, id)), ...known, ...added.filter(id => !fresh(c, id))],
     mine = m.votes[p.id];
   if (m.result) return { title: c.games[m.result.id].name + '!', note: say('Here we go…') };
   return {
@@ -94,6 +109,7 @@ exports.phone = (c, p) => {
       id: x.id,
       name: x.name,
       icon: x.icon,
+      fresh: x.fresh,
       sub: x.sub,
       color: x.color,
       on: x.id === mine,

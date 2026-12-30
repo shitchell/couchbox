@@ -64,7 +64,7 @@ async function startServer(env = {}, root = ROOT) {
     const before = out.length;
     proc = spawn('node', ['server.js'], {
       cwd: root,
-      env: { ...process.env, GEO_DIR: MAP_DIR, IP_LOOKUP: '', ...env, PORT: port, ROOMS: dir },
+      env: { ...process.env, GEO_DIR: MAP_DIR, IP_LOOKUP: '', NO_DRAFTS: '1', ...env, PORT: port, ROOMS: dir },
     });
     proc.stdout.on('data', d => (out += d));
     proc.stderr.on('data', d => (out += d));

@@ -76,7 +76,13 @@ const board = c => {
         ...(c.g.few && !c.g.practice && !c.games[c.S.gameId].ownBank
           ? [say('Nobody wins this one, but you all keep your points')]
           : []),
-        ...(c.g.practice ? [say('Just practice: bots played, so points weren’t kept')] : []),
+        ...(c.g.practice
+          ? [
+              c.g.draft
+                ? say('A brand-new game, just for fun: nobody’s points changed')
+                : say('Just practice: bots played, so points weren’t kept'),
+            ]
+          : []),
         ...(Array.isArray(c.S.results) ? c.S.results : []),
       ],
       foot: bar(c),

@@ -9,6 +9,7 @@ const { WebSocketServer } = require('ws'),
   { randomBytes } = require('crypto'),
   QR = require('qrcode');
 const config = require('./config'),
+  drafts = require('./drafts'),
   css = require('./css'),
   tell = require('./tell'),
   geo = require('./geo'),
@@ -28,6 +29,13 @@ const CONFIG = config.read(
 
 // ---- live reloading: saving a file in games/ swaps the rules in place; public/ reloads every screen
 const parts = {};
+let real = {}; // the games without the drafts
+// Returns whether a draft came, went or changed.
+function addDrafts() {
+  const { games, changed } = drafts.load(parts.kit);
+  parts.games = { __proto__: null, ...games, ...real };
+  return changed;
+}
 function loadGames() {
   const old = {};
   for (const k of Object.keys(require.cache))
@@ -37,6 +45,8 @@ function loadGames() {
     }
   try {
     Object.assign(parts, require(path.join(GAMES, 'index.js')));
+    real = parts.games;
+    addDrafts();
     log('games loaded:', Object.keys(parts.games).join(', '));
     return true;
   } catch (e) {
@@ -45,12 +55,12 @@ function loadGames() {
     log('!! LOAD FAILED, keeping old code:', e.stack);
   }
 }
-// games/ and the folders in it, such as games/lang/tl
+// games/ and the folders in it, such as games/lang/tl. Drafts have a look of their own, below.
 const folders = dir => [
   dir,
   ...fs
     .readdirSync(dir, { withFileTypes: true })
-    .filter(f => f.isDirectory())
+    .filter(f => f.isDirectory() && f.name !== 'drafts')
     .flatMap(f => folders(path.join(dir, f.name))),
 ];
 const newestChange = dir => Math.max(...fs.readdirSync(dir).map(f => fs.statSync(path.join(dir, f)).mtimeMs));
@@ -117,6 +127,12 @@ onChange(GAMES, () => {
   if (loadGames()) keeper.restart(); // the host's bots use the questions and rules too
   rooms.reloaded();
 });
+// Drafts can be in a folder that isn't there yet, or is replaced as a whole, which fs.watch wouldn't tell us.
+setInterval(() => {
+  if (!addDrafts()) return;
+  rooms.reloaded();
+  rooms.flush();
+}, 1000);
 onChange(PUBLIC, () => {
   readCssVars();
   readVersion();
@@ -227,6 +243,7 @@ wss.on('connection', (ws, req) => {
   rooms.connect(ws);
   ws.on('pong', word => {
     if (ws.pings.includes(word.toString())) ws.missed = 0;
+    if (ws.pings.at(-1) === word.toString()) ws.delay = performance.now() - ws.pinged;
   });
   ws.on('close', () => rooms.disconnect(ws));
   ws.on('message', data => {
@@ -262,6 +279,7 @@ setInterval(() => {
     ws.missed++;
     const word = randomBytes(6).toString('hex');
     ws.pings = [...ws.pings.slice(-3), word];
+    ws.pinged = performance.now();
     ws.ping(word);
     tell(ws, '{"t":"hb"}');
   }

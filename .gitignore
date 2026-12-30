@@ -3,3 +3,7 @@ state.json*
 rooms/
 geo-cache/
 history.jsonl
+
+# Draft games stay on this machine: see docs/NEW-GAME.md
+games/drafts/*
+!games/drafts/README.md
