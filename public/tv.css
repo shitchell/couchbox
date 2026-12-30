@@ -125,6 +125,23 @@ body {
   border-radius: var(--tv-radius);
   margin-bottom: var(--tv-space-4);
 }
+/* Pictures with a word or number each, above the rules */
+.legend {
+  display: flex;
+  justify-content: center;
+  margin-bottom: var(--tv-space-5);
+}
+.legend div {
+  margin: 0 var(--tv-space-6);
+  font-size: var(--tv-text-5);
+  color: var(--accent);
+}
+.legend canvas {
+  display: block;
+  width: 11rem;
+  height: 11rem;
+  margin: 0 auto;
+}
 /* One picture or word for the whole TV: showBig() in tv-field.js */
 .bigword {
   font-size: 18rem; /* as large as a short word can be */

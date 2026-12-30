@@ -97,6 +97,7 @@ const board = c => {
       kicker: say('How to play'),
       title: g.name,
       lines: g.rulesNow ? g.rulesNow(c) : g.rules,
+      legend: g.legend, // pictures with a word or number: also for them, and simpler
       demo: g.demo, // for who can't read them: see DEMOS in public/tv-moving.js
       note: bets.isOpen(c) ? say('Who’s going to win? Tap the points on your phone to bet') : null,
       foot: bar(c),

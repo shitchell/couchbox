@@ -71,7 +71,7 @@ module.exports = ({ rounds, arena, say }) => {
 };
 ```
 
-`module.exports = kit => ({ ... })`: a draft gets everything as its argument and uses no `require`, so it works from any folder. What a game is: `name` (plain text, 16 letters at most), `min` players, `rules` (2 to 4 short ones), and if you like `blurb`, `color: '#rrggbb'`, `icon` (what goes in a 48 x 48 svg, drawn with lines: `'<circle cx="24" cy="24" r="19"/>'`).
+`module.exports = kit => ({ ... })`: a draft gets everything as its argument and uses no `require`, so it works from any folder. What a game is: `name` (plain text, 16 letters at most), `min` players, `rules` (2 to 4 short ones), and if you like `legend: [{ picture: 'bee', word: '−30' }]` (pictures above the rules, for those who can't read them), `blurb`, `color: '#rrggbb'`, `icon` (what goes in a 48 x 48 svg, drawn with lines: `'<circle cx="24" cy="24" r="19"/>'`).
 
 **The state is `c.g`, and only plain things go in there:** numbers, texts, lists, `{}`. It's saved all the time, and a restart goes on with it. No `let` at the top for what changes: all rooms share that. No timers.
 

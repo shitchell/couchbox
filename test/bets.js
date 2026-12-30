@@ -321,6 +321,9 @@ const ROUNDS = {
   snake: { open: 'reveal' },
   hop: { open: 'done reveal' },
   farm: { open: 'done reveal' },
+  tag: { open: 'reveal' },
+  catch: { open: 'reveal' },
+  frog: { open: 'reveal' },
   telephone: null, // no rounds
   scribble: null, // nobody is meant to win one
   battle: null, // one battle is the game

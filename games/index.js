@@ -18,6 +18,9 @@ exports.games = {
   hop: require('./hop'),
   scribble: require('./scribble'),
   battle: require('./battle'),
+  tag: require('./tag'),
+  catch: require('./catch'),
+  frog: require('./frog'),
 };
 exports.screens = require('./screens');
 exports.menu = require('./menu');

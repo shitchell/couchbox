@@ -158,7 +158,7 @@ function rules() {
         ' '
       ),
     BOARD =
-      'kicker title lines note rows options drawing reveal arena count who field maze war snake farm big demo poker map photo chips bets foot party'.split(
+      'kicker title lines note rows options drawing reveal arena count who field maze war snake farm big demo poker map photo chips bets foot party legend'.split(
         ' '
       ),
     CONTROLS = 'map stick swipe tap sling poker input draw options buttons picks'.split(' ');
@@ -174,6 +174,8 @@ function rules() {
     list.includes(word) ||
     complain('There’s no ' + what + ' called “' + word + '”.' + like(String(word), list));
   const seenPicture = p => exists('picture', p, [...PICTURES, ...ICONS]);
+
+  for (const k of made.legend || []) seenPicture(k.picture);
 
   let live = null, // the room's own state, as the game has it
     moves = false,

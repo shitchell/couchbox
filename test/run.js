@@ -61,6 +61,7 @@ const jobs = [
     'drafts',
     'parts',
     'guide',
+    'small-games',
     'too-few',
     'host-bots',
     'bots-stay',

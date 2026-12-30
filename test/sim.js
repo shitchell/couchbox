@@ -79,7 +79,7 @@ run(
         }
         await until(() => tv.v.party, game + ' finishes', 90000);
         assert(
-          ['maze', 'blast', 'poker', 'pin', 'snake', 'farm', 'hop'].includes(game) ||
+          ['maze', 'blast', 'poker', 'pin', 'snake', 'farm', 'hop', 'tag', 'catch', 'frog'].includes(game) ||
             (lazy && ps.length === 1 && game === 'scribble') ||
             (lazy && game === 'doodle') /* so few guesses that nobody scores 45% of the time */ ||
             tv.v.rows[0].score > 0,
@@ -113,6 +113,10 @@ run(
             'a battle, and who won'
           );
           assert(ink.some(x => x[0] === 's') && ink.some(x => x[0] === 'd'), 'shots and dashes');
+        } else if (['tag', 'catch', 'frog'].includes(game)) {
+          // games made with rounds()
+          assert(!games[game].frame || tv.frames > 50, 'nothing moved');
+          assert(tv.views.filter(v => v.rows && /^Round/.test(v.kicker)).length >= (game === 'frog' ? 5 : 3), 'rounds');
         } else if (game === 'snake') {
           assert(tv.frames > 50 && tv.views.filter(v => / long!|empty pit/.test(v.title)).length === 2, 'snake rounds');
         } else if (game === 'farm') {

@@ -63,6 +63,9 @@ const PHASES = {
   snake: { countdown: 'setup intro ready play', breather: 'reveal' },
   hop: { countdown: 'intro ready play', breather: 'done reveal' },
   farm: { countdown: 'intro ready play', breather: 'done reveal' },
+  tag: { countdown: 'intro ready play', breather: 'reveal' },
+  catch: { countdown: 'intro ready play', breather: 'reveal' },
+  frog: { countdown: 'intro play', breather: 'reveal' },
   blast: { countdown: 'intro ready aim', breather: 'fly reveal' },
   battle: { countdown: 'setup intro draw place turn', breather: 'look reveal' },
   poker: { countdown: 'setup intro bet', breather: 'show', maybe: 'runout' }, // draw: only in one kind

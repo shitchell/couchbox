@@ -153,6 +153,7 @@ module.exports = ({
         color: p.color,
         travel: 44,
         follow: true,
+        tall: true, // for small hands
         hint: hint || (ways === 'x' ? say('Slide left and right') : say('Push to run')),
       },
     }),

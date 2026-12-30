@@ -192,7 +192,10 @@ function paintField(A) {
     top = Y - r - (F.looks[q[6]] ? r * 1.3 : 0) - 13;
     low = top < 14; // no room above them
     paintLabel(x, w.name, X, low ? Y + r + 14 : top, 17, '#fff');
-    if (q[7] !== '') paintLabel(x, String(q[7]), X, Y + r + (low ? 36 : 14), 20, 'var(--accent)');
+    if (q[7] === '') return;
+    if (Y + r + 24 > 540) top -= 22;
+    else top = Y + r + (low ? 36 : 14);
+    paintLabel(x, String(q[7]), X, top, 20, 'var(--accent)');
   });
   x.globalAlpha = 1;
   paintBits(x, F.bits);
@@ -221,22 +224,46 @@ function fieldMoved(F, before, now) {
 }
 PAINTERS.field = { prep: prepField, paint: paintField, moved: fieldMoved };
 
+// What's good and what isn't, for those who can't read the rules: [{picture, svg or shape, color, word: under it}]
+function legend(list) {
+  var row = el('div', 'legend');
+  list.forEach(function (k) {
+    var cv = el('canvas');
+    cv.width = cv.height = 240;
+    paintLater(cv, { picture: k.picture, svg: k.svg, shape: k.shape, color: k.color });
+    put(row, put(el('div'), cv, k.word == null ? null : document.createTextNode(k.word)));
+  });
+  return row;
+}
+// A picture on a canvas of its own, as soon as it's there.
+function paintLater(cv, b) {
+  var look = lookOf('big', b),
+    x = cv.getContext('2d'),
+    c = cv.width / 2,
+    name = look.own || b.picture;
+  if (look.own && !owns(PICTURES, look.own)) {
+    setTimeout(function () {
+      if (document.body.contains(cv)) paintLater(cv, b);
+    }, 60);
+    return;
+  }
+  if (name && owns(PICTURES, name)) {
+    if (b.color) disc(x, b.color, c, c, c);
+    paintPicture(x, name, c, c, cv.width * (b.color ? 0.74 : 0.93), b);
+  } else if (!name) paintPicture(x, 'simple', c, c, cv.width * 0.93, b);
+  else {
+    if (b.color) disc(x, b.color, c, c, c * 0.93);
+    paintFace(x, { icon: name, color: b.color || 'var(--page)' }, c, c, cv.width * (b.color ? 0.66 : 0.9), true);
+  }
+}
+
 // One thing for the whole TV, that says it without small words. v.big: {color: of the screen, picture or svg, word, sound}
 function showBig(m, b) {
-  var cv, look, x;
+  var cv;
   if (b.word != null) put(m, el('div', 'bigword' + (widthOf(b.word) > 8 ? ' long' : ''), b.word));
   if (!b.picture && !b.svg) return;
   cv = el('canvas', 'bigpicture');
   cv.width = cv.height = 600;
-  x = cv.getContext('2d');
-  look = lookOf('big', b);
   put(m, cv);
-  (function paint() {
-    if (look.own && !owns(PICTURES, look.own)) {
-      if (!cv.parentNode || document.body.contains(cv)) setTimeout(paint, 60); // still loading
-      return;
-    }
-    if (look.own || owns(PICTURES, b.picture)) paintPicture(x, look.own || b.picture, 300, 300, 560, b);
-    else paintFace(x, { icon: b.picture, color: b.color || 'var(--page)' }, 300, 300, 560, true);
-  })();
+  paintLater(cv, { picture: b.picture, svg: b.svg }); // the color is the screen's
 }
