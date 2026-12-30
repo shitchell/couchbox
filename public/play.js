@@ -261,6 +261,7 @@ CONTROLS.options = {
         fitHeight(pics);
         cols = pics.offsetWidth > pics.offsetHeight * 1.3 ? n : Math.min(n, 2);
         rows = Math.ceil(n / cols);
+        pics.classList.toggle('slim', pics.offsetWidth / cols < 130);
         [].forEach.call(pics.children, function (b, i) {
           var alone = i === n - 1 && n % cols === 1;
           b.style.width = 'calc(' + (alone ? 100 : 100 / cols) + '% - ' + GAP + 'px)';
