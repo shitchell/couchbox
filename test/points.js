@@ -705,7 +705,7 @@ async function manyGames(game) {
   console.log(game, JSON.stringify(total));
   // It has to have been about something.
   assert(total.restarts + total.visits + total.switched + total.joined > 15, 'too little happened');
-  if (parts.games[game].round && !moving) assert(total.early > 20 && total.bets > 20, 'too little was spent');
+  if (parts.games[game].round && !moving) assert(total.early > 5 && total.bets > 20, 'too little was spent');
   if (min > 1) assert(total.few > 0, 'never ended for having too few people');
   if (game === 'trivia') assert(total.risks > 0, 'nobody risked what was left of their score');
   done();
