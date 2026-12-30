@@ -159,7 +159,7 @@ const MOMENTS = {
   // somebody just got shoved
   brawl: {
     phase: 'fight',
-    cut: { x: 160, y: 90, width: 960, height: 540 }, // closer: the floe is all there is
+    cut: { x: 160, y: 108, width: 960, height: 540 }, // closer: the floe is all there is
     after: 5,
     when: g => Object.values(g.b).filter(b => !b.out).length >= 4 && Object.values(g.b).some(b => g.t < b.at + 0.2),
   },

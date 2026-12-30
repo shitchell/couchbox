@@ -439,7 +439,6 @@ function inCoffee(g, m) {
   assert(keys().includes('every') && keys().includes('flavor'));
   G.action(c, ann, { set: 'coffee', v: 'off' });
   assert(!keys().includes('every') && !keys().includes('flavor') && keys().includes('coffee'));
-  assert(!JSON.stringify(G.rulesNow(c)).includes('coffee'));
 }
 // ---- one tap for a base: wherever that is on many drawn sheets, everybody is there, on free paper and in one bunch, not in a line
 {

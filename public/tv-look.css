@@ -54,7 +54,7 @@
 
 .look-text-dark .sp-rule {
   background: rgba(255, 255, 255, 0.75); /* paper on paper */
-  box-shadow: 0 0.2rem 0.6rem rgba(27, 27, 47, 0.2);
+  box-shadow: 0 0.2rem 0.6rem rgba(27, 27, 47, 0.2); /* --ink, faint */
 }
 .look-text-dark .sp-text {
   color: var(--ink);
