@@ -63,6 +63,13 @@ for (const bad of ['', 'latest', '1.x', '~1.2', '1.2 || 2', '>=', 'v1', '1.2.3.4
 // ---- What packs are given (games/kit.js). If this fails: packs elsewhere rely on it. For something new, or something they'd notice, raise
 // the version in package.json, the second number while the first is 0. Then the list here.
 assert.deepEqual([version.split('.').slice(0, 2).join('.'), Object.keys(parts.kit).sort().join(' ')], KIT()); // prettier-ignore
+// The same for how bots play them (bots/kit.js)
+assert.equal(
+  Object.keys(require('../bots/kit')).sort().join(' '),
+  'between claude clock doodles feel forms gauss imagine picture pool sign words'
+);
+assert.deepEqual(parts.kit.pool('doodle'), require('../games/doodle-prompts'));
+assert.throws(() => parts.kit.pool('jokes'), /no questions called jokes, only trivia/);
 
 const GAME = title => `module.exports = ({ rounds, say }) => ({
   ...rounds({ total: 1, secs: 2, tv: () => ({ title: '${title}' }), phone: () => ({ title: '${title}' }) }), name: '${title}', rules: [say('Wait')] });`; // prettier-ignore
@@ -212,6 +219,6 @@ run(async cleanup => {
 function KIT() {
   return [
     '0.2',
-    'INTRO allDone any arena asking award believed betRound breathe chips choices drawing enter excused late norm note num pastGrace picked played quick reaction rounds rows say scoreboard secretly setup shop shuffle skipping stick text valid votersFor waitFor waiting who whole',
+    'INTRO allDone any arena asking award believed betRound breathe chips choices drawing enter excused items late norm note num pastGrace picked played pool quick reaction rounds rows say scoreboard secretly setup shop shuffle skipping stick text valid votersFor waitFor waiting who whole',
   ];
 }
