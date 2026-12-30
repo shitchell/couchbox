@@ -203,6 +203,15 @@ Without any of these it's just a title and a note. If `action` returns a text (`
 
 There's also `map` (Pin Drop), `sling` (Blast Radius) and `poker`: made for their own game, so leave them. For a game where nothing moves, `options` is the first choice, then `draw`, and `input` only when everybody can type. A control that doesn't exist yet can't be made in a draft: it's a form in `public/` and an answer in `bots/random.js` ([Controls to reuse](NOTES.md#controls-to-reuse)).
 
+### More, for a game that has grown
+
+| From the kit | |
+|---|---|
+| `setup(id, options)` | What the host can choose before the game, such as how fast it is: [Options](NOTES.md#options). `setup.choosing(c)` and `setup.go()` are the text on the TV meanwhile, and the button that ends it |
+| `shop` | For the game's own `sells`, power-ups and sabotage: `flip` and `mono` are two that exist, `fx` keeps who has one, `has`, `until` and `soon` ask and say for how long. See `games/shop.js` |
+
+`packs/arcade/games/snake.js` uses both.
+
 ## Recipes
 
 ### Tap: who is quickest, or just as often as you can
