@@ -207,7 +207,7 @@ There's also `sling` (Blast Radius) and `poker`: made for their own game, so lea
 
 | From the kit | |
 |---|---|
-| `setup(id, options)` | What the host can choose before the game, such as how fast it is: [Options](NOTES.md#options). `setup.choosing(c)` and `setup.go()` are the text on the TV meanwhile, and the button that ends it |
+| `setup(id, options)` | What the host can choose before the game, such as how fast it is: [Options](NOTES.md#options). `setup.choosing(c)` and `setup.go()` are the text on the TV meanwhile, and the button that ends it. `tooFew(3)` is what a choice's `refuse` says when more people are needed |
 | `pool(kind)`, `items.pick(c, list)` | Questions that are there already, with their translations and those of packs, such as `pool('doodle')`: things to draw. `pick` takes one that suits everybody here, and that they haven't seen for longest. The kinds are in `games/pools.js`. Tell the room what's on the screens: `showing: (c, p) => [the question]`. In other languages: `say.from('doodle', text)` |
 | `items.rotate(c, name, list, key)`, and `mark`, `unasked`, `oldest` | The same for what isn't questions, such as the streets of a town: the room remembers under that name what was last. See `games/items.js` |
 | `units.distance(c, viewer, meters)`, `units.radius(c, viewer, miles)` | How far, as text, in what they're used to. The viewer is a player or `'tv'` |

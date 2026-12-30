@@ -475,6 +475,9 @@ exports.tv = c => {
     },
   };
 };
+// For small children. Their turn passes by itself, if others are playing.
+exports.onlyToSee = (c, p, { poker: { turn, draw, stake } = {} }) =>
+  stake || ((turn || draw) && !excused(c, p)) ? [] : ['poker'];
 function hint(c, id) {
   const h = c.g.h,
     my = h.hole[id];

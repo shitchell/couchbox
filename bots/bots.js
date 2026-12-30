@@ -6,7 +6,8 @@ const connect = require('./client'),
 const SKILLS = { easy: 0.25, normal: 0.6, hard: 0.95 };
 // How many people are playing? Only some screens list everybody in the game; null for the others.
 function countPeople(v) {
-  const all = v.who || (v.poker && v.poker.seats) || (v.title === 'Scores so far' && v.rows);
+  const table = Object.values(v).find(x => x && Array.isArray(x.seats)), // such as poker's
+    all = v.who || (table && table.seats) || (v.title === 'Scores so far' && v.rows);
   return all ? all.filter(x => !isBot(x.name)).length : null;
 }
 
