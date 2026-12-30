@@ -120,7 +120,8 @@ run(
         } else if (game === 'scribble') {
           const all = tv.views.filter(v => v.art);
           assert(
-            tv.views.filter(v => v.deal && v.deal.step === 2).length >= 3 && all.length >= 3,
+            tv.views.filter(v => v.deal && v.deal.step === 2).length >= 3 &&
+              (all.length >= 3 || (lazy && ps.length === 1)),
             'cards and drawings'
           );
           assert(

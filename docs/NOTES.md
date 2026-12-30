@@ -213,7 +213,9 @@ Return these from `phone(c, player)`; each is drawn by the matching form in `pub
 | Field | What the player gets |
 |---|---|
 | `input` | A text box. `key` must be unique to the question, so drafts aren't mixed up |
-| `draw` | A drawing pad. Unsent text and drawings are sent automatically at zero: use `pastGrace` to wait for them |
+| `draw` | A drawing pad. Unsent text and drawings are sent automatically at zero: use `pastGrace` to wait for them. Options, all in `drawForm`: `start` (somebody else's lines underneath, which stay), `turns` (a button that turns the page; the answer has `turn`, in quarter turns), `plain` (one pen), and `save` (every so many seconds what's there arrives with `part: 1`, so nothing is lost when a phone goes off or the host skips) |
+| `pictures` | Drawings to pick one from with a tap |
+| `heart` | One very big heart to give |
 | `options`, `buttons` | Big buttons. Include something like `q: g.n` and check it, or a double tap can answer the next question |
 | `map` | A map to drop a pin on |
 | `stick` | A joystick. Each game sets its feel with `travel`, `follow`, `full` and `dash` (see `stickForm`): long and graded in Bumper Brawl, short and crisp in the maze |
@@ -227,6 +229,11 @@ game and fails if a control is drawn again while it's still the same.
 
 For options before a game (speed, edges, theme), use `games/setup.js`, for the screens around them too: `snake.js` is the shortest example, and
 `mindreader.js` has a list where any number can be on. Power-ups and sabotage are lists in `games/shop.js`.
+
+**Drawings on the TV:** `cardTable` in `public/tv-deal.js` lays out cards with any picture on them, with whose they are, and can flip, shuffle and deal them off the bottom edge, or give one to somebody.
+`public/tv-art.js` uses it for a view's `deal`, and plays back a drawing with its start for `art`. Put a drawing's numbers in a field called `drawing`, or `say.js` goes through all of them, and
+ask `drawing(d, most)` in `lib.js` for a smaller copy when many are on screen at once. Something that changes while a drawing is up, such as `hearts`, is taken out of the view before `tv.js` compares it, or the drawing starts over.
+
 Anything moving on the TV gets its own `public/tv-*.js`, hooked into `openArena` and `paint` in `tv-arena.js`.
 
 ### Things that have bitten us

@@ -264,7 +264,7 @@ function cardTable(space, list) {
     x.rotate(v.r);
     x.drawImage(turn > 0 ? c.face : back, -half, -half, size, size);
     x.setTransform(1, 0, 0, 1, 0, 0);
-    if (c.to) tag(c.to, 0, v.x, y - half * s - size * 0.02, size * 0.2 * s);
+    if (c.to) tag(c.to, 0, v.x, y + half * s, size * 0.2 * s);
   }
   function step() {
     var now = Date.now(),

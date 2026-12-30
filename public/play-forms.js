@@ -285,7 +285,7 @@ function drawForm(m, d) {
     tools,
     d.plain ? null : inks,
     put(
-      el('div', 'pair'),
+      el('div', 'pair' + (d.turns ? ' two' : '')),
       tool('ghost', 'undo', T('Undo'), function () {
         if (cur) return;
         list.pop();

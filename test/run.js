@@ -39,6 +39,7 @@ const jobs = [
     'brawl',
     'snake',
     'blast',
+    'scribble',
     'themes',
     'net',
     'units',
@@ -105,6 +106,7 @@ const jobs = [
           'fullscreen',
           'mixed',
           'longer',
+          'scribble-ui',
         ].map(t => job('touch ' + t, [t], {}, true)),
       ]),
 ].filter(j => quick || !words.length || words.some(w => j.name.includes(w)));

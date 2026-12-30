@@ -958,17 +958,27 @@ html.tvtop:not(.typing) #modal {
   padding: var(--phone-space-2);
   margin: var(--phone-space-2) 0 0;
 }
-/* Two of them next to each other, so only their pictures */
-.beside .tools .ghost {
+/* It has to be low here, so only pictures, next to each other when there are two. Done keeps its word. */
+.beside .tools .two button.ghost {
   display: inline-block;
   width: calc(50% - var(--phone-space-1));
 }
-.beside .tools .ghost + .ghost {
+.beside .tools .two button.ghost + .ghost {
   margin-left: var(--phone-space-2);
 }
 .beside .tools .ghost span + span {
   position: absolute;
   opacity: 0; /* for screen readers */
+}
+.beside .tools .pair .finish {
+  font-size: var(--phone-text-2);
+}
+.beside .tools .finish .icon {
+  display: inline-block;
+  vertical-align: middle;
+  width: 18px;
+  height: 18px;
+  margin-right: var(--phone-space-1);
 }
 @media (prefers-reduced-motion: reduce) {
   .fav.pop .heart,

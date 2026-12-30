@@ -82,7 +82,7 @@ function dealOut(c) {
   let cards;
   for (let i = 0; i < 300; i++) {
     cards = shuffle(g.starts.map((_, k) => k));
-    if (ids.every((id, k) => g.starts[cards[k]].by !== id)) break;
+    if (ids.every((id, k) => !(k in cards) || g.starts[cards[k]].by !== id)) break;
   }
   ids.forEach((id, k) => {
     if (k < cards.length) g.hand[id] = cards[k];
@@ -116,15 +116,27 @@ function nextPick(c) {
   while (g.at < g.order.length && (c.byId(g.order[g.at]).sit || !free(g).length));
   const id = g.order[g.at];
   g.only = !id || choices(g, id).length < 2;
-  enter(c, 'pick', g.only ? LAST : PICK); // after the last one: time for its card to leave the TV
+  if (g.only) breathe(c, 'pick', LAST);
+  else enter(c, 'pick', PICK); // after the last one: time for its card to leave the TV
 }
 function take(c, i) {
   c.g.hand[c.g.order[c.g.at]] = i;
   nextPick(c);
 }
+// Whoever jumped in, or came back, after the cards were laid out gets one of ours, if there's still time to do something with it.
+function catchUp(c) {
+  const g = c.g;
+  if (g.deadline - c.now < (JOIN * 1000) / c.speed) return;
+  for (const { id } of c.here)
+    if (!(id in g.hand)) {
+      g.starts.push(ours(g));
+      g.hand[id] = g.starts.length - 1;
+    }
+}
 const make = c => {
   c.g.key = c.g.uid + c.g.n;
   enter(c, 'make', c.g.opt.minutes * 60);
+  catchUp(c);
 };
 // Whatever is there counts, also half a drawing, and just turning the page if that was on purpose.
 function looks(c) {
@@ -179,7 +191,6 @@ exports.action = (c, p, a) => {
     if (by === id || hearts.includes(id)) return;
     hearts.push(id);
     note(c, 'like', id, by);
-    award(c, g.gain, by, POINTS.heart);
   }
 };
 // Nobody waits for somebody whose phone is gone: what it sent so far counts.
@@ -204,20 +215,17 @@ exports.tick = c => {
   } else if (g.phase === 'deal') {
     if (late(c)) make(c);
   } else if (g.phase === 'make') {
+    catchUp(c);
     if (!waitingFor(c) || pastGrace(c)) looks(c);
   } else if (g.phase === 'show') {
-    if (late(c)) look(c, g.i + 1);
+    if (!late(c)) return;
+    const by = g.show[g.i];
+    award(c, g.gain, by, POINTS.heart * g.work[by].hearts.length); // now, as what somebody does never changes a score by itself
+    look(c, g.i + 1);
   } else if (g.phase === 'wall' && late(c)) look(c, g.i);
 };
-// While the cards are on the table there's none for a newcomer. While people draw they get one of ours, if there's time for it.
+// While the cards are on the table there's none for a newcomer. While people draw they get one: see catchUp.
 exports.busy = c => ['gallery', 'pick', 'deal'].includes(c.g.phase);
-exports.join = (c, p) => {
-  const g = c.g;
-  if (g.phase !== 'make' || p.id in g.hand || g.deadline - c.now < (JOIN * 1000) / c.speed) return;
-  g.starts.push(ours(g));
-  g.hand[p.id] = g.starts.length - 1;
-};
-
 // ---- screens. Numbers of a drawing are always in a field called "drawing", which say.js leaves alone.
 const maker = (c, id) => (id ? who(c.byId(id)) : null);
 const startOf = (g, id) => ({ drawing: g.starts[g.hand[id]].d });
