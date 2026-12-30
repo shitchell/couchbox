@@ -846,6 +846,14 @@ html.tvtop:not(.typing) #over {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+html.tvtop .paperline {
+  margin-bottom: var(--phone-space-2);
+  font-size: var(--phone-text-3);
+}
+html.tvtop .pens button {
+  padding-top: var(--phone-space-3);
+  padding-bottom: var(--phone-space-3);
+}
 .paperline.on {
   color: var(--accent);
 }

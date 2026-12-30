@@ -34,6 +34,8 @@ const mono = ok => ({
     fx(c.g, 'mono')[t.id] = 1 + Math.floor(Math.random() * 5);
   },
 });
+// Paper Army: has pieces left, and the battle is on
+const fighting = (c, t) => ['turn', 'look'].includes(c.g.phase) && c.g.men.some(m => m.s < 2 && c.g.who[m.w] === t.id);
 const ITEMS = {
   brawl: [
     {
@@ -96,6 +98,30 @@ const ITEMS = {
       ok: (c, t) => c.g.phase === 'aim' && c.g.b[t.id] && c.g.b[t.id].hp > 0,
       use: (c, t) => {
         fx(c.g, 'wobble')[t.id] = 1;
+      },
+    },
+  ],
+  battle: [
+    {
+      id: 'steady',
+      icon: '📏',
+      label: say('Ruler: a dead straight shot'),
+      did: names => say('{name} fires with a ruler!', names),
+      ok: (c, t) => fighting(c, t) && !exports.has(c, 'steady', t.id),
+      use: (c, t) => {
+        fx(c.g, 'steady')[t.id] = 1;
+      },
+    },
+    {
+      id: 'shaky',
+      bad: true,
+      icon: '🥴',
+      label: say('Bump their elbow'),
+      did: names => say('{name} bumped {who}’s elbow!', names),
+      to: say('Somebody bumped your elbow! Your next shot will wobble.'),
+      ok: (c, t) => fighting(c, t) && !exports.has(c, 'shaky', t.id),
+      use: (c, t) => {
+        fx(c.g, 'shaky')[t.id] = 1;
       },
     },
   ],

@@ -292,4 +292,5 @@ WORDS.zh = {
   'Stay away from the coffee!': '离咖啡远点！',
   'Draw your battlefield! Everybody at once': '大家一起来画战场！',
   'POOF!': '噗！',
+  'Very first turn: fire, or only move': '第一个回合：只能开火或移动',
 };

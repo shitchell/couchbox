@@ -256,6 +256,7 @@ Return these from `phone(c, player)`; each is drawn by the matching form in `pub
 | `options`, `buttons` | Big buttons. Include something like `q: g.n` and check it, or a double tap can answer the next question |
 | `map` | A map to drop a pin on |
 | `stick` | A joystick. Each game sets its feel with `travel`, `follow`, `full` and `dash` (see `stickForm`): long and graded in Bumper Brawl, short and crisp in the maze |
+| `paper` | Paper Army's sheet. It stays on the page for the whole game, and what changes comes in `sheet`, which is in `APART` |
 | `swipe` | A pad that sends one direction per swipe, as `input(c, player, {x, y})` with one of them 1 or -1 |
 | `tap` | One big button that fills everything above the bar, with a picture instead of words: `tap: { ...who(player), picture: 'turn' }`, with a name from `public/pictures.js`. It sends `input(c, player, {tap: 1})` the moment it's touched. A flat hand counts once, and a finger next to a resting hand counts too. The phone answers by itself, with a movement of the picture, a pop and a buzz, as the server may be a quarter of a second away; so leave room for late presses too (`LATE` and `RESCUE` in `hop.js`). Also check `m.tap`, as a phone that disconnects sends `{x: 0, y: 0}` |
 | `sling` | The Blast Radius slingshot |
@@ -265,6 +266,16 @@ Return these from `phone(c, player)`; each is drawn by the matching form in `pub
 A new control needs its form in `draw()` in `public/play.js`, a size that fits (see The phone's page, and add it to `test/bar-fits.js`), and a place in `todoOf` in `public/play-bets.js`, so the bet sheet gets out of its way. Any change to what a phone gets redraws its main
 area, except the fields in `APART` in `play.js`, which are shown elsewhere. So don't send something that changes all the time (a clock, a count) next to a joystick or a drawing: `test/redraw.js` plays every
 game and fails if a control is drawn again while it's still the same.
+
+**For more games on paper**, these know nothing about Paper Army:
+
+- `public/play-flick.js`: `flicks(element, {down, move, up})` turns a finger into flicks, `{a, v}`: a direction, and a speed in px per ms. It says why something wasn't one, so a tap needn't cost anybody
+  their turn. Send only those two and let the server decide what comes of it. `HANDS` in `test/battle-bench.js` are thumbs that flick like people do, for tuning.
+- `public/ink.js`: a sheet of paper on which lines draw themselves, wobbly, one after another, with the scratch of the pen. Finished ink is never drawn again.
+- `games/paper.js`: what lines on a sheet enclose (small gaps are closed), how much room there is anywhere, strokes that fill something in, and following a line until something is in its way.
+
+Paper Army's `g.ink` is a list of everything that was ever drawn, and screens draw what they don't have yet. So a TV that joins or reloads needs nothing special. Keep it that way: only add to the end, or raise `g.e`
+to have screens start over. `node test/battle-bench.js` shows how often people hit at which distance, and whether going first helps.
 
 For options before a game (speed, edges, theme), use `games/setup.js`, for the screens around them too: `snake.js` is the shortest example, and
 `mindreader.js` has a list where any number can be on. Power-ups and sabotage are lists in `games/shop.js`.

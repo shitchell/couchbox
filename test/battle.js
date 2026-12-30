@@ -1,1 +1,307 @@
+// Paper Army: what lines enclose, what a flick is, what a shot does, and that every battle ends with a winner.
+const { assert, english } = require('./helpers'),
+  { HANDS, thumb, world, aim, battle } = require('./battle-bench'),
+  paper = require('../games/paper'),
+  G = require('../games/battle');
+const { R, DASH, DASHES, SHOT, FLICK, men, armies } = G._,
+  { W, H, dist } = paper;
+const ring = (x, y, r, to = 6.28) => {
+  const p = [];
+  for (let a = 0; a <= to; a += 0.1) p.push(Math.round(x + r * Math.cos(a)), Math.round(y + r * Math.sin(a)));
+  return p;
+};
+const filled = lines => paper.build(lines).ink.filter(v => v === 2).length * paper.CELL ** 2;
+
+// ---- what's enclosed
+{
+  const disc = Math.PI * 95 * 95,
+    about = (n, what) => assert(Math.abs(filled(what) - n) < n * 0.12, filled(what) + ' instead of ' + n);
+  about(disc, [ring(400, 400, 100)]);
+  about(disc, [ring(400, 400, 100, 5.9)]); // a small gap is closed, as a person would see it
+  assert.equal(filled([ring(400, 400, 100, 5.4)]), 0, 'a wide open one was filled');
+  about(195 * 195, [
+    [300, 300, 500, 300, 500, 500],
+    [505, 505, 300, 500, 296, 308],
+  ]); // by two people together // prettier-ignore
+  assert(filled([ring(400, 400, 14)]) > 0, 'a small one');
+  assert.equal(filled([[0, 300, 300, 0]]), 0, 'the edge of the sheet isn’t a line');
+  assert.equal(filled([[100, 100, 800, 700]]), 0);
+  const { ink } = paper.build([ring(400, 400, 100)]);
+  for (const p of paper.hatch(i => ink[i] === 2))
+    for (let i = 0; i < p.length; i += 2)
+      assert(dist(p[i], p[i + 1], 400, 400) < 106, 'it’s colored in outside the lines');
+  assert.equal(
+    paper
+      .close(ring(0, 0, 100, 5.6))
+      .slice(-2)
+      .join(),
+    '100,0',
+    'nearly closed: they meant to'
+  );
+  assert.equal(paper.close([0, 0, 300, 10, 600, 0]).length, 6);
+}
+
+// ---- what's a flick
+{
+  const read = (points, up) => thumb.read(points, up),
+    go = (dx, dy, n = 8, ms = 12) => Array.from({ length: n }, (_, i) => [i * dx, i * dy, i * ms]);
+  const f = read(go(12, 0), 90);
+  assert(Math.abs(f.a) < 0.01 && Math.abs(f.v - 1) < 0.05, JSON.stringify(f));
+  assert(Math.abs(read(go(-9, -9), 90).a + (3 * Math.PI) / 4) < 0.01);
+  assert.equal(read([[5, 5, 0]], 60).why, 'short', 'a tap');
+  assert.equal(read(go(1, 1), 90).why, 'short');
+  assert.equal(read(go(12, 0), 300).why, 'slow', 'it stopped before it was lifted');
+  assert.equal(read(go(2.4, 0, 60), 712).why, 'slow', 'slowly across');
+  assert.equal(
+    read(
+      [0, 1, 2, 3, 4, 5, 6, 7].map(i => [(i % 2) * 40, i * 4, i * 12]),
+      90
+    ).why,
+    'crooked'
+  );
+  // First slowly to take aim, then the flick: only that counts.
+  const slow = go(-2, 0, 20, 16),
+    [x, , t] = slow.at(-1);
+  assert(Math.abs(read([...slow, ...go(0, 14).map(p => [x + p[0], p[1], t + 12 + p[2]])], t + 105).a - Math.PI / 2) < 0.05); // prettier-ignore
+}
+// ---- how often people hit: from a middling distance about half the time, and never for sure or without a chance
+{
+  const usual = [150, 350, 700].map(d => aim(d, HANDS.usual)),
+    child = aim(250, HANDS.child);
+  console.log('hits at 150, 350 and 700:', usual.map(r => Math.round(r.hit * 100) + '%').join(' '), '| a child at 250:', Math.round(child.hit * 100) + '%'); // prettier-ignore
+  assert(usual[1].hit > 0.4 && usual[1].hit < 0.57 && usual[1].box > 0.08, JSON.stringify(usual[1]));
+  assert(usual[0].hit > 0.75 && usual[2].hit > 0.12 && usual[2].hit < 0.35 && child.hit > 0.33);
+  assert(
+    usual.every(r => r.none < 0.02),
+    'flicks that don’t count'
+  );
+}
+
+// ---- a battle set up by hand: p0 at (300, 450) and others where we want them
+function stage(places, lines = []) {
+  const w = world(places.length),
+    { g, c } = w;
+  while (g.phase !== 'draw') w.wait();
+  for (const line of lines) {
+    g.left.p0 = 1;
+    assert(!G.action(c, w.ps[0], { line }));
+  }
+  for (const p of w.ps) g.left[p.id] = 0;
+  g.men = [];
+  g.ink = g.ink.filter(x => 'lh'.includes(x[0]));
+  places.forEach((list, i) => list.forEach(([x, y]) => {
+    g.men.push({ w: i, x, y, s: 0 });
+    g.ink.push(['c', i, g.men.length - 1, x, y]);
+  })); // prettier-ignore
+  g.order = w.ps.map(p => p.id);
+  Object.assign(g, { phase: 'look', breather: true, deadline: 0 });
+  w.wait();
+  assert.equal(g.t.id, 'p0');
+  // The very first turn of a battle is a shot or a move. The rest of these tests are about any other turn.
+  assert(g.t.half);
+  g.t.half = false;
+  w.act = (a, i = 0) => {
+    const no = G.action(c, w.ps[i], { k: g.n, ...a });
+    return no && english(no);
+  };
+  w.straight = (a, v = FLICK[1], m = 0) => {
+    g.fx = { steady: { [w.ps[g.men[m].w].id]: 1 } };
+    return w.act({ fire: { m, a, v } }, g.men[m].w);
+  };
+  return w;
+}
+{
+  // Through it: gone. Just the edge: boxed in. Past it: nothing. And straight on through the next one.
+  const w = stage([[[300, 450]], [[600, 450], [800, 450 + R * 0.95], [900, 450 + R * 1.3]]]); // prettier-ignore
+  w.straight(0);
+  assert.deepEqual(w.g.men.map(m => m.s), [0, 2, 1, 0]); // prettier-ignore
+  assert.deepEqual(w.g.ink.slice(4).map(x => x[0]), ['s', 'x', 'b']); // prettier-ignore
+  assert.equal(w.ps[0].score, 0, 'an action changed a score');
+  w.wait();
+  assert.equal(w.ps[0].score, 350);
+  assert.equal(w.act({ fire: { m: 0, a: 0, v: 2 } }), undefined);
+  assert.equal(w.g.ink.filter(x => x[0] === 's').length, 1, 'fired twice in a turn');
+  w.act({ done: 1 });
+  while (w.g.phase !== 'turn') w.wait();
+  assert.equal(w.g.t.id, 'p1');
+  // The boxed one can't move, but it can fire.
+  assert.equal(w.act({ dash: { m: 2, a: 0, v: 2 } }, 1), 'It’s boxed in: it can only fire');
+  assert.equal(w.g.t.left, DASHES);
+  w.straight(Math.PI + 0.053, FLICK[1], 2);
+  assert.equal(w.g.men[0].s, 2);
+  while (!w.over) w.wait();
+  assert.deepEqual(w.g.winners, ['p1']);
+  assert(w.ps[1].score > w.ps[0].score);
+}
+{
+  // Walls and filled shapes stop shots, and so does the edge. Your own pieces are in nobody's way.
+  const w = stage([[[300, 450], [420, 450]], [[700, 450]]], [[560, 300, 560, 600]]); // prettier-ignore
+  w.straight(0);
+  const shot = w.g.ink.find(x => x[0] === 's');
+  assert(shot.at(-2) > 540 && shot.at(-2) < 560, 'stopped at ' + shot.at(-2));
+  assert.deepEqual(w.g.men.map(m => m.s), [0, 0, 0]); // prettier-ignore
+  // Five dashes with one piece, no further than the wall, each about as long as the others.
+  for (let i = 0; i < 4; i++) assert(!w.act({ dash: { m: 1, a: Math.PI / 2, v: 1 } }));
+  assert.equal(w.act({ dash: { m: 0, a: 0, v: 1 } }), undefined);
+  assert.deepEqual([w.g.men[0].x, w.g.t.left], [300, 1], 'a second piece moved');
+  const ways = w.g.ink.filter(x => x[0] === 'd').map(([, , , x, y, X, Y]) => dist(x, y, X, Y));
+  assert(ways.length === 4 && ways.every(d => Math.abs(d - DASH) < DASH * 0.2), ways.join());
+  assert.equal(w.g.ink.filter(x => x[0] === 'old').length, 1, 'the old place is crossed out once');
+}
+{
+  const w = stage([[[500, 450]], [[900, 850]]], [[560, 300, 560, 600]]); // prettier-ignore
+  assert(!w.act({ dash: { m: 0, a: 0, v: 1 } }));
+  assert.equal(w.act({ dash: { m: 0, a: 0, v: 1 } }), 'Something’s in the way');
+  assert.equal(w.g.t.left, DASHES - 1, 'that cost a dash');
+  assert(w.g.men[0].x + R <= 560);
+  // Too slow doesn't cost the shot, and nonsense does nothing at all.
+  assert.equal(w.act({ fire: { m: 0, a: 0, v: 0.1 } }), 'Flick a bit faster');
+  const before = JSON.stringify(w.g);
+  for (const a of [
+    { fire: { m: 1, a: 0, v: 1 } },
+    { fire: { m: '0', a: 0, v: 1 } },
+    { fire: { m: 0, a: 'x', v: 1 } },
+    { fire: { m: 0, a: NaN, v: 1 } },
+    { fire: 1 },
+    { dash: { m: '__proto__', a: 0, v: 1 } },
+    { k: 1, done: 1 },
+    { at: [1, 1] },
+    { line: [[]] },
+  ])
+    // prettier-ignore
+    assert(!w.act(a));
+  assert(!w.act({ fire: { m: 1, a: 0, v: 1 } }, 1), 'out of turn');
+  assert.equal(JSON.stringify(w.g), before);
+  // Skipped after a while, or at once when their phone is gone.
+  w.wait(20000);
+  assert.equal(w.g.phase, 'look');
+}
+{
+  // Drawing: too small, too big, and what would wall somebody in is refused; it can be rubbed out again.
+  const w = world(2),
+    { g, c } = w,
+    [ann, bob] = w.ps;
+  while (g.phase !== 'draw') w.wait();
+  const line = (p, l) => {
+    const no = G.action(c, p, { line: l });
+    return no && english(no);
+  };
+  assert(/too small/.test(line(ann, [5, 5, 6, 6])));
+  assert(/too big/.test(line(ann, ring(700, 450, 290))));
+  assert(/wall off/.test(line(ann, [420, 0, 430, 460, 0, 470])));
+  for (const x of [null, 1, 'abcd', [{}, {}, {}, {}], [NaN, 1, 2], { length: 4 }]) line(ann, x);
+  assert.equal(g.ink.length, 0);
+  assert(!line(ann, ring(400, 400, 80)) && !line(ann, ring(900, 400, 80)));
+  assert.deepEqual(g.ink.map(x => x[0]), ['l', 'h'], 'one each'); // prettier-ignore
+  assert(!line(bob, ring(900, 400, 80)));
+  const { e } = g;
+  G.action(c, ann, { undo: 1 });
+  assert.deepEqual(g.ink.map(x => x[0] + x[1]), ['l1', 'h1']); // prettier-ignore
+  assert(g.e > e && g.left.p0 === 1);
+  // What's drawn right now goes to the TV, but isn't kept.
+  G.input(c, ann, { n: 1, p: [10, 10, 9999, 'x', 30, 30] });
+  G.input(c, bob, { n: 1, p: [10, 10] }); // has nothing left to draw
+  for (const p of [null, 5, [[]], ['a']]) G.input(c, ann, { n: 1, p });
+  assert.deepEqual(G.frame(c), { live: [[0, 1, 0, 10, 10, W, 0, 30, 30]] });
+  assert.equal(G.frame(c), null);
+  // Placing: on a shape or on top of an enemy isn't possible, right next to a good place is.
+  assert(!line(ann, ring(400, 400, 80)));
+  while (g.phase !== 'place') w.wait();
+  const [id] = g.turns,
+    p = c.byId(id);
+  assert.equal(english(G.action(c, p, { k: g.n, at: [400, 400] })), 'Not enough room there');
+  assert(!G.action(c, p, { k: g.n, at: [5, 700] }));
+  assert(g.men[0].x >= R && g.turns[0] !== id);
+  assert.equal(
+    english(G.action(c, c.byId(g.turns[0]), { k: g.n, at: [170, 700] })),
+    'That’s too close to somebody else'
+  );
+  // Whoever doesn't place anything gets a place.
+  for (let i = 0; i < 500 && g.phase === 'place'; i++) w.wait();
+  assert(armies(g).every(x => men(g, x).length === 3));
+  // Somebody new brings an army with the next round, and one who leaves takes theirs along.
+  const cy = { id: 'p9', name: 'Cy', color: '#445566', icon: 'cat', score: 0 };
+  w.ps.push(cy);
+  while (g.phase !== 'turn') w.wait();
+  G.join(c, cy);
+  assert(G.phone(c, cy).sheet.waits);
+  for (let i = 0; i < 800 && !men(g, 'p9').length; i++) w.wait();
+  assert(men(g, 'p9').length > 0 && g.round <= 2);
+  while (g.phase !== 'turn') w.wait();
+  w.ps.splice(1, 1);
+  G.leave({ ...c, g, byId: x => [bob, ...w.ps].find(q => q.id === x) }, bob);
+  assert(!men(g, 'p1').length);
+}
+for (const [first, then] of [
+  ['fire', 'dash'],
+  ['dash', 'fire'],
+]) {
+  // prettier-ignore
+  const w = stage([[[300, 450]], [[1200, 450]]]); // prettier-ignore
+  w.g.t.half = true;
+  w.act({ [first]: { m: 0, a: 2, v: 1 } });
+  const { length } = w.g.ink;
+  w.act({ [then]: { m: 0, a: 2, v: 1 } });
+  assert.equal(w.g.ink.length, length, 'both in the very first turn');
+}
+// ---- whoever seems to be asleep gets less time, and nobody else; one touch gives it back
+{
+  const w = stage([[[300, 450]], [[1200, 450]]]), // prettier-ignore
+    { g, c } = w,
+    secs = () => (g.deadline - c.now) / 1000,
+    next = id => {
+      while (g.phase !== 'turn' || g.t.id !== id) {
+        if (g.phase === 'turn') w.act({ done: 1 }, w.ps.indexOf(c.byId(g.t.id)));
+        w.wait();
+      }
+    },
+    sleep = () => {
+      const { n } = g;
+      while (g.n === n) w.wait();
+    };
+  sleep();
+  next('p1');
+  assert.equal(secs(), 20, 'hurried because of somebody else');
+  next('p0');
+  assert.equal(secs(), 10);
+  sleep();
+  next('p0');
+  assert.equal(secs(), 6);
+  G.input(c, w.ps[1], { hi: 1 });
+  assert.equal(secs(), 6, 'somebody else’s touch');
+  for (let i = 0; i < 2; i++) G.input(c, w.ps[0], { hi: 1 });
+  assert.equal(secs(), 20);
+  sleep();
+  next('p0');
+  assert.equal(secs(), 10, 'that was the first again');
+}
+// ---- nobody does anything: the coffee ends it
+for (const n of [2, 5]) {
+  const w = world(n, { pieces: '5' });
+  for (let i = 0; !w.over; i++) {
+    assert(i < 30000, 'it never ends');
+    w.wait();
+  }
+  assert(w.g.winners.length && w.g.coffee > 0);
+  const top = Math.max(...w.ps.map(p => p.score));
+  assert(w.g.winners.every(id => w.c.byId(id).score === top) && top > 0);
+  console.log(n + ' sleepers: over after', w.g.round, 'rounds and', Math.round(w.secs() / 60), 'minutes');
+}
+// ---- whole battles: the last army standing has the most points, everything is plain data, and it stays small
+for (const [n, opt] of [
+  [2, {}],
+  [3, { shapes: '2' }],
+  [4, { pieces: '5' }],
+  [8, {}],
+  [12, {}],
+]) {
+  // prettier-ignore
+  const { won, g, ps } = battle(n, opt),
+    top = Math.max(...ps.map(p => p.score));
+  assert(won.length && ps.every(p => won.includes(p.id) === (p.score === top)), JSON.stringify(ps));
+  assert.deepEqual(JSON.parse(JSON.stringify(g)), g);
+  assert(JSON.stringify(g).length < 25000, 'a big state: ' + JSON.stringify(g).length);
+  for (const m of g.men) assert(m.x > 0 && m.y > 0 && m.x < W && m.y < H);
+  for (const [kind, , ...p] of g.ink) if (kind === 's') assert(paper.lengthOf(p) < SHOT[1] * 1.02);
+}
 console.log('PASS');

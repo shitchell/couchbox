@@ -1,0 +1,157 @@
+// Usage: node test/battle-bench.js [games, default 200]. Paper Army without a server or screens: how often do people hit with a flick,
+// at which distance, and who wins? For tuning the numbers at the top of games/battle.js. Not part of npm test, but battle.js uses it.
+const { ROOT } = require('./helpers'),
+  fs = require('fs'),
+  path = require('path'),
+  vm = require('vm');
+const G = require('../games/battle'),
+  brain = require('../bots/brains/battle'),
+  paper = require('../games/paper');
+const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(Math.random() * 6.283);
+
+// ---- a thumb. It means to go in direction a, over so many px, and is off by a few degrees; it speeds up and slows down again,
+// bends a little like anything that turns around a joint, trembles, and the phone looks at it so many times a second.
+const page = vm.createContext({ Math });
+vm.runInContext(fs.readFileSync(path.join(ROOT, 'public/play-flick.js'), 'utf8'), page);
+const HANDS = {
+  careful: { off: 0.045, bend: 0.06, tremble: 0.6 },
+  usual: { off: 0.075, bend: 0.1, tremble: 0.8 },
+  child: { off: 0.13, bend: 0.16, tremble: 1.5 },
+};
+function thumb(a, speed, hand = HANDS.usual, hz = [60, 90, 120][Math.floor(Math.random() * 3)]) {
+  const ms = 90 + Math.random() * 90,
+    fastest = speed * (1 + gauss() * 0.18), // px per ms
+    far = (fastest * ms) / 1.6, // of a movement with this course, the fastest part is about 1.6 times the average
+    b = a + gauss() * hand.off,
+    bend = gauss() * hand.bend,
+    track = [],
+    stop = 0.86 + Math.random() * 0.14; // it's lifted before it has come to rest
+  for (let t = Math.random() * 4; t < ms * stop; t += 1000 / hz) {
+    const f = t / ms,
+      s = f * f * f * (10 - 15 * f + 6 * f * f) * far,
+      c = b + bend * (f - 0.5);
+    track.push([s * Math.cos(c) + gauss() * hand.tremble * 0.3, s * Math.sin(c) + gauss() * hand.tremble * 0.3, t]);
+  }
+  return page.readFlick(track, ms * stop + 6);
+}
+thumb.read = (track, up) => page.readFlick(track, up);
+
+// ---- a room without a room
+function world(n, opt = {}) {
+  let now = 0;
+  const ps = Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'N' + i, color: '#112233', icon: 'cat', score: 0 })), // prettier-ignore
+    g = { ids: ps.map(p => p.id), phase: 'intro', deadline: 0, opt: { pieces: '3', shapes: '1', ...opt } },
+    w = { ps, g, over: false };
+  w.c = {
+    S: {},
+    g,
+    get now() {
+      return now;
+    },
+    speed: 1,
+    players: ps,
+    here: ps,
+    isOn: p => !p.off,
+    byId: id => ps.find(p => p.id === id),
+    finish: () => (w.over = true),
+  };
+  w.wait = (ms = 200) => {
+    now += ms;
+    G.tick(w.c);
+  };
+  w.secs = () => now / 1000;
+  return w;
+}
+// How often a flick at somebody this far away kills, and how often it only touches.
+function aim(d, hand, n = 4000) {
+  const r = { hit: 0, box: 0, none: 0 },
+    { R, FLICK, SHOT } = G._;
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * 6.283,
+      // People flick harder than they have to, and never very slowly
+      want = Math.max(0.9, FLICK[0] + ((d * 1.3 - SHOT[0]) / (SHOT[1] - SHOT[0])) * (FLICK[1] - FLICK[0])),
+      f = thumb(a, want, hand);
+    if (f.a == null) {
+      r.none++;
+      continue;
+    }
+    const line = G._.stroke(0, 0, f.a, f.v),
+      off = paper.nearest(line, Math.cos(a) * d, Math.sin(a) * d).d;
+    if (off < R * G._.DEAD) r.hit++;
+    else if (off < R + G._.TOUCH) r.box++;
+  }
+  const shots = n - r.none;
+  return { hit: r.hit / shots, box: r.box / shots, none: r.none / n };
+}
+// How many pieces the coffee got
+function soaked(g) {
+  let n = 0,
+    after = '';
+  for (const [kind] of g.ink) {
+    if (kind === 'x' && after === 't') n++;
+    if (kind !== 'x') after = kind;
+  }
+  return n;
+}
+// A whole battle between bots of one skill. Returns who won, as a place in the order, and how it went.
+function battle(n, opt, skill = 0.6) {
+  const w = world(n, opt),
+    { g, c } = w,
+    b = {
+      skill,
+      mem: {},
+      tries: 0,
+      chance: p => Math.random() < p,
+      pick: l => l[Math.floor(Math.random() * l.length)],
+    },
+    asked = {};
+  let first = null,
+    refused = 0,
+    turns = 0,
+    seq = 0;
+  while (!w.over) {
+    w.wait(500);
+    if (w.over || !g.who) continue;
+    if (g.phase === 'turn' && first === null) first = g.t.id;
+    if (g.phase === 'turn' && seq !== g.n) {
+      seq = g.n;
+      turns++;
+    }
+    for (const p of w.ps) {
+      b.v = G.phone(c, p);
+      const key = brain.asks(b);
+      if (!key) continue;
+      b.tries = asked[key + p.id] = (asked[key + p.id] || 0) + 1;
+      if (G.action(c, p, brain.answer(b).a)) refused++;
+    }
+  }
+  const won = g.winners || [];
+  return { won, first: won.includes(first) ? 1 / won.length : 0, last: won.includes(g.order.at(-1)) ? 1 / won.length : 0, secs: w.secs(), rounds: g.round, tie: won.length !== 1, refused, turns, wet: soaked(g), g, ps: w.ps }; // prettier-ignore
+}
+module.exports = { HANDS, thumb, world, aim, battle };
+
+if (require.main === module) {
+  const pct = x => (100 * x).toFixed(0).padStart(3) + '%';
+  console.log('flicks: through it / only its edge / not a flick at all');
+  for (const [name, hand] of Object.entries(HANDS))
+    console.log(' ', name.padEnd(8), [150, 250, 350, 500, 700].map(d => { const r = aim(d, hand); return d + ': ' + pct(r.hit) + pct(r.box) + pct(r.none); }).join('   ')); // prettier-ignore
+  const games = +process.argv[2] || 200;
+  console.log('battles between equal bots: how often the first and the last in the order win');
+  for (const [n, opt] of [
+    [2, {}],
+    [2, { pieces: '5' }],
+    [3, {}],
+    [4, {}],
+    [4, { shapes: '2' }],
+    [8, {}],
+  ]) {
+    // prettier-ignore
+    const all = Array.from({ length: Math.ceil(games / n) * 2 }, () => battle(n, opt)),
+      mean = f => all.reduce((s, x) => s + f(x), 0) / all.length;
+    console.log(
+      `  ${n} players ${JSON.stringify(opt)}`.padEnd(34),
+      `${all.length} games, fair ${pct(1 / n)}, first ${pct(mean(x => x.first))}, last ${pct(mean(x => x.last))}, ties ${pct(mean(x => +x.tie))},`,
+      `rounds ${mean(x => x.rounds).toFixed(1)}, turns ${mean(x => x.turns).toFixed(0)} (most ${Math.max(...all.map(x => x.turns))}), lost to coffee ${mean(x => x.wet).toFixed(1)} of ${all[0].g.men.length}, ink ${(mean(x => JSON.stringify(x.g.ink).length) / 1000).toFixed(1)}k (most ${(Math.max(...all.map(x => JSON.stringify(x.g.ink).length)) / 1000).toFixed(0)}k)`
+    );
+  }
+}

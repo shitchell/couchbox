@@ -866,4 +866,9 @@ module.exports = {
   'The host is choosing the armies': 'Pinipili ng host ang mga army',
   'How many pieces each?': 'Ilang piece bawat isa?',
   'With many players everybody gets fewer.': 'Kapag maraming player, mas konti ang sa bawat isa.',
+  'Ruler: a dead straight shot': 'Ruler: diretsong-diretsong tira',
+  '{name} fires with a ruler!': 'Titira si {name} gamit ang ruler!',
+  'Bump their elbow': 'Sikuhin ang iba',
+  '{name} bumped {who}’s elbow!': 'Siniko ni {name} si {who}!',
+  'Somebody bumped your elbow! Your next shot will wobble.': 'May sumiko sa ’yo! Pasuray-suray ang susunod mong tira.',
 };

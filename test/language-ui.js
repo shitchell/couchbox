@@ -434,6 +434,7 @@ browserTest(
       ['snake', 'play', '.swipe'],
       ['farm', 'play', '.tap'],
       ['hop', 'play', '.tap'],
+      ['battle', 'turn', '.paper'],
       ['poker', 'bet', '.mycards'],
       ['poker', 'stake', '[type=range]', 'blackjack'],
       ['poker', 'play', '.mycards', 'blackjack'],

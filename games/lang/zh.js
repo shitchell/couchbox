@@ -823,4 +823,9 @@ module.exports = {
   'The host is choosing the armies': '房主正在选队伍规模',
   'How many pieces each?': '每人几个小兵？',
   'With many players everybody gets fewer.': '人多的时候，每人会少一些。',
+  'Ruler: a dead straight shot': '尺子：笔直的一击',
+  '{name} fires with a ruler!': '{name}用尺子开火！',
+  'Bump their elbow': '碰一下别人的胳膊肘',
+  '{name} bumped {who}’s elbow!': '{name}碰了{who}的胳膊肘！',
+  'Somebody bumped your elbow! Your next shot will wobble.': '有人碰了你的胳膊肘！你下一次开火会歪。',
 };
