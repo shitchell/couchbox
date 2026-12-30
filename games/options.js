@@ -170,8 +170,9 @@ function decide(c, game = live(c)) {
   // Conditions see what the others really are, so asking for one may decide others first.
   const world = look(c, game, lazy('room'), game ? lazy(game) : plainOptions((c.g || {}).opt), lazy('packs')),
     holds = when => matches(when, world),
+    as = scope => ({ value: lazy(scope, v => v) }),
     // For refuse(c, v): asking c itself for the settings would come back here, without an end.
-    asked = Object.create(c, { settings: { value: lazy('room', v => v) } });
+    asked = Object.create(c, { settings: as('room'), packs: as('packs') });
   // Two that depend on each other: the one we were busy with counts as if nothing depended on anything.
   const valueOf = (scope, key) => {
     const at = scope + '.' + key;
