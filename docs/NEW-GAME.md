@@ -4,7 +4,7 @@ For turning an idea ("ducks steal your sandwich") into a game that people can pl
 
 1. Copy the example that's closest from below to `games/drafts/NAME.js`, and change it.
 2. `node test/run.js draft NAME` (10 to 40 seconds). It says everything that's wrong at once. Fix all of it, and run it again until it says READY.
-3. Look at it: `node test/crowd.js NAME 12` saves pictures of the TV and a phone in every phase, with 12 made-up players. No bots needed. To feel how it plays, start a server of your own and add 1 or 2 bots under Settings.
+3. Look at it: `node test/crowd.js NAME 12` saves pictures of the TV and a phone in every phase, with 12 made-up players (it says where: each `...-tv.png` has a `...-phone.png` beside it). No bots needed. To feel how it plays, start a server of your own and add 1 or 2 bots under Settings.
 4. Put the file in the `games/drafts/` of the running server, or in the folder that its `DRAFTS` names. About two seconds later it's first on the menu, marked New.
 
 **Write it to another name first and rename it** (`cp x.js .x.tmp && mv .x.tmp NAME.js`), so that it's there whole. **To undo it,** take the file away: a room that's in it goes back to the menu. A new version that doesn't load leaves the old one in place, with `!!` in the log.
@@ -153,7 +153,7 @@ A kind: `{ r: 30, picture: 'apple' }`. Instead of `picture` also `word: 'A'` (or
 
 | Things | |
 |---|---|
-| `field.add(c, 'apple', { x, y, vx, vy })` | Somewhere free, if you don't say where. Returns it. `word: 3` writes something on it, `size: 2` makes it bigger. You can keep your own values on it too, under other names than `id kind x y vx vy born gone size faint word turns` |
+| `field.add(c, 'apple', { x, y, vx, vy })` | Somewhere without people, if you don't say where; other things may be there. Returns it. `word: 3` writes something on it, `size: 2` makes it bigger. You can keep your own values on it too, under other names than `id kind x y vx vy born gone size faint word turns` |
 | `field.drop(c, 'apple', 300)` | From above, falling |
 | `field.cross(c, 'car', 300)` | From one side to the other |
 | `field.every(c, 'word', 1.5)` | True at the start of a round, and then about every 1.5 seconds. A different word for each use |
@@ -170,7 +170,7 @@ A person `b` has `id` (for `c.byId(b.id)`), `x`, `y`, `vx`, `vy`, and anything y
 
 | People | |
 |---|---|
-| `field.score(c, b, 20)` | Points, shown over their head. Also negative, but never below what this round gave |
+| `field.score(c, b, 20)` | Points, shown over their head. Also negative, but never below what this round gave: so to punish somebody, give points first, or reward the others |
 | `field.freeze(c, b, 1.5)` | Can't move by themselves or be touched, and blinks. 3 seconds at most. They're still in `people()` and `nearest()`: `field.frozen(c, b)` tells. After that nothing `bad` can touch them for 2 seconds (they go on blinking), so they can get away |
 | `field.push(b, from)` | A bump, also for who's frozen |
 | `b.ring = true` or a color, `b.size = 1.5`, `b.speed = 700`, `b.faint = true` | How they look and move, until you change it back |
@@ -432,4 +432,10 @@ module.exports = ({ rounds, arena, say, award }) => {
 
 ## When it stays
 
-A draft that people like becomes a real game: move it to the `games/` of the pack it belongs to, as it is, such as `packs/playground/games/tag.js` ([Packs](NOTES.md#packs)). Then what's in [NOTES.md](NOTES.md#adding-a-game): translations, an icon, README and glossary. The tests need no change for a game made with `rounds()`, nor for most others; `npm test -- NAME content say breathers bets` tells what's missing.
+A draft that people like becomes a real game: move it to the `games/` of the pack it belongs to, as it is, such as `packs/playground/games/tag.js` ([Packs](NOTES.md#packs)). A file in there needs no line in `pack.json`. If none of the packs suits it, make one: a folder with a `pack.json` like the others. Then it still needs, each explained in [NOTES.md](NOTES.md#adding-a-game):
+
+- an `icon`, in the game's own file
+- its row in the table of games in `README.md`, and in the one in `docs/GLOSSARY.md`
+- its texts in Taglish and Chinese, in `games/lang/tl.js` and `zh.js`
+
+`npm test -- NAME content say breathers bets` says what's missing. The tests themselves need no change for a game made with `rounds()`, nor for most others.

@@ -49,11 +49,12 @@ assert.equal(
 written.forEach(text =>
   assert.deepEqual(raw(text), [], 'use a variable from public/vars.css, or say in a comment on that line why not')
 );
-const packs = fs.readdirSync(path.join(ROOT, 'packs'));
+const packs = fs.readdirSync(path.join(ROOT, 'packs')),
+  missing = []; // what a new game still needs, all of it at once
 for (const [id, g] of Object.entries(games)) {
   for (const part of ['name', 'color', 'blurb', 'rules', 'start', 'tick', 'action', 'tv', 'phone'])
     assert(g[part] != null && g[part] !== DEFAULTS[part], id + ' has no ' + part);
-  assert(g.icon || new RegExp('^\\s*' + id + ':', 'm').test(file('icons.js')), id + ' has no icon');
+  if (!g.icon && !new RegExp('^\\s*' + id + ':', 'm').test(file('icons.js'))) missing.push(id + ' has no icon');
   // Or the room couldn't tell who has seen its questions.
   const code = fs.readFileSync(
     [path.join(ROOT, 'games', id + '.js'), ...packs.map(p => path.join(ROOT, 'packs', p, 'games', id + '.js'))].find(
@@ -77,14 +78,12 @@ for (const [doc, heading] of [
       .slice(2)
       .flatMap(row => row.split('|')[1].split(','))
       .map(s => s.trim());
-  assert.deepEqual(
-    listed.sort(),
-    Object.values(games)
-      .map(g => g.name)
-      .sort(),
-    'the table of games in ' + doc
-  );
+  const names = Object.values(games).map(g => g.name);
+  for (const x of names) if (!listed.includes(x)) missing.push(x + ' isn’t in the table of games in ' + doc);
+  for (const x of listed) if (!names.includes(x)) missing.push(doc + ' lists a game that isn’t there: ' + x);
+  assert(new Set(listed).size === listed.length, doc + ' lists one twice');
 }
+assert.deepEqual(missing, []);
 for (const f of require('../games/fib-facts')) {
   assert(f.q.includes('____'), f.q);
   for (const d of f.decoys) assert(![f.a, ...f.alts].some(x => norm(x) === norm(d)), f.q);
