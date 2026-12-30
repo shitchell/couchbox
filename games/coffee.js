@@ -1,7 +1,7 @@
 // Coffee that spreads over a sheet of paper, for Paper Army's Coffee Royale. Where it goes next is decided long before it does, so
 // everybody can be told. What's wet is a list of stains, plain data that screens get too (public/battle-sheet.js draws them):
-//   ['in', x0, y0, x1, y1]   everything outside this box
-//   ['on', x, y, r, seed]    a rough round stain. How rough follows from its seed: see rim()
+//   ['b', x0, y0, x1, y1]   everything outside this box
+//   ['c', x, y, r, seed]    a rough round stain. How rough follows from its seed: see rim()
 // A step is a list of [before, after]: a stain that grows, or a new one if before is null.
 const { W, H, CELL, SIZE, middle, dist } = require('./paper');
 const SIDE = 85, // how much further from every side it comes each time, when it does so every round
@@ -14,7 +14,7 @@ const rim = (seed, a) =>
     1 + 0.11 * Math.sin(2 * a + seed) + 0.08 * Math.sin(3 * a + seed * 1.7) + 0.05 * Math.sin(5 * a + seed * 2.3),
   NARROWEST = 0.76; // the least that can be
 const inStain = ([kind, a, b, c, d], x, y) =>
-  kind === 'in' ? !(x > a && y > b && x < c && y < d) : dist(a, b, x, y) < c * rim(d, Math.atan2(y - b, x - a));
+  kind === 'b' ? !(x > a && y > b && x < c && y < d) : dist(a, b, x, y) < c * rim(d, Math.atan2(y - b, x - a));
 const wet = (stains, x, y) => stains.some(s => inStain(s, x, y));
 const pick = list => list[Math.floor(Math.random() * list.length)];
 
@@ -24,12 +24,12 @@ function next(flavor, stains, n, large, good) {
   return flavor === 'spills' ? spills(stains, n, large) : [smaller(stains[0], flavor === 'wander', large, good)];
 }
 function smaller(before, wander, large, good) {
-  const [, x0, y0, x1, y1] = before || ['in', 0, 0, W, H],
+  const [, x0, y0, x1, y1] = before || ['b', 0, 0, W, H],
     by = 2 * SIDE * large,
     w = x1 - x0 - by,
     h = y1 - y0 - by;
-  if (h < 60 || w < 60) return [before || null, ['in', 0, 0, 0, 0]]; // nothing's left
-  const at = (u, v) => ['in', ...[x0 + by * u, y0 + by * v, x0 + by * u + w, y0 + by * v + h].map(Math.round)];
+  if (h < 60 || w < 60) return [before || null, ['b', 0, 0, 0, 0]]; // nothing's left
+  const at = (u, v) => ['b', ...[x0 + by * u, y0 + by * v, x0 + by * u + w, y0 + by * v + h].map(Math.round)];
   if (!wander) return [before || null, at(0.5, 0.5)];
   // Anywhere in the one before, but not where it's nearly all filled in.
   let best = null;
@@ -57,13 +57,13 @@ function spills(stains, n, large) {
     // The rest of the cup: one of them takes everything.
     const s = now.reduce((a, b) => (b[3] > a[3] ? b : a)),
       far = Math.max(...[[0, 0], [W, 0], [0, H], [W, H]].map(([x, y]) => dist(s[1], s[2], x, y))); // prettier-ignore
-    return [[s, ['on', s[1], s[2], Math.ceil(far / NARROWEST), s[4]]]];
+    return [[s, ['c', s[1], s[2], Math.ceil(far / NARROWEST), s[4]]]];
   }
   // One thing at a time at first, later two or three.
   for (let k = 0; k <= Math.floor(n / 3); k++) {
     const spot = (!now.length || Math.random() < 0.5) && edge(now);
     if (spot) {
-      const s = ['on', ...spot, Math.round(STAIN[0] * large * (0.85 + Math.random() * 0.3)), Math.round(Math.random() * 628) / 100]; // prettier-ignore
+      const s = ['c', ...spot, Math.round(STAIN[0] * large * (0.85 + Math.random() * 0.3)), Math.round(Math.random() * 628) / 100]; // prettier-ignore
       now.push(s);
       steps.push([null, s]);
     } else {

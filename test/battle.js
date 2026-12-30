@@ -404,7 +404,7 @@ function inCoffee(g, m) {
   const w = stage([[[300, 450], [300, 700]], [[1100, 450], [1100, 700]]]), // prettier-ignore
     { g } = w;
   g.opt.every = '5';
-  g.coffee.stains = [['on', 300, 450, 100, 1]];
+  g.coffee.stains = [['c', 300, 450, 100, 1]];
   const { round } = g;
   while (g.round === round) w.wait(1000);
   assert.deepEqual(g.men.map(m => m.s), [2, 0, 0, 0]); // prettier-ignore
@@ -472,8 +472,8 @@ function inCoffee(g, m) {
           k % 4
             ? []
             : [
-                ['in', 85, 85, W - 85, H - 85],
-                ['on', 700, 60, 220, 2],
+                ['b', 85, 85, W - 85, H - 85],
+                ['c', 700, 60, 220, 2],
               ];
       }
       g.size = 2 + (k % 4);
