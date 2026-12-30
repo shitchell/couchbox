@@ -931,6 +931,18 @@ html.tvtop .pens button {
   color: var(--text);
   border-radius: var(--phone-radius);
 }
+.paperline.shaken {
+  animation: no 0.35s linear;
+}
+@keyframes no {
+  25%,
+  75% {
+    transform: translateX(-6px);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+}
 .paperline.names {
   white-space: normal;
   line-height: 1.15;
