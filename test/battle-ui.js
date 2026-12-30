@@ -20,7 +20,7 @@ const ME = { name: 'Mom', color: '#e83e9c', icon: 'cat' },
     ['c', 0, 2, 380, 460],
     ['c', 0, 3, 620, 460],
   ],
-  SHEET = { e: 0, k: 1, ink: INK, who: [ME, ZOE], do: 'turn', turn: 0, me: 0, left: 5, shot: false, coffee: [0, 0] },
+  SHEET = { e: 0, k: 1, ink: INK, who: [ME, ZOE], do: 'turn', turn: 0, me: 0, left: 5, shot: false, coffee: null },
   BOX = ['b', 0, 2];
 browserTest(
   async ({ server, browser }) => {

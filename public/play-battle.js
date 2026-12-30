@@ -535,7 +535,7 @@ function paperForm(m, z, first) {
     if (v.do === 'draw') text = [T('A closed shape is filled in.'), T('An open line is a wall.')];
     else if (v.do === 'place' && myTurn(v)) text = [T('Red is too close to an enemy.')];
     else if (v.me >= 0 && mine().length)
-      text = [T('Your pieces are the solid ones.'), v.coffee[1] ? T('Stay away from the coffee!') : ''];
+      text = [T('Your pieces are the solid ones.'), v.coffee ? T('Stay away from the coffee!') : ''];
     if (room < 80) return;
     x.setTransform(dpr, 0, 0, dpr, 0, 0);
     x.fillStyle = 'var(--faint)';

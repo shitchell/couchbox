@@ -11,7 +11,7 @@ browserTest(
     await choose(phone, 'Lights Out');
     await phone.click('text=Skip ahead');
     await phone.waitForSelector('.stick');
-    // How far a thumb travels to turn around after a full push.
+    // The center stays where the thumb came down, however far it goes: it turns around when it's back past that.
     const pad = await (await phone.$('.stick')).boundingBox(),
       from = [pad.x + 180, pad.y + 150];
     await touch('touchStart', from);
@@ -24,7 +24,7 @@ browserTest(
     }
     await touch('touchEnd');
     console.log('thumb travel to turn around:', travel + 'px');
-    assert(travel <= 45, 'the wrong joystick feel');
+    assert(travel > 110 && travel <= 120, 'the center moved');
     await until(() => g().phase === 'run', 'the round');
     const id = state().players[0].id,
       me = () => frames.of(id);

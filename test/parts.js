@@ -112,6 +112,7 @@ const screens = { tv: () => ({ title: 'on' }), phone: () => ({ title: 'on' }) };
 
 // ---- the field
 const kinds = {
+  bee: { r: 36, bad: true, walls: 'bounce' },
   ball: { r: 30, walls: 'bounce' },
   apple: { r: 30 },
   rock: { r: 40, solid: true, walls: 'stop' },
@@ -131,6 +132,41 @@ function field(options, begin = () => {}) {
   w.push = (i, x, y) => w.all[i].say({ t: 'j', x, y });
   w.r.wait();
   return w;
+}
+// Stung by a bee that hunts you and stays on top of you: you're stuck for a moment, and then you can get away. It used to sting again the
+// moment you could move, for ever.
+{
+  let stings = 0;
+  const w = field({
+      feel: { follow: true },
+      step(c) {
+        const [bee] = w.f.things(c, 'bee'),
+          [b] = w.f.people(c);
+        if (!bee) return;
+        w.f.chase(bee, b, 210);
+        for (const hit of w.f.touching(c, bee)) {
+          stings++;
+          w.f.freeze(c, hit, 1.5);
+          w.f.push(hit, bee);
+        }
+      },
+    }),
+    b = w.b(0);
+  assert.equal(w.all[0].view.stick.follow, true, 'a game’s own feel');
+  Object.assign(b, { x: 400, y: 450 });
+  w.f.add(w.c, 'bee', { x: 400, y: 450 });
+  w.run(0.2);
+  assert.equal(stings, 1);
+  w.push(0, 1, 0);
+  const { x } = b;
+  w.run(1);
+  assert(Math.abs(b.x - x) < 300, 'only the bump');
+  w.run(2);
+  assert(b.x > 1000, 'couldn’t get away: ' + Math.round(b.x));
+  assert.equal(stings, 1, 'stung again and again');
+  w.push(0, 0, 0);
+  w.run(8);
+  assert(stings > 1, 'later it can sting again');
 }
 {
   const w = field({ speed: 600 }),
@@ -181,7 +217,7 @@ function field(options, begin = () => {}) {
   // more than a TV can draw
   for (let i = 0; i < 200; i++) f.add(w.c, 'ball');
   assert(g.o.length <= 70);
-  assert.throws(() => f.add(w.c, 'pear'), /no such kind: pear. There are: ball, apple/);
+  assert.throws(() => f.add(w.c, 'pear'), /no such kind: pear. There are: bee, ball, apple/);
 }
 {
   // walls that wrap, people and rocks that are solid, one direction, ice

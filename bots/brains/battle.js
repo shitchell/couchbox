@@ -1,6 +1,7 @@
 // Paper Army: draws a blob or a wall, and in its turn looks for the piece and the place with the best shot that isn't too good a place
 // to be shot at. Then it flicks with a hand like a person's: that's where skill shows.
 const paper = require('../../games/paper'),
+  { wet } = require('../../games/coffee'),
   { R, DASH, SHOT, FLICK } = require('../../games/battle')._,
   { between, gauss } = require('../moving');
 const { W, H, cellAt, dist } = paper;
@@ -9,8 +10,10 @@ const { W, H, cellAt, dist } = paper;
 let last = {}; // working that out takes a while, and all bots of a room look at the same sheet
 function read(v) {
   const men = [],
-    lines = [];
+    lines = [],
+    coffee = ((v.coffee && v.coffee.next) || []).map(([, after]) => after);
   for (const [kind, w, i, ...at] of v.ink) {
+    if (kind === 't') coffee.push(at[0]);
     if (kind === 'l') lines.push([i, ...at]);
     if (kind === 'c') men[i] = { i, w, x: at[0], y: at[1], s: 0 };
     if (kind === 'd') [men[i].x, men[i].y] = at.slice(2);
@@ -23,7 +26,7 @@ function read(v) {
   return {
     ink: last.ink,
     room: last.room,
-    edge: (v.coffee || [0, 0])[1],
+    coffee, // what's wet, and what will be
     mine: all.filter(m => m.w === v.me),
     others: all.filter(m => m.w !== v.me),
   };
@@ -47,7 +50,7 @@ function target(s, x, y) {
 }
 // How bad a place is to be in when it isn't our turn
 function danger(s, x, y) {
-  const inCoffee = Math.min(x, y, W - x, H - y) < s.edge + 6 ? 1.2 : 0;
+  const inCoffee = wet(s.coffee, x, y) ? 1.2 : 0;
   return inCoffee + 1 - s.others.reduce((all, m) => all * (1 - chance(s, x, y, m.x, m.y) * 0.8), 1);
 }
 // The best place that's at most n dashes away in a straight line: {score, a: the direction}

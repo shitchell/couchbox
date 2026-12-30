@@ -115,6 +115,7 @@ It also does "Round 2 of 3", "+500" on the phones, and bets on rounds. `played(c
 | `walls` | At the edge people `'stop'`, or `'wrap'`: they come out on the other side |
 | `body` | A picture to be: `'basket'`, `'car'`. Otherwise a ball with their face |
 | `hint` | The words on the joystick: `say('Push to swim')` |
+| `feel` | Of the joystick, if it should be another: `{ travel: 44, follow: true }`. Its center stays where the thumb came down until that's lifted; with `follow` it trails behind the thumb |
 | `place(c, p, i, n)` | Where person `i` of `n` starts: `{ x, y }`. By itself in a ring |
 | `kinds` | What else there is, by name. Below |
 
@@ -140,7 +141,7 @@ A person `b` has `id` (for `c.byId(b.id)`), `x`, `y`, `vx`, `vy`, and anything y
 | People | |
 |---|---|
 | `field.score(c, b, 20)` | Points, shown over their head. Also negative, but never below what this round gave |
-| `field.freeze(c, b, 1.5)` | Can't move by themselves or be touched, and blinks. 3 seconds at most. They're still in `people()` and `nearest()`: `field.frozen(c, b)` tells |
+| `field.freeze(c, b, 1.5)` | Can't move by themselves or be touched, and blinks. 3 seconds at most. They're still in `people()` and `nearest()`: `field.frozen(c, b)` tells. After that nothing `bad` can touch them for 2 seconds (they go on blinking), so they can get away |
 | `field.push(b, from)` | A bump, also for who's frozen |
 | `b.ring = true` or a color, `b.size = 1.5`, `b.speed = 700`, `b.faint = true` | How they look and move, until you change it back |
 | `b.holds = 'apple'`, `b.tag = 3` | Carries one of a kind (`null`: nothing). A number under them |

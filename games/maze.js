@@ -4,7 +4,7 @@ const { until, has } = require('./shop'),
   say = require('./say');
 // All-or-nothing, with the center on a short leash behind the thumb: corridors need quick turns. (Much shorter than this
 // and sweeping the thumb around a circle reads as the direction it's moving, not where it's pointing.)
-const STICK = { travel: 36, follow: true, full: true, tall: true, hint: say('Drag anywhere here to move') };
+const STICK = { travel: 36, full: true, tall: true, hint: say('Drag anywhere here to move') };
 const LEVELS = [
   { w: 15, h: 9, secs: 75 },
   { w: 19, h: 11, secs: 90 },
