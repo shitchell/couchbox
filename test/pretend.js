@@ -15,7 +15,7 @@ assert(Object.hasOwn(Object(games), id), 'usage: node test/pretend.js ' + Object
 // Parts of what's sent that nobody reads: ids, colors, pictures, what a button sends back, and playing cards.
 const HIDDEN = new Set(
   (
-    't id uid icon color colors key code url qr lang v set photo drawing send open game items me token wave kind shot scripts ' +
+    't id uid icon color colors key code url qr lang v set photo drawing send open game items me token wave kind shot scripts arena ' +
     'cards board mine weapon snd q hole picture demo order svg shape sound field kinds back body k gameId game do pic thumb look snap page type of on section'
   ).split(' ')
 );
