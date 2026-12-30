@@ -860,6 +860,12 @@ html.tvtop .pens button {
   padding-top: var(--phone-space-3);
   padding-bottom: var(--phone-space-3);
 }
+/* Something that can't be done */
+.paperline.warn {
+  background: var(--danger);
+  color: var(--text);
+  border-radius: var(--phone-radius);
+}
 .paperline.on {
   color: var(--accent);
 }

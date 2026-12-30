@@ -34,7 +34,6 @@ const PAPER = { w: 1440, h: 900, r: 28, dash: 64, shot: [150, 820], flick: [0.3,
     me: 0,
     left: 5,
     shot: false,
-    mover: null,
     coffee: [0, 0],
   };
 // More than the games happened to show: long questions, everything in the shop, a host's buttons.

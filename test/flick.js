@@ -69,6 +69,8 @@ browserTest(
       else if (g().phase === 'turn' && g().t.half) phone.evaluate(m => net.send(m), done).catch(() => {});
       return g().phase === 'turn' && g().t.id === id && !g().t.half;
     }, 'our turn'); // prettier-ignore
+    await phone.waitForSelector('text=Flick to move, dash by dash');
+    await phone.tap('.guns >> text=Fire');
     await phone.waitForSelector('text=Flick to fire!');
     await phone.waitForFunction(() => sheetForm.teaching(), null, { timeout: 5000 }); // a finger shows how
     await shot(phone, 'battle-lesson');
@@ -106,7 +108,7 @@ browserTest(
     await sleep(700);
     await shot(phone, 'battle-phone');
     if (g().phase === 'turn') {
-      await phone.waitForSelector('.guns >> text=Move (5)');
+      assert(await phone.isDisabled('.guns >> text=Fire'), 'fired, but not grey');
       for (let i = 0; i < 4 && !last('d'); i++) {
         await flick(90, 90); // each move waits for the page, so on a busy machine our finger can be too slow
         await sleep(600);
@@ -114,7 +116,7 @@ browserTest(
       assert(last('d'), 'no dash: ' + (await phone.textContent('.paperline')));
       const d = last('d');
       assert(Math.abs(Math.atan2(d[6] - d[4], d[5] - d[3]) - Math.PI / 4) < 0.35);
-      await phone.waitForSelector('.guns >> text=Move (4)');
+      assert.equal(await phone.textContent('.guns .on'), 'Move', 'and no number');
       await phone.tap('.guns >> text=Done');
       await until(() => g().phase !== 'turn' || g().t.id !== id, 'the next turn');
     }

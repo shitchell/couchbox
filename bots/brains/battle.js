@@ -72,7 +72,7 @@ function step(s, m, n, worth) {
 }
 function think(v) {
   const s = read(v),
-    movers = v.left > 0 ? s.mine.filter(m => !m.s && (v.mover === null || v.mover === m.i)) : [], // prettier-ignore
+    movers = v.left > 0 ? s.mine.filter(m => !m.s) : [], // prettier-ignore
     nearest = (x, y) => Math.min(...s.others.map(m => dist(m.x, m.y, x, y)));
   if (!s.others.length) return { done: 1 };
   const worth = v.shot

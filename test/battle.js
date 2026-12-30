@@ -142,11 +142,34 @@ function stage(places, lines = []) {
   assert.deepEqual(w.g.men.map(m => m.s), [0, 0, 0]); // prettier-ignore
   // Five dashes with one piece, no further than the wall, each about as long as the others.
   for (let i = 0; i < 4; i++) assert(!w.act({ dash: { m: 1, a: Math.PI / 2, v: 1 } }));
-  assert.equal(w.act({ dash: { m: 0, a: 0, v: 1 } }), undefined);
-  assert.deepEqual([w.g.men[0].x, w.g.t.left], [300, 1], 'a second piece moved');
+  // The fifth can be with another piece. Then everything is used up, so the turn ends by itself.
+  assert.deepEqual([w.g.phase, w.g.t.left], ['turn', 1]);
+  assert(!w.act({ dash: { m: 0, a: -Math.PI / 2, v: 1 } }));
+  assert.equal(w.g.phase, 'look');
   const ways = w.g.ink.filter(x => x[0] === 'd').map(([, , , x, y, X, Y]) => dist(x, y, X, Y));
-  assert(ways.length === 4 && ways.every(d => Math.abs(d - DASH) < DASH * 0.2), ways.join());
-  assert.equal(w.g.ink.filter(x => x[0] === 'o').length, 1, 'the old place is crossed out once');
+  assert(ways.length === 5 && ways.every(d => Math.abs(d - DASH) < DASH * 0.2), ways.join());
+  assert.deepEqual(w.g.ink.filter(x => x[0] === 'o').map(x => x[2]), [1, 0], 'each old place is crossed out once'); // prettier-ignore
+}
+{
+  // In any order: one piece, the shot from another (a boxed one), and on with the first or a third. Dashes are 5 in all.
+  const w = stage([[[300, 200], [300, 450], [300, 700]], [[1200, 450]]]), // prettier-ignore
+    go = m => w.act({ dash: { m, a: Math.PI, v: 1 } });
+  w.g.men[1].s = 1;
+  assert(!go(0) && !go(2));
+  assert.equal(go(1), 'It’s boxed in: it can only fire');
+  assert.equal(w.g.t.left, 3, 'that cost a dash');
+  assert(!w.act({ fire: { m: 1, a: 2, v: 1 } }));
+  assert(w.g.phase === 'turn' && w.g.t.shot && !go(0) && !go(2) && w.g.phase === 'turn' && w.g.t.left === 1);
+  assert(!w.act({ dash: { m: 0, a: 0, v: 1 } }));
+  assert.equal(w.g.phase, 'look');
+  assert.deepEqual(w.g.ink.filter(x => x[0] === 'o').map(x => x[2]), [0, 2]); // prettier-ignore
+}
+{
+  // Nobody left who can move: the shot is the turn.
+  const w = stage([[[300, 200], [300, 450]], [[1200, 450]]]); // prettier-ignore
+  w.g.men[0].s = w.g.men[1].s = 1;
+  w.act({ fire: { m: 0, a: 2, v: 1 } });
+  assert.equal(w.g.phase, 'look');
 }
 {
   const w = stage([[[500, 450]], [[900, 850]]], [[560, 300, 560, 600]]); // prettier-ignore
@@ -173,7 +196,7 @@ function stage(places, lines = []) {
   assert(!w.act({ fire: { m: 1, a: 0, v: 1 } }, 1), 'out of turn');
   assert.equal(JSON.stringify(w.g), before);
   // Skipped after a while, or at once when their phone is gone.
-  w.wait(20000);
+  w.wait(25000);
   assert.equal(w.g.phase, 'look');
 }
 {
@@ -261,7 +284,7 @@ for (const [first, then] of [
     };
   sleep();
   next('p1');
-  assert.equal(secs(), 20, 'hurried because of somebody else');
+  assert.equal(secs(), 25, 'hurried because of somebody else');
   next('p0');
   assert.equal(secs(), 10);
   sleep();
@@ -270,7 +293,7 @@ for (const [first, then] of [
   G.input(c, w.ps[1], { hi: 1 });
   assert.equal(secs(), 6, 'somebody else’s touch');
   for (let i = 0; i < 2; i++) G.input(c, w.ps[0], { hi: 1 });
-  assert.equal(secs(), 20);
+  assert.equal(secs(), 25);
   sleep();
   next('p0');
   assert.equal(secs(), 10, 'that was the first again');

@@ -27,7 +27,7 @@ const R = 28, // a piece
   LINE = 1900, // how much ink there is for a shape
   DRAW = 50, // seconds
   PLACE = [12, 6, 4], // the first time, after they let one pass without touching their phone, after two or more
-  TURN = [20, 10, 6], // the same
+  TURN = [25, 10, 6], // the same
   CALM = 5, // rounds before the coffee, or two more than the pieces in an army if that's more
   SPILL = 85, // how much further it comes each round
   LATE = 3, // the last round somebody new can still bring an army
@@ -247,7 +247,7 @@ function nextTurn(c) {
     const id = g.order[g.at];
     if (id && men(g, id).length) {
       // Going first is worth something, so that turn is only half a one: a move or a shot.
-      g.t = { id, left: DASHES, shot: false, mover: null, half: g.round === 1 && g.at === 0 };
+      g.t = { id, left: DASHES, shot: false, moved: [], half: g.round === 1 && g.at === 0 };
       return enter(c, 'turn', patience(g, TURN, id));
     }
   }
@@ -315,7 +315,7 @@ const endTurn = (c, secs) => {
 function goOn(c, secs) {
   const g = c.g,
     { t } = g,
-    canMove = t.left > 0 && men(g, t.id).some(m => !m.s && (t.mover === null || g.men[t.mover] === m));
+    canMove = t.left > 0 && men(g, t.id).some(m => !m.s);
   if (armies(g).length < 2 && !g.late.length) endTurn(c, secs);
   else if (t.shot && !canMove) endTurn(c, secs);
 }
@@ -401,7 +401,7 @@ function dash(g, m, a) {
   if (dist(x, y, m.x, m.y) < 12) return say('Something’s in the way');
   const w = m.w,
     n = g.men.indexOf(m);
-  if (g.t.mover === null) g.ink.push(['o', w, n, m.x, m.y]);
+  if (!g.t.moved.includes(n)) g.ink.push(['o', w, n, m.x, m.y]);
   g.ink.push(['d', w, n, m.x, m.y, x, y]);
   Object.assign(m, { x, y });
 }
@@ -429,7 +429,7 @@ exports.action = (c, p, a) => {
   }
   const { t } = g;
   if (a.done) {
-    if (t.shot || t.mover !== null) return endTurn(c, 0.6);
+    if (t.shot || t.moved.length) return endTurn(c, 0.6);
     g.said = say('{name} waits', { name: p.name });
     return endTurn(c, 1);
   }
@@ -441,17 +441,17 @@ exports.action = (c, p, a) => {
   if (a.fire) {
     if (t.shot) return;
     t.shot = true;
-    if (t.mover !== null || t.half) t.left = 0; // a move is made in one go, before or after the shot
+    if (t.half) t.left = 0;
     return goOn(c, shoot(c, m, f.a, f.v));
   }
   if (m.s) return say('It’s boxed in: it can only fire');
-  if (!t.left || (t.mover !== null && t.mover !== f.m)) return;
+  if (!t.left) return;
   const no = dash(g, m, f.a);
   if (no) return no;
-  t.mover = f.m;
+  if (!t.moved.includes(f.m)) t.moved.push(f.m); // the dashes can go to several pieces
   t.left--;
   if (t.half) t.shot = true;
-  goOn(c, 0.8);
+  goOn(c, 1);
 };
 // What somebody is drawing right now, for the TVs only. It isn't kept: the finished line comes as an action.
 exports.input = (c, p, m) => {
@@ -503,7 +503,7 @@ exports.tick = c => {
     nextPlace(c);
   } else if (g.phase === 'turn') {
     if (!late(c) && on(g.t.id)) return;
-    if (!g.t.shot && g.t.mover === null) passed(g, g.t.id);
+    if (!g.t.shot && !g.t.moved.length) passed(g, g.t.id);
     endTurn(c, 0.8);
   } else if (g.phase === 'look') {
     if (late(c)) nextTurn(c);
@@ -557,7 +557,7 @@ function sheetFor(c, p) {
       round: g.round,
       won: g.winners ? g.winners.map(x => g.who.indexOf(x)) : null,
     };
-  if (g.phase === 'turn') Object.assign(v, { left: g.t.left, shot: g.t.shot, mover: g.t.mover, half: g.t.half });
+  if (g.phase === 'turn') Object.assign(v, { left: g.t.left, shot: g.t.shot, half: g.t.half });
   if (g.phase === 'place') Object.assign(v, { near: g.near, todo: g.turns.filter(x => x === id).length });
   if (!p) return v;
   return {

@@ -25,12 +25,13 @@ function paperForm(m, z, first) {
     H = 0,
     board, // where the whole sheet is on the canvas: {x, y, w, h, k: px per unit}
     near, // and where your piece is from close by, or null
-    mode = 'fire',
+    mode = 'dash', // or 'fire'
     turn = null, // the turn we chose things for
     chosen = null, // which piece
     finger = null, // what's going on under it: {kind: 'flick', 'line' or 'place', ...}
     ghost = null, // what we did that the server hasn't shown yet: {kind, until, ...}
     said = '', // why the last flick wasn't one
+    warned = false, // and whether that's a warning
     sentLines = 0,
     painting = false,
     was = 0,
@@ -72,7 +73,7 @@ function paperForm(m, z, first) {
   }
   function canMove(i) {
     var man = S.men[i];
-    return v.left > 0 && !!man && !man.s && (v.mover === null || v.mover === i);
+    return v.left > 0 && !!man && !man.s;
   }
   function news(now) {
     var before = v && v.ink.length;
@@ -86,18 +87,13 @@ function paperForm(m, z, first) {
     if (myTurn(v) && v.do === 'turn') {
       if (turn !== v.k) {
         turn = v.k;
-        mode = 'fire';
+        mode = 'dash';
         said = '';
         if (navigator.vibrate) navigator.vibrate(30);
       }
-      if (v.mover !== null && mode === 'dash') chosen = v.mover;
       if (mine().indexOf(chosen) < 0) chosen = mine()[0];
       if (mode === 'fire' && v.shot) mode = 'dash';
-      if (mode === 'dash' && !v.left && !v.shot) mode = 'fire';
-      if (mode === 'dash' && !canMove(chosen))
-        mine().forEach(function (i) {
-          if (!canMove(chosen) && canMove(i)) chosen = i;
-        });
+      if (mode === 'dash' && !v.shot && !mine().some(canMove)) mode = 'fire';
     } else if (finger && finger.kind === 'flick') finger = null;
     if (finger && finger.kind === 'place' && !(v.do === 'place' && myTurn(v))) finger = null;
     if (finger && finger.kind === 'line' && !v.draws && !v.doodles) finger = null;
@@ -108,11 +104,6 @@ function paperForm(m, z, first) {
   function choose(to) {
     mode = to;
     said = '';
-    if (to === 'dash' && v.mover !== null) chosen = v.mover;
-    if (to === 'dash' && !canMove(chosen))
-      mine().forEach(function (i) {
-        if (!canMove(chosen) && canMove(i)) chosen = i;
-      });
     words();
     paint();
   }
@@ -137,12 +128,12 @@ function paperForm(m, z, first) {
           ? T('Tap where a piece goes ({n} left)', { n: v.todo })
           : T('Tap where your piece goes')
         : T('{name} places a piece', { name: name });
-    else if (flicking && v.half && !said && !v.shot) text = T('Very first turn: fire, or only move');
+    else if (flicking && v.half && !said && !v.shot) text = T('Very first turn: move or fire, not both');
     else if (flicking) text = said || (mode === 'fire' ? T('Flick to fire!') : T('Flick to move, dash by dash'));
     else if (v.doodles) text = T('You’re out! Doodle something in pencil');
     else text = v.said || (name ? T('{name}’s turn', { name: name }) : T('Get ready'));
     line.textContent = text;
-    line.className = 'paperline' + (sheetAsks(v) ? ' on' : '');
+    line.className = 'paperline' + (said && warned ? ' warn' : sheetAsks(v) ? ' on' : '');
     fitLine();
     var buttons = flicking ? [move, fire, done] : v.do === 'draw' && v.drawn ? [rub] : [];
     clear(row);
@@ -151,7 +142,6 @@ function paperForm(m, z, first) {
     });
     row.style.visibility = buttons.length ? '' : 'hidden'; // it keeps its place, so the sheet doesn't jump
     if (!flicking) return;
-    move.textContent = T('Move ({n})', { n: v.left });
     move.className = 'ghost' + (mode === 'dash' ? ' on' : '');
     fire.className = 'ghost' + (mode === 'fire' ? ' on' : '');
     move.disabled = !mine().some(canMove);
@@ -216,7 +206,7 @@ function paperForm(m, z, first) {
         mine().forEach(function (i) {
           man = S.men[i];
           var d = Math.sqrt((man.x - p[0]) * (man.x - p[0]) + (man.y - p[1]) * (man.y - p[1]));
-          if (d < best && (mode === 'fire' || canMove(i))) {
+          if (d < best) {
             best = d;
             chosen = i;
             finger.tap = true;
@@ -270,11 +260,18 @@ function paperForm(m, z, first) {
   }
   function shootOrStep(flick, why, tap) {
     var o;
+    warned = false;
     if (ghost && ghost.kind === 'flick') return; // the last one is still on its way
     if (!flick) {
       if (!tap)
         said =
           why === 'crooked' ? T('Straighter! One quick flick') : why === 'slow' ? T('Faster! Flick it like a pen') : T('Longer! Flick across the paper'); // prettier-ignore
+      return;
+    }
+    if (mode === 'dash' && v.left && S.men[chosen] && S.men[chosen].s) {
+      said = T('It’s boxed in! It can fire, but not move');
+      warned = true;
+      if (navigator.vibrate) navigator.vibrate([60, 50, 60]);
       return;
     }
     if (mode === 'dash' ? !canMove(chosen) : v.shot) return;
