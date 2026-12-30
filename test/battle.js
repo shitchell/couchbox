@@ -886,6 +886,148 @@ function inCoffee(g, m) {
   assert.deepEqual([g.opt.first, g.opt.every, g.opt.amount, g.opt.flavor], [null, null, null, null]);
   assert(!['first', 'every', 'amount', 'flavor'].some(k => keys().includes(k)) && keys().includes('coffee'));
 }
+// ---- giving up: all of somebody's pieces go, before the next turn, and nobody gets a hit for it
+{
+  const three = () => stage([[[300, 450], [300, 600], [300, 750]], [[900, 450], [900, 600]], [[1200, 200]]]), // prettier-ignore
+    ctl = (w, i) => english(G.ctl(w.c, w.ps[i])),
+    quit = (w, i) => assert(!G.action(w.c, w.ps[i], { quit: 1 })),
+    lost = w => w.g.ink.filter(x => x[0] === 'x').map(x => x[1]), // prettier-ignore
+    turn = w => {
+      for (let i = 0; w.g.phase !== 'turn' && !w.g.winners; i++) {
+        assert(i < 300, 'stuck in ' + w.g.phase);
+        w.wait();
+      }
+    },
+    scores = w => w.ps.map(p => p.score);
+  {
+    // In their own turn: at once, and the next one is on. Those who are left have outlasted somebody.
+    const w = three();
+    w.g.opt.coffee = false;
+    assert.deepEqual(ctl(w, 0)[0].confirm, {
+      title: 'Give up?',
+      note: 'All your pieces get crossed out.',
+      yes: 'Give up',
+    });
+    quit(w, 0);
+    assert.deepEqual([w.g.phase, ctl(w, 0)[0].off, ctl(w, 0)[0].confirm], ['look', true, undefined]);
+    quit(w, 0);
+    while (!lost(w).length) w.wait();
+    assert.deepEqual(lost(w), [0, 0, 0]);
+    assert.equal(english(w.g.said), w.ps[0].name + ' gives up. Well fought!');
+    assert.deepEqual(ctl(w, 0), []);
+    const from = w.secs();
+    turn(w);
+    assert(w.secs() - from > 3.5, 'the next turn begins before all are crossed out');
+    assert.equal(w.g.t.id, 'p1');
+    assert.deepEqual(scores(w), [0, 200, 200]);
+    assert(G.phone(w.c, w.ps[0]).sheet.doodles > 0, 'out, but nothing to doodle with');
+    assert(!G.action(w.c, w.ps[0], { pencil: [100, 100, 300, 300] }));
+    assert.equal(w.g.ink.at(-1)[0], 'p');
+    // One of the last two: the other wins
+    quit(w, 2);
+    assert.deepEqual([w.g.phase, w.g.t.id], ['turn', 'p1'], 'it cut somebody’s turn short');
+    w.act({ done: 1 }, 1);
+    turn(w);
+    assert.deepEqual(w.g.winners, ['p1']);
+    assert.equal(w.g.men.filter(m => m.s === 2).length, 4);
+    assert(w.ps[1].score > Math.max(w.ps[0].score, w.ps[2].score));
+    assert.deepEqual(ctl(w, 1), []);
+  }
+  {
+    // Somebody else is aiming: they can fire, and the shot lands. What it hits is a hit, the rest goes after that.
+    const w = three();
+    w.g.opt.coffee = false;
+    quit(w, 1);
+    for (let i = 0; i < 10; i++) w.wait();
+    assert.deepEqual([w.g.phase, w.g.t.id, lost(w).length], ['turn', 'p0', 0]);
+    w.straight(0);
+    assert.deepEqual(lost(w), [1]);
+    w.wait();
+    assert.equal(lost(w).length, 1, 'while the shot is flying');
+    w.act({ done: 1 });
+    turn(w);
+    assert.deepEqual(lost(w), [1, 1]);
+    assert.equal(w.g.t.id, 'p2', 'whoever gave up had a turn');
+    assert.deepEqual(scores(w), [450, 0, 200]);
+  }
+  {
+    // Shot before it came to that: the last of the others hasn't given up any more, they were hit
+    const w = stage([[[300, 450]], [[600, 450]]]);
+    quit(w, 1);
+    w.straight(0);
+    turn(w);
+    assert.deepEqual([w.g.winners, lost(w)], [['p0'], [1]]);
+  }
+  {
+    // Everybody: one after the other, so whoever was the last to do it has won
+    const w = three();
+    for (const i of [2, 0, 1]) quit(w, i);
+    turn(w);
+    assert.deepEqual([w.g.winners, lost(w)], [['p1'], [2, 0, 0, 0]]);
+    assert(scores(w)[1] > scores(w)[0] && scores(w)[0] > scores(w)[2], scores(w).join());
+  }
+  {
+    // Coffee is due at that moment: it comes, after the pieces have gone, and doesn't drain anybody meanwhile
+    const w = three();
+    w.g.at = 2;
+    w.g.round = G._.calm(w.g);
+    w.g.t.id = 'p2';
+    G._.ahead(w.g);
+    w.g.coffee.wait = ['p2'];
+    quit(w, 0);
+    assert.equal(w.g.phase, 'turn');
+    w.act({ done: 1 }, 2);
+    turn(w);
+    const kinds = w.g.ink.map(x => x[0]);
+    assert(kinds.indexOf('t') > kinds.lastIndexOf('x') && kinds.includes('x'), kinds.join());
+    assert.equal(w.g.coffee.times, 1);
+    assert.equal(w.g.t.id, 'p1');
+  }
+  {
+    // Not before the battle or for a bot; and in a battle saved by older code it works too
+    const w = world(2);
+    for (; w.g.phase !== 'turn'; w.wait()) {
+      assert.deepEqual(w.g.phase === 'setup' ? [] : ctl(w, 0), w.g.phase === 'look' ? ctl(w, 0) : []);
+      if (w.g.phase === 'place') quit(w, 0);
+    }
+    assert.equal(lost(w).length, 0);
+    w.ps[1].bot = true;
+    assert.deepEqual(ctl(w, 1), []);
+    delete w.g.quits;
+    quit(w, 0);
+    for (let i = 0; !w.g.winners; i++, w.wait()) assert(i < 400); // it may be the other's turn
+    assert.deepEqual(w.g.winners, ['p1']);
+  }
+  {
+    // In a real room: nothing in a pause, and no button with the child lock
+    const { open } = require('./pretend-room'),
+      r = open('QUIT'),
+      [ann, bob] = ['Ann', 'Bob'].map(name => r.join(name)),
+      button = c => english(c.view).ctl.find(b => b.own);
+    ann.say({ t: 'start', game: 'battle' });
+    for (let i = 0; !(r.g() && r.g().phase === 'turn'); i++) {
+      assert(i < 3000, 'no turn');
+      if (r.g() && r.g().phase === 'setup') ann.act({ go: 1 });
+      r.wait();
+    }
+    assert(button(ann).confirm && button(bob).confirm);
+    ann.say({ t: 'pause' });
+    assert(button(bob).off && !button(bob).confirm);
+    bob.act({ quit: 1 });
+    ann.say({ t: 'pause' });
+    assert(button(bob).confirm, 'it got through in a pause');
+    bob.say({ t: 'little', on: true });
+    r.wait();
+    assert(!button(bob) && button(ann));
+    bob.say({ t: 'little', on: false });
+    bob.act({ quit: 1 });
+    for (let i = 0; !r.g().winners; i++) {
+      assert(i < 400);
+      r.wait();
+    }
+    assert.deepEqual(r.g().winners, [ann.me.id]);
+  }
+}
 // ---- what it is until somebody chooses: one tap for a base, and no map on phones. What a room has chosen before stays.
 {
   const { decide } = require('../games/options'),

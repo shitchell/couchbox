@@ -276,6 +276,7 @@ function begin(c) {
     said: null,
     owed: [],
     idle: {},
+    quits: [], // who has given up and still has pieces: they go before the next turn
   });
   g.size = armySize(g, c.here.length);
   g.shapes = shapesEach(g, c.here.length);
@@ -497,6 +498,7 @@ function nextTurn(c) {
   settle(c, true);
   if (armies(g).length < 2 && !g.late.length) return over(c);
   g.n++;
+  if (surrender(c)) return;
   g.said = null;
   if (!g.order) g.order = g.who.slice();
   if (g.t && !g.t.over) {
@@ -515,6 +517,30 @@ function nextTurn(c) {
       return flow(c);
     }
   }
+}
+// "if you are in an impossible spot and can't get around the coffee or obstacles and are just waiting to die, it seems a mercy"
+// One at a time, in the order in which they gave up: so when everybody does, the last one has outlasted the others. Nobody gets a hit for
+// it. Returns whether somebody goes now.
+function surrender(c) {
+  const g = c.g,
+    id = (g.quits || []).find(x => men(g, x).length);
+  g.quits = (g.quits || []).filter(x => x !== id && men(g, x).length);
+  if (!id) return false;
+  const all = men(g, id);
+  all.forEach(m => poof(c, m)); // screens show one after the other
+  g.said = say('{name} gives up. Well fought!', { name: c.byId(id).name });
+  look(c, 1.2 + all.length * 1.1);
+  return true;
+}
+const mayGiveUp = (g, id) =>
+  (['turn', 'look'].includes(g.phase) || (g.phase === 'place' && g.round > 0)) && men(g, id).length > 0;
+function giveUp(c, p) {
+  const g = c.g;
+  g.quits = g.quits || []; // a battle from before there was this
+  if (!mayGiveUp(g, p.id) || g.quits.includes(p.id)) return;
+  g.quits.push(p.id);
+  // Somebody else's turn, or a shot that's still flying, isn't cut short.
+  if (g.phase === 'turn' && g.t.id === p.id) endTurn(c, 0.3);
 }
 // ---- when coffee comes. "make sure the coffee outline is shown after a random player goes, and then fills in after everyone has had a turn":
 // whoever is next after a spill can save their pieces first, so that has to be somebody else each time.
@@ -945,6 +971,7 @@ exports.action = (c, p, a) => {
     return;
   }
   if (a.pencil) return doodle(g, p, a.pencil);
+  if (a.quit) return giveUp(c, p);
   if (a.k !== g.n || current(g) !== p.id) return;
   if (drown(c)) return; // the coffee was quicker
   if (g.idle[p.id]) awake(c, p.id);
@@ -1089,6 +1116,7 @@ exports.leave = (c, p) => {
   const g = c.g;
   if (!g.who || g.phase === 'reveal') return;
   g.late = g.late.filter(id => id !== p.id);
+  g.quits = (g.quits || []).filter(id => id !== p.id);
   men(g, p.id).forEach(m => poof(c, m));
   if (g.phase === 'place') {
     const theirs = g.turns[0] === p.id;
@@ -1193,6 +1221,21 @@ exports.phone = (c, p) => {
   // map: whether the whole sheet is on the phone too while people play; base: how many pieces a tap places
   const more = { map: isOn(g.opt.map), draw: g.opt.moving === 'draw', base: bases(g) ? g.size : 0 };
   return { paper: { ...sizes(g), ...more }, sheet: sheetFor(c, p) };
+};
+// Below everything else on the page, well away from Move, Fire and Done
+exports.ctl = (c, p) => {
+  const g = c.g,
+    send = { t: 'act', a: { quit: 1 } };
+  if (!g.who || p.bot || !mayGiveUp(g, p.id)) return [];
+  if ((g.quits || []).includes(p.id)) return [{ label: say('Giving up…'), send, off: true }];
+  if (c.S.pausedAt) return [{ label: say('Give up'), send, off: true }]; // nothing gets through in a pause
+  return [
+    {
+      label: say('Give up'),
+      send,
+      confirm: { title: say('Give up?'), note: say('All your pieces get crossed out.'), yes: say('Give up') },
+    },
+  ];
 };
 exports._ = { inWay, DIFFERS, TRIES, stainsAt, drip, ahead, hard, DRAIN, DRIES, SPLASH, ...MEDIUM, dims, DASHES, FLICK, calm, every, isWet, LULL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere, placeBase }; // prettier-ignore
 

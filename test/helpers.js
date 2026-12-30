@@ -338,7 +338,7 @@ const crookedRows = page =>
   page.evaluate(() => {
     const pad = parseFloat(getComputedStyle(document.body).paddingLeft),
       rows = {},
-      skip = '.quiet, .swatches, .inks, .mycards, .zoom, .kick, .fav, .faces, #modal, #bar';
+      skip = '.quiet, .own, .swatches, .inks, .mycards, .zoom, .kick, .fav, .faces, #modal, #bar';
     document
       .querySelectorAll('#main button, #main input, #main textarea, #main .stick, #shop button, #ctl button')
       .forEach(e => {

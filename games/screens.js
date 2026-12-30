@@ -278,6 +278,6 @@ const view = (c, p, broken) => {
           ),
         }
       : { ...g.phone(c, p), ...held(c) }),
-    ctl,
+    ctl: c.g.phase === 'intro' || p.little ? ctl : [...ctl, ...g.ctl(c, p).map(b => ({ ...b, own: true }))],
   };
 };
