@@ -142,11 +142,34 @@ function stage(places, lines = []) {
   assert.deepEqual(w.g.men.map(m => m.s), [0, 0, 0]); // prettier-ignore
   // Five dashes with one piece, no further than the wall, each about as long as the others.
   for (let i = 0; i < 4; i++) assert(!w.act({ dash: { m: 1, a: Math.PI / 2, v: 1 } }));
-  assert.equal(w.act({ dash: { m: 0, a: 0, v: 1 } }), undefined);
-  assert.deepEqual([w.g.men[0].x, w.g.t.left], [300, 1], 'a second piece moved');
+  // The fifth can be with another piece. Then everything is used up, so the turn ends by itself.
+  assert.deepEqual([w.g.phase, w.g.t.left], ['turn', 1]);
+  assert(!w.act({ dash: { m: 0, a: -Math.PI / 2, v: 1 } }));
+  assert.equal(w.g.phase, 'look');
   const ways = w.g.ink.filter(x => x[0] === 'd').map(([, , , x, y, X, Y]) => dist(x, y, X, Y));
-  assert(ways.length === 4 && ways.every(d => Math.abs(d - DASH) < DASH * 0.2), ways.join());
-  assert.equal(w.g.ink.filter(x => x[0] === 'o').length, 1, 'the old place is crossed out once');
+  assert(ways.length === 5 && ways.every(d => Math.abs(d - DASH) < DASH * 0.2), ways.join());
+  assert.deepEqual(w.g.ink.filter(x => x[0] === 'o').map(x => x[2]), [1, 0], 'each old place is crossed out once'); // prettier-ignore
+}
+{
+  // In any order: one piece, the shot from another (a boxed one), and on with the first or a third. Dashes are 5 in all.
+  const w = stage([[[300, 200], [300, 450], [300, 700]], [[1200, 450]]]), // prettier-ignore
+    go = m => w.act({ dash: { m, a: Math.PI, v: 1 } });
+  w.g.men[1].s = 1;
+  assert(!go(0) && !go(2));
+  assert.equal(go(1), 'It’s boxed in: it can only fire');
+  assert.equal(w.g.t.left, 3, 'that cost a dash');
+  assert(!w.act({ fire: { m: 1, a: 2, v: 1 } }));
+  assert(w.g.phase === 'turn' && w.g.t.shot && !go(0) && !go(2) && w.g.phase === 'turn' && w.g.t.left === 1);
+  assert(!w.act({ dash: { m: 0, a: 0, v: 1 } }));
+  assert.equal(w.g.phase, 'look');
+  assert.deepEqual(w.g.ink.filter(x => x[0] === 'o').map(x => x[2]), [0, 2]); // prettier-ignore
+}
+{
+  // Nobody left who can move: the shot is the turn.
+  const w = stage([[[300, 200], [300, 450]], [[1200, 450]]]); // prettier-ignore
+  w.g.men[0].s = w.g.men[1].s = 1;
+  w.act({ fire: { m: 0, a: 2, v: 1 } });
+  assert.equal(w.g.phase, 'look');
 }
 {
   const w = stage([[[500, 450]], [[900, 850]]], [[560, 300, 560, 600]]); // prettier-ignore
@@ -173,7 +196,7 @@ function stage(places, lines = []) {
   assert(!w.act({ fire: { m: 1, a: 0, v: 1 } }, 1), 'out of turn');
   assert.equal(JSON.stringify(w.g), before);
   // Skipped after a while, or at once when their phone is gone.
-  w.wait(20000);
+  w.wait(25000);
   assert.equal(w.g.phase, 'look');
 }
 {
@@ -261,7 +284,7 @@ for (const [first, then] of [
     };
   sleep();
   next('p1');
-  assert.equal(secs(), 20, 'hurried because of somebody else');
+  assert.equal(secs(), 25, 'hurried because of somebody else');
   next('p0');
   assert.equal(secs(), 10);
   sleep();
@@ -270,22 +293,158 @@ for (const [first, then] of [
   G.input(c, w.ps[1], { hi: 1 });
   assert.equal(secs(), 6, 'somebody else’s touch');
   for (let i = 0; i < 2; i++) G.input(c, w.ps[0], { hi: 1 });
-  assert.equal(secs(), 20);
+  assert.equal(secs(), 25);
   sleep();
   next('p0');
   assert.equal(secs(), 10, 'that was the first again');
 }
-// ---- nobody does anything: the coffee ends it
-for (const n of [2, 5]) {
-  const w = world(n, { pieces: '5' });
+// ---- nobody does anything: it ends all the same, in every mode, and with a warning
+for (const [n, opt] of [
+  [2, {}],
+  [5, {}],
+  [2, { every: '2' }],
+  [3, { every: '3' }],
+  [2, { every: '5' }],
+  [2, { coffee: 'off' }],
+  [5, { coffee: 'off' }],
+]) {
+  // prettier-ignore
+  const w = world(n, { pieces: '5', ...opt }),
+    { g, c } = w,
+    came = [],
+    said = new Set();
+  let wet = 0,
+    warned = 0;
   for (let i = 0; !w.over; i++) {
-    assert(i < 30000, 'it never ends');
+    assert(i < 40000, 'it never ends');
     w.wait();
+    if (!g.who) continue;
+    const { coffee, said: s } = english(G.phone(c, w.ps[0])).sheet;
+    if (g.phase === 'look' && s) said.add(s);
+    if (coffee[0] > wet) {
+      assert.equal(warned, coffee[0], 'coffee without a warning');
+      wet = coffee[0];
+      came.push(g.round);
+    }
+    warned = coffee[1];
   }
-  assert(w.g.winners.length && w.g.coffee > 0);
+  assert(g.winners.length);
   const top = Math.max(...w.ps.map(p => p.score));
-  assert(w.g.winners.every(id => w.c.byId(id).score === top) && top > 0);
-  console.log(n + ' sleepers: over after', w.g.round, 'rounds and', Math.round(w.secs() / 60), 'minutes');
+  assert(g.winners.every(id => c.byId(id).score === top) && top > 0);
+  if (opt.coffee === 'off') {
+    assert(!came.length && !g.coffee);
+    assert.deepEqual([...said].filter(s => /most pieces win/.test(s)).length, 2, [...said].join());
+    assert.equal(g.winners.length, n, 'nobody did anything, so nobody is better');
+  } else {
+    const every = +(opt.every || 1);
+    assert(came[0] > 5 && came.every((r, i) => !i || r - came[i - 1] === every), came.join());
+  }
+  console.log(n + ' sleepers ' + JSON.stringify(opt) + ': over after', g.round, 'rounds and', Math.round(w.secs() / 60), 'minutes'); // prettier-ignore
+}
+{
+  // Without coffee: a hit starts the count again, and the most pieces win.
+  const w = stage([[[300, 200], [300, 700]], [[600, 700], [1200, 450]]]), // prettier-ignore
+    { g } = w,
+    rounds = n => {
+      const to = g.round + n;
+      while (g.round < to && !w.over && g.phase !== 'reveal') w.wait(1000);
+    };
+  g.opt.coffee = 'off';
+  rounds(4);
+  assert(g.lull > 2);
+  while (g.phase !== 'turn' || g.t.id !== 'p0') w.wait();
+  w.straight(0, FLICK[1], 1);
+  assert.equal(g.men[2].s, 2);
+  rounds(1);
+  assert.equal(g.lull, 0);
+  rounds(9);
+  assert.deepEqual(g.winners, ['p0']);
+}
+{
+  // The rounds between spills are only asked about when there are any.
+  const w = world(2),
+    { g, c } = w,
+    [ann] = w.ps,
+    keys = () => G.phone(c, ann).picks.map(x => x.key);
+  c.lead = ann;
+  g.phase = 'setup';
+  assert(keys().includes('every'));
+  G.action(c, ann, { set: 'coffee', v: 'off' });
+  assert(!keys().includes('every') && keys().includes('coffee'));
+  assert(!JSON.stringify(G.rulesNow(c)).includes('coffee'));
+}
+// ---- one tap for a base: wherever that is on many drawn sheets, everybody is there, on free paper and in one bunch, not in a line
+{
+  const { shape } = require('../bots/brains/battle')._,
+    b = { chance: p => Math.random() < p, pick: l => l[Math.floor(Math.random() * l.length)] },
+    corners = [[0, 0], [W, 0], [0, H], [W, H], [W / 2, 0], [W / 2, H], [0, H / 2], [W, H / 2]]; // prettier-ignore
+  let bases = 0,
+    close = 0,
+    two = 0,
+    shots = 0,
+    longest = 0;
+  for (let sheet = 0; sheet < 14; sheet++) {
+    const w = world(5, { placing: 'base', shapes: '3', pieces: '5' }),
+      { g, c } = w;
+    while (g.phase !== 'draw') w.wait();
+    for (const p of w.ps) {
+      g.left[p.id] = 3;
+      for (let i = 0; i < 9 && g.left[p.id]; i++) G.action(c, p, { line: shape(b) });
+    }
+    g.near = 200;
+    const { room, free } = G._.sheetOf(g),
+      lines = g.ink.filter(x => x[0] === 'l').map(x => x.slice(2)),
+      spots = [...corners, ...lines.map(l => [l[0], l[1]]), ...lines.map(l => paper.middle(paper.cellAt(l[0], l[1])))]; // on the lines, too
+    for (let i = 0; i < 30; i++) spots.push([Math.random() * W, Math.random() * H]);
+    for (const [k, [x, y]] of spots.entries()) {
+      // Now and then in the middle of what others have placed, and after the coffee came.
+      if (k % 6 === 0) {
+        g.men = [];
+        g.coffee = k % 4 ? 0 : 85;
+      }
+      g.size = 2 + (k % 4);
+      const before = g.men.length,
+        t = process.hrtime.bigint();
+      G._.placeBase(g, k % 5, x, y);
+      longest = Math.max(longest, Number(process.hrtime.bigint() - t) / 1e6);
+      const mine = g.men.slice(before),
+        where = JSON.stringify({ sheet, x, y, mine });
+      bases++;
+      assert.equal(mine.length, g.size, 'somebody is missing: ' + where);
+      const walk = new Set(paper.around(mine[0].x, mine[0].y, i => free.in[i]));
+      for (const m of mine) {
+        const i = paper.cellAt(m.x, m.y);
+        assert(room[i] >= R && Math.min(m.x, m.y, W - m.x, H - m.y) >= g.coffee + R, 'in something: ' + where);
+        assert(walk.has(i), 'behind a wall: ' + where);
+        for (const q of g.men)
+          assert(q === m || dist(q.x, q.y, m.x, m.y) >= 2 * R + 6, 'on top of each other: ' + where);
+      }
+      const gaps = mine.flatMap((m, i) => mine.slice(i + 1).map(q => dist(m.x, m.y, q.x, q.y)));
+      if (Math.min(...gaps) < 120) close++;
+      // A perfect shot at one of them from anywhere: does it take a second one?
+      for (let i = 0; i < 40; i++) {
+        const [m] = mine,
+          a = Math.random() * 6.283,
+          d = 250 + Math.random() * 350,
+          line = [m.x + d * Math.cos(a), m.y + d * Math.sin(a), m.x - 200 * Math.cos(a), m.y - 200 * Math.sin(a)];
+        shots++;
+        if (mine.some(q => q !== m && paper.nearest(line, q.x, q.y).d < R * G._.DEAD)) two++;
+      }
+    }
+  }
+  console.log(`${bases} bases: ${close} with somebody closer than usual, a perfect shot at one takes two in ${((100 * two) / shots).toFixed(0)}%, the slowest took ${longest.toFixed(0)} ms`); // prettier-ignore
+  assert(close < bases * 0.35 && two < shots * 0.35, close + ' ' + two);
+}
+{
+  // Everybody taps once, and nobody has to: then it's anywhere. One who comes later gets a whole army as well.
+  const w = world(3, { placing: 'base' }),
+    { g, c } = w;
+  while (g.phase !== 'place') w.wait();
+  assert.equal(g.turns.length, 3);
+  assert(!G.action(c, c.byId(g.turns[0]), { k: g.n, at: [0, 0] }), 'a corner is fine');
+  assert(g.men.length === 3 && g.men.every(m => m.x < 400 && m.y < 400));
+  for (let i = 0; i < 400 && g.phase === 'place'; i++) w.wait();
+  assert.deepEqual(armies(g).map(id => men(g, id).length), [3, 3, 3]); // prettier-ignore
 }
 // ---- whole battles: the last army standing has the most points, everything is plain data, and it stays small
 for (const [n, opt] of [

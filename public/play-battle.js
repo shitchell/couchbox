@@ -1,4 +1,5 @@
 // Paper Army on the phone: the whole sheet, small, and below it (or next to it) your own piece from close by, to flick from.
+// Arrows there, or a tap on another of your pieces, take the view across the paper to that one.
 // It stays on the page for the whole game: what changes comes in v.sheet (see APART in play.js, and sheetFor in games/battle.js).
 var sheetForm = null; // what's on the page now: {news(sheet)}
 
@@ -25,13 +26,16 @@ function paperForm(m, z, first) {
     H = 0,
     board, // where the whole sheet is on the canvas: {x, y, w, h, k: px per unit}
     near, // and where your piece is from close by, or null
-    mode = 'fire',
+    mode = 'dash', // or 'fire'
     turn = null, // the turn we chose things for
     chosen = null, // which piece
     finger = null, // what's going on under it: {kind: 'flick', 'line' or 'place', ...}
     ghost = null, // what we did that the server hasn't shown yet: {kind, until, ...}
     said = '', // why the last flick wasn't one
+    warned = false, // and whether that's a warning
     sentLines = 0,
+    view = null, // the middle of what's seen from close by, on the sheet: {x, y}
+    glide = null, // on its way to another piece: {x, y: where it left, at: when}
     painting = false,
     was = 0,
     learned = store('flicked') === '1', // whether this phone ever did it right
@@ -49,7 +53,13 @@ function paperForm(m, z, first) {
       act({ done: 1, k: v.k });
     });
   put(m, line, cv, row);
-  sheetForm = { cv: cv, news: news, teaching: teaching };
+  sheetForm = { cv: cv, news: news };
+  // For the tests: a canvas can't be asked what's on it.
+  sheetForm.teaching = teaching;
+  sheetForm.arrows = arrows;
+  sheetForm.chosen = whichPiece;
+  sheetForm.view = seen;
+  sheetForm.close = closeUp;
 
   // One line, whatever it says: its place is kept, so the paper doesn't jump. Two long names get smaller letters.
   function fitLine() {
@@ -61,21 +71,52 @@ function paperForm(m, z, first) {
   function heard(what) {
     if (what === 'poof' && navigator.vibrate) navigator.vibrate(60);
   }
+  // Has this happened to a piece ('x': gone, 'b': boxed in)? By the list, as drawing it takes a moment longer.
+  function is(kind, i) {
+    return v.ink.some(function (t) {
+      return t[0] === kind && t[2] === i;
+    });
+  }
   function mine() {
     return S.men
       .map(function (man, i) {
-        return man && man.w === v.me && man.s < 2 ? i : -1;
+        return man && man.w === v.me && !is('x', i) ? i : -1;
       })
       .filter(function (i) {
         return i >= 0;
       });
   }
+  // Another piece. The view goes there like a camera; what's flicked meanwhile already counts for the new one.
+  function pick(i) {
+    if (i === chosen) return;
+    if (view) glide = { x: view.x, y: view.y, at: Date.now() };
+    chosen = i;
+    said = '';
+    paint();
+  }
+  // From left to right on the paper, round and round
+  function pickNext(by) {
+    var all = mine().sort(function (a, b) {
+      return S.men[a].x - S.men[b].x || a - b;
+    });
+    pick(all[(all.indexOf(chosen) + by + all.length) % all.length]);
+  }
+  function whichPiece() {
+    return chosen;
+  }
+  function seen() {
+    return view && { x: view.x, y: view.y, gliding: !!glide };
+  }
+  function closeUp() {
+    return near;
+  }
   function canMove(i) {
     var man = S.men[i];
-    return v.left > 0 && !!man && !man.s && (v.mover === null || v.mover === i);
+    return v.left > 0 && !!man && !is('x', i) && !is('b', i);
   }
   function news(now) {
-    var before = v && v.ink.length;
+    var before = v && v.ink.length,
+      fresh = turn !== now.k; // a new turn
     v = now;
     battleNews(S, v);
     if (ghost && ghost.kind === 'flick' && v.ink.length > before && !learned) {
@@ -84,23 +125,20 @@ function paperForm(m, z, first) {
     }
     if (v.ink.length !== before || (ghost && ghost.k !== v.k)) ghost = null;
     if (myTurn(v) && v.do === 'turn') {
-      if (turn !== v.k) {
+      if (fresh) {
         turn = v.k;
-        mode = 'fire';
+        mode = 'dash';
         said = '';
         if (navigator.vibrate) navigator.vibrate(30);
       }
-      if (v.mover !== null && mode === 'dash') chosen = v.mover;
-      if (mine().indexOf(chosen) < 0) chosen = mine()[0];
+      if (mine().indexOf(chosen) < 0) pick(mine()[0]);
+      if (fresh && !canMove(chosen) && mine().some(canMove)) pick(mine().filter(canMove)[0]);
       if (mode === 'fire' && v.shot) mode = 'dash';
-      if (mode === 'dash' && !v.left && !v.shot) mode = 'fire';
-      if (mode === 'dash' && !canMove(chosen))
-        mine().forEach(function (i) {
-          if (!canMove(chosen) && canMove(i)) chosen = i;
-        });
+      if (mode === 'dash' && !v.shot && !mine().some(canMove)) mode = 'fire';
     } else if (finger && finger.kind === 'flick') finger = null;
     if (finger && finger.kind === 'place' && !(v.do === 'place' && myTurn(v))) finger = null;
     if (finger && finger.kind === 'line' && !v.draws && !v.doodles) finger = null;
+    if (mine().indexOf(chosen) < 0) pick(mine()[0]); // also when it isn't our turn, for without the map
     words();
     layout();
     paint();
@@ -108,11 +146,6 @@ function paperForm(m, z, first) {
   function choose(to) {
     mode = to;
     said = '';
-    if (to === 'dash' && v.mover !== null) chosen = v.mover;
-    if (to === 'dash' && !canMove(chosen))
-      mine().forEach(function (i) {
-        if (!canMove(chosen) && canMove(i)) chosen = i;
-      });
     words();
     paint();
   }
@@ -133,16 +166,20 @@ function paperForm(m, z, first) {
     else if (v.waits) text = T('Your army comes with the next round');
     else if (v.do === 'place')
       text = mineNow
-        ? v.todo > 1
-          ? T('Tap where a piece goes ({n} left)', { n: v.todo })
-          : T('Tap where your piece goes')
-        : T('{name} places a piece', { name: name });
-    else if (flicking && v.half && !said && !v.shot) text = T('Very first turn: fire, or only move');
+        ? v.base
+          ? T('Tap where your base goes')
+          : v.todo > 1
+            ? T('Tap where a piece goes ({n} left)', { n: v.todo })
+            : T('Tap where your piece goes')
+        : v.base
+          ? T('{name} sets up an army', { name: name })
+          : T('{name} places a piece', { name: name });
+    else if (flicking && v.half && !said && !v.shot) text = T('Very first turn: move or fire, not both');
     else if (flicking) text = said || (mode === 'fire' ? T('Flick to fire!') : T('Flick to move, dash by dash'));
     else if (v.doodles) text = T('You’re out! Doodle something in pencil');
     else text = v.said || (name ? T('{name}’s turn', { name: name }) : T('Get ready'));
     line.textContent = text;
-    line.className = 'paperline' + (sheetAsks(v) ? ' on' : '');
+    line.className = 'paperline' + (said && warned ? ' warn' : sheetAsks(v) ? ' on' : '');
     fitLine();
     var buttons = flicking ? [move, fire, done] : v.do === 'draw' && v.drawn ? [rub] : [];
     clear(row);
@@ -151,7 +188,6 @@ function paperForm(m, z, first) {
     });
     row.style.visibility = buttons.length ? '' : 'hidden'; // it keeps its place, so the sheet doesn't jump
     if (!flicking) return;
-    move.textContent = T('Move ({n})', { n: v.left });
     move.className = 'ghost' + (mode === 'dash' ? ' on' : '');
     fire.className = 'ghost' + (mode === 'fire' ? ' on' : '');
     move.disabled = !mine().some(canMove);
@@ -159,6 +195,8 @@ function paperForm(m, z, first) {
   }
 
   // ---- where everything is
+  // z.map: is the whole sheet here too while we play? If not, that's what the TV is for, and your piece gets all the room, also while
+  // others have their turn. To draw and to place something everybody needs all of it.
   function layout() {
     var wide = W / H > 1.75,
       close = myTurn(v) && v.do === 'turn',
@@ -170,12 +208,77 @@ function paperForm(m, z, first) {
     board.y = 0;
     if (!close || wide) board.y = close || wide ? (H - board.h) / 2 : 0;
     near = null;
+    if (!z.map && (v.do === 'turn' || v.do === 'look') && mine().length) {
+      board = null;
+      near = { x: 0, y: 0, w: W, h: H, k: Math.max(0.4, Math.min(0.55, W / 700)) };
+      return;
+    }
     if (!close) return;
     near = wide
       ? { x: board.w + 8, y: 0, w: W - board.w - 8, h: H }
       : { x: 0, y: board.h + 8, w: W, h: H - board.h - 8 };
     if (near.h < 60 || near.w < 100) near = null;
     else near.k = Math.max(0.36, Math.min(0.5, near.w / 760));
+  }
+  // The arrows' places, or nothing when there's only one piece. In the corners, where they hide the least of what's aimed at.
+  // Something that starts on one is still a flick: only a tap goes to the next piece.
+  function arrows() {
+    var r = 24;
+    if (!near || mine().length < 2) return [];
+    return [-1, 1].map(function (by) {
+      return {
+        by: by,
+        x: by < 0 ? near.x + r + 8 : near.x + near.w - r - 8,
+        y: near.y + near.h - r - 8,
+        r: r,
+      };
+    });
+  }
+  function paintArrows() {
+    x.save();
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    arrows().forEach(function (b) {
+      x.fillStyle = 'var(--raised)';
+      x.globalAlpha = 0.88;
+      x.beginPath();
+      x.arc(b.x, b.y, b.r, 0, 7);
+      x.fill();
+      x.globalAlpha = 1;
+      x.strokeStyle = 'var(--text)';
+      x.lineWidth = 5;
+      x.lineCap = x.lineJoin = 'round';
+      x.beginPath();
+      x.moveTo(b.x - b.by * 5, b.y - 10);
+      x.lineTo(b.x + b.by * 6, b.y);
+      x.lineTo(b.x - b.by * 5, b.y + 10);
+      x.stroke();
+    });
+    x.restore();
+  }
+  // A tap on the view from close by: an arrow, or one of our pieces. Returns whether it was either.
+  function tapped(X, Y) {
+    var best = 34, // px: a fingertip
+      found = null,
+      hit = arrows().filter(function (b) {
+        return Math.abs(X - b.x) < b.r + 10 && Math.abs(Y - b.y) < b.r + 10;
+      })[0];
+    if (hit) {
+      pickNext(hit.by);
+      return true;
+    }
+    if (!near || !view || !inside(near, X, Y)) return false;
+    mine().forEach(function (i) {
+      var dx = near.x + near.w / 2 + (S.men[i].x - view.x) * near.k - X,
+        dy = near.y + near.h / 2 + (S.men[i].y - view.y) * near.k - Y,
+        d = Math.sqrt(dx * dx + dy * dy);
+      if (d < best) {
+        best = d;
+        found = i;
+      }
+    });
+    if (found === null || found === chosen) return false;
+    pick(found);
+    return true;
   }
   function onSheet(X, Y) {
     return [
@@ -187,9 +290,9 @@ function paperForm(m, z, first) {
   // ---- fingers
   flicks(cv, {
     down: function (X, Y) {
-      var p = onSheet(X, Y),
+      var p = board ? onSheet(X, Y) : null,
         man,
-        best = 30 / board.k; // a fingertip
+        best = board && 30 / board.k; // a fingertip
       if (v.do === 'draw' ? v.draws : v.doodles && v.turn !== v.me) {
         finger = {
           kind: 'line',
@@ -203,7 +306,11 @@ function paperForm(m, z, first) {
         paint();
         return;
       }
-      if (!myTurn(v)) return false;
+      if (!myTurn(v)) {
+        if (!near) return false;
+        finger = { kind: 'look', x: X, y: Y, far: 0 }; // at our other pieces, while somebody else has their turn
+        return;
+      }
       net.send({ t: 'j', hi: 1 }); // we're awake: see patience() in games/battle.js
       if (v.do === 'place') {
         finger = { kind: 'place', p: p };
@@ -211,14 +318,14 @@ function paperForm(m, z, first) {
         return;
       }
       if (v.do !== 'turn') return false;
-      finger = { kind: 'flick', aim: null, tap: false };
+      finger = { kind: 'flick', aim: null, tap: false, x: X, y: Y, far: 0 };
       if (!near || !inside(near, X, Y))
         mine().forEach(function (i) {
           man = S.men[i];
           var d = Math.sqrt((man.x - p[0]) * (man.x - p[0]) + (man.y - p[1]) * (man.y - p[1]));
-          if (d < best && (mode === 'fire' || canMove(i))) {
+          if (d < best) {
             best = d;
-            chosen = i;
+            pick(i);
             finger.tap = true;
           }
         });
@@ -230,6 +337,7 @@ function paperForm(m, z, first) {
       if (!finger) return;
       if (finger.kind === 'place') finger.p = onSheet(X, Y);
       if (finger.kind === 'flick') finger.aim = aim || finger.aim;
+      if (finger.far != null) finger.far = Math.max(finger.far, Math.abs(X - finger.x), Math.abs(Y - finger.y));
       if (finger.kind === 'line') {
         var p = onSheet(X, Y),
           n = finger.p.length,
@@ -256,7 +364,8 @@ function paperForm(m, z, first) {
         act(v.do === 'draw' ? { line: f.p } : { pencil: f.p });
         wait({ kind: 'line', p: f.p });
       }
-      if (f.kind === 'flick') shootOrStep(flick, why, f.tap);
+      if (f.kind === 'look' && f.far < 14) tapped(f.x, f.y);
+      if (f.kind === 'flick') shootOrStep(flick, why, f.tap || (!flick && f.far < 14 && tapped(f.x, f.y)));
       words();
       paint();
     },
@@ -270,11 +379,18 @@ function paperForm(m, z, first) {
   }
   function shootOrStep(flick, why, tap) {
     var o;
+    warned = false;
     if (ghost && ghost.kind === 'flick') return; // the last one is still on its way
     if (!flick) {
       if (!tap)
         said =
           why === 'crooked' ? T('Straighter! One quick flick') : why === 'slow' ? T('Faster! Flick it like a pen') : T('Longer! Flick across the paper'); // prettier-ignore
+      return;
+    }
+    if (mode === 'dash' && v.left && is('b', chosen)) {
+      said = T('It’s boxed in! It can fire, but not move');
+      warned = true;
+      if (navigator.vibrate) navigator.vibrate([60, 50, 60]);
       return;
     }
     if (mode === 'dash' ? !canMove(chosen) : v.shot) return;
@@ -325,20 +441,31 @@ function paperForm(m, z, first) {
     was = now;
     x.setTransform(1, 0, 0, 1, 0, 0);
     x.clearRect(0, 0, cv.width, cv.height);
-    part(board, board.x, board.y, board.k, false);
+    if (board) part(board, board.x, board.y, board.k, false);
     if (!near) tips();
     if (near && S.men[chosen]) {
-      var man = S.men[chosen];
-      part(near, near.x + near.w / 2 - man.x * near.k, near.y + near.h / 2 - man.y * near.k, near.k, true);
-    }
+      follow(now);
+      part(near, near.x + near.w / 2 - view.x * near.k, near.y + near.h / 2 - view.y * near.k, near.k, true);
+      paintArrows();
+    } else view = glide = null;
     if (teaching()) teach(now);
     else lesson = 0;
-    if (S.B.todo.length || !loaded() || lesson) paint();
+    if (S.B.todo.length || !loaded() || lesson || glide) paint();
     else was = 0;
+  }
+  // Keeps our piece in the middle, also while it hops. After another was picked it takes a moment to get there: slow, fast, slow.
+  function follow(now) {
+    var man = S.men[chosen],
+      t = glide ? Math.min(1, (now - glide.at) / 350) : 1,
+      s = t * t * (3 - 2 * t);
+    view = glide ? { x: glide.x + (man.x - glide.x) * s, y: glide.y + (man.y - glide.y) * s } : { x: man.x, y: man.y };
+    if (t === 1) glide = null;
   }
   // Until somebody's first good flick, a finger on the paper shows how: down on your own piece, and off quickly towards an enemy.
   function teaching() {
-    return !learned && !finger && !ghost && myTurn(v) && v.do === 'turn' && !!S.men[chosen] && !S.B.todo.length;
+    return (
+      !learned && !finger && !ghost && !glide && myTurn(v) && v.do === 'turn' && !!S.men[chosen] && !S.B.todo.length
+    );
   }
   function teach(now) {
     var man = S.men[chosen],
@@ -427,7 +554,7 @@ function paperForm(m, z, first) {
   // The sheet inside a box, with its corner at (ox, oy)
   function part(b, ox, oy, k, close) {
     var man = S.men[chosen],
-      turning = near || (myTurn(v) && v.do === 'turn'),
+      turning = myTurn(v) && v.do === 'turn',
       aim;
     x.save();
     x.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -478,10 +605,22 @@ function paperForm(m, z, first) {
       1e9
     );
   }
+  // A base: about where everybody will stand. The server looks for free places.
   function spot(p) {
+    var i,
+      a,
+      far = v.base ? (z.base === 2 ? 68 : 88) : 0;
     x.save();
     x.globalAlpha = 0.6;
-    paintMan(x, S, { w: v.me, x: p[0], y: p[1], s: 0, grown: 1 }, { mine: true });
+    for (i = 0; i < (v.base ? z.base : 1); i++) {
+      a = v.base ? -1.57 + (i / z.base) * 6.283 : 0;
+      paintMan(
+        x,
+        S,
+        { w: v.me, x: p[0] + far * Math.cos(a), y: p[1] + far * Math.sin(a), s: 0, grown: 1 },
+        { mine: true }
+      );
+    }
     x.restore();
   }
   // Which way it goes, in pencil: straight, as the pen's own wobble is the server's

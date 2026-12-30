@@ -7,7 +7,7 @@ let made = 0;
 const LINE = n => [{ c: 1, p: [n, 1, n, 900] }];
 // A room with the game past its rules. set: options, such as { deal: 'pick' }
 function game(names, set = {}) {
-  const r = open('SCR' + 'BCDFGHJKLMNPQRSTVWXYZ'[made++]),
+  const r = open('SCR' + 'BCDFGHJKLMNPQRSTVWXYZ'[made++ % 21]),
     all = names.map(name => r.join(name));
   r.tvs = r.tv();
   all[0].say({ t: 'start', game: 'scribble' });
@@ -86,23 +86,82 @@ for (let i = 0; i < 8; i++) {
   const { show, starts: s, hand } = r.g();
   assert.deepEqual([...show].sort(), [ann, bob, cy].map(r.id).sort(), 'Dee made nothing, so there’s nothing to show');
 
-  // ---- hearts: one each, not for yourself, and not for an earlier one
+  // ---- all at once, and hearts: nothing, one or a super heart from each person for each drawing
   const people = [ann, bob, cy],
-    artist = people.find(c => r.id(c) === show[0]),
-    fans = people.filter(c => c !== artist);
-  assert.deepEqual(r.tvs.view.art.start.drawing, s[hand[show[0]]].d);
-  assert.equal(artist.view.title, 'This one is yours!');
-  for (const c of [artist, fans[0], fans[0], fans[1]]) c.act({ heart: 0 });
-  fans[0].act({ heart: 1 });
-  assert.deepEqual(r.g().work[show[0]].hearts, fans.map(r.id));
-  assert.equal(r.tvs.view.hearts.length, 2);
-  assert(fans[0].view.heart.on);
-  r.until('wall');
-  assert.equal(r.p(artist.view.me.name).score, POINTS.made + 2 * POINTS.heart);
-  assert.equal(r.tvs.view.deal.cards.length, 3);
-  assert(people.every(c => r.p(c.view.me.name).score >= POINTS.made));
+    [artist, fan, other] = show.map(id => people.find(c => r.id(c) === id)),
+    { k, list } = fan.view.pictures,
+    { deal } = r.tvs.view,
+    got = [r.tvs, ...people].map(c => c.got.filter(m => m.t === 'view').length);
+  assert.deepEqual(
+    deal.cards.map(c => c.start.drawing),
+    show.map(id => s[hand[id]].d)
+  );
+  assert.deepEqual(
+    list.map(x => x.off),
+    [false, true, false],
+    'not your own'
+  );
+  r.tvs.ws.bufferedAmount = 0;
+  const flying = () => {
+    r.frame(0.03);
+    return r.tvs.got
+      .filter(m => m.t === 'f')
+      .at(-1)
+      .f.hearts.map(h => [h[0], h[2]]);
+  };
+  for (const taps of [1, 2, 3, 4]) fan.act({ k, heart: 0, taps });
+  assert.deepEqual(flying(), [
+    [0, 1],
+    [0, 1],
+    [0, 2],
+    [0, 1],
+  ]);
+  fan.act({ k, heart: 0, taps: 1 }); // later: it stays what it was
+  other.act({ k, heart: 0, taps: 1 });
+  assert.equal(flying().length, 2);
+  artist.act({ k, heart: 0, taps: 1 });
+  for (const heart of [7, -1, 'constructor', null]) fan.act({ k, heart, taps: 3 });
+  fan.act({ k: k - 1, heart: 2, taps: 3 });
+  assert.deepEqual(r.g().hearts, { [show[0]]: { [show[1]]: 2, [show[2]]: 1 }, [show[1]]: {}, [show[2]]: {} });
+  assert.deepEqual(
+    [r.tvs, ...people].map(c => c.got.filter(m => m.t === 'view').length),
+    got,
+    'drawings were sent again for a heart'
+  );
+  // Everybody has given one, but there's time to look first, and nobody is cut short.
+  artist.act({ k, heart: 1, taps: 1 });
+  r.wait(9000);
+  assert.equal(r.g().phase, 'show');
+  other.act({ k, heart: 1, taps: 1 });
+  r.wait(4500);
+  assert.equal(r.g().phase, 'show', 'somebody was still at it');
+  r.wait(1000);
+  assert.equal(r.g().phase, 'thanks');
+  assert.deepEqual(r.tvs.view.deal, deal, 'the TV goes on as it was');
+  const score = c => r.p(c.view.me.name).score;
+  assert.deepEqual([artist, fan, other].map(score), [
+    POINTS.made + POINTS.super + POINTS.heart,
+    POINTS.made + 2 * POINTS.heart,
+    POINTS.made,
+  ]);
+  assert.equal(artist.view.title, '+450');
   r.wait(6000);
   assert.equal(r.state().screen, 'final');
+}
+
+// ---- somebody who only looks: then it takes its time, and ends
+{
+  const r = game(['Ann', 'Bob'], { rounds: '1' });
+  r.all.forEach(c => r.send(c));
+  r.until('make');
+  r.all.forEach(c => r.send(c));
+  r.wait();
+  r.all[0].act({ k: 1, heart: 0, taps: 1 });
+  r.all[0].act({ k: 1, heart: 1, taps: 1 });
+  r.wait(19000);
+  assert.equal(r.g().phase, 'show');
+  r.wait(3000);
+  assert.equal(r.g().phase, 'thanks');
 }
 
 // ---- taking turns: a circle that begins one further each round
@@ -198,8 +257,10 @@ for (let i = 0; i < 8; i++) {
   r.all.forEach(c => r.send(c, { drawing: wild }));
   r.until('make');
   r.all.forEach(c => r.send(c, { drawing: wild }));
-  r.until('wall', 1000);
-  const largest = Math.max(...r.tvs.got.map(m => JSON.stringify(m).length));
-  assert(largest < 400000, 'a TV got ' + largest);
+  r.until('show', 1000);
+  for (const c of [r.tvs, ...r.all]) {
+    const largest = Math.max(...c.got.map(m => JSON.stringify(m).length));
+    assert(largest < 250000, 'a screen got ' + largest);
+  }
 }
 console.log('PASS');

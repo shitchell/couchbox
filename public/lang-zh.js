@@ -244,7 +244,7 @@ WORDS.zh = {
 
   // ---- play-draw.js, and the pad's button in play-forms.js
   'Drawing {n}': '第 {n} 幅画',
-  'Give it a heart': '送一颗爱心',
+  Yours: '你的',
   Turn: '转一转',
 
   // ---- tv-arena.js, tv-blast.js
@@ -274,7 +274,6 @@ WORDS.zh = {
   Move: '移动',
   Fire: '开火',
   Done: '完成',
-  'Move ({n})': '移动（{n}）',
   'Draw {n} shapes with your finger': '用手指画 {n} 个图形',
   'Draw a shape with your finger': '用手指画一个图形',
   'Nice! Waiting for the others…': '不错！等等其他人…',
@@ -297,5 +296,8 @@ WORDS.zh = {
   'Stay away from the coffee!': '离咖啡远点！',
   'Draw your battlefield! Everybody at once': '大家一起来画战场！',
   'POOF!': '噗！',
-  'Very first turn: fire, or only move': '第一个回合：只能开火或移动',
+  'Very first turn: move or fire, not both': '第一个回合：移动或开火，只选一样',
+  'It’s boxed in! It can fire, but not move': '被框住了！能开火，不能移动',
+  'Tap where your base goes': '点一下放你的基地',
+  '{name} sets up an army': '{name}正在布阵',
 };

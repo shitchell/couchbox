@@ -8,6 +8,8 @@ browserTest(
     const zoe = bot('Zoe');
     await sleep(400);
     await choose(phone, 'Paper Army');
+    await phone.tap('text=Place each piece');
+    await phone.tap('text=1 shape each');
     await phone.tap('text=Let’s go!');
     await phone.tap('text=Skip ahead');
     await phone.waitForSelector('.paper', { timeout: 9000 });
@@ -69,6 +71,8 @@ browserTest(
       else if (g().phase === 'turn' && g().t.half) phone.evaluate(m => net.send(m), done).catch(() => {});
       return g().phase === 'turn' && g().t.id === id && !g().t.half;
     }, 'our turn'); // prettier-ignore
+    await phone.waitForSelector('text=Flick to move, dash by dash');
+    await phone.tap('.guns >> text=Fire');
     await phone.waitForSelector('text=Flick to fire!');
     await phone.waitForFunction(() => sheetForm.teaching(), null, { timeout: 5000 }); // a finger shows how
     await shot(phone, 'battle-lesson');
@@ -77,18 +81,53 @@ browserTest(
     const small = Math.min(box.width / W, (box.height * 0.52) / H),
       at = m => [box.x + (box.width - W * small) / 2 + m.x * small, box.y + m.y * small],
       [x, y] = [box.x + box.width / 2, box.y + box.height * 0.76],
-      flick = async (dx, dy, rest = 0, n = 3) => {
-        await touch('touchStart', [x, y]);
-        for (let i = 1; i <= n; i++) {
-          await touch('touchMove', [x + (dx * i) / n, y + (dy * i) / n]);
-          await sleep(8);
-        }
-        await sleep(rest);
-        await touch('touchEnd');
+      flick = async (dx, dy, rest = 0, n = 5) => {
+        // When it happened, as the page may be too busy to look at once.
+        const t = Date.now();
+        await touch.at(t, 'touchStart', [x, y]);
+        for (let i = 1; i <= n; i++) await touch.at(t + i * 16, 'touchMove', [x + (dx * i) / n, y + (dy * i) / n]);
+        await touch.at(t + n * 16 + 10 + rest, 'touchEnd');
       },
       last = kind => g().ink.findLast(t => t[0] === kind);
-    await touch('touchStart', at(men()[2]));
-    await touch('touchEnd');
+    // Three ways to another piece, and the view glides there. Ours are above each other, so the arrows go by their number.
+    const which = () => phone.evaluate(() => sheetForm.chosen()),
+      tap = async (...p) => {
+        await touch('touchStart', p);
+        await touch('touchEnd');
+      },
+      arrow = i => phone.evaluate(i => [sheetForm.arrows()[i].x, sheetForm.arrows()[i].y], i),
+      arrived = () => phone.waitForFunction(() => sheetForm.view() && !sheetForm.view().gliding, null, { timeout: 3000 }),
+      own = g().men.flatMap((m, i) => (g().who[m.w] === id ? [i] : [])).sort((a, b) => g().men[a].x - g().men[b].x || a - b); // prettier-ignore
+    assert.equal(
+      await which(),
+      g().men.findIndex(m => g().who[m.w] === id)
+    );
+    const start = own.indexOf(await which()),
+      [rx, ry] = await arrow(1);
+    await phone.evaluate(() => {
+      window.seen = [];
+      const look = () => {
+        const v = sheetForm.view();
+        if (v) window.seen.push([v.x, v.y]);
+        if (window.seen.length < 400) requestAnimationFrame(look);
+      };
+      look();
+    });
+    await tap(box.x + rx, box.y + ry);
+    assert.equal(await which(), own[(start + 1) % 3], 'the right arrow');
+    await arrived();
+    const seen = await phone.evaluate(() => window.seen),
+      places = new Set(seen.map(String));
+    assert(places.size > 3, 'the view jumped: ' + [...places]);
+    const [lx, ly] = await arrow(0);
+    await tap(box.x + lx, box.y + ly);
+    await arrived();
+    assert.equal(await which(), own[start], 'the left arrow');
+    await tap(...at(men()[1]));
+    await arrived();
+    await tap(...at(men()[2]));
+    await arrived();
+    assert.equal(g().ink.filter(t => t[0] === 's').length, 0, 'a tap fired');
     await touch('touchStart', [x, y]);
     await touch('touchEnd');
     await phone.waitForSelector('text=Longer! Flick across the paper');
@@ -106,7 +145,7 @@ browserTest(
     await sleep(700);
     await shot(phone, 'battle-phone');
     if (g().phase === 'turn') {
-      await phone.waitForSelector('.guns >> text=Move (5)');
+      assert(await phone.isDisabled('.guns >> text=Fire'), 'fired, but not grey');
       for (let i = 0; i < 4 && !last('d'); i++) {
         await flick(90, 90); // each move waits for the page, so on a busy machine our finger can be too slow
         await sleep(600);
@@ -114,7 +153,7 @@ browserTest(
       assert(last('d'), 'no dash: ' + (await phone.textContent('.paperline')));
       const d = last('d');
       assert(Math.abs(Math.atan2(d[6] - d[4], d[5] - d[3]) - Math.PI / 4) < 0.35);
-      await phone.waitForSelector('.guns >> text=Move (4)');
+      assert.equal(await phone.textContent('.guns .on'), 'Move', 'and no number');
       await phone.tap('.guns >> text=Done');
       await until(() => g().phase !== 'turn' || g().t.id !== id, 'the next turn');
     }

@@ -1,14 +1,14 @@
-// Drawings made from somebody's start (games/scribble.js) on the TV: as cards on a table, and one at a time, played back.
+// Drawings made from somebody's start (games/scribble.js) on the TV: as cards on a table, which can draw themselves.
 var cardsUp = null; // {key, table, step, away: {card number: true}} while there are cards on the TV
 
-// v.deal: {key, step, cards: [{drawing, turn, start, who, hearts, to, spare}]}. With the same key it's the same cards, going on from
+// v.deal: {key, step, cards: [{drawing, turn, start, who, to, spare}], plays: they draw themselves}. With the same key it's the same cards, going on from
 // where they are. step: 0 with whose they are, 1 without, going to people one by one, 2 shuffled and dealt.
 function showCards(v, m) {
   var d = v.deal,
     now = cardsUp && cardsUp.key === d.key ? cardsUp : null,
     fresh = !now,
     spare = {};
-  put(m, el('div', 'title long', v.title));
+  if (v.title) put(m, el('div', 'title long', v.title));
   m.className = 'carding';
   if (fresh) {
     noCards();
@@ -20,9 +20,11 @@ function showCards(v, m) {
       m.lastChild,
       d.cards.map(function (c) {
         var cv = el('canvas');
-        cv.width = cv.height = 400;
-        return { pic: paintArt(cv, c), who: c.who, hearts: c.hearts };
-      })
+        cv.width = cv.height = d.cards.length > 4 ? 400 : 640;
+        if (d.plays) return { pic: cv, who: c.who, live: playArt(cv, c, d.cards.length > 6 ? 17 : 12) };
+        return { pic: paintArt(cv, c), who: c.who };
+      }),
+      d.plays ? 600 : 0
     );
   else now.table.space = m.lastChild;
   if (d.step && !now.step) now.table.names(false);
@@ -41,78 +43,137 @@ function noCards() {
   cardsUp = null;
 }
 
-// v.art: {drawing, turn, secs, start: {drawing}, who}. First the start, the way it was drawn; then the page turns like the artist
-// turned it; then the rest is drawn, in secs.
-function showArt(v, m) {
-  var a = v.art,
-    cv = el('canvas'),
+// Draws a list of strokes bit by bit. The function it returns draws n more points, and only those, so many drawings can grow at the
+// same time on an old TV. It returns false when there are no more.
+function pen(x, k, list, width) {
+  var i = 0,
+    j = 0;
+  return function (n) {
+    var p;
+    x.lineWidth = width * k;
+    x.lineCap = x.lineJoin = 'round';
+    while (n > 0 && i < list.length) {
+      p = list[i].p;
+      x.strokeStyle = INK[list[i].c] || INK[0];
+      x.beginPath();
+      x.moveTo(p[j] * k, p[j + 1] * k);
+      x.lineTo(p[j] * k + 0.1, p[j + 1] * k);
+      for (n--; n > 0 && j + 2 < p.length; n--) {
+        j += 2;
+        x.lineTo(p[j] * k, p[j + 1] * k);
+      }
+      x.stroke();
+      if (j + 2 >= p.length) {
+        i++;
+        j = 0;
+      }
+    }
+    return i < list.length;
+  };
+}
+// a: {drawing, turn, start: {drawing}}. First the start, the way it was drawn; then the page turns like the artist turned it; then the
+// rest is drawn. All of them take the same time: DRAWS in games/scribble.js. width: of the pen, more when it's small on the TV.
+// Returns what cardTable wants: a function that paints the picture as it is after so many ms, and returns whether there's more to come.
+function playArt(cv, a, width) {
+  var LOOK = 1200, // ms for the start by itself
+    TURN = 700,
+    DRAW = 4400,
     x = cv.getContext('2d'),
-    side = el('div', 'half'),
-    start = a.start.drawing,
-    after = turned(start, a.turn),
+    size = cv.width,
+    k = size / 1000,
     turns = a.turn === 3 ? -1 : a.turn || 0, // the short way
     all = a.drawing.reduce(function (n, s) {
       return n + s.p.length / 2;
     }, 0),
-    LOOK = 1100, // ms for the start by itself
-    TURN = 550, // ...and a quarter turn
-    from = LOOK + Math.abs(turns) * TURN + 200,
-    began = Date.now();
-  cv.width = cv.height = 800;
-  m.className = 'side';
-  put(
-    side,
-    put(el('div', 'artist'), face(a.who)),
-    el('div', 'title long', v.title),
-    v.note ? el('div', 'note', v.note) : null,
-    put(el('div', 'hearts'), heart(false))
-  );
-  put(m, put(el('div', 'half'), cv), side);
-  fitPicture(m);
-  function frame() {
-    var t = Date.now() - began,
-      k;
-    if (t < from) {
-      k = Math.max(0, Math.min(1, (t - LOOK) / (Math.abs(turns) * TURN || 1)));
-      x.setTransform(1, 0, 0, 1, 0, 0);
-      x.fillStyle = '#fff';
-      x.fillRect(0, 0, 800, 800);
-      x.translate(400, 400);
-      x.rotate((EASE.both(k) * turns * Math.PI) / 2);
-      x.translate(-400, -400);
-      startGlow(x, 0.8, start);
-      startLines(x, 0.8, start);
-      x.setTransform(1, 0, 0, 1, 0, 0);
-    } else {
-      k = (t - from) / (a.secs * 1000);
-      strokes(cv, a.drawing, k < 1 ? all * k : null, after);
-      if (k >= 1) clearInterval(replay);
+    draw = pen(x, k, a.drawing, width),
+    glow = layer(startGlow),
+    lines = layer(startLines),
+    done = 0, // points
+    began = false;
+  function layer(paint) {
+    var c = el('canvas');
+    c.width = c.height = size;
+    paint(c.getContext('2d'), k, a.start.drawing);
+    return c;
+  }
+  function start(quarters, both) {
+    x.save();
+    x.translate(size / 2, size / 2);
+    x.rotate((quarters * Math.PI) / 2);
+    if (both) x.drawImage(glow, -size / 2, -size / 2);
+    x.drawImage(lines, -size / 2, -size / 2);
+    x.restore();
+  }
+  function page(quarters) {
+    x.fillStyle = '#fff';
+    x.fillRect(0, 0, size, size);
+    start(quarters, true);
+  }
+  return function (ms) {
+    var part = (ms - LOOK - TURN) / DRAW,
+      more;
+    if (part < 0) {
+      page(turns * EASE.both(Math.max(0, Math.min(1, (ms - LOOK) / TURN))));
+      return true;
     }
-  }
-  replay = setInterval(frame, 40);
-  frame();
+    if (!began) page(turns);
+    began = true;
+    more = Math.ceil(all * Math.min(1, part)) - done;
+    done += Math.max(0, more);
+    if (part < 1) {
+      if (more > 0) draw(more);
+      start(turns); // it stays on top
+      return true;
+    }
+    // Once more in one go: painted over and over, the start's edges got rough.
+    page(turns);
+    pen(x, k, a.drawing, width)(all + a.drawing.length);
+    start(turns);
+    return false;
+  };
 }
-// Who gave the drawing on the TV a heart. They come in one by one, so without a redraw.
-function giveHearts(list) {
-  var box = document.querySelector('#main .hearts'),
-    i,
+
+// Hearts from phones, as they come in: [[card number, color of who sent it, 1 or 2 for a super heart]]
+function flyHearts(list) {
+  if (!cardsUp) return;
+  list.forEach(function (h) {
+    var at = cardsUp.table.at(h[0]),
+      wide,
+      i;
+    if (!at) return;
+    wide = Math.max(13, at.size * 0.7);
+    if (h[2] === 2) {
+      flyHeart(at, h[1], 7, 0, -at.size * 0.3); // a huge one, and a burst around it
+      for (i = 0; i < 18; i++)
+        flyHeart(
+          at,
+          i % 4 ? h[1] : 'var(--accent)',
+          1.6 + Math.random() * 1.8,
+          Math.cos(i * 0.35) * wide * (0.6 + Math.random()),
+          Math.sin(i * 0.35) * wide * (0.6 + Math.random()) - 5
+        );
+      sound('cheer');
+    } else {
+      flyHeart(at, h[1], 3.6, (Math.random() - 0.5) * at.size * 0.6, -12 - Math.random() * 6);
+      sound('pop', 0.9 + Math.random() * 0.6);
+    }
+  });
+}
+// All of it in vw: from the middle of a card, this large, and where to.
+function flyHeart(at, color, size, dx, dy) {
+  var fx = $('fx'),
     e;
-  if (!box) return;
-  for (i = box.children.length - 1; i < list.length; i++) {
-    box.firstChild.className = 'heart full';
-    e = put(el('span', 'fan'), face(list[i]));
-    put(box, e);
-    e = el('div', 'floating');
-    put(e, heart(true));
-    e.style.left = 55 + Math.random() * 35 + 'vw';
-    put($('fx'), e);
-    setTimeout(
-      function (e) {
-        $('fx').removeChild(e);
-      }.bind(null, e),
-      2000
-    );
-    tone(660 + 70 * i, 0.12);
-    tone(990 + 70 * i, 0.2, 0.08);
-  }
+  if (fx.children.length > 90) return; // as many as an old TV can move
+  e = put(el('div', 'flyheart'), heart(true));
+  e.style.left = at.x + 'vw';
+  e.style.top = at.y + 'vw';
+  e.style.fontSize = size + 'vw';
+  e.querySelector('path').style.fill = color;
+  put(fx, e);
+  void e.offsetWidth;
+  e.style.transform = 'translate(' + dx + 'vw,' + dy + 'vw) scale(1)';
+  e.style.opacity = 0;
+  setTimeout(function () {
+    fx.removeChild(e);
+  }, 1500);
 }

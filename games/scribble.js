@@ -9,8 +9,11 @@ const START = 15, // seconds for a start
   ALONE = { cards: 4, rounds: 3 }, // with nobody to swap with, our own starts are the cards
   JOIN = 20, // whoever jumps in with less time left than this waits for the next round
   SMALL = 1200, // numbers in a start: all of them are on the TV at once. See drawing() in lib.js
-  WALL = 2500, // ...and in the copy of a finished drawing for the end of the round, for the same reason
-  POINTS = { made: 300, heart: 100 }; // mostly for taking part, so the hearts are a present and not a verdict
+  ALL = 24000, // ...and in all finished drawings together, as every screen gets them, though no more than MOST in one
+  MOST = 8000,
+  DRAWS = 6.5, // seconds the finished ones take to draw themselves on the TV: see public/tv-art.js
+  QUIET = 5, // seconds without a new heart before everybody counts as ready
+  POINTS = { made: 300, heart: 50, super: 100 }; // mostly for taking part, so the hearts are a present and not a verdict
 const OPTIONS = {
   rounds: {
     1: { label: say('1 round') },
@@ -36,7 +39,7 @@ const rules = picking => [
     ? say('Then you take turns picking one of the cards.')
     : say('Then the cards are shuffled, and everybody gets somebody else’s.'),
   say('Turn the page, draw on it, and make it into something else.'),
-  say('We look at every one of them. Tap the heart if you like it!'),
+  say('Tap the drawings you like to send a heart. Three quick taps: a super heart!'),
 ];
 exports.rules = rules(false);
 exports.rulesNow = c => rules(c.g.opt.deal === 'pick');
@@ -48,14 +51,14 @@ const rounds = c => {
   const { rounds: n } = c.g.opt;
   return n !== 'all' ? +n : c.here.length > 1 ? c.here.length : ALONE.rounds;
 };
-// Roughly, in whole minutes, if everybody uses all the time there is: drawing it, and then looking at each.
-const howLong = c => Math.round(rounds(c) * (+c.g.opt.minutes + 0.7 + c.here.length * 0.3));
+// Roughly, in whole minutes, if everybody uses all the time there is: drawing it, and then looking at all of them.
+const howLong = c => Math.round(rounds(c) * (+c.g.opt.minutes + 1 + c.here.length * 0.02));
 
 // ---- a round, step by step
 function begin(c) {
   const g = c.g;
   g.n++;
-  Object.assign(g, { starts: [], hand: {}, work: {}, sent: {}, show: [], gain: {} });
+  Object.assign(g, { starts: [], hand: {}, work: {}, sent: {}, show: [], gain: {}, taps: [] });
   if (c.here.length > 1) enter(c, 'start', START);
   else gallery(c);
 }
@@ -142,25 +145,37 @@ const make = c => {
 function looks(c) {
   const g = c.g;
   g.show = shuffle(Object.keys(g.work).filter(id => g.sent[id] || g.work[id].d.length));
+  if (!g.show.length) return onward(c);
+  g.hearts = {}; // artist -> {who: 1 for a heart, 2 for a super heart}
+  const most = Math.min(MOST, ALL / g.show.length);
   for (const id of g.show) {
-    g.work[id].small = drawing(g.work[id].d, WALL) || [];
-    g.work[id].hearts = [];
+    const w = g.work[id];
+    w.d = drawing(w.d, most) || [];
+    g.hearts[id] = {};
     award(c, g.gain, id, POINTS.made);
   }
-  look(c, 0);
+  const n = g.show.length;
+  enter(c, 'show', DRAWS + 12 + 1.2 * n);
+  g.ready = c.now + ((DRAWS + 5 + 0.5 * n) * 1000) / c.speed; // not over before that, however quick everybody is
 }
-function look(c, i) {
-  const g = c.g,
-    last = g.n >= g.total;
-  g.i = i;
-  if (i < g.show.length) {
-    const w = g.work[g.show[i]],
-      points = w.d.reduce((n, s) => n + s.p.length / 2, 0);
-    w.secs = Math.min(7, 2 + points / 250); // how long it plays
-    // Then time to laugh and to tell about it, a bit less when there are many.
-    breathe(c, 'show', 3 + w.secs + (g.show.length > 6 ? 8 : 11));
-  } else if (g.show.length && g.phase === 'show') breathe(c, 'wall', 9, last);
-  else if (last) c.finish();
+// Everybody has given at least one, and nobody is still at it. Whoever has nothing to tap is ready anyway.
+const looked = c => {
+  const { ready, show, hearts } = c.g,
+    done = ({ id }) => show.every(by => by === id) || show.some(by => id in hearts[by]);
+  return c.now >= ready && allDone(c, p => !c.isOn(p) || done(p));
+};
+// The points come now, as what somebody does never changes a score by itself.
+function thanks(c) {
+  const g = c.g;
+  for (const by of g.show)
+    for (const [from, kind] of Object.entries(g.hearts[by])) {
+      award(c, g.gain, by, kind === 2 ? POINTS.super : POINTS.heart);
+      note(c, 'like', from, by);
+    }
+  breathe(c, 'thanks', 6, g.n >= g.total);
+}
+function onward(c) {
+  if (c.g.n >= c.g.total) c.finish();
   else begin(c);
 }
 
@@ -185,12 +200,17 @@ exports.action = (c, p, a) => {
   }
   if (g.phase === 'pick' && !g.only && g.order[g.at] === id && a.k === g.at)
     if (valid(g.starts, a.take) && choices(g, id).includes(a.take)) take(c, a.take);
-  if (g.phase === 'show' && a.heart === g.i) {
-    const by = g.show[g.i],
-      { hearts } = g.work[by];
-    if (by === id || hearts.includes(id)) return;
-    hearts.push(id);
-    note(c, 'like', id, by);
+  if (g.phase === 'show' && a.k === g.n && valid(g.show, a.heart)) {
+    const by = g.show[a.heart],
+      kind = a.taps >= 3 ? 2 : 1; // the phone knows best how quick they were
+    if (by === id) return;
+    if (!((g.hearts[by][id] || 0) >= kind)) {
+      g.hearts[by][id] = kind;
+      const quiet = c.now + (QUIET * 1000) / c.speed;
+      g.ready = Math.max(g.ready, Math.min(quiet, g.deadline));
+    }
+    // Every tap flies up on the TV, and a super heart once in a row of quick ones.
+    if (g.taps.length < 30) g.taps.push([a.heart, p.color, a.taps === 3 ? 2 : 1]);
   }
 };
 // Nobody waits for somebody whose phone is gone: what it sent so far counts. Small children (the child lock) don't press Done: once everybody
@@ -223,17 +243,29 @@ exports.tick = c => {
     catchUp(c);
     if (!waitingFor(c) || pastGrace(c)) looks(c);
   } else if (g.phase === 'show') {
-    if (!late(c)) return;
-    const by = g.show[g.i];
-    award(c, g.gain, by, POINTS.heart * g.work[by].hearts.length); // now, as what somebody does never changes a score by itself
-    look(c, g.i + 1);
-  } else if (g.phase === 'wall' && late(c)) look(c, g.i);
+    if (late(c) || looked(c)) thanks(c);
+  } else if (g.phase === 'thanks' && late(c)) onward(c);
 };
 // While the cards are on the table there's none for a newcomer. While people draw they get one: see catchUp.
 exports.busy = c => ['gallery', 'pick', 'deal'].includes(c.g.phase);
+// Hearts go to the TV this way and not in tv(), or all drawings would go with each of them.
+exports.frame = c => {
+  const { taps } = c.g;
+  if (!taps || !taps.length) return null;
+  c.g.taps = [];
+  return { hearts: taps };
+};
+
 // ---- screens. Numbers of a drawing are always in a field called "drawing", which say.js leaves alone.
 const maker = (c, id) => (id ? who(c.byId(id)) : null);
 const startOf = (g, id) => ({ drawing: g.starts[g.hand[id]].d });
+const finished = c =>
+  c.g.show.map(id => ({
+    drawing: c.g.work[id].d,
+    turn: c.g.work[id].turn,
+    start: startOf(c.g, id),
+    who: maker(c, id),
+  }));
 const table = (c, step) => {
   const g = c.g,
     to = {};
@@ -291,32 +323,10 @@ exports.tv = c => {
         p => g.sent[p.id]
       ),
     };
-  if (g.phase === 'wall')
-    return {
-      kicker,
-      title: say('Look what you made!'),
-      deal: {
-        key: g.uid + g.n + 'w',
-        step: 0,
-        cards: g.show.map(id => ({
-          drawing: g.work[id].small,
-          turn: g.work[id].turn,
-          start: startOf(g, id),
-          who: maker(c, id),
-          hearts: g.work[id].hearts.length,
-        })),
-      },
-    };
-  const id = g.show[g.i],
-    w = g.work[id],
-    { by } = g.starts[g.hand[id]],
-    names = { name: c.byId(id).name, who: by && c.byId(by).name };
+  // The same for both, so nothing is sent or drawn again in between.
   return {
-    kicker,
-    title: say('{name} made this', names),
-    note: by && by !== id ? say('{who} drew the start', names) : null,
-    art: { drawing: w.d, turn: w.turn, secs: w.secs / c.speed, start: startOf(g, id), who: maker(c, id) },
-    hearts: w.hearts.map(x => maker(c, x)),
+    kicker: say.join('  ·  ', kicker, say('Look what you made!')),
+    deal: { key: g.uid + g.n + 'w', step: 0, plays: true, cards: finished(c) },
   };
 };
 exports.phone = (c, p) => {
@@ -360,13 +370,21 @@ exports.phone = (c, p) => {
       draw: { key: makeKey(g), start: startOf(g, id), turns: true, save: 5 },
     };
   }
-  if (g.phase === 'show') {
-    const by = g.show[g.i],
-      { hearts } = g.work[by];
-    if (by === id) return { title: say('This one is yours!'), note: '❤️ ' + hearts.length };
-    return { title: say('{name} made this', { name: c.byId(by).name }), heart: { k: g.i, on: hearts.includes(id) } };
+  // This must stay the same all through, or all drawings go again: a phone keeps by itself what it gave.
+  if (g.phase === 'show')
+    return {
+      title: say('Tap the ones you like!'),
+      note: say('Three quick taps: a super heart!'),
+      pictures: { k: g.n, hearts: true, list: finished(c).map((x, i) => ({ ...x, i, off: g.show[i] === id })) },
+    };
+  if (g.phase === 'thanks' && g.gain[id]) {
+    const kinds = Object.values(g.hearts[id] || {}),
+      many = kind => kinds.filter(k => k === kind).length;
+    return {
+      title: '+' + g.gain[id],
+      note: [many(1) && '❤️ ' + many(1), many(2) && '💖 ' + many(2)].filter(Boolean).join('   '),
+    };
   }
-  if (g.phase === 'wall') return g.gain[id] ? { title: '+' + g.gain[id], note: say('Look at the TV!') } : look;
   return look;
 };
 exports._ = { POINTS, OPTIONS };

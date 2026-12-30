@@ -514,39 +514,80 @@ canvas {
   display: block;
   stroke: currentColor;
 }
+/* As many next to each other as fit(ted) in picturesForm, which also makes them as large as it can */
 .pictures {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   margin: 0 calc(-1 * var(--phone-space-2));
 }
 .pictures button {
-  width: calc(50% - 2 * var(--phone-space-2));
+  position: relative;
+  flex: none;
   margin: var(--phone-space-2);
   padding: 0;
   background: none;
 }
-.pictures.many button {
-  width: calc(100% / 3 - 2 * var(--phone-space-2));
+.pictures button:active {
+  opacity: 1;
+  transform: scale(0.95);
 }
 .pictures canvas {
   margin: 0;
 }
-.bigheart {
-  background: var(--raised);
-  padding: var(--phone-space-6);
+.pictures .face {
+  position: absolute;
+  left: var(--phone-space-2);
+  bottom: var(--phone-space-2);
+  width: 26px;
+  height: 26px;
 }
-.bigheart .heart {
-  display: block;
-  width: 60%;
-  max-width: 220px;
-  height: auto;
-  margin: 0 auto;
-}
-.bigheart:disabled {
+/* Your own: no hearts for that one */
+.pictures .mine {
   opacity: 1;
+  outline: var(--phone-line) dashed var(--accent);
 }
-.bigheart.on .heart {
+.pictures .mine canvas {
+  opacity: 0.6;
+}
+.pictures small {
+  position: absolute;
+  right: var(--phone-space-2);
+  bottom: var(--phone-space-2);
+  margin: 0;
+  padding: var(--phone-space-1) var(--phone-space-3);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--page);
+  font-size: var(--phone-text-1);
+  font-weight: bold;
+}
+.given,
+.pophearts {
+  position: absolute;
+  line-height: 0;
+  pointer-events: none;
+}
+.given {
+  right: var(--phone-space-1);
+  top: var(--phone-space-1);
+  font-size: 30px; /* no letters in it */
+}
+.given path {
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+.given.super {
+  font-size: 52px; /* no letters in it */
   animation: pop 0.45s ease-out;
+}
+.pophearts {
+  left: calc(50% - 15px);
+  top: calc(50% - 15px);
+  font-size: 30px; /* no letters in it */
+  transition:
+    transform 0.7s ease-out,
+    opacity 0.7s ease-in;
 }
 /* Looks like the link above it, and is as easy to hit as any button. On the join page it's the end of the page. */
 .quiet {
@@ -860,6 +901,12 @@ html.tvtop .pens button {
   padding-top: var(--phone-space-3);
   padding-bottom: var(--phone-space-3);
 }
+/* Something that can't be done */
+.paperline.warn {
+  background: var(--danger);
+  color: var(--text);
+  border-radius: var(--phone-radius);
+}
 .paperline.on {
   color: var(--accent);
 }
@@ -1119,7 +1166,7 @@ html.tvtop:not(.typing) #modal {
 }
 @media (prefers-reduced-motion: reduce) {
   .fav.pop .heart,
-  .bigheart.on .heart {
+  .given.super {
     animation: none;
   }
 }
