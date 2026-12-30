@@ -44,7 +44,8 @@ function read(file) {
   if (typeof about !== 'string') throw Error('"about" should be a text');
   if (typeof on !== 'boolean' && !isText(on)) throw Error('"on" should be true, false or a condition');
   if (!Array.isArray(games) || !games.every(isText)) throw Error('"games" should be a list of games in games/');
-  if (!(share >= 0 && share <= 0.5)) throw Error('"share" should be a number from 0 to 0.5');
+  if (typeof share !== 'number' || !(share >= 0 && share <= 0.5))
+    throw Error('"share" should be a number from 0 to 0.5');
   if (version !== undefined) versionOf(version);
   if (!isObject(needs)) throw Error('"needs" should be like { "arcade": ">=1.2" }');
   for (const [id, wanted] of Object.entries(needs)) {
@@ -59,7 +60,7 @@ exports.questions = (packs = list()) =>
     try {
       return fs
         .readdirSync(path.join(dir, 'questions'))
-        .filter(f => f.endsWith('.txt'))
+        .filter(f => /^[^.].*\.txt$/.test(f))
         .sort()
         .map(f => ({ pack, pool: path.basename(f, '.txt'), file: path.join(dir, 'questions', f) }));
     } catch {
@@ -143,7 +144,52 @@ function files() {
     }
   return out;
 }
-const { load, leaveOut } = open({ files, kept: 'packs-left-out.json' });
+// What the games of a pack are made of besides their own file: scripts next to games/, such as lib/waves.js, and all of the packs it needs. When
+// something there changes, the games are loaded again, and those files too.
+const others = new Map(); // folder -> what its scripts were like the last time
+function scriptsIn(dir, all = []) {
+  let list = [];
+  try {
+    list = fs.readdirSync(dir, { withFileTypes: true });
+  } catch {
+    // it has just gone
+  }
+  for (const f of list.sort((a, b) => (a.name < b.name ? -1 : 1))) {
+    const at = path.join(dir, f.name);
+    if (f.isDirectory() && !['node_modules', 'public', 'questions'].includes(f.name) && f.name[0] !== '.')
+      scriptsIn(at, all);
+    else if (/\.(js|json)$/.test(f.name) && f.name !== 'pack.json') all.push(at);
+  }
+  return all;
+}
+const scriptsOf = dir => {
+  const now = scriptsIn(dir).map(stampOf).join('\n');
+  if (others.has(dir) && others.get(dir) !== now) {
+    const real = fs.existsSync(dir) ? fs.realpathSync(dir) + path.sep : null;
+    for (const file of Object.keys(require.cache)) if (real && file.startsWith(real)) delete require.cache[file];
+  }
+  others.set(dir, now);
+  return now;
+};
+function neededBy(pack, all = new Set()) {
+  for (const id of Object.keys(there[pack].needs))
+    if (there[id] && !all.has(id)) {
+      all.add(id);
+      neededBy(id, all);
+    }
+  return all;
+}
+let made = {}; // pack -> what its games are made of
+const lookInside = () => {
+  const of = {};
+  for (const [id, { dir }] of Object.entries(there)) {
+    // Without games of its own, or somebody who needs it, that's of no use
+    if (gamesIn(path.join(dir, 'games')).length || Object.values(there).some(p => p.needs[id])) of[id] = scriptsOf(dir);
+  }
+  made = {};
+  for (const id of Object.keys(of)) made[id] = [id, ...neededBy(id)].map(x => of[x]).join('\n');
+};
+const { load, leaveOut } = open({ files, kept: 'packs-left-out.json', also: id => made[owners[id]] });
 let missed = {}; // id -> what the log said about it
 const look = () => {
   there = list();
@@ -163,6 +209,7 @@ let before = '';
 exports.load = (kit, ours = listed) => {
   listed = ours;
   look();
+  lookInside();
   const { games, changed } = load(kit),
     packs = { __proto__: null };
   // Without its pack a game would be in the core.

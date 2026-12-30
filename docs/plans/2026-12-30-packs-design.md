@@ -356,4 +356,4 @@ Even then it was one game that broke, never the server: the loader sees to that.
 | A small part of npm's ranges, 30 lines of our own | A library for this is bigger than all of it. What isn't in there (`~`, `\|\|`, `x`) is refused with a sentence, not misread |
 | No loading in order, no fetching of what's missing | Nothing needs an order yet, and a pack with a game is a program: it shouldn't come by itself |
 | `package.json` says 0.2.0 now | It has said 0.1.0 since the first day, and packs need a number that means something. A test fails when what packs get changes without a new one |
-| Code of another pack is used with `require` | A way of our own would need an order of loading. With `needs` it's safe. A change in such a file takes a restart |
+| Code of another pack is used with `require` | A way of our own would need an order of loading. With `needs` it's safe, and a change in such a file loads the game again |

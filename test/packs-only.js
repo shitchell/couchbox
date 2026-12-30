@@ -38,6 +38,12 @@ const packsOf = (c, name, times) => {
   };
   assert.equal(using({ packs: { usa: { default: false } } }).packs.usa, false);
   assert.equal(using({ packs: { usa: { default: 'lots' } } }).packs.usa, 'lots');
+  // What can never be is said, and what can isn't
+  options._.use({
+    rules: ['true', "'lots'", "'on'"].map(v => ({ when: 'packs.usa == ' + v, set: { 'room.horns': false } })),
+  });
+  assert.deepEqual(parts.optionsCheck.problems(parts.games).map(t => /packs\.usa is never .*/.exec(t)[0]), ['packs.usa is never "on"']); // prettier-ignore
+  options._.use({});
   const rules = [
     { when: "packs.usa == 'only'", set: { 'room.horns': false } },
     { when: 'packs.usa', set: { 'packs.farm': true } },
@@ -121,6 +127,8 @@ for (const name of Object.keys(POOLS)) {
     /\nStill new here: Brain Freeze 4\d, Mind Reader \d+, Fib Factory 10, .*\. After that the usual ones$/
   );
   assert.match(sub('christmas'), /\nNot now, as USA is on “Only”$/);
+  set('packs.christmas', 'off');
+  assert.equal(r.state().chosen.packs.christmas, false, 'so it stays off if the pack has no questions any more');
   set('packs.christmas', 'only');
   assert.match(sub('christmas'), /\nStill new here/);
   // A game of it: nothing else comes, and the host reads that there's less left

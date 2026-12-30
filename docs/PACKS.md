@@ -18,7 +18,7 @@ A pack is a folder with questions, games or both. Whoever hosts a room switches 
    What the seagull thinks of your sandwich
      tl: Ang tingin ng seagull sa sandwich mo
    ```
-4. Look whether it's fine: `npm run packs -- beach`. It ends with `READY.`, or says which line of which file is wrong.
+4. Look whether it's fine: `npm run packs -- beach`. It ends with `READY.`, or with `NOT READY:` and which line of which file is wrong.
 
 A server that's running has it a second later, in **Settings**, **Packs** on the host's phone. No restart.
 
@@ -83,7 +83,7 @@ Games are JavaScript, a file each, in the folder `games` of the pack: `packs/bea
 
 [NEW-GAME.md](NEW-GAME.md) says how to write one, with examples to copy. What it says about drafts holds here too: the file is `module.exports = kit => ({ ... })`, and it's loaded again when you save it. The only difference is that points count.
 
-`npm run packs -- beach` says whether it loads. Then try it with `npm test -- crab`, and with bots.
+`npm run packs -- beach` says whether it loads. Then play it: `npm start`, open the address it says on a computer as the TV and on a phone, and add a bot or two under **Settings** there. `npm test -- crab` runs what we test every game with.
 
 **A game is a program,** and can do whatever the server can. So take packs with games only from people you'd let use that computer. A pack with only questions can't do harm.
 
@@ -110,7 +110,15 @@ It's enough that the other pack is there: the host may switch it off, and yours 
 
 ## Packs from somewhere else
 
-They needn't be in `packs/`. Start the server with `PACKS=/home/me/my-packs`, a folder with packs in it, or several with `:` between them. To look at one that isn't installed: `npm run packs -- /home/me/my-packs/beach`.
+They needn't be in `packs/`. `PACKS` is a folder with packs in it, or several with `:` between them:
+
+```sh
+PACKS=/home/me/my-packs npm start               # the server, with those too
+PACKS=/home/me/my-packs npm test -- crab        # a game of one of them
+npm run packs -- /home/me/my-packs/beach        # looks at one that isn't installed
+```
+
+The last one also finds what it needs among the packs next to it.
 
 If two packs have the same folder name, or two games the same id, the first one counts and the log says so.
 

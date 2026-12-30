@@ -276,7 +276,7 @@ exports.choose = (c, scope, key, v) => {
   }
   const { S } = c;
   if (scope === 'room') S.settings = { ...S.settings, [key]: to };
-  else S.chosen = { ...S.chosen, [scope]: { ...chosen(S, scope), [key]: pack(def, to) } };
+  else S.chosen = { ...S.chosen, [scope]: { ...chosen(S, scope), [key]: pack(def, bare(def, to)) } };
 };
 // Forgets what was chosen in a section of Settings, or for one option of it, so that it's as usual again.
 exports.forget = (c, { section, id }) => {

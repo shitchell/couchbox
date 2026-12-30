@@ -151,6 +151,19 @@ run(async cleanup => {
   write('pond/pack.json', { name: 'Pond', version: '1.4' });
   await until(() => names().includes('Duck Race') && form('beach').on, 'all to be fine');
   assert.equal(logged('Beach has all it needs now'), 1);
+  // A script its game uses changes, in the other pack
+  write('pond/lib/ducks.js', 'module.exports = "Duck Parade";');
+  await until(() => names().includes('Duck Parade'), 'the other pack’s new script');
+  // Another comes in pieces: first what says it's there, and what the game uses a while later
+  write('late/pack.json', { name: 'Late', needs: { base: '1' } });
+  write(
+    'late/games/newt.js',
+    `const name = require('../../base/lib/newts');\n` + GAME('Newt').replace("name: 'Newt'", 'name')
+  );
+  write('base/pack.json', { name: 'Base', version: '1' });
+  await until(() => logged('newt doesn’t load'), 'it to fail');
+  write('base/lib/newts.js', 'module.exports = "Newt Hunt";');
+  await until(() => names().includes('Newt Hunt'), 'the rest of it');
   assert.equal(logged('Later is set aside'), 1, 'every second');
   assert(!/client code changed/.test(server.log().slice(log.length)), 'pages loaded again');
 
@@ -174,6 +187,21 @@ run(async cleanup => {
   const bad = check('beach');
   assert(!bad.ok && /- duck doesn’t load/.test(bad.out) && /trivia\.txt, line 1 is left out: it has 3 parts/.test(bad.out), bad.out); // prettier-ignore
   assert(!check('nope').ok);
+  // What's left out for other reasons is named too, and none of it stops anybody
+  write('bad/pack.json', { name: 'Bad' });
+  write(
+    'bad/questions/comeback.txt',
+    'Hello there [XXX]\nA terrible slogan for a dentist\nToo | many\n  tl: a | b\nThe worst thing to say to a snail\n'
+  );
+  write('bad/questions/.txt', 'x');
+  const { out } = check('bad');
+  assert.match(out, /comeback: 1 question,/);
+  assert.match(out, /Not a label: \[XXX\], so this is left out: Hello there/);
+  assert.match(out, /left out as we have it: A terrible slogan/);
+  assert.match(out, /line 3 is left out/);
+  assert(!/line 4/.test(out), 'its translation isn’t the problem');
+  write('bad/pack.json', { name: 'Bad', share: '0.2' });
+  assert.match(check('bad').out, /"share" should be a number/);
 });
 function KIT() {
   return [
