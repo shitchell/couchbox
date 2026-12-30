@@ -177,3 +177,11 @@ function flyHeart(at, color, size, dx, dy) {
     fx.removeChild(e);
   }, 1500);
 }
+SCREENS.deal = {
+  show: showCards,
+  gone: noCards,
+  frame: function (f) {
+    if (f.hearts) flyHearts(f.hearts);
+  },
+  wide: true,
+};

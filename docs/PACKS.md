@@ -114,12 +114,24 @@ PAINTERS.crab = {
 ```
 
 - `tv*.js` is loaded by the TV, `play*.js` by phones (`CONTROLS.dig = { form: ... }`), any other `.js` by both. That happens when a game of the pack begins, while the rules are up.
-- They can use everything that our own scripts in `public/` have, such as `el`, `put`, `T`, `stamp` and `burst`. What's in yours is yours alone: two packs can both have a `prep`. Only what you put into `PAINTERS`, `DEMOS` or `CONTROLS` is seen by others.
+- They can use everything that our own scripts in `public/` have, such as `el`, `put`, `T`, `stamp` and `burst`. What's in yours is yours alone: two packs can both have a `prep`. Only what you put into `PAINTERS`, `SCREENS`, `DEMOS` or `CONTROLS` is seen by others.
 - The TV may be from 2017: no `const`, no `=>`. The check says so.
 - Colors such as `var(--accent)` work in a script too.
 - Texts are `T('Dig!')`, and their translations go in `public/lang-tl.js`: `addWords('tl', { 'Dig!': 'Hukay!' });`
 - Save it while the game is on, and the TV draws on with the new one.
 - No folders inside `public/`.
+
+**A whole screen of your own,** when it's no field with players on it, such as cards on a table: `tv()` returns `{ kicker, shells: {...} }`, and a script has
+
+```js
+SCREENS.shells = {
+  show: function (v, m) {
+    put(m, el('div', 'title', v.shells.what)); // m is the space between the round and the players
+  },
+};
+```
+
+What else it can have is in `public/tv-moving.js`.
 
 What a painter or a control has to be is described on top of `public/tv-arena.js` and in [Controls to reuse](NOTES.md#controls-to-reuse).
 

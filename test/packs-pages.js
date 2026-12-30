@@ -32,6 +32,12 @@ PAINTERS.pond = {
 };
 DEMOS.pond = { secs: 5, start: function () { return {}; }, paint: function (x) { x.fillStyle = 'var(--accent)'; x.fillRect(0, 0, 960, 300); } };
 window.packAt = PACK;
+SCREENS.raft = {
+  show: function (v, m) { put(m, el('div', 'raft', PADS + ' raft ' + v.raft.n)); },
+  gone: function () { window.sunk = (window.sunk || []).concat(PADS); },
+  frame: function (f) { window.rafting = PADS + (f.at > 0); },
+  wide: true
+};
 `;
 const PLAY_JS = word => `
 function form(m, v) {
@@ -47,9 +53,9 @@ module.exports = ({ say, enter, breathe, late }) => ({
   start: c => { c.g.t = 0; c.g.jumps = 0; enter(c, 'intro', 600); },
   tick: c => { if (late(c)) c.g.phase === 'intro' ? enter(c, 'play', 600) : c.finish(); },
   frame: (c, dt) => c.g.phase === 'play' ? { at: (c.g.t += dt) } : null,
-  tv: c => ({ kicker: say('Jump, toad!'), arena: true, pond: { deep }, who: [] }),
+  tv: c => c.g.raft ? { kicker: say('Again'), raft: { n: c.g.raft }, chips: [] } : ({ kicker: say('Jump, toad!'), arena: true, pond: { deep }, who: [] }),
   phone: c => ({ title: say('Jump, toad!'), lily: { n: 7 } }),
-  action: (c, p, a) => { if (a.jump === 7) c.g.jumps++; }
+  action: (c, p, a) => { if (a.jump === 7) c.g.jumps++; if ('raft' in a) c.g.raft = a.raft; }
 });`;
 write('pond/pack.json', '{ "name": "Pond", "about": "Wet feet" }');
 write('pond/games/toad.js', GAME);
@@ -169,6 +175,37 @@ browserTest(
     // What games share: they're loaded again too
     write('pond/lib/deep.js', 'module.exports = 4;');
     await soon('the deeper pond', () => tv.evaluate(() => window.ponds.at(-1) === '#0000ff 4'));
+
+    // ---- a whole screen of its own, that's no arena
+    const raft = page => page.$$eval('.raft', l => l.map(e => e.textContent).join()),
+      sunk = () => tv.evaluate(() => (window.sunk || []).join()),
+      chips = () => tv.$eval('#chips', e => getComputedStyle(e).display);
+    assert.notEqual(await chips(), 'none');
+    await send({ t: 'act', a: { raft: 1 } });
+    await soon('the raft', async () => (await raft(tv)) === '#0000ff raft 1');
+    assert.equal(await chips(), 'none');
+    await soon('it to hear what moves', () => tv.evaluate(() => window.rafting === '#0000fftrue'));
+    await send({ t: 'act', a: { raft: 2 } });
+    await soon('the change', async () => (await raft(tv)) === '#0000ff raft 2');
+    assert.equal(await sunk(), '', 'it’s still the same one');
+    write('pond/public/tv-pond.js', TV_JS('#ff0000'));
+    await soon('the new raft', async () => (await raft(tv)) === '#ff0000 raft 2');
+    assert.equal(await sunk(), '#0000ff', 'the old one had to clean up');
+    // One that comes now, and can't get the script yet
+    failing = true;
+    const tv3 = await open(TV, '/offline.html');
+    await tv3.route('**/tv-pond.js', r => (failing ? r.abort() : r.continue()));
+    await tv3.goto(server.url + '/tv?c=' + code);
+    await soon('the third TV to say so', () => tv3.$('.later'));
+    failing = false;
+    await soon('its raft', async () => (await raft(tv3)) === '#ff0000 raft 2' && !(await tv3.$('.later')));
+    await tv3.close();
+    await send({ t: 'act', a: { raft: 0 } });
+    await soon('the pond again', async () => (await color(tv)) === '255,0,0');
+    assert.equal(await sunk(), '#0000ff,#ff0000');
+    assert.notEqual(await chips(), 'none');
+    write('pond/public/tv-pond.js', TV_JS('#0000ff'));
+    await soon('the blue pond', async () => (await color(tv)) === BLUE);
 
     // ---- what may be asked for, and for how long it may be kept
     const now = await tv.evaluate(() => window.packAt),
