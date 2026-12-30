@@ -196,6 +196,34 @@ function keys() {
 const GAME = (title, more = '') => `module.exports = ({ rounds, say }) => ({
   ...rounds({ total: 1, secs: 4, tv: () => ({ title: '${title}' }), phone: () => ({ title: '${title}' }) }), name: '${title}', rules: [say('Wait')], ${more} });`;
 run(async cleanup => {
+  // A pack that's replaced is away for a moment, and its game may be on: nothing is gone until it stays away. Looked at as often as we like.
+  {
+    const packs = require('../packs'),
+      all = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-away-')),
+      [dir, file] = [path.join(all, 'pond'), path.join(all, 'pond/pack.json')],
+      there = () => {
+        const { packs: list, games } = packs.load(parts.kit);
+        return ['pond' in list, 'toad' in games];
+      };
+    cleanup.push(() => fs.rmSync(all, { recursive: true, force: true }));
+    process.env.PACKS = all;
+    fs.mkdirSync(path.join(dir, 'games'), { recursive: true });
+    fs.writeFileSync(file, JSON.stringify({ name: 'Pond', kit: 1 }));
+    fs.writeFileSync(path.join(dir, 'games/toad.js'), GAME('Toad'));
+    there();
+    assert.deepEqual(there(), [true, true]);
+    fs.renameSync(file, file + '-old');
+    for (let i = 0; i < 3; i++) assert.deepEqual(there(), [true, true], 'gone at once');
+    fs.renameSync(file + '-old', file);
+    assert.deepEqual(there(), [true, true]);
+    fs.renameSync(dir, all + '-pond');
+    cleanup.push(() => fs.rmSync(all + '-pond', { recursive: true, force: true }));
+    assert.deepEqual(there(), [true, true], 'the whole folder, gone at once');
+    open('PAWY').wait(1000); // the clock only moves with a made-up room
+    there();
+    assert.deepEqual(there(), [false, false], 'still there');
+    delete process.env.PACKS;
+  }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-packs-')),
     write = (name, text) => {
       const to = path.join(dir, name);
