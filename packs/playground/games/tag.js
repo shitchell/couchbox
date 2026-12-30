@@ -92,6 +92,7 @@ module.exports = ({ arena, rounds, say, any, award }) => {
       phone: '#1d4a26',
     },
     shot: true,
+    brain: require('../lib/tag-bot'),
     rules: [
       { text: say('Whoever has the yellow ring is it. Run away!'), pic: 'runAway' },
       { text: say('If you’re it, catch somebody!'), pic: 'gotYou' },

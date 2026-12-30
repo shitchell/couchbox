@@ -115,6 +115,7 @@ const jobs = [
           'draw-move-ui',
           'poker-ui',
           'blackjack-ui',
+          'packs-pages',
           'extras-ui',
           'bets-ui',
           'nearby-ui',

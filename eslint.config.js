@@ -13,8 +13,12 @@ module.exports = [
   { rules: { 'no-control-regex': 'off', 'no-empty': ['error', { allowEmptyCatch: true }] } },
   { files: ['**/*.js'], languageOptions: { sourceType: 'commonjs', globals: globals.node } },
   {
-    files: ['public/*.js'], // the TV browser is Chrome 47: ES5 only
-    languageOptions: { ecmaVersion: 5, sourceType: 'script', globals: { ...globals.browser, ...shared } },
+    files: ['public/*.js', 'packs/*/public/*.js'], // the TV browser is Chrome 47: ES5 only
+    languageOptions: {
+      ecmaVersion: 5,
+      sourceType: 'script',
+      globals: { ...globals.browser, ...shared, PACK: 'readonly' },
+    },
     rules: { 'no-redeclare': 'off', 'no-unused-vars': ['error', { vars: 'local', caughtErrors: 'none' }] },
   },
   {

@@ -1,8 +1,6 @@
 // Tag: whoever is it goes for the closest one, and the others run from it, or to a lightning when it's far away.
-const { between, clock } = require('../moving');
 const FAR = (a, b) => Math.hypot(a[1] - b[1], a[2] - b[2]);
-module.exports = {
-  games: ['tag'],
+module.exports = ({ between, clock }) => ({
   steers: b => !!(b.v.stick && b.board.v && b.board.v.field),
   steer(b) {
     const { f, v } = b.board,
@@ -30,4 +28,4 @@ module.exports = {
     const a = Math.atan2(to[1], to[0]) + (Math.random() - 0.5) * between(b, 1.4, 0.2);
     return { x: Math.round(Math.cos(a) * 100) / 100, y: Math.round(Math.sin(a) * 100) / 100 };
   },
-};
+});
