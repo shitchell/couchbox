@@ -224,11 +224,15 @@ function watchFrames(port, code) {
   frames.of = id => frames[frames.length - 1].b.find(x => x[0] === id);
   return frames;
 }
-// Real multi-touch: touch('touchMove', [x, y], [x2, y2]) with one entry per finger.
+// Real multi-touch: touch('touchMove', [x, y], [x2, y2]) with one entry per finger. Each one waits for the page, so what has to be quick,
+// such as a flick, says when it happened: touch.at(ms as in Date.now(), 'touchMove', ...). The page sees that in event.timeStamp.
 async function toucher(phone) {
   const cdp = await phone.context().newCDPSession(phone);
-  return (type, ...fingers) =>
-    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: fingers.map(([x, y], id) => ({ x, y, id })) });
+  const send = (more, type, ...fingers) =>
+      cdp.send('Input.dispatchTouchEvent', { type, touchPoints: fingers.map(([x, y], id) => ({ x, y, id })), ...more }),
+    touch = (...a) => send({}, ...a);
+  touch.at = (ms, ...a) => send({ timestamp: ms / 1000 }, ...a);
+  return touch;
 }
 // For tests that call a game directly: what it returns, as somebody using English would see it.
 const english = v => require('../games/say').render('en', v);

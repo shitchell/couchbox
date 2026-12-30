@@ -28,6 +28,7 @@ const R = 28, // a piece
   DRAW = 50, // seconds
   PLACE = [12, 6, 4], // the first time, after they let one pass without touching their phone, after two or more
   TURN = [25, 10, 6], // the same
+  CROWD = 7, // with this many people a round takes long, so the coffee comes sooner, after 3
   CALM = 5, // rounds before the first coffee, or two more than the pieces in an army if that's more, or as many as between spills
   SPILL = 85, // how much further it comes when it does so every round. A rarer spill is a bigger one, or battles would take forever
   LULL = 6, // without coffee: after this many rounds in a row in which nobody lost a piece, the most pieces win
@@ -67,7 +68,7 @@ exports.rulesNow = c =>
     : exports.rules;
 const royale = g => g.opt.coffee !== 'off',
   every = g => +g.opt.every || 1,
-  calm = g => Math.max(CALM, g.size + 2, every(g)),
+  calm = g => Math.max(g.who.length < CROWD ? Math.max(CALM, g.size + 2) : 3, every(g)),
   // Does coffee come at the start of this round?
   spillsAt = (g, round) => royale(g) && round > calm(g) && (round - calm(g) - 1) % every(g) === 0,
   spillOf = g => Math.round(SPILL * (1 + (every(g) - 1) * 0.35));
@@ -248,12 +249,14 @@ function placeBase(g, w, x, y) {
   for (const near of [g.near, g.near / 2, 0]) {
     // Every cell where one of them could stand, if it was alone
     const others = g.men.filter(m => m.s < 2),
-      open = i => {
+      looked = new Int8Array(paper.SIZE), // 1: open, -1: not
+      isOpen = i => {
         if (!free.in[i]) return false;
         const [X, Y] = paper.middle(i);
         if (Math.min(X, Y, W - X, H - Y) < g.coffee + R + 3) return false;
         return others.every(m => dist(m.x, m.y, X, Y) >= Math.max(2 * R + 12, m.w === w ? 0 : near));
-      };
+      },
+      open = i => (looked[i] = looked[i] || (isOpen(i) ? 1 : -1)) > 0;
     let start = null;
     for (let i = 0; i < paper.SIZE; i++) {
       const [X, Y] = paper.middle(i),
@@ -263,8 +266,11 @@ function placeBase(g, w, x, y) {
     if (!start) continue;
     // Nearest on foot, so nobody ends up behind a wall.
     const cells = paper.around(start.X, start.Y, open).map(paper.middle);
-    for (const tight of NARROW) {
-      const found = bunch(cells, n, Math.max(2 * R + 10, LOOSE * tight), tight > 0.6);
+    for (const [tight, most] of NARROW.flatMap(t => [
+      [t, 3000],
+      [t, cells.length],
+    ])) {
+      const found = bunch(cells.slice(0, most), n, Math.max(2 * R + 10, LOOSE * tight), tight > 0.6);
       if (found) return found.forEach(([X, Y]) => place(g, w, Math.round(X), Math.round(Y)));
     }
   }
