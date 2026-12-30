@@ -1,5 +1,6 @@
 // Any game on a field (games/arena.js): what's under it, people as balls with their faces, things as pictures or simple shapes, flying
 // bits, numbers and sounds. So a new game needs nothing here. Everything that's drawn often is kept as a copy (stamp), for old TVs.
+// Besides these, 'page': the picture of the game's look goes on behind the field (pageUnder in tv-look.js).
 var BACKS = {
   // name: [color, a second one, how that's spread out]
   grass: ['#2c6b3c', '#347a46', 'tufts'],
@@ -98,13 +99,44 @@ PICTURES.simple = function (x, k) {
   x.fillText(word, 0, 3);
 };
 
+// Where people can't go further than its edge, and the edge isn't the screen's, there's a chalk line.
+function pageField(x) {
+  var i;
+  pageUnder(x);
+  if (look.field === 'full') return;
+  x.strokeStyle = 'rgba(255,255,255,.8)';
+  x.lineWidth = 5;
+  x.strokeRect(5, 5, 950, 530);
+  x.strokeStyle = 'rgba(255,255,255,.38)';
+  x.beginPath();
+  x.moveTo(480, 7);
+  x.lineTo(480, 533);
+  x.moveTo(560, 270);
+  x.arc(480, 270, 80, 0, 7);
+  for (i = 0; i < 4; i++) {
+    x.moveTo(i % 2 ? 955 : 5, i < 2 ? 45 : 495);
+    x.lineTo(i % 2 ? 955 : 5, i < 2 ? 45 : 495);
+    x.arc(
+      i % 2 ? 955 : 5,
+      i < 2 ? 5 : 535,
+      40,
+      [1.571, 1.571, 4.712, 4.712][i],
+      [0, 3.142, 6.283, 3.142][i],
+      i === 0 || i === 3
+    );
+  }
+  x.stroke();
+}
 function backOf(F, name) {
-  var cv = F.backs[name];
+  var cv = F.backs[name],
+    x;
   if (!cv) {
     cv = F.backs[name] = el('canvas');
     cv.width = 960;
     cv.height = 540;
-    paintBack(cv.getContext('2d'), name);
+    x = cv.getContext('2d', { alpha: false }); // nothing to see through, so it's copied faster
+    if (name === 'page') pageField(x);
+    else paintBack(x, name);
   }
   return cv;
 }

@@ -67,18 +67,19 @@
   font-size: 2.4rem; /* these letters are smaller than others */
 }
 
-/* Clouds and a sun behind white letters */
-.look-pattern-hills .title,
-.look-pattern-hills .line,
-.look-pattern-hills .note,
-.look-pattern-hills .sp-point,
-.look-pattern-hills .sp-note {
+/* A whole landscape behind white letters */
+.look-scene .title,
+.look-scene .line,
+.look-scene .note,
+.look-scene .legend,
+.look-scene .sp-point,
+.look-scene .sp-note {
   color: var(--text);
   text-shadow:
     0 0 0.3em rgba(10, 30, 10, 0.75),
     0 0.06em 0.12em rgba(10, 30, 10, 0.9); /* a dark green */
 }
-.look-pattern-hills .sp-point b {
+.look-scene .sp-point b {
   text-shadow: none;
 }
 
@@ -135,6 +136,98 @@
 .look-clock-round #timer.low,
 .look-clock-label #timer.low {
   color: var(--danger);
+}
+
+/* Some patterns bring their own round and clock: with round 'chip' and clock 'round'. Shown on top of what's above, and never larger. */
+/* A slab of ice, and a hole in it */
+.look-pattern-floes.look-round-chip #kicker {
+  color: #0d3a5a; /* deep water */
+  background: #e9f8ff; /* ice */
+  border-bottom: 0.18em solid #7cc4e4; /* its side */
+  border-radius: 0.35em;
+}
+.look-pattern-floes.look-clock-round #timer {
+  color: #0d3a5a; /* deep water */
+  background: #e9f8ff; /* ice */
+  border-color: #7cc4e4; /* its side */
+}
+.look-pattern-floes.look-clock-round #timer.low {
+  color: var(--danger);
+}
+/* A wooden sign, and an apple with its leaf */
+.look-pattern-meadow.look-round-chip #kicker {
+  color: var(--paper);
+  background: #8a5426; /* wood, as the baskets */
+  border: 0.14em solid #c98a45; /* lighter wood */
+  border-radius: 0.35em;
+}
+.look-pattern-meadow.look-clock-round #timer {
+  position: relative;
+  color: var(--paper);
+  background: #e0313f; /* an apple */
+  border-color: #a31c2b; /* its edge */
+}
+.look-pattern-meadow.look-clock-round #timer:after {
+  content: '';
+  position: absolute;
+  top: -0.28em;
+  left: 50%;
+  width: 0.6em;
+  height: 0.34em;
+  background: #4c9a2a; /* a leaf */
+  border-radius: 0 100% 0 100%;
+}
+.look-pattern-meadow.look-clock-round #timer.low {
+  background: #7a0f1c; /* a darker one: hurry */
+}
+/* Chalk on a board, and a stopwatch with its knob */
+.look-pattern-lawn.look-round-chip #kicker {
+  color: var(--paper);
+  background: #1d4a26; /* a dark board */
+  border: 0.1em solid var(--paper);
+  border-radius: 0.3em;
+}
+.look-pattern-lawn.look-clock-round #timer {
+  position: relative;
+}
+.look-pattern-lawn.look-clock-round #timer:after {
+  content: '';
+  position: absolute;
+  top: -0.32em;
+  left: 50%;
+  width: 0.5em;
+  height: 0.26em;
+  margin-left: -0.25em;
+  background: #ff8c2b; /* the knob */
+  border: 0.06em solid var(--ink);
+  border-radius: 0.1em;
+}
+/* A steel plate, and a bomb */
+.look-pattern-dusk.look-round-chip #kicker {
+  color: #ffd98a; /* in the evening sun */
+  background: #2c2345; /* steel */
+  border: 0.1em solid #ff9a5c; /* its edge in the sun */
+  border-radius: 0.2em;
+}
+.look-pattern-dusk.look-clock-round #timer {
+  position: relative;
+  color: var(--paper);
+  background: #26203a; /* a bomb */
+  border-color: #6b5f8f; /* where the light falls on it */
+}
+.look-pattern-dusk.look-clock-round #timer:after {
+  content: '';
+  position: absolute;
+  top: -0.36em;
+  right: 0.1em;
+  width: 0.42em;
+  height: 0.42em;
+  background: #ffb000; /* its fuse is burning */
+  border: 0.08em solid #ff5a3c; /* hot */
+  border-radius: 50%;
+}
+.look-pattern-dusk.look-clock-round #timer.low {
+  background: #c2202f; /* about to go off */
 }
 
 /* The picture fills the screen, down to the address. Round, bets and clock lie on its corners. */
@@ -200,6 +293,14 @@
 }
 .look-wide.look-clock-label #timer {
   padding: 0 0.4em; /* tilted, so it needs some of the strip's height */
+}
+.look-wide.look-clock-round #timer {
+  min-width: 1.75em; /* a smaller circle: the strip is no taller */
+  height: 1.75em;
+  font-size: var(--frame-text-3);
+}
+.look-wide.look-clock-round #timer:after {
+  display: none; /* a leaf or a knob would stick out at the top */
 }
 .look-wide #chips:empty {
   min-height: 0;
