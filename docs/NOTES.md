@@ -330,6 +330,9 @@ when it would cut the dry part in pieces (`islands` in `coffee.js`), as people o
 Paper sizes: the sheet has the same units on every size, and what's on it is larger or smaller. `dims(g)` in `battle.js` says how large (`R`, `DASH`, `SHOT`...), screens and bots get that as `paper.r`, `paper.dash` and `paper.shot`. A cup of coffee goes less far on
 large paper, and starts later there.
 
+When it comes: the outline appears after a random player's turn, and fills in when everybody who is still there has had one turn since (`plan` and `hadTurn` in `battle.js`). Never after the same player twice in a row, as whoever is next can save their pieces
+first. `coffee.after` in the sheet says after whose turn, and the TV's title and the phones' line say it.
+
 In Drip each stain has a sixth number: the moment from which it grows by itself, on the clock `g.brew`, which runs whenever health does. `at()` in `coffee.js` and `stainsNow()` in `battle-sheet.js` say how large it is now, so nothing is sent
 while it grows; when it will get to a piece is worked out ahead (`flow`). Screens draw it as often as they can afford.
 

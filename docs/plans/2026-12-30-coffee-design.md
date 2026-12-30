@@ -42,3 +42,7 @@ adjustable how long until the coffee starts spilling?" The numbers and the rest 
   more than 4 seconds of health left when their turn starts: a second and a half to find the piece, and the four dashes it takes at most.
 - **Drip** is for "slowly expanding coffee at a steady rate (more like real coffee)": "you can still see the dashed outline for any new coffee spills that are about to appear on the page, but once the spill has occurred it just keeps
   going at a steady rate." Its speed goes with How much each time, and is lower with more armies, whose rounds take longer. It stands still when health does, or a room that's asleep would drown.
+- **After whose turn:** "I would simply make sure the coffee outline is shown after a random player goes, and then fills in after everyone has had a turn — not have any player that round get to always go first after a coffee spill". So
+  the warning is always one turn for each, also when coffee is rarer, where it used to be up to five rounds. With more than one round between spills the place in the round is random and the number of rounds is what the setting says. With
+  coffee in every round the next outline can only appear once the last one has filled in, so that takes one to one and a half rounds, and each spill is 1.4 times as large for it. The first one comes in the round after "After N
+  rounds", never sooner.
