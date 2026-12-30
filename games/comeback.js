@@ -162,7 +162,7 @@ exports.tv = c => {
       ...(rev
         ? {
             truth: top > 0 && m.gain[id] === top,
-            by: c.byId(id).name + (m.gain[id] ? '  +' + m.gain[id] : ''),
+            by: say.join('  ', c.byId(id).name, m.gain[id] ? '+' + m.gain[id] : ''),
             voters: votersFor(c, m.votes, id),
           }
         : {}),

@@ -1,5 +1,5 @@
 // Views are plain objects; public/tv.js and public/play.js draw whichever fields are present.
-const { who, rows, num, excused, skipping } = require('./lib');
+const { who, namesOf, rows, num, excused, skipping } = require('./lib');
 const menu = require('./menu'),
   bets = require('./bets'),
   shop = require('./shop'),
@@ -57,7 +57,7 @@ const board = c => {
   if (c.S.screen === 'final') {
     const r = rows(c),
       w = r.filter(x => x.score === r[0].score),
-      names = w.map(x => x.name).join(' & '),
+      names = namesOf(w),
       { name: played, nobodyWon } = c.game,
       nobody = r[0].score <= 0 && nobodyWon(c); // against the dealer everybody can lose
     return {

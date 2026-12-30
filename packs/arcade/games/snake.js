@@ -7,6 +7,7 @@ module.exports = ({
   chips,
   enter,
   late,
+  namesOf,
   note,
   say,
   scoreboard,
@@ -263,10 +264,10 @@ module.exports = ({
         note: setup.choosing(c),
       };
     if (g.phase === 'reveal') {
-      const names = g.best.ids.map(id => c.byId(id).name).join(' & ');
+      const names = namesOf(g.best.ids.map(c.byId));
       return {
         ...scoreboard(c, kicker),
-        title: names ? say('{names}, at {size} long!', { names, size: g.best.size }) : say('An empty pit!'),
+        title: g.best.ids.length ? say('{names}, at {size} long!', { names, size: g.best.size }) : say('An empty pit!'),
       };
     }
     return {

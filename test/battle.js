@@ -257,6 +257,21 @@ function stage(places, lines = []) {
   G.leave({ ...c, g, byId: x => [bob, ...w.ps].find(q => q.id === x) }, bob);
   assert(!men(g, 'p1').length);
 }
+// Only the first player's first turn, and only while the host wants it so
+for (const opening of [undefined, 'half', 'full']) {
+  const w = world(2, { opening }),
+    { g } = w,
+    seen = [];
+  let n = 0;
+  while (seen.length < 4) {
+    w.wait();
+    if (g.phase !== 'turn' || g.n === n) continue;
+    n = g.n;
+    seen.push(g.t.half);
+    G.action(w.c, w.ps.find(p => p.id === g.t.id), { k: g.n, done: 1 }); // prettier-ignore
+  }
+  assert.deepEqual(seen, [opening !== 'full', false, false, false], 'half a turn with ' + opening);
+}
 for (const [first, then] of [
   ['fire', 'dash'],
   ['dash', 'fire'],
@@ -304,7 +319,8 @@ for (const [first, then] of [
 {
   const every = [1, 2, 3, 5],
     kinds = ['edges', 'wander', 'spills'].flatMap(flavor => every.map(every => ({ flavor, every }))),
-    all = [...kinds, ...kinds.filter(o => o.flavor === 'spills'), { coffee: false }].flatMap(o => [2, 5].map(n => [n, o])); // prettier-ignore
+    soon = [{ flavor: 'spills', first: 1, every: 3 }, { flavor: 'edges', first: 2, amount: 'lots' }, { flavor: 'spills', first: 9, amount: 'little' }], // prettier-ignore
+    all = [...kinds, ...soon, ...kinds.filter(o => o.flavor === 'spills'), { coffee: false }].flatMap(o => [2, 5].map(n => [n, o])); // prettier-ignore
   for (const [n, opt] of [...all, [12, { flavor: 'spills' }], [12, { flavor: 'wander' }]]) {
     const w = world(n, { pieces: '5', ...opt }),
       { g, c } = w,
@@ -330,7 +346,8 @@ for (const [first, then] of [
           since != null && since < g.round,
           JSON.stringify(opt) + ': coffee without a warning in round ' + g.round
         );
-        assert.equal(g.round - since, +(opt.every || 1), 'announced ' + since + ', came ' + g.round);
+        const ahead = came.size === 1 && opt.first ? Math.min(opt.first, opt.every || 1) : opt.every || 1;
+        assert.equal(g.round - since, ahead, 'announced ' + since + ', came ' + g.round);
       }
       if (coffee) for (const [, after] of coffee.next) if (!told.has(JSON.stringify(after))) told.set(JSON.stringify(after), g.round); // prettier-ignore
       if (g.phase === 'turn')
@@ -347,7 +364,8 @@ for (const [first, then] of [
     } else {
       const rounds = [...came];
       assert(
-        rounds[0] > (n < 7 ? 5 : 3) && rounds.every((r, i) => !i || r - rounds[i - 1] === +(opt.every || 1)),
+        (opt.first ? rounds[0] === opt.first + 1 : rounds[0] > (n < 7 ? 5 : 3)) &&
+          rounds.every((r, i) => !i || r - rounds[i - 1] === +(opt.every || 1)),
         rounds.join()
       );
     }
@@ -363,13 +381,32 @@ function inCoffee(g, m) {
   require('vm').runInContext(
     require('fs')
       .readFileSync(__dirname + '/../public/battle-sheet.js', 'utf8')
-      .match(/function stainRim[\s\S]*?\n}/)[0],
+      .match(/function (stainRim|soakedAt|stainBetween)\([\s\S]*?\n}/g)
+      .join('\n'),
     page
   );
+  // A growing one too: that's when it gets to a piece
+  const box = m => ['b', m, m, W - m, H - m];
+  for (const [a, b] of [
+    [null, ['c', 500, 400, 120, 2]],
+    [
+      ['c', 500, 400, 120, 2],
+      ['c', 500, 400, 200, 2],
+    ],
+    [null, box(40)],
+    [box(40), box(90)],
+    [box(200), ['b', 0, 0, 0, 0]],
+  ])
+    // prettier-ignore
+    for (let t = 0; t <= 1; t += 0.1)
+      page.stainBetween({ z: { w: W, h: H } }, a, b, page.soakedAt(t)).forEach((v, i) => {
+        const here = coffee.between(a, b, coffee.soakedAt(t))[i];
+        assert(v === here || Math.abs(v - here) < 1e-9, [a, b, t].join());
+      });
   for (let i = 0; i < 50; i++) assert(Math.abs(page.stainRim(i / 8, i) - coffee.rim(i / 8, i)) < 1e-9);
   const times = {};
   for (const flavor of ['edges', 'wander', 'spills'])
-    for (const large of [1, 1.35, 1.7, 2.4])
+    for (const much of Object.values(coffee.AMOUNTS).flatMap(x => [x, x * 1.7, x * 2.4]))
       for (let game = 0; game < 25; game++) {
         let stains = [],
           n = 0;
@@ -380,8 +417,8 @@ function inCoffee(g, m) {
         };
         let before = 1;
         for (; before > 0; n++) {
-          assert(n < 12, flavor + ' never ends');
-          const steps = coffee.next(flavor, stains, n, large, () => true);
+          assert(n < 16, flavor + ' never ends');
+          const steps = coffee.next(flavor, stains, n, much, () => true);
           assert(steps.length > 0);
           for (const [was, now] of steps) {
             assert(!was || stains.some(s => String(s) === String(was)), 'a stain from nowhere');
@@ -390,12 +427,50 @@ function inCoffee(g, m) {
           const after = dry();
           assert(after < before, 'nothing got wet');
           // The first few leave most of the sheet.
-          if (n === 0) assert(after > 0.35, flavor + ' ' + large + ': only ' + after);
+          if (n === 0) assert(after > 0.35, flavor + ' ' + much + ': only ' + after);
           before = after;
         }
-        (times[flavor + ' x' + large] = times[flavor + ' x' + large] || []).push(n);
+        const what = flavor + ' x' + much.toFixed(1);
+        (times[what] = times[what] || []).push(n);
       }
   console.log('times until everything is wet:', Object.entries(times).map(([k, l]) => k + ' ' + Math.min(...l) + '-' + Math.max(...l)).join(', ')); // prettier-ignore
+  // The first spills land anywhere on the sheet, as often in the middle of it as they should, and only on free paper
+  const all = () => true,
+    first = Array.from({ length: 400 }, () => coffee.next('spills', [], 0, 0.4, all)[0]),
+    inMiddle = ([, s]) => s[1] > W / 4 && s[1] < (3 * W) / 4 && s[2] > H / 4 && s[2] < (3 * H) / 4;
+  assert(first.every(([before]) => before === null));
+  assert(first.filter(inMiddle).length > 70, 'only at the edges');
+  assert(first.filter(([, s]) => s[1] < W / 4).length > 60 && first.filter(([, s]) => s[2] < H / 4).length > 60, 'only in the middle'); // prettier-ignore
+  const right = k => paper.middle(k)[0] > W / 2;
+  for (let i = 0; i < 50; i++) assert(coffee.next('spills', [], 0, 0.4, right)[0][1][1] > W / 2 - paper.CELL);
+  // Coming in from the edges, it splashes into the middle now and then, away from the new edges, but not the first time. To Go never does.
+  const edges = [box(40)];
+  let splashes = 0;
+  for (let i = 0; i < 300; i++) {
+    assert.equal(coffee.next('edges', [], 0, 0.4, all).length, 1);
+    assert.equal(coffee.next('wander', edges, 1, 0.4, all).length, 1);
+    const [[, b], splash] = coffee.next('edges', edges, 1, 0.4, all);
+    if (!splash) continue;
+    splashes++;
+    const [kind, x, y, r] = splash[1];
+    assert(kind === 'c' && x - r > b[1] && y - r > b[2] && x + r < b[3] && y + r < b[4], 'a bay');
+    assert(coffee.next('edges', edges, 1, 0.4, all, steps => steps.length).length === 1, 'it splashed on somebody');
+  }
+  assert(splashes > 50 && splashes < 170, splashes + ' splashes');
+  // How much: each amount is clearly more than the one before it
+  for (const flavor of ['edges', 'wander', 'spills']) {
+    const [little, normal, lots] = ['little', 'normal', 'lots'].map(k => {
+      let all13 = 0;
+      for (let game = 0; game < 30; game++) {
+        let stains = [];
+        for (let n = 0; n < 3; n++)
+          for (const [was, now] of coffee.next(flavor, stains, n, coffee.AMOUNTS[k], all)) stains = [...stains.filter(s => s !== was), now]; // prettier-ignore
+        for (let i = 0; i < paper.SIZE; i += 13) if (coffee.wet(stains, ...paper.middle(i))) all13++;
+      }
+      return (all13 * 13) / paper.SIZE / 30;
+    });
+    assert(little * 1.5 < normal && normal * 1.5 < lots && normal < 0.45, [flavor, little, normal, lots].join(' '));
+  }
   // To Go doesn't stay in the middle.
   const middles = Array.from({ length: 40 }, () => {
     let s = null;
@@ -423,12 +498,19 @@ function inCoffee(g, m) {
 {
   const at = [[[300, 450], [300, 700]], [[1100, 450], [1100, 700]]], // prettier-ignore
     PUDDLE = ['c', 300, 450, 100, 1],
-    { DRAIN, DRIES, FAIR } = G._,
+    { DRAIN, DRIES, SPLASH } = G._,
+    healthOn = (w, i = 0) => {
+      const { health } = G.phone(w.c, w.ps[0]).sheet,
+        m = health && health.men.find(m => m[0] === i);
+      if (!m) return 1;
+      const ms = health.at ? w.c.now - health.at : 0;
+      return m[2] ? m[1] - health.down * Math.max(0, ms - m[3]) : Math.min(1, m[1] + health.up * ms);
+    },
     // Coffee is there when a turn of p1 starts
     puddle = (stains = [PUDDLE], opt = {}, whose = 'p1') => {
       const w = stage(at),
         { g } = w;
-      Object.assign(g.opt, { every: 5, ...opt });
+      Object.assign(g.opt, { every: 5, drain: 30, dries: 5, ...opt }); // round numbers
       while (g.phase !== 'turn' || g.t.id !== whose) w.wait();
       g.coffee.stains = stains;
       g.flow = null; // it looks again
@@ -439,17 +521,19 @@ function inCoffee(g, m) {
           w.wait();
         }
       };
-      w.health = (i = 0) => {
-        const { health } = G.phone(w.c, w.ps[0]).sheet,
-          m = health && health.men.find(m => m[0] === i);
-        if (!m) return 1;
-        const ms = health.at ? w.c.now - health.at : 0;
-        return m[2] ? m[1] - health.down * Math.max(0, ms - m[3]) : Math.min(1, m[1] + health.up * ms);
-      };
+      w.health = i => healthOn(w, i);
       return w;
     },
     near = (a, b, what) => assert(Math.abs(a - b) < 0.002, what + ': ' + a + ' instead of ' + b);
-  assert.deepEqual([DRAIN, DRIES], [30, 5]);
+  // As it comes: a bit more than 5 seconds to live, and about as long to get dry again as before, in proportion
+  assert.deepEqual([DRAIN, DRIES], [19, 3]);
+  {
+    const w = puddle([PUDDLE], { drain: undefined, dries: undefined });
+    w.wait(5200);
+    assert.equal(w.g.men[0].s, 0, 'gone too soon');
+    w.wait(200);
+    assert.equal(w.g.men[0].s, 2);
+  }
 
   // Somebody else's turn, and it's gone after three seconds and a bit. Their turn goes on.
   let w = puddle(),
@@ -576,24 +660,79 @@ function inCoffee(g, m) {
     assert.deepEqual(w.g.winners, won);
   }
 
-  // A new spill: whoever is next gets a moment before it starts, the others don't
-  w = stage(at);
-  Object.assign(w.g.opt, { every: 5 });
+  // A new spill: everybody it catches loses health from the moment people see it get to them, while it still grows and before the next turn
+  w = stage([[[300, 450], [390, 450]], [[1100, 450], [1100, 700]]]); // prettier-ignore
+  Object.assign(w.g.opt, { every: 5, drain: 30 });
   w.g.round = 6;
   w.g.coffee.next = [[null, PUDDLE], [null, ['c', 1100, 450, 100, 1]]]; // prettier-ignore
   assert(!G._.spillsAt(w.g, 7) && G._.spillsAt(w.g, 11));
   w.g.round = 10;
   while (w.g.round === 10) w.wait();
   assert.deepEqual([w.g.phase, english(w.g.said)], ['look', 'The coffee is spreading!']);
-  assert.deepEqual(w.g.men.map(m => m.safe || 0), [FAIR, 0, 0, 0]); // prettier-ignore
-  assert.deepEqual(w.g.men.map(m => m.h), [1, 1, 1, 1], 'gone with the splash'); // prettier-ignore
+  assert(coffee.wet([PUDDLE], 390, 450));
+  const [soon, later, other] = w.g.men.map(m => m.safe || 0);
+  assert(soon < 0.1 && other < 0.1 && later > 0.4 && later < 2, [soon, later, other].join());
+  const poured = w.c.now;
+  assert(healthOn(w, 0) > 0.99);
+  w.wait(400);
+  near(healthOn(w, 0), 1 - 0.3 * (0.4 - soon), 'while it grows');
+  near(healthOn(w, 1), 1, 'the coffee isn’t there yet');
   while (w.g.phase !== 'turn') w.wait();
   assert.equal(w.g.t.id, 'p0');
-  w.wait(3400);
-  assert.deepEqual(w.g.men.map(m => m.s), [0, 0, 2, 0]); // prettier-ignore
-  w.act({ dash: { m: 0, a: 0, v: 1 } });
-  w.act({ dash: { m: 0, a: 0, v: 1 } });
-  assert.equal(w.g.men[0].h, 1);
+  const past = (w.c.now - poured) / 1000;
+  assert(past < SPLASH + 0.5);
+  near(healthOn(w, 0), 1 - 0.3 * (past - soon), 'the turn starts');
+  assert(w.g.men[1].h < 1 === past > later);
+  // As it comes (19%): a second and a half to find the phone and the piece, then the four dashes that hard() allows at most
+  assert(5.2 - (past - soon) > 1.5 + 3 * 0.7, 'whoever is next can’t save it');
+  for (let i = 0; i < 2; i++) w.act({ dash: { m: 0, a: Math.PI, v: 1 } });
+  assert(!w.g.men[0].wet && w.g.men[0].s === 0);
+  w.wait(2400);
+  assert.equal(w.g.men[2].s, 2, 'the others had no moment to themselves');
+
+  // It can take somebody while it's still growing. That's not a turn that ends, unless it was the last one but one.
+  for (const [there, phase] of [
+    [[0, 1, 2, 3], 'look'],
+    [[0, 2], 'reveal'],
+  ]) {
+    // prettier-ignore
+    w = stage([[[300, 450], [300, 700]], [[1100, 450], [1100, 700]]]); // prettier-ignore
+    w.g.men.forEach((m, i) => (m.s = there.includes(i) ? 0 : 2));
+    w.g.opt.every = 5;
+    w.g.coffee.next = [[null, PUDDLE]];
+    w.g.round = 10;
+    while (w.g.round === 10) w.wait();
+    w.g.men[0].h = 0.1;
+    while (w.g.men[0].s < 2) {
+      w.wait(100);
+      assert(w.g.round < 12);
+    }
+    assert.equal(w.g.phase, 'look');
+    for (let i = 0; i < 30 && w.g.phase === 'look'; i++) w.wait();
+    assert.equal(w.g.phase, phase === 'look' ? 'turn' : phase);
+  }
+
+  // New coffee isn't announced where it would take somebody more dashes than they have to get everybody out, or on a piece that can't move
+  for (const [m, too] of [
+    [{}, false],
+    [{ s: 1 }, true],
+  ]) {
+    // prettier-ignore
+    w = stage(at);
+    w.g.men.forEach(q => Object.assign(q, m));
+    for (const [r, hard] of [
+      [60, too],
+      [700, true],
+    ])
+      // prettier-ignore
+      assert.equal(G._.hard(w.g, [[null, ['c', 300, 450, r, 1]]]) > 0, hard, JSON.stringify([m, r]));
+  }
+  w = stage([[[600, 400], [700, 450], [600, 500]], [[1000, 450]]]); // prettier-ignore
+  Object.assign(w.g.opt, { flavor: 'spills', every: 1, first: 1, amount: 'normal' });
+  for (let i = 0; i < 100; i++) {
+    G._.ahead(w.g);
+    assert.equal(G._.hard(w.g, w.g.coffee.next), 0, 'somebody has no chance to get out');
+  }
 
   // A battle that was put to sleep before pieces had health, with one of them in coffee
   w = puddle();
@@ -606,7 +745,7 @@ function inCoffee(g, m) {
   assert.deepEqual(w.g.men.map(m => m.h), [1, 1, 1, 1]); // prettier-ignore
   near(w.health(), 1, 'no moment to get out');
   w.wait(3000);
-  near(w.health(), 0.4, 'later');
+  near(w.health(), 1 - (2 * DRAIN) / 100, 'later');
   for (let i = 0; !w.over; i++) {
     assert(i < 9000);
     w.wait(1000);
@@ -642,10 +781,12 @@ function inCoffee(g, m) {
   assert(!keys().includes('drain') && !keys().includes('dries'), 'only for whoever runs the server');
   G.action(c, ann, { set: 'every', v: { by: 2 } });
   assert.equal(g.opt.every, 3);
-  assert.deepEqual([g.opt.drain, g.opt.dries], [30, 5]);
+  assert.deepEqual([g.opt.drain, g.opt.dries], [19, 3]);
+  assert.deepEqual([g.opt.first, g.opt.amount], [0, 'normal']);
+  assert.deepEqual(keys().filter(k => ['first', 'every', 'amount'].includes(k)), ['first', 'every', 'amount']); // prettier-ignore
   G.action(c, ann, { set: 'coffee', v: false });
-  assert.deepEqual([g.opt.every, g.opt.flavor], [null, null]);
-  assert(!keys().includes('every') && !keys().includes('flavor') && keys().includes('coffee'));
+  assert.deepEqual([g.opt.first, g.opt.every, g.opt.amount, g.opt.flavor], [null, null, null, null]);
+  assert(!['first', 'every', 'amount', 'flavor'].some(k => keys().includes(k)) && keys().includes('coffee'));
 }
 // ---- what it is until somebody chooses: one tap for a base, and no map on phones. What a room has chosen before stays.
 {

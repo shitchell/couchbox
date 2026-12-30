@@ -219,6 +219,6 @@ run(async cleanup => {
 function KIT() {
   return [
     '0.2',
-    'INTRO allDone any arena asking award believed betRound breathe chips choices drawing enter excused items late norm note num pastGrace picked played pool quick reaction rounds rows say scoreboard secretly setup shop shuffle skipping stick text valid votersFor waitFor waiting who whole',
+    'INTRO allDone any arena asking award believed betRound breathe chips choices drawing enter excused items late namesOf norm note num pastGrace picked played pool quick reaction rounds rows say scoreboard secretly setup shop shuffle skipping stick text valid votersFor waitFor waiting who whole',
   ];
 }
