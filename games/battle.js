@@ -71,8 +71,8 @@ const SHAPES = { 1: say('1 shape each'), 2: say('2 shapes each'), 3: say('3 shap
   PLACING = { base: say('One tap for a base'), each: say('Place each piece') },
   // Each is called what it does: a ristretto is a "restricted" one, and a macchiato is "stained".
   FLAVORS = {
+    wander: { label: say('Regular'), sub: say('The dry part moves') },
     edges: { label: say('Ristretto'), sub: say('In from the edges') },
-    wander: { label: say('To Go'), sub: say('The dry part moves') },
     spills: { label: say('Macchiato'), sub: say('Spills here and there') },
     drip: { label: say('Drip'), sub: say('It never stops growing') },
   },
