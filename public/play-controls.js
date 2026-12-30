@@ -1,4 +1,4 @@
-// Live controllers: the joystick, the slingshot for Blast Radius, and the swipe pad for Snake Pit.
+// Live controllers: the joystick, the slingshot for Blast Radius, the swipe pad for Snake Pit, and one big button.
 var stick = null;
 
 // One joystick for every game; each game sets how it feels in its phone view:
@@ -311,4 +311,63 @@ function swipeForm(m, s) {
   pad.onpointerup = pad.onpointercancel = function (e) {
     if (e.pointerId === id) id = null;
   };
+}
+
+// One button that fills everything above the bar, with a picture: for small children too. It sends {tap: 1} the moment it's touched.
+// s: {picture: a name from PICTURES (pictures.js), name, color, icon}
+var ONE_HAND = 90; // ms: fingers that land closer together than this are one flat hand
+function tapForm(m, s) {
+  var b = el('div', 'tap pad'),
+    cv = el('canvas'),
+    down = {}, // the fingers on it now
+    last = 0,
+    up,
+    d = Math.min(2, window.devicePixelRatio || 1);
+  b.setAttribute('role', 'button');
+  b.setAttribute('aria-label', T('The big button'));
+  b.style.backgroundColor = s.color;
+  put(m, put(b, cv));
+  noGestures(b);
+  function paint() {
+    var size = Math.min(b.clientWidth, b.clientHeight) * 0.86,
+      x;
+    cv.width = cv.height = size * d;
+    cv.style.width = cv.style.height = size + 'px';
+    x = cv.getContext('2d');
+    paintPicture(x, s.picture, cv.width / 2, cv.height / 2, cv.width * 0.94, { who: s });
+  }
+  fitted(function () {
+    fitHeight(b, null, true);
+    paint();
+  });
+  whenFace(s, paint);
+  function press() {
+    var now = Date.now();
+    if (now - last < ONE_HAND && now >= last) return;
+    last = now;
+    net.send({ t: 'j', tap: 1 });
+    b.className = 'tap pad';
+    void b.offsetWidth; // start the flash again, also when it's still down
+    b.className = 'tap pad down';
+    if (navigator.vibrate) navigator.vibrate(25);
+    clearTimeout(up);
+    up = setTimeout(release, 160); // long enough to see
+  }
+  function release() {
+    if (Object.keys(down).length) return;
+    if (Date.now() - last >= 150) b.className = 'tap pad';
+  }
+  b.onpointerdown = function (e) {
+    e.preventDefault();
+    down[e.pointerId] = 1;
+    holdPointer(b, e);
+    press();
+  };
+  b.onpointerup =
+    b.onpointercancel =
+    b.onlostpointercapture =
+      function (e) {
+        delete down[e.pointerId];
+        release();
+      };
 }

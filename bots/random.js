@@ -20,6 +20,7 @@ module.exports = function play(c, speed = 1) {
     const k = Math.floor(Math.random() * 4);
     c.send({ t: 'j', x: [1, 0, -1, 0][k], y: [0, 1, 0, -1][k] });
   });
+  every('taps', v.tap, 1500, () => c.send({ t: 'j', tap: 1 }));
   if (v.input) act({ text: c.name + ' says ' + n++, key: v.input.key });
   if (v.map) act({ n: v.map.n, pin: [((n * 777) % 8000) - 4000, ((n++ * 1333) % 8000) - 4000] });
   if (v.bet && !v.bet.mine) {

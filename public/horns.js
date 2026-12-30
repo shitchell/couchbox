@@ -75,36 +75,57 @@ var HORNS = [
   { name: 'cat', n: [['sawtooth', 0, 0.65, [480, 920, 860, 420], 0.8]], band: 1500 },
 ];
 function playHorn(ctx, dest, i) {
-  var h = HORNS[i % HORNS.length],
-    out = ctx.createGain(),
+  return playNotes(ctx, dest, HORNS[i % HORNS.length]);
+}
+// h: {n: notes, low or band: a filter}, as above. A wave can also be 'noise': a hiss around those frequencies. pitch: 2 is an octave up.
+var hiss = null;
+function playNotes(ctx, dest, h, pitch) {
+  var out = ctx.createGain(),
     into = out,
+    k = pitch || 1,
     f,
     t0 = ctx.currentTime + 0.01;
   out.connect(dest);
   if (h.low || h.band) {
     f = ctx.createBiquadFilter();
     f.type = h.low ? 'lowpass' : 'bandpass';
-    f.frequency.value = h.low || h.band;
+    f.frequency.value = (h.low || h.band) * k;
     f.connect(out);
     into = f;
   }
   h.n.forEach(function (n) {
-    var o = ctx.createOscillator(),
+    var noise = n[0] === 'noise',
+      o = noise ? ctx.createBufferSource() : ctx.createOscillator(),
       g = ctx.createGain(),
       t = t0 + n[1],
       len = n[2],
+      glides = o,
       j;
-    o.type = n[0];
-    o.frequency.setValueAtTime(n[3][0], t);
-    for (j = 1; j < n[3].length; j++) o.frequency.linearRampToValueAtTime(n[3][j], t + (len * j) / (n[3].length - 1));
+    if (noise) {
+      o.buffer = noiseFor(ctx);
+      glides = ctx.createBiquadFilter();
+      glides.type = 'bandpass';
+      o.connect(glides);
+    } else o.type = n[0];
+    glides.frequency.setValueAtTime(n[3][0] * k, t);
+    for (j = 1; j < n[3].length; j++)
+      glides.frequency.linearRampToValueAtTime(n[3][j] * k, t + (len * j) / (n[3].length - 1));
     g.gain.setValueAtTime(0.0001, t);
     g.gain.linearRampToValueAtTime(n[4], t + 0.015);
     g.gain.setValueAtTime(n[4], t + len * 0.7);
     g.gain.linearRampToValueAtTime(0.0001, t + len);
-    o.connect(g);
+    glides.connect(g);
     g.connect(into);
     o.start(t);
     o.stop(t + len + 0.02);
   });
   return out;
+}
+function noiseFor(ctx) {
+  var i, d;
+  if (hiss) return hiss;
+  hiss = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  d = hiss.getChannelData(0);
+  for (i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  return hiss;
 }

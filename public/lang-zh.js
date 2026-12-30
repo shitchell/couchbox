@@ -53,6 +53,7 @@ WORDS.zh = {
   'Power {n}%': '力度 {n}%',
   'Drag back like a slingshot': '像拉弹弓一样往后拉',
   'Swipe to turn': '滑动转弯',
+  'The big button': '大按钮',
 
   // ---- play-forms.js: joining, drawing, the location, your name and icon
   '1 player': '1 名玩家',

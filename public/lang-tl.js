@@ -53,6 +53,7 @@ WORDS.tl = {
   'Power {n}%': 'Power {n}%',
   'Drag back like a slingshot': 'Hilahin na parang tirador',
   'Swipe to turn': 'Mag-swipe para lumiko',
+  'The big button': 'Ang malaking button',
 
   // ---- play-forms.js: joining, drawing, the location, your name and icon
   '1 player': '1 player',

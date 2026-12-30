@@ -697,8 +697,8 @@ module.exports = function createRoom(options) {
     },
   };
   function stick(p, m) {
-    const g = game(); // even while paused, or letting go then would be missed (but no dashing)
-    if (g && g.input && inGame(p) && !(S.pausedAt && m.d)) g.input(ctx(), p, m);
+    const g = game(); // even while paused, or letting go then would be missed (but no dashing or tapping)
+    if (g && g.input && inGame(p) && !(S.pausedAt && (m.d || m.tap))) g.input(ctx(), p, m);
   }
   function honk(p) {
     const now = Date.now(),

@@ -218,6 +218,7 @@ Return these from `phone(c, player)`; each is drawn by the matching form in `pub
 | `map` | A map to drop a pin on |
 | `stick` | A joystick. Each game sets its feel with `travel`, `follow`, `full` and `dash` (see `stickForm`): long and graded in Bumper Brawl, short and crisp in the maze |
 | `swipe` | A pad that sends one direction per swipe, as `input(c, player, {x, y})` with one of them 1 or -1 |
+| `tap` | One big button that fills everything above the bar, with a picture instead of words: `tap: { ...who(player), picture: 'turn' }`, with a name from `public/pictures.js`. It sends `input(c, player, {tap: 1})` the moment it's touched. A flat hand counts once, and a finger next to a resting hand counts too. Also check `m.tap`, as a phone that disconnects sends `{x: 0, y: 0}` |
 | `sling` | The Blast Radius slingshot |
 | `poker` | Your cards and the table's. With `turn` or `draw` also poker's buttons; with `stake`, only a slider for a bet; `open` for cards that aren't secret |
 
@@ -228,6 +229,17 @@ game and fails if a control is drawn again while it's still the same.
 For options before a game (speed, edges, theme), use `games/setup.js`, for the screens around them too: `snake.js` is the shortest example, and
 `mindreader.js` has a list where any number can be on. Power-ups and sabotage are lists in `games/shop.js`.
 Anything moving on the TV gets its own `public/tv-*.js`, hooked into `openArena` and `paint` in `tv-arena.js`.
+
+### Pictures, sounds and moving parts to reuse
+
+None of these know about a game, and none need files or emoji.
+
+- **Pictures** (`public/pictures.js`, TV and phone): `PICTURES.name(x, o)` draws one around 0,0, about 100 across. Tractors, a scarecrow, a hat, a bale, a chicken, a hand, and `turn`, `toot` and `jump` for buttons.
+  `paintPicture(x, name, X, Y, size, o)` draws it once; in every frame use `stamp(x, name, X, Y, size, key, o, turn)` and `stampFace`, which keep a copy. That's what makes many things move on an old TV: turning, stretching, and
+  drawing an SVG again each time are slow, so also work out places yourself rather than with `scale()`.
+- **Sounds** (`public/tv-sounds.js`): `sound('boing')`, and `silly()` for a slapstick one that's never the same twice in a row. A new one is a line of notes in `SOUNDS`.
+- **Moving** (`public/tv-moving.js`): `between` and `glide` between two frames from the server, `burst` and `floatNote` for flying bits and numbers, `springy` for what pops up, `outlined` text.
+- **Rules for who can't read:** `exports.demo = 'name'`, and a `DEMOS.name` in the game's own file: a small moving picture above the rules.
 
 ### Things that have bitten us
 

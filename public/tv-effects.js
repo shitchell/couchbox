@@ -46,17 +46,21 @@ function tone(f, d, w) {
 }
 
 var honks = {};
+// Everything that can come all at once goes through here, so it doesn't get too loud together.
 var squash = null;
+function loudness() {
+  if (!squash) {
+    squash = ac.createDynamicsCompressor();
+    squash.connect(ac.destination);
+  }
+  return squash;
+}
 
 function honk(h) {
   if (ac && ac.state === 'running')
     try {
-      if (!squash) {
-        squash = ac.createDynamicsCompressor();
-        squash.connect(ac.destination);
-      }
       if (honks[h.id]) honks[h.id].gain.setTargetAtTime(0, ac.currentTime, 0.02); // a new honk cuts off your last one
-      honks[h.id] = playHorn(ac, squash, h.snd);
+      honks[h.id] = playHorn(ac, loudness(), h.snd);
     } catch (e) {}
   var fx = $('fx'),
     x = 8 + Math.random() * 74,

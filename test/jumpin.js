@@ -22,13 +22,15 @@ run(async cleanup => {
       if (m.t === 'me') c.token = m.me.token;
       if (m.t !== 'view') return;
       const v = (c.view = m.v);
-      for (const k of ['input', 'draw', 'map', 'sling', 'stick', 'swipe', 'poker', 'options']) if (v[k]) c.did.add(k);
+      for (const k of ['input', 'draw', 'map', 'sling', 'stick', 'swipe', 'tap', 'poker', 'options'])
+        if (v[k]) c.did.add(k);
       if (v.input) act({ key: v.input.key, text: name + ' says ' + n++ });
       if (v.draw) act({ key: v.draw.key, drawing: [{ c: 1, p: [1, 1, 500, 500] }] });
       if (v.locate) c.say(TOWN);
       if (v.map) act({ n: v.map.n, pin: [n++ * 100, 0] });
       if (v.sling) act({ fire: 1, k: v.sling.k, weapon: 'rocket', x: Math.random() - 0.5, y: -0.5 });
       if (v.swipe) c.say({ t: 'j', x: 0, y: Math.random() < 0.5 ? 1 : -1 });
+      if (v.tap) c.say({ t: 'j', tap: 1 });
       if (v.stick) c.say({ t: 'j', x: Math.random() - 0.5, y: Math.random() - 0.5 });
       if (v.poker && v.poker.turn) act({ k: v.poker.turn.k, do: 'call' });
       if (v.poker && v.poker.draw) act({ swap: [] });
