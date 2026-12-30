@@ -102,18 +102,19 @@ function ignoreTaps() {
     { capture: true, passive: false }
   );
 });
-// ask(view) returns {title, note, yes}, or null to close
-function confirmModal(ask, onYes) {
+// ask(view) returns {title, note, yes}, or null to close. back: the sheet it's asked from, which is there again after either answer
+function confirmModal(ask, onYes, back) {
   openModal(function (v) {
     var a = ask(v),
       yes;
     if (!a) return null;
     yes = btn('danger', a.yes, function () {
-      closeModal();
+      if (modalBack) goBack();
+      else closeModal();
       onYes();
     });
     return { title: a.title, note: a.note, buttons: [yes], cancel: T('Cancel') };
-  });
+  }, back);
 }
 $('modal').addEventListener('click', function (e) {
   if (e.target === $('modal')) closeModal();

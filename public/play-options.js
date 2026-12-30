@@ -18,7 +18,8 @@ function choices(o, list, pick) {
           },
           function () {
             pick(x, b);
-          }
+          },
+          modal
         );
       },
       x.sub

@@ -60,14 +60,22 @@ browserTest(async ({ phone, bot, state }) => {
   await until(() => state().settings.level === 'G', 'the level');
   await phone.waitForSelector('.switch:disabled:has-text("Side bets")');
   await shot(phone, 'level-ui');
+  // Either answer goes back to where that was in Settings.
+  const top = () => phone.evaluate(() => $('modal').scrollTop);
+  await level('Only grown-ups').scrollIntoViewIfNeeded();
+  const before = await top();
+  assert(before > 50, 'nothing to scroll: ' + before);
   await level('Only grown-ups').tap();
   await phone.waitForSelector('text=Only grown-ups here?');
   await phone.tap('text=Cancel');
+  await level('Only grown-ups').waitFor({ timeout: 2000 });
+  assert.equal(await top(), before);
   assert.equal(state().settings.level, 'G');
-  await menu(phone, 'Settings');
   await level('Only grown-ups').tap();
   await phone.tap('text=Yes, only grown-ups');
   await until(() => state().settings.level === 'R', 'the level for grown-ups');
+  await phone.waitForSelector('.choice:has-text("Suitable for") .on:has-text("Only grown-ups")', { timeout: 2000 });
+  assert.equal(await top(), before);
 
   // What a rule has fixed: there to see, greyed out, and no tap does anything. And a list that needs at least one.
   const found = await phone.evaluate(() => {
