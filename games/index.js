@@ -13,7 +13,6 @@ const listed = {
   oddone: require('./oddone'),
   pin: require('./pin'),
   mindreader: require('./mindreader'),
-  maze: require('./maze'),
   blast: require('./blast'),
   poker: require('./poker'),
   scribble: require('./scribble'),

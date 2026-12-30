@@ -179,20 +179,6 @@ module.exports = {
   // ---- games/lib.js
   'Scores so far': 'Scores so far',
 
-  // ---- games/maze.js: Lights Out
-  'Drag anywhere here to move': 'Mag-drag kahit saan dito para gumalaw',
-  'Find your way out of a dark maze': 'Hanapin ang daan palabas ng madilim na maze',
-  'Maze {n} of {total}': 'Maze {n} of {total}',
-  '{name} got out first!': 'Si {name} ang unang nakalabas!',
-  'Nobody made it out!': 'Walang nakalabas!',
-  'still in there': 'nasa loob pa',
-  'Lost in the dark!': 'Naligaw ka sa dilim!',
-  'A bigger maze is coming up': 'Mas malaking maze ang parating',
-  'You start next maze.': 'Sa next maze ka magsisimula.',
-  'This is the last maze, so enjoy the show.': 'Last maze na ’to, kaya manood ka na lang muna.',
-  'You’re out! +{points}': 'Nakalabas ka! +{points}',
-  'Feel free to shout directions.': 'Sige, isigaw mo sa kanila ang daan.',
-
   // ---- games/menu.js: choosing a game
   'Surprise me': 'Bahala na!',
   'Play a random game': 'Kahit anong game',
@@ -617,8 +603,6 @@ module.exports = {
   'You only get one color!': 'Isang kulay lang ang sa ’yo!',
   'Turbo dash': 'Turbo dash',
   '{name} bought a turbo dash!': 'Bumili si {name} ng turbo dash!',
-  'Speed boots': 'Speed boots',
-  '{name} bought speed boots!': 'Bumili si {name} ng speed boots!',
   '+1 Big One, +1 Cluster': '+1 Big One, +1 Cluster',
   '{name} restocked the big guns!': 'Nag-restock si {name} ng malalakas na bomba!',
   'Wobble their next shot': 'Pagewangin ang next shot niya',
@@ -636,10 +620,8 @@ module.exports = {
   'Too late for that one': 'Huli na para diyan',
   'You can’t get them right now': 'Hindi puwede sa kanya ngayon',
 
-  // ---- games/snake.js: Snake Pit
-  'How should it play?': 'Paano natin lalaruin?',
-
   // ---- games/scribble.js: Scribble Swap
+  'How should it play?': 'Paano natin lalaruin?',
   '1 round': '1 round',
   '2 rounds': '2 rounds',
   '3 rounds': '3 rounds',
@@ -856,9 +838,6 @@ module.exports = {
   'Then find the truth. The last question counts double!': 'Tapos hanapin ang totoo. Doble ang huling tanong!',
   'the truth': 'ang totoo',
   'for each one you fool': 'bawat naloko mo',
-  'It’s dark. You only see what’s right around you': 'Madilim. Ang malapit lang sa ’yo ang kita mo',
-  'But whatever anybody lights up stays lit': 'Pero ang nailawan ng kahit sino, mananatiling maliwanag',
-  'Find the green exit before time runs out!': 'Hanapin ang green na exit bago maubos ang oras!',
   'Every question is about one of you': 'Tungkol sa isa sa inyo ang bawat tanong',
   'That person secretly picks their honest answer': 'Palihim siyang pipili ng totoong sagot niya',
   'Everybody else: read their mind!': 'Ang iba: basahin ang isip niya!',
@@ -898,6 +877,5 @@ module.exports = {
   'Ten questions, and the last one is worth the most': 'Sampung tanong, at pinakamalaki ang huli',
   'a right answer': 'tamang sagot',
   'each bit of damage': 'bawat bawas na buhay',
-  'the faster, the more': 'mas mabilis, mas marami',
   'an ace with a 10 or picture: blackjack!': 'alas na may kasamang 10 o may mukha: blackjack!',
 };

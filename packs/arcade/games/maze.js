@@ -1,7 +1,7 @@
 // Real-time like Bumper Brawl: frame() streams positions + which cells are lit; phones send stick vectors to input().
-const { enter, breathe, betRound, late, allDone, shuffle, who, award, stick } = require('./lib');
-const { flip, fx, has, until } = require('./shop'),
-  say = require('./say');
+const { neighbors } = require('../lib/maze-walls');
+module.exports = ({ allDone, award, betRound, breathe, enter, late, say, shop: { flip, fx, has, until }, shuffle, stick, who }) => {
+const exports = {};
 // All-or-nothing, with the center on a short leash behind the thumb: corridors need quick turns. (Much shorter than this
 // and sweeping the thumb around a circle reads as the direction it's moving, not where it's pointing.)
 const STICK = { travel: 36, full: true, tall: true, hint: say('Drag anywhere here to move') };
@@ -18,6 +18,7 @@ const SPEED = 4.6,
 exports.name = 'Lights Out';
 exports.min = 1;
 exports.color = '#455a64';
+exports.icon = '<path d="M7 7h34v34H15"/><path d="M7 7v34M16 16h16v16H24M16 16v16"/>';
 exports.blurb = say('Find your way out of a dark maze');
 exports.rules = [
   { text: say('It’s dark. You only see what’s right around you'), pic: 'dark' },
@@ -36,17 +37,7 @@ exports.look = {
   phone: '#0d0920',
 };
 exports.shot = true;
-// open[cell]: bit 1 = way through to the right, bit 2 = way through downwards
-function neighbors(m, i) {
-  const x = i % m.w,
-    y = (i / m.w) | 0,
-    o = [];
-  if (x < m.w - 1 && m.open[i] & 1) o.push(i + 1);
-  if (x && m.open[i - 1] & 1) o.push(i - 1);
-  if (y < m.h - 1 && m.open[i] & 2) o.push(i + m.w);
-  if (y && m.open[i - m.w] & 2) o.push(i - m.w);
-  return o;
-}
+exports.brain = require('../lib/maze-bot');
 function join(m, a, b) {
   const lo = Math.min(a, b);
   m.open[lo] |= Math.abs(a - b) === 1 ? 1 : 2;
@@ -306,3 +297,5 @@ exports.sells = [
   },
   { ...flip, ok: (c, t) => c.g.phase === 'run' && c.g.b[t.id] && !c.g.b[t.id].out },
 ];
+return exports;
+};

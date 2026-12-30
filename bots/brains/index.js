@@ -6,7 +6,6 @@ const room = require('./room'),
   kit = require('../kit');
 const brains = [
   require('./brawl'),
-  require('./maze'),
   require('./blast'),
   require('./battle'),
   require('./poker'),

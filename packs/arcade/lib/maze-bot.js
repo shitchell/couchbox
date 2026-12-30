@@ -1,7 +1,6 @@
 // Lights Out: knows only the walls of lit cells, and heads for the glowing exit as if the dark ones had none, until it turns
 // out they do. Lower skills guess worse about the dark, stop to look around, and wander off.
-const { neighbors } = require('../../games/maze')._,
-  { between, clock, feel, sign } = require('../moving');
+const { neighbors } = require('./maze-walls');
 
 // The TV's strings, as games/maze.js packs them.
 const readMaze = ({ w, h, open, exit }) => ({ w, h, exit, open: [...open].map(Number) });
@@ -40,8 +39,20 @@ function route(m, lit, from, to, cost = () => 1) {
   return path;
 }
 
-module.exports = {
-  games: ['maze'],
+// Somewhere two to five steps away, which may be the wrong way.
+function strayTo(b, m, lit, from) {
+  let at = from,
+    before = from;
+  for (let i = 2 + Math.floor(Math.random() * 4); i--;) {
+    const on = ways(m, lit, at).filter(n => n !== before);
+    if (!on.length) break;
+    before = at;
+    at = b.pick(on);
+  }
+  return at === from ? null : at;
+}
+
+module.exports = ({ between, clock, feel, sign }) => ({
   steers: b => !!(b.v.stick && b.board.v && b.board.v.maze),
   steer(b) {
     const { f, v } = b.board,
@@ -92,16 +103,4 @@ module.exports = {
     return { x: dx * sign(b), y: dy * sign(b) };
   },
   _: { readMaze, readLit, route },
-};
-// Somewhere two to five steps away, which may be the wrong way.
-function strayTo(b, m, lit, from) {
-  let at = from,
-    before = from;
-  for (let i = 2 + Math.floor(Math.random() * 4); i--;) {
-    const on = ways(m, lit, at).filter(n => n !== before);
-    if (!on.length) break;
-    before = at;
-    at = b.pick(on);
-  }
-  return at === from ? null : at;
-}
+});

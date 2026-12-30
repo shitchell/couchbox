@@ -41,7 +41,7 @@ browserTest(
     await touch('touchEnd');
     // Follow the shortest route by thumb, using only the phone page.
     assert(!(await phone.$('.dash')), 'no dash in the maze');
-    const M = require('../games/maze')._,
+    const M = require('../games').games.maze._,
       s = await (await phone.$('.stick')).boundingBox(),
       o = [s.x + 150, s.y + 170];
     const m = g().m,

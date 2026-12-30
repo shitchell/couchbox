@@ -174,20 +174,6 @@ module.exports = {
   // ---- games/lib.js
   'Scores so far': '目前得分',
 
-  // ---- games/maze.js: Lights Out
-  'Drag anywhere here to move': '在这里随便拖动来移动',
-  'Find your way out of a dark maze': '从黑漆漆的迷宫里找到出路',
-  'Maze {n} of {total}': '第 {n}/{total} 个迷宫',
-  '{name} got out first!': '{name}第一个逃出来！',
-  'Nobody made it out!': '没有人逃出来！',
-  'still in there': '还困在里面',
-  'Lost in the dark!': '迷失在黑暗中！',
-  'A bigger maze is coming up': '更大的迷宫马上就来',
-  'You start next maze.': '下一个迷宫你就上场。',
-  'This is the last maze, so enjoy the show.': '这是最后一个迷宫，好好看戏吧。',
-  'You’re out! +{points}': '你逃出来了！+{points}',
-  'Feel free to shout directions.': '欢迎大声给别人指路。',
-
   // ---- games/menu.js: choosing a game
   'Surprise me': '随便来一个',
   'Play a random game': '随机玩一个游戏',
@@ -603,8 +589,6 @@ module.exports = {
   'You only get one color!': '你只能用一种颜色！',
   'Turbo dash': '超级冲刺',
   '{name} bought a turbo dash!': '{name}买了超级冲刺！',
-  'Speed boots': '加速靴',
-  '{name} bought speed boots!': '{name}买了加速靴！',
   '+1 Big One, +1 Cluster': '+1 大炸弹，+1 集束弹',
   '{name} restocked the big guns!': '{name}补充了重型火力！',
   'Wobble their next shot': '让TA下一发手抖',
@@ -622,10 +606,8 @@ module.exports = {
   'Too late for that one': '这个来不及用了',
   'You can’t get them right now': '现在不能对TA下手',
 
-  // ---- games/snake.js: Snake Pit
-  'How should it play?': '怎么玩？',
-
   // ---- games/scribble.js: Scribble Swap
+  'How should it play?': '怎么玩？',
   '1 round': '1 轮',
   '2 rounds': '2 轮',
   '3 rounds': '3 轮',
@@ -835,9 +817,6 @@ module.exports = {
   'Then find the truth. The last question counts double!': '然后找出真相。最后一题分数翻倍！',
   'the truth': '找到真相',
   'for each one you fool': '每骗到一个人',
-  'It’s dark. You only see what’s right around you': '一片漆黑，只看得见身边的地方',
-  'But whatever anybody lights up stays lit': '但任何人照亮的地方会一直亮着',
-  'Find the green exit before time runs out!': '在时间用完前找到绿色出口！',
   'Every question is about one of you': '每个问题都关于你们中的一个',
   'That person secretly picks their honest answer': 'TA 悄悄选出真心答案',
   'Everybody else: read their mind!': '其他人：读懂 TA 的心！',
@@ -876,6 +855,5 @@ module.exports = {
   'Ten questions, and the last one is worth the most': '一共十题，最后一题分最高',
   'a right answer': '答对一题',
   'each bit of damage': '每点伤害',
-  'the faster, the more': '越快越多',
   'an ace with a 10 or picture: blackjack!': 'A 加 10 或人头牌：黑杰克！',
 };

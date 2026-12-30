@@ -263,7 +263,6 @@ WORDS.zh = {
   Turn: '转一转',
 
   // ---- tv-arena.js, tv-blast.js
-  EXIT: '出口',
   RIP: '安息',
   'Turn {n}': '第 {n} 回合',
   'no wind': '无风',

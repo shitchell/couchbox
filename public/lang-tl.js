@@ -270,7 +270,6 @@ WORDS.tl = {
   Turn: 'Iikot',
 
   // ---- tv-arena.js, tv-blast.js
-  EXIT: 'EXIT',
   RIP: 'RIP',
   'Turn {n}': 'Turn {n}',
   'no wind': 'walang hangin',
