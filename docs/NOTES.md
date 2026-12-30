@@ -19,6 +19,7 @@ What's next: [TODO.md](TODO.md). What words mean: [GLOSSARY.md](GLOSSARY.md). Wh
 | `games/points.js` | How much each player can bet and spend right now |
 | `games/menu.js`, `bets.js`, `shop.js`, `settings.js` | Voting and hearts, bets, power-ups and sabotage, host switches |
 | `geo/` | Pin Drop's maps and photos, cached for 24h in `geo-cache/` and shared by rooms playing the same area. `country.js` guesses countries |
+| `problems.js`, `watchdog.js` | Logging each problem once, and stopping the server when nothing moves (see When a game is broken) |
 | `files.js`, `tell.js`, `limits.js` | Writing state files safely, sending to a socket, and "at most n of these per window" |
 | `moves.js` | "Move my player": holds a player under a code until another phone types it |
 | `keys.js`, `ledger.js` | Which id belongs to a key, and which room gave a player which points |
@@ -38,6 +39,25 @@ gone and picks up where it was; unused ones are dropped from memory after a minu
 - **Screens are updated at once after a tap, but not for every tap** when many come in: `flushSoon` in `room.js` leaves 16 ms between two updates, and more for a room that's a
   lot of work. A message type we don't know does nothing. Send through `tell.js`, which lets go of a screen that has stopped reading.
 
+## When a game is broken
+
+It only costs its own room that game, whatever it does. `test/broken.js` has one of every kind we could think of.
+
+- **In `room.js`, everything that runs something of a game's goes through `guard(what, fn)`.** It catches what fails, and counts it. A game that has kept failing for 5 seconds (`FAILING`) ends: back to
+  the menu, which says so. A `start` that fails ends it at once. Once in a while is fine, and `attempt` is for our own code, which doesn't count. What a game returns from an async function goes through `mayFail`.
+- **It ends as when the host ends it** (`callOff`): points stay, bets go back. A game with its own bank whose `abort` fails can't say what's whose, so everybody gets what they came with.
+- **If its `tv` or `phone` fails,** `screens.js` is asked again with `broken`: a page that asks the game nothing, with the host's buttons.
+- **What it leaves in the state:** `mend()` puts back a score or bank that isn't a number, and what every game has in `S.g`. `dropUnsaveable()` takes out what can't be JSON when it ends.
+- **A game that's gone** (removed or renamed) while a room is in it: back to the menu, in `reloaded()`, which also runs when a saved room is opened.
+- **An error in a timer or a promise** is logged by `server.js`, and that's all. We can't tell whose it was.
+- **The log** has each kind of error once per game, with the room and the game, and how often it failed when it's over.
+- **A game that never returns** stops everything, for all rooms. `watchdog.js` is a thread that notices after 10 seconds, writes which game it was to `stuck.json` in the rooms folder, and kills
+  the server, so whatever started it (systemd, `termux.sh`) starts it again. With `npm start` nothing does. That room is then on the menu, and the others are where they were. If it hung in a timer, we only know which games
+  were on, so all of those end. The thread counts its own looks rather than time, and the server has to have used the processor for half of it. So it doesn't mind a laptop that
+  slept, an app that Android froze, a debugger, or a slow disk. `WATCHDOG` sets the seconds; 0 is off.
+- **Not survived:** `process.exit()`, using up all memory (the server starts again, in the same game), a game that changes other players or our own code, and one that sends the pages something they can't draw: the
+  host's buttons do work then, as those are drawn first.
+
 ## Rooms and people
 
 - **A TV has a room.** It remembers the code in localStorage. `/tv?c=CODE` shows an existing room on another screen, and `/tv?new` starts another.
@@ -47,7 +67,7 @@ gone and picks up where it was; unused ones are dropped from memory after a minu
 - **Move my player** (Settings, and on the join page) copies all of that to another phone or browser at the same address: `moves.js`, `public/play-move.js`. A code works once, for 10 minutes. It's worth as much as the key, so never log it or what's under it, or write
   them to a file. Its limits and the odds of guessing one belong together: [the design](plans/2026-12-26-webapp-design.md).
 - **Something new that a phone keeps about a player** has to go into `pack` and `unpack` in `keep.js`, and `clean` in `moves.js`, or it stays behind when they move.
-- **An id follows from its key** (`idOf` in `room.js`), so nobody can use somebody else's. Players from before that have a shorter one, which is only checked against the key the room knows.
+- **An id follows from its key** (`idOf` in `keys.js`), so nobody can use somebody else's. Players from before that have a shorter one, which is only checked against the key the room knows.
 - **Whoever the host removes** can't come back to that room for half an hour, by key and by network. Unless they're at home, on the network of the host or the TV, or weren't
   connected: then it's family, or tidying up. A restart of the server forgets it. People can only be removed between games.
 - **Only the host's phone** (known by its key) can send what's in `forHost` in `room.js`, whatever the page shows.
@@ -179,10 +199,10 @@ Copy a small one, such as `oddone.js`, and list it in `games/index.js`. It needs
 
 `c` is described in `ctx()` in `room.js`. Wait for `c.here`, not `c.players`, or people who left hold everyone up, and put only them on a field. Never use anything from `action` as a key or
 number unchecked: see `valid` and `stick` in `lib.js`. `award` gives points and `note` records how two players did with each other, for their history.
-`npm test` picks the new game up by itself, and fails until it's in README's table and in the glossary's, and a bot can play it. If things move in it, tell `test/sim.js`
-how to see that a round was played.
+`npm test` picks the new game up by itself, and fails until it's in README's table and in the glossary's, has its icon and its texts in every language, and a bot can play it,
+and until `test/breathers.js` knows its phases and `test/bets.js` its rounds (see below). If things move in it, tell `test/sim.js` how to see that a round was played.
 
-Wrap every text in `say()` (see Languages), and add its Taglish to `games/lang/tl.js`.
+Wrap every text in `say()` (see Languages), and add its Taglish and Chinese to `games/lang/tl.js` and `zh.js`: `test/say.js` wants both.
 
 If it has questions, add the pool to `POOLS` in `say.js` and how long they may be to `LIMITS` in `test/content.js`, and choose them with `pick(c, list, key)` from `items.js` (`key` gives the text that identifies one;
 `topics` and `fromTopic` if players choose a category each round, `fromTopics` if they tick some before the game), and export `showing(c, player)`: the pool's
@@ -321,7 +341,7 @@ brought and bet, so blinds go by the smallest stack too.
 - Also in `config.json`: `webapp: false` takes the service worker off phones again (see Installed as an app), `breatherClock: true` shows the clock during breathers too, `lastBreather` (5) is how many seconds at most between the last round and the
   winner, with 0 for none, and `betsClosedSecs` (1.5) is how long an open sheet says that betting is closed. What's missing or makes no sense gets its default from
   `config.js`, and the log says so. **Changes need a restart.**
-- Environment: `PORT` (port 80 needs root or `CAP_NET_BIND_SERVICE`), `ROOMS`, `GEO_DIR`, `CONFIG`; for tests, `SPEED`, `BETS=0`, `PRETEND=1` and `IP_LOOKUP`.
+- Environment: `PORT` (port 80 needs root or `CAP_NET_BIND_SERVICE`), `ROOMS`, `GEO_DIR`, `CONFIG`; `WATCHDOG` (see When a game is broken); for tests, `SPEED`, `BETS=0`, `PRETEND=1` and `IP_LOOKUP`.
 - Pin Drop uses OpenStreetMap, Wikimedia Commons and a free IP lookup, with no API keys. Locations are rounded to 0.01 degree first.
   The country guess uses the same lookup (see Languages), and both send the address with its end cut off.
 - **Nominatim** (searching a place, and naming one) allows one request a second, so everything for it goes through `nominatim()` in `geo/index.js`: one line for the whole server, and

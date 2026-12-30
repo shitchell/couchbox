@@ -226,6 +226,15 @@ const ALWAYS = {
           what
         );
     }
+  // One bad award doesn't take the good ones with it, and what a phone hears it won is a whole number too.
+  {
+    const gains = {},
+      { r, ann } = playing({ action: (c, p) => [250, undefined, 0.6].forEach(n => award(c, gains, p.id, n)) });
+    ann.act({});
+    ann.say({ t: 'menu' });
+    assert.deepEqual(banks(r), [2251, 2000]);
+    assert.deepEqual(Object.values(gains), [251]);
+  }
   // A score that was good and then isn't: what was good counts. And a bank that a game breaks itself.
   {
     const { r, ann } = playing({
@@ -294,6 +303,7 @@ const ALWAYS = {
     ann.say({ t: 'start', game: 'trivia' });
     late.finish();
     late.quit();
+    r.wait();
     assert.equal(r.state().screen, 'game');
   }
 
