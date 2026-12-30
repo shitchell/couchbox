@@ -34,6 +34,7 @@ What's next: [TODO.md](TODO.md). What words mean: [GLOSSARY.md](GLOSSARY.md). Wh
 | `public/vars.css`, `css.js` | Shared colors and sizes, and filling them in (see Styles) |
 | `public/play-lock.js` | The child lock |
 | `public/play-settings.js`, `play-list.js`, `play-options.js` | Settings and their sections, choosing from a long list, and the form of every type of option |
+| `public/play-taps.js` | Holds a new page back while a button is being pressed, so the tap goes to the button that was pressed |
 | `public/play-menu.js`, `play-fit.js`, `play-tv.js` | The menu under your name, what fits above the bar and the keyboard, and the TV on top of the page |
 | `public/fullscreen.js` | Full screen: the TV's button, the switch on phones, and going back after a reload |
 | `public/keep.js`, `public/history.js` | What the phone remembers, and working out how you've done against people |
@@ -90,6 +91,7 @@ It only costs its own room that game, whatever it does. `test/broken.js` has one
 
 ## The phone's page
 
+- **A page never changes under a finger that's tapping.** `taps.wait` in `play-taps.js` keeps the newest page until the tap is over, at most 0.6 s. Otherwise a tap is lost when its button moves or goes, or lands on the button that took its place. It works for every `<button>` that acts on a click, so make tappable things buttons. `test/lost-tap.js` taps through screens of several games while they change.
 - **The bar is the end of the page,** and `position: sticky` keeps it in view. So it never covers the end. While the keyboard is up, `html` has the class `typing` and the bar is at the top (`play-fit.js`).
 - **A control that's held or swiped on has to be in view as a whole,** as swiping on it doesn't scroll. Its form calls `fitted(fn)`, and `fn` gives it the room that's left above the bar: `fitHeight`, `fitWidth` for what's
   square, or `fitDrawing`. `fn` runs again when the screen changes, so it mustn't start anything over.
@@ -486,7 +488,9 @@ Then `before.action(c, p, a)` and `before.tick(c)` while the phase is `setup`, a
   The country guess uses the same lookup (see Languages), and both send the address with its end cut off.
 - **Nominatim** (searching a place, and naming one) allows one request a second, so everything for it goes through `nominatim()` in `geo/index.js`: one line for the whole server, and
   no more than 20 waiting. Maps in memory: a few lines each, and the long lists of the ones used lately, up to 15 MB; the rest is read from `geo-cache/` when needed.
-- On a phone: `bash termux.sh`, on wifi or as a hotspot.
+- On a phone: `bash termux.sh`, on wifi or as a hotspot. `bash termux.sh dev` switches to the newest `dev` branch and stays there, `bash termux.sh main` goes back. Both use the same rooms (a copy from just before
+  the switch is in `rooms-before-switch/`). Without internet it uses what the phone has.
+- A second site beside the real one, for trying things: set `SITE_LABEL=dev` in its environment. That word (up to 12 plain letters) is then at the top of the TV, in the phone's menu, and in the name of the page and the installed app.
 
 ## Before putting it on a public server
 

@@ -54,7 +54,7 @@ git clone https://github.com/shitchell/couchbox && cd couchbox
 bash termux.sh
 ```
 
-The script installs Node.js if you don't have it.
+The script installs Node.js if you don't have it. `bash termux.sh dev` runs what's being tried out for the next version, and `bash termux.sh main` goes back. Your rooms stay.
 
 Set Termux's battery use to **Unrestricted** in Android settings, or Android may stop it.
 

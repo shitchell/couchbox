@@ -75,13 +75,15 @@ function menuButtons() {
   return [].slice.call($('menu').querySelectorAll('button'));
 }
 function openMenu() {
-  var list = el('div', 'menu');
+  var list = el('div', 'menu'),
+    site = document.documentElement.getAttribute('data-site'); // SITE_LABEL (server.js)
   if (lock.on()) return;
   if (modal) return closeModal(); // a tap next to a sheet closes it, on the bar too
   if (!menuItems.length) return;
   menuOpen = true;
   list.setAttribute('role', 'menu');
   list.setAttribute('aria-label', $('me').getAttribute('aria-label'));
+  if (site) put(list, el('p', 'site', site));
   menuItems.forEach(function (x, i) {
     var b = btn('', x.label, function () {
       chooseItem(menuItems[i]); // as it is by then

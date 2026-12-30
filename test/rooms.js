@@ -29,6 +29,7 @@ run(async cleanup => {
     });
     await until(() => c.view || c.closed, 'a visitor');
     if (hello) c.say(hello);
+    if (hello && hello.t === 'join') await until(() => c.me || c.errors.length || c.gone || c.closed, 'an answer'); // a busy machine takes its time
     await sleep(150);
     return c;
   };
@@ -46,8 +47,7 @@ run(async cleanup => {
     bob = await phone(A, tvA.code.toLowerCase(), 'Bob'),
     zed = await phone(B, tvB.code, 'Ann'); // same name, other room
   assert.equal(zed.errors.length, 0);
-  assert.equal(tvA.view.chips.length, 2);
-  assert.equal(tvB.view.chips.length, 1);
+  await until(() => tvA.view.chips.length === 2 && tvB.view.chips.length === 1, 'both TVs to show their own');
   ann.say({ t: 'start', game: 'trivia' });
   await sleep(300);
   assert.equal(s.state(tvA.code).screen, 'game');

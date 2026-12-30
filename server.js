@@ -200,12 +200,22 @@ const TYPES = {
   '.woff': 'application/font-woff',
   '.webmanifest': 'application/manifest+json',
 };
+// A small word on the TV and in the phones' menu, for a second site that shouldn't be taken for the first. Only plain letters: it goes into the pages.
+const LABEL = (process.env.SITE_LABEL || '')
+  .replace(/[^\w .-]/g, '')
+  .trim()
+  .slice(0, 12);
+const labelled = text =>
+  text
+    .replace('<html ', '<html data-site="' + LABEL + '" ')
+    .replace(/(<title>|name": ")Couchbox/g, '$1Couchbox ' + LABEL);
 const IS_TV = /SMART-TV|SmartTV|Tizen.*TV|Web0S/i;
 function serve(res, file, cache) {
   fs.readFile(file, (e, data) => {
     const type = TYPES[path.extname(file)] || 'text/plain';
     if (!e && /\.(css|js|html|webmanifest)$/.test(file))
       data = css.fill(data.toString(), cssVars, name => log('!! ' + path.basename(file) + ': no variable ' + name));
+    if (!e && LABEL && /\.(html|webmanifest)$/.test(file)) data = labelled(data);
     // A browser looks for a new service worker by comparing the file. So each update has to change it, or it would keep old copies.
     if (!e && path.basename(file).startsWith('sw')) data = '// ' + clientVersion + '\n' + data;
     res.writeHead(e ? 404 : 200, { 'Content-Type': e ? 'text/plain' : type, 'Cache-Control': cache });

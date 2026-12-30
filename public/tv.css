@@ -22,6 +22,21 @@ body {
   padding: var(--frame-space-6) var(--frame-edge) 0;
   font-size: var(--frame-text-3);
 }
+/* SITE_LABEL (server.js): in the empty strip above everything */
+html[data-site]::after {
+  content: attr(data-site);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: 'Trebuchet MS', 'SamsungOne', 'Segoe UI', sans-serif;
+  font-weight: bold;
+  font-size: var(--frame-text-2);
+  line-height: var(--frame-space-6);
+  color: var(--faint);
+  pointer-events: none;
+}
 #top {
   display: flex;
   justify-content: space-between;

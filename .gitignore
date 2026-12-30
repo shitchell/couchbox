@@ -1,6 +1,7 @@
 node_modules/
 state.json*
 rooms/
+rooms-before-switch/
 geo-cache/
 censor.txt
 history.jsonl

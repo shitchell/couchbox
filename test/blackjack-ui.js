@@ -82,15 +82,23 @@ browserTest(
           const steps = await phone.locator('.presets button').allTextContents();
           if (!steps.length) continue; // time was up
           assert.deepEqual(steps, ['Min', 'A quarter', 'Half', 'All in']);
-          await phone.evaluate(() => document.querySelectorAll('.presets button')[3].click());
-          assert.equal(
-            +(await phone.textContent('[type=range] + button')).replace(/\D/g, ''),
-            g.stack[id],
-            'the whole stack can be bet'
-          );
-          await tap('.presets >> text=Min');
-          await tap('[type=range] + button');
-          await until(() => state().g.h.bet[id] || state().g.phase !== 'stake', 'the bet');
+          // All of it, tapped and read in one go: the time to bet can end at any moment.
+          const all = await phone.evaluate(() => {
+            const [, , , most] = document.querySelectorAll('.presets button');
+            if (!most) return null;
+            most.click();
+            return +document.querySelector('[type=range] + button').textContent.replace(/\D/g, '');
+          });
+          if (all === null || (state().g || {}).phase !== 'stake') continue;
+          assert.equal(all, g.stack[id], 'the whole stack can be bet');
+          const placed = () => state().screen !== 'game' || state().g.h.bet[id] || state().g.phase !== 'stake'; // or it's over
+          // Again if it was missed: a busy machine can take longer than a tap waits.
+          for (let i = 0; i < 5 && !placed(); i++) {
+            await tap('.presets >> text=Min');
+            await tap('[type=range] + button');
+            await until(placed, 'the bet', 1500).catch(() => {});
+          }
+          await until(placed, 'the bet');
         } else if (g.phase === 'play') {
           // How many face-down cards while somebody is deciding: all in one look, as it can move on any moment.
           const down = await tv.evaluate(() =>

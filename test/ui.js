@@ -182,7 +182,11 @@ browserTest(
     for (let i = 0; i < BOTS; i++) bot('Wwwwwwwwww' + i, botPlay);
     await sleep(800);
     await choose(phone, games[id].name);
+    const began = Date.now(),
+      LONG = id === 'battle' ? 220000 : 150000;
     while (!(await tv.$('.bit'))) {
+      if (Date.now() - began > LONG)
+        throw Error('never saw a winner. The TV: ' + (await tv.evaluate(() => document.body.innerText)));
       await checkTv();
       for (const p of [phone, second]) {
         await play(p);
