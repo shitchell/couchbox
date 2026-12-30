@@ -3,7 +3,7 @@ const { assert, english } = require('./helpers'),
   { fakeGame } = require('./fake'),
   { games } = require('../games'),
   snake = games.snake,
-  { W, H, move, cell, SPEEDS } = snake._;
+  { W, H, move, cell, SPEEDS, SLIP, BUILD } = snake._;
 function world(n = 2, opt = {}) {
   const { c, g } = fakeGame({ n, game: 'snake', now: 1, over: false, finish: () => (c.over = true) });
   snake.start(c);
@@ -174,6 +174,189 @@ for (const speed of Object.keys(SPEEDS)) {
   for (let i = 0; i < 90; i++) snake.frame(c, 1 / 30);
   assert(Math.abs(c.g.moves - m - 3000 / SPEEDS[speed].ms) <= 1, speed);
 }
+
+// ---- the slipstream: right beside a body you go faster, more and more, and it fades.
+const still = c => c.players.slice(2).forEach(p => lay(c, p.id, [1, 0], [3, 20], [2, 20])); // out of the way
+const row = (x, y, n, dx = -1) => Array.from({ length: n }, (_, k) => [x + k * dx, y]);
+const ride = (c, id = 'p0') => [c.g.s[id].ride, c.g.s[id].side];
+// p0's head at 10, 10 going right, and p1 somewhere
+const riding = (body, dir = [1, 0], opt = {}, extra = () => {}) => {
+  const c = world(2, opt);
+  lay(c, 'p1', dir, ...body);
+  lay(c, 'p0', [1, 0], ...row(10, 10, 4));
+  extra(c);
+  go(c);
+  return c;
+};
+assert.deepEqual(ride(riding(row(14, 9, 8))), [1, 1], 'a body on the left');
+assert.deepEqual(ride(riding(row(14, 11, 8))), [1, 2], 'on the right');
+assert.deepEqual(ride(riding(row(6, 11, 8, 1), [-1, 0])), [1, 2], 'it may go the other way');
+assert.deepEqual(ride(riding(row(14, 12, 8))), [0, 0], 'one square away is too far');
+assert.deepEqual(ride(riding(row(20, 10, 6))), [0, 0], 'not from behind');
+assert.deepEqual(ride(riding(row(10, 9, 4))), [0, 0], 'a head beside a head is no body');
+assert.deepEqual(ride(riding(row(4, 9, 3))), [0, 0], 'nor somebody further back');
+assert.deepEqual(
+  ride(riding(row(14, 9, 8), [1, 0], {}, c => (c.g.s.p1.safe = 99))),
+  [0, 0],
+  'not beside one who can’t hurt you'
+);
+assert.deepEqual(
+  ride(riding(row(14, 9, 8), [1, 0], {}, c => (c.g.fx = { ghost: { p1: 99 } }))),
+  [0, 0],
+  'nor beside a ghost'
+);
+assert.deepEqual(
+  ride(riding(row(14, 9, 8), [1, 0], {}, c => (c.g.fx = { ghost: { p0: 99 } }))),
+  [0, 0],
+  'a ghost has no slipstream'
+);
+assert.deepEqual(ride(riding(row(14, 9, 8), [1, 0], { slipstream: 0 })), [0, 0], 'switched off');
+// Around the edge is beside, unless there are walls.
+for (const [edges, want] of [
+  ['wrap', [1, 1]],
+  ['walls', [0, 0]],
+]) {
+  c = world(2, { edges });
+  lay(c, 'p0', [1, 0], ...row(10, 0, 4));
+  lay(c, 'p1', [1, 0], ...row(14, H - 1, 8));
+  go(c);
+  assert.deepEqual(ride(c), want, edges);
+}
+// My own body, but not the part right behind my head: also not around a corner.
+c = world();
+away(c);
+lay(c, 'p0', [1, 0], ...row(10, 10, 8));
+swipe2(c, 0, 1);
+go(c);
+assert.deepEqual(ride(c), [0, 0], 'its own neck');
+swipe2(c, -1, 0);
+go(c);
+assert.deepEqual(ride(c), [1, 2], 'back along itself');
+// It builds up to that much and no more, a gap in between only takes a bit off, and then it fades.
+const period = c => snake.frame(c, 0) || snake.frame({ ...c, g: { ...c.g, phase: 'ready' } }, 0),
+  took = (c, id = 'p0') => period(c).s.find(x => x[0] === id)[4],
+  full = Math.round(SPEEDS.normal.ms / (1 + SLIP / 100));
+c = riding(row(30, 9, 28));
+const times = [took(c)];
+for (let i = 0; i < 4; i++) (go(c), times.push(took(c)));
+assert(times[0] < SPEEDS.normal.ms && times[1] < times[0] && times[2] < times[1], times.join());
+assert.deepEqual(times.slice(2), [full, full, full], times.join());
+assert.equal(took(c, 'p1'), SPEEDS.normal.ms, 'only who is beside it');
+lay(c, 'p1', [1, 0], [3, 20], [2, 20]);
+go(c);
+assert.deepEqual(ride(c), [BUILD - 1, 1], 'stopped with a jolt');
+for (let i = 0; i < BUILD; i++) go(c);
+assert.deepEqual(ride(c), [0, 0]);
+// The phone buzzes once for each, and not for a body that's only passed.
+const buzz = c => snake.phone(c, c.players[0]).buzz;
+c = riding(row(30, 9, 28));
+assert(!buzz(c), 'buzzed at once');
+for (let i = 0; i < 5; i++) go(c);
+assert.equal(buzz(c), 1);
+lay(c, 'p1', [1, 0], [3, 20], [2, 20]);
+for (let i = 0; i < 5; i++) go(c);
+assert.equal(buzz(c), 1);
+lay(c, 'p1', [1, 0], ...row(35, 9, 33));
+for (let i = 0; i < 5; i++) go(c);
+assert.equal(buzz(c), 2);
+
+// In real time: whoever is beside a body all along gets that much further, the other isn't slowed down.
+const far = opt => {
+  const c = world(2, opt);
+  lay(c, 'p0', [1, 0], ...row(5, 10, 4));
+  lay(c, 'p1', [0, 1], ...row(5, 0, 2)); // up there, and out of its way
+  c.g.s.p1.dir = [1, 0];
+  c.g.s.p1.body = Array.from({ length: W }, (_, x) => cell(W - 1 - x, 9)); // a line all the way around
+  const n = {};
+  for (let i = 0; i < 90; i++) {
+    snake.frame(c, 1 / 30);
+    c.g.food = [];
+  }
+  for (const id of ['p0', 'p1']) n[id] = c.g.s[id].n;
+  return n;
+};
+const fast = far({}),
+  plain = far({ slipstream: 0 });
+assert.equal(plain.p0, plain.p1);
+assert.equal(fast.p1, plain.p1);
+const gained = fast.p0 / plain.p0 - 1;
+assert(gained > SLIP / 100 - 0.08 && gained <= SLIP / 100 + 0.02, 'got ' + gained + ' further');
+
+// Two snakes that no longer move at the same moment. at(c, id): only that one moves, this long (ms) after what came before.
+const at = (c, id, ms = 0) => {
+  c.g.t += ms / 1000;
+  for (const s of Object.values(c.g.s)) s.wait -= ms;
+  move(
+    c,
+    c.players.filter(p => p.id === id).map(p => ({ p, s: c.g.s[p.id] }))
+  );
+  c.g.s[id].wait += SPEEDS.normal.ms;
+  c.g.food = [];
+};
+const lives = c => ['p0', 'p1'].map(id => +!!c.g.s[id].body.length).join('');
+const points = c => c.players.map(p => p.score).join();
+const two = (a, da, b, db) => {
+  const c = world();
+  lay(c, 'p0', da, ...a);
+  lay(c, 'p1', db, ...b);
+  for (const s of Object.values(c.g.s)) Object.assign(s, { wait: SPEEDS.normal.ms, came: 0 });
+  return c;
+};
+const up = [[12, 12], [12, 13], [12, 14]], // prettier-ignore
+  right2 = [[11, 11], [10, 11], [9, 11]]; // prettier-ignore
+// Both into 12, 11: at about the same moment it's nobody's fault, later it's the later one's.
+for (const [ms, alive, score] of [
+  [0, '00', '0,0'],
+  [40, '00', '0,0'],
+  [90, '01', '0,250'],
+]) {
+  c = two(right2, [1, 0], up, [0, -1]);
+  at(c, 'p1');
+  at(c, 'p0', ms);
+  assert.deepEqual([lives(c), points(c)], [alive, score], 'into the same cell, ' + ms + ' ms later');
+}
+// Head to head is nobody's fault, however far apart in time, and whether there's a cell between them or not.
+for (const gap of [1, 2]) {
+  c = two(row(10, 10, 4), [1, 0], row(10 + gap, 10, 4, 1), [-1, 0]);
+  at(c, 'p0');
+  if (gap === 2) at(c, 'p1', 110);
+  assert.deepEqual([lives(c), points(c)], ['00', '0,0'], 'head to head, ' + gap + ' apart');
+}
+c = two(row(10, 10, 4), [1, 0], row(11, 10, 4, 1), [-1, 0]);
+move(c);
+assert.deepEqual([lives(c), points(c)], ['00', '0,0'], 'they swapped places');
+// Right behind a tail: it's out of there before the faster one arrives. Not if that snake is growing, or has only just moved.
+for (const [ms, grow, alive] of [
+  [60, 0, '11'],
+  [60, 2, '01'],
+  [0, 0, '01'],
+]) {
+  c = two(row(10, 10, 4), [1, 0], row(14, 10, 4), [1, 0]);
+  at(c, 'p1');
+  c.g.s.p1.grow = grow;
+  at(c, 'p0', ms); // to 11, which it left
+  assert.equal(lives(c), '11');
+  c.g.s.p1.wait = ms ? SPEEDS.normal.ms - ms : SPEEDS.normal.ms;
+  at(c, 'p0'); // to 12, where its tail is
+  assert.equal(lives(c), alive, 'on the tail, ' + ms + ', ' + grow);
+}
+
+// A game that was saved before all this goes on, in step and without a slipstream.
+c = world(3);
+still(c);
+Object.values(c.g.s).forEach(s => ['wait', 'n', 'came', 'ride', 'side', 'rides', 'told'].forEach(k => delete s[k]));
+delete c.g.wait;
+delete c.g.opt.slipstream;
+c.g.since = 40;
+for (let i = 0; i < 60; i++) snake.frame(c, 1 / 30);
+assert(c.g.moves > 10 && c.g.t > 11.9);
+assert(
+  Object.values(c.g.s).every(s => s.wait === c.g.wait || !s.body.length),
+  'out of step'
+);
+// Whoever comes later is in step with everybody.
+snake.join(c, c.players[0]);
+assert.equal(c.g.s.p0.wait, c.g.wait);
 
 // Whole games with random swiping never break, and food never runs out or piles up.
 for (const n of [1, 3, 12])
