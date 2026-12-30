@@ -22,6 +22,7 @@ What's next: [TODO.md](TODO.md). What words mean: [GLOSSARY.md](GLOSSARY.md). Wh
 | `files.js`, `tell.js`, `limits.js` | Writing state files safely, sending to a socket, and "at most n of these per window" |
 | `moves.js` | "Move my player": holds a player under a code until another phone types it |
 | `keys.js`, `ledger.js` | Which id belongs to a key, and which room gave a player which points |
+| `drafts.js` | Loading draft games from `games/drafts/` and the folder in `DRAFTS`, while the server runs, and keeping a bad one from doing harm |
 | `config.js` | What `config.json` can set, and the defaults |
 | `net.js` | Picking an address, and spotting phones on the TV's network |
 | `public/tv*.js`, `public/play*.js` | Draw whatever `screens.js` describes. `common.*`, `icons.js` and `avatars.js` are used by both |
@@ -167,6 +168,9 @@ in a rule, and has no fallback. It can use the ones above it. A name that doesn'
 - If two numbers have to match, or something is used in several places for the same reason, make a variable.
 
 ## Adding a game
+
+**A small new game, or one that has to be there in a few minutes:** [NEW-GAME.md](NEW-GAME.md). It's one file, made of parts (`games/rounds.js`, `games/arena.js`), and can be played as a **draft** before anything else is done.
+What follows is for a game that's written by hand, and for what a draft still needs to become a real one.
 
 Copy a small one, such as `oddone.js`, and list it in `games/index.js`. It needs `name, min, color, blurb, rules`, an `icon` (what goes in a 48 x 48 svg drawn in lines, as in `public/icons.js`), and:
 
@@ -333,7 +337,7 @@ brought and bet, so blinds go by the smallest stack too.
 - Also in `config.json`: `webapp: false` takes the service worker off phones again (see Installed as an app), `breatherClock: true` shows the clock during breathers too, `lastBreather` (5) is how many seconds at most between the last round and the
   winner, with 0 for none, and `betsClosedSecs` (1.5) is how long an open sheet says that betting is closed. What's missing or makes no sense gets its default from
   `config.js`, and the log says so. **Changes need a restart.**
-- Environment: `PORT` (port 80 needs root or `CAP_NET_BIND_SERVICE`), `ROOMS`, `GEO_DIR`, `CONFIG`; for tests, `SPEED`, `BETS=0`, `PRETEND=1` and `IP_LOOKUP`.
+- Environment: `PORT` (port 80 needs root or `CAP_NET_BIND_SERVICE`), `ROOMS`, `GEO_DIR`, `CONFIG`, `DRAFTS` (a folder with draft games: programs, so only root should be able to write there); for tests, `NO_DRAFTS=1`, `SPEED`, `BETS=0`, `PRETEND=1` and `IP_LOOKUP`.
 - Pin Drop uses OpenStreetMap, Wikimedia Commons and a free IP lookup, with no API keys. Locations are rounded to 0.01 degree first.
   The country guess uses the same lookup (see Languages), and both send the address with its end cut off.
 - **Nominatim** (searching a place, and naming one) allows one request a second, so everything for it goes through `nominatim()` in `geo/index.js`: one line for the whole server, and

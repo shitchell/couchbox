@@ -5,8 +5,8 @@ const { assert, run, startServer, TOWN, until } = require('./helpers'),
   play = require('../bots/random'),
   startBots = require('../bots/bots'),
   brains = require('../bots/brains');
-const { games } = require('../games'),
-  SPEED = 12,
+const { games } = require('./games'),
+  SPEED = +process.env.SPEED || 12,
   id = process.argv[2];
 assert(Object.hasOwn(Object(games), id), 'usage: node test/bots.js ' + Object.keys(games).join('|'));
 const ASKS = ['input', 'draw', 'options', 'map', 'sling', 'stick', 'swipe', 'tap'];
@@ -29,7 +29,7 @@ run(async cleanup => {
       },
     });
   await until(() => me.me, 'the person');
-  const bots = startBots({ url, code, n: 3, speed: SPEED });
+  const bots = startBots({ url, code, n: +process.env.BOTS || 3, speed: SPEED });
   cleanup.push(() => bots.stop());
   const list = [...bots.players];
   await until(() => list.every(p => p.client.me) && bots.board.v, 'the bots');

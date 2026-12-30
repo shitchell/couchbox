@@ -1,5 +1,7 @@
 // npm test: everything, several at a time. "npm test -- quick" leaves out the real-browser tests.
 // "npm test -- sling poker" runs only the ones whose name contains a word.
+// "node test/run.js draft NAME" checks a draft game: see draft.js.
+if (process.argv[2] === 'draft') return require('./draft');
 const { spawn, spawnSync } = require('child_process'),
   os = require('os'),
   path = require('path');
@@ -51,6 +53,9 @@ const jobs = [
     'moves',
     'seen',
     'practice',
+    'drafts',
+    'parts',
+    'guide',
     'too-few',
     'host-bots',
     'bots-stay',

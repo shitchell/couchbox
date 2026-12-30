@@ -1,10 +1,10 @@
 // Usage: node test/ui.js <game>. A TV, two real phone pages and ten wordy bots play it through at speed,
 // checking that nothing spills off any screen and that unsent text survives a reload.
 const { assert, browserTest, choose, crookedRows, join, PHONE, shot, sleep, TOWN } = require('./helpers');
-const { games } = require('../games'),
+const { games } = require('./games'),
   id = process.argv[2];
 assert(Object.hasOwn(Object(games), id), 'usage: node test/ui.js ' + Object.keys(games).join('|'));
-const BOTS = 10,
+const BOTS = +process.env.BOTS || 10,
   WORDY = ' a really wordy answer that just keeps rambling on and on until it hits the limit okay',
   FOLD = PHONE.viewport.height - 60; // where the bar starts
 let n = 0; // makes every answer and choice different
@@ -188,5 +188,5 @@ browserTest(
     console.log('did', JSON.stringify(did), '| smallest TV text', smallest, '| screens seen', shots.size);
     assert.deepEqual([...problems], []);
   },
-  { env: { SPEED: 8 }, secs: 170 }
+  { env: { SPEED: process.env.SPEED || 8 }, secs: 170 }
 );
