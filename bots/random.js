@@ -6,6 +6,8 @@
 //   play.thumbs(c, ms) one move of each control that's played with the thumb. ms: how long since the last time, so that some calls do nothing
 //   play.CONTROLS      the names of them all: which of these are in a view?
 //   play.moving(c, speed)  those moves by themselves from now on, while the control is there. play.stop(c) ends that
+// A control that comes with a game of a pack has its answer there: exports.answers.
+const { games } = require('../games');
 let n = 0;
 const any = k => Math.floor(Math.random() * k);
 
@@ -31,7 +33,8 @@ const THUMBS = {
   tap: { every: 1500, again: true, move: ({ key }) => [{ t: 'j', tap: 1, k: key, ms: 300 }] },
 };
 
-// Controls that are answered, by their name in the view: (value, {act, v, name, send}), with act() for a message to the game.
+// Controls that are answered, by their name in the view: (value, {act, v, name, send, next}), with act() for a message to the game, and next()
+// for a number that's one more each time.
 const ANSWERS = {
   input: ({ key }, { act, name }) => act({ text: name + ' says ' + n++, key }),
   map: ({ n: round }, { act }) => act({ n: round, pin: [((n * 777) % 8000) - 4000, ((n++ * 1333) % 8000) - 4000] }),
@@ -87,8 +90,10 @@ const ANSWERS = {
   },
 };
 
+for (const { answers } of Object.values(games)) for (const k in answers) if (answers[k]) ANSWERS[k] = answers[k];
+
 function answers({ v, name, send }) {
-  const tools = { v, name, send, act: a => send({ t: 'act', a }) };
+  const tools = { v, name, send, act: a => send({ t: 'act', a }), next: () => n++ };
   for (const k in ANSWERS) if (v[k]) ANSWERS[k](v[k], tools);
 }
 function bar({ v, send }) {

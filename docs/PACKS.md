@@ -136,6 +136,8 @@ What else it can have is in `public/tv-moving.js`.
 
 What a painter or a control has to be is described on top of `public/tv-arena.js` and in [Controls to reuse](NOTES.md#controls-to-reuse).
 
+**Bots and tests** can't press a control of yours unless the game says how: `answers: { dig: (value, { act }) => act({ dig: value.spot }) }`, with what `phone()` gave as `dig` for `value`, or `dig: null` if it's only to look at.
+
 **Bots** play a game they don't know at random. To teach them, the game has `brain: ({ clock, between }) => ({ steers: b => !!b.v.tap, steer: b => ({ tap: 1 }) })`; `packs/playground/lib/tag-bot.js` is a short one, and `bots/player.js` says what they can have.
 
 **A game is a program,** and can do whatever the server can. So take packs with games only from people you'd let use that computer. A pack with only questions can't do harm.

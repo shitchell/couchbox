@@ -2,6 +2,7 @@
 
 // Everything a page can have to do something with, by its name in the view (games/screens.js). Each file adds its own rows.
 // form(m, value, v): puts it in m. value is v[name], and v the whole view
+// first: above all others. Only for one that comes with a pack; ours are in ORDER in play.js
 // asks(v): is it something to do now, that the bet sheet has to make way for (todoOf in play-bets.js)? Without it: always
 // draw() in play.js goes through them, and leaves out what has no row here.
 var CONTROLS = {};

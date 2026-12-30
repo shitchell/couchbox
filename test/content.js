@@ -118,7 +118,7 @@ for (const page of ['tv.html', 'play.html']) {
   }
 }
 
-// Everything a phone can show has somebody who can answer it, or no bot and no test would ever get past it.
+// Everything a phone can show, also what comes with a pack, has somebody who can answer it, or no bot and no test would ever get past it.
 {
   const NOBODY = {
       art: 'only to look at',
@@ -129,14 +129,17 @@ for (const page of ['tv.html', 'play.html']) {
       silly: 'for small children, and nothing waits for it',
     },
     rows = [];
-  for (const f of publicFiles.filter(f => /^play.*\.js$/.test(f)))
-    for (const { expression: e } of acorn.parse(file(f), { ecmaVersion: 5 }).body)
+  const scripts = [...publicFiles.map(f => path.join(ROOT, 'public', f)), ...packFiles];
+  for (const f of scripts.filter(f => /^play.*\.js$/.test(path.basename(f))))
+    for (const { expression: e } of acorn.parse(fs.readFileSync(f, 'utf8'), { ecmaVersion: 5 }).body)
       if (e && e.type === 'AssignmentExpression' && e.left.object && e.left.object.name === 'CONTROLS')
         rows.push(e.left.property.name);
+  for (const { answers } of Object.values(games))
+    for (const k in answers) if (!answers[k]) NOBODY[k] = 'its game says so';
   assert.deepEqual(
     rows.sort(),
     [...require('../bots/random').CONTROLS, ...Object.keys(NOBODY)].sort(),
-    'CONTROLS in public/play*.js, and ANSWERS and THUMBS in bots/random.js'
+    'CONTROLS in public/play*.js, and ANSWERS and THUMBS in bots/random.js, or answers in a game of the pack'
   );
 }
 

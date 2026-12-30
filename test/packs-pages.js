@@ -44,18 +44,20 @@ function form(m, v) {
   put(m, btn('splash', T('Jump in!') + ' ${word}', function () { act({ jump: v.n }); }));
 }
 CONTROLS.lily = { form: form };
+CONTROLS.fly = { form: function (m, v) { put(m, el('p', 'fly', v)); }, first: true };
 `;
 const CSS = color => `.raft { color: var(${color}); letter-spacing: 5px; }`;
 const GAME = `const deep = require('../lib/deep');
 module.exports = ({ say, enter, breathe, late }) => ({
   name: 'Toad Pond', min: 1, shot: true, demo: 'pond', icon: '<path d="M1 1h9"/>',
   rules: [say('Jump, toad!'), say('Again')],
+  answers: { lily: (v, { act, next }) => act({ jump: v.n + 0 * next() }) },
   brain: ({ clock }) => ({ steers: b => !!clock, steer: () => ({ tap: deep }) }),
   start: c => { c.g.t = 0; c.g.jumps = 0; enter(c, 'intro', 600); },
   tick: c => { if (late(c)) c.g.phase === 'intro' ? enter(c, 'play', 600) : c.finish(); },
   frame: (c, dt) => c.g.phase === 'play' ? { at: (c.g.t += dt) } : null,
   tv: c => c.g.raft ? { kicker: say('Again'), raft: { n: c.g.raft }, chips: [] } : ({ kicker: say('Jump, toad!'), arena: true, pond: { deep }, who: [] }),
-  phone: c => ({ title: say('Jump, toad!'), lily: { n: 7 } }),
+  phone: c => ({ title: say('Jump, toad!'), lily: { n: 7 }, fly: 'bzz', buttons: [{ label: 'ok', send: {} }] }),
   action: (c, p, a) => { if (a.jump === 7) c.g.jumps++; if ('raft' in a) c.g.raft = a.raft; }
 });`;
 write('pond/pack.json', '{ "name": "Pond", "about": "Wet feet" }');
@@ -77,13 +79,21 @@ fs.mkdirSync(path.join(dir, 'pond/public/more'));
 
 // ---- a bot plays it with the game's own brain
 {
-  const script = `const b = require('./bots/brains').of('toad'); console.log('RESULT' + JSON.stringify([b.length, b[1].games, b[1].steers({}), b[1].steer({})]));`,
+  const script = `const b = require('./bots/brains').of('toad'), sent = [];
+      require('./bots/random').answers({ v: { lily: { n: 7 } }, send: m => sent.push(m) });
+      console.log('RESULT' + JSON.stringify([b.length, b[1].games, b[1].steers({}), b[1].steer({}), sent]));`,
     { stdout } = spawnSync('node', ['-e', script], {
       cwd: ROOT,
       env: { ...process.env, PACKS: dir },
       encoding: 'utf8',
     });
-  assert.deepEqual(JSON.parse(/RESULT(.*)/.exec(stdout)[1]), [2, ['toad'], true, { tap: 3 }]);
+  assert.deepEqual(JSON.parse(/RESULT(.*)/.exec(stdout)[1]), [
+    2,
+    ['toad'],
+    true,
+    { tap: 3 },
+    [{ t: 'act', a: { jump: 7 } }],
+  ]);
 }
 
 // ---- npm run packs says what's there, and what an old TV couldn't read
@@ -154,6 +164,8 @@ browserTest(
     await soon('the button on the phone', async () => (await button(phone)) === 'Talon! one');
     await soon('the TV to say so', () => tv.$eval('.later', e => getComputedStyle(e).opacity > 0.9).catch(() => false));
     assert.equal(await tv.$eval('#kicker', e => e.textContent), 'Talon, palaka!');
+    const order = await phone.$eval('#main', m => m.innerText.split(/\n+/).filter(Boolean));
+    assert.deepEqual(order.slice(-3), ['bzz', 'ok', 'Talon! one'], 'the order of the controls');
     await until(() => tries > 1, 'another try');
     await phone.click('.splash');
     await until(() => state().g.jumps === 1, 'the jump');

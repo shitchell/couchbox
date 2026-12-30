@@ -30,6 +30,7 @@ exports.DEFAULTS = {
   sells: [], // what can be bought in it, for oneself or against others: see shop.js
 
   brain: null, // brain(kit): how bots play it: see bots/brains/index.js
+  answers: {}, // {dig: (value, {act}) => act({ dig: 1 })}: how to press a control that comes with it, for tests and bots. null: only to look at
 
   // ---- questions
   showing: () => [], // (c, p) which ones they see now, so that they aren't asked again
