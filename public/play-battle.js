@@ -841,7 +841,7 @@ function paperForm(m, z, first) {
   }
   // A dash as it's being drawn. The pen runs dry after one: what's more is pale.
   function byHand(p, strong) {
-    var path = inkPath(p, { smooth: true, steady: 0.7 }),
+    var path = inkPath(p, { smooth: true, steady: 1 }) /* as it is: the wobbles are the finger's */,
       full = Math.max(1, Math.round((path.length * z.dash) / Math.max(z.dash, wayLong(p)))),
       color = v.who[v.me].color;
     x.save();

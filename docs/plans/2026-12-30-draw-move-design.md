@@ -6,17 +6,18 @@ Asked for: a second way to move, which the host picks. "in draw to move, you dra
 move/shorten/lengthen/curve them to fit the available space. only if the manipulated line is some % different should you spit out a warning or error." After 3 errors, a possible line: "hey, are you trying to go here? accept this
 line we drew for you?" And: "you draw the actual individual dashes in the line. never a full line". The rest is Claude's, with its reasons.
 
-**Fitting** (`games/dash.js`), in this order:
+**As little as possible.** Shaun, later: "try as much as possible to let the game board and actions reflect actual strokes from the players fingers." So a stroke that fits stays exactly as drawn, wobbles included, on every screen. Only what has to
+change does, in this order (`games/dash.js`):
 
-1. **Steady:** a trembling hand is smoothed a little, bends stay.
-2. **Start:** it may begin anywhere on the piece. Its start moves to the middle and its end stays where it was drawn, with everything between leaning over: the end is what people aim at.
-3. **Length:** too long is cut, not shrunk. What's left is where they drew it, and a longer line often goes around something, which a smaller copy of it wouldn't. It's also what the phone shows while they draw: the ink gets
-   pale after one dash, like a pen that runs dry. Shorter than 0.6 of a dash is made as long as that, in the same form; between those it stays, as people may want a small step.
-4. **Walls, shapes, pieces, the edge:** if the way is free, nothing changes. If not, all ways through free paper are compared, step by step, and the one that stays closest to the drawn line is taken and smoothed. So a line that clips a corner bends
-   around it, and one along a wall slides along it. The whole piece has to fit, by the same rule as a flicked dash.
+1. **Start:** anywhere on the piece is fine. A stroke that begins beside it is moved, as a whole, just as far as it has to.
+2. **Length:** its own length counts, without the trembling. The bit from the piece's middle to where the stroke begins is free, as gaps between dashes are on paper; so somebody who starts at the edge gets up to 28 units further than with a flick.
+   Too long is cut, not shrunk: what's left is where they drew it, and a longer line often goes around something, which a smaller copy wouldn't. The phone shows it while they draw: after one dash the ink gets pale. Small steps are
+   fine; below 0.3 of a dash it's made that long.
+3. **Walls, shapes, pieces, the edge:** if something is in the way, all ways through free paper are compared, step by step, and the one that stays closest to the stroke is taken. Where the stroke itself was fine, it's still that stroke. So one that
+   clips a corner bends around it, and one along a wall slides along it. The whole piece has to fit, by the same rule as a flicked dash.
 
 **How different, in one number:** how far the two lines are from each other on average, from start to end, as a part of a dash. Place, length and direction are all in it. 35% is a line turned by 40 degrees, or 1.7 times as long, or begun a
-third of a dash away from the piece. Where on the piece it began doesn't count. A dash of which hardly anything is left (a third) isn't made either: nobody wants to pay a whole one for that.
+third of a dash beside the piece. A dash of which hardly anything is left (a third) isn't made either: nobody wants to pay a whole one for that.
 
 **The suggestion** goes to where the last line ended, or as near to that as one can be, by the shortest way on foot. "No way through there" when that's no nearer than the piece is now. Drawing again is a No too.
 

@@ -1,15 +1,15 @@
 // A short line somebody drew with a finger, made to fit: it starts where it has to, isn't too long, and goes around what's in its way,
-// but otherwise stays the line they drew. For games on paper (paper.js), when people draw where something goes.
+// but otherwise stays the line they drew, wobbles and all: what fits isn't touched. For games on paper (paper.js), when people draw where something goes.
 //
-//   fit(drawn, from, open, long)   {line, off, why}: line starts at from, or is null if there's nothing to make of it. off: how far it
+//   fit(drawn, from, open, long)   {line, off, why}: line starts within from's circle, or is null if there's nothing to make of it. off: how far it
 //                                  is from what was drawn, 0 to about 1: see difference(). why: what made most of that, 'place', 'wall',
 //                                  'long' or 'short'
 //   offer(drawn, from, open, long) a line towards where theirs ended, by whatever way there is, or null
 //
-// Lines are [x, y, x, y...]. from: {x, y, r}: anywhere within r of it is right for the start. open(x, y): is this a place to be? Every
+// Lines are [x, y, x, y...]. from: {x, y, r}: anywhere within r of it is right for the start. Whoever goes along the line comes from its middle. open(x, y): is this a place to be? Every
 // point of a line that's returned is, a few units apart. long: as long as a line gets.
 const { CELL, SIZE, W, H, cellAt, middle, dist, lengthOf, simplify, follow } = require('./paper');
-const SHORT = 0.6, // of long: a shorter one is made as long as this
+const SHORT = 0.3, // of long: a shorter one is made as long as this. Small steps are fine
   STEP = 4, // between the points we work with
   SAME = 12; // this many places along two lines are compared
 
@@ -44,23 +44,15 @@ function steady(p) {
   for (let k = 0; k < 3; k++) q = q.map((v, i) => (i < 2 || i > q.length - 3 ? v : (q[i - 2] + 2 * v + q[i + 2]) / 4));
   return q;
 }
-// With its start moved by (x, y), and everything after it by less and less: its end stays.
-const lean = (p, x, y) => {
-  const n = p.length / 2 - 1;
-  return p.map((v, i) => v + (i % 2 ? y : x) * (1 - Math.floor(i / 2) / n));
-};
-const move = (p, x, y) => p.map((v, i) => v + (i % 2 ? y : x));
+const move = (p, x, y) => p.map((v, i) => v + (i % 2 ? y : x)),
+  // How long it is without the trembling: a shaky hand gets as far as a steady one.
+  reach = p => lengthOf(steady(p));
 
 // One number for place, length and direction: how far apart the two are on average, from start to end, as a part of long. So 0.35 is a
-// line that's turned by 40 degrees, or 1.7 times as long, or begins a third of a line too far away. Where in from's circle it begins
-// doesn't count: nobody knows whether they meant its middle or its edge, so it's compared both ways, and the better one counts.
-function difference(drawn, line, from, long) {
-  const x = from.x - drawn[0],
-    y = from.y - drawn[1],
-    part = Math.min(1, from.r / (Math.hypot(x, y) || 1)),
-    b = spread(line, SAME),
-    far = p => spread(p, SAME).reduce((s, [X, Y], i) => s + dist(X, Y, ...b[i]), 0) / (SAME + 1) / long;
-  return Math.min(far(lean(drawn, x * part, y * part)), far(move(drawn, x * part, y * part)));
+// line that's turned by 40 degrees, or 1.7 times as long, or begins a third of a line too far away. 0: it's as it was drawn.
+function difference(drawn, line, long) {
+  const b = spread(line, SAME);
+  return spread(drawn, SAME).reduce((s, [X, Y], i) => s + dist(X, Y, ...b[i]), 0) / (SAME + 1) / long;
 }
 
 // The way through open places that stays closest to a line, from its start. Looks at all of them: from every place, step by step along the
@@ -108,28 +100,43 @@ function around(p, open) {
 // Takes the corners out of a way that was found step by step, and pulls it towards where it should be, as far as that's open.
 function ease(p, want, open) {
   p = p.slice();
-  const n = p.length / 2;
+  const n = p.length / 2,
+    // Where the line they drew is fine, it's that line, also if the rest isn't
+    stays = Array.from({ length: n }, (_, i) => !!want && open(want[2 * i], want[2 * i + 1]));
   for (let k = 0; k < 40; k++)
     for (let i = 1; i < n; i++) {
       const j = 2 * i,
         end = i === n - 1,
         to = [0, 1].map(a => {
           const mid = end ? p[j + a] : (p[j - 2 + a] + p[j + 2 + a]) / 2;
-          return p[j + a] + 0.5 * (mid - p[j + a]) + (want ? 0.15 * (want[j + a] - p[j + a]) : 0);
+          return p[j + a] + (stays[i] ? 0.1 : 0.5) * (mid - p[j + a]) + (want ? (stays[i] ? 0.6 : 0.15) * (want[j + a] - p[j + a]) : 0); // prettier-ignore
         });
-      // In whole numbers, as that's what it will be: right next to a wall that matters.
-      if (clear([p[j - 2], p[j - 1], ...to, ...(end ? [] : [p[j + 2], p[j + 3]])].map(Math.round), open))
-        p.splice(j, 2, ...to);
+      // Rounded as in tidy(): right next to a wall that matters.
+      const near = to.map(v => (end ? Math.round(v) : Math.round(v * 10) / 10));
+      if (clear([p[j - 2], p[j - 1], ...near, ...(end ? [] : [p[j + 2], p[j + 3]])], open)) p.splice(j, 2, ...near);
     }
   return p;
 }
-// Whole numbers, few of them, and all of it where it may be, whatever happened before: what's behind the first thing in its way is gone.
+// Few numbers, but no change anybody could see: half a unit is less than a pixel. Its end is in whole numbers, and there's a point
+// between its ends, also if it's straight. All of it is where it may be, whatever happened before: what's behind the first thing in its
+// way is gone.
 function tidy(p, open) {
-  for (const off of [1.5, 0.5, 0]) {
-    const q = simplify(p, off).map(Math.round);
+  const round = q => q.map((v, i) => (i < q.length - 2 ? Math.round(v * 10) / 10 : Math.round(v))),
+    three = q => (q.length > 4 ? q : [q[0], q[1], (q[0] + q[2]) / 2, (q[1] + q[3]) / 2, q[2], q[3]]);
+  for (const off of [0.5, 0.2, 0]) {
+    const q = round(three(simplify(p, off)));
     if (clear(q, open)) return q;
   }
-  return follow(p.map(Math.round), (x, y) => !open(x, y)).p.map(Math.round);
+  return round(three(follow(p, (x, y) => !open(x, y)).p));
+}
+// What's left of a line after so much of it
+function after(p, far) {
+  const l = lengthOf(p);
+  let gone = 0,
+    i = 2;
+  while (i < p.length - 2 && gone + dist(p[i - 2], p[i - 1], p[i], p[i + 1]) < far)
+    ((gone += dist(p[i - 2], p[i - 1], p[i], p[i + 1])), (i += 2));
+  return [...at(p, far / l), ...p.slice(i)];
 }
 
 // long: what's far beyond that is only looked at up to there, or a scribble across the sheet would take seconds.
@@ -137,37 +144,47 @@ function read(given, long) {
   if (!Array.isArray(given) || given.length < 4 || given.length > 1200) return null;
   const p = given.slice(0, given.length & ~1).map(Number);
   if (!p.every((v, i) => v > -W && v < 2 * (i % 2 ? H : W))) return null;
-  return lengthOf(p) < 8 ? null : steady(first(p, 8 * long));
+  return lengthOf(p) < 8 ? null : first(p, 8 * long);
 }
+// What needn't change doesn't: a line that begins at from, isn't too long and has nothing in its way stays as the finger drew it.
 function fit(given, from, open, long) {
   const drawn = read(given, long);
   if (!drawn) return { line: null, off: 1, why: 'short' };
   const x = from.x - drawn[0],
     y = from.y - drawn[1],
-    away = Math.max(0, Math.hypot(x, y) - from.r) / long;
-  let want = lean(drawn, x, y);
+    far = Math.hypot(x, y),
+    away = Math.max(0, far - from.r);
+  // Begun too far away: all of it moves, just as far as it has to.
+  let want = away ? move(drawn, (x * away) / far, (y * away) / far) : drawn;
   // Too long: the pen runs dry. What's left is where they drew it, and a longer line is often one that goes around something, which a
   // smaller copy of it wouldn't. Too short: the same line, larger.
-  want = first(want, long);
-  const l = lengthOf(want) || 1;
-  if (l < SHORT * long) want = want.map((v, i) => { const o = i % 2 ? from.y : from.x; return o + ((v - o) * SHORT * long) / l; }); // prettier-ignore
-  const free = clear(want, open),
-    line = tidy(free ? want : first(around(want, open), long), open),
-    gone = dist(line[0], line[1], ...line.slice(-2)),
-    off = difference(drawn, line, from, long),
+  const l = reach(drawn);
+  if (l > 1.05 * long) want = first(want, (lengthOf(want) * long) / l);
+  if (l < SHORT * long) want = want.map((v, i) => want[i % 2] + ((v - want[i % 2]) * SHORT * long) / l);
+  // Whoever follows it starts in the middle of from.
+  const lead = dist(from.x, from.y, want[0], want[1]),
+    whole = [from.x, from.y, ...want],
+    free = clear(whole, open);
+  let line = want;
+  if (!free) {
+    const way = first(around(whole, open), long + lead);
+    line = lead < 1 || lengthOf(way) <= lead + 1 ? way : after(way, lead);
+  }
+  line = tidy(line, open);
+  const end = line.slice(-2),
+    gone = dist(from.x, from.y, ...end),
+    off = difference(drawn, line, long),
     // What did most of it?
-    far = {
-      place: away,
-      wall: free
-        ? 0
-        : spread(line, SAME).reduce((s, q, i) => s + dist(...q, ...at(want, i / SAME)), 0) / (SAME + 1) / long,
-      long: Math.max(0, lengthOf(drawn) / long - 1) / 2,
-      short: Math.max(0, SHORT - lengthOf(drawn) / long) / 2,
+    much = {
+      place: away / long,
+      wall: free ? 0 : difference(want, line, long),
+      long: Math.max(0, l / long - 1) / 2,
+      short: Math.max(0, SHORT - l / long) / 2,
     },
-    why = Object.keys(far).reduce((a, b) => (far[b] > far[a] ? b : a));
+    why = Object.keys(much).reduce((a, b) => (much[b] > much[a] ? b : a));
   // Nearly back to where it began, or hardly any of it is left: that isn't worth a dash
   const least = free
-    ? 0.3 * long
+    ? 0.2 * long
     : Math.max(0.19 * long, Math.min(0.35 * long, dist(from.x, from.y, ...drawn.slice(-2)) / 2));
   if (gone < least) return { line: null, off: Math.max(1, off), why: free ? 'short' : 'wall' };
   return { line, off, why };
@@ -232,4 +249,4 @@ function offer(given, from, open, long) {
   const line = tidy(first(ease(p, null, open), long), open);
   return dist(line[0], line[1], ...line.slice(-2)) < 0.35 * long ? null : line;
 }
-module.exports = { fit, offer, difference, clear, at, SHORT };
+module.exports = { fit, offer, difference, clear, at, reach, SHORT };

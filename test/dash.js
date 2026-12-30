@@ -56,11 +56,11 @@ function anywhere(ok = () => true) {
 // Whatever comes out has to be a way for a piece. Looked at in small steps, against the lines themselves and not only the grid.
 function check(m, line, what) {
   const say = what + ' ' + JSON.stringify([m.x, m.y, line]);
-  assert.deepEqual(line.slice(0, 2), [m.x, m.y], 'starts elsewhere: ' + say);
-  assert(line.every(Number.isInteger) && line.length <= 60, say);
-  assert(lengthOf(line) <= DASH + 2, 'too long: ' + lengthOf(line) + say);
+  assert(dist(line[0], line[1], m.x, m.y) <= R * 1.2 + 1, 'starts elsewhere: ' + say);
+  assert(line.slice(-2).every(Number.isInteger) && line.length <= 80, say);
+  assert(dash.reach(line) <= DASH * 1.05 + 3, 'too long: ' + lengthOf(line) + say);
   for (let k = 0; k <= 50; k++) {
-    const [x, y] = dash.at(line, k / 50);
+    const [x, y] = dash.at([m.x, m.y, ...line], k / 50); // the piece comes from its middle
     assert(at(x, y) >= 0 && !ink[at(x, y)], 'in ink: ' + say);
     assert(Math.min(x, y, W - x, H - y) >= R - 2, 'off the sheet: ' + say);
     for (const l of lines)
@@ -70,19 +70,24 @@ function check(m, line, what) {
 const way = () => between(0, 6.283),
   open = (x, y) => room[at(x, y)] > R + DASH + 8 && dist(x, y, 1300, 800) > 160,
   by = (m, a, far) => [m.x + Math.cos(a) * far, m.y + Math.sin(a) * far];
+// Is it what the finger drew, to a unit and a half (two pixels on a phone)?
+const same = (drawn, line) =>
+  drawn.every((v, i) => i % 2 || nearest(line, v, drawn[i + 1]).d < 1.5) &&
+  dist(...drawn.slice(-2), ...line.slice(-2)) < 1 &&
+  dist(...drawn.slice(0, 2), ...line.slice(0, 2)) < 1;
 // What's drawn, from which piece, and how many of those should be made: at least, at most (percent)
 const KINDS = {
-  'straight, in the open': [open, m => stroke(m.x, m.y, way(), between(50, 75)), 100, 100],
-  'from its edge, outwards': [open, m => { const a = way(); return stroke(...by(m, a, R), a, between(45, 75)); }, 99, 100],
-  'from anywhere on it': [open, m => stroke(...by(m, way(), between(0, R)), way(), between(45, 75)), 95, 100],
-  curved: [open, m => stroke(m.x, m.y, way(), between(50, 80), { bend: between(-2, 2) }), 99, 100],
-  shaky: [open, m => stroke(m.x, m.y, way(), between(50, 75), { shaky: 3 }), 98, 100],
+  'straight, in the open': [open, m => stroke(m.x, m.y, way(), between(25, 62)), 100, 100],
+  'from its edge, outwards': [open, m => { const a = way(); return stroke(...by(m, a, R), a, between(25, 62)); }, 99, 100],
+  'from anywhere on it': [open, m => stroke(...by(m, way(), between(0, R)), way(), between(25, 62)), 95, 100],
+  curved: [open, m => stroke(m.x, m.y, way(), between(25, 62), { bend: between(-2, 2) }), 99, 100],
+  shaky: [open, m => stroke(m.x, m.y, way(), between(25, 62), { shaky: 3 }), 98, 100],
   'too long by half': [open, m => stroke(m.x, m.y, way(), DASH * 1.5), 95, 100],
   'three dashes in one': [open, m => stroke(m.x, m.y, way(), DASH * 3), 0, 0],
-  'tiny (a third)': [open, m => stroke(m.x, m.y, way(), DASH / 3, { shaky: 0.5 }), 90, 100],
+  'tiny (a fifth)': [open, m => stroke(m.x, m.y, way(), DASH / 5, { shaky: 0.5 }), 90, 100],
   'begins a bit off': [open, m => { const a = way(); return stroke(...by(m, a, R + 12), a + gauss() * 0.4, DASH); }, 75, 100],
   'begins far off': [open, m => { const a = way(); return stroke(...by(m, a, R + 60), a + gauss() * 0.4, DASH); }, 0, 2],
-  'anywhere on the sheet': [() => true, m => stroke(m.x, m.y, way(), between(45, 80), { bend: gauss() * 0.4 }), 80, 100],
+  'anywhere on the sheet': [() => true, m => stroke(m.x, m.y, way(), between(30, 62), { bend: gauss() * 0.4 }), 80, 100],
   'along a wall': [(x, y) => Math.abs(x - 700) < 48 && y > 280 && y < 560, m => stroke(m.x, m.y, (chance() < 0.5 ? 1 : -1) * 1.571 + gauss() * 0.2, 64), 97, 100],
   'straight through a wall': [(x, y) => Math.abs(x - 700) < 50 && y > 280 && y < 560, m => stroke(m.x, m.y, m.x < 700 ? gauss() * 0.2 : 3.14 + gauss() * 0.2, 75), 0, 1],
   'past the end of a wall': [(x, y) => Math.abs(x - 700) < 45 && y > 645 && y < 680, m => stroke(m.x, m.y, m.x < 700 ? 0.2 : 2.94, 64), 70, 100],
@@ -90,27 +95,42 @@ const KINDS = {
   'into the narrow lane': [(x, y) => x > 925 && x < 945 && Math.abs(y - 339) < 25, m => stroke(m.x, m.y, Math.atan2(339 - m.y, 60), 64), 88, 100],
   'off the sheet': [(x, y) => x < 45 && y > 100 && y < 800, m => stroke(m.x, m.y, 3.14 + gauss() * 0.3, 64), 0, 18],
 }; // prettier-ignore
-const pad = (s, n) => String(s).padStart(n),
+// Percent that have to stay exactly as they were drawn: whatever fits
+const UNTOUCHED = { 'straight, in the open': 99, 'from its edge, outwards': 99, 'from anywhere on it': 90, curved: 99, shaky: 88, 'along a wall': 45, 'anywhere on the sheet': 80, 'in the narrow lane': 4 }, // prettier-ignore
+  pad = (s, n) => String(s).padStart(n),
   mid = (list, part) =>
     list.length ? Math.round(100 * list.sort((a, b) => a - b)[Math.floor(list.length * part)]) : '-',
   slow = [];
-console.log(''.padEnd(26) + 'made  differ: half, 9 of 10   refused because   a dash suggested instead');
+console.log(''.padEnd(26) + 'made  untouched  differ: half, 9 of 10   refused because   a dash suggested instead');
 let offers = 0;
 const wrong = [];
 for (const [name, [where, how, least, most]] of Object.entries(KINDS)) {
   const off = [],
     why = {};
-  let suggested = 0;
+  let suggested = 0,
+    kept = 0;
   for (let i = 0; i < EACH; i++) {
     const m = put(...anywhere(where)),
       stop = inWay(w.g, m),
-      given = [how(m), { x: m.x, y: m.y, r: R }, (x, y) => !stop(x, y), DASH],
+      given = [how(m), { x: m.x, y: m.y, r: R * 1.2 }, (x, y) => !stop(x, y), DASH],
       t = performance.now(),
       r = dash.fit(...given);
     slow.push(performance.now() - t);
     if (r.line) check(m, r.line, name);
+    // Nothing wrong with it: then it's as they drew it, always.
+    const [p, from] = given,
+      long = dash.reach(p);
+    if (
+      dist(m.x, m.y, p[0], p[1]) <= from.r &&
+      long > 0.35 * DASH &&
+      long <= DASH &&
+      dash.clear([m.x, m.y, ...p], given[2]) &&
+      r.line
+    )
+      assert(same(p, r.line), name + ' was changed for nothing: ' + JSON.stringify([m.x, m.y, p, r.line]));
     if (r.line && r.off * 100 <= DIFFERS) {
       off.push(r.off);
+      if (same(given[0], r.line)) kept++;
       continue;
     }
     why[r.why] = (why[r.why] || 0) + 1;
@@ -123,7 +143,8 @@ for (const [name, [where, how, least, most]] of Object.entries(KINDS)) {
   }
   const made = (100 * off.length) / EACH,
     no = EACH - off.length;
-  console.log(name.padEnd(26) + pad(made.toFixed(0) + '%', 4) + pad(mid(off, 0.5), 10) + '%' + pad(mid(off, 0.9), 9) + '%     ' + Object.entries(why).map(x => x.join(' ')).join(', ').padEnd(26) + (no ? Math.round((100 * suggested) / no) + '%' : '')); // prettier-ignore
+  console.log(name.padEnd(26) + pad(made.toFixed(0) + '%', 4) + pad(Math.round((100 * kept) / EACH) + '%', 10) + pad(mid(off, 0.5), 10) + '%' + pad(mid(off, 0.9), 9) + '%     ' + Object.entries(why).map(x => x.join(' ')).join(', ').padEnd(26) + (no ? Math.round((100 * suggested) / no) + '%' : '')); // prettier-ignore
+  if (UNTOUCHED[name] > (100 * kept) / EACH) wrong.push(name + ': only ' + kept + ' untouched');
   if (made < least || made > most) wrong.push(`${name}: ${made}%, not ${least} to ${most}`);
 }
 slow.sort((a, b) => a - b);
@@ -140,15 +161,16 @@ assert(offers > EACH, 'hardly ever a suggestion');
 {
   const m = put(1000, 600),
     stop = inWay(w.g, m),
-    make = p => dash.fit(p, { x: m.x, y: m.y, r: R }, (x, y) => !stop(x, y), DASH);
+    make = p => dash.fit(p, { x: m.x, y: m.y, r: R * 1.2 }, (x, y) => !stop(x, y), DASH);
   // Its bend, to the same side
   const bent = make([1000, 600, 1015, 590, 1030, 586, 1045, 590, 1058, 600]);
   assert(bent.off < 0.05 && Math.min(...bent.line.filter((_, i) => i % 2)) < 590, JSON.stringify(bent));
   // Too long: what's left is where they drew it
   const long = make([1000, 600, 1050, 600, 1050, 650]).line;
   assert(nearest([1000, 600, 1050, 600, 1050, 650], ...long.slice(-2)).d < 9 && long.at(-1) > 603, String(long));
-  // Its end stays where it was, though it began at the side
-  assert(dist(...make([1000, 622, 1050, 622]).line.slice(-2), 1050, 622) < 3);
+  // It fits, though it began at the side: untouched, and so is each wobble
+  const odd = [1000, 622, 1010, 625, 1020, 619, 1030, 624, 1041, 620, 1050, 622];
+  assert(same(odd, make(odd).line) && make(odd).off < 0.01, String(make(odd).line));
   assert.equal(
     make([1000, 600, 1025, 600, 1025, 620, 1000, 620, 1001, 603]).line,
     null,
@@ -184,14 +206,14 @@ assert(offers > EACH, 'hardly ever a suggestion');
     for (const m of w.g.men)
       for (let i = 0; i < 8; i++) {
         const stop = inWay(w.g, m),
-          given = [stroke(m.x, m.y, way(), between(40, 110), { bend: gauss(), shaky: 2 }), { x: m.x, y: m.y, r: R }, (x, y) => !stop(x, y), DASH], // prettier-ignore
+          given = [stroke(m.x, m.y, way(), between(40, 110), { bend: gauss(), shaky: 2 }), { x: m.x, y: m.y, r: R * 1.2 }, (x, y) => !stop(x, y), DASH], // prettier-ignore
           r = dash.fit(...given),
           offer = r.line && r.off * 100 <= DIFFERS ? null : dash.offer(...given);
         all++;
         if (r.line && r.off * 100 <= DIFFERS) made++;
         for (const line of [r.line, offer])
           for (let k = 0; line && k <= 50; k++) {
-            const [x, y] = dash.at(line, k / 50);
+            const [x, y] = dash.at([m.x, m.y, ...line], k / 50);
             assert(
               at(x, y) >= 0 && !sheet.ink[at(x, y)] && sheet.room[at(x, y)] > R - 4,
               'in a wall: ' + [m.x, m.y, line]

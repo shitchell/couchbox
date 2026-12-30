@@ -43,11 +43,12 @@ const left = (m, y = 0) => [m.x, m.y + y, m.x - 20, m.y + y + 6, m.x - 40, m.y +
     from = [m.x, m.y];
   assert.equal(draw(left(m)), undefined);
   const d = last(g, 'd');
-  assert.deepEqual(d.slice(2, 5), [i, ...from]);
+  assert.equal(d[2], i);
+  assert.deepEqual(d.slice(3), [...left({ x: from[0], y: from[1] })], 'not as it was drawn');
   assert(d.length > 7, 'straight: ' + d);
   assert.deepEqual(d.slice(-2), [m.x, m.y]);
   assert(dist(m.x, m.y, from[0] - 60, from[1]) < 4, 'elsewhere: ' + [m.x, m.y]);
-  assert(lengthOf(d.slice(3)) <= DASH + 1);
+  assert(lengthOf(d.slice(3)) <= DASH * 1.05);
   assert.equal(g.t.left, 4);
   assert.equal(view().miss, null);
   assert.equal(g.ink.filter(t => t[0] === 'o').length, 1);

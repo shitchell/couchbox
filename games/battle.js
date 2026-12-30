@@ -5,7 +5,8 @@
 // that joins or reloads gets the whole battle. Every item starts with [kind, whose (a place in g.who), ...]:
 //   l x y x y...     a line of a shape          h [x y...] [x y...]   strokes that fill in what became enclosed
 //   c man x y        a piece is placed          m man x y             it leaves this place, which is crossed out
-//   d man x y ... X Y  one dash of a move, straight or as somebody drew it   s x y x y...  a shot
+//   d man x y ... X Y  one dash of a move. Two points: flicked. More: as somebody drew it, from anywhere on the piece. It ends at X Y
+//   s x y x y...     a shot
 //   x man            a piece goes poof          b man                 a box around it: frozen
 //   t [before] [after]  coffee spreads (coffee.js)  p x y x y...          a doodle in pencil, by somebody who's out
 const { enter, breathe, late, shuffle, allDone, chips, who, award, namesOf, note } = require('./lib');
@@ -761,7 +762,7 @@ function inWay(g, m) {
     });
   };
 }
-// A piece goes along a line, which starts where it is. Returns why not, if that's no way at all.
+// A piece goes along a line, which starts at it. Returns why not, if that's no way at all.
 function walk(c, m, line) {
   const g = c.g,
     [x, y] = line.slice(-2);
@@ -787,7 +788,12 @@ function draw(c, m, given) {
     { t } = g,
     { R, DASH } = dims(g),
     stop = inWay(g, m),
-    ways = [given, { x: m.x, y: m.y, r: R }, (x, y) => !stop(x, y), DASH],
+    ways = [
+      given,
+      { x: m.x, y: m.y, r: R * 1.2 }, // its edge is as thick as a pen, and so is a fingertip
+      (x, y) => !stop(x, y),
+      DASH,
+    ],
     { line, off, why } = sketch.fit(...ways);
   g.ev = g.ev.filter(e => e[0] !== m.w); // TVs would get the rest of the finger's line after what came of it
   if (line && off * 100 <= (g.opt.differs || DIFFERS)) return walk(c, m, line);

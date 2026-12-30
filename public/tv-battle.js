@@ -134,7 +134,7 @@ function paintBattle(A) {
     if (n < 2) continue;
     inkPart(
       x,
-      inkPath(l.p, { smooth: true }),
+      inkPath(l.p, { smooth: true, steady: l.dash ? 1 : 0 }),
       { color: l.pencil ? paler(who.color) : who.color, width: l.pencil ? 3 : l.dash ? 5.5 : 6.5 },
       0,
       1e9

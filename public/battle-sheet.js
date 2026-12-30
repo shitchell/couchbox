@@ -112,11 +112,14 @@ function battleItem(S, t) {
       S.crossOut = [t[3], t[4]];
     });
   if (kind === 'd') {
-    // Not quite from piece to piece: there's a gap between dashes.
+    // One that was flicked has two points, and doesn't go quite from piece to piece: there's a gap between dashes. One that was drawn by
+    // hand looks as the finger made it.
     var way = t.slice(3),
+      byHand = way.length > 4,
+      route = null, // of the piece, from where it stands
       l = wayLong(way) || 1,
       gap = Math.min(11, l / 4) / l,
-      seen = wayPart(way, gap, 1 - gap),
+      seen = byHand ? way : wayPart(way, gap, 1 - gap),
       drawn = S.strokes[t[1]];
     delete S.strokes[t[1]];
     inkWait(B, 0, null, function () {
@@ -138,13 +141,14 @@ function battleItem(S, t) {
         }
       );
     }
-    inkLine(B, seen, { color: color, width: 5.5, smooth: way.length > 4, speed: drawn ? 0 : 420 });
+    inkLine(B, seen, { color: color, width: 5.5, smooth: byHand, steady: byHand ? 1 : 0, speed: drawn ? 0 : 420 });
     // The piece hops after the pen.
     inkWait(
       B,
       0.13,
       function (part) {
-        var at = wayAt(way, part);
+        route = route || [man().x, man().y].concat(byHand ? way : way.slice(2));
+        var at = wayAt(route, part);
         man().x = at[0];
         man().y = at[1] - Math.sin(part * 3.14) * 9;
       },
@@ -291,9 +295,9 @@ function wayBetween(a, b, part) {
     i,
     p,
     q;
-  for (i = 0; i <= 12; i++) {
-    p = wayAt(a, i / 12);
-    q = wayAt(b, i / 12);
+  for (i = 0; i <= 32; i++) {
+    p = wayAt(a, i / 32);
+    q = wayAt(b, i / 32);
     out.push(p[0] + (q[0] - p[0]) * s, p[1] + (q[1] - p[1]) * s);
   }
   return out;
@@ -641,7 +645,13 @@ function paintNextCoffee(x, S, next) {
 // highlighted}. The coffee goes below it: paintCoffee.
 function paintOver(x, S, o) {
   S.easing.forEach(function (e) {
-    inkPart(x, inkPath(wayBetween(e.from, e.to, e.part), { smooth: true }), { color: e.color, width: 5.5 }, 0, 1e9);
+    inkPart(
+      x,
+      inkPath(wayBetween(e.from, e.to, e.part), { smooth: true, steady: 1 }),
+      { color: e.color, width: 5.5 },
+      0,
+      1e9
+    );
   });
   S.men.forEach(function (m) {
     if (m && m.s < 2) paintMan(x, S, m, { mine: o.me === m.w, lit: o.lit === m.w });
