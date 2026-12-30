@@ -8,11 +8,9 @@ var ICONS = {
   brawl: '<circle cx="15" cy="20" r="9"/><circle cx="34" cy="20" r="9"/><path d="M4 40h40"/>',
   oddone:
     '<circle cx="13" cy="14" r="7"/><circle cx="35" cy="14" r="7"/><circle cx="13" cy="35" r="7"/><path d="M28 28h14v14H28z"/>',
-  pin: '<path d="M24 44C13 30 10 25 10 18a14 14 0 0 1 28 0c0 7-3 12-14 26z"/><circle cx="24" cy="18" r="5"/>',
   mindreader:
     '<path d="M17 42v-7c-6-3-9-8-9-14a16 16 0 0 1 32 0c0 6-3 11-9 14v7z"/><path d="M24 28c-6-4-8-6-8-9 0-4 6-5 8-1 2-4 8-3 8 1 0 3-2 5-8 9z"/>',
   blast: '<circle cx="20" cy="29" r="14"/><path d="M30 19l5-5M35 14c2-4 5-4 7-2M42 5v1M45 10v1M37 6v1"/>',
-  poker: '<path d="M24 5C17 14 7 19 7 28a8.5 8.5 0 0 0 15 5.5L19 43h10l-3-9.5A8.5 8.5 0 0 0 41 28c0-9-10-14-17-23z"/>',
   battle:
     '<circle cx="12" cy="36" r="7"/><path d="M19 29L31 17M36 12l2-2"/><path d="M34 26l8 8M42 26l-8 8M8 10h12M14 4v12" />',
   clock: '<circle cx="24" cy="24" r="19"/><path d="M24 12v12l8 5"/>',
@@ -41,35 +39,9 @@ function icon(id, own) {
 function freshTag(g) {
   return g.fresh ? el('span', 'fresh', g.fresh) : null;
 }
-var SUITS = {
-  s: 'M12 2C8 7 3 10 3 15a4.5 4.5 0 0 0 8 2.8L9.5 22h5L13 17.8A4.5 4.5 0 0 0 21 15c0-5-5-8-9-13z',
-  h: 'M12 21C5 15 2 12 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 4-3 7-10 13z',
-  d: 'M12 2l8 10-8 10-8-10z',
-  c: 'M12 2a4.6 4.6 0 0 0-4 7 4.6 4.6 0 1 0 3 7.6L9.5 22h5L13 16.6A4.6 4.6 0 1 0 16 9a4.6 4.6 0 0 0-4-7z',
-};
-function cardName(rank, suit) {
-  if (suit === 's') return T('{rank} of spades', { rank: rank });
-  if (suit === 'h') return T('{rank} of hearts', { rank: rank });
-  if (suit === 'd') return T('{rank} of diamonds', { rank: rank });
-  return T('{rank} of clubs', { rank: rank });
-}
-function playing(c, cls) {
-  // a playing card; no c = face down
-  var e = el('span', 'pc ' + (cls || '') + (c ? '' : ' down')),
-    s = c && c.charAt(1),
-    r = c && (c.charAt(0) === 'T' ? '10' : c.charAt(0)),
-    g;
-  if (!c) return e;
-  e.style.color = s === 'h' || s === 'd' ? '#d4183d' : '#1b1b2f';
-  e.setAttribute('aria-label', cardName(r, s));
-  g = el('span', 'suit');
-  g.innerHTML =
-    '<svg viewBox="0 0 24 24" width="100%" height="100%"><path fill="currentColor" d="' + SUITS[s] + '"/></svg>';
-  return put(e, el('b', '', r), g);
-}
-
+var HEART = 'M12 21C5 15 2 12 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 4-3 7-10 13z';
 function heart(full) {
   var e = el('span', 'heart' + (full ? ' full' : ''));
-  e.innerHTML = '<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="' + SUITS.h + '"/></svg>';
+  e.innerHTML = '<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="' + HEART + '"/></svg>';
   return e;
 }

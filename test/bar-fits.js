@@ -1,6 +1,6 @@
 // The bar at the bottom covers nothing: every screen of every game, on small and large phones, upright and sideways, with and without
 // the TV on top. Everything is measured, not looked at.
-const { assert, browserTest, spills } = require('./helpers'),
+const { assert, bringTo, browserTest, spills } = require('./helpers'),
   { playAll } = require('./pretend-room');
 const SIZES = [
     [360, 640],
@@ -118,6 +118,7 @@ browserTest(
       }, tvOn);
       await p.goto(server.url);
       await p.evaluate(() => window.sock.onmessage({ data: '{"t":"me","room":"BCDF","me":{"id":"a","rev":1}}' }));
+      await bringTo(p, 'play'); // or the first screens would be measured without them
       for (const [what, v] of Object.entries(seen)) {
         looked++;
         const found = await p.evaluate(v => {

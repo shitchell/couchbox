@@ -3,7 +3,6 @@ WORDS.zh = {
   // ---- common.js, modal.js
   blank: '空白',
   'Reconnecting…': '正在重新连接…',
-  'The map won’t load. Trying again…': '地图加载不出来，正在重试…',
   Back: '返回',
   Close: '关闭',
   Cancel: '取消',
@@ -28,10 +27,6 @@ WORDS.zh = {
   '{n} of {total}': '{n}/{total}',
 
   // ---- icons.js: cards, read aloud
-  '{rank} of spades': '黑桃{rank}',
-  '{rank} of hearts': '红桃{rank}',
-  '{rank} of diamonds': '方块{rank}',
-  '{rank} of clubs': '梅花{rank}',
 
   'Make the TV do something silly': '让电视搞怪一下',
 
@@ -48,6 +43,7 @@ WORDS.zh = {
   Unlocked: '已解锁',
 
   // ---- play-bets.js: your points in the bar, and the sheet for betting them
+  'Bet size': '下注大小',
   '{n} points. Place a bet': '{n} 分，点这里下注',
   '{n} points': '{n} 分',
   'Could win {n}': '可赢 {n}',
@@ -85,15 +81,6 @@ WORDS.zh = {
   'Color {n}': '颜色 {n}',
   Undo: '撤销',
   'Done!': '完成！',
-  'Your phone won’t share its location. Type a place instead.': '手机不肯共享位置，直接输入地点吧。',
-  'Your phone can’t find where it is. Type a place instead.': '手机找不到自己在哪儿，直接输入地点吧。',
-  'Town, postal code or address': '城镇、邮编或地址',
-  'How far out should we go?': '范围要多大？',
-  'Use {place}': '就用{place}',
-  'A guess from your internet connection': '根据你的网络猜的',
-  'Use my phone’s GPS': '用手机 GPS 定位',
-  'Or, for a better aim:': '想更准一点：',
-  'Use this place': '就用这个地点',
   'Color {n}, taken': '颜色 {n}，已被占用',
   You: '你',
   Save: '保存',
@@ -132,35 +119,6 @@ WORDS.zh = {
   'A to Z': '全部',
   '{n} found': '找到 {n} 个',
   'Nothing like “{text}”': '没有找到“{text}”',
-
-  // ---- play-map.js: Pin Drop
-  'Tap the map to drop your pin': '点一下地图，放下图钉',
-  '© OpenStreetMap contributors': '© OpenStreetMap 贡献者',
-  'Lock it in!': '就选这里！',
-
-  // ---- play-poker.js: Points Poker
-  'Keep them all': '一张都不换',
-  'Swap {n} cards': '换 {n} 张牌',
-  'Swap 1 card': '换 1 张牌',
-  'Up to 3 cards': '最多 3 张',
-  Fold: '弃牌',
-  'Fold anyway?': '真的要弃牌？',
-  'You can check for free.': '你可以免费过牌。',
-  'Call {n}': '跟注 {n}',
-  'Check##poker': '过牌',
-  'All in! {n}': '全下！{n}',
-  'Raise to {n}': '加注到 {n}',
-  'Bet {n}': '下注 {n}',
-  'Bet size': '下注大小',
-  Min: '最小',
-  'A quarter': '四分之一',
-  Half: '一半',
-  'Half pot': '半个底池',
-  Pot: '底池',
-  'All in': '全下',
-  'Pot {n}': '底池 {n}',
-  'Show my cards': '亮出我的牌',
-  'Hide my cards': '盖住我的牌',
 
   // ---- play-options.js
   'Keep at least one': '至少留一个',
@@ -270,7 +228,6 @@ WORDS.zh = {
   'Get ready': '准备',
 
   // ---- tv.js
-  'D##the dealer': '庄',
   '+{n} more on your phone': '手机上还有 {n} 个',
   'Scan, or go to': '扫码，或打开',
   'and enter': '然后输入',

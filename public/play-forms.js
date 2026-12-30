@@ -335,78 +335,8 @@ function drawForm(m, d) {
   };
 }
 
-function gps(r) {
-  // browsers only offer this on https, i.e. when config.json has an https url
-  navigator.geolocation.getCurrentPosition(
-    function (p) {
-      net.send({ t: 'geo', lat: p.coords.latitude, lon: p.coords.longitude, r: r });
-    },
-    function (e) {
-      toast(
-        e.code === 1
-          ? T('Your phone won\u2019t share its location. Type a place instead.')
-          : T('Your phone can\u2019t find where it is. Type a place instead.'),
-        'bad'
-      );
-    },
-    { timeout: 15000, maximumAge: 600000 }
-  );
-}
-
-function locateForm(m, l) {
-  var r = draft('radius', '') || 4,
-    row = el('div', 'pair'),
-    inp = el('input'),
-    all = [];
-  l.radii.forEach(function (o) {
-    var b = btn('ghost' + (o.miles === r ? ' on' : ''), o.label, function () {
-      r = o.miles;
-      draft('radius', '', r);
-      all.forEach(function (x) {
-        x.className = 'ghost' + (x === b ? ' on' : '');
-      });
-    });
-    all.push(b);
-    put(row, b);
-  });
-  inp.placeholder = T('Town, postal code or address');
-  inp.maxLength = 80;
-  inp.setAttribute('aria-label', inp.placeholder);
-  inp.value = draft('place', '') || '';
-  inp.oninput = function () {
-    draft('place', '', inp.value);
-  };
-  put(
-    m,
-    el('p', '', T('How far out should we go?')),
-    row,
-    l.guess
-      ? btn(
-          '',
-          T('Use {place}', { place: l.guess }),
-          function () {
-            net.send({ t: 'geo', guess: 1, r: r });
-          },
-          T('A guess from your internet connection')
-        )
-      : null,
-    window.isSecureContext && navigator.geolocation
-      ? btn('ghost', T('Use my phone\u2019s GPS'), function () {
-          gps(r);
-        })
-      : null,
-    el('p', '', T('Or, for a better aim:')),
-    inp,
-    btn('ghost', T('Use this place'), function () {
-      net.send({ t: 'geo', q: inp.value, r: r });
-    }),
-    l.note ? el('p', 'small', l.note) : null // what we do with it
-  );
-}
-
 CONTROLS.input = { form: textForm };
 CONTROLS.draw = { form: drawForm };
-CONTROLS.locate = { form: locateForm };
 
 // Change your name, icon or color, any time.
 function openProfile() {

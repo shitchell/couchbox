@@ -1,5 +1,5 @@
-// How to play blackjack well with the rules in games/blackjack.js (the dealer stands on every 17, no splitting), for brains/poker.js.
-const { total } = require('../games/blackjack')._;
+// How to play blackjack well with the rules in twenty-one.js (the dealer stands on every 17, no splitting), for poker-bot.js.
+const { total } = require('./twenty-one');
 // What to do against each open card of the dealer, from 2 to 10 and then the ace. H: hit, S: stand, D: double if you can, or
 // else hit, d: double if you can, or else stand. Worked out exactly for endless decks.
 const AGAINST = '23456789TA',

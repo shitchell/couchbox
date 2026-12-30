@@ -1,6 +1,6 @@
 // Full screen for real, over plain http as at home: the TV's button, a real TV's remote, and the switch on phones. Leaving,
 // reloading, browsers that only have the old names or refuse, and iPhones, which have none of it.
-const { assert, browserTest, join, menu, PHONE, sleep, spills, toucher, TV } = require('./helpers');
+const { assert, bringTo, browserTest, join, menu, PHONE, sleep, spills, toucher, TV } = require('./helpers');
 const SAMSUNG =
     'Mozilla/5.0 (SMART-TV; LINUX; Tizen 3.0) AppleWebKit/538.1 (KHTML, like Gecko) Version/3.0 TV Safari/538.1',
   IPAD =
@@ -101,6 +101,7 @@ browserTest(
     await sleep(300);
     assert(!(await isFull(tv)), 'a reload forgot that somebody left');
     // pictures and texts have the right size after going in and out, which only resizes the page
+    await bringTo(tv, 'tv', ['pin']);
     for (const [what, v] of Object.entries({
       photo: { photo: '/nothing.jpg', title: 'Where is this?', note: 'Look closely' },
       map: { map: { id: 'none' }, title: 'Where is this?' },

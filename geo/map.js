@@ -229,4 +229,4 @@ module.exports = async function buildMap(id, lat, lon, miles, tell) {
   if (streets.length + pois.length < 20) throw problem(TOO_LITTLE);
   return { map, data: { miles, unit: 1 / U, streets, pois } };
 };
-module.exports.KINDS = [...new Set([...Object.values(KIND), BARANGAY_HALL])]; // games/pin.js has a text for each
+module.exports.KINDS = [...new Set([...Object.values(KIND), BARANGAY_HALL])]; // packs/town/games/pin.js has a text for each

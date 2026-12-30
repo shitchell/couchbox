@@ -10,10 +10,8 @@ const listed = {
   trivia: require('./trivia'),
   brawl: require('./brawl'),
   oddone: require('./oddone'),
-  pin: require('./pin'),
   mindreader: require('./mindreader'),
   blast: require('./blast'),
-  poker: require('./poker'),
   battle: require('./battle'),
 };
 exports.screens = require('./screens');

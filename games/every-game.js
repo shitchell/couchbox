@@ -18,6 +18,7 @@ exports.DEFAULTS = {
   ctl: () => [], // (c, p) quiet buttons at the end of their page, below the host's: [{label, send, confirm, off}]. Not with the child lock
   needs: c => c.game.min, // (c) how many players it needs to go on, where that isn't always the same
   playsOut: () => false, // (c) too few of them, but it's nearly over anyway
+  onlyToSee: () => [], // (c, p, view) controls in p's view that they can't do anything with right now, by name: small children get a button then
 
   // ---- points and bets
   round: () => null, // (c) the round people can bet on: betRound() in lib.js

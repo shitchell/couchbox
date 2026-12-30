@@ -140,7 +140,9 @@ function springy(t) {
 //   wide         it needs the room that the players have at the bottom
 var SCREENS = {};
 var screenUp = null; // the one that's on
+// Nothing of a pack's is used before all its scripts are here, as they may need each other.
 function screenOf(v) {
+  if (!scriptsReady()) return null;
   for (var name in SCREENS) if (v[name]) return SCREENS[name];
   return null;
 }

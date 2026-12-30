@@ -3,6 +3,7 @@
 const {
   assert,
   bare,
+  bringTo,
   browserTest,
   choose,
   crookedRows,
@@ -18,6 +19,7 @@ const PH = { ...PHONE, locale: 'fil-PH' },
   SMALL = { ...PHONE, viewport: { width: 320, height: 568 } };
 // Everything you can be in the middle of, drawn without a server: the language changes and nothing is lost.
 async function forms(page, { allTaglish, allEnglish, fits }) {
+  await bringTo(page, 'play');
   await page.evaluate(() => {
     net.send = () => true;
     const real = draw;
@@ -121,7 +123,7 @@ async function forms(page, { allTaglish, allEnglish, fits }) {
     async () => {
       await page.tap('.pair button >> nth=2');
       await page.fill('#main input', '12 St');
-      await page.evaluate(() => gps(4));
+      await page.tap('#main button:has-text("GPS")');
       await page.waitForSelector('#toast.bad');
       await allTaglish(page, 'no GPS', ['Ate']);
     },

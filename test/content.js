@@ -124,7 +124,6 @@ for (const page of ['tv.html', 'play.html']) {
       cards: 'the menu: bots/brains/room.js votes',
       more: 'opens something on the phone itself',
       picks: 'before a game: the host chooses, or leaves it as it is',
-      locate: 'where in the world: tests say TOWN',
       silly: 'for small children, and nothing waits for it',
     },
     rows = [];

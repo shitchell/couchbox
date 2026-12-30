@@ -1,6 +1,6 @@
 // What makes the phone draw its page again, and what doesn't: a joystick being held, a line being drawn, text being typed and an
 // open bet sheet survive whatever else arrives. We decide what that is, instead of the server; then every game's own screens.
-const { assert, browserTest, PHONE, sleep, toucher } = require('./helpers'),
+const { assert, bringTo, browserTest, PHONE, sleep, toucher } = require('./helpers'),
   { playAll } = require('./pretend-room');
 const ME = { name: 'Mom', color: '#e83e9c', icon: 'ghost' },
   toggle = { id: 'x', label: 'Something', on: true },
@@ -221,6 +221,7 @@ browserTest(
     await p.show({ ...mixed, title: 'Newer' });
     assert.equal(await drawn(), 'Newer,Yes,control');
     assert.equal(await p.evaluate(v => todoOf(v), mixed), 'options,brandNew New');
+    await bringTo(p, 'play'); // the controls of packs
     assert.equal(await p.evaluate(v => todoOf(v), { ...base, poker: { hole: [] }, buttons: [{}] }), '');
     await begin({ ...base, drawing: [{ c: 1, p: [0, 0, 1000, 1000] }] });
     const picture = () => p.evaluate(() => document.querySelector('.thumb').toDataURL());

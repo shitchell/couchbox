@@ -780,28 +780,6 @@ button.second:active {
   transform: scale(1.25);
   opacity: 1;
 }
-.mapwrap {
-  position: relative;
-  margin: 0 auto;
-}
-.map {
-  height: auto;
-  margin-bottom: var(--phone-space-3);
-}
-.zoom {
-  position: absolute;
-  right: var(--phone-space-3);
-  top: var(--phone-space-3);
-}
-.zoom button {
-  width: var(--phone-touch);
-  height: var(--phone-touch);
-  padding: 0;
-  font-size: var(--phone-text-5);
-  margin-bottom: var(--phone-space-3);
-  background: var(--paper);
-  box-shadow: 0 1px 4px var(--shade);
-}
 .small {
   font-size: var(--phone-text-2);
   margin-bottom: var(--phone-space-3);
@@ -981,40 +959,6 @@ html.tvtop .pens button {
 .paperline.on {
   color: var(--accent);
 }
-.mycards {
-  font-size: 46px; /* sizes the cards, which are in em: two of them, */
-  margin: var(--phone-space-2) 0 var(--phone-space-3);
-}
-.mycards.five {
-  font-size: 40px; /* five in a row, */
-}
-.mycards.folded {
-  opacity: var(--faded);
-}
-.mycards .pick {
-  transform: translateY(-10px);
-  box-shadow: 0 0 0 var(--phone-line) var(--accent);
-}
-.mycards button {
-  display: inline;
-  width: auto;
-  padding: 0;
-  margin: 0;
-  background: none;
-  font-size: inherit;
-  line-height: 1;
-}
-.shared {
-  font-size: 27px; /* and the ones on the table */
-  margin-bottom: var(--phone-space-3);
-  min-height: 57px;
-}
-.best {
-  color: var(--accent);
-  font-weight: bold;
-  min-height: 24px;
-  margin-bottom: var(--phone-space-3);
-}
 input[type='range'] {
   padding: 0;
   height: 36px;
@@ -1022,18 +966,6 @@ input[type='range'] {
   margin: var(--phone-space-2) 0 var(--phone-space-3);
   accent-color: var(--accent);
   touch-action: pan-y;
-}
-.presets button {
-  padding: var(--phone-space-4) var(--phone-space-1);
-  font-size: var(--phone-text-2);
-}
-.fold {
-  background: var(--hostile);
-  color: var(--text);
-}
-.call {
-  background: var(--go);
-  color: var(--text);
 }
 #shop {
   display: flex;
