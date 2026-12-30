@@ -17,10 +17,11 @@ const says = (id, opt, yes, no = []) => {
   for (const re of yes) assert(all.some(t => re.test(t)), id + ' doesn’t say ' + re + ': ' + all); // prettier-ignore
   for (const re of no) assert(!all.some(t => re.test(t)), id + ' says ' + re + ': ' + all);
 };
-says('battle', { coffee: 'off', flavor: 'spills' }, [/last army/], [/Coffee/]);
-says('battle', { coffee: 'on', flavor: 'edges' }, [/edges/], [/spills|stays dry/]);
-says('battle', { coffee: 'on', flavor: 'wander' }, [/stays dry/], [/edges/, /spills/]);
-says('battle', { coffee: 'on', flavor: 'spills' }, [/spills/], [/edges/, /stays dry/]);
+says('battle', { coffee: 'off', flavor: 'spills' }, [/last army/], [/Coffee/]); // as it was saved once
+says('battle', { coffee: false, flavor: null }, [/last army/], [/Coffee/]);
+says('battle', { coffee: true, flavor: 'edges' }, [/edges/], [/spills|stays dry/]);
+says('battle', { coffee: true, flavor: 'wander' }, [/stays dry/], [/edges/, /spills/]);
+says('battle', { coffee: true, flavor: 'spills' }, [/spills/], [/edges/, /stays dry/]);
 says('snake', { edges: 'wrap' }, [/back in/], [/walls/]);
 says('snake', { edges: 'walls' }, [/walls/], [/back in/]);
 says('scribble', { deal: 'pick' }, [/turns picking/], [/somebody else’s/]);

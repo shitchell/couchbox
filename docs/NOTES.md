@@ -21,6 +21,7 @@ What's next: [TODO.md](TODO.md). What words mean: [GLOSSARY.md](GLOSSARY.md). Wh
 | `public/tv-shots.js` | Pictures of this room's own games, for its rules |
 | `games/points.js` | How much each player can bet and spend right now |
 | `games/menu.js`, `bets.js`, `shop.js`, `settings.js` | Voting and hearts, bets, power-ups and sabotage, host switches |
+| `games/options.js`, `types.js`, `setup.js`, `options.json` | What every option of a game and every setting is right now, and why: see [Options](#options) |
 | `geo/` | Pin Drop's maps and photos, cached for 24h in `geo-cache/` and shared by rooms playing the same area. `country.js` guesses countries |
 | `problems.js`, `watchdog.js` | Logging each problem once, and stopping the server when nothing moves (see When a game is broken) |
 | `files.js`, `tell.js`, `limits.js` | Writing state files safely, sending to a socket, and "at most n of these per window" |
@@ -100,7 +101,7 @@ It only costs its own room that game, whatever it does. `test/broken.js` has one
 
 Why it is the way it is, and what isn't built: [the design](plans/2026-12-29-kids-design.md).
 
-- **"Kids are playing"** (the host's settings) lies over other settings: read `c.settings`, which is `now(S.settings)` in `games/settings.js`, never `S.settings`, for anything it could switch off.
+- **"Kids are playing"** (the host's settings) is a rule (at the end of `games/settings.js`) that lies over other settings: read `c.settings`, never `S.settings`, which is only what the host has chosen.
 - **`[not kids]`** in a pool keeps a question away while it's on, and never gives way. When to use it is in `labels.js`.
 - **The child lock** (`public/play-lock.js`) is kept on the phone, and the server knows it as `p.little`. While it's on, `net.send` only lets the messages in `FINE` through. A new
   message that belongs to a game has to go in there. A button in `v.buttons` stays only if it sends an `act`.
@@ -290,11 +291,7 @@ game and fails if a control is drawn again while it's still the same.
 Paper Army's `g.ink` is a list of everything that was ever drawn, and screens draw what they don't have yet. So a TV that joins or reloads needs nothing special. Keep it that way: only add to the end, or raise `g.e`
 to have screens start over. `node test/battle-bench.js` shows how often people hit at which distance, and whether going first helps.
 
-**`games/options.json` has the last word on those options,** for whoever runs the server: `{"snake": {"speed": {"default": "chill", "show": false}}}`. `default` is what it is until somebody
-chooses, and `show: false` takes it off the screen before the game: then it's always that. With nothing left to choose, a game starts with its rules. Saving the file is enough, no restart, and a mistake in it
-is in the log while the built-in defaults go on. `npm run options` lists every game's options, their values, and what's in effect. New options work with it by themselves, if they're groups for `setup.open`.
-
-For options before a game (speed, edges, theme), use `games/setup.js`, for the screens around them too: `snake.js` is the shortest example, and
+For options before a game (speed, edges, theme), use `games/setup.js`, for the screens around them too: see [Options](#options). `snake.js` is the shortest example, and
 `mindreader.js` has a list where any number can be on. Power-ups and sabotage are lists in `games/shop.js`.
 Anything moving on the TV that needs a drawing of its own gets a `public/tv-*.js`, which adds itself to `PAINTERS` (described at the top of `tv-arena.js`).
 
@@ -399,6 +396,75 @@ brought and bet, so blinds go by the smallest stack too.
 - What's won from the dealer is new points, so every rule there also has to keep it from being farmed: a hand counts once there are cards, also when the game is ended, and the house's 500 is a loan. The numbers are in
   [the design](plans/2026-12-26-blackjack-design.md), and `test/blackjack.js` plays enough hands to check them.
 - The dealer's second card is in the room's state from the start. Only what `shown` returns may be sent.
+
+## Options
+
+What a game can be set to before it starts, and the room's settings. Both work the same. Why it's like this: [the design](plans/2026-12-30-options-design.md).
+
+### For whoever runs the server: `games/options.json`
+
+Saving it is enough, no restart. A mistake in it is in the log (`!! options.json`), and the rest of it still counts.
+
+```json
+{
+  "snake": { "speed": { "default": "chill", "show": false } },
+  "battle": { "shapes": { "show": "players.count < 7" } },
+  "room": { "tvUnits": { "default": "metric" } },
+  "rules": [
+    { "when": "players.count > 6", "set": { "battle.pieces": 2, "room.roundBets": false }, "why": "Or it takes all night" },
+    { "when": "players.locked > 0", "default": { "snake.speed": "chill" } }
+  ]
+}
+```
+
+- **`default`** is what it is until somebody chooses. A room remembers what somebody chose.
+- **`show`**: `false` takes it off the phone, and then it's always the default, also in a room that remembers something else. A condition works too. With nothing left to choose, a game starts with its rules.
+- **A rule** counts while its `when` holds (without one: always). If several say something about the same option, the last one that holds counts.
+  - **`set`**: it is that, and nobody can change it. The phone shows it greyed out, with `why` if there is one. What somebody chose is back when the rule no longer holds.
+  - **`default`**: it starts as that, and people can change it.
+- So, from strong to weak: `set`, what somebody chose, a rule's `default`, the option's `default`, ours.
+- Once the rules of a game are up, its options stay as they are. The room's settings always follow the rules.
+
+**`npm run options`** lists every option with its type, what it can be, what it is and why, and ends with what's wrong in the file. `npm run options -- battle players.count=8` shows what would happen with eight people,
+and `npm run options -- ABCD` how it is in that room.
+
+### Conditions
+
+`==  !=  <  <=  >  >=`, `&&  ||  !`, `in` with a list or a range (`players.count in 3..6`, `"tl" in players.languages`), and `=~` for a pattern. `!` goes over a whole comparison: `!players.count == 5` is "not five". All of it is in
+[expr.md](expr.md): the language is deckwall's, and `games/when/` is a copy that has to stay the same. A name that doesn't exist is `null`, never an error.
+
+| Name | What it is right now |
+|---|---|
+| `room.bets`, `room.kids`... | The room's settings, as they really are. Their names are in `npm run options` |
+| `options.speed`... | The options of the game that's being chosen or played, or null for one that isn't there now. A choice that's called "2" is the number 2 |
+| `game.id` | The game that's on, such as `"snake"`, or null in between |
+| `players.count` | Who is playing, or would be if a game began now. Bots too, but nobody who is sitting out |
+| `players.people`, `players.bots` | The same, separately |
+| `players.locked` | How many people have the child lock on |
+| `players.languages`, `players.countries` | Lists of what they read and where they're from, also as a guess: `["en", "tl"]`, `["PH", "US"]` |
+| `tv.on`, `tv.lang` | Whether a TV is showing this room, and its language |
+| `time.hour`, `time.day` | On the server's clock: 0 to 23, and `"mon"` to `"sun"` |
+
+There are no names of people in it. To add something, put it in `look` and `ABOUT` in `games/options.js`: it has to be true at that moment and cost nothing, as it's asked all the time.
+
+### For a game
+
+```js
+const before = setup('brew', {
+  coffee: { type: 'switch', label: say('Coffee Royale') },
+  spill: { type: 'number', min: 1, max: 9, unit: n => say('Every {n} rounds', { n }), when: 'options.coffee' },
+  speed: { type: 'choice', values: { slow: say('Slow'), fast: say('Fast') }, default: 'fast' },
+});
+exports.options = before.options;
+exports.start = c => before.open(c);
+```
+
+Then `before.action(c, p, a)` and `before.tick(c)` while the phase is `setup`, and `picks: before.picks(c)` on the lead's phone. The game reads `c.g.opt.speed`.
+
+- The types are `switch`, `choice`, `many` and `number`. What each can have is at the top of `games/types.js`, and how a phone draws them in `public/play-options.js`. A setting in `games/settings.js` is the same, with an `id`.
+- **`when`**: it's only on the phone, and only counts, while that holds. **Otherwise it's `null`**, so look at what it depends on first. A value can have a `when` too.
+- `label` can be left out when the values speak for themselves.
+- Drafts can't have options yet.
 
 ## Settings
 

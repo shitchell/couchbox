@@ -279,7 +279,7 @@ async function main() {
     ann.say({ t: 'prefer', id: 'lang', value: ['en'] });
     host.say({ t: 'set', id: 'tvLang', value: ['en'] });
     r.join('Eve', { lang: ['en'] }).leave();
-    assert.deepEqual([r.p('Ann').prefs.lang, r.p('Eve').prefs.lang, r.state().settings.tvLang], ['en', 'en', 'host']);
+    assert.deepEqual([r.p('Ann').prefs.lang, r.p('Eve').prefs.lang, r.settings().tvLang], ['en', 'en', 'host']);
 
     place(undefined);
     assert.deepEqual(countries(r, 'Ann'), ['PH', 'US'], 'back to their own choice');

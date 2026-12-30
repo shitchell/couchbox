@@ -27,7 +27,7 @@ function thumbWord(name) {
     flick: T('Flick'),
     aim: T('Pull back'),
     map: T('Drop a pin'),
-    cards: T('Keep it secret'),
+    cards: T('Secret!'),
   }[name];
 }
 function thumbPhone(name) {

@@ -156,6 +156,11 @@ WORDS.tl = {
   'Show my cards': 'Ipakita ang cards ko',
   'Hide my cards': 'Itago ang cards ko',
 
+  // ---- play-options.js
+  'Keep at least one': 'Mag-iwan ng kahit isa',
+  Less: 'Bawasan',
+  More: 'Dagdagan',
+
   // ---- play.js: settings, removing somebody, the bar
   'Where is {name} from?': 'Taga-saan si {name}?',
   'Back to automatic': 'Balik sa automatic',
@@ -313,6 +318,6 @@ WORDS.tl = {
   Flick: 'Pitikin',
   'Pull back': 'Hilahin',
   'Drop a pin': 'Mag-pin',
-  'Keep it secret': 'Sikreto lang',
+  'Secret!': 'Sikreto!',
   'From your last game': 'Mula sa huling laro ninyo',
 };

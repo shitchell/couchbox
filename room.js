@@ -90,7 +90,7 @@ function loadState(file, code, log) {
 }
 
 // parts: the hot-reloaded modules from games/index.js (its fields are replaced on reload)
-// release(ws): send a phone back to the join page; admitBot(net, how many are here): {refused: why the host can't add one now} or {by: whose it is, for the limits}; address(code): {url, qr}; stranger: it's new, and belongs to somebody who isn't at home here; maySave(is it a stranger's): false when the disk is needed for others; geo: the map library, which also guesses countries; defaults: starting values for settings; speed: tests shorten the timers; wasStuck: a game never returned here, and the server had to be killed (see watchdog.js); gap: how many ms at least between two updates of the screens, however much phones send (0: at once, which is simpler for tests); config: config.json
+// release(ws): send a phone back to the join page; admitBot(net, how many are here): {refused: why the host can't add one now} or {by: whose it is, for the limits}; address(code): {url, qr}; stranger: it's new, and belongs to somebody who isn't at home here; maySave(is it a stranger's): false when the disk is needed for others; geo: the map library, which also guesses countries; defaults: what some settings start with, before anybody or options.json says otherwise; speed: tests shorten the timers; wasStuck: a game never returned here, and the server had to be killed (see watchdog.js); gap: how many ms at least between two updates of the screens, however much phones send (0: at once, which is simpler for tests); config: config.json
 module.exports = function createRoom(options) {
   const config = readConfig(options.config);
   const {
@@ -165,6 +165,7 @@ module.exports = function createRoom(options) {
       still = () => S.screen === 'game' && S.g === g; // a timer of a game that's over may still call these
     const ids = S.g ? S.g.ids : S.players.map(p => p.id),
       players = S.players.filter(p => ids.includes(p.id));
+    let decided; // once per c, and only if somebody asks: this runs for every frame
     return {
       S,
       g: S.g,
@@ -183,7 +184,11 @@ module.exports = function createRoom(options) {
       byId: id => player(id) || { id, name: '???', color: '#888888', icon: 'ghost', score: 0, prefs: {} },
       host: host(),
       lead: lead(),
-      settings: parts.settings.now(S.settings),
+      tv: [...clients].some(ws => ws.tv && counts(ws)),
+      started: defaults,
+      get settings() {
+        return (decided = decided || parts.options.decide(this).room);
+      },
       config,
       memory: { of: memory.of, saw },
       games: parts.games,
@@ -193,6 +198,8 @@ module.exports = function createRoom(options) {
       quit: () => still() && toMenu(),
     };
   }
+
+  const settings = () => ctx().settings; // what they are now. S.settings is only what the host chose
 
   // ---- what each person has seen: kept here in a file, and on their phone
   // Tells their phone about each new item with the next view.
@@ -362,7 +369,7 @@ module.exports = function createRoom(options) {
           log(code, 'took out what can’t be saved:', k);
           delete o[k];
         }
-    for (const k of ['used', 'plays', 'geo']) S[k] = S[k] || {};
+    for (const k of ['used', 'plays', 'geo', 'chosen']) S[k] = S[k] || {};
     fillInAll();
   }
   // Puts back what a game can't be without, and points that aren't a number any more.
@@ -779,8 +786,7 @@ module.exports = function createRoom(options) {
       if (S.screen === 'menu' && parts.menu.waiting(ctx())) parts.menu.decide(ctx());
     },
     set(p, m) {
-      const v = parts.settings.check(parts.settings.ROOM, m.id, m.value);
-      if (v !== undefined) S.settings[m.id] = v;
+      return parts.options.choose(ctx(), 'room', m.id, m.value);
     },
     // Where a player is from, in this room. No list: forget that, and go back to what they said or our guess.
     place(p, m) {
@@ -810,7 +816,7 @@ module.exports = function createRoom(options) {
       if (refused) return refused;
       if (!hostsBots().length) S.peopleAt = Date.now();
       delete S.botNews;
-      seat({ ...newPlayer(), name, bot: true, run: S.settings.botSkill, by });
+      seat({ ...newPlayer(), name, bot: true, run: settings().botSkill, by });
     },
     pause() {
       if (game()) setPaused(!S.pausedAt);
@@ -836,11 +842,11 @@ module.exports = function createRoom(options) {
   function honk(p) {
     const now = Date.now(),
       t = (taps[p.id] = taps[p.id] || { at: 0, n: 0 });
-    if (now - t.at < TAP_MS || !S.settings.horns) return;
+    if (now - t.at < TAP_MS || !settings().horns) return;
     if (p.horn == null) p.horn = [...Array(HORNS).keys()].find(i => !S.players.some(x => x.horn === i)) || 0;
     t.n = now - t.at < COMBO_MS ? t.n + 1 : 1;
     t.at = now;
-    const n = parts.settings.now(S.settings).shake ? t.n : Math.min(t.n, 4); // the TV shakes from 5
+    const n = settings().shake ? t.n : Math.min(t.n, 4); // the TV shakes from 5
     toTvs({ t: 'horn', id: p.id, name: p.name, color: p.color, icon: p.icon, snd: p.horn, n });
   }
 
@@ -849,7 +855,7 @@ module.exports = function createRoom(options) {
     if (!p.little || now - (sillyAt[p.id] || 0) < SILLY_MS) return;
     sillyAt[p.id] = now;
     const { name, color, icon } = p;
-    toTvs({ t: 'silly', name, color, icon, kind: crypto.randomInt(SILLY), loud: S.settings.horns });
+    toTvs({ t: 'silly', name, color, icon, kind: crypto.randomInt(SILLY), loud: settings().horns });
   }
 
   // ---- sockets
@@ -857,7 +863,7 @@ module.exports = function createRoom(options) {
   const langOf = ws => {
     const { langOf, tvLang } = parts.people;
     if (ws.bot) return 'en';
-    return ws.tv ? tvLang({ settings: S.settings, host: host() }) : langOf(player(ws.pid));
+    return ws.tv ? tvLang({ settings: settings(), host: host() }) : langOf(player(ws.pid));
   };
   // Everything goes through here, so nothing leaves without being put in the reader's language.
   const send = (ws, o) => tell(ws, JSON.stringify(parts.say.render(langOf(ws), o)));
@@ -954,8 +960,8 @@ module.exports = function createRoom(options) {
   }
 
   function fillInAll() {
-    const { defaults: standard, ROOM } = parts.settings;
-    S.settings = { ...standard(ROOM), ...defaults, ...S.settings };
+    // Until 2026-12-30 every setting was in there, also the ones nobody had touched. S.chosen came with that change.
+    if (!S.chosen) Object.assign(S, { settings: parts.options.onlyChosen(S.settings), chosen: {} });
     S.players.forEach(fillIn);
   }
   // Call after the hot-reloaded code changes.

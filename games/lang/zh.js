@@ -540,7 +540,8 @@ module.exports = {
   'Distances on my phone': '我手机上的距离单位',
   Automatic: '自动',
 
-  // ---- games/setup.js: the options before a game
+  // ---- games/options.js
+  'Set by this server': '由服务器设定',
   'Keep at least one': '至少留一个',
 
   // ---- games/shop.js: power-ups and sabotage. {who} is one player
@@ -766,6 +767,8 @@ module.exports = {
   '{name} bumped {who}’s elbow!': '{name}碰了{who}的胳膊肘！',
   'Somebody bumped your elbow! Your next shot will wobble.': '有人碰了你的胳膊肘！你下一次开火会歪。',
   'Coffee Royale': 'Coffee Royale',
+  'Don’t get wet': '别被泡到',
+  'More coffee': '咖啡再漫一次',
   'No coffee': '不要咖啡',
   'Every {n} rounds': '每 {n} 轮',
   'Every round': '每轮',
@@ -775,7 +778,7 @@ module.exports = {
   'One tap for a base': '点一下放整队',
   'Place each piece': '一个一个放',
   'Whole map on phones': '手机上显示全图',
-  'Map only on the TV': '全图只在电视上',
+  'Otherwise it’s only on the TV': '否则只在电视上',
   Ristretto: 'Ristretto',
   'To Go': 'To Go',
   Macchiato: 'Macchiato',

@@ -251,7 +251,7 @@ for (const [streets, places, photos] of [
   for (const theme of ['all', 'streets', 'landmarks', 'food', 'photos'])
     for (const level of ['easy', 'normal', 'hard']) {
       const w = world(3, { geo: town(streets, places, photos) }),
-        asked = whole(w, 'pin', (_, i) => i || (w.S.g.opt = { theme, level })),
+        asked = whole(w, 'pin', (_, i) => i || (w.S.chosen = { pin: { theme, level } })),
         kinds = new Set(asked);
       assert(asked.length === 8 || !asked.length, 'pin stopped early');
       if (level === 'hard' && theme === 'all') assert.equal(kinds.size, streets + places + photos);

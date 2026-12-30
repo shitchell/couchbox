@@ -94,14 +94,17 @@ for (const n of [2, 3, 4, 5, 6, 9])
     one = start(S);
   assert.equal(one.g.phase, 'setup');
   const [pick] = english(G.phone(one, one.players[0])).picks;
-  assert(pick.many && pick.options.length === all.length && pick.options.every(o => o.on), 'everything is on at first');
+  assert(
+    pick.type === 'many' && pick.options.length === all.length && pick.options.every(o => o.on),
+    'everything is on at first'
+  );
   assert(!G.phone(one, one.players[1]).picks, 'only the lead chooses');
-  one.tap(1, { set: 'cats', v: 'Food' });
-  one.tap(0, { set: 'cats', v: 'Nonsense' });
-  one.tap(0, { set: 'cats', v: ['Food'] });
+  one.tap(1, { set: 'cats', v: ['Food'] });
+  one.tap(0, { set: 'cats', v: 'Food' });
   assert.deepEqual(one.g.opt.cats, all);
-  for (const cat of all.slice(0, -1)) assert.equal(one.tap(0, { set: 'cats', v: cat }), undefined);
-  assert.equal(one.tap(0, { set: 'cats', v: all.at(-1) }), 'Keep at least one');
+  for (let i = 1; i < all.length; i++) assert.equal(one.tap(0, { set: 'cats', v: all.slice(i) }), undefined);
+  assert.equal(one.tap(0, { set: 'cats', v: [] }), 'Keep at least one');
+  assert.equal(one.tap(0, { set: 'cats', v: ['Nonsense'] }), 'Keep at least one');
   one.tap(0, { go: 1 });
   assert.equal(one.g.phase, 'intro');
   // One category, with too few questions for the game: it repeats the oldest rather than stalling or going elsewhere.
@@ -117,15 +120,15 @@ for (const n of [2, 3, 4, 5, 6, 9])
   assert(asked >= 8);
   // The room remembers, and a category from an update is on.
   assert.deepEqual(start(S).g.opt.cats, [all.at(-1)]);
-  S.prefs.mindreader.not.cats = ['Food', 'Gone'];
+  S.chosen.mindreader.cats.not = ['Food', 'Gone'];
   assert.deepEqual(
     start(S).g.opt.cats,
     all.filter(c => c !== 'Food')
   );
-  S.prefs.mindreader.not.cats = all;
+  S.chosen.mindreader.cats.not = all;
   assert.deepEqual(start(S).g.opt.cats, all, 'nothing left');
   // Two take turns.
-  S.prefs.mindreader.not.cats = all.slice(2);
+  S.chosen.mindreader.cats.not = all.slice(2);
   const two = start(S);
   let before;
   while (!two.over) {

@@ -789,6 +789,7 @@ html.tvtop:not(.typing) #over {
 }
 .picks button {
   width: auto;
+  min-height: var(--phone-touch);
   flex: 1 1 28%;
   margin: var(--phone-space-2);
   padding: var(--phone-space-4) var(--phone-space-2);
@@ -1258,6 +1259,25 @@ html.tvtop:not(.typing) #modal {
 .choice .picks {
   margin-top: var(--phone-space-2);
   margin-bottom: 0;
+}
+/* - 3 rounds + */
+.stepper {
+  display: flex;
+  align-items: center;
+  background: var(--raised);
+  border-radius: var(--phone-radius);
+  margin: var(--phone-space-2) 0 var(--phone-space-3);
+}
+.stepper b {
+  flex: 1;
+  text-align: center;
+  font-size: var(--phone-text-4);
+}
+.stepper button {
+  width: 72px; /* for a thumb, and quick taps */
+  margin: 0;
+  font-size: var(--phone-text-5);
+  line-height: 1;
 }
 .swatches {
   display: flex;

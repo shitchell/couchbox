@@ -301,9 +301,9 @@ for (const [first, then] of [
 }
 // ---- nobody does anything: it ends all the same, in every mode, and nothing gets wet without a warning of at least a round
 {
-  const every = ['1', '2', '3', '5'],
+  const every = [1, 2, 3, 5],
     kinds = ['edges', 'wander', 'spills'].flatMap(flavor => every.map(every => ({ flavor, every }))),
-    all = [...kinds, ...kinds.filter(o => o.flavor === 'spills'), { coffee: 'off' }].flatMap(o => [2, 5].map(n => [n, o])); // prettier-ignore
+    all = [...kinds, ...kinds.filter(o => o.flavor === 'spills'), { coffee: false }].flatMap(o => [2, 5].map(n => [n, o])); // prettier-ignore
   for (const [n, opt] of [...all, [12, { flavor: 'spills' }], [12, { flavor: 'wander' }]]) {
     const w = world(n, { pieces: '5', ...opt }),
       { g, c } = w,
@@ -335,7 +335,7 @@ for (const [first, then] of [
     assert(g.winners.length);
     const top = Math.max(...w.ps.map(p => p.score));
     assert(g.winners.every(id => c.byId(id).score === top) && top > 0);
-    if (opt.coffee === 'off') {
+    if (opt.coffee === false) {
       assert(!came.size && !g.coffee.stains.length && !told.size);
       assert.equal([...said].filter(s => /most pieces win/.test(s)).length, 2, [...said].join());
       assert.equal(g.winners.length, n, 'nobody did anything, so nobody is better');
@@ -418,7 +418,7 @@ function inCoffee(g, m) {
   // Walking into it is as bad as being where it comes: when the next round starts.
   const w = stage([[[300, 450], [300, 700]], [[1100, 450], [1100, 700]]]), // prettier-ignore
     { g } = w;
-  g.opt.every = '5';
+  g.opt.every = 5;
   g.coffee.stains = [['c', 300, 450, 100, 1]];
   const { round } = g;
   while (g.round === round) w.wait(1000);
@@ -432,7 +432,7 @@ function inCoffee(g, m) {
       const to = g.round + n;
       while (g.round < to && !w.over && g.phase !== 'reveal') w.wait(1000);
     };
-  g.opt.coffee = 'off';
+  g.opt.coffee = false;
   rounds(4);
   assert(g.lull > 2);
   while (g.phase !== 'turn' || g.t.id !== 'p0') w.wait();
@@ -452,7 +452,10 @@ function inCoffee(g, m) {
   c.lead = ann;
   g.phase = 'setup';
   assert(keys().includes('every') && keys().includes('flavor'));
-  G.action(c, ann, { set: 'coffee', v: 'off' });
+  G.action(c, ann, { set: 'every', v: { by: 2 } });
+  assert.equal(g.opt.every, 3);
+  G.action(c, ann, { set: 'coffee', v: false });
+  assert.deepEqual([g.opt.every, g.opt.flavor], [null, null]);
   assert(!keys().includes('every') && !keys().includes('flavor') && keys().includes('coffee'));
 }
 // ---- one tap for a base: wherever that is on many drawn sheets, everybody is there, on free paper and in one bunch, not in a line

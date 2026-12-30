@@ -1,38 +1,130 @@
-// `npm run options`: every option that games have before they start, what it is until somebody chooses, and whether people see it. Change
-// that in games/options.json, as {"game": {"option": {"default": "value", "show": false}}}. Saving it is enough: no restart.
-const { games } = require('./games'),
-  setup = require('./games/setup'),
-  say = require('./games/say'),
-  { known, shown, standards } = setup._;
-for (const [id, game] of Object.entries(games)) {
-  // Only games with options call setup.open(), and right at the start.
-  const p = { id: 'p', name: 'P', score: 0, bank: 2000, prefs: {} },
-    c = {
-      S: { gameId: id, prefs: {} },
-      g: { ids: ['p'], n: 0 },
-      now: 0,
-      speed: 1,
-      players: [p],
-      here: [p, p, p],
-      lead: p,
+// `npm run options`: every option that games have before they start, and the room's settings: what each can be, what it is now, and why. And
+// what's wrong with games/options.json, which is where to change that (docs/NOTES.md, Options). Saving it is enough: no restart.
+//   npm run options -- snake room                      only these
+//   npm run options -- battle players.count=8          what if there were eight? room.kids=true and options.pieces=5 are as if chosen by hand
+//   npm run options -- ABCD                            as it is in that room, with what people chose there
+const fs = require('fs'),
+  path = require('path'),
+  { games, options, optionsCheck, say } = require('./games');
+const { check } = require('./games/types');
+const words = process.argv.slice(2),
+  stop = why => {
+    console.error(why);
+    process.exit(1);
+  },
+  en = v => say.render('en', v),
+  show = v => (typeof v === 'string' ? v : JSON.stringify(v));
+
+// ---- what was asked for
+let S = { screen: 'menu', settings: {}, chosen: {}, players: [] },
+  code = null;
+const only = [],
+  assume = { players: {}, tv: { on: true } },
+  byHand = { room: {}, options: {} }; // options: for whichever games are listed
+for (const w of words) {
+  const [, name, value] = /^([\w.-]+)=(.*)$/s.exec(w) || [];
+  if (name) {
+    let v = value;
+    try {
+      v = JSON.parse(value);
+    } catch {
+      // a word, such as snake
+    }
+    const [first, second] = name.split('.');
+    if ((first === 'room' && options.known.room[second]) || (first === 'options' && second)) byHand[first][second] = v;
+    else if (Object.hasOwn(options.ABOUT, name)) (assume[first] = assume[first] || {})[second] = v;
+    else stop('There’s no ' + name + '. There’s room.*, options.*, ' + Object.keys(options.ABOUT).join(', '));
+  } else if (w === 'room' || Object.hasOwn(games, w)) only.push(w);
+  else if (/^[A-Z]{4}$/.test(w)) {
+    code = w;
+    const file = path.join(process.env.ROOMS || path.join(__dirname, 'rooms'), w + '.json');
+    if (!fs.existsSync(file)) stop('No room ' + w + ' in ' + path.dirname(file));
+    const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
+    S = {
+      ...saved,
+      settings: saved.chosen ? saved.settings : options.onlyChosen(saved.settings),
     };
-  try {
-    game.start(c);
-  } catch {
-    // it wants a real room, so it has no options, or has shown them by now
-  }
-  if (!known[id]) continue;
-  const { groups, defaults } = known[id],
-    now = standards(id, groups, defaults);
-  console.log(`\n${id}  (${say.render('en', game.name)})`);
-  for (const [key, values] of Object.entries(groups)) {
-    const on = v => [].concat(now[key]).includes(v);
+    delete assume.tv.on;
+  } else
+    stop('What’s ' + w + '? A game (' + Object.keys(games).join(', ') + '), room, a room’s code, or players.count=8');
+}
+S.settings = { ...S.settings, ...byHand.room };
+// Without a room, four made-up people, or as many as asked for: games count them themselves too. In a room, whoever was there.
+const { count, people, bots = 0, locked = 0 } = assume.players,
+  crowd = Array.from({ length: count ?? (people ?? 4 - bots) + bots }, (_, i) => ({
+    id: 'p' + i,
+    name: 'P' + i,
+    prefs: {},
+    bot: i < bots,
+    little: i >= bots && i < bots + locked,
+  })),
+  near = code && count === undefined && people === undefined ? S.players.filter(p => !p.left) : crowd,
+  c = {
+    S,
+    near,
+    here: near.filter(p => !p.sit),
+    players: near,
+    assume,
+    host: S.players.find(p => p.id === S.hostId) || near[0],
+  };
+
+// ---- the options
+const WHY = {
+  ours: () => '',
+  start: () => 'as the server was started',
+  file: () => 'default in options.json',
+  hand: () => (code ? 'chosen in this room' : 'as if chosen by hand'),
+  default: r => 'default of rule ' + r.n + ': ' + (r.when || 'always'),
+  set: r => (r.n ? 'set by rule ' + r.n : 'set') + ': ' + (r.when || 'always'),
+  left: () => 'nothing else is possible',
+};
+function list(scope, title) {
+  const defs = options.known[scope],
+    hand =
+      scope !== 'room' && Object.keys(byHand.options).length
+        ? { [scope]: { ...(S.chosen || {})[scope], ...byHand.options } }
+        : {},
+    at = { ...c, S: { ...S, chosen: { ...S.chosen, ...hand } } },
+    { about } = options.decide(at, scope === 'room' ? undefined : scope),
+    wide = Math.max(...Object.keys(defs).map(k => k.length));
+  console.log('\n' + scope + '  (' + title + ')');
+  for (const [key, v] of Object.entries(scope === 'room' ? byHand.room : byHand.options))
+    if (defs[key] && check(defs[key], v) === undefined)
+      console.log('  !! ' + key + ' can’t be ' + show(v) + ', only ' + options.range(defs[key]));
+  for (const [key, def] of Object.entries(defs)) {
+    const { value, there, shown, by, rule } = about[scope + '.' + key],
+      is = v => [].concat(value).includes(v),
+      all = def.values
+        ? Object.keys(def.values).map(v => (is(v) ? '[' + v + ']' : v)).join('  ') // prettier-ignore
+        : def.type === 'switch'
+          ? value ? '[on]  off' : 'on  [off]' // prettier-ignore
+          : '[' + value + ']  ' + options.range(def).replace('a number ', '');
+    const why = there ? WHY[by](rule) : '';
     console.log(
-      `  ${key.padEnd(10)} ${shown(id, key) ? 'shown ' : 'hidden'}  ` +
-        Object.keys(values)
-          .map(v => (on(v) ? `[${v}]` : v))
-          .join('  ')
+      '  ' +
+        [
+          key.padEnd(wide),
+          def.type.padEnd(6),
+          !there ? 'not now' : shown ? 'shown  ' : 'hidden ',
+          there ? all : 'only when ' + def.when,
+        ].join('  ') + // prettier-ignore
+        (why ? '    <- ' + why : '')
     );
   }
 }
-console.log('\n[ ] is the default.');
+const wanted = id => !only.length || only.includes(id);
+if (wanted('room')) list('room', 'Settings, for everyone');
+for (const [id, game] of Object.entries(games)) if (wanted(id) && game.options) list(id, en(game.name));
+console.log('\n[ ] is what it is now.' + (code ? '' : ' "shown" is on the host’s phone, and can be changed there.'));
+
+// ---- conditions, and what's wrong
+const world = options.look(c);
+console.log('\nIn conditions: room.*, options.* (of the game that’s being chosen), and these, which are now');
+for (const [name, about] of Object.entries(options.ABOUT)) {
+  const [first, second] = name.split('.');
+  console.log('  ' + name.padEnd(18) + show(world[first][second] ?? null).padEnd(8) + ' ' + about);
+}
+const wrong = optionsCheck.problems(games);
+console.log(
+  wrong.length ? '\n!! games/options.json:\n' + wrong.map(w => '  - ' + w).join('\n') : '\ngames/options.json is fine.'
+);

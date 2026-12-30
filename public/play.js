@@ -28,55 +28,19 @@ function act(a) {
   return net.send({ t: 'act', a: a });
 }
 
-// A row of choices, each {v, label, on}. pick(choice, its button) is called with a tapped one.
-function choices(o, list, pick) {
-  var row = el('div', 'picks' + (o.many ? ' many' : ''));
-  row.setAttribute('role', 'group');
-  row.setAttribute('aria-label', o.label);
-  list.forEach(function (x) {
-    var b = btn(
-      'ghost' + (x.on ? ' on' : ''),
-      x.label,
-      function () {
-        pick(x, b);
-      },
-      x.sub
-    );
-    b.setAttribute('aria-pressed', x.on ? 'true' : 'false');
-    put(row, b);
-  });
-  return row;
-}
-// Any number of them can be on. send(all that are on now)
-function toggles(label, list, send) {
-  return choices({ label: label, many: true }, list, function (x, b) {
-    x.on = !x.on; // now, so that a quick second tap counts from here
-    b.className = 'ghost' + (x.on ? ' on' : '');
-    b.setAttribute('aria-pressed', x.on ? 'true' : 'false');
-    send(
-      list
-        .filter(function (y) {
-          return y.on;
-        })
-        .map(function (y) {
-          return y.v;
-        })
-    );
-  });
-}
 function mySetting(v, id) {
   return ((v.settings || {}).mine || []).filter(function (o) {
     return o.id === id;
   })[0];
 }
-function myToggles(o) {
-  return toggles(o.label, o.many, function (value) {
-    net.send({ t: 'prefer', id: o.id, value: value });
-  });
-}
 function fromModal(v) {
-  var o = mySetting(v, 'from');
-  return o ? { title: o.label, note: o.sub, buttons: [myToggles(o)] } : null;
+  var o = mySetting(v, 'from'),
+    form =
+      o &&
+      toggles(o, o.options, function (value) {
+        net.send({ t: 'prefer', id: o.id, value: value });
+      });
+  return o ? { title: o.label, note: o.sub, buttons: [form] } : null;
 }
 
 // For the host: where one player is from.
@@ -90,7 +54,7 @@ function placeModal(id) {
       title: T('Where is {name} from?', { name: p.name }),
       note: p.where,
       buttons: [
-        toggles(p.name, p.options, function (from) {
+        toggles({ label: p.name }, p.options, function (from) {
           net.send({ t: 'place', id: id, from: from });
         }),
         p.fixed &&
@@ -145,37 +109,14 @@ function botSettings(bots, skill) {
 function settingsModal(v) {
   if (!v.settings) return null;
   function item(o, type) {
-    function set(value) {
+    return optionForm(o, function (value) {
       if (type === 'full') return full.toggle();
       if (type === 'tvtop') {
         tvOnTop(value);
         return drawModal();
       }
       net.send({ t: type, id: o.id, value: value });
-    }
-    if (o.options || o.many)
-      return put(
-        el('div', 'choice'),
-        el('b', '', o.label),
-        o.sub ? el('small', '', o.sub) : null,
-        o.many
-          ? myToggles(o)
-          : choices(o, o.options, function (x) {
-              set(x.v);
-            })
-      );
-    var b = btn(
-      'switch' + (o.on ? ' on' : ''),
-      o.label,
-      function () {
-        set(!o.on);
-      },
-      o.sub
-    );
-    b.disabled = !!o.fixed;
-    b.setAttribute('role', 'switch');
-    b.setAttribute('aria-checked', o.on ? 'true' : 'false');
-    return put(b, el('i', '', o.on ? T('ON') : T('OFF')));
+    });
   }
   var parts = [],
     people = v.settings.people || [];
@@ -184,8 +125,10 @@ function settingsModal(v) {
   });
   // Kept here, and not brought along to another phone.
   parts.push(el('h2', '', T('This phone')));
-  if (full.can()) parts.push(item({ label: T('Full screen'), on: full.on() }, 'full'));
-  parts.push(item({ label: T('TV on top'), sub: T('See the TV above your controls'), on: tvOnTop() }, 'tvtop'));
+  if (full.can()) parts.push(item({ type: 'switch', label: T('Full screen'), on: full.on() }, 'full'));
+  parts.push(
+    item({ type: 'switch', label: T('TV on top'), sub: T('See the TV above your controls'), on: tvOnTop() }, 'tvtop')
+  );
   parts.push(
     btn(
       'ghost',
@@ -200,18 +143,25 @@ function settingsModal(v) {
   if (v.settings.room) {
     parts.unshift(el('h2', '', T('Just for me')));
     parts.push(el('h2', '', T('For everyone (host only)')));
+    // Two of them have something of ours next to them. The server may have hidden either: then that comes at the end.
+    var bots = function (skill) {
+        parts = parts.concat(botSettings(v.settings.bots, skill));
+        bots = null;
+      },
+      from = function () {
+        if (people.length) parts.push(put(el('div', 'choice'), el('b', '', T('Where everyone\u2019s from'))));
+        people.forEach(function (p) {
+          parts.push(personRow(p));
+        });
+        from = null;
+      };
     v.settings.room.forEach(function (o) {
-      if (o.id === 'botSkill') {
-        parts = parts.concat(botSettings(v.settings.bots, item(o, 'set')));
-        return;
-      }
+      if (o.id === 'botSkill') return bots(item(o, 'set'));
       parts.push(item(o, 'set'));
-      if (o.id !== 'places' || !people.length) return;
-      parts.push(put(el('div', 'choice'), el('b', '', T('Where everyone\u2019s from'))));
-      people.forEach(function (p) {
-        parts.push(personRow(p));
-      });
+      if (o.id === 'places') from();
     });
+    if (from) from();
+    if (bots) bots(null);
   }
   return { title: T('Settings'), buttons: parts };
 }
@@ -389,12 +339,16 @@ function draw(v) {
     strokes(c, v.drawing);
   }
   if (v.art) artForm(m, v.art);
-  (v.picks || []).forEach(function (g) {
+  (v.picks || []).forEach(function (o) {
     put(
       m,
-      choices({ label: v.title, many: g.many }, g.options, function (o) {
-        act({ set: g.key, v: o.v });
-      })
+      optionForm(
+        o,
+        function (value) {
+          act({ set: o.key, v: value });
+        },
+        v.title
+      )
     );
   });
   if (v.picks && v.note) put(m, el('p', '', v.note));
