@@ -37,6 +37,7 @@ function paperForm(m, z, first) {
     view = null, // the middle of what's seen from close by, on the sheet: {x, y}
     glide = null, // on its way to another piece: {x, y: where it left, at: when}
     painting = false,
+    ticking = null,
     was = 0,
     learned = store('flicked') === '1', // whether this phone ever did it right
     lesson = 0, // when we began to show how
@@ -60,6 +61,9 @@ function paperForm(m, z, first) {
   sheetForm.chosen = whichPiece;
   sheetForm.view = seen;
   sheetForm.close = closeUp;
+  sheetForm.sheet = function () {
+    return S;
+  };
 
   // One line, whatever it says: its place is kept, so the paper doesn't jump. Two long names get smaller letters.
   function fitLine() {
@@ -110,6 +114,16 @@ function paperForm(m, z, first) {
   function closeUp() {
     return near;
   }
+  // Our pieces that are in the coffee and can still get out: those that have the least left first
+  function soaking() {
+    return mine()
+      .filter(function (i) {
+        return canMove(i) && healthOf(S, i).wet;
+      })
+      .sort(function (a, b) {
+        return healthOf(S, a).h - healthOf(S, b).h;
+      });
+  }
   function canMove(i) {
     var man = S.men[i];
     return v.left > 0 && !!man && !is('x', i) && !is('b', i);
@@ -129,10 +143,16 @@ function paperForm(m, z, first) {
         turn = v.k;
         mode = 'dash';
         said = '';
-        if (navigator.vibrate) navigator.vibrate(30);
+        if (navigator.vibrate) navigator.vibrate(soaking().length ? [80, 60, 80] : 30);
       }
-      if (mine().indexOf(chosen) < 0) pick(mine()[0]);
+      if (mine().indexOf(chosen) < 0) {
+        // The coffee took it from under our finger: that flick wasn't meant for another one.
+        if (finger && finger.kind === 'flick') finger = null;
+        pick(mine()[0]);
+      }
       if (fresh && !canMove(chosen) && mine().some(canMove)) pick(mine().filter(canMove)[0]);
+      // One in the coffee comes first: it has seconds.
+      if (fresh && soaking().length) pick(soaking()[0]);
       if (mode === 'fire' && v.shot) mode = 'dash';
       if (mode === 'dash' && !v.shot && !mine().some(canMove)) mode = 'fire';
     } else if (finger && finger.kind === 'flick') finger = null;
@@ -175,6 +195,7 @@ function paperForm(m, z, first) {
           ? T('{name} sets up an army', { name: name })
           : T('{name} places a piece', { name: name });
     else if (flicking && v.half && !said && !v.shot) text = T('Very first turn: move or fire, not both');
+    else if (flicking && !said && mode === 'dash' && soaking().length) text = T('Out of the coffee, quick!');
     else if (flicking) text = said || (mode === 'fire' ? T('Flick to fire!') : T('Flick to move, dash by dash'));
     else if (v.doodles) text = T('You’re out! Doodle something in pencil');
     else text = v.said || (name ? T('{name}’s turn', { name: name }) : T('Get ready'));
@@ -454,7 +475,15 @@ function paperForm(m, z, first) {
     if (teaching()) teach(now);
     else lesson = 0;
     if (S.B.todo.length || !loaded() || lesson || glide) paint();
-    else was = 0;
+    else {
+      was = 0;
+      if (healthMoves(S) && !ticking) ticking = setTimeout(again, 50);
+    }
+  }
+  // Only a ring that goes round
+  function again() {
+    ticking = null;
+    paint();
   }
   // Keeps our piece in the middle, also while it hops. After another was picked it takes a moment to get there: slow, fast, slow.
   function follow(now) {
@@ -570,13 +599,14 @@ function paperForm(m, z, first) {
     }
     x.setTransform(dpr * k, 0, 0, dpr * k, ox * dpr, oy * dpr);
     x.drawImage(S.B.cv, 0, 0);
+    paintCoffee(x, S, v.coffee);
     if (turning && man) {
       x.fillStyle = 'rgba(255,214,40,.6)';
       x.beginPath();
       x.arc(man.x, man.y, z.r * (close ? 1.45 : 2), 0, 7);
       x.fill();
     }
-    paintOver(x, S, { me: v.me, coffee: v.coffee });
+    paintOver(x, S, { me: v.me });
     if (turning && man) {
       aim = finger && finger.kind === 'flick' ? finger.aim : null;
       if (aim) ray(man, aim.a, reach(aim.v), 0.5, k);
