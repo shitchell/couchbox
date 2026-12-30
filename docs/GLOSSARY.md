@@ -30,6 +30,7 @@ and keep **game** for one play-through: "15 game types", "we played 9 games".
 | Bumper Brawl, Snake Pit | a round | 5 and 2 |
 | Lights Out | a maze | 3 |
 | Hay Hop | a ride | 3 |
+| Tag, Catch It, Leap Frog | a round | 3, 3 and 5. In Tag, whoever has to catch the others is **it** |
 | Tractor Time | a harvest | 3. A new **field** comes up whenever everything has been harvested, so one can have several |
 | Blast Radius | a battle | 2, each made of turns |
 | Paper Army | a round | Every army has had one turn. One battle is the whole game, so there's nothing to bet on per round |

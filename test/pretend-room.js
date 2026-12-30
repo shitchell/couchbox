@@ -133,7 +133,7 @@ function playAll(names, watch = () => {}) {
           if (input) c.act({ key: input.key, text: (n++ + ' ' + c.me.name + WORDY).slice(0, input.max) });
           play({ v, name: c.me.name, send: c.say });
           if (stick) c.say({ t: 'j', x: Math.random() - 0.5, y: Math.random() - 0.5 });
-          if (tap) c.say({ t: 'j', tap: 1 });
+          if (tap) c.say({ t: 'j', tap: 1, k: tap.key, ms: 300 });
           if (swipe) c.say({ t: 'j', x: 0, y: Math.random() < 0.5 ? 1 : -1 });
         }
       r.frame(0.1);

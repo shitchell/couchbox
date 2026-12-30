@@ -18,13 +18,14 @@
 //                good, bad: for bots, which go for the one and avoid the other
 //                walls: at the edge it's 'gone' (once out of sight), or it can 'bounce', 'stop' or 'wrap'
 //                falls: how hard it's pulled down, a second. secs: gone after so long. solid: people can't walk through it
+//                under: true draws it below everything else, such as a place to stand on
 //   place(c, p, i, n)   where somebody starts, number i of n: { x, y }. They're spread out by themselves
 //   step(c, dt)         the game: 60 times a second, after everything has moved. dt: seconds since the last time
 // });
 //
 // People are field.people(c): { id, x, y, vx, vy } and what a game may set: speed (theirs), size (1 is normal), ring (true, or a color,
 // around them), faint, holds (a kind they carry), tag (a number under their name). Things are field.things(c, kind): { kind, x, y, vx,
-// vy } and size, faint, or anything a game wants to remember. g.t is the seconds since the round began.
+// vy } and size, faint, word (its own letter or number), or anything a game wants to remember. g.t is the seconds since the round began.
 // The rest is at the bottom: what can be done with them. The state is all in c.g, and plain.
 const { award, stick, who } = require('./lib'),
   say = require('./say');
@@ -72,6 +73,7 @@ module.exports = ({
       const b = { id: p.id, vx: 0, vy: 0, ix: 0, iy: 0, ...spot(i, n), ...at, ...(place && place(c, p, i, n)) };
       return (c.g.b[p.id] = b);
     },
+    under = (a, b) => !!kindOf(b).under - !!kindOf(a).under,
     fx = (c, ...e) => {
       if (c.g.happened.length < 40) c.g.happened.push(e);
     };
@@ -139,7 +141,7 @@ module.exports = ({
   const field = {
     // Everybody in place, and nothing else there: for the start of a round.
     begin(c) {
-      Object.assign(c.g, { t: 0, b: {}, o: [], happened: [], due: {}, made: 0 });
+      Object.assign(c.g, { back: null, left: null, t: 0, b: {}, o: [], happened: [], due: {}, made: 0 });
       c.here.forEach((p, i) => person(c, p, i, c.here.length));
     },
     tv: c => ({
@@ -153,6 +155,7 @@ module.exports = ({
         color: p.color,
         travel: 44,
         follow: true,
+        tall: true, // for small hands
         hint: hint || (ways === 'x' ? say('Slide left and right') : say('Push to run')),
       },
     }),
@@ -194,15 +197,21 @@ module.exports = ({
             names.indexOf(b.holds),
             b.tag == null ? '' : b.tag,
           ]),
-          o: g.o.map(o => [
-            o.id,
-            round(o.x),
-            round(o.y),
-            names.indexOf(o.kind),
-            o.vx < 0 ? 1 : 0, // it looks the other way
-            round((o.size || 1) * 100),
-            o.faint ? 1 : 0,
-          ]),
+          o: g.o
+            .slice()
+            .sort(under)
+            .map(o => [
+              o.id,
+              round(o.x),
+              round(o.y),
+              names.indexOf(o.kind),
+              o.vx < 0 ? 1 : 0, // it looks the other way
+              round((o.size || 1) * 100),
+              o.faint ? 1 : 0,
+              ...(o.word == null ? [] : [String(o.word)]),
+            ]),
+          ...(g.back && { back: g.back }),
+          ...(g.left && { left: g.left }),
           ...(e.length && { e }),
         };
       },
@@ -262,6 +271,8 @@ module.exports = ({
       people(c)
         .filter(b => !(b.stuck > c.g.t) && field.touch(a, b, extra))
         .sort((x, y) => NEAR(x, a) - NEAR(y, a)),
+    // Everybody whose middle is on it: for a place to stand on
+    on: (c, o) => people(c).filter(b => NEAR(b, o) < radius(o)),
     // Everything of a kind that somebody touches: it's gone, and fn(person, thing) says what that does. Easy to get: from a bit further.
     collect(c, kind, fn) {
       for (const o of things(c, kind)) {
@@ -314,6 +325,16 @@ module.exports = ({
     },
 
     // ---- for the TV
+    // Another background, until the next one or the next round.
+    backdrop(c, name) {
+      c.g.back = name === back ? null : name;
+    },
+    // So many seconds until something happens: call it in every step. The last 3 are shown, large and with a tick.
+    countdown(c, secs) {
+      const n = secs > 0 && secs <= 3 ? Math.ceil(secs) : null;
+      if (n && n !== c.g.left) field.sound(c, 'tick');
+      c.g.left = n;
+    },
     sound: (c, name) => fx(c, 's', name), // a name from public/tv-sounds.js, or 'silly' for a random slapstick one
     burst: (c, at, color = '#ffd23f', n = 14) => fx(c, 'b', round(at.x), round(at.y), color, n), // flying bits
     float: (c, at, text, color = '#fff') => fx(c, 'f', round(at.x), round(at.y), String(text), color), // numbers or names: it isn't translated

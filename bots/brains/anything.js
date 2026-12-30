@@ -44,7 +44,7 @@ module.exports = {
     const now = Date.now() * b.speed;
     if (now < (b.mem.turn || 0)) return;
     b.mem.turn = now + 300 + Math.random() * 900;
-    if (b.v.tap) return { tap: 1 };
+    if (b.v.tap) return { tap: 1, k: b.v.tap.key, ms: 200 + Math.round(Math.random() * 400) };
     const to = wish(b),
       a = Math.random() * 6.28,
       way = to || { x: Math.cos(a), y: Math.sin(a) },

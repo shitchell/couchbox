@@ -124,6 +124,8 @@ function rules() {
     );
   if (/\bDate\.now\(|\bc\.now\b/.test(source))
     tips.add('c.now goes on while the game is paused. g.t (on a field) and played(c) don’t');
+  if (/c\.here\.every\(/.test(source))
+    tips.add('allDone(c, p => ...) instead of c.here.every(...) doesn’t wait for a phone with the child lock on');
   if (/^(let|var) /m.test(source))
     tips.add('A let at the top is shared by all rooms and forgotten at a restart. What changes belongs in c.g');
   // The room keeps its own things in c.g too.
@@ -158,7 +160,7 @@ function rules() {
         ' '
       ),
     BOARD =
-      'kicker title lines note rows options drawing reveal arena count who field maze war snake farm big demo poker map photo chips bets foot party'.split(
+      'kicker title lines note rows options drawing reveal arena count who field maze war snake farm big demo poker map photo chips bets foot party legend'.split(
         ' '
       ),
     CONTROLS = 'map stick swipe tap sling poker input draw options buttons picks'.split(' ');
@@ -174,6 +176,8 @@ function rules() {
     list.includes(word) ||
     complain('There’s no ' + what + ' called “' + word + '”.' + like(String(word), list));
   const seenPicture = p => exists('picture', p, [...PICTURES, ...ICONS]);
+
+  for (const k of made.legend || []) seenPicture(k.picture);
 
   let live = null, // the room's own state, as the game has it
     moves = false,

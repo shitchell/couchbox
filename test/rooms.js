@@ -106,7 +106,9 @@ run(async cleanup => {
     tvB2 = await tv(B, { code: tvB.code }),
     pat = await phone(B, tvB.code, '', { me: mine });
   assert.deepEqual([pat.room, pat.me.bank, pat.me.rev], [tvB.code, 5400, 7]);
-  let p = s.state(tvB.code).players.find(p => p.id === ID.id);
+  let p;
+  // The phone hears it a moment before it's in the file.
+  await until(() => (p = s.state(tvB.code).players.find(p => p.id === ID.id)), 'Pat in the file');
   assert.deepEqual([p.name, p.icon, p.bank, p.wins, p.favs], ['Pat', 'crown', 5400, 3, ['poker']]);
   assert(p.color !== '#e6194b' && p.likes === '#e6194b', 'their color is taken here, but not forgotten');
   assert.equal(pat.me.color, '#e6194b');

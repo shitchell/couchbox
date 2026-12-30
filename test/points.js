@@ -622,8 +622,8 @@ async function manyGames(game) {
           people[0].act({ go: 1 });
         }
         // Everybody but the host has had enough, so there may be too few left to play.
-        const deserted = round % 4 === 2 && i > 40;
-        if (deserted && i === 41)
+        const deserted = round % 4 === 2 && i > 15; // early: a short game is soon over
+        if (deserted && i === 16)
           for (const c of people.slice(1)) if (!r.p(c.me.name).sit) (c.say({ t: 'sit' }), check('has had enough'));
         for (const c of deserted ? people.slice(0, 1) : people) {
           if (c.view.bet && chance(0.3)) {
@@ -636,7 +636,7 @@ async function manyGames(game) {
             if (input) c.act({ key: input.key, text: 'x' + i + c.me.id });
             play({ v, name: c.me.name, send: c.say });
             if (stick) c.say({ t: 'j', x: Math.random() - 0.5, y: Math.random() - 0.5, d: chance(0.3) ? 1 : 0 });
-            if (tap) c.say({ t: 'j', tap: 1 });
+            if (tap) c.say({ t: 'j', tap: 1, k: tap.key, ms: 300 });
             if (swipe) c.say({ t: 'j', x: 0, y: chance(0.5) ? 1 : -1 });
             if (ownBank) check('answers');
             else still('answers');

@@ -24,7 +24,8 @@ function botPlay(v, ws) {
       const k = Math.floor(Math.random() * 4);
       ws.say({ t: 'j', x: [1, 0, -1, 0][k], y: [0, 1, 0, -1][k] });
     }, 200);
-  if (v.tap && !ws.tapping) ws.tapping = setInterval(() => ws.say({ t: 'j', tap: 1 }), 300);
+  if (v.tap && !ws.tapping)
+    ws.tapping = setInterval(() => ws.view.tap && ws.say({ t: 'j', tap: 1, k: ws.view.tap.key, ms: 300 }), 300);
   const answer = () => {
     if (v.paper) randomly({ v, name: 'Bot', send: ws.say });
     if (v.input) act({ key: v.input.key, text: (n++ + WORDY).slice(0, 80) });

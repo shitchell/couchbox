@@ -18,6 +18,8 @@ const brains = [
   require('./telephone'),
   require('./oddone'),
   require('./scribble'),
+  require('./tag'),
+  require('./frog'),
 ];
 module.exports = brains;
 // Who plays this game (an id, or null between games)? The first of these that recognizes a screen answers it.
