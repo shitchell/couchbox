@@ -1,5 +1,6 @@
 // Every distance goes through games/units.js: each phone in its own units, and the TV in the host's or its own.
 const { assert, english, ROOT } = require('./helpers'),
+  { fakeGame } = require('./fake'),
   fs = require('fs'),
   path = require('path'),
   { distance, radius } = require('../games/units'),
@@ -7,11 +8,8 @@ const { assert, english, ROOT } = require('./helpers'),
 const { isMetric } = require('../games/units'),
   pin = require('../games/pin');
 const who = (units, more = {}) => ({ id: 'p', name: 'Nn', score: 0, ...more, prefs: { units, from: more.from || [] } }),
-  c = (metric, host = who('auto'), tvUnits = 'host') => ({
-    settings: { tvUnits },
-    host,
-    geo: { data: metric === null ? null : { metric } },
-  });
+  c = (metric, host = who('auto'), tvUnits = 'host') =>
+    fakeGame({ host, settings: { tvUnits }, geo: { data: metric === null ? null : { metric } } }).c;
 assert.equal(distance(c(false), who('auto'), 1609.344), '1.0 mi');
 assert.equal(distance(c(true), who('auto'), 1609.344), '1.6 km');
 assert.equal(distance(c(true), who('imperial'), 1609.344), '1.0 mi', 'miles in Manila');
@@ -67,24 +65,21 @@ for (const units of ['auto', 'imperial', 'metric'])
         for (const phase of ['setup', 'locate', 'loading', 'ask', 'reveal', 'scores'])
           for (const meters of [40, 5000]) {
             const p = who(units, person),
-              world = c(map, p, tvUnits),
-              data = world.geo.data && { ...world.geo.data, name: 'Town', photosDone: false };
-            Object.assign(world, {
-              S: { gameId: 'pin' },
-              players: [p],
-              here: [p],
-              lead: p,
-              isOn: () => true,
-              geo: { data, state: 'none', msg: '', guess: { name: 'Town' }, fresh: () => !!data },
-              g: {
-                phase,
-                n: 1,
-                opt: { theme: 'all', level: 'normal' },
-                t: { kind: 'park', name: 'Town Park', pts: [[0, 0]] },
-                pins: phase === 'reveal' ? { p: [1, 1] } : {},
-                res: { p: { m: meters, pts: 10, to: [0, 0], with: 0 } },
-              },
-            });
+              data = map === null ? null : { metric: map, name: 'Town', photosDone: false },
+              { c: world } = fakeGame({
+                players: [p],
+                game: 'pin',
+                settings: { tvUnits },
+                geo: { data, state: 'none', msg: '', guess: { name: 'Town' }, fresh: () => !!data },
+                g: {
+                  phase,
+                  n: 1,
+                  opt: { theme: 'all', level: 'normal' },
+                  t: { kind: 'park', name: 'Town Park', pts: [[0, 0]] },
+                  pins: phase === 'reveal' ? { p: [1, 1] } : {},
+                  res: { p: { m: meters, pts: 10, to: [0, 0], with: 0 } },
+                },
+              });
             for (const [screen, view, viewer] of [
               ['phone', pin.phone(world, p), p],
               ['tv', pin.tv(world), 'tv'],

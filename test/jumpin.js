@@ -4,6 +4,7 @@ const { assert, run, sleep, startServer, TOWN, until } = require('./helpers'),
   WebSocket = require('ws'),
   play = require('../bots/random');
 const { games } = require('../games'),
+  { DEFAULTS } = require('../games/every-game'),
   id = process.argv[2];
 assert(Object.hasOwn(Object(games), id), 'usage: node test/jumpin.js ' + Object.keys(games).join('|'));
 run(
@@ -68,7 +69,7 @@ run(
         const st = s.state(),
           p = st.players.find(p => p.name === c.name);
         if (st.screen === 'game' && !games[id].ownBank && st.g.waiting.includes(p.id))
-          assert(games[id].busy, 'left waiting');
+          assert(games[id].busy !== DEFAULTS.busy, 'left waiting');
         c.phase = g.phase;
       }
       await sleep(15);

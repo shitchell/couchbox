@@ -1,6 +1,6 @@
 // Real-time: server.js calls frame() ~30x/s and streams the result to the TV; phones send stick vectors to input().
 const { enter, breathe, betRound, late, who, rows, award, stick, note } = require('./lib');
-const { until, has } = require('./shop'),
+const { flip, fx, has, until } = require('./shop'),
   say = require('./say');
 // A long, graded throw suits sliding around. See stickForm in public/play-controls.js.
 const STICK = { travel: 60, dash: true, hint: say('Drag anywhere here to roll') };
@@ -255,3 +255,18 @@ exports.phone = (c, p) => {
     ? { title: say('SPLAT!'), note: more ? say('You’re out until the next round.') : say('Look at the TV!') }
     : { stick: { color: p.color, ...STICK } };
 };
+
+// ---- the shop
+exports.sells = [
+  {
+    id: 'turbo',
+    icon: '⚡',
+    label: say('Turbo dash'),
+    did: names => say('{name} bought a turbo dash!', names),
+    ok: (c, t) => ['ready', 'fight'].includes(c.g.phase) && c.g.b[t.id] && !c.g.b[t.id].out,
+    use: (c, t) => {
+      fx(c.g, 'turbo')[t.id] = 1;
+    },
+  },
+  { ...flip, ok: (c, t) => c.g.phase === 'fight' && c.g.b[t.id] && !c.g.b[t.id].out },
+];

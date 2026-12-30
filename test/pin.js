@@ -1,6 +1,7 @@
 // Pin Drop's scoring: knowing the town has to beat any trick, and obscure chain locations have to pay.
 process.env.GEO_DIR = process.env.GEO_DIR || require('./helpers').MAP_DIR;
 const { assert, english } = require('./helpers'),
+  { fakeGame } = require('./fake'),
   fs = require('fs'),
   maps = require('../geo'),
   geo = maps.open({ key: maps.latest() }),
@@ -36,32 +37,15 @@ const { data } = geo,
 let rounds = 0;
 const S = { used: {}, prefs: {} };
 for (let i = 0; i < GAMES; i++) {
-  let now = 0,
-    over = false;
-  const players = ['middle', 'local'].map(id => ({ id, name: id, color: '#000', score: 0, prefs: { units: 'auto' } })),
-    g = { ids: ['middle', 'local'] },
-    c = {
-      S,
-      g,
-      players,
-      here: players,
-      lead: players[0],
-      host: players[0],
-      geo,
-      speed: 1,
-      settings: {},
-      isOn: () => true,
-      byId: id => players.find(p => p.id === id),
-      finish: () => (over = true),
-    };
-  Object.defineProperty(c, 'now', { get: () => now });
+  const w = fakeGame({ players: ['middle', 'local'], game: 'pin', S, geo }),
+    { all: players, c, g } = w;
   pin.start(c);
   pin.action(c, players[0], { go: 1 });
   let asked = 0;
-  while (!over) {
-    now += 100000;
+  while (!w.over) {
+    w.now += 100000;
     pin.tick(c);
-    if (over || g.phase !== 'ask' || asked === g.n) continue;
+    if (w.over || g.phase !== 'ask' || asked === g.n) continue;
     asked = g.n;
     rounds++;
     const target = (g.t.pts || g.t.lines)[0],
@@ -76,20 +60,16 @@ console.log('points a round: always the middle', each('middle') + ', half a mile
 assert(each('middle') < 160 && each('local') > 2.5 * each('middle'), 'pinning the middle pays too well');
 // Days later the map can be gone, in the middle of a game: then the first new choice counts, also if they had chosen before.
 {
-  const g = { ids: [], phase: 'reveal', deadline: 0, n: 2, opt: { theme: 'all', level: 'normal' }, oldPicks: 1 },
-    c = {
-      S,
-      g,
-      players: [],
-      here: [],
-      now: 1,
-      speed: 1,
-      geo: { data: null, picks: 0, fresh: () => false, guessNow() {} },
-    };
+  const { c, g } = fakeGame({
+    n: 0,
+    game: 'pin',
+    S,
+    g: { phase: 'reveal', n: 2, opt: { theme: 'all', level: 'normal' }, oldPicks: 1 },
+    now: 1,
+  });
   pin.tick(c);
   assert.equal(g.phase, 'locate');
   c.geo = { data, picks: 1, fresh: () => true, guessNow() {} };
-  c.settings = {};
   pin.tick(c);
   assert(g.phase === 'ask' && g.n === 3, 'ignored the choice');
 }
@@ -99,10 +79,9 @@ for (const kind of [...require('../geo/map').KINDS, 'street'])
 
 // Whole sentences for sharing a branch of a chain.
 const ann = { id: 'ann', prefs: { units: 'metric' } },
+  at = (g, geo) => fakeGame({ players: [ann], game: 'pin', g, geo }).c,
   told = r =>
-    english(
-      pin.phone({ g: { phase: 'reveal', res: r ? { ann: { m: 100, pts: 500, ...r } } : {} }, geo, settings: {} }, ann)
-    ).note;
+    english(pin.phone(at({ phase: 'reveal', res: r ? { ann: { m: 100, pts: 500, ...r } } : {} }, geo), ann)).note;
 assert.deepEqual(
   [told({}), told({ with: 0 }), told({ with: 1 }), told({ with: 2 }), told(null)],
   [
@@ -130,7 +109,7 @@ assert.deepEqual(
     const g = maps.open({});
     await g.search('Somewhere', 4);
     assert.equal(g.state, 'error');
-    const message = english(pin.phone({ g: { phase: 'locate' }, geo: g, lead: ann, settings: {} }, ann)).note;
+    const message = english(pin.phone(at({ phase: 'locate' }, g), ann)).note;
     assert.equal(message, english(g.msg));
     return message;
   }

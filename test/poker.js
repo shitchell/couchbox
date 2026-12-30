@@ -1,6 +1,7 @@
 // Hand ranking against known cases and a brute-force count, side pots, then thousands of random hands checking every chip.
 const { best, called, score, deck, choose } = require('../games/cards'),
   { english } = require('./helpers'),
+  { fakeGame } = require('./fake'),
   say = require('../games/say'),
   { games } = require('../games'),
   G = games.poker,
@@ -68,36 +69,11 @@ for (const [cards, alone, inside = alone] of [
 ])
   assert.deepEqual(english(called(score(H(cards)))), { name: alone, as: inside });
 function world(n, o, banks) {
-  let now = 0;
-  const ps = Array.from({ length: n }, (_, i) => ({
-      id: 'p' + i,
-      name: 'N' + i,
-      color: '#0',
-      score: 0,
-      bank: banks ? banks[i] : 5000,
-    })),
-    g = { ids: ps.map(p => p.id) },
-    w = { ps, g, over: false };
-  w.c = {
-    S: { prefs: { poker: o } },
-    g,
-    get now() {
-      return now;
-    },
-    speed: 1,
-    players: ps,
-    here: ps,
-    all: ps,
-    host: ps[0],
-    lead: ps[0],
-    isOn: () => true,
-    byId: id => ps.find(p => p.id === id),
-    finish: () => {
-      w.over = true;
-    },
-  };
+  const players = Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'N' + i, bank: banks ? banks[i] : 5000 })),
+    w = fakeGame({ players, game: 'poker', S: { prefs: { poker: o } } });
+  w.ps = w.all;
   w.wait = s => {
-    now += s * 1000;
+    w.pass(s);
     G.tick(w.c);
   };
   G.start(w.c);
@@ -346,8 +322,7 @@ for (const kind of ['omaha', 'wild']) {
       }
       g.opt.kind = kind;
       const chips = g.stack && total(w);
-      if (left === 1) w.c.here = w.ps.slice(0, 1);
-      for (const p of w.ps) p.sit = !w.c.here.includes(p);
+      for (const p of w.ps) p.sit = left === 1 && p !== w.ps[0];
       if (phase !== 'intro')
         for (const v of [G.tv(w.c), ...w.ps.map(p => G.phone(w.c, p))]) assert(v, 'a screen before the first tick');
       w.wait(0.1);

@@ -2,7 +2,7 @@
 // them. Crashing isn't the end: you're back in a few seconds, and what's left of you is food.
 const setup = require('./setup'),
   say = require('./say'),
-  { until } = require('./shop');
+  { flip, fx, soon, until } = require('./shop');
 const { award, chips, enter, breathe, betRound, late, note, scoreboard, who } = require('./lib');
 const W = 40,
   H = 22,
@@ -288,3 +288,18 @@ exports.phone = (c, p) => {
   return { swipe: { color: p.color } };
 };
 exports._ = { W, H, move, cell, SPEEDS };
+
+// ---- the shop
+exports.sells = [
+  {
+    id: 'ghost',
+    icon: '👻',
+    label: say('Ghost mode'),
+    did: names => say('{name} turned into a ghost!', names),
+    ok: (c, t) => c.g.phase === 'play' && !!c.g.s[t.id] && c.g.s[t.id].body.length > 0,
+    use: (c, t) => {
+      fx(c.g, 'ghost')[t.id] = soon(c);
+    },
+  },
+  { ...flip, ok: (c, t) => c.g.phase === 'play' && !!c.g.s[t.id] && c.g.s[t.id].body.length > 0 },
+];

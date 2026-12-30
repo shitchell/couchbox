@@ -1,6 +1,5 @@
 // Helpers shared by the games. c is the context room.js builds for every call (see ctx() there).
-const say = require('./say'),
-  { STANDARD } = require('../config');
+const say = require('./say');
 // Starts a phase with a countdown: time somebody has to use.
 exports.enter = (c, phase, secs) => {
   c.g.phase = phase;
@@ -18,7 +17,7 @@ exports.secretly = (c, phase, secs) => {
 // Starts a phase with nothing to do but look, such as a reveal or the scores. Screens hide its clock.
 // last: there's no round after it, so it's kept short (lastBreather in config.json).
 exports.breathe = (c, phase, secs, last) => {
-  exports.enter(c, phase, last ? Math.min(secs, (c.config || STANDARD).lastBreather) : secs);
+  exports.enter(c, phase, last ? Math.min(secs, c.config.lastBreather) : secs);
   c.g.breather = true;
   c.g.ending = !!last;
 };
@@ -114,14 +113,14 @@ exports.asking = ({ g }) => g.n + '.' + (g.step || 0); // also a good key for in
 const SLACK = 250; // ms
 exports.reaction = (c, p, m, since) => {
   const most = c.now - since,
-    delay = c.delay ? c.delay(p) : 0,
+    delay = c.delay(p),
     said = Number.isFinite(m.ms) ? m.ms : most - delay;
   return Math.round(Math.max(0, most - delay - SLACK, Math.min(most, said)));
 };
 // When somebody pressed, by what their phone says (at, on our clock: public/clock.js), as far as that can be true. Without it: halfway its
 // way here.
 exports.believed = (c, p, at) => {
-  const delay = c.delay ? c.delay(p) : 0;
+  const delay = c.delay(p);
   return Math.min(c.now, Number.isFinite(at) ? Math.max(at, c.now - delay - SLACK) : c.now - delay / 2);
 };
 // A phone with the child lock on (p.little) is never what everybody waits for, unless there's nobody else. Whoever holds it may not be

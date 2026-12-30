@@ -5,21 +5,19 @@ const { assert } = require('./helpers'),
   openRooms = require('../rooms'),
   path = require('path'),
   { itemId } = require('../seen'),
+  { complete } = require('../games/every-game'),
   { items, people, say } = parts,
   labels = require('../games/labels');
 
 // A game that does nothing, but keeps what every game is given (ctx in room.js).
 let given;
-const quiz = {
+const quiz = complete({
   name: 'Quiz',
-  min: 1,
-  rules: [],
   start() {},
-  action() {},
   tick: c => (given = c),
   tv: () => ({}),
   phone: () => ({}),
-};
+});
 const NETS = { us: 'US', ph: 'PH', jp: 'JP', home: 'US' };
 const room = (code, country = async net => NETS[net] || null) =>
   open(code, {

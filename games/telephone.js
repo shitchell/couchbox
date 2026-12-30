@@ -14,7 +14,7 @@ const {
   note,
   excused,
 } = require('./lib');
-const { has } = require('./shop'),
+const { has, mono } = require('./shop'),
   { pick } = require('./items'),
   say = require('./say');
 const IDEAS = require('./doodle-prompts'),
@@ -227,3 +227,6 @@ exports.join = (c, p) => {
 };
 // Chains are passed around a fixed circle, so newcomers wait until the drawing is done. They can still vote.
 exports.busy = c => c.g.phase === 'make';
+
+// ---- the shop
+exports.sells = [mono(c => c.g.phase === 'make' && c.g.s % 2 === 1)];

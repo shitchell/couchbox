@@ -1,6 +1,6 @@
 // Worms-style artillery. Everybody aims at once, then all shots fly together. World is 1600x900, y points down.
 const { enter, breathe, betRound, late, allDone, shuffle, chips, who, rows, award, stick, note } = require('./lib');
-const { has } = require('./shop'),
+const { fx, has } = require('./shop'),
   say = require('./say');
 const W = 1600,
   H = 900,
@@ -477,3 +477,30 @@ exports.leave = (c, p) => {
   }
 };
 exports._ = { W, WEAPONS, ground, alive };
+
+// ---- the shop
+exports.sells = [
+  {
+    id: 'ammo',
+    icon: '📦',
+    label: say('+1 Big One, +1 Cluster'),
+    did: names => say('{name} restocked the big guns!', names),
+    ok: (c, t) => c.g.phase === 'aim' && c.g.b[t.id] && c.g.b[t.id].hp > 0 && !c.g.b[t.id].fired,
+    use: (c, t) => {
+      c.g.b[t.id].ammo.big++;
+      c.g.b[t.id].ammo.cluster++;
+    },
+  },
+  {
+    id: 'wobble',
+    bad: true,
+    icon: '🥴',
+    label: say('Wobble their next shot'),
+    did: names => say('{name} gave wobbly hands to {who}!', names),
+    to: say('Your next shot will wobble!'),
+    ok: (c, t) => c.g.phase === 'aim' && c.g.b[t.id] && c.g.b[t.id].hp > 0,
+    use: (c, t) => {
+      fx(c.g, 'wobble')[t.id] = 1;
+    },
+  },
+];

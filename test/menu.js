@@ -1,34 +1,17 @@
 // Menu rules without sockets: countdown, ties, player minimums, random, and people leaving.
 const { games, menu } = require('../games'),
-  { assert, english } = require('./helpers');
+  { assert, english } = require('./helpers'),
+  { fakeGame } = require('./fake');
 function world(n) {
-  let now = 1000;
-  const all = Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'P' + i, color: '#000', favs: [] })),
-    S = { used: {}, plays: {}, players: all, gameId: null },
-    off = new Set();
-  const c = {
-    S,
-    all,
-    around: all,
-    games,
-    get now() {
-      return now;
-    },
-    speed: 1,
-    isOn: p => !off.has(p.id),
-    host: all[0],
-  };
+  const players = Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'P' + i })),
+    w = fakeGame({ players, now: 1000, g: null, packs: {} }), // all packs are on
+    { c } = w;
   menu.open(c);
-  return {
-    c,
-    S,
-    all,
-    off,
-    go: s => {
-      now += s * 1000;
-      return menu.tick(c);
-    },
+  w.go = s => {
+    w.pass(s);
+    return menu.tick(c);
   };
+  return w;
 }
 let w = world(3);
 assert(!w.go(300), 'idle menu must wait forever');
@@ -63,7 +46,7 @@ assert.equal(menu.vote(w.c, w.all[0], '__proto__'), undefined);
 assert(!w.S.menu.votes.p0);
 w = world(3);
 menu.vote(w.c, w.all[0], 'telephone');
-w.off.add('p2');
+w.away.add('p2');
 w.go(21);
 assert(w.S.menu.result.random && games[w.S.menu.result.id].min <= 2, 'someone left: falls back to something playable');
 const seen = new Set();
@@ -109,7 +92,6 @@ assert.equal(onTv().at(-1).id, 'random');
 }
 // The number of hearts is only for the TV when config.json says so.
 for (const [config, want] of [
-  [undefined, false],
   [{}, false],
   [{ heartCount: false }, false],
   [{ heartCount: true }, true],

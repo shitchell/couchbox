@@ -3,37 +3,20 @@ const { games } = require('../games'),
   G = games.mindreader,
   assert = require('assert'),
   { english } = require('./helpers'),
+  { fakeGame } = require('./fake'),
   say = require('../games/say'),
   QS = require('../games/mindreader-questions');
 for (const n of [2, 3, 4, 5, 6, 9])
   for (let rep = 0; rep < 30; rep++) {
-    let now = 0,
-      over = false;
-    const ps = Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'N' + i, color: '#000', score: 0 })),
-      g = { ids: ps.map(p => p.id), phase: 'intro', deadline: 0 };
-    const c = {
-      S: { used: {} },
-      g,
-      get now() {
-        return now;
-      },
-      speed: 1,
-      players: ps,
-      here: ps,
-      settings: {},
-      isOn: () => true,
-      byId: id => ps.find(p => p.id === id),
-      finish: () => {
-        over = true;
-      },
-    };
+    const w = fakeGame({ n, game: 'mindreader' }),
+      { all: ps, c, g } = w;
     G.start(c);
     const turns = {};
     let last,
       cat,
       done = 0;
-    while (!over) {
-      now += 100000;
+    while (!w.over) {
+      w.now += 100000;
       G.tick(c);
       if (g.phase !== 'ask' || g.n === done) continue;
       done = g.n;
@@ -49,7 +32,7 @@ for (const n of [2, 3, 4, 5, 6, 9])
         if (!(quiet && p.id === g.about)) G.action(c, p, { q: g.n, pick: p.id === g.about ? 2 : i % 2 ? 2 : 1 });
       });
       const right = ps.filter((p, i) => p.id !== g.about && i % 2).length;
-      now += 100000;
+      w.now += 100000;
       G.tick(c);
       assert.equal(g.phase, 'reveal');
       ps.forEach((p, i) =>
@@ -64,28 +47,13 @@ for (const n of [2, 3, 4, 5, 6, 9])
 {
   const all = [...new Set(QS.map(q => q.cat))];
   const start = (S, more = {}) => {
-    let now = 0;
-    const ps = ['a', 'b', 'c'].map(id => ({ id, name: id, color: '#000', score: 0 })),
-      c = {
-        S,
-        g: { ids: ['a', 'b', 'c'], phase: 'intro', deadline: 0 },
-        get now() {
-          return now;
-        },
-        speed: 1,
-        players: ps,
-        here: ps,
-        lead: ps[0],
-        settings: {},
-        isOn: () => true,
-        byId: id => ps.find(p => p.id === id),
-        finish: () => (c.over = true),
-        ...more,
-      };
+    const players = ['a', 'b', 'c'],
+      w = fakeGame({ players, game: 'mindreader', S, over: false, finish: () => (c.over = true), ...more }),
+      { all: ps, c } = w;
     G.start(c);
     c.tap = (i, a) => english(G.action(c, ps[i], a));
     c.next = () => {
-      now += 1e6;
+      w.now += 1e6;
       G.tick(c);
     };
     return c;
@@ -165,20 +133,11 @@ for (const n of [2, 3, 4, 5, 6, 9])
       q: 'Nakapulot si {P} ng pitaka. Ano na?',
       opts: ['Tawagan ang nanay ni {P}', 'Itago', 'Isauli', 'Silipin'],
     },
-    ps = ['Ann', 'Bob', 'Cy'].map(name => ({ id: name, name, color: '#000', score: 0 })),
+    ps = ['Ann', 'Bob', 'Cy'].map(id => ({ id })),
     { items } = say.POOLS.mindreader;
   const round = state => {
     const g = { n: 1, order: ['Ann', 'Bob'], about: 'Ann', cat: 'Food', votes: {}, gain: {}, phase: 'ask', ...state },
-      c = {
-        g,
-        now: 1,
-        speed: 1,
-        players: ps,
-        here: ps,
-        settings: {},
-        isOn: () => true,
-        byId: id => ps.find(p => p.id === id),
-      };
+      { c } = fakeGame({ players: ps, game: 'mindreader', g, now: 1 });
     return { g, c, tv: lang => say.render(lang, G.tv(c)), phone: (lang, i) => say.render(lang, G.phone(c, ps[i])) };
   };
   const opts = [2, 0, 3, 1].map(i => item.opts[i]), // shuffled
