@@ -183,7 +183,7 @@ function room(game, file = {}, id = code()) {
   x.start({ battle: { drain: { default: 50, show: true } } });
   assert(x.keys().includes('drain'));
   x.set('drain', { by: -1 });
-  assert.equal(x.opt().drain, 45);
+  assert.equal(x.opt().drain, 49);
 }
 // ---- options.json: a default, which somebody can still change, and the room remembers that
 {
