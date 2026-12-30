@@ -16,6 +16,8 @@ const {
     pastGrace,
     valid,
     note,
+    num,
+    excused,
   } = require('./lib'),
   say = require('./say');
 const MAX = 45;
@@ -87,13 +89,24 @@ exports.tv = c => {
     r = g.r,
     base = { kicker: r.kicker, title: title(r), drawing: r.drawing };
   if (g.phase === 'lie')
-    return { ...base, note: say('Make up a fake answer on your phone'), chips: chips(c, doers(c), p => r.lies[p.id]) };
+    return {
+      ...base,
+      note: say('Make up a fake answer on your phone'),
+      chips: chips(c, doers(c), p => r.lies[p.id] || excused(c, p)),
+    };
+  const votes = i => Object.values(r.votes).filter(v => v === i).length,
+    // What it brought, next to whose it is. The truth: for everybody who picked it.
+    worth = (what, n) => (n ? say.join('  ', what, '+' + num(n * r.mult)) : what);
   const opts = r.options.map((o, i) => ({
     text: say.upper(shown(c, r, o)),
     ...(g.phase === 'reveal'
       ? {
           truth: !!o.truth,
-          by: o.truth ? say('THE TRUTH') : o.by ? say('{name}’s fake', { name: c.byId(o.by).name }) : say('our fake'),
+          by: o.truth
+            ? worth(say('THE TRUTH'), votes(i) && 1000)
+            : o.by
+              ? worth(say('{name}’s fake', { name: c.byId(o.by).name }), votes(i) * 500)
+              : say('our fake'),
           voters: votersFor(c, r.votes, i),
         }
       : {}),
@@ -102,6 +115,14 @@ exports.tv = c => {
     ...base,
     options: opts,
     reveal: g.phase === 'reveal',
+    ...(g.phase === 'reveal' && r.artist
+      ? {
+          note: worth(
+            say('{name} drew this', { name: c.byId(r.artist).name }),
+            votes(r.options.findIndex(o => o.truth)) * 1000
+          ),
+        }
+      : {}),
     ...(g.phase === 'vote' ? { note: say('Which one is real?'), chips: chips(c, doers(c), p => p.id in r.votes) } : {}),
   };
 };

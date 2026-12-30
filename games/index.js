@@ -38,3 +38,4 @@ exports.people = require('./people');
 exports.lists = require('./lists');
 exports.kit = require('./kit'); // what draft games are given: see drafts.js
 exports.INTRO = require('./lib').INTRO;
+exports.skipping = require('./lib').skipping;

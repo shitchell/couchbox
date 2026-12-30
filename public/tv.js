@@ -635,6 +635,22 @@ function chooseRoom(rooms, m) {
   put(m, pick(T('Start a new game'), T('with its own code'), 'new', { t: 'tv', fresh: true }));
   m.querySelector('button').focus(); // so a remote's arrows and OK button work
 }
+// Tells the server when something was really on the screen, for games where being quick counts (games/quick.js): a TV can take long to
+// draw. Faces are only drawn once they've loaded. Then the next frame is being made, so when the one after that begins,
+// it's there. mark: which something, once.
+var marked = null;
+function sayShown(mark) {
+  if (peek || !mark || mark === marked) return (marked = mark);
+  marked = mark;
+  var tries = 0;
+  requestAnimationFrame(function wait() {
+    if (tries++ < 60 && !facesLoaded()) return requestAnimationFrame(wait);
+    requestAnimationFrame(function () {
+      var at = net.clock();
+      if (!net.send({ t: 'shown', k: mark, at: at === null ? undefined : Math.round(at) })) marked = null; // again with the next view
+    });
+  });
+}
 function relabel() {
   prev = '';
   kept = arena;
@@ -683,6 +699,7 @@ var net = connect(openTv, function (msg) {
     chipsKey = JSON.stringify(c),
     sheet = v.sheet, // changes with every stroke, and is drawn onto what's there (tv-battle.js)
     key,
+    mark,
     again = false;
   delete v.chips;
   showBets(v.bets || 0);
@@ -691,6 +708,8 @@ var net = connect(openTv, function (msg) {
   watchShots(v.snap, v.tame);
   delete v.snap;
   delete v.tame;
+  mark = v.mark;
+  delete v.mark;
   key = JSON.stringify(v);
   // Chips change constantly; redraw the rest only when it really changed so animations don't restart.
   if (key !== prev) {
@@ -719,6 +738,7 @@ var net = connect(openTv, function (msg) {
   }
   if (again) fit();
   chipsHeight = $('chips').offsetHeight;
+  sayShown(mark);
 });
 
 function showTime() {

@@ -42,6 +42,13 @@ var SIGNS = (function () {
       '<path d="M-20 6a20 20 0 0 1 40 0z" fill="' + color + '"' + S + '/><rect x="-27" y="5" width="54" height="16" rx="8" fill="#4a4a57"' + S + '/><circle cx="-7" cy="-3" r="5" fill="#fff"/><circle cx="7" cy="-3" r="5" fill="#fff"/><circle cx="-6" cy="-3" r="2.5"/><circle cx="8" cy="-3" r="2.5"/></g>'
     ); // prettier-ignore
   }
+  // One of Paper Army's pieces in coffee: a third of the ring around it is left
+  function soaked(x, y) {
+    return (
+      '<circle cx="' + x + '" cy="' + y + '" r="14" fill="#fff"' + S + '/><circle cx="' + x + '" cy="' + y + '" r="5" fill="#2f9eff"/>' +
+      '<path d="M' + x + ' ' + (y - 14) + 'a14 14 0 0 1 12.1 21" stroke="#d62f2f" stroke-width="7" fill="none"/>'
+    ); // prettier-ignore
+  }
   var sea = '<rect x="2" y="2" width="96" height="96" rx="14" fill="#2f9cc4"/>',
     sheet = '<path d="M20 10h60v80H20z" fill="#fff"' + S + '/>',
     pencil = '<g transform="rotate(45 60 40)"><path d="M50-4h20v62l-10 18-10-18z" fill="#ffd23f"' + S + '/><path d="M50 8h20" ' + N + '/></g>', // prettier-ignore
@@ -367,17 +374,20 @@ var SIGNS = (function () {
     coffeeEdges:
       '<path d="M6 6h88v88H6z" fill="#7a4a20"' +
       S +
-      '/><path d="M30 28q20-6 40 2 6 20-1 40-20 6-40-1-6-20 1-41z" fill="#fff"/><path d="M12 50h12M88 50H76M50 12v10M50 88V78" stroke="#fff" stroke-width="6" stroke-linecap="round"/>',
+      '/><path d="M30 28q20-6 40 2 6 20-1 40-20 6-40-1-6-20 1-41z" fill="#fff"/><path d="M12 50h12M88 50H76M50 12v10M50 88V78" stroke="#fff" stroke-width="6" stroke-linecap="round"/>' +
+      soaked(22, 78),
     coffeeMoves:
       '<path d="M6 6h88v88H6z" fill="#7a4a20"' +
       S +
       '/><path d="M14 18q18-6 34 1 5 18 0 34-17 5-34-1-5-17 0-34z" fill="#fff" opacity=".45"/><path d="M50 46q18-6 34 1 5 18 0 34-17 5-34-1-5-17 0-34z" fill="#fff"/><path d="M34 38l22 20M57 46v13H44" ' +
       N +
-      '/>',
+      '/>' +
+      soaked(26, 76),
     coffeeSpills:
       '<path d="M8 8h84v84H8z" fill="#fff"' +
       S +
-      '/><path d="M34 16c18-4 26 10 20 24s-26 12-30 0 0-22 10-24zM70 50c14-2 18 10 14 20s-18 12-24 2 0-20 10-22z" fill="#7a4a20"/><circle cx="32" cy="70" r="8" fill="#7a4a20"/><circle cx="74" cy="28" r="5" fill="#7a4a20"/>',
+      '/><path d="M34 16c18-4 26 10 20 24s-26 12-30 0 0-22 10-24zM66 42c22-4 26 14 20 30s-30 14-38 0 2-28 18-30z" fill="#7a4a20"/><circle cx="26" cy="72" r="8" fill="#7a4a20"/><circle cx="76" cy="26" r="5" fill="#7a4a20"/>' +
+      soaked(67, 63),
   };
 })();
 // It as an element. For PICTURES too, and a number if there's neither: rules without a picture.

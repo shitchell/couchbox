@@ -418,7 +418,7 @@ exports.phone = (c, p) => {
     if (!r) return { title: say('No pin dropped!'), note: say('Look at the TV!') };
     const values = { distance: distance(c, p, r.m), n: r.with };
     return {
-      title: '+' + r.pts,
+      title: r.pts ? '+' + r.pts : say('Too far!'),
       note: !r.with
         ? say('You were {distance} away', values)
         : r.with === 1

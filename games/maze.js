@@ -135,6 +135,16 @@ function round(c) {
   });
   enter(c, 'ready', 4);
 }
+// Somebody who comes while it's on starts where somebody else did, as they'd have to watch for up to 105 seconds. They have less time left,
+// so they get fewer points.
+const WORTHWHILE = 25; // seconds
+exports.join = (c, p) => {
+  const { g } = c;
+  if (!g.m || g.b[p.id] || !(g.phase === 'ready' || (g.phase === 'run' && g.secs - g.t > WORTHWHILE))) return;
+  const s = g.m.starts[Math.floor(Math.random() * g.m.starts.length)];
+  g.b[p.id] = { x: (s % g.m.w) + 0.5, y: Math.floor(s / g.m.w) + 0.5, ix: 0, iy: 0, out: 0 };
+  light(g, g.b[p.id]);
+};
 exports.input = (c, p, m) => {
   const b = c.g.b && c.g.b[p.id];
   if (!b || m.d) return;
@@ -267,9 +277,9 @@ exports.phone = (c, p) => {
   const g = c.g,
     b = g.b[p.id],
     more = g.n < LEVELS.length;
-  if (g.phase === 'reveal')
+  if (g.phase === 'reveal' && (b || more))
     return {
-      title: g.gain[p.id] ? '+' + g.gain[p.id] : say('Lost in the dark!'),
+      title: !b ? say('You’re in!') : g.gain[p.id] ? '+' + g.gain[p.id] : say('Lost in the dark!'),
       note: more ? say('A bigger maze is coming up') : say('Look at the TV!'),
     };
   if (!b)

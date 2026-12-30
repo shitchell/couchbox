@@ -334,7 +334,8 @@ function pop() {
 }
 // One button that fills everything above the bar, with a picture: for small children too. It sends {tap: 1} the moment it's touched.
 // s: {picture: a name from PICTURES (pictures.js), name, color, icon}, and for games where being quick counts: key, something different
-// each time it changes. Then it sends that along (k), and how many ms after it showed it was pressed (ms), so a slow connection costs nothing.
+// each time it changes. Then it sends that along (k), when it was pressed on the server's clock (at, if we know it), and how many ms after it
+// showed that was (ms), so a slow connection costs nothing. See games/quick.js.
 var ONE_HAND = 90; // ms: fingers that land closer together than this are one flat hand
 function tapForm(m, s) {
   var b = el('div', 'tap pad'),
@@ -369,9 +370,14 @@ function tapForm(m, s) {
     var now = Date.now();
     if (now - last < ONE_HAND && now >= last) return;
     last = now;
-    net.send(
-      s.key == null ? { t: 'j', tap: 1 } : { t: 'j', tap: 1, k: s.key, ms: Math.round(performance.now() - shownAt) }
-    );
+    var m = { t: 'j', tap: 1 },
+      at = net.clock();
+    if (s.key != null) {
+      m.k = s.key;
+      m.ms = Math.round(performance.now() - shownAt);
+      if (at !== null) m.at = Math.round(at);
+    }
+    net.send(m);
     b.className = 'tap pad';
     void b.offsetWidth; // start the flash again, also when it's still down
     b.className = 'tap pad down does-' + s.picture; // the picture does it at once, however far away the server is

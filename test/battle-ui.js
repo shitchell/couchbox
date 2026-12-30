@@ -1,5 +1,6 @@
 // Paper Army's page on the phone, with made-up sheets: the buttons, switching pieces from close by, and what can't be done.
-const { assert, browserTest, PHONE, shot, sleep, toucher } = require('./helpers');
+const { assert, browserTest, PHONE, shot, sleep, toucher, TV } = require('./helpers'),
+  G = require('../games/battle');
 const ME = { name: 'Mom', color: '#e83e9c', icon: 'cat' },
   ZOE = { name: 'Zoe', color: '#2f7fff', icon: 'bear' },
   PAPER = {
@@ -24,10 +25,16 @@ const ME = { name: 'Mom', color: '#e83e9c', icon: 'cat' },
   BOX = ['b', 0, 2];
 browserTest(
   async ({ server, browser }) => {
-    const p = await (await browser.newContext(PHONE)).newPage(),
-      errors = [];
-    p.on('pageerror', e => errors.push(e.message));
-    await p.addInitScript(() => {
+    const errors = [],
+      open = async (kind, path = '') => {
+        const page = await (await browser.newContext(kind)).newPage();
+        page.on('pageerror', e => errors.push(e.message));
+        await page.addInitScript(pretend);
+        await page.goto(server.url + path);
+        return page;
+      };
+    // No server: the test says what comes from it.
+    const pretend = () => {
       localStorage.flicked = '1';
       window.sent = [];
       window.buzz = [];
@@ -38,14 +45,14 @@ browserTest(
         this.close = () => {};
         this.send = x => window.sent.push(JSON.parse(x));
       };
-      window.show = v => {
-        const m = { t: 'view', ver: 1, uid: 'g', lang: 'en', deadline: Date.now() + 9e4, now: Date.now(), v };
+      window.show = (v, more) => {
+        const m = { t: 'view', ver: 1, uid: 'g', lang: 'en', deadline: Date.now() + 9e4, now: Date.now(), v, ...more };
         window.sock.onmessage({ data: JSON.stringify(m) });
       };
-    });
-    await p.goto(server.url);
-    const show = (sheet = {}, paper = {}) =>
-      p.evaluate(v => window.show(v), { me: ME, score: '5', paper: { ...PAPER, ...paper }, sheet: { ...SHEET, ...sheet } }); // prettier-ignore
+    };
+    const p = await open(PHONE);
+    const show = (sheet = {}, paper = {}, more = {}) =>
+      p.evaluate(v => window.show(v), { me: ME, score: '5', paper: { ...PAPER, ...paper }, sheet: { ...SHEET, ...sheet }, ...more }); // prettier-ignore
     await show();
     const touch = await toucher(p),
       box = await (await p.$('.paper')).boundingBox(),
@@ -87,6 +94,31 @@ browserTest(
     await show({ left: 2, shot: true });
     assert.deepEqual([await on(), await grey()], ['Move', 'Fire'], 'fired');
     await show();
+
+    // ---- a tie of many with long names, on a narrow phone: all of it can be read, and the sheet hardly moves
+    {
+      const names = ['Maria Angela', 'Christopher', 'Bernadette', 'Alexandria', 'Wwwwwwwwwwww', 'Mmmmmmmmmmmm'],
+        was = p.viewportSize(),
+        high = () => p.evaluate(() => [document.querySelector('.paper').getBoundingClientRect().top, document.documentElement.scrollHeight]); // prettier-ignore
+      await p.setViewportSize({ width: 320, height: 568 });
+      await show({ do: 'reveal', said: 'Ann wins the battle!' });
+      const [top, page] = await high();
+      for (const n of [2, 3, 6])
+        for (const said of ['Tabla sina {names}!', '{names}打平！', '{names} tie!']) {
+          await show({ do: 'reveal', said: said.replace('{names}', names.slice(0, n).join(' & ')) });
+          const at = await p.$eval('.paperline', e => ({
+            wide: e.scrollWidth - e.clientWidth,
+            high: e.scrollHeight - e.clientHeight,
+            size: parseFloat(getComputedStyle(e).fontSize),
+            gap: document.querySelector('.paper').getBoundingClientRect().top - e.getBoundingClientRect().bottom,
+          }));
+          const [top2, page2] = await high();
+          assert(at.wide <= 0 && at.high <= 1 && at.gap >= 0 && at.size >= 11, said + n + JSON.stringify(at));
+          assert(top2 - top <= (n < 4 ? 8 : 60) && page2 <= page, 'it jumps: ' + [said, n, top, top2, page, page2]);
+        }
+      await p.setViewportSize(was);
+      await show();
+    }
 
     // ---- the arrows: from left to right on the paper, round and round
     await arrived();
@@ -170,6 +202,68 @@ browserTest(
     await show({ ink: [...INK, ['x', 0, 2], ['x', 0, 3]], k: 5, e: 1 });
     await p.waitForFunction(() => sheetForm.arrows().length === 0);
 
+    // ---- the rows below the paper: the same space above each, wherever, and they stay where they are, grey while there's nothing to do
+    const HOSTS = ['Pause', 'Skip ahead', 'End game'].map(label => ({ label, send: { t: label } })),
+      SHOP = [{ id: 'steady', label: 'Ruler: a dead straight shot', cost: '250', who: null }],
+      rows = () =>
+        p.evaluate(() => {
+          const top = e => e.getBoundingClientRect().top + scrollY,
+            end = e => e.getBoundingClientRect().bottom + scrollY,
+            all = ['.paper', '.pens button', '#shop button', '#ctl button'].map(q => document.querySelector(q)).filter(Boolean),
+            bar = document.querySelector('#bar');
+          return {
+            gaps: all.slice(1).map((e, i) => Math.round((top(e) - end(all[i])) * 10) / 10),
+            at: all.map(top),
+            hidden: all.filter(e => getComputedStyle(e.parentNode).visibility === 'hidden').length,
+            under: end(document.querySelector('.pens')) > innerHeight - bar.offsetHeight + 0.5,
+          };
+        }); // prettier-ignore
+    let sheets = 100;
+    for (const [width, height] of [
+      [390, 664],
+      [320, 568],
+      [844, 390],
+      [667, 320],
+    ])
+      // prettier-ignore
+      for (const map of [false, true])
+        for (const more of [{ ctl: HOSTS }, { ctl: HOSTS, shop: SHOP }, {}, { shop: SHOP }]) {
+          const how = JSON.stringify({ width, height, map, ...more });
+          await p.setViewportSize({ width, height });
+          let first = null;
+          for (const [now, off] of [
+            [{ do: 'place', turn: 1, near: 200 }, 'Move,Fire,Done'],
+            [{}, ''],
+            [{ shot: true }, 'Fire'],
+            [{ do: 'look', turn: -1, said: 'Missed!' }, 'Move,Fire,Done'], // a shot flies, or the splash
+            [{ turn: 1 }, 'Move,Fire,Done'],
+            [{ turn: 1, doodles: 3, ink: [INK[1]] }, 'Move,Fire,Done'],
+            [{ do: 'reveal', turn: -1, said: 'Mom wins the battle!' }, 'Move,Fire,Done'],
+          ]) {
+            await show({ k: ++sheets, e: 'rows', ...now }, { map }, more);
+            const r = await rows();
+            assert.equal(await grey(), off, how + JSON.stringify(now));
+            assert.equal(await p.textContent('.pens'), 'MoveFireDone');
+            assert(!r.hidden && !r.under, how + JSON.stringify(r));
+            assert(r.gaps[0] >= 8 && r.gaps.every(x => Math.abs(x - r.gaps[0]) < 0.6), how + ': spaces of ' + r.gaps);
+            first = first || r;
+            assert.deepEqual(r.at, first.at, how + ' jumps with ' + JSON.stringify(now));
+          }
+        }
+    // Greyed out means that a tap does nothing. While drawing it's the same with rubbing out.
+    const was = (await acts()).length;
+    await show({ k: ++sheets, e: 'rows', turn: 1 });
+    for (const name of ['Move', 'Fire', 'Done'])
+      await p.locator('.pens button', { hasText: name }).tap({ force: true });
+    await show({ k: ++sheets, e: 'rows', do: 'draw', turn: -1, draws: 1, drawn: 0, ink: [] });
+    await p.waitForSelector('.pens >> text=Rub it out'); // what comes right after a tap waits a moment: see play-taps.js
+    assert.deepEqual([await p.textContent('.pens'), await grey()], ['Rub it out', 'Rub it out']);
+    await p.locator('.pens button').tap({ force: true });
+    assert.equal((await acts()).length, was);
+    await show({ k: sheets + 1, e: 'rows', do: 'draw', turn: -1, draws: 1, drawn: 1, ink: [] });
+    await p.waitForSelector('.pens button:enabled');
+    await p.setViewportSize(PHONE.viewport);
+
     // ---- without the map: your piece has all the room, also while somebody else has their turn, and then you can look around
     await show({ k: 6, e: 2 }, { map: false });
     const all1 = await p.evaluate(() => sheetForm.close()),
@@ -177,11 +271,24 @@ browserTest(
     assert(Math.abs(all1.w - now.width) < 2 && Math.abs(all1.h - now.height) < 2, JSON.stringify(all1));
     await arrived();
     await shot(p, 'battle-nomap');
-    const first = await which(),
-      count = (await acts()).length;
+    const first = await which();
+    // Nothing there: how to do it. One of our own there: that one, and nothing else. A flick is a flick, wherever it starts.
+    const spot = (await p.evaluate(() => sheetForm.view())), // prettier-ignore
+      others = INK.filter(t => t[1] === 0 && t[2] !== first),
+      sent = (await acts()).length;
+    await tap(...(await close(spot.x, spot.y + 250)));
+    assert(/^Longer/.test(await line()), await line());
+    await tap(...(await close(others[0][3], others[0][4])));
+    assert.equal(await which(), others[0][2]);
+    await flick(...(await close(others[0][3], others[0][4])), 100, 40);
+    assert.equal((await acts()).length, sent + 1, 'a flick got lost: ' + (await line()));
+    assert.equal((await acts()).at(-1).dash.m, others[0][2]);
+    await arrived();
     await show({ k: 7, e: 2, turn: 1 }, { map: false });
+    const before7 = await which(),
+      count = (await acts()).length;
     await tap(...(await arrow(1)));
-    assert.notEqual(await which(), first);
+    assert.notEqual(await which(), before7);
     await flick(cx, cy, 100, 40);
     assert.equal((await acts()).length, count, 'out of turn');
     // To draw and to place, all of it is there. A base shows about where everybody goes.
@@ -196,6 +303,127 @@ browserTest(
     await shot(p, 'battle-base');
     await touch('touchEnd');
     assert((await acts()).at(-1).at);
+
+    // ---- a piece in coffee: its ring runs out by itself, and stands still while the game does
+    const DOWN = 0.3 / 1000,
+      health = (at, men) => ({ at, down: DOWN, up: 0.05 / 1000, men }),
+      left = () => p.evaluate(i => healthOf(sheetForm.sheet(), i).h, 3),
+      moves = () => p.evaluate(() => healthMoves(sheetForm.sheet()));
+    await show({ k: 20, e: 3, health: health(Date.now(), [[3, 1, 1, 0]]) });
+    assert.equal(await line(), 'Out of the coffee, quick!');
+    assert.equal(await which(), 3, 'the one that’s in danger comes first');
+    const a = [await left(), await sleep(700), await left()];
+    assert(a[0] - a[2] > 0.19 && a[0] - a[2] < 0.5, 'its ring: ' + a);
+    assert(await moves());
+    const seen = () => p.evaluate(() => document.querySelector('.paper').toDataURL()),
+      then = await seen();
+    await sleep(300);
+    assert.notEqual(await seen(), then, 'the ring stands still');
+    await shot(p, 'battle-soaking');
+    // Not before its moment is over; and dry it comes back, slower
+    await show({ k: 20, e: 3, health: health(Date.now(), [[3, 1, 1, 60000]]) });
+    assert.equal(await left(), 1);
+    await show({ k: 20, e: 3, health: health(Date.now() - 4000, [[3, 0.4, 0, 0]]) });
+    const back = await left();
+    assert(back >= 0.6 && back < 0.7, 'dry: ' + back);
+    assert.equal(await line(), 'Flick to move, dash by dash');
+    // Between turns, and paused
+    await show({ k: 20, e: 3, health: health(0, [[3, 0.4, 1, 0]]) });
+    assert.deepEqual([await left(), await moves()], [0.4, false]);
+    await p.evaluate(v => {
+      const now = Date.now() - 5000;
+      v.sheet.health.at = now - 1000;
+      window.show(v, { paused: true, now });
+    }, { me: ME, score: '5', paper: PAPER, sheet: { ...SHEET, k: 20, e: 3, health: health(1, [[3, 1, 1, 0]]) } }); // prettier-ignore
+    const paused = [await left(), await moves()];
+    assert(Math.abs(paused[0] - 0.7) < 1e-6 && !paused[1], 'paused: ' + paused);
+    // It's gone while a finger is about to flick it: that flick isn't for another piece.
+    await show({ k: 21, e: 4 });
+    await arrived();
+    const before = (await acts()).length,
+      victim = await which(),
+      at = Date.now();
+    await touch.at(at, 'touchStart', [cx, cy]);
+    await touch.at(at + 16, 'touchMove', [cx + 20, cy]);
+    await show({ k: 21, e: 4, ink: [...INK, ['x', 0, victim]] });
+    for (let i = 2; i < 6; i++) await touch.at(at + i * 16, 'touchMove', [cx + 20 * i, cy]);
+    await touch.at(at + 100, 'touchEnd');
+    assert.equal((await acts()).length, before, 'another piece flicked');
+    assert.notEqual(await which(), victim);
+
+    // ---- the coffee, on the TV: it only has the border it has now, also where two stains meet, and after a reload it's the same
+    const A = r => ['c', 500, 450, r, 1],
+      B = r => ['c', 860, 450, r, 2],
+      steps = [
+        [['t', -1, null, A(150)]],
+        [['t', -1, A(150), A(220)], ['t', -1, null, B(170)]], // prettier-ignore
+        [['t', -1, A(220), A(290)]],
+      ],
+      sides = m => ['b', m, m, 1440 - m, 900 - m],
+      boxes = [[['t', -1, null, sides(85)]], [['t', -1, sides(85), sides(170)]]], // prettier-ignore
+      men = [['c', 0, 0, 640, 300], ['c', 1, 1, 1200, 200], ['c', 0, 2, 500, 560], ['c', 1, 3, 1250, 700]]; // prettier-ignore
+    const tv = await open(TV, '/tv'),
+      onTv = (page, ink, more = {}) =>
+        page.evaluate(v => window.show(v), {
+          kicker: 'Paper Army', arena: true, paper: PAPER, who: [ME, ZOE], look: G.look, chips: [],
+          sheet: { e: 0, k: 1, ink, who: [ME, ZOE], do: 'turn', turn: 1, me: -1, coffee: null, health: null, ...more },
+        }), // prettier-ignore
+      ready = page => page.waitForFunction(() => arena && arena.battle.S.wet && !arena.battle.S.B.todo.length && !arena.battle.S.soaking && arena.battle.still), // prettier-ignore
+      // How much coffee there is along a line on the sheet, 0 to 255
+      along = (page, x0, y0, x1, y1) =>
+        page.evaluate(
+          ([x0, y0, x1, y1]) => {
+            const { wet, B } = arena.battle.S,
+              n = 400;
+            return Array.from(
+              { length: n },
+              (_, i) =>
+                wet.x.getImageData((x0 + ((x1 - x0) * i) / n) * B.scale, (y0 + ((y1 - y0) * i) / n) * B.scale, 1, 1)
+                  .data[3]
+            );
+          },
+          [x0, y0, x1, y1]
+        ),
+      borders = list => list.filter((a, i) => a > 130 && !(list[i - 1] > 130)).length; // how often it gets as dark as a border
+    for (const [name, list, lines] of [
+      ['spills', steps, [[500, 450, 1160, 450, 1], [500, 450, 60, 450, 1], [500, 450, 500, 880, 1]]], // prettier-ignore
+      ['edges', boxes, [[2, 450, 720, 450, 1], [720, 2, 720, 450, 1]]], // prettier-ignore
+    ]) {
+      const ink = men.slice();
+      await onTv(tv, ink, { e: name });
+      let wide = 0;
+      for (const step of list) {
+        ink.push(...step);
+        await onTv(tv, ink, { e: name });
+        // It grows
+        await tv.waitForFunction(() => arena.battle.S.soaking && arena.battle.S.soaking.part > 0.2);
+        const some = (await along(tv, ...lines[1])).filter(a => a > 0).length;
+        assert.equal(await tv.evaluate(() => arena.battle.S.soaking.steps.length), step.length, 'one after the other');
+        await ready(tv);
+        const all = (await along(tv, ...lines[1])).filter(a => a > 0).length;
+        assert(some < all && some > wide, name + ' grew from ' + [wide, some, all]);
+        wide = all;
+      }
+      for (const l of lines) assert.equal(borders(await along(tv, ...l)), l[4], name + ': old borders along ' + l);
+      const picture = page => page.evaluate(() => arena.battle.S.wet.cv.toDataURL()),
+        fresh = await open(TV, '/tv');
+      await onTv(fresh, ink, { e: name });
+      await ready(fresh);
+      assert.equal(await picture(fresh), await picture(tv), name + ' looks different after a reload');
+      await fresh.close();
+      // With where it goes next, and pieces in it
+      await onTv(tv, ink, {
+        e: name,
+        coffee: { next: name === 'spills' ? [[B(170), B(260)], [null, ['c', 1300, 860, 170, 3]]] : [[sides(170), sides(255)]], soon: true }, // prettier-ignore
+        health: { at: 0, down: DOWN, up: 0, men: [[0, 0.72, 1, 0], [1, 0.35, 0, 0], [2, 0.3, 1, 0], [3, 0.9, 0, 0]] }, // prettier-ignore
+      });
+      await sleep(400);
+      await shot(tv, 'battle-coffee-' + name);
+    }
+    // Rings that run don't keep an old TV busy: a few pictures a second, and none once they're done
+    await onTv(tv, men, { e: 'x', health: health(Date.now(), [[0, 1, 1, 0]]) });
+    await tv.waitForFunction(() => arena.battle.rings);
+    await tv.waitForFunction(() => arena.battle.still, null, { timeout: 6000 });
     assert.deepEqual(errors, []);
   },
   { secs: 60 }

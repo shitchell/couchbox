@@ -307,6 +307,7 @@ WORDS.zh = {
   'An open line is a wall.': '没封闭的线就是墙。',
   'Red is too close to an enemy.': '红色区域离敌人太近。',
   'Your pieces are the solid ones.': '实心的是你的小兵。',
+  'Out of the coffee, quick!': '快离开咖啡！',
   'Stay away from the coffee!': '离咖啡远点！',
   'Draw your battlefield! Everybody at once': '大家一起来画战场！',
   'POOF!': '噗！',
