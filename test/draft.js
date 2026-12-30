@@ -126,6 +126,19 @@ function rules() {
     tips.add('c.now goes on while the game is paused. g.t (on a field) and played(c) don’t');
   if (/^(let|var) /m.test(source))
     tips.add('A let at the top is shared by all rooms and forgotten at a restart. What changes belongs in c.g');
+  // The room keeps its own things in c.g too.
+  const TAKEN =
+      'uid waiting ids phase deadline began banks draft breather ending noClock held asked purse side shop pairs betNews practice few fx'.split(
+        ' '
+      ),
+    given = [
+      ...[...source.matchAll(/\bg\.(\w+)\s*=[^=]/g)].map(m => m[1]),
+      ...[...source.matchAll(/Object\.assign\((?:c\.)?g,\s*\{([^}]*)/g)].flatMap(m =>
+        [...m[1].matchAll(/(\w+)\s*:/g)].map(x => x[1])
+      ),
+    ];
+  for (const k of new Set(given))
+    if (TAKEN.includes(k)) complain('c.g.' + k + ' belongs to the room. Use another name for yours');
   if (!made.rules.length) complain("There are no rules. Two or three short ones: rules: [say('...')]");
   if (made.rules.length > 5) complain(made.rules.length + ' rules is too many to read in 14 seconds. Five at most');
   const say = v => parts.say.render('en', v);
@@ -334,7 +347,7 @@ function rules() {
           }
         });
       } catch (e) {
-        if (!e.endless) {
+        if (!e.slow) {
           const before = wrong.size;
           if (live && live.g) plain(live.g, 'g'); // most likely that's why
           if (wrong.size === before) complain('The room stops: ' + explain(e));

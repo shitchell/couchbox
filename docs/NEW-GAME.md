@@ -366,6 +366,7 @@ module.exports = ({ rounds, arena, say, award }) => {
 - **Somebody does nothing at all.** `over(c)` must not be the only end: `secs` always is one.
 - `c.now` goes on during a pause. Use `c.g.t` on a field, `played(c)` elsewhere.
 - Whole numbers for points: `Math.round`.
+- These names in `c.g` are taken by the room: `uid waiting ids phase deadline began banks draft breather ending noClock held asked purse side shop pairs betNews practice few fx`; by `rounds`: `n total step secs gain`; by a field: `t b o due made happened`.
 - `begin(c)` runs for every round. What has to last the whole game: `c.g.x = c.g.x || ...`.
 - `...field.parts` comes after `...rounds()`, and your own `input` or `action` after both.
 - A field shows 70 things at most. `every()` with a limit is better: `field.things(c, 'x').length < 12`.

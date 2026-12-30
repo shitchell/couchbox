@@ -5,12 +5,12 @@ const say = require('./say'),
 exports.enter = (c, phase, secs) => {
   c.g.phase = phase;
   c.g.deadline = c.now + (secs * 1000) / c.speed;
-  c.g.breather = c.g.ending = c.g.secret = false;
+  c.g.breather = c.g.ending = c.g.noClock = false;
 };
 // The same, but no screen shows the clock, or even gets it: for when nobody may know when it ends.
 exports.secretly = (c, phase, secs) => {
   exports.enter(c, phase, secs);
-  c.g.secret = true;
+  c.g.noClock = true;
 };
 // Starts a phase with nothing to do but look, such as a reveal or the scores. Screens hide its clock.
 // last: there's no round after it, so it's kept short (lastBreather in config.json).

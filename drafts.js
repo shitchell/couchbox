@@ -59,6 +59,7 @@ function within(secs, fn) {
   } catch (e) {
     if (!e || e.code !== 'ERR_SCRIPT_EXECUTION_TIMEOUT') throw e;
     const slow = Error('it didn’t return within ' + secs + ' seconds: is there a loop that never ends?');
+    slow.slow = true;
     slow.endless = process.cpuUsage().user - user > secs * 0.4e6; // or was the computer asleep, or busy with something else?
     throw slow;
   } finally {
@@ -91,6 +92,7 @@ function dress(id, made) {
       .replace(/-/g, ' ')
       .replace(/^./, x => x.toUpperCase());
   g.color = /^#[\da-f]{6}$/i.test(g.color) ? g.color : COLORS[id.length % COLORS.length];
+  let slow = 0; // times, when it could have been the computer
   for (const [k, fn] of Object.entries(g))
     if (typeof fn === 'function' && k !== 'input')
       g[k] = (...args) => {
@@ -99,7 +101,7 @@ function dress(id, made) {
           busy = k + '()';
           return within(SECS, () => fn.apply(g, args));
         } catch (e) {
-          if (e && e.endless) exports.leaveOut(id, k + '(): ' + e.message);
+          if (e && e.slow && (e.endless || ++slow > 1)) exports.leaveOut(id, k + '(): ' + e.message);
           throw e;
         }
       };
@@ -173,7 +175,7 @@ exports.load = kit => {
         id,
         (x.game ? 'doesn’t load, so the one from before stays: ' : 'doesn’t load: ') + ((e && e.stack) || e)
       );
-      if (e && e.endless) exports.leaveOut(id, 'loading it: ' + e.message);
+      if (e && e.slow) exports.leaveOut(id, 'loading it: ' + e.message);
     }
   }
   for (const [id, x] of known)

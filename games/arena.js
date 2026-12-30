@@ -73,7 +73,7 @@ module.exports = ({
       return (c.g.b[p.id] = b);
     },
     fx = (c, ...e) => {
-      if (c.g.fx.length < 40) c.g.fx.push(e);
+      if (c.g.happened.length < 40) c.g.happened.push(e);
     };
 
   // ---- moving
@@ -139,7 +139,7 @@ module.exports = ({
   const field = {
     // Everybody in place, and nothing else there: for the start of a round.
     begin(c) {
-      Object.assign(c.g, { t: 0, b: {}, o: [], fx: [], due: {}, made: 0 });
+      Object.assign(c.g, { t: 0, b: {}, o: [], happened: [], due: {}, made: 0 });
       c.here.forEach((p, i) => person(c, p, i, c.here.length));
     },
     tv: c => ({
@@ -181,8 +181,8 @@ module.exports = ({
             step(c, dt);
             g.o = g.o.filter(o => !o.gone);
           }
-        const e = g.fx;
-        g.fx = [];
+        const e = g.happened;
+        g.happened = [];
         return {
           b: people(c).map(b => [
             b.id,

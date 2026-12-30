@@ -788,8 +788,8 @@ module.exports = function createRoom(options) {
         uid: S.g ? S.g.uid : null,
         game: S.screen === 'game' ? S.gameId : null, // for bots: whose screens these are
         paused: !!S.pausedAt,
-        // of a secret one only whether it's paused
-        deadline: !timed ? 0 : timed.secret ? +!!S.pausedAt : timed.deadline,
+        // where the end is a surprise, only whether it's paused
+        deadline: !timed ? 0 : timed.noClock ? +!!S.pausedAt : timed.deadline,
         breather: !config.breatherClock && breather(), // hide the clock
       };
     for (const ws of clients)

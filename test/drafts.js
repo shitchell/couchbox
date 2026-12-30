@@ -65,7 +65,7 @@ run(async cleanup => {
   const ends = async id => {
     ann.send({ t: 'start', game: id });
     await until(() => server.state().screen === 'game', id);
-    assert.equal(ann.m.game, id, 'bots hear which game it is');
+    await until(() => ann.m.game === id, 'the phone to hear which game it is, for bots');
     await until(() => server.state().screen === 'final', 'the end of ' + id);
     await until(() => tv.v.party, 'the winner');
     const p = server.state().players[0];
