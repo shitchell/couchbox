@@ -76,6 +76,7 @@ const board = c => {
         };
       }),
       party: !c.g.few,
+      look: look.clean(c.S.gameId, c.games[c.S.gameId].look),
       lines: [
         ...(c.g.few ? [tooFew(c)] : []),
         ...(c.g.few && !c.g.practice && !c.games[c.S.gameId].ownBank
@@ -145,6 +146,7 @@ exports.phone = (c, p, broken) => {
     people: isHost ? people.list(c) : null,
     bots: isHost ? bots.show(c) : null,
   };
+  if (play && !broken) v.page = (look.clean(c.S.gameId, c.games[c.S.gameId].look) || {}).phone;
   if (play && !broken && c.g.phase !== 'intro' && !c.S.pausedAt) v.shop = shop.list(c, p);
   v.colors = c.colors.map(color => ({ color, taken: c.all.some(x => x !== p && x.color === color) }));
   v.horn = c.settings.horns;

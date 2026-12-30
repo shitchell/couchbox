@@ -49,6 +49,7 @@ exports.look = {
   clock: 'chip',
   field: 'wide',
   players: 'sides',
+  phone: '#0f2e0d',
 };
 exports.shot = true;
 exports.start = c => {

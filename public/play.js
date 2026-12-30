@@ -316,6 +316,10 @@ function draw(v) {
   var m, c;
   me = v.me || {};
   colors = v.colors || [];
+  // The game's own page: games/look.js. The bar has to cover what scrolls below it, so it can't be see-through.
+  [document.documentElement, document.body, $('bar')].forEach(function (e) {
+    e.style.backgroundColor = v.page || '';
+  });
   clear($('me'));
   if (v.me) {
     put($('me'), face(v.me), el('b', '', v.me.name));

@@ -98,6 +98,7 @@ exports.look = {
   clock: 'label',
   field: 'wide',
   players: 'sides',
+  phone: '#45301d',
 };
 exports.shot = true;
 const royale = g => g.opt.coffee !== 'off',

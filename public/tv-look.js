@@ -7,7 +7,7 @@ function showLook(v) {
     b = document.body,
     cls = [],
     page = [].concat(l.page || []);
-  ['text', 'font', 'round', 'roundAt', 'clock', 'answers'].forEach(function (k) {
+  ['pattern', 'text', 'font', 'round', 'roundAt', 'clock', 'answers'].forEach(function (k) {
     if (l[k]) cls.push('look-' + k + '-' + l[k]);
   });
   // The whole screen is for a picture. Other screens, such as the scores, keep their places.

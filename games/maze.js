@@ -27,7 +27,14 @@ exports.rules = [
 exports.scoring = [{ n: '+200–1000', what: say('the faster, the more') }];
 exports.thumb = 'stick';
 // Nothing but the dark: see look.js
-exports.look = { page: ['#0d0920', '#05030c'], accent: '#3dff9a', round: 'chip', clock: 'bare', field: 'wide' };
+exports.look = {
+  page: ['#0d0920', '#05030c'],
+  accent: '#3dff9a',
+  round: 'chip',
+  clock: 'bare',
+  field: 'wide',
+  phone: '#0d0920',
+};
 exports.shot = true;
 // open[cell]: bit 1 = way through to the right, bit 2 = way through downwards
 function neighbors(m, i) {

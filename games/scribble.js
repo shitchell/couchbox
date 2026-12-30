@@ -54,6 +54,7 @@ exports.look = {
   font: 'hand',
   round: 'label',
   clock: 'label',
+  phone: '#43285f',
 };
 exports.shot = true;
 exports.start = c => {

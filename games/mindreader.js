@@ -43,6 +43,7 @@ exports.look = {
   roundAt: 'left',
   clock: 'round',
   answers: 'clouds',
+  phone: '#451d6b',
 };
 exports.shot = true;
 // Everybody is the subject equally often, and never twice in a row.

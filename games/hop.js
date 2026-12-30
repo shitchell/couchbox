@@ -38,6 +38,7 @@ exports.look = {
   clock: 'round',
   field: 'full',
   players: 'sides',
+  phone: '#24491a',
 };
 exports.shot = true;
 exports.demo = 'hop';

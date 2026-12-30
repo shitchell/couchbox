@@ -100,6 +100,7 @@ All of it is optional, and plain values, so it can be changed in a minute.
 | `clock` | `chip` `round` `label` `bare` |
 | `field` | `normal`; `full`: it fills the screen, with round and clock on its corners; `wide`: nearly, with those above it, for when something important can be in a corner |
 | `players` | `bottom`; `sides`: only icons and points, left and right of the field; `hidden` |
+| `phone` | `'#rrggbb'`, a dark one: the phone's page while this game is on |
 | `answers` | `round` `square` `notes` `clouds` |
 
 **The state is `c.g`, and only plain things go in there:** numbers, texts, lists, `{}`. It's saved all the time, and a restart goes on with it. No `let` at the top for what changes: all rooms share that. No timers.

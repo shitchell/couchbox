@@ -47,6 +47,7 @@ exports.look = {
   clock: 'round',
   field: 'full',
   players: 'sides',
+  phone: '#24491a',
 };
 exports.shot = true;
 exports.demo = 'farm'; // the same without words, drawn by the TV

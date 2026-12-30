@@ -128,8 +128,9 @@ const ART = [
   },
 ];
 
-// players: how many of NAMES. phase: the one to show. after: seconds into it, at least. when(g): and only if this is so.
+// players: how many of NAMES. phase: the one to show. after: seconds into it, at least. when(g, frame): and only if this is so.
 // options: what the host picks on the setup screen. wait: ms the TV gets to animate before the picture.
+// cut: the part of the 1280 x 720 TV to show, if not all of it (16:9).
 const MOMENTS = {
   comeback: {
     phase: 'reveal',
@@ -149,7 +150,7 @@ const MOMENTS = {
   oddone: { phase: 'reveal', wait: 3000 },
   mindreader: { phase: 'reveal', when: g => g.truth !== null, wait: 3000 },
   // the place not at the edge of the map, or the pins would be hard to see
-  pin: { phase: 'reveal', when: g => g.t.pts && Math.hypot(...g.t.pts[0]) < 3500, wait: 6000 },
+  pin: { phase: 'reveal', when: g => g.t.pts && g.t.pts.length === 1 && Math.hypot(...g.t.pts[0]) < 3500, wait: 6000 },
   poker: {
     phase: 'show',
     when: g => g.h && g.h.board.length === 5 && g.h.order.filter(id => !g.h.folded[id]).length >= 3,
@@ -158,10 +159,16 @@ const MOMENTS = {
   // somebody just got shoved
   brawl: {
     phase: 'fight',
+    cut: { x: 160, y: 90, width: 960, height: 540 }, // closer: the floe is all there is
     after: 5,
     when: g => Object.values(g.b).filter(b => !b.out).length >= 4 && Object.values(g.b).some(b => g.t < b.at + 0.2),
   },
-  maze: { phase: 'run', after: 40 },
+  // much of it lit up, and most still looking for the way out
+  maze: {
+    phase: 'run',
+    after: 8,
+    when: g => g.lit.filter(Boolean).length > g.lit.length * 0.55 && Object.values(g.b).filter(b => !b.out).length >= 4,
+  },
   // something just blew up, and more is in the air
   blast: { phase: 'fly', when: (g, f) => g.shots.length >= 1 && f && f.e && f.e.some(x => x[3] === 'b') },
   snake: { phase: 'play', after: 35, when: g => Object.values(g.s).filter(s => s.body.length > 8).length >= 4 },
@@ -169,7 +176,7 @@ const MOMENTS = {
   hop: { phase: 'play', after: 17 },
   scribble: { phase: 'show', wait: 9500 },
   battle: { phase: 'turn', when: g => g.round >= 3, wait: 1500 },
-  tag: { phase: 'play', after: 9 },
+  tag: { phase: 'play', after: 12 },
   catch: { phase: 'play', after: 12 },
   frog: { phase: 'play', when: g => g.since, wait: 1200 },
 };
@@ -230,7 +237,7 @@ function pins(c, g, i) {
   if (!v || !v.map || i < 10 || g.pins[c.me.id]) return;
   const t = g.t,
     at = t.pts ? t.pts[0] : t.lines[0],
-    far = 200 + Math.random() * 2200,
+    far = 150 + Math.random() ** 2 * 2500,
     a = Math.random() * 6.28;
   c.act({ n: v.map.n, pin: [at[0] + far * Math.cos(a), at[1] + far * Math.sin(a)] });
 }
@@ -278,7 +285,7 @@ function play(id) {
     }
     if (phase === m.phase && i - since >= Math.max(2, ((m.after || 0) * 1000) / STEP) && (!m.when || m.when(g, tv.f))) {
       for (const c of crowd) c.leave();
-      return { view: { ...tv.msg, now: Date.now() }, frames: frames.slice(-90), wait: m.wait };
+      return { view: { ...tv.msg, now: Date.now() }, frames: frames.slice(-90), wait: m.wait, cut: m.cut };
     }
     if (phase === 'setup') {
       for (const [set, v] of Object.entries(m.options || {})) crowd[0].act({ set, v });
@@ -359,7 +366,7 @@ run(async cleanup => {
         await new Promise(r => setTimeout(r, 33));
       }
     }, s.frames);
-    const png = await page.screenshot();
+    const png = await page.screenshot(s.cut ? { clip: s.cut } : {});
     await context.close();
     const url = await small.evaluate(
       async ({ src, w, h }) => {

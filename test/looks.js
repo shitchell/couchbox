@@ -169,7 +169,10 @@ run(async cleanup => {
   assert.equal(s.games.tag.length, 3, 'more than it should keep');
   assert(s.games.tag.every(x => x.startsWith('data:image/jpeg') && x.length < 60000));
   await show({ ...game, v: { ...game.v, count: true } });
-  await page.evaluate(() => (shots.games = {}) && takeShot());
+  await page.evaluate(() => {
+    shots.games = {};
+    takeShot();
+  });
   assert.equal(await page.evaluate(() => myShots('tag').length), 0, 'a picture of the 3-2-1');
   await show(game);
   await page.evaluate(() => {

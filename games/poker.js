@@ -49,6 +49,7 @@ exports.look = {
   font: 'book',
   round: 'bar',
   clock: 'bare',
+  phone: '#0b4230',
 };
 exports.shot = true;
 const kind = c => KINDS[c.g.opt.kind] || KINDS.holdem,
