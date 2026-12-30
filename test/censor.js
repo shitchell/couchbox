@@ -16,6 +16,7 @@ for (const [text, shown] of [
   ['f.u.c.k and f u c k and fück', 'f*** and f*** and f***'],
   ['motherfucker/fucking', 'm***/f***'],
   ['PUTANG INA mo', 'P*** mo'],
+  ["the bitch's 'fuck' and f'u'c'k", "the bitch's 'f***' and f***"],
   ['putangina', 'p***'],
   ['你这个傻逼！', '你这个**！'],
 ])
@@ -26,12 +27,18 @@ for (const fine of [
   'Moby Dick',
   'a5 455 1234 5.5',
   'I am as is',
+  "He'll be late, she’ll be too",
+  "Who're you? Who’re they?",
+  'Leche flan and dulce de leche',
   'duck luck, folks',
   '我操作一下，去操场',
   'Mom & Dad 😀',
   '',
 ])
   assert.equal(hide(fine, 'G', 'stars'), fine);
+// One inside another counts once, also in a long text.
+assert.equal(stars('putang ina mo, putang ina'), 'p*** mo, p***');
+assert.equal(hide('fuck '.repeat(40000), 'PG-13', 'stars').length, 5 * 40000);
 // By level, with the ratings of the questions.
 assert.deepEqual(
   ['G', 'PG', 'PG-13', 'R'].map(l => rude('damn', l)),
@@ -118,6 +125,17 @@ write('fuck that');
 const writer = [ann, bob, cy].find(c => c.error);
 assert.match(english(writer.error), /Not with that word/);
 assert(!JSON.stringify(r.g()).includes('fuck'), 'it was sent anyway');
+{
+  // Only as much of it is looked at as a game could keep.
+  const looked = [],
+    { rude } = censor;
+  censor.rude = (text, level) => (looked.push(text.length), rude(text, level));
+  writer.error = null;
+  writer.act({ key: writer.view.input.key, text: ' '.repeat(2000) + 'oh fuck ' + 'and more '.repeat(20000) });
+  censor.rude = rude;
+  assert.match(english(writer.error), /Not with that word/);
+  assert(looked.length && Math.max(...looked) <= 1000, 'looked at ' + looked + ' letters');
+}
 set(ann, 'censor', 'stars');
 for (let i = 0; i < 4 && r.g().phase === 'write'; i++) write('oh fuck number ' + i);
 assert(JSON.stringify(r.g()).includes('oh fuck'), 'what’s kept was changed');

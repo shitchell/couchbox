@@ -124,6 +124,22 @@ function start(id, n, hasTv = true) {
     w.r.wait(1600);
     assert(w.all[0].view.tap, 'still locked');
   };
+  // A pause while it's there isn't time that anybody took, whether they pressed before or after it.
+  for (const tv of [true, false]) {
+    const w = frog(tv);
+    if (tv) w.shown();
+    w.r.wait(300);
+    w.tap(1, { ms: 300 });
+    w.all[0].say({ t: 'pause' });
+    w.r.wait(60000);
+    w.all[0].say({ t: 'pause' });
+    w.r.wait(200);
+    w.tap(2, { ms: 60500 });
+    const [one, two] = [w.ms(1), w.ms(2)];
+    assert(one >= 200 && one <= 600, 'before the pause: ' + one);
+    assert(two >= 400 && two <= 1200, 'after the pause: ' + two);
+    w.r.wait(1000);
+  }
   {
     let before;
     const w = frog(true, w => {

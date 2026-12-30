@@ -3,7 +3,7 @@
 //   scoring   what counts, at most 4: { n: '+50', what: say('a bite'), when }
 //   thumb     what your thumb does: a name in THUMBS in public/tv-splash.js, or (options, c) => one
 //   demo, legend   for those who can't read: see docs/NOTES.md
-// when: (options, c) => is this one for what was chosen? options is c.g.opt, so { when: o => o.coffee === 'on' }.
+// when: (options, c) => is this one for what was chosen? options is c.g.opt, so { when: o => o.coffee }.
 const say = require('./say'),
   { clean } = require('./look');
 const picked = (c, list) => (list || []).filter(x => !x.when || x.when(c.g.opt || {}, c));

@@ -53,6 +53,7 @@ parts.games.brew = {
     c.lead === p && c.g.phase === 'setup' ? { title: 'Brew', picks: before.picks(c) } : { title: 'Brew' },
 };
 // More values than fit on a phone. Two of them have a name that's translated.
+let looked = 0; // how often a city's other names were asked for
 const CITIES = Object.fromEntries('Oslo Bern Rome Lima Riga Cork Kyiv Bonn Nice Baku Doha'.split(' ').map(x => [x, x])),
   packing = setup('pack', {
     where: {
@@ -61,7 +62,7 @@ const CITIES = Object.fromEntries('Oslo Bern Rome Lima Riga Cork Kyiv Bonn Nice 
       default: ['Rome', 'mild'],
       least: 1,
       likely: () => [{ v: 'Oslo', note: say('Our guess') }, { v: 'nowhere' }],
-      also: v => (v === 'Rome' ? ['Roma'] : []),
+      also: v => (looked++, v === 'Rome' ? ['Roma'] : []),
     },
   });
 parts.games.pack = {
@@ -427,6 +428,22 @@ assert.deepEqual(problems(parts.games), []);
   assert.deepEqual([again.g().opt.coffee, again.g().opt.every, again.g().opt.pieces], [false, null, 4]);
   assert(!cats.includes('Travel') && cats.includes('Food'));
 }
+// ---- a game may refuse something because of a setting
+{
+  const { taste } = options.known.brew,
+    { refuse } = taste;
+  taste.refuse = (c, v) => (v === 'odd' && !c.settings.horns ? say('No') : null);
+  const x = room('brew').start();
+  x.set('taste', 'odd');
+  assert.equal(x.opt().taste, 'odd');
+  x.ann.say({ t: 'set', id: 'horns', value: false });
+  x.r.wait();
+  assert.equal(x.opt().taste, 'mild');
+  x.ann.error = null;
+  x.set('taste', 'odd');
+  assert.equal(x.ann.error, 'No');
+  taste.refuse = refuse;
+}
 use(shipped);
 delete parts.games.brew;
 assert(!logs.some(l => l.includes('!!')), logs.join('\n'));
@@ -491,6 +508,9 @@ assert(!logs.some(l => l.includes('!!')), logs.join('\n'));
   );
   const { list } = ask(x.ann);
   assert.equal(list.length, 13);
+  const before = looked;
+  assert.deepEqual(ask(x.ann).list, list);
+  assert.equal(looked, before, 'the names are worked out once, however often it’s opened');
   assert.deepEqual(list.slice(0, 5).map(o => [o.v, !!o.top, o.note]), [
     ['Rome', true, undefined],
     ['mild', true, undefined],
@@ -509,6 +529,43 @@ assert(!logs.some(l => l.includes('!!')), logs.join('\n'));
   assert.equal(form().text, 'All of them');
   x.ann.say({ t: 'set', id: 'horns', value: false });
   assert.equal(ask(x.ann).list.length, 12, 'one that isn’t possible now');
+}
+
+// ---- a "why" that isn't a text is left out, or it could take the host's page with it
+for (const why of [{ $join: 5 }, { $region: 'nowhere' }, { a: 1 }, 5, null]) {
+  const at = logs.length,
+    x = room('snake', { rules: [{ set: { 'room.horns': false }, why }] });
+  assert.equal(x.setting('horns').sub, 'Set by this server');
+  assert.deepEqual(logs.slice(at).filter(l => l.startsWith('!!')), []); // prettier-ignore
+}
+
+// ---- a view goes out with every tap, so the settings are worked out once for all of it, and once more for the host's phone. Not for each
+// screen or text. And of a long list only what's chosen is looked at.
+{
+  const x = room('snake'),
+    { labels } = parts,
+    { ratings } = labels; // asked for once each time
+  let times = 0;
+  labels.ratings = () => (times++, ratings());
+  const count = () => {
+    times = 0;
+    x.r.room.flush();
+    return times;
+  };
+  x.r.tv();
+  assert(count() <= 2, times + ' times');
+  x.r.tv();
+  for (const name of ['Cy', 'Di', 'Ed']) x.r.join(name);
+  assert(count() <= 2, times + ' times with more screens');
+  labels.ratings = ratings;
+
+  let read = 0;
+  const values = Object.fromEntries(
+      Object.keys(CITIES).concat('Graz', 'Cali').map(v => [v, { get label() { return read++, v; } }]) // prettier-ignore
+    ),
+    form = types.draw({ type: 'many', values }, ['Oslo', 'Cali'], { of: 'x.y' });
+  assert.deepEqual([form.on, english(form.text)], [['Oslo', 'Cali'], 'Oslo, Cali']);
+  assert(read <= 4, read + ' names read for two');
 }
 
 // ---- Settings: which section, what isn't as usual, and back again
