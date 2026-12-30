@@ -71,7 +71,7 @@ function lampLight(x, dark) {
   x.fillStyle = g;
   x.fillRect(0, 0, 1280, 720);
 }
-var SCENES = ['hills', 'floes']; // with so much on them that letters need a shadow
+var SCENES = ['hills', 'floes', 'meadow']; // with so much on them that letters need a shadow
 // A piece of ice in the water, seen from above. The same one for the same seed.
 function iceFloe(x, X, Y, r, seed) {
   var pts = [],
@@ -214,5 +214,50 @@ var PATTERNS = {
     penguin(x, 200, 530, 0.95);
     penguin(x, 1130, 535, -1.4);
     penguin(x, 1090, 140, -0.9);
+  },
+  // A picnic under a rainbow. The page's second color is the grass
+  meadow: function (x, sky, land) {
+    var g = x.createLinearGradient(0, 0, 0, 600),
+      i,
+      j,
+      X,
+      Y;
+    g.addColorStop(0, sky);
+    g.addColorStop(1, mix(sky, '#ffffff', 0.7));
+    x.fillStyle = g;
+    x.fillRect(0, 0, 1280, 720);
+    ['#ff6b6b', '#ffa94d', '#ffe066', '#69db7c', '#4dabf7', '#9775fa'].forEach(function (color, k) {
+      x.globalAlpha = 0.32;
+      bow(x, color, 19, 640, 660, 560 - k * 18, Math.PI, 6.284);
+    });
+    [[110, 210, 210], [390, 120, 150], [820, 90, 180], [1165, 235, 240], [610, 330, 130], [330, 420, 110], [980, 400, 120]].forEach(function (c) {
+      x.globalAlpha = 0.7;
+      stamp(x, 'cloud', c[0], c[1], c[2], ''); // in one piece, or its round parts would show
+    }); // prettier-ignore
+    x.globalAlpha = 1;
+    disc(x, mix(land, '#d9f5ff', 0.5), 210, 720, 560, 200);
+    disc(x, mix(land, '#d9f5ff', 0.42), 1090, 740, 620, 230);
+    [[60, 520, 80], [130, 535, 56], [1235, 515, 86], [1160, 528, 58], [1085, 530, 44]].forEach(function (t) {
+      paintPicture(x, 'tree', t[0], t[1], t[2]);
+    }); // prettier-ignore
+    disc(x, land, 640, 1010, 1500, 440);
+    disc(x, mix(land, '#ffffff', 0.12), 640, 1030, 1500, 440);
+    // The blanket, further away at the top
+    for (i = 0; i < 5; i++)
+      for (j = -9; j < 9; j++) {
+        Y = 612 + i * 16 + i * i * 2;
+        X = Y + 16 + (2 * i + 1) * 2;
+        x.fillStyle = (i + j) % 2 ? '#fff6ea' : '#f08a8a';
+        x.beginPath();
+        x.moveTo(640 + j * (Y - 100) * 0.115, Y);
+        x.lineTo(640 + (j + 1) * (Y - 100) * 0.115, Y);
+        x.lineTo(640 + (j + 1) * (X - 100) * 0.115, X);
+        x.lineTo(640 + j * (X - 100) * 0.115, X);
+        x.fill();
+      }
+    for (i = 0; i < 16; i++) {
+      X = (i % 2 ? 1280 - 70 * lookChance(i) : 60 * lookChance(i)) + (i % 2 ? 0 : 5);
+      paintPicture(x, 'flower', X, 600 + i * 7, 20 + 10 * lookChance(i + 5));
+    }
   },
 };

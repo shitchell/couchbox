@@ -360,6 +360,15 @@ var SIGNS = (function () {
       '<circle cx="50" cy="50" r="42" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="7 9"/><circle cx="50" cy="55" r="23" fill="#1d6c94"/><circle cx="50" cy="51" r="23" fill="#fff"/>' +
       ball(50, 49, 14, '#ff7a59', 'scared', 0) +
       '<path d="M8 8l15 15M24 11v13H11M92 8L77 23M76 11v13h13M8 92l15-15M24 89V76H11M92 92L77 77M76 89V76h13" fill="none" stroke="#ffd23f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>',
+    // Catch It: under the apple, and no bombs
+    catching:
+      '<path d="M50 3v10M32 7v7M68 7v7" ' + N + '/><path d="M24 58q0-34 26-34t26 34" ' + N + ' style="stroke:#8a5426;stroke-width:6"/>' +
+      '<circle cx="50" cy="40" r="15" fill="#e8313f"' + S + '/><path d="M50 25q2-8 10-7" ' + N + ' style="stroke:#4c9a2a"/>' +
+      '<path d="M22 56h56l-7 34H29z" fill="#c98a45"' + S + '/><path d="M39 66l2 17M61 66l-2 17" stroke="#8a5426" stroke-width="4"/><path d="M16 50h68v12H16z" fill="#2f9eff"' + S + '/>' +
+      '<path d="M16 72H4M10 65l-7 7 7 7M84 72h12M90 65l7 7-7 7" ' + N + ' style="stroke:#e6007a;stroke-width:6"/>', // prettier-ignore
+    noBombs:
+      '<circle cx="48" cy="56" r="27" fill="#3d3850"' + S + '/><path d="M36 46q4-9 12-9" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M62 30q6-14 16-10" ' + N + '/><path d="M80 6l3 9 9-2-5 8 6 7-9 0-4 8-4-8-9 0 6-7-4-8 9 2z" fill="#ff8c2b"/>' +
+      '<circle cx="50" cy="50" r="43" fill="none" stroke="#e8313f" stroke-width="9"/><path d="M20 20l60 60" stroke="#e8313f" stroke-width="9"/>', // prettier-ignore
     // Coffee Royale: from the edges, a dry part that moves, spills
     coffeeEdges:
       '<path d="M6 6h88v88H6z" fill="#7a4a20"' +

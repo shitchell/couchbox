@@ -71,6 +71,7 @@
 .look-scene .title,
 .look-scene .line,
 .look-scene .note,
+.look-scene .legend,
 .look-scene .sp-point,
 .look-scene .sp-note {
   color: var(--text);
@@ -152,6 +153,32 @@
 }
 .look-pattern-floes.look-clock-round #timer.low {
   color: var(--danger);
+}
+/* A wooden sign, and an apple with its leaf */
+.look-pattern-meadow.look-round-chip #kicker {
+  color: var(--paper);
+  background: #8a5426; /* wood, as the baskets */
+  border: 0.14em solid #c98a45; /* lighter wood */
+  border-radius: 0.35em;
+}
+.look-pattern-meadow.look-clock-round #timer {
+  position: relative;
+  color: var(--paper);
+  background: #e0313f; /* an apple */
+  border-color: #a31c2b; /* its edge */
+}
+.look-pattern-meadow.look-clock-round #timer:after {
+  content: '';
+  position: absolute;
+  top: -0.28em;
+  left: 50%;
+  width: 0.6em;
+  height: 0.34em;
+  background: #4c9a2a; /* a leaf */
+  border-radius: 0 100% 0 100%;
+}
+.look-pattern-meadow.look-clock-round #timer.low {
+  background: #7a0f1c; /* a darker one: hurry */
 }
 
 /* The picture fills the screen, down to the address. Round, bets and clock lie on its corners. */

@@ -1,5 +1,6 @@
 // Any game on a field (games/arena.js): what's under it, people as balls with their faces, things as pictures or simple shapes, flying
 // bits, numbers and sounds. So a new game needs nothing here. Everything that's drawn often is kept as a copy (stamp), for old TVs.
+// Besides these, 'page': the picture of the game's look goes on behind the field (pageUnder in tv-look.js).
 var BACKS = {
   // name: [color, a second one, how that's spread out]
   grass: ['#2c6b3c', '#347a46', 'tufts'],
@@ -104,7 +105,8 @@ function backOf(F, name) {
     cv = F.backs[name] = el('canvas');
     cv.width = 960;
     cv.height = 540;
-    paintBack(cv.getContext('2d'), name);
+    if (name === 'page') pageUnder(cv.getContext('2d'));
+    else paintBack(cv.getContext('2d'), name);
   }
   return cv;
 }
