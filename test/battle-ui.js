@@ -110,7 +110,7 @@ browserTest(
     await arrived();
     assert.deepEqual([await on(), await line()], ['Move', EMPTY]);
     await p.tap('.pens >> text=Fire');
-    assert.deepEqual([await on(), await line(), await p.isVisible('.paperline.warn')], ['Fire', 'Flick to fire!', false]); // prettier-ignore
+    assert.deepEqual([await on(), await line(), await p.isVisible('.paperline.warn')], ['Fire', 'No moves left. Flick to fire!', false]); // prettier-ignore
     await flick(...sheetAt, 100, 40);
     assert.equal(await did(), n + 1);
     assert((await acts()).at(-1).fire);
@@ -153,6 +153,15 @@ browserTest(
         }
       await p.setViewportSize(was);
     }
+    // A hint about flicking doesn't hide the reason for long
+    await show({ k: 4, half: true, left: 4, shot: true });
+    await flick(...sheetAt, 4, 14);
+    assert.notEqual(await line(), 'First turn: move or fire. Next turn, both!');
+    await p.waitForFunction(() => /^First turn: move or fire/.test(document.querySelector('.paperline').textContent), null, { timeout: 5000 }); // prettier-ignore
+    // Nobody can move any more
+    await show({ k: 5, left: 3, ink: [...INK, ['b', 0, 0], ['b', 0, 2], ['b', 0, 3]] });
+    await p.tap('.pens >> text=Fire');
+    assert.deepEqual([await grey(), await line()], ['Move', 'All boxed in. Flick to fire!']);
     // Tapped just before the answer to the first dash came: nobody has fired yet, so it doesn't say so
     await show({ k: 3, half: true });
     await p.tap('.pens >> text=Fire');
