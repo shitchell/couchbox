@@ -305,7 +305,7 @@ to have screens start over. `node test/battle-bench.js` shows how often people h
 count by themselves. The coffee isn't ink: all stains are drawn as one puddle, on a canvas of its own, so there's one border and nothing left of older ones.
 
 For options before a game (speed, edges, theme), use `games/setup.js`, for the screens around them too: see [Options](#options). `snake.js` is the shortest example, and
-`mindreader.js` has a list where any number can be on. Power-ups and sabotage are lists in `games/shop.js`.
+`mindreader.js` has a list where any number can be on. Power-ups and sabotage: a game's own list, `exports.sells`, with what most need from `games/shop.js` (`flip` turns the controls around, `mono` leaves one color, `fx` keeps who has what).
 Anything moving on the TV that needs a drawing of its own gets a `public/tv-*.js`, which adds itself to `PAINTERS` (described at the top of `tv-arena.js`).
 
 ### Who was quickest

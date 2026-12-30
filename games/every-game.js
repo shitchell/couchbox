@@ -27,6 +27,7 @@ exports.DEFAULTS = {
   nobodyWon: () => null, // (c) with no score above 0: the title for the results
   abort: nothing, // (c) it ends in the middle: give back what's on the table
   endNote: () => null, // (c) what "End game" does to the points, if it isn't the usual
+  sells: [], // what can be bought in it, for oneself or against others: see shop.js
 
   // ---- questions
   showing: () => [], // (c, p) which ones they see now, so that they aren't asked again

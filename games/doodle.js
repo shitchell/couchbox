@@ -1,6 +1,6 @@
 const B = require('./bluff'),
   { enter, breathe, late, betRound, shuffle, allDone, chips, drawing, pastGrace, scoreboard } = require('./lib');
-const { has } = require('./shop'),
+const { has, mono } = require('./shop'),
   { pick } = require('./items'),
   say = require('./say');
 const PROMPTS = require('./doodle-prompts');
@@ -121,3 +121,6 @@ exports.phone = (c, p) => {
 exports.join = (c, p) => {
   if (!c.g.queue) c.g.secret[p.id] = pick(c, PROMPTS);
 };
+
+// ---- the shop
+exports.sells = [mono((c, t) => c.g.phase === 'draw' && !c.g.art[t.id])];

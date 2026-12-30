@@ -1,6 +1,6 @@
 // Real-time like Bumper Brawl: frame() streams positions + which cells are lit; phones send stick vectors to input().
 const { enter, breathe, betRound, late, allDone, shuffle, who, award, stick } = require('./lib');
-const { until, has } = require('./shop'),
+const { flip, fx, has, until } = require('./shop'),
   say = require('./say');
 // All-or-nothing, with the center on a short leash behind the thumb: corridors need quick turns. (Much shorter than this
 // and sweeping the thumb around a circle reads as the direction it's moving, not where it's pointing.)
@@ -291,3 +291,18 @@ exports.phone = (c, p) => {
     ? { title: say('You’re out! +{points}', { points: g.gain[p.id] }), note: say('Feel free to shout directions.') }
     : { stick: { color: p.color, ...STICK } };
 };
+
+// ---- the shop
+exports.sells = [
+  {
+    id: 'boots',
+    icon: '👟',
+    label: say('Speed boots'),
+    did: names => say('{name} bought speed boots!', names),
+    ok: (c, t) => ['ready', 'run'].includes(c.g.phase) && c.g.b[t.id] && !c.g.b[t.id].out,
+    use: (c, t) => {
+      fx(c.g, 'boots')[t.id] = 1;
+    },
+  },
+  { ...flip, ok: (c, t) => c.g.phase === 'run' && c.g.b[t.id] && !c.g.b[t.id].out },
+];
