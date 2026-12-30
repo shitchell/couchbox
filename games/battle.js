@@ -490,7 +490,7 @@ const SPARE = 1, // dashes they should have left
 function hard(g, steps) {
   const { ink } = sheetOf(g),
     { stains } = g.coffee,
-    then = [...stains.filter(s => !steps.some(([before]) => before === s)), ...steps.map(([, after]) => after)],
+    then = coffee.after(stains, steps),
     // The fewest dashes in a straight line to where it's dry, or one more than they have
     way = m => {
       if (m.s) return g.coffee.times < SPARED ? DASHES + 1 : 0;

@@ -32,7 +32,11 @@ const pick = list => list[Math.floor(Math.random() * list.length)];
 function next(flavor, stains, n, much, free, hard = () => 0) {
   const more = much * (1 + FASTER * n),
     size = Math.sqrt(much); // of what's round, so that it's as much coffee
-  if (flavor === 'spills') return easiest(() => spills(stains, n, size, free), hard);
+  if (flavor === 'spills')
+    return easiest(
+      () => spills(stains, n, size, free),
+      steps => hard(steps) + islands(stains, steps, free)
+    );
   const box = stains.find(s => s[0] === 'b') || null,
     steps = [smaller(box, flavor === 'wander', more, free)];
   if (flavor === 'edges' && box && Math.random() < SPLASH) {
@@ -44,10 +48,43 @@ function next(flavor, stains, n, much, free, hard = () => 0) {
   }
   return steps;
 }
+// How much of what's dry after that is cut off from the largest dry part, 0 to 1: people on two islands can't fight each other.
+function islands(stains, steps, free) {
+  const then = after(stains, steps),
+    step = 4 * CELL,
+    wide = Math.floor(W / step),
+    high = Math.floor(H / step),
+    dry = Array.from({ length: wide * high }, (_, i) => {
+      const x = ((i % wide) + 0.5) * step,
+        y = (Math.floor(i / wide) + 0.5) * step;
+      return free(cellAt(x, y)) && !wet(then, x, y);
+    });
+  let all = 0,
+    most = 0;
+  for (let i = 0; i < dry.length; i++) {
+    if (!dry[i]) continue;
+    const todo = [i];
+    dry[i] = false;
+    for (const j of todo)
+      for (const k of [j % wide ? j - 1 : -1, (j + 1) % wide ? j + 1 : -1, j - wide, j + wide])
+        if (dry[k]) {
+          dry[k] = false;
+          todo.push(k);
+        }
+    all += todo.length;
+    most = Math.max(most, todo.length);
+  }
+  return all ? 1 - most / all : 0;
+}
+// The stains there are after these steps
+const after = (stains, steps) => [
+  ...stains.filter(s => !steps.some(([before]) => before && String(before) === String(s))),
+  ...steps.map(([, now]) => now),
+];
 // Of a few plans the first that everybody can live with, or else the one that comes closest.
 function easiest(plan, hard) {
   let best = null;
-  for (let i = 0; i < 12 && (!best || best.hard > 0); i++) {
+  for (let i = 0; i < 12 && (!best || best.hard > 0.1); i++) {
     const steps = plan(),
       it = { steps, hard: hard(steps) };
     if (!best || it.hard < best.hard) best = it;
@@ -119,4 +156,4 @@ function spot(stains, free, [x0, y0, x1, y1] = [20, 20, W - 20, H - 20]) {
   }
   return null;
 }
-module.exports = { AMOUNTS, next, wet, everywhere, inStain, rim };
+module.exports = { AMOUNTS, next, wet, everywhere, after, inStain, rim };
