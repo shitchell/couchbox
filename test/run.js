@@ -97,6 +97,7 @@ const jobs = [
           'modal-scroll',
           'bar-fits',
           'bar-menu',
+          'lock',
           'tv-top',
           'history-ui',
           'host-bots-ui',

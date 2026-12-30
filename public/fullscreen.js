@@ -57,7 +57,7 @@ var full = (function () {
   function changed() {
     busy = false;
     if (api.on()) wish('yes');
-    else if (!reloading && !document.hidden) wish('no');
+    else if (!reloading && !document.hidden && !(window.lock && lock.on())) wish('no'); // a child who left it by accident gets it back
     api.told();
   }
   function tapped() {

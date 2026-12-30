@@ -316,6 +316,7 @@ function draw(v) {
     put($('me'), face(v.me), el('b', '', v.me.name));
     $('me').setAttribute('aria-label', T('{name}: your menu', { name: v.me.name }));
   }
+  lock.show();
   $('bar').style.background = v.me ? v.me.color : '';
   $('bar').style.display = v.me ? '' : 'none'; // not on the join page
   drawPoints(v);
@@ -419,7 +420,7 @@ function draw(v) {
     put(
       m,
       btn(
-        o.quiet ? 'ghost' : '',
+        (o.quiet ? 'ghost' : '') + (o.send && o.send.t === 'act' ? '' : ' other'), // not the game's: gone with the child lock
         o.label,
         function () {
           follow(o);
@@ -478,12 +479,14 @@ function rejoin(send) {
       code: room,
       region: region(),
       me: me,
+      little: lock.kept(),
       seen: keep.seen(),
       since: keep.since(room),
     });
   else if (oldToken) send({ t: 'join', auto: true, region: region(), token: oldToken });
 }
 function leaveRoom() {
+  store('lock', null);
   keep.room(null);
   store('token', null);
   location.href = '/'; // drops the socket and any code in the address
@@ -494,6 +497,7 @@ function relabel() {
   $('toast').style.display = 'none'; // it's in the old language, and nearly over
   $('over').textContent = T('Reconnecting\u2026');
   $('horn').setAttribute('aria-label', T('Honk'));
+  $('padlock').setAttribute('aria-label', T('Hold the lock for 3 seconds, then let go'));
 }
 setLang(startLang());
 relabel();
@@ -518,6 +522,7 @@ var net = connect(rejoin, function (msg) {
     joining = false;
     keep.room(null);
     store('token', null);
+    store('lock', null);
     shown = '';
     if (msg.m) toast(msg.m, 'bad');
     draw({ join: true, near: nearRooms });
@@ -529,6 +534,7 @@ var net = connect(rejoin, function (msg) {
     draw(msg.v);
   }
 });
+net.send = lock.guard(net.send);
 var nearRooms = [];
 
 function showTime() {

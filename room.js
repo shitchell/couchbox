@@ -141,8 +141,9 @@ module.exports = function createRoom(options) {
   const inGame = p => !!S.g && S.g.ids.includes(p.id) && !p.sit;
   // Makes a game's choices (location, table): the host, or somebody playing if the host is sitting out.
   const lead = () => {
-    const h = host();
-    return humanFirst([h, ...S.players].filter(p => p && inGame(p) && (p === h || online(p)))) || h;
+    const h = host(),
+      can = [h, ...S.players].filter(p => p && inGame(p) && (p === h || online(p)));
+    return can.find(p => !p.bot && !p.little) || humanFirst(can) || h; // rather not a small child (p.little)
   };
 
   // What every game function receives.
@@ -564,6 +565,7 @@ module.exports = function createRoom(options) {
     if (!bot) {
       // Chosen on the join form just now, so it's newer than the phone's copy.
       forEveryone.prefer(p, { id: 'lang', value: m.lang });
+      if (typeof m.little === 'boolean') p.little = m.little; // the phone has the child lock on
       if (parts.people.isCountry(m.region)) p.region = m.region; // of the browser's language
     }
     ws.pid = p.id;
@@ -609,6 +611,10 @@ module.exports = function createRoom(options) {
     prefer(p, m) {
       const v = parts.settings.check(parts.settings.MINE, m.id, m.value);
       if (v !== undefined) p.prefs[m.id] = v;
+    },
+    // The child lock went on or off on this phone (public/play-lock.js), so nobody waits for this player: see waitFor() in lib.js.
+    little(p, m) {
+      if (!p.bot) p.little = m.on === true;
     },
     fav(p, m) {
       if (!isGame(m.game)) return;

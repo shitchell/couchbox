@@ -248,6 +248,70 @@ html.tvtop.typing #bar {
     border-bottom: 0;
   }
 }
+/* The child lock (play-lock.js) sits where the points were */
+#padlock {
+  display: none;
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  width: 56px; /* as the horn */
+  height: var(--phone-touch);
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  background: var(--lighter);
+  touch-action: none;
+}
+#padlock .icon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin: -13px; /* half of it, so it's in the middle */
+}
+/* Fills up while it's held */
+#padlock i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  background: var(--go);
+  transform: scaleY(0);
+  transform-origin: bottom;
+}
+#padlock.filling i {
+  transform: none;
+  transition: transform 3s linear;
+}
+#padlock.open {
+  background: var(--go);
+}
+html.locked #padlock {
+  display: block;
+}
+html.locked #score,
+html.locked #shop,
+html.locked #ctl,
+html.locked .kick,
+html.locked .fav,
+html.locked .other {
+  display: none;
+}
+html.locked,
+html.locked body {
+  overscroll-behavior: none; /* no pull to refresh */
+}
+html.locked body {
+  touch-action: pan-y; /* no zooming */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+html.locked #me {
+  pointer-events: none;
+}
 /* On the bet sheet */
 .stake {
   margin-bottom: var(--phone-space-5);
