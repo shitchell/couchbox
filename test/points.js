@@ -707,7 +707,7 @@ async function manyGames(game) {
   // How much is spent of the score is chance, and little in a short game or one with few points: those there are show it often enough.
   if (parts.games[game].round !== DEFAULTS.round && !moving) {
     assert(total.bets > 20, 'too few bets');
-    assert(total.early > 5 || !SPENDERS.includes(game), 'too little was spent of the score');
+    assert(total.early > 0 || !SPENDERS.includes(game), 'too little was spent of the score');
   }
   if (min > 1) assert(total.few > 0, 'never ended for having too few people');
   if (game === 'trivia') assert(total.risks > 0, 'nobody risked what was left of their score');

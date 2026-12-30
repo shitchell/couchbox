@@ -13,8 +13,8 @@ const { ROOT } = require('./helpers'),
 const job = (name, args, env = {}, browser = false) => ({ name, args, env, browser });
 // Tests mostly wait for the games' clocks, so many fit on a machine. Browsers are what's heavy: more of them, and they miss deadlines.
 const cores = os.cpus().length,
-  AT_ONCE = Math.max(2, Math.min(20, Math.round(cores * 1.7))),
-  BROWSERS = Math.max(1, Math.min(7, Math.floor(cores * 0.6)));
+  AT_ONCE = +process.env.AT_ONCE || Math.max(2, Math.min(20, Math.round(cores * 1.7))), // or fewer, on a computer that's busy with more
+  BROWSERS = +process.env.BROWSERS || Math.max(1, Math.min(7, Math.floor(cores * 0.6)));
 const jobs = [
   ...[
     'content',
