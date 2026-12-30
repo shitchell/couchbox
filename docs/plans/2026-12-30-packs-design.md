@@ -1,6 +1,6 @@
 # Packs: design
 
-The owner decided what's quoted. The rest is Claude's, with Claude's reasons, and open to change. The riskiest parts were tried in a throwaway copy: see [What was tried](#what-was-tried). **Built so far: steps 1 and 2**, see [What's built](#whats-built).
+The owner decided what's quoted. The rest is Claude's, with Claude's reasons, and open to change. The riskiest parts were tried in a throwaway copy: see [What was tried](#what-was-tried). **Built so far: steps 1 to 3**, see [What's built](#whats-built).
 
 **What he asked for (2026-12-30).**
 
@@ -21,7 +21,7 @@ The owner decided what's quoted. The rest is Claude's, with Claude's reasons, an
 
 ## What's built
 
-Steps 1 and 2, 2026-12-30. How it works now is in [the notes](../NOTES.md#packs). The owner, the same day:
+Steps 1 to 3, 2026-12-30. How it works now is in [the notes](../NOTES.md#packs). The owner, the same day:
 
 > "couchbox.shizzles.net should have all extensions/plugins/packs added; i'd just make sure the default enabled list is generally PG and generally kosher for standard peoples. i probably wouldn't have kids games enabled, either; i doubt the average user will be playing with their toddler. a host should always be able to flip those on"
 
@@ -37,7 +37,11 @@ What's different from the text below, or wasn't in it. All of it is Claude's:
 | What's switched on while the menu is up goes first on phones | At the end of a long list nobody would see that it worked |
 | `PACKS` is there already | One line, and the tests need it. The word for private packs isn't |
 | Drafts have no switch | Who puts one there wants it now |
-| No `rating` in `pack.json` yet | Nothing would read it. It comes with question packs |
+| No `rating` in `pack.json` yet | Every question has its own, and that's what counts. A pack of nothing but R would need it, to be grey on the phone |
+| Question packs are switches too, and *Lots of them* is a second one below | Off, On and Lots as one choice would make `packs.usa` a word instead of yes or no in conditions |
+| "At least every fifth" is `share` in `pack.json`, and 0 for the three we made | They were in the game before, about as often as people liked. At a fifth each, more than half of all questions would be about them |
+| Three question packs, made from what was there: Philippines (207), USA (127), Christmas (137) | Everything that's only for people from there, and what's about Christmas in every game, wherever it's from. Office, Kids and the others need new questions, and the owner looks at those first |
+| Christmas is on from September to January | In the Philippines it begins in September. Not in the core: a stocking in May is odd |
 
 ## 1. What a pack is
 

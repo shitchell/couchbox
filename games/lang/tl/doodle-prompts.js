@@ -1,7 +1,5 @@
 // Taglish. English | Taglish.
-const lines = `santa stuck in a chimney|si santa, na-stuck sa chimney
-reindeer on strike|mga reindeer na nag-strike
-a snowman at the beach|snowman na nagbi-beach
+const lines = `a snowman at the beach|snowman na nagbi-beach
 grandma winning a wrestling match|si lola, panalo sa wrestling
 a cat plotting revenge|pusang nagpaplanong gumanti
 a very sad sandwich|sandwich na sobrang lungkot
@@ -11,7 +9,6 @@ an octopus playing drums|octopus na nagda-drums
 a ghost afraid of the dark|multong takot sa dilim
 bigfoot getting a haircut|si bigfoot, nagpapagupit
 a llama wedding|kasal ng dalawang llama
-an elf's day off|day off ng elf ni santa
 a potato in love|patatas na in love
 a penguin in a hot tub|penguin na nakababad sa hot tub
 a vampire eating spaghetti|vampire na kumakain ng spaghetti
@@ -43,7 +40,6 @@ a banana slipping on a person|saging na nadulas sa tao
 dad fixing the sink|si daddy, nag-aayos ng lababo
 a sneaky meatloaf|meatloaf na patago-tago
 a hippo ballet|mga hippo na nagba-ballet
-a gingerbread man escaping|gingerbread man na tumatakas
 a flamingo with a broken leg|flamingo na may bali sa paa
 an elephant hiding|elepanteng nagtatago
 a goat doing taxes|kambing na nagko-compute ng tax
@@ -184,7 +180,6 @@ shakespeare texting romeo|si shakespeare, ka-text si romeo
 a caveman discovering the microwave|caveman na ngayon lang nakakita ng microwave
 king tut in a bouncy castle|si king tut sa bouncy castle
 vikings on a pedal boat|mga viking na nakasakay sa pedal boat
-ben franklin flying a sandwich|si ben franklin, nagpapalipad ng sandwich
 julius caesar in a food fight|si julius caesar, nakikipagbatuhan ng pagkain
 beethoven with a kazoo|si beethoven, tumutugtog ng kazoo
 a roman soldier on an escalator|sundalong romano sa escalator
@@ -195,7 +190,6 @@ a pharaoh riding a camel backward|pharaoh na baligtad ang sakay sa camel
 queen victoria on a trampoline|si queen victoria, tumatalon sa trampoline
 marie antoinette dropping her cake|si marie antoinette, nalaglag ang cake
 the statue of liberty with itchy feet|statue of liberty na makati ang paa
-mount rushmore with hiccups|mount rushmore na sinisinok
 the sphinx chasing a ball of yarn|sphinx na humahabol sa bola ng yarn
 the eiffel tower wearing leg warmers|eiffel tower na naka-leg warmers
 the leaning tower of pisa with a cane|leaning tower of pisa na nakatungkod
@@ -207,7 +201,6 @@ goldilocks testing toilets|si goldilocks, nagte-test ng mga inidoro
 three little pigs in a hot air balloon|three little pigs sa hot air balloon
 pinocchio at airport security|si pinocchio, na-hold sa airport security
 little red riding hood on a motorcycle|si little red riding hood, naka-motor
-the gingerbread house in the rain|gingerbread house na inulan
 sleeping beauty hitting snooze|si sleeping beauty, snooze nang snooze sa alarm
 a troll under a bunk bed|troll sa ilalim ng double deck
 the frog prince eating a fly at dinner|frog prince na kumakain ng langaw sa dinner
@@ -269,19 +262,13 @@ a samurai slicing a wedding cake|samurai na naghihiwa ng wedding cake
 a yeti selling ice cream|yeti na nagtitinda ng ice cream
 a trojan horse full of puppies|trojan horse na puno ng mga tuta
 a marching band stuck in an elevator|marching band na na-stuck sa elevator
-santa's sleigh pulled by chickens|sleigh ni santa na hila ng mga manok
-santa at the beach in a red swimsuit|si santa sa beach, naka-red na swimsuit
 mrs. claus driving a monster truck|si mrs. claus, nagmamaneho ng monster truck
-an elf stuck in the wrapping paper|elf na nabalot sa gift wrapper
 a snowman's nose eaten by a rabbit|kuneho na kinakain ang ilong ng snowman
 an angel too heavy for the tree|anghel na sobrang bigat para sa christmas tree
-a nutcracker with a broken tooth|nutcracker na bungi
-a reindeer in a middle airplane seat|reindeer na naipit sa middle seat ng eroplano
 the easter bunny laying an egg|easter bunny na nangingitlog
 an easter egg hiding from children|easter egg na nagtatago sa mga bata
 a chocolate bunny on a hot day|chocolate na kuneho, tunaw sa init
 a turkey hiding inside a pumpkin|turkey na nagtatago sa loob ng kalabasa
-a pilgrim with a shopping cart|pilgrim na may tulak na shopping cart
 a turkey carving a tofu loaf|turkey na naghihiwa ng tofu
 a jack-o'-lantern with braces|jack-o'-lantern na naka-braces
 a black cat scared of a black cat|itim na pusa, takot sa itim na pusa
@@ -290,7 +277,6 @@ cupid with a plunger bow|si kupido, pambomba ng inidoro ang pana
 a leprechaun at an atm|leprechaun na nagwi-withdraw sa atm
 a leprechaun riding a corgi|leprechaun na nakasakay sa corgi
 baby new year with a beard|baby new year na may balbas
-a dreidel that got too dizzy|dreidel na hilong-hilo na
 a firefighter afraid of candles|bumberong takot sa kandila
 a dentist with one giant tooth|dentist na may isang higanteng ngipin
 a chef chased by a lobster|chef na hinahabol ng lobster
@@ -388,17 +374,11 @@ a superhero who forgot his pants|superhero na nakalimutang mag-pantalon
 an ogre at a tea party|ogre na nakiki-tea party
 a witch whose broom broke down|witch na nasiraan ng walis
 a skeleton with a lost bone|skeleton na nawawala ang isang buto
-santa using a moving van|si santa, naka-truck ng lipat-bahay
 a snowman working as a chef|snowman na chef
-an elf assembling a giant robot|elf na bumubuo ng higanteng robot
 a turkey disguised as a mailman|turkey na nagpapanggap na kartero
 a pumpkin driving a race car|kalabasang nagmamaneho ng race car
 a leprechaun guarding one coin|leprechaun na nagbabantay ng iisang barya
-a reindeer learning to parallel park|reindeer na nag-aaral mag-parallel park
-a snowplow buried in snow|snowplow na nabaon sa snow
-a parking ticket on santa's sleigh|sleigh ni santa, may parking ticket
 a beach lifeguard on a snow day|lifeguard sa beach habang nag-i-snow
-a leaf pile swallowing a jogger|jogger na nilamon ng tambak ng dahon
 a sunburned lobster at the pool|lobster na na-sunburn sa pool
 a kite flying a kid|saranggolang nagpapalipad ng bata
 a crossing guard stopping a stampede|traffic enforcer na pumipigil ng stampede
@@ -407,16 +387,6 @@ a knight stuck in a revolving door|knight na na-stuck sa revolving door
 a surfer riding a wave of laundry|surfer sa alon ng labada
 an invisible man getting a haircut|invisible man na nagpapagupit
 a construction worker afraid of mud|construction worker na takot sa putik
-a jeepney with way too many passengers|jeep na punong-puno, pati bubong may sakay
-a tabo with superpowers|tabo na may superpowers
-nanay's tsinelas chasing a kid by itself|tsinelas ni nanay, kusang humahabol sa bata
-a carabao squeezed into the mrt|kalabaw na nakikipagsiksikan sa mrt
-lola asleep in a balikbayan box|si lola, nakatulog sa loob ng balikbayan box
-a lechon running away from the fiesta|lechon na tumatakas sa fiesta
-jose rizal singing videoke|si jose rizal, bumibirit sa videoke
-a manananggal looking for her legs|manananggal na hinahanap ang mga paa niya
-walis tingting marrying walis tambo|kasal nina walis tingting at walis tambo
-a parol bigger than the house|parol na mas malaki pa sa bahay
 a rooster singing karaoke|tandang na feel na feel ang pagkanta sa videoke
 a mango who thinks he's king|manggang feeling hari
 a water buffalo at a mud spa|kalabaw na nagpapa-spa sa putik

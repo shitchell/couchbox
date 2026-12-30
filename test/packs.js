@@ -1,5 +1,5 @@
 // Packs: which games are on the menu, the host's switches, what the server's file says, and packs that come and go while it runs.
-const { assert, english, run, startServer, until } = require('./helpers'),
+const { assert, english, ROOT, run, startServer, until } = require('./helpers'),
   { open } = require('./pretend-room'),
   connect = require('../bots/client'),
   parts = require('../games'),
@@ -179,6 +179,65 @@ function party(more) {
   options._.use({});
 }
 
+// ---- questions: never one of a pack that's off, plenty without them, and "lots" is about every second one
+const { POOLS } = require('../games/pools'),
+  labels = require('../games/labels'),
+  { pick, topics } = parts.items;
+{
+  const x = party(),
+    names = ['philippines', 'usa', 'christmas'];
+  assert.match(english(x.form('usa').sub), /^If you grew up there · \d+ questions$/);
+  assert.equal(x.form('usa_lots').under, true);
+  x.set('packs.usa_lots', true);
+  assert.equal(x.form('usa_lots').on, true);
+  x.set('packs.usa', false);
+  assert(!x.form('usa_lots'), 'there’s nothing to have lots of');
+  assert(x.has('trivia') && !/USA/.test(x.more()), 'it has no games');
+
+  const pinoy = { id: 'a', prefs: { lang: 'en', from: ['PH'] } },
+    seen = {}, // of everybody
+    ask = (name, on, times = 300) => {
+      const { file, key } = POOLS[name],
+        all = require('../games/' + file),
+        n = {};
+      for (let i = 0; i < times; i++) {
+        const c = { S: {}, g: {}, here: [pinoy], host: pinoy, settings: { places: 'mix' }, packs: on, memory: { of: () => seen } },
+          pack = labels.packOf(key(pick(c, all, key)));
+        n[pack] = (n[pack] || 0) + 1 / times;
+      }
+      return n;
+    }; // prettier-ignore
+  const all = Object.fromEntries(names.map(id => [id, true])),
+    none = Object.fromEntries(names.map(id => [id, false]));
+  for (const name of Object.keys(POOLS)) {
+    assert.deepEqual(Object.keys(ask(name, none, 60)), ['undefined'], name);
+    const lots = ask(name, { ...all, philippines_lots: true }).philippines;
+    assert(lots > 0.36 && lots < 0.64, name + ': lots is ' + lots);
+    const { file, key } = POOLS[name],
+      ours = require('../games/' + file).filter(q => !labels.packOf(key(q)));
+    assert(ours.length > 350, name + ' has only ' + ours.length + ' without packs');
+  }
+  // As often as before they were a pack: by chance.
+  const { philippines, usa } = ask('trivia', all, 600);
+  assert(philippines > 0.09 && philippines < 0.24 && !usa, 'on is ' + philippines);
+  const { key } = POOLS.trivia,
+    c = { S: {}, g: {}, here: [pinoy], host: pinoy, settings: {}, packs: { ...all, christmas: false } };
+  for (let i = 0; i < 200; i++) assert(!topics(c, require('../games/trivia-questions'), key).includes('Christmas'));
+  // By the month
+  const { decide } = options,
+    real = Date;
+  for (const [month, on] of [[1, true], [2, false], [8, false], [9, true], [12, true]]) {
+    global.Date = class extends real {
+      constructor() {
+        super(2027, month - 1, 5);
+      }
+    };
+    Date.now = real.now;
+    assert.equal(decide({ S: {} }).packs.christmas, on, 'month ' + month);
+  } // prettier-ignore
+  global.Date = real;
+}
+
 // ---- hearts for a game that isn't here stay with the person
 {
   const { r } = party(),
@@ -241,6 +300,37 @@ run(async cleanup => {
   write('torn/pack.json', '{ "name": ');
   write('off/pack.json', { name: 'Off', kit: 1, on: false });
   write('off/games/owl.js', GAME('Owl'));
+  // Questions, and a small pack is noticed until everybody has seen all of it
+  write('office/pack.json', { name: 'Office', kit: 1 });
+  write(
+    'office/questions/comeback.txt',
+    '# For work\nWhat the printer thinks of you [PG]\n  tl: Ang tingin sa iyo ng printer\nThe worst thing to say in a meeting\nA rejected flavor of candy cane\nA terrible slogan for a dentist\n  xx: a | b\n'
+  );
+  write(
+    'office/questions/mindreader.txt',
+    'At Work|{P} at nine|Awake|Asleep|On the bus|In a meeting\nAt Work|{P} at ten|Awake\n'
+  );
+  write('office/questions/nope.txt', 'x');
+  const script = `const p = require('./games'), l = require('./games/labels'), q = require('./games/comeback-prompts'), id = require('./seen').itemId;
+    const ann = { id: 'a', prefs: { lang: 'tl', from: [] } }, seen = {}, n = () => { let n = 0; for (let i = 0; i < 600; i++)
+      n += l.packOf(p.items.pick({ S: {}, g: {}, here: [ann], host: ann, settings: {}, packs: { office: true }, memory: { of: () => seen } }, q)) === 'office'; return n / 600; };
+    const out = { fresh: n() };
+    for (const x of q) if (l.packOf(x) === 'office') seen[id(x)] = 1;
+    const cat = p.options.known.mindreader.cats.values['At Work'];
+    console.log('RESULT' + JSON.stringify({ ...out, seen: n(), tl: p.say.render('tl', p.say.from('comeback', 'What the printer thinks of you')), rating: l.of('What the printer thinks of you').rating, when: cat.when }));`,
+    { stdout } = require('child_process').spawnSync('node', ['-e', script], { cwd: ROOT, env: { ...process.env, PACKS: dir }, encoding: 'utf8' }), // prettier-ignore
+    got = JSON.parse(/RESULT(.*)/.exec(stdout)[1]);
+  assert(got.fresh > 0.13 && got.fresh < 0.28, 'two new ones among 480 come up ' + got.fresh);
+  assert(got.seen < 0.02, 'over and over: ' + got.seen);
+  assert.deepEqual([got.tl, got.rating, got.when], ['Ang tingin sa iyo ng printer', 'PG', 'packs.office']);
+  for (const what of [
+    /line 7 is left out: it has 2 parts, and should have 1/,
+    /mindreader.txt, line 2 is left out: it has 3 parts, and should have 6/,
+    /nope.txt is for no pool/,
+    /as we have it: A terrible slogan/,
+  ])
+    // prettier-ignore
+    assert.match(stdout, what);
   const server = await startServer({ PACKS: dir });
   cleanup.push(server.stop);
   const code = await server.openRoom(),
@@ -281,6 +371,11 @@ run(async cleanup => {
   write('off/pack.json', '{');
   await until(() => /off.pack.json can’t be used/.test(server.log()), 'the log');
   assert(names().includes('Owl'), 'the one from before stays');
+
+  // New questions, and they count at once
+  assert(form('office').sub.startsWith('3 questions'));
+  write('office/questions/doodle.txt', 'a stapler on vacation\n');
+  await until(() => form('office').sub.startsWith('4 questions'), 'the new question');
 
   // Gone in the middle of its game, and back: the room is as it was
   ann.send({ t: 'start', game: 'owl' });

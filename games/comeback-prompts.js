@@ -1,13 +1,8 @@
-const labels = require('./labels');
+const { lines } = require('./pools');
 // prompt [label]. {P} becomes the name of a player who is NOT answering.
-module.exports = labels.lines(`The worst thing to find in your Christmas stocking
-What Santa mutters when he gets stuck in the chimney
-A terrible name for a tenth reindeer
-What the elves complain about at their union meeting
-The real reason Rudolph's nose is red
-A rejected flavor of candy cane
-The worst Christmas gift to wrap
-What the snowman does when nobody is looking
+module.exports = lines(
+  'comeback',
+  `What the snowman does when nobody is looking
 A bad thing to say after opening a gift from your grandma
 The secret ingredient in the family recipe
 {P}'s autobiography would be called this
@@ -70,7 +65,6 @@ The first thing {P} says after a long silence at dinner
 The note left on the fridge by whoever ate the last pie
 Dear diary, today the cat finally
 What the turkey would say if it had one last request [PG]
-What {P} shouts as the sled tips over [US]
 New house rule posted on the bathroom door
 The excuse you give for skipping the holiday photo
 What the cat would write in a review of your house
@@ -90,7 +84,6 @@ Grandma's recipe card, with a note in the margin
 A dinosaur's excuse for missing the school play
 A job description for a sloth mascot at a family reunion
 The message in a bottle from the family goldfish
-What the mailbox would say about all those catalogs [US]
 The most important rule in a kids' treehouse
 A terrible name for a family vacation
 Finish this: The vet says the cat is
@@ -106,7 +99,6 @@ What {P} would pack for a picnic on the moon
 A lullaby the family cat sings to the mouse it caught [PG]
 The weirdest thing Grandma keeps in her purse
 Grandpa's favorite thing to say after a long nap
-Something a kid puts on the list for the dog's Christmas present
 The thing that goes wrong on every family road trip
 What the wind whispers to the autumn leaves
 Bad news the cat delivers to {P} every morning
@@ -124,7 +116,6 @@ What the goldfish did this morning that nobody talks about
 The extra pie nobody wanted, reviewed by a kid
 Why {P} got a second dog, in one sentence
 Bunk bed assembly instructions, written by a parrot
-A warning label for the gravy boat at Thanksgiving [US]
 What a squirrel says to talk its way into the barbecue
 A cow's suggestion for the summer picnic menu
 The wise words painted on a barn in the countryside
@@ -147,7 +138,6 @@ The most dramatic thing a goldfish has ever said
 Why {P} is still on the couch after the big meal
 A headline from the local duck pond newsletter
 A spooky sound effect for a ghost who forgot his lines
-The secret to the perfect snow day, according to a dog [US]
 What Grandma would say about the Wi-Fi password
 Your childhood nickname, if it were a dinosaur
 A pet name the family gives the dog right after a bath
@@ -159,13 +149,10 @@ The cafeteria menu item nobody has ever ordered twice
 A tiny sign pinned to a snail's shell
 What the lawn gnome whispers to the squirrel
 The idea that started the great cookout disaster
-Something {P} says after eating the whole Easter basket [US]
 The most honest thing the family dog has ever said
 What the first snowflake tells the rest of the snowflakes
-What the lunch lady says when the milk runs out [US]
 A camping rule written by a bear
 A dance move Dad invents at the wedding and refuses to explain
-Write the sign the family hangs on the snow shovel [US]
 Name the family's new couch, the one nobody likes
 Describe the family pet's first day at school
 The fine print on {P}'s birthday party invitation
@@ -298,20 +285,14 @@ The wizard's spell worked, but now {P} can't stop doing this
 An ancient prophecy about {P}
 The spy decoded the top secret message. It said
 {P} has a time machine and uses it only for this
-What the Abominable Snowman wants for Christmas
 What the star on top of the tree can see that you can't
-The nutcracker is sick of nuts. What does he want for dinner?
-The Ghost of Christmas Lunch has come to warn you about this
 What Mrs. Claus does the minute the sleigh takes off
 The jack-o'-lantern saw everything on Halloween night. Such as?
-What the groundhog says when we wake him up [US]
 Why the Easter Bunny hides the eggs instead of mailing them
 What a leprechaun really keeps in that pot
 Cupid missed! Who just fell in love with a mailbox, and why?
 Baby New Year's first tough decision
 The Sugar Plum Fairy's real first name
-A note about {P} found in the elves' secret files
-Santa's sleigh was pulled over. What did he tell the officer?
 What the partridge is really doing in that pear tree
 The snowman's bucket list, item number one
 The witch's broom is in the shop. What is she flying instead?
@@ -339,20 +320,11 @@ The warning printed on a jar of homemade pickles
 Bad advice from a goldfish
 {P}'s review of their own cooking
 A sign at the gate of a very unusual farm
-The fine print at the bottom of Santa's naughty list
-A store announcement on the day before Christmas
-Headline from the North Pole Daily News
-A one-star review left by one of the reindeer
 Terrible instructions for decorating a tree
-The sign posted outside {P}'s gingerbread house
-The slogan for the world's least popular eggnog [US]
-Bad advice for carving the Thanksgiving turkey [US]
 A news flash that would cancel Halloween
 The sign on a house that gives out the worst treats
 An honest greeting card for New Year's Day
 The label on a gift that nobody wants to open
-A snow day announcement read by a very excited principal [US]
-The number one rule at {P}'s driving school for elves
 A review of {P}'s snowman
 Small print on a Valentine from a porcupine
 The sign at a summer camp where nothing goes right
@@ -452,27 +424,10 @@ An evening news story that starts with a single meatball
 Horrible advice for someone adopting their first parrot
 The sign at the finish line of a snail race
 A travel brochure for the inside of a sock drawer promises...
-What the titas whisper as soon as {P} leaves the reunion [PH]
-The videoke machine gives {P} a score of 12 and explains why [PH]
-The sign hanging inside {P}'s jeepney [PH]
-Brownout! The lights come back on, and {P} is caught doing this [PH]
-What's really inside the ice cream tub in the freezer [PH]
-What Nanay's tsinelas is thinking as it flies through the air [PH]
-Nine passengers, one tricycle. What the tricycle says [PH]
-What the barangay captain announces over the loudspeaker at 5 a.m. [PH]
-The strangest thing anyone ever found in a balikbayan box [PH]
-The monito-monita theme is "something soft." The worst possible gift [PH]
-{P} slept through simbang gabi on the ninth day. The excuse [PH]
-A new sign at the sari-sari store, for people who always ask for credit [PH]
-After years of hard work, the tabo finally speaks up [PH]
-What to tell the carolers when "Patawad!" doesn't work anymore [PH]
-The title of the teleserye starring {P} [PH]
-What the lechon would say to everyone lining up at the fiesta [PH]
 Ituloy ang pick-up line: "Walis tambo ka ba? Kasi..." [only tl; PG-13]
 Ituloy ang hugot: "Buti pa ang kanin..." [only tl]
 Late na naman si {P}! Ang palusot niya, dapat may rhyme [only tl]
 Ituloy ang bagong salawikain: "Pag may tiyaga, may nilaga. Pag walang tiyaga..." [only tl]
-Filipinos start celebrating Christmas in September. What Santa says about that
 A terrible thing to add to halo-halo, the Filipino dessert with everything in it
 The carabao, the hardworking Filipino water buffalo, finally gets a day off. Its plan
 The note the neighbors leave after {P}'s karaoke night
@@ -486,4 +441,5 @@ A kapre, a giant from Filipino tales, lives in {P}'s tree. His one complaint
 What Grandma says when you tell her you're already full
 The bus is packed, but the driver says one more can fit. Where?
 Many Filipinos point with their lips. What is {P} pointing at right now?
-A flip-flop lost at the beach sends home a postcard. What it says`);
+A flip-flop lost at the beach sends home a postcard. What it says`
+);

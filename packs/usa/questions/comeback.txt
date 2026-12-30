@@ -1,0 +1,33 @@
+What {P} shouts as the sled tips over [US]
+  tl: Ang isinigaw ni {P} habang tumataob ang sled
+  zh: 雪橇翻倒的那一刻，{P}大喊了什么？
+What the mailbox would say about all those catalogs [US]
+  tl: Ang reklamo ng mailbox sa dami ng catalog na isinisiksik sa kanya
+  zh: 信箱天天被塞满广告，它想说什么？
+A warning label for the gravy boat at Thanksgiving [US]
+  tl: Ang warning label sa lalagyan ng gravy sa Thanksgiving
+  zh: 感恩节的肉汁壶上，该贴什么警告？
+The secret to the perfect snow day, according to a dog [US]
+  tl: Ang sikreto sa perfect na snow day, ayon sa aso
+  zh: 狗说，完美下雪天的秘诀是
+Something {P} says after eating the whole Easter basket [US]
+  tl: Naubos ni {P} ang lahat ng laman ng Easter basket. Ano'ng sabi niya?
+  zh: {P}把整篮复活节糖果都吃光了，然后说了什么？
+What the lunch lady says when the milk runs out [US]
+  tl: Ang sinasabi ng tindera sa canteen kapag wala nang tindang gatas
+  zh: 牛奶发完了，食堂阿姨会说什么？
+Write the sign the family hangs on the snow shovel [US]
+  tl: Ang nakasulat sa karatulang isinabit ng pamilya sa snow shovel
+  zh: 家里的雪铲上挂了块牌子，写的是什么？
+What the groundhog says when we wake him up [US]
+  tl: Ang sasabihin ng groundhog kapag ginising natin siya
+  zh: 土拨鼠被我们叫醒时，说了什么？
+The slogan for the world's least popular eggnog [US]
+  tl: Slogan ng eggnog na walang gustong bumili
+  zh: 全世界最不受欢迎的蛋奶酒，广告语是什么？
+Bad advice for carving the Thanksgiving turkey [US]
+  tl: Payo sa paghiwa ng Thanksgiving turkey na 'wag na 'wag mong susundin
+  zh: 感恩节切火鸡，给个馊主意
+A snow day announcement read by a very excited principal [US]
+  tl: Walang pasok! Ano'ng announcement ng principal na mas excited pa sa mga bata?
+  zh: 下雪停课了，校长比学生还激动，他是怎么宣布的？

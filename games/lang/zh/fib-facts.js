@@ -7,14 +7,9 @@ Some of the ashes of Fredric Baur were buried in the container he designed: a __
 Wombats are famous for producing poop in the shape of ____.|袋熊有个绝活：拉出来的便便是____的。|方块形|立方体; 方形; 正方形; 正方体; 方的; 方块; 方塊; 四方形; cube|星星形; 迷你甜甜圈形; 金字塔形
 In 1932, the Australian military fought, and failed to defeat, an army of ____.|1932年，澳大利亚军队出兵攻打一大群____，结果没打赢。|鸸鹋|鴯鶓; 澳洲鸵鸟; 鸵鸟; emu|袋鼠; 兔子; 超大号蜘蛛
 From 1912 to 1948, you could win an Olympic medal for ____.|1912年到1948年，靠____也能拿奥运奖牌。|写诗|诗歌; 诗; 作诗; 寫詩; 艺术; 画画; 绘画; 音乐; 雕塑; 文学; 建筑; 写作; poetry|吹口哨; 吃馅饼; 花样集体打盹
-Thanks to a 1970s ad campaign, a popular Christmas dinner in Japan is ____.|多亏了20世纪70年代的一波广告，日本人过圣诞节流行吃____。|肯德基|肯德基炸鸡; 炸鸡; 炸雞; 鸡; 全家桶; KFC|必胜客; 午餐肉; 热狗
-In Caracas, Venezuela, people traditionally travel to early Christmas church services on ____.|在委内瑞拉的加拉加斯，圣诞节前大家有个传统：一大早____去教堂。|滑旱冰|轮滑; 溜旱冰; 滑轮滑; 穿轮滑鞋; 穿旱冰鞋; 溜冰; 滑冰; 輪滑; roller skates|骑驴; 踩高跷; 骑双人自行车
-In Ukraine, Christmas trees are traditionally decorated with fake ____.|乌克兰人装饰圣诞树，传统上要挂假的____。|蜘蛛网|蛛网; 蜘蛛; 蜘蛛網; 蛛丝; spider web|酸黄瓜; 小胡子; 土豆
-Every Christmas, the Swedish town of Gävle builds a giant straw ____, and people keep burning it down.|每年圣诞节，瑞典的耶夫勒都会搭一个巨型稻草____，然后总有人跑去把它烧了。|山羊|羊; 公羊; 草羊; goat|圣诞老人; 马; 肉丸
 In Italian, a single strand of spaghetti is called a ____.|意大利面叫spaghetti，那单独一根，意大利语叫____。|spaghetto|一根spaghetto|spaghettina; noodlino; spago
 The first item ever sold by scanning a UPC barcode, in 1974, was a pack of ____.|1974年，世界上第一件扫UPC条形码卖出去的商品是一包____。|口香糖|箭牌口香糖; 箭牌; 黄箭; 泡泡糖; gum|电池; 香烟; 热狗
 In 1965, astronaut John Young got in trouble for smuggling a ____ into space.|1965年，宇航员约翰·杨偷偷把____带上太空，回来挨了批。|咸牛肉三明治|三明治; 牛肉三明治; 腌牛肉三明治; 鹹牛肉三明治; sandwich|口琴; 仓鼠; 一瓶威士忌
-Cap’n Crunch’s full name is Horatio ____ Crunch.|美国麦片的吉祥物“Cap’n Crunch”（嘎嘣船长）全名叫Horatio ____ Crunch。|Magellan|麦哲伦; 麥哲倫|Barnacle; Percival; Nelson
 In 1386, the French town of Falaise put a ____ on trial for murder.|1386年，法国小镇法莱斯正儿八经开庭，以谋杀罪审判了____。|猪|一头猪; 母猪; 豬; 老母猪; pig|稻草人; 鹅; 教堂的钟
 The town of Rabbit Hash, Kentucky keeps electing a ____ as its mayor.|美国肯塔基州有个小镇叫Rabbit Hash，镇民总爱选____当镇长。|狗|小狗; 一只狗; 狗狗; 一条狗; dog|兔子; 稻草人; 骡子
 Sir Nils Olav, a high-ranking honorary member of the Norwegian King’s Guard, is a ____.|挪威国王卫队里有位军衔很高的荣誉成员，叫尼尔斯·奥拉夫爵士，真实身份是____。|企鹅|王企鹅; 国王企鹅; 企鵝; 一只企鹅; penguin|北极熊; 驼鹿; 纸板人
@@ -121,20 +116,14 @@ In Derby Line, Vermont, the border between the US and Canada runs right through 
 The country of Bhutan measures its success with Gross National ____.|不丹衡量国家发展得好不好，看的是“国民____总值”。|幸福|快乐; 幸福感; 开心; 快樂; happiness|午睡; 礼貌; 牦牛
 Turkmenistan has a national holiday in August that celebrates ____.|土库曼斯坦每年8月有个全国性节日，专门庆祝____。|甜瓜|瓜; 哈密瓜; 蜜瓜; 西瓜; 香瓜; melon|胡子; 带流苏的地毯; 沙子
 Builders of a road in Iceland had to carefully move a rock said to be a church for ____.|冰岛修路时，不得不小心翼翼地搬走一块大石头，因为据说那是____的教堂。|精灵|小精灵; 精靈; 隐形人; 仙女; 仙子; 妖精; elves|巨魔; 海鹦; 海豹
-Iceland's 13 mischievous Christmas visitors include Spoon-Licker, Window-Peeper and ____-Slammer.|冰岛有13个爱捣蛋的圣诞怪客，有的专门舔勺子，有的专门扒窗偷看，还有的专门摔____。|门|房门; 門; 大门; door|钢琴; 锅盖; 煎饼
-On Christmas Eve, it's an Icelandic tradition to give each other new ____ to enjoy that night.|冰岛的平安夜传统，是互相送新的____，当晚就享受起来。|书|书籍; 書; 一本书; 图书; 小说; book|浴盐; 拼图; 拖鞋
-In Catalonia, children get Christmas treats by hitting a smiling ____ with sticks.|在加泰罗尼亚，小朋友拿棍子猛敲一个笑眯眯的____，就能得到圣诞零食。|木头|原木; 木桩; 圆木; 树桩; 木頭; 树干; log|南瓜; 雪人; 床垫
 Every December 23, artists in Oaxaca, Mexico compete by carving scenes out of ____.|每年12月23日，墨西哥瓦哈卡的艺术家都会比赛雕刻，用的材料是____。|萝卜|樱桃萝卜; 红萝卜; 小萝卜; 蘿蔔; 大萝卜; radish|肥皂; 牛油果核; 奶酪
 In Italy, children get treats every January from a kind old ____ called La Befana.|每年1月，意大利的小朋友会收到La Befana送的礼物，她是个心地善良的老____。|女巫|巫婆; 好女巫; 女人; 太太; 太婆; 奶奶; witch|母驴; 美人鱼; 面包师
 For good luck on New Year's Eve, people in Denmark throw ____ at their friends' front doors.|跨年夜，丹麦人会往朋友家大门上扔____，祝对方好运。|旧盘子|盘子; 碟子; 餐具; 碗; 旧碗碟; 碗碟; 破盘子; 瓷器; 舊盤子; plates|腌鲱鱼; 雪球; 湿手套
 In Denmark, friends may cover you in ____ if you turn 25 and aren't married.|在丹麦，你要是25岁还没结婚，朋友可能会撒你一身____。|肉桂粉|肉桂; 桂皮粉; 桂皮; 玉桂粉; cinnamon|黄油; 剃须泡沫; 便利贴
 At midnight on New Year's Eve, people in Spain eat 12 ____, one for each stroke of the clock.|跨年夜零点，西班牙人会跟着钟声吃12个____，敲一下吃一个。|葡萄|绿葡萄; 青葡萄; 提子; grapes|橄榄; 肉丸; 棉花糖
-Many Filipinos welcome the new year by wearing ____ for good luck.|很多菲律宾人过新年时会穿戴____，图个好运。|波点衣服|波点; 圆点; 圆点衣服; 波点装; 圆形图案; 点点; 波點; 带圆点的衣服; polka dots|两顶帽子; 不成对的鞋; 睡衣
 On New Year's Eve in Brazil, people make wishes while jumping over seven ____.|在巴西，跨年夜许愿要连着跳过7个____。|海浪|浪; 浪花; 波浪; waves|表弟; 菠萝; 蜡烛
 In Colombia, people hoping to travel in the new year walk around the block with ____.|哥伦比亚人想在新的一年多出门旅行，就会在跨年时带着____绕街区走一圈。|空行李箱|行李箱; 行李; 箱子; 空箱子; 旅行箱; 拉杆箱; suitcase|地球仪; 一只轮滑鞋; 纸飞机
 For luck at New Year, many families in Greece smash a ____ on the doorstep.|新年到了，很多希腊家庭会在门口砸一个____，图个吉利。|石榴|红石榴; pomegranate|陶土鸡; 椰子; 大面包
-The winning numbers in Spain's giant Christmas lottery are ____ by schoolchildren.|西班牙圣诞大乐透的中奖号码，是由小学生____出来的。|唱|唱歌; 用歌唱; 大声唱; 高唱; 吟唱; sung|用手指画; 跳舞跳; 用饼干拼
-Every Christmas Eve at 3 p.m., much of Sweden stops to watch ____ on TV.|每年平安夜下午3点，大半个瑞典都会停下手里的事，守着电视看____。|唐老鸭|迪士尼; 唐老鸭动画片; 迪士尼动画; 动画片; 卡通片; 唐老鴨; Donald Duck|山羊游行; ABBA重播; 跳台滑雪
 On New Year's Eve, millions of Germans watch an old comedy about a dinner with ____ guests.|每到跨年夜，几百万德国人都要看一部老喜剧，讲的是一场晚宴，来的全是____客人。|想象中的|假想的; 看不见的; 隐形的; 不存在的; 虚构的; 幻想的; 没来的; 空气; imaginary|长得一样的; 饿坏了的; 睡着了的
 In Finland, people tell New Year's fortunes by dropping melted ____ into cold water.|芬兰人过新年会算命：把融化的____倒进冷水里，看它变成什么样。|锡|金属; 铅; 錫; 锡块; tin|奶酪; 巧克力; 蜡笔
 On Finland's National Sleepy Head Day, the last person in bed may get thrown into ____.|芬兰有个全国“瞌睡虫日”，家里最后一个起床的，可能会被扔进____。|湖里|湖; 湖水里; 海里; 大海; 水里; 海; 水; 河里; lake|干草堆; 手推车; 苔藓堆
@@ -188,10 +177,6 @@ A bank in Italy accepts big wheels of ____ as security for loans.|意大利有�
 Dutch children are told that Sinterklaas arrives every year from ____.|荷兰的大人告诉小朋友，圣尼古拉斯每年都是从____过来的。|西班牙|马德里; Spain|月球; 加拿大; 夏威夷
 In a Dutch summer tradition, kids get left in ____ at night and find their own way back.|荷兰有个夏日传统：大晚上把孩子丢在____，让他们自己找路回来。|树林里|森林里; 森林; 树林; 小树林; 林子里; 樹林; 野外; woods|博物馆里; 小船上; 奶酪店里
 In many Dutch homes, the birthday calendar hangs in the ____.|很多荷兰人家里，生日日历是挂在____的。|厕所里|厕所; 卫生间; 洗手间; 浴室; 马桶旁; 廁所; 卫生间里; 洗手间里; 浴室里; bathroom|冰箱里; 鸡舍里; 狗窝里
-At a Christmas Eve dinner in Poland, many families set a place for ____.|波兰人吃平安夜大餐时，很多家庭会多摆一副餐具，留给____。|不速之客|意外的客人; 陌生人; 客人; 突然来的客人; 意外来客; 路人; 不请自来的客人; 多出来的客人; unexpected guest|圣诞老人的马; 家里养的鹅; 市长
-In an old Czech tradition, the Christmas fish spends a few days in the family's ____.|捷克有个老传统：圣诞节要吃的鱼，会先在家里的____待上几天。|浴缸里|浴缸; 澡盆; 澡盆里; 浴盆; 浴池; bathtub|钢琴里; 茶壶里; 雨靴里
-Young Czech women traditionally toss a ____ at Christmas to see if they'll marry soon.|捷克的年轻姑娘过圣诞有个传统：扔____，看自己是不是快结婚了。|鞋子|鞋; 一只鞋; 拖鞋; 高跟鞋; shoe|饺子; 枕头; 松果
-In the Philippines, the Christmas season starts in ____.|在菲律宾，圣诞季从____就开始了。|9月|九月; 九月份; 9月初; 9月份; September|7月; 4月; 5月最后一周
 To greet someone respectfully in Tibet, people traditionally stick out their ____.|在西藏，传统上向人恭敬地打招呼，要伸出____。|舌头|舌頭; 舌; 吐舌头; tongue|胳膊肘; 左脚; 小拇指
 In Bulgaria, a quick upward nod of the head means ____.|在保加利亚，把头快速往上一抬，意思是“____”。|不|不是; 不行; 不要; 不对; 没有; 否; no|开饭了; 跟我来; 长命百岁
 A cemetery in Săpânța, Romania is famous for its colorful, funny ____.|罗马尼亚的瑟彭察有座出了名的墓园，里面到处是五颜六色又搞笑的____。|诗|墓志铭; 诗歌; 小诗; 打油诗; 墓碑; 笑话; 十字架; 顺口溜; 詩; poems|稻草人; 信箱; 长椅
@@ -291,13 +276,10 @@ Silly Putty was discovered while scientists were trying to make a substitute for
 In the board game Operation, the patient's name is Cavity ____.|桌游《Operation》里躺在手术台上的那位病人，名叫Cavity ____。|Sam|山姆; 萨姆|Bob; Joe; Larry
 Erno Rubik, inventor of the famous cube, was a college teacher of ____.|魔方的发明者鲁比克是大学老师，教的是____。|建筑学|建筑; 建筑设计; 设计; 室内设计; 建築; architecture|数学; 魔术; 体育
 The Frisbee got its name from a company whose empty tins students tossed around. The company made ____.|飞盘的英文名Frisbee来自一家公司，学生们爱拿它家的空盘子扔着玩。这家公司是做____的。|馅饼|派; 果派; 水果派; 苹果派; 饼; 馅饼派; pie|曲奇; 沙丁鱼; 爆米花
-In 1903, a box of eight Crayola crayons cost just a ____.|1903年，一盒8支装的绘儿乐蜡笔只卖____。|5美分|五美分; 5分; 五分; 5分钱; 五分钱; 5分美元; 0.05美元; nickel|1美分; 10美分; 25美分
 The "cray" in Crayola comes from the French word for ____.|蜡笔品牌Crayola名字里的“cray”，来自法语里的“____”。|粉笔|白垩; 白粉笔; 粉筆; chalk|颜色; 蜡; 彩虹
 A Magic 8 Ball has exactly ____ possible answers inside.|魔力8号球里面，不多不少一共有____种答案。|20|二十; 廿; 20种|8; 12; 64
 The gray stuff you scrape away to draw on an Etch A Sketch is ____ powder.|在神奇画板Etch A Sketch上画画，刮掉的那层灰色东西其实是____粉。|铝|铝粉; 金属铝; 鋁; aluminum|木炭; 铅笔芯; 月球
-The game Twister took off after Johnny Carson played it on TV with actress ____.|约翰尼·卡森在电视上和女演员____玩了一局扭扭乐，这游戏从此火了。|伊娃·嘉宝|伊娃嘉宝; 嘉宝; 伊娃; 伊娃·加博尔; 加博尔; 伊娃·加博; Eva Gabor|露西尔·鲍尔; 贝蒂·怀特; 多丽丝·戴
 The board game Candy Land was designed by a woman who was recovering from ____.|桌游《糖果乐园》的设计者是一位女士，当时她正在养病，得的是____。|小儿麻痹症|小儿麻痹; 脊髓灰质炎; 脊灰; 小兒麻痺; polio|腿骨折; 打嗝不止; 水痘
-The inventor of Lincoln Logs was the son of a famous ____.|林肯积木的发明者，他爸爸是一位著名的____。|建筑师|建筑设计师; 建筑家; 设计师; 赖特; 弗兰克·劳埃德·赖特; 建築師; architect|伐木工; 总统; 魔术师
 Before it was named Scrabble, the word game was called ____.|拼字游戏Scrabble改成现在这个名字之前，叫作____。|Criss-Crosswords|Criss Cross Words; Crosswords; Lexiko; 纵横填字; 交叉填字; 填字游戏|Spell-o-Rama; Letter Soup; Word Salad
 Nintendo's hero Mario was named after the company's American warehouse ____.|任天堂的马力欧，名字取自公司美国仓库的____。|房东|业主; 房主; 仓库主人; 主人; 老板; 屋主; 包租公; landlord|清洁工; 叉车; 猫
 In the arcade game Donkey Kong, Mario's job was not plumber. He was a ____.|在街机游戏《大金刚》里，马力欧的职业还不是水管工，而是____。|木匠|木工; 木匠师傅; 木工师傅; carpenter|动物园管理员; 香蕉种植户; 消防员
@@ -321,8 +303,6 @@ The student who designed the Nike swoosh was first paid just $____.|设计耐克
 Pepsi was originally sold under the name ____'s Drink.|百事可乐最开始卖的时候，名字叫“____的饮料”。|布拉德|布莱德; 布拉德汉姆; Brad|老爹; 医生; 冒泡弗雷德
 The Seattle coffee chain Starbucks took its name from a character in the book ____.|西雅图的咖啡连锁店星巴克，名字取自小说《____》里的一个人物。|白鲸|白鲸记; 莫比·迪克; 莫比迪克; 大白鲸; 白鯨; Moby Dick|金银岛; 彼得·潘; 雾都孤儿
 The puffy white Michelin Man has a real name: ____.|米其林那个白白胖胖的轮胎人其实有名字，叫____。|必比登|比必登; 必比敦; 必登; Bibendum|棉花糖迈克; 胖墩汤姆; 皮埃尔·泡芙
-The Pillsbury Doughboy's official name is ____.|品食乐那个一戳肚子就咯咯笑的面团宝宝，大名的意思是“____”。|新鲜蹦出炉|新鲜出炉; 蹦蹦鲜; 刚出炉; 新鲜; 新鲜弹出; 砰砰新鲜; Poppin' Fresh; Poppin Fresh|面团小乔; 饼干比尔; 发面爵士
-Mr. Peanut's full name is Bartholomew Richard Fitzgerald-____.|绅士牌坚果的“花生先生”，全名叫巴塞洛缪·理查德·菲茨杰拉德-____。|斯迈思|史密斯; 斯密斯; 史迈斯; 斯迈斯; Smythe; Smith|纳特利; 谢尔比; 克朗奇
 Kleenex tissues were first marketed for wiping off ____.|舒洁面巾纸刚上市的时候，宣传的用途是清理____。|妆容|妆; 化妆品; 彩妆; 脸上的妆; 卸妆; 残妆; 冷霜; 卸妆膏; makeup|眼镜; 车窗; 指纹
 Listerine, now a mouthwash, was once also sold as a cleaner for ____.|李施德林现在是漱口水，可当年它还被当成____清洁剂来卖。|地板|地面; 地; 地砖; 拖地; 地板砖; floor|马鞍; 铜管乐器; 窗户
 Before chocolate, Milton Hershey found success making ____.|好时的创始人在做巧克力之前，是靠做____发家的。|焦糖|焦糖糖果; 焦糖糖; 牛奶糖; 太妃糖; 奶糖; 卡拉梅尔糖; caramel|椒盐卷饼; 棒棒糖; 乳脂软糖
@@ -333,9 +313,7 @@ The first actor to play Ronald McDonald, Willard Scott, became a famous TV ____.
 A Snickers candy bar was named after the Mars family's favorite ____.|士力架（Snickers）的英文名，取自玛氏家族最心爱的____。|马|一匹马; 爱马; 马儿; 小马; 赛马; 宠物马; 馬; horse|叔叔; 狗; 喜剧演员
 The first 3 Musketeers packs had three pieces: chocolate, vanilla and ____.|最早的“三个火枪手”巧克力棒一包有三块：巧克力味、香草味和____味。|草莓|士多啤梨; 草莓果; strawberry|香蕉; 花生酱; 薄荷
 Life Savers candy was invented as a summer treat that would not ____.|救生圈糖（Life Savers）是作为夏天的糖果发明的，主打一个不会____。|化|融化; 熔化; 溶化; 化掉; 热化; 晒化; 变软; melt|粘牙; 沉底; 碎
-On Cracker Jack boxes, the sailor boy's dog is named ____.|美国零食Cracker Jack的包装盒上有个小水手，他的狗叫____。|宾果|宾戈; 冰狗; 冰果; Bingo|爆爆; 船长; 花生
 The man who founded Avon started out selling ____ door to door.|雅芳的创始人，最早是挨家挨户上门推销____的。|书|书籍; 图书; 书本; 百科全书; 卖书; 書; book|扫帚; 梯子; 酸黄瓜
-Gatorade was invented to help the football team at the University of ____.|佳得乐是为了帮____大学的橄榄球队而发明的。|佛罗里达|佛州; 佛罗里达州; 佛罗里达短吻鳄; 佛羅里達; Florida|得克萨斯; 亚拉巴马; 阿拉斯加
 In the 1800s, Colgate's toothpaste didn't come in a tube. It came in a ____.|19世纪的高露洁牙膏不是装在软管里的，而是装在____里的。|罐子|玻璃罐; 罐; 瓶子; 玻璃瓶; 广口瓶; 小罐子; 罐头; 瓶; jar|鞋盒; 茶壶; 纸袋
 The K in the furniture store name IKEA stands for the founder's last name, ____.|宜家（IKEA）的K，是创始人姓氏的首字母，他姓____。|Kamprad|坎普拉德; 坎普拉; 坎普拉特|Knutson; Kringle; Karlsson
 An engineer got the idea for the microwave oven when a ____ melted in his pocket.|一位工程师发现口袋里的____化了，由此想到了发明微波炉。|巧克力棒|巧克力; 糖果; 糖; 花生巧克力; 花生糖; 巧克力条; 糖果棒; 巧克力糖; 花生棒|冰棍; 黄油; 蜡笔
@@ -368,7 +346,6 @@ Abraham Lincoln is honored in the National ____ Hall of Fame.|林肯总统入选
 Benjamin Franklin is honored in the International ____ Hall of Fame.|本杰明·富兰克林入选了国际____名人堂。|游泳|泳; 泳坛; 游水; 游泳运动; swimming|杂耍; 放风筝; 保龄球
 In Victorian London, mail could be delivered up to ____ times a day.|维多利亚时代的伦敦，一天最多能送____次信。|12|十二; 一打; 12次; 十二次|2; 30; 100
 In 1913, a few American families actually sent their ____ through the mail.|1913年，美国有几户人家居然把自家的____邮寄了出去。|孩子|小孩; 娃; 宝宝; 婴儿; 儿童; 小朋友; 儿子; 女儿; 小孩子; 孩子们; 娃娃; kids|钢琴; 假牙; 爷爷
-The famous Pony Express lasted only about ____ months.|大名鼎鼎的“驿马快信”，其实只干了大约____个月。|18|十八; 18个; 十八个|3; 60; 120
 As a young man, Julius Caesar was kidnapped by ____ and joked that their ransom was too low.|凯撒年轻时被____绑架，还笑话他们赎金要少了。|海盗|海贼; 一伙海盗; 海盜; pirates|农民; 猴子; 演员
 Before the Statue of Liberty was finished, her torch arm was shown off in ____.|自由女神像还没完工的时候，举火炬的那只手臂先在____展出过。|费城|费城世博会; 費城; 费城博览会; Philadelphia|波士顿; 芝加哥; 伦敦
 In 1859, a San Francisco man declared himself ____ of the United States, and locals played along.|1859年，旧金山有个人自封“美国____”，当地人还真陪他演了下去。|皇帝|皇上; 大皇帝; 帝王; 帝; 君主; 国王; Emperor|法老; 大巫师; 公爵
@@ -381,7 +358,6 @@ The first basketball games used ____ baskets as hoops.|最早的篮球比赛，�
 Volleyball was originally called ____.|排球最早不叫volleyball，而是叫____。|Mintonette|Mintonet; 明托内特; 小羽毛球; 小网子|Netsmack; Bopball; Slapdash
 The first Wimbledon tennis tournament was held partly to raise money to fix a lawn ____.|第一届温网，办比赛的目的之一是筹钱修草坪上的____。|碾子|滚筒; 压路机; 滚压机; 碾压机; 压草机; 滚轮; 碾滚; 草坪碾子; 压滚; 轧草机; 磙子; roller|割草机; 洒水器; 小矮人雕像
 In 1971, astronaut Alan Shepard played a little ____ on the moon.|1971年，宇航员艾伦·谢泼德在月球上玩了一会儿____。|高尔夫|高尔夫球; 打高尔夫; 高爾夫; golf|棒球; 跳房子; 网球
-Footballs are nicknamed "pigskins," but NFL balls are actually made from ____ leather.|美式橄榄球的外号叫“猪皮”，但NFL的比赛用球其实是____皮做的。|牛|奶牛; 黄牛; 母牛; 小牛; cow|山羊; 鹿; 鳄鱼
 Before a big league game, every new baseball gets rubbed with special ____.|美国职棒大联盟开赛前，每个新棒球都要用一种特别的____搓一遍。|泥巴|泥; 泥浆; 河泥; 泥土; 淤泥; 烂泥; 土; mud|黄油; 沙子; 蜡
 Despite their name, the Harlem Globetrotters got their start in ____.|哈林篮球队虽然名叫“哈林”，其实是在____起家的。|芝加哥|伊利诺伊; 伊利诺伊州; Chicago|波士顿; 巴黎; 堪萨斯
 Table tennis has had several nicknames, including ping pong and ____.|乒乓球在国外有过好几个外号，除了ping pong，还有____。|Wiff-waff|Wiff waff; Whiff whaff; Whiff waff; Whiff-whaff; 维夫瓦夫; 威夫瓦夫|Tick-tack; Bip-bop; Plink-plonk
@@ -428,21 +404,6 @@ Play-Doh's smell is so famous that Hasbro registered it as a ____.|培乐多彩�
 Slinky's inventor was trying to make springs to steady instruments on ____.|彩虹圈的发明者，本来是想做一种弹簧，用来稳住____上的仪器。|船|轮船; 军舰; 舰船; 船只; 战舰; 海船; 舰艇; 大船; ship|大象; 冰淇淋车; 教堂管风琴
 Author Ian Fleming borrowed the name James Bond from an expert who wrote a book about ____.|作家伊恩·弗莱明笔下的詹姆斯·邦德，名字借自一位专家，那人写过一本讲____的书。|鸟类|鸟; 小鸟; 观鸟; 鸟类学; 飞鸟; 鳥; birds|园艺; 邮票; 蘑菇
 Before building airplanes, the Wright brothers ran a shop that sold and fixed ____.|莱特兄弟造飞机之前开过一家店，又卖又修____。|自行车|单车; 脚踏车; 脚踏車; 自行車; bike|钟表; 缝纫机; 风筝
-Before Chickenjoy, Jollibee started in 1975 as a shop selling ____.|菲律宾快餐品牌快乐蜂还没卖炸鸡的时候，1975年起步时是一家卖____的店。|冰淇淋|冰激凌; 雪糕; 冰激淋; 冰棍; 甜筒; 冰淇淋店; 冷饮; 冰淇淋甜筒; ice cream|校鞋; 雨伞; 活小鸡
-Before Mars Ravelo's superheroine was called Darna, an earlier version of her was named ____.|菲律宾漫画家Mars Ravelo笔下的女超人Darna，在叫这个名字之前，有个早期版本叫____。|Varga|Vargas; Barga; 瓦尔加; 巴尔加|Lastika; Super Inday; Agimata
-In 2012, "Eat Bulaga!" got its own version in another country: ____.|2012年，菲律宾综艺《Eat Bulaga!》推出了外国版，那个国家是____。|印度尼西亚|印尼; 雅加达; 印度尼西亞; Indonesia|墨西哥; 日本; 意大利
-Richard Kissling made the Rizal Monument in Luneta, but in the design contest he only came in ____.|马尼拉卢内塔公园的黎刹纪念碑是理查德·基斯林做的，可当年设计比赛他只拿了____。|第二名|第二; 亚军; 银奖; 银牌; 二等奖; 第2名; 第2; 老二; 二|倒数第一; 第九名; 迟到奖
-While he was exiled in Dapitan in 1892, José Rizal won the ____.|1892年，何塞·黎刹被流放到达皮丹，在那儿他居然赢了____。|彩票大奖|彩票; 乐透; 中彩票; 大奖; 头奖; 彩票奖金; 马尼拉彩票; 六合彩; 抽奖; 彩券; lottery|镇上的歌唱比赛; 斗鸡; 掰手腕冠军
-Draco rizali, an animal named after José Rizal, is a kind of flying ____.|有种动物以何塞·黎刹命名，叫Draco rizali，它是一种会飞的____。|蜥蜴|飞蜥; 飞蜥蜴; 爬行动物; 爬虫; 龙; 飞龙; 四脚蛇; 壁虎; 小龙; lizard|松鼠; 蟑螂; 鱼
-In the 1990s, the PBA's Purefoods team was once called the Corned Beef ____.|1990年代，菲律宾职业篮球联赛的Purefoods队一度改名叫“咸牛肉____队”。|牛仔|西部牛仔; 牛仔们; 牛郎; Cowboys|粉碎者; 开罐器; 水牛
-If you count every plant in the song "Bahay Kubo," you get ____.|菲律宾民谣《Bahay Kubo》里唱到的植物，全数一遍一共有____种。|18|十八; 18种; 十八种|9; 12; 31
-The two-peso coin first made in 1983, with a coconut tree on it, wasn't round. It had ____ sides.|菲律宾1983年首次铸造的2比索硬币上有棵椰子树，而且它不是圆的，有____条边。|10|十; 10条; 十条|6; 7; 13
-Oops! Some 50-sentimo coins from 1983 misspelled the scientific name of the ____.|糗大了！菲律宾1983年的部分50分硬币，把____的学名拼错了。|菲律宾鹰|鹰; 老鹰; 菲律宾雕; 食猿雕; 食猴鹰; 食猿鹰; 雕; 菲律宾老鹰; 菲律賓鷹; 国鸟|水牛; 民都洛水牛; 虱目鱼
-Before "Batibot," Filipino kids in 1983 watched the Philippine version of ____.|菲律宾小朋友在看《Batibot》之前，1983年看的是菲律宾版的《____》。|芝麻街|芝麻大街; Sesame Street; Sesame|大青蛙布偶秀; 紫色小恐龙班尼; 哆啦A梦
-Traffic on Session Road, explained: in the early 1900s, Baguio was planned for only about ____ people.|碧瑶市的Session路为什么这么堵？因为20世纪初规划这座城市时，只打算住____人左右。|2.5万|25000; 25,000; 两万五; 二万五; 两万五千; 二万五千; 25k; 2万5|500; 3000; 100万
-Manila's Luneta gets its name from an old fort shaped like a ____.|马尼拉的卢内塔（Luneta）得名于一座老堡垒，那堡垒的形状像____。|半月|半个月亮; 半月形; 月亮; 月牙; 弯月; 新月; 小月亮; 半圆月; 月; 半弦月; half moon|星星; 乌龟; 拖鞋
-The moat that once protected Intramuros from invaders was later turned into a ____.|马尼拉王城当年用来挡敌人的护城河，后来被改成了____。|高尔夫球场|高尔夫; 高尔夫场; 高尔夫俱乐部; 高尔夫练习场; 球场; 高爾夫球場; golf course|鱼塘; 公交总站; 跳蚤市场
-Before it was called EDSA, Metro Manila's most famous road was Highway ____.|马尼拉最有名的大马路EDSA，改名之前叫____号公路。|54|五十四; 五四; 54号|1; 88; 101
 The Taal volcano in the Philippines became famous for a tiny island in a lake on an island in a lake on ____.|菲律宾的塔阿尔火山有个出名的套娃奇观：小岛在湖里，湖在岛上，岛又在湖里，湖又在____上。|一座岛|岛; 岛屿; 大岛; 一个岛; 另一座岛; 更大的岛; 一座大岛; 一座更大的岛; 吕宋岛; 吕宋; 一个大岛|一条船; 一座山; 一只巨龟
 The Philippine tarsier can scream, but its voice is so high that people can't ____ it.|菲律宾眼镜猴会尖叫，可是音调太高，人类根本____。|听不见|听不到; 听不着; 听不清; 没法听见; 无法听到; 聽不見; 听不出来; 没听见|受不了; 录不下来; 没法原谅
 The binturong, a furry animal found in Palawan, Philippines, smells like ____.|菲律宾巴拉望有种毛茸茸的动物叫熊狸，身上闻起来像____。|爆米花|黄油爆米花; 奶油爆米花; 电影院爆米花; 爆谷; 爆玉米花; popcorn|臭袜子; 香蕉; 炸鱼
@@ -461,13 +422,13 @@ Spain's famous silk "Manila shawls" were first made not in Manila but in ____.|�
 Manila envelopes were first made from abaca, a Philippine plant that is a close relative of the ____.|马尼拉信封最早是用菲律宾植物abaca做的，这种植物是____的近亲。|香蕉|芭蕉; 香蕉树; 大蕉; 蕉; 芭蕉树; banana|菠萝; 洋葱; 向日葵
 The Philippine eagle used to be known by a scarier name: the ____-eating eagle.|菲律宾鹰以前有个更吓人的名字，意思是“吃____的鹰”。|猴子|猴; 猿; 猿猴; 猩猩; 小猴子; 猴儿; monkey|蛇; 小孩; 鬼
 At the 1988 Olympics, a Filipina won gold in a sport that was only there as a demonstration: ____.|1988年奥运会上，一位菲律宾姑娘拿了金牌，可惜那个项目只是表演赛：____。|保龄球|十瓶保龄球; 打保龄球; 保龄; 十瓶制保龄球; 保齡球; bowling|飞镖; 跳绳; 轮滑
-The giant Christmas lanterns of San Fernando, Philippines, flash to music with the help of a barrel, tape and ____.|菲律宾圣费尔南多的巨型圣诞灯笼能跟着音乐闪，靠的是一个大桶、胶带和____。|发夹|发卡; 一字夹; 小黑夹; 黑发夹; 卡子; 头发夹子; 夹子; 髮夾; 钢夹; 头发卡子; hairpin|叉子; 钓鱼竿; 筷子
 The small Philippine island of Camiguin has more ____ than towns.|菲律宾有座小岛叫甘米银，岛上的____比镇子还多。|火山|活火山; 火山口; 死火山; volcano|机场; 大象; 购物中心
 In 2010, scientists announced a new giant lizard from the Philippines, as long as a man is tall. It mostly eats ____.|2010年，科学家宣布在菲律宾发现了一种新的巨型蜥蜴，有一个人那么长。它主要吃____。|水果|果子; 果实; 鲜果; 新鲜水果; 露兜果; 野果; 瓜果; 露兜树果; fruit|猪; 蛋; 别的蜥蜴
 A famous little coffee shop in Batanes, Philippines, trusts its customers so much that it has no ____.|菲律宾巴丹群岛有家出名的小咖啡店，对顾客特别放心，店里连____都没有。|收银员|店员; 员工; 服务员; 老板; 店主; 售货员; 收银; 收银台; 咖啡师; 工作人员; 营业员; 看店的; 人; 店小二|屋顶; 价格; 咖啡
 A beach on Great Santa Cruz Island in the Philippines is pink because of tiny bits of red ____.|菲律宾大圣克鲁斯岛有片沙滩是粉色的，因为沙子里混了红色的____碎屑。|珊瑚|红珊瑚; 珊瑚虫; 笙珊瑚; 管珊瑚; 珊瑚礁; coral|砖头; 螃蟹; 糖果
 When Mount Pinatubo in the Philippines erupted in 1991, it made the whole Earth a little ____ for a while.|1991年菲律宾的皮纳图博火山爆发，整个地球都____了一点，持续了好一阵子。|变冷|变凉; 降温; 冷; 凉快; 凉; 变凉快; 凉爽; 变凉爽; 冷却; 變冷; 没那么热|变吵; 变圆; 变慢
-Until 1962, the Philippines celebrated its Independence Day on the same date as ____.|1962年以前，菲律宾的独立日和____是同一天。|美国独立日|美国; 美国国庆; 美国国庆节; 美国国庆日; 美国的独立日; 美国的; 美利坚; 美國; 7月4日; USA|法国国庆日; 墨西哥独立日; 圣诞节`;
+Until 1962, the Philippines celebrated its Independence Day on the same date as ____.|1962年以前，菲律宾的独立日和____是同一天。|美国独立日|美国; 美国国庆; 美国国庆节; 美国国庆日; 美国的独立日; 美国的; 美利坚; 美國; 7月4日; USA|法国国庆日; 墨西哥独立日; 圣诞节
+Many Filipinos welcome the new year by wearing ____ for good luck.|很多菲律宾人过新年时会穿戴____，图个好运。|波点衣服|波点; 圆点; 圆点衣服; 波点装; 圆形图案; 点点; 波點; 带圆点的衣服; polka dots|两顶帽子; 不成对的鞋; 睡衣`;
 module.exports = Object.fromEntries(
   lines
     .split('\n')

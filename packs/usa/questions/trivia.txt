@@ -1,0 +1,135 @@
+Movies & TV|Which 1970s sitcom featured Arthur Fonzarelli, known as the Fonz?|Happy Days|The Partridge Family|The Brady Bunch|Good Times [US]
+  tl: Saang sitcom noong 1970s napanood si Arthur Fonzarelli, o "the Fonz"?|Happy Days|The Partridge Family|The Brady Bunch|Good Times
+  zh: 哪部70年代的美国情景喜剧里，有个绰号“the Fonz”的酷哥？|《欢乐时光》|《帕特里奇一家》|《布雷迪一家》|《好日子》
+Movies & TV|Which 1950s sitcom starred Lucille Ball and Desi Arnaz?|I Love Lucy|The Honeymooners|Father Knows Best|Leave It to Beaver [US]
+  tl: Aling sitcom noong 1950s ang pinagbidahan nina Lucille Ball at Desi Arnaz?|I Love Lucy|The Honeymooners|Father Knows Best|Leave It to Beaver
+  zh: Lucille Ball和Desi Arnaz主演的50年代情景喜剧是哪部？|《我爱露西》|《蜜月期》|《老爸最懂》|《天才小麻烦》
+Movies & TV|In "Seinfeld", what is the first name of Jerry's wild-haired neighbor?|Cosmo|Newman|George|Kenny [US]
+  tl: Sa "Seinfeld", ano ang first name ng kapitbahay ni Jerry na laging magulo ang buhok?|Cosmo|Newman|George|Kenny
+  zh: 《宋飞正传》里，杰瑞那个头发炸开的邻居，名字（不是姓）叫什么？|Cosmo|Newman|George|Kenny
+Music|Which Motown group had Diana Ross as its lead singer?|The Supremes|The Temptations|The Four Tops|Martha and the Vandellas [US]
+  tl: Saang Motown group naging lead singer si Diana Ross?|The Supremes|The Temptations|The Four Tops|Martha and the Vandellas
+  zh: 戴安娜·罗斯当年是哪个摩城组合的主唱？|The Supremes|The Temptations|The Four Tops|Martha and the Vandellas
+Music|Which singer is known as The Boss?|Bruce Springsteen|Bob Dylan|Frank Sinatra|Tom Petty [US]
+  tl: Sinong singer ang kilala bilang "The Boss"?|Bruce Springsteen|Bob Dylan|Frank Sinatra|Tom Petty
+  zh: 哪位歌手的外号是“The Boss”（老板）？|布鲁斯·斯普林斯汀|鲍勃·迪伦|弗兰克·辛纳屈|汤姆·佩蒂
+Geography|Which US state has the longest coastline?|Alaska|Florida|California|Hawaii [US]
+  tl: Aling US state ang may pinakamahabang coastline?|Alaska|Florida|California|Hawaii
+  zh: 美国哪个州的海岸线最长？|阿拉斯加|佛罗里达|加利福尼亚|夏威夷
+Geography|Which US state is nicknamed the Peach State?|Georgia|South Carolina|Alabama|Florida [US]
+  tl: Aling US state ang may nickname na "Peach State"?|Georgia|South Carolina|Alabama|Florida
+  zh: 美国哪个州外号叫“桃子州”？|佐治亚|南卡罗来纳|亚拉巴马|佛罗里达
+Geography|Which is the largest U.S. state by area?|Alaska|Texas|Montana|California [US]
+  tl: Aling US state ang may pinakamalawak na lupa?|Alaska|Texas|Montana|California
+  zh: 美国面积最大的州是哪个？|阿拉斯加|得克萨斯|蒙大拿|加利福尼亚
+Geography|Which US state has a name with only one syllable?|Maine|Ohio|Texas|Utah [US]
+  tl: Aling US state ang isang syllable lang ang pangalan?|Maine|Ohio|Texas|Utah
+  zh: 美国哪个州的英文名只有一个音节？|Maine|Ohio|Texas|Utah
+Geography|Which state can you type using just one row of a keyboard?|Alaska|Ohio|Texas|Utah [US]
+  tl: Aling US state ang mata-type mo gamit ang isang row lang ng keyboard?|Alaska|Ohio|Texas|Utah
+  zh: 美国哪个州的英文名，只用键盘上的一排字母就能打出来？|Alaska|Ohio|Texas|Utah
+Geography|Which letter isn't in the name of any US state?|Q|Z|X|J [US]
+  tl: Anong letter ang wala sa pangalan ng kahit anong US state?|Q|Z|X|J
+  zh: 哪个字母在美国所有州的英文名里都找不到？|Q|Z|X|J
+Geography|At Four Corners Monument, how many US states can you touch at once?|4|2|8|16 [US]
+  tl: Sa Four Corners Monument, ilang US state ang puwede mong mahawakan nang sabay-sabay?|4|2|8|16
+  zh: 站在美国的“四角纪念碑”，一次能碰到几个州？|4|2|8|16
+Geography|The Grand Canyon was carved mainly by which river?|Colorado River|Rio Grande|Snake River|Mississippi River [US]
+  tl: Aling ilog ang umukit sa halos buong Grand Canyon?|Colorado River|Rio Grande|Snake River|Mississippi River
+  zh: 美国的Grand Canyon大峡谷，主要是被哪条河冲出来的？|科罗拉多河|格兰德河|斯内克河|密西西比河
+History|Which US president is on the penny?|Abraham Lincoln|George Washington|Thomas Jefferson|Franklin D. Roosevelt [US]
+  tl: Sinong US president ang nasa penny, ang one cent nila?|Abraham Lincoln|George Washington|Thomas Jefferson|Franklin D. Roosevelt
+  zh: 美国1美分硬币上印的是哪位总统？|亚伯拉罕·林肯|乔治·华盛顿|托马斯·杰斐逊|富兰克林·罗斯福
+History|Which ship brought the Pilgrims to America in 1620?|Mayflower|Santa Maria|Endeavour|Beagle [US]
+  tl: Anong barko ang sinakyan ng mga Pilgrim papuntang America noong 1620?|Mayflower|Santa Maria|Endeavour|Beagle
+  zh: 1620年，清教徒坐哪条船去了美洲？|五月花号|圣玛利亚号|奋进号|小猎犬号
+History|In what year was the Declaration of Independence adopted?|1776|1492|1783|1812 [US]
+  tl: Anong taon inaprubahan ang Declaration of Independence ng America?|1776|1492|1783|1812
+  zh: 美国《独立宣言》是哪一年通过的？|1776|1492|1783|1812
+History|The Liberty Bell is in which city?|Philadelphia|Boston|New York|Washington D.C. [US]
+  tl: Saang city makikita ang Liberty Bell?|Philadelphia|Boston|New York|Washington D.C.
+  zh: 美国的自由钟在哪座城市？|费城|波士顿|纽约|华盛顿
+History|Who was the main writer of the Declaration of Independence?|Thomas Jefferson|Benjamin Franklin|John Adams|James Madison [US]
+  tl: Sino ang sumulat ng halos buong Declaration of Independence ng America?|Thomas Jefferson|Benjamin Franklin|John Adams|James Madison
+  zh: 美国《独立宣言》的主要执笔人是谁？|托马斯·杰斐逊|本杰明·富兰克林|约翰·亚当斯|詹姆斯·麦迪逊
+History|What did angry colonists dump into Boston Harbor in 1773?|Tea|Coffee|Sugar|Pumpkins [US]
+  tl: Ano ang itinapon ng mga galit na colonist sa Boston Harbor noong 1773?|Tsaa|Kape|Asukal|Kalabasa
+  zh: 1773年，愤怒的北美殖民地居民往波士顿港里倒了什么？|茶叶|咖啡|糖|南瓜
+History|Which explorers led an expedition to the Pacific starting in 1804?|Lewis and Clark|Lewis and Pike|Boone and Crockett|Fremont and Carson [US]
+  tl: Sinong mga explorer ang namuno sa expedition papuntang Pacific na nagsimula noong 1804?|Lewis and Clark|Lewis and Pike|Boone and Crockett|Fremont and Carson
+  zh: 1804年，是哪两位探险家带队出发，一路走向太平洋？|刘易斯和克拉克|刘易斯和派克|布恩和克罗克特|弗里蒙特和卡森
+Science|At what temperature in Fahrenheit does water freeze?|32|0|100|212 [US]
+  tl: Sa anong temperature sa Fahrenheit nagiging yelo ang tubig?|32|0|100|212
+  zh: 水在多少华氏度结冰？|32|0|100|212
+Sports & Games|What is the most expensive property in classic US Monopoly?|Boardwalk|Park Place|Pennsylvania Avenue|Pacific Avenue [US]
+  tl: Ano ang pinakamahal na property sa classic na US Monopoly?|Boardwalk|Park Place|Pennsylvania Avenue|Pacific Avenue
+  zh: 经典美国版《大富翁》（Monopoly）里，最贵的地产是哪块？|Boardwalk|Park Place|Pennsylvania Avenue|Pacific Avenue
+Sports & Games|How long is a standard marathon, in miles?|26.2|13.1|20|30 [US]
+  tl: Ilang miles ang tinatakbo sa standard na marathon?|26.2|13.1|20|30
+  zh: 标准马拉松全程是多少英里？|26.2|13.1|20|30
+Sports & Games|How many points is a touchdown worth in American football?|6|2|3|4 [US]
+  tl: Sa American football, ilang points ang isang touchdown?|6|2|3|4
+  zh: 美式橄榄球里，一次达阵得几分？|6分|2分|3分|4分
+Sports & Games|How many innings are in a standard baseball game?|9|6|7|12 [US]
+  tl: Ilang inning ang standard na laro ng baseball?|9|6|7|12
+  zh: 一场标准的棒球赛要打几局？|9局|6局|7局|12局
+Sports & Games|In which sport do players score a touchdown?|Football|Baseball|Hockey|Volleyball [US]
+  tl: Saang sport nakaka-score ng touchdown?|Football|Baseball|Hockey|Volleyball
+  zh: 在哪项运动里，球员得分叫“达阵”？|美式橄榄球|棒球|冰球|排球
+Sports & Games|How many strikes make an out in baseball?|3|2|4|5 [US]
+  tl: Sa baseball, ilang strike bago ma-out ang batter?|3|2|4|5
+  zh: 棒球里，几个好球就能让打者出局？|3个|2个|4个|5个
+Sports & Games|In the game of Clue, what is the professor's name?|Plum|Green|Peacock|Orchid [US]
+  tl: Sa board game na Clue, ano'ng pangalan ng professor?|Plum|Green|Peacock|Orchid
+  zh: 桌游《妙探寻凶》（Clue）里，那位教授叫什么？|Plum|Green|Peacock|Orchid
+Holidays & Traditions|Which day of the week is Thanksgiving in the United States?|Thursday|Friday|Sunday|Tuesday [US]
+  tl: Anong araw ng linggo ang Thanksgiving sa United States?|Thursday|Friday|Sunday|Tuesday
+  zh: 美国的感恩节总在星期几？|星期四|星期五|星期日|星期二
+Holidays & Traditions|What date is U.S. Independence Day?|July 4|June 14|July 14|May 25 [US]
+  tl: Anong date ang Independence Day ng U.S.?|July 4|June 14|July 14|May 25
+  zh: 美国独立日是几月几日？|7月4日|6月14日|7月14日|5月25日
+Holidays & Traditions|How many days does the holiday of Kwanzaa last?|7|5|8|10 [US]
+  tl: Ilang araw ang Kwanzaa?|7|5|8|10
+  zh: 非裔美国人的宽扎节一共过几天？|7天|5天|8天|10天
+Holidays & Traditions|What is the name of Pennsylvania's weather-predicting groundhog?|Punxsutawney Phil|Pittsburgh Pete|Scranton Steve|Harrisburg Hank [US]
+  tl: Ano'ng pangalan ng groundhog sa Pennsylvania na nanghuhula ng weather?|Punxsutawney Phil|Pittsburgh Pete|Scranton Steve|Harrisburg Hank
+  zh: 宾夕法尼亚州那只会“预报天气”的土拨鼠叫什么？|Punxsutawney Phil|Pittsburgh Pete|Scranton Steve|Harrisburg Hank
+Holidays & Traditions|Sarah Hale campaigned for a national Thanksgiving. Which rhyme did she write?|Mary Had a Little Lamb|Humpty Dumpty|Jack and Jill|Three Blind Mice [US]
+  tl: Si Sarah Hale ang nangampanya para sa national Thanksgiving. Anong rhyme ang isinulat niya?|Mary Had a Little Lamb|Humpty Dumpty|Jack and Jill|Three Blind Mice
+  zh: 萨拉·黑尔曾到处呼吁设立全国感恩节，她还写了哪首童谣？|《玛丽有只小羊羔》|《矮胖子》|《杰克和吉尔》|《三只瞎老鼠》
+Holidays & Traditions|Before giant balloons, what walked in the first Macy's Thanksgiving parades?|Zoo animals|Robots|Astronauts|Movie monsters [US]
+  tl: Bago nagkaroon ng giant balloons, ano'ng pumarada sa mga unang Macy's Thanksgiving parade?|Mga hayop sa zoo|Mga robot|Mga astronaut|Mga monster sa pelikula
+  zh: 还没有巨型气球的时候，最早的梅西感恩节游行里走着什么？|动物园的动物|机器人|宇航员|电影里的怪兽
+Holidays & Traditions|On which holiday do Americans traditionally set off fireworks in July?|Independence Day|Memorial Day|Labor Day|Flag Day [US]
+  tl: Sa anong holiday tuwing July nagpapa-fireworks ang mga Amerikano?|Independence Day|Memorial Day|Labor Day|Flag Day
+  zh: 美国人7月放烟花，过的是什么节？|独立日|阵亡将士纪念日|劳动节|国旗日
+Holidays & Traditions|In which month is Thanksgiving celebrated in the United States?|November|October|September|December [US]
+  tl: Anong buwan ang Thanksgiving sa United States?|November|October|September|December
+  zh: 美国的感恩节在几月？|11月|10月|9月|12月
+Holidays & Traditions|In which month is Thanksgiving celebrated in Canada?|October|November|September|August [US]
+  tl: Anong buwan ang Thanksgiving sa Canada?|October|November|September|August
+  zh: 加拿大的感恩节在几月？|10月|11月|9月|8月
+Holidays & Traditions|On Groundhog Day, what does the groundhog's shadow mean?|Six more weeks of winter|An early spring|A rainy summer|A big snowstorm tonight [US]
+  tl: Sa Groundhog Day, ano'ng ibig sabihin kapag nakita ng groundhog ang anino niya?|6 weeks pa ang winter|Maagang darating ang spring|Maulan sa summer|May snowstorm mamayang gabi
+  zh: 土拨鼠日那天，土拨鼠要是看见自己的影子，说明什么？|冬天还有六个星期|春天会提前来|夏天会多雨|今晚有暴风雪
+Holidays & Traditions|In which city is the famous Thanksgiving Day parade run by Macy's?|New York|Chicago|Philadelphia|Detroit [US]
+  tl: Saang city ginaganap ang sikat na Thanksgiving Day parade ng Macy's?|New York|Chicago|Philadelphia|Detroit
+  zh: 梅西百货著名的感恩节大游行在哪座城市？|纽约|芝加哥|费城|底特律
+Holidays & Traditions|In which US city is Mardi Gras most famously celebrated?|New Orleans|Nashville|Savannah|San Antonio [US]
+  tl: Saang city sa US pinakasikat ang Mardi Gras?|New Orleans|Nashville|Savannah|San Antonio
+  zh: 美国哪座城市的Mardi Gras狂欢节最出名？|新奥尔良|纳什维尔|萨凡纳|圣安东尼奥
+Books & Stories|Who wrote and drew "Where the Wild Things Are"?|Maurice Sendak|Shel Silverstein|Dr. Seuss|Eric Carle [US]
+  tl: Sino'ng sumulat at nag-drawing ng "Where the Wild Things Are"?|Maurice Sendak|Shel Silverstein|Dr. Seuss|Eric Carle
+  zh: 绘本《野兽国》是谁自写自画的？|莫里斯·桑达克|谢尔·希尔弗斯坦|苏斯博士|艾瑞·卡尔
+Books & Stories|What color is the great room in "Goodnight Moon"?|Green|Blue|Yellow|Red [US]
+  tl: Ano'ng kulay ng malaking kuwarto sa librong "Goodnight Moon"?|Green|Blue|Yellow|Red
+  zh: 绘本《晚安，月亮》里，那个大房间是什么颜色的？|绿色|蓝色|黄色|红色
+Books & Stories|What is the boy in "Where the Wild Things Are" called?|Max|Charlie|Jack|Sam [US]
+  tl: Ano'ng pangalan ng batang lalaki sa "Where the Wild Things Are"?|Max|Charlie|Jack|Sam
+  zh: 《野兽国》里的小男孩叫什么？|麦克斯|查理|杰克|山姆
+Inventions & Brands|Which cereal has Tony the Tiger as its mascot?|Frosted Flakes|Cheerios|Trix|Lucky Charms [US]
+  tl: Anong cereal ang may mascot na Tony the Tiger?|Frosted Flakes|Cheerios|Trix|Lucky Charms
+  zh: “托尼虎”是哪款早餐麦片的吉祥物？|Frosted Flakes|Cheerios|Trix|Lucky Charms
+Toys & Cartoons|In "Arthur", what kind of animal is Arthur?|Aardvark|Mouse|Bear|Rabbit [US]
+  tl: Sa cartoon na "Arthur", anong hayop si Arthur?|Aardvark|Daga|Oso|Kuneho
+  zh: 动画片《亚瑟》（Arthur）里，亚瑟是什么动物？|土豚|老鼠|熊|兔子

@@ -162,7 +162,7 @@ exports.open = ({ files, kept, draft = false }) => {
         if (leftOut.delete(id)) save();
         x.game = read(id, file, kit);
         changed = true;
-        if (draft || !first) log(id, 'loaded');
+        if (draft || (!first && !same)) log(id, 'loaded');
       } catch (e) {
         log(
           '!!',

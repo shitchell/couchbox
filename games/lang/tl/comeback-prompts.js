@@ -1,12 +1,5 @@
 // Taglish. English prompt | prompt.
-const lines = `The worst thing to find in your Christmas stocking|Ayaw na ayaw mong makita sa loob ng Christmas stocking mo
-What Santa mutters when he gets stuck in the chimney|Ang bulong ni Santa kapag naipit siya sa chimney
-A terrible name for a tenth reindeer|Ang pinakapangit na pangalan para sa pansampung reindeer ni Santa
-What the elves complain about at their union meeting|Ang reklamo ng mga elf sa union meeting nila
-The real reason Rudolph's nose is red|Ang totoong dahilan kung bakit pula ang ilong ni Rudolph
-A rejected flavor of candy cane|Flavor ng candy cane na hindi pumasa sa taste test
-The worst Christmas gift to wrap|Ang pinakamahirap balutin na Christmas gift
-What the snowman does when nobody is looking|Ang ginagawa ng snowman kapag walang nakatingin
+const lines = `What the snowman does when nobody is looking|Ang ginagawa ng snowman kapag walang nakatingin
 A bad thing to say after opening a gift from your grandma|Hindi mo dapat sabihin pagkabukas mo ng regalo ni Lola
 The secret ingredient in the family recipe|Ang secret ingredient sa recipe ng pamilya
 {P}'s autobiography would be called this|Kung may libro tungkol sa buhay ni {P}, ito ang title
@@ -69,7 +62,6 @@ The first thing {P} says after a long silence at dinner|Tahimik ang lahat sa hap
 The note left on the fridge by whoever ate the last pie|Ang note sa ref na iniwan ng umubos ng huling slice ng pie
 Dear diary, today the cat finally|Ituloy mo: "Dear diary, sa wakas, 'yung pusa namin..."
 What the turkey would say if it had one last request|Ang huling hiling ng turkey bago siya lutuin
-What {P} shouts as the sled tips over|Ang isinigaw ni {P} habang tumataob ang sled
 New house rule posted on the bathroom door|Bagong house rule na nakapaskil sa pinto ng banyo
 The excuse you give for skipping the holiday photo|Ang palusot mo para makaiwas sa family picture sa Pasko
 What the cat would write in a review of your house|Kung magsusulat ng review ang pusa tungkol sa bahay n'yo, ito 'yon
@@ -89,7 +81,6 @@ Grandma's recipe card, with a note in the margin|Recipe ni Lola, at ang isinulat
 A dinosaur's excuse for missing the school play|Ang palusot ng dinosaur kung bakit wala siya sa school play
 A job description for a sloth mascot at a family reunion|Job description ng sloth na mascot sa family reunion
 The message in a bottle from the family goldfish|Ang sulat sa loob ng bote na galing sa goldfish n'yo
-What the mailbox would say about all those catalogs|Ang reklamo ng mailbox sa dami ng catalog na isinisiksik sa kanya
 The most important rule in a kids' treehouse|Ang pinakaimportanteng rule sa treehouse ng mga bata
 A terrible name for a family vacation|Ang pinakapangit na pangalan para sa family vacation
 Finish this: The vet says the cat is|Ituloy mo: Sabi ng vet, ang pusa n'yo raw ay
@@ -105,7 +96,6 @@ What {P} would pack for a picnic on the moon|Ang babaunin ni {P} sa picnic sa bu
 A lullaby the family cat sings to the mouse it caught|Ang kanta ng pusa para patulugin ang dagang nahuli niya
 The weirdest thing Grandma keeps in her purse|Ang pinakakakaibang laman ng bag ni Lola
 Grandpa's favorite thing to say after a long nap|Ang laging sinasabi ni Lolo pagkagising niya sa mahabang siesta
-Something a kid puts on the list for the dog's Christmas present|Christmas gift na gustong ibigay ng bata sa aso
 The thing that goes wrong on every family road trip|Ang laging pumapalpak tuwing may road trip ang pamilya
 What the wind whispers to the autumn leaves|Ang ibinubulong ng hangin sa mga dahong malapit nang malaglag
 Bad news the cat delivers to {P} every morning|Ang bad news na hatid ng pusa kay {P} tuwing umaga
@@ -123,7 +113,6 @@ What the goldfish did this morning that nobody talks about|Ang ginawa ng goldfis
 The extra pie nobody wanted, reviewed by a kid|Review ng bata sa natirang pie na walang gustong kumain
 Why {P} got a second dog, in one sentence|Sa isang sentence: Bakit kumuha si {P} ng pangalawang aso?
 Bunk bed assembly instructions, written by a parrot|Instructions sa pagbuo ng double deck, isinulat ng parrot
-A warning label for the gravy boat at Thanksgiving|Ang warning label sa lalagyan ng gravy sa Thanksgiving
 What a squirrel says to talk its way into the barbecue|Ang pambobola ng squirrel para papasukin siya sa barbecue party
 A cow's suggestion for the summer picnic menu|Ang suggestion ng baka para sa menu ng summer picnic
 The wise words painted on a barn in the countryside|Words of wisdom na nakapintura sa pader ng barn sa probinsya
@@ -146,7 +135,6 @@ The most dramatic thing a goldfish has ever said|Ang pinaka-OA na nasabi ng gold
 Why {P} is still on the couch after the big meal|Tapos na ang kainan. Bakit nakahilata pa rin sa sofa si {P}?
 A headline from the local duck pond newsletter|Headline sa diyaryo ng mga pato sa pond
 A spooky sound effect for a ghost who forgot his lines|Nakalimutan ng multo ang linya niya. Ano'ng tunog ang ipinanakot niya?
-The secret to the perfect snow day, according to a dog|Ang sikreto sa perfect na snow day, ayon sa aso
 What Grandma would say about the Wi-Fi password|Ang sasabihin ni Lola tungkol sa password ng Wi-Fi
 Your childhood nickname, if it were a dinosaur|Kung dinosaur ka noong bata ka, ano'ng palayaw mo?
 A pet name the family gives the dog right after a bath|Ang tawag ng pamilya sa aso kapag bagong ligo siya
@@ -158,13 +146,10 @@ The cafeteria menu item nobody has ever ordered twice|Ulam sa canteen na wala pa
 A tiny sign pinned to a snail's shell|Ang nakasulat sa maliit na karatula sa likod ng snail
 What the lawn gnome whispers to the squirrel|Ang ibinubulong ng garden gnome sa squirrel
 The idea that started the great cookout disaster|Ang bright idea na sumira sa ihaw-ihaw ng pamilya
-Something {P} says after eating the whole Easter basket|Naubos ni {P} ang lahat ng laman ng Easter basket. Ano'ng sabi niya?
 The most honest thing the family dog has ever said|Ang pinakaprangkang nasabi ng aso ng pamilya
 What the first snowflake tells the rest of the snowflakes|Ang sinabi ng unang snowflake sa mga kasunod niyang snowflake
-What the lunch lady says when the milk runs out|Ang sinasabi ng tindera sa canteen kapag wala nang tindang gatas
 A camping rule written by a bear|Rule sa camping na isinulat ng oso
 A dance move Dad invents at the wedding and refuses to explain|Dance move na naimbento ni Daddy sa kasalan at ayaw niyang ipaliwanag
-Write the sign the family hangs on the snow shovel|Ang nakasulat sa karatulang isinabit ng pamilya sa snow shovel
 Name the family's new couch, the one nobody likes|Walang may gusto sa bagong sofa ng pamilya. Ano'ng ipapangalan n'yo rito?
 Describe the family pet's first day at school|First day of school ng alaga n'yo. Ano'ng nangyari?
 The fine print on {P}'s birthday party invitation|Ang nakasulat nang napakaliit sa birthday invitation ni {P}
@@ -296,20 +281,14 @@ The wizard's spell worked, but now {P} can't stop doing this|Gumana ang magic ng
 An ancient prophecy about {P}|Ang sabi ng sinaunang propesiya tungkol kay {P}
 The spy decoded the top secret message. It said|Na-decode na ng spy ang top secret message. Ano'ng nakasulat?
 {P} has a time machine and uses it only for this|May time machine si {P}, pero dito lang niya ginagamit
-What the Abominable Snowman wants for Christmas|Ang wish ng yeti ngayong Pasko
 What the star on top of the tree can see that you can't|Ang nakikita ng star sa tuktok ng Christmas tree na hindi mo nakikita
-The nutcracker is sick of nuts. What does he want for dinner?|Sawang-sawa na sa nuts ang nutcracker. Ano'ng gusto niyang dinner?
-The Ghost of Christmas Lunch has come to warn you about this|Dumating ang Ghost of Christmas Lunch para balaan ka. Tungkol saan?
 What Mrs. Claus does the minute the sleigh takes off|Ang ginagawa ni Mrs. Claus pagkaalis na pagkaalis ng sleigh
 The jack-o'-lantern saw everything on Halloween night. Such as?|Nakita ng jack-o'-lantern ang lahat noong Halloween. Ano'ng tsismis niya?
-What the groundhog says when we wake him up|Ang sasabihin ng groundhog kapag ginising natin siya
 Why the Easter Bunny hides the eggs instead of mailing them|Bakit itinatago pa ng Easter Bunny ang mga itlog, puwede namang ipa-deliver?
 What a leprechaun really keeps in that pot|Hindi pala ginto ang laman ng palayok ng leprechaun. Ano?
 Cupid missed! Who just fell in love with a mailbox, and why?|Sumablay ang pana ni Kupido! Sino ang na-in love sa mailbox, at bakit?
 Baby New Year's first tough decision|Ang unang mahirap na desisyon ni Baby New Year
 The Sugar Plum Fairy's real first name|Ang totoong first name ng Sugar Plum Fairy
-A note about {P} found in the elves' secret files|Ang nakasulat tungkol kay {P} sa secret files ng mga elf
-Santa's sleigh was pulled over. What did he tell the officer?|Pinara ng pulis ang sleigh ni Santa. Ano'ng palusot niya?
 What the partridge is really doing in that pear tree|Ano ba talaga ang ginagawa ng partridge sa pear tree?
 The snowman's bucket list, item number one|Number one sa bucket list ng snowman
 The witch's broom is in the shop. What is she flying instead?|Nasa talyer ang walis ng witch. Ano muna ang sinasakyan niya sa paglipad?
@@ -337,20 +316,11 @@ The warning printed on a jar of homemade pickles|Ang warning sa garapon ng homem
 Bad advice from a goldfish|Payo ng goldfish na 'wag mong susundin
 {P}'s review of their own cooking|Ang review ni {P} sa sarili niyang luto
 A sign at the gate of a very unusual farm|Ang karatula sa gate ng isang napakaweirdong farm
-The fine print at the bottom of Santa's naughty list|Ang nakasulat nang maliit na maliit sa dulo ng naughty list ni Santa
-A store announcement on the day before Christmas|December 24 na, siksikan sa mall, tapos biglang may announcement
-Headline from the North Pole Daily News|Headline sa diyaryo ng North Pole
-A one-star review left by one of the reindeer|One-star review na galing sa isang reindeer ni Santa
 Terrible instructions for decorating a tree|Palpak na instructions sa pagde-decorate ng Christmas tree
-The sign posted outside {P}'s gingerbread house|Ang karatula sa labas ng gingerbread house ni {P}
-The slogan for the world's least popular eggnog|Slogan ng eggnog na walang gustong bumili
-Bad advice for carving the Thanksgiving turkey|Payo sa paghiwa ng Thanksgiving turkey na 'wag na 'wag mong susundin
 A news flash that would cancel Halloween|Breaking news! Cancelled ang Halloween kasi
 The sign on a house that gives out the worst treats|Ang karatula sa bahay na may pinakapangit na pa-treat tuwing Halloween
 An honest greeting card for New Year's Day|Greeting card para sa New Year, kung magpapakatotoo tayo
 The label on a gift that nobody wants to open|Ang nakasulat sa regalong walang gustong magbukas
-A snow day announcement read by a very excited principal|Walang pasok! Ano'ng announcement ng principal na mas excited pa sa mga bata?
-The number one rule at {P}'s driving school for elves|Ang number one rule sa driving school ni {P} para sa mga elf
 A review of {P}'s snowman|Ang review sa snowman na ginawa ni {P}
 Small print on a Valentine from a porcupine|Ang nakasulat nang maliit na maliit sa Valentine card mula sa porcupine
 The sign at a summer camp where nothing goes right|Ang karatula sa summer camp na puro palpak
@@ -450,23 +420,6 @@ An evening news story that starts with a single meatball|Balita sa TV ngayong ga
 Horrible advice for someone adopting their first parrot|Unang beses mag-alaga ng parrot? Ito ang payong pagsisisihan mo
 The sign at the finish line of a snail race|Karatula sa finish line ng karera ng mga snail
 A travel brochure for the inside of a sock drawer promises...|Travel brochure: Bisitahin ang loob ng drawer ng medyas! Dito, may...
-What the titas whisper as soon as {P} leaves the reunion|Pagkaalis na pagkaalis ni {P} sa reunion, ito ang bulungan ng mga tita
-The videoke machine gives {P} a score of 12 and explains why|12 lang ang score ni {P} sa videoke! Paliwanag ng machine
-The sign hanging inside {P}'s jeepney|Karatulang nakasabit sa loob ng jeep ni {P}
-Brownout! The lights come back on, and {P} is caught doing this|Brownout! Pagbalik ng ilaw, huling-huli si {P} na ginagawa 'to
-What's really inside the ice cream tub in the freezer|Binuksan mo ang lata ng ice cream sa freezer. Hindi ice cream ang laman, kundi...
-What Nanay's tsinelas is thinking as it flies through the air|Ang iniisip ng tsinelas ni Nanay habang lumilipad ito papunta sa 'yo
-Nine passengers, one tricycle. What the tricycle says|Siyam ang sakay ng iisang tricycle! Kung nakakapagsalita ang tricycle, ano'ng sasabihin nito?
-What the barangay captain announces over the loudspeaker at 5 a.m.|5 a.m. pa lang, naka-loudspeaker na si Kap. Ang announcement niya
-The strangest thing anyone ever found in a balikbayan box|Pagbukas ng balikbayan box, lahat napa-"Ha?!" Ano'ng nasa loob?
-The monito-monita theme is "something soft." The worst possible gift|"Something soft" ang theme ng monito-monita. Ang pinakapalpak na regalo
-{P} slept through simbang gabi on the ninth day. The excuse|Pang-9 na Simbang Gabi na, nakatulog pa si {P}! Ang palusot niya
-A new sign at the sari-sari store, for people who always ask for credit|Bagong karatula sa sari-sari store para sa mga suki sa utang
-After years of hard work, the tabo finally speaks up|Matapos ang ilang taong serbisyo sa banyo, nagsalita na rin ang tabo
-What to tell the carolers when "Patawad!" doesn't work anymore|Nag-"Patawad!" ka na, ayaw pa ring umalis ng mga nangangaroling. Ano'ng sasabihin mo?
-The title of the teleserye starring {P}|Bida na si {P} sa sariling teleserye! Ang title
-What the lechon would say to everyone lining up at the fiesta|Nakapila na ang lahat sa fiesta. Ano kaya ang gustong sabihin sa kanila ng lechon?
-Filipinos start celebrating Christmas in September. What Santa says about that|September pa lang, Pasko na sa Pilipinas. Ang reklamo ni Santa
 A terrible thing to add to halo-halo, the Filipino dessert with everything in it|Puwede raw kahit ano sa halo-halo. Pero 'wag na 'wag mong ilalagay 'to
 The carabao, the hardworking Filipino water buffalo, finally gets a day off. Its plan|Sa wakas, may day off na ang kalabaw! Ang plano niya
 The note the neighbors leave after {P}'s karaoke night|Magdamag nag-videoke si {P}. Ang sulat na iniwan ng mga kapitbahay
