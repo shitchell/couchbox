@@ -112,3 +112,21 @@ function optionForm(o, send, name) {
   if (!o.label && !o.sub) return form;
   return put(el('div', 'choice'), o.label ? el('b', '', o.label) : null, o.sub ? el('small', '', o.sub) : null, form);
 }
+
+CONTROLS.picks = {
+  form: function (m, list, v) {
+    list.forEach(function (o) {
+      put(
+        m,
+        optionForm(
+          o,
+          function (value) {
+            act({ set: o.key, v: value });
+          },
+          v.title
+        )
+      );
+    });
+    if (v.note) put(m, el('p', '', v.note)); // below them, not under the title
+  },
+};

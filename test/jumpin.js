@@ -12,12 +12,10 @@ run(
     const s = await startServer({ SPEED: 12, BETS: '0' });
     cleanup.push(s.stop);
     const code = await s.openRoom();
-    let n = 0;
     const seen = {};
     const player = name => {
       const c = { name, did: new Set() },
-        ws = new WebSocket('ws://127.0.0.1:' + s.port),
-        act = a => ws.send(JSON.stringify({ t: 'act', a }));
+        ws = new WebSocket('ws://127.0.0.1:' + s.port);
       c.say = m => ws.send(JSON.stringify(m));
       ws.on('open', () => c.say({ t: 'join', name, code }));
       ws.on('message', d => {
@@ -25,24 +23,10 @@ run(
         if (m.t === 'me') c.token = m.me.token;
         if (m.t !== 'view') return;
         const v = (c.view = m.v);
-        for (const k of ['input', 'draw', 'map', 'sling', 'stick', 'swipe', 'tap', 'paper', 'poker', 'options'])
-          if (v[k]) c.did.add(k);
-        if (v.input) act({ key: v.input.key, text: name + ' says ' + n++ });
-        if (v.draw) act({ key: v.draw.key, drawing: [{ c: 1, p: [1, 1, 500, 500] }] });
+        for (const k of play.CONTROLS) if (v[k] && k !== 'buttons') c.did.add(k); // those are the room's too
         if (v.locate) c.say(TOWN);
-        if (v.map) act({ n: v.map.n, pin: [n++ * 100, 0] });
-        if (v.sling) act({ fire: 1, k: v.sling.k, weapon: 'rocket', x: Math.random() - 0.5, y: -0.5 });
-        if (v.swipe) c.say({ t: 'j', x: 0, y: Math.random() < 0.5 ? 1 : -1 });
-        if (v.tap) c.say({ t: 'j', tap: 1, k: v.tap.key, ms: 300 });
-        if (v.stick) c.say({ t: 'j', x: Math.random() - 0.5, y: Math.random() - 0.5 });
-        if (v.paper) play({ v, name, send: c.say });
-        if (v.poker && v.poker.turn) act({ k: v.poker.turn.k, do: 'call' });
-        if (v.poker && v.poker.draw) act({ swap: [] });
-        if (v.options) {
-          const open = v.options.filter(o => !o.mine),
-            o = open[n++ % open.length];
-          act({ pick: o.pick, q: o.q });
-        }
+        play.answers({ v, name, send: c.say });
+        play.thumbs({ v, send: c.say });
       });
       return c;
     };

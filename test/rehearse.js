@@ -9,7 +9,7 @@ const { TOWN, logs, open, parts } = require('./pretend-room'),
   play = require('../bots/random');
 if (!parts.games[game]) throw Error('usage: node test/rehearse.js ' + Object.keys(parts.games).join('|'));
 const NAMES = 'Ana,Ben,Carla,Dan,Eli,Fay,Gio,Hana,Ivan,Joy,Kim,Leo'.split(','),
-  CONTROLS = 'input draw options pictures map sling paper stick swipe tap poker silly'.split(' '),
+  CONTROLS = [...play.CONTROLS.filter(k => k !== 'buttons'), 'silly'],
   // What isn't words, or is on every page
   SKIP =
     'look foot color icon id svg qr url key ctl kick you settings shop colors horn me score page tame snap k t a send drawing sheet ink art from who data body back kinds demo thumb pic field maze war snake farm map paper photo img'.split(
@@ -49,45 +49,34 @@ const note = text => console.log(at() + ' ---- ' + text);
 const busy = v => CONTROLS.some(k => v[k] && !(Array.isArray(v[k]) && !v[k].length) && (k !== 'poker' || v.poker.turn || v.poker.draw || v.poker.stake)) || (v.buttons || []).some(b => b.send && b.send.t === 'act'); // prettier-ignore
 const rnd = (a, b) => a + Math.random() * (b - a);
 
-const people = new Map(),
+const STEP = 200, // ms
+  people = new Map(),
   took = {},
   idle = {};
+// Which question it is: when that's another one, they start thinking again.
+function asked(k, v) {
+  const { turn, draw, stake } = v.poker || {},
+    s = v.sheet || {};
+  if (k === 'poker') return [turn, draw, stake && stake.k];
+  if (k === 'paper') return [s.k, s.do, s.turn, s.shot, s.left];
+  if (k === 'buttons') return v.buttons.map(b => b.send);
+  return v[k].key || v[k].k || v[k].n || v[k];
+}
 // What this player does with what's on the phone: once, after as long as it takes a person.
 function person(c, i) {
   const v = c.view,
     p = people.get(c) || {};
   people.set(c, p);
   if (!v || c.gone) return;
-  if (v.stick && Date.now() > (p.turnAt || 0)) {
-    const a = Math.random() * 6.28;
-    c.say({ t: 'j', x: Math.cos(a), y: Math.sin(a) });
-    p.turnAt = Date.now() + rnd(300, 1300);
-  }
-  if (v.swipe && Date.now() > (p.turnAt || 0)) {
-    c.say({
-      t: 'j',
-      ...[
-        { x: 1, y: 0 },
-        { x: -1, y: 0 },
-        { x: 0, y: 1 },
-        { x: 0, y: -1 },
-      ][Math.floor(rnd(0, 4))],
-    });
-    p.turnAt = Date.now() + rnd(400, 1500);
-  }
-  if (v.tap && Date.now() > (p.tapAt || 0)) {
-    c.say({ t: 'j', tap: 1, k: v.tap.key, ms: Math.round(rnd(280, 700)) });
-    p.tapAt = Date.now() + rnd(500, 2500);
-  }
-  const { stick, swipe, tap, shop, bet, ...todo } = v,
-    what = JSON.stringify([todo.input && todo.input.key, todo.draw && todo.draw.key, todo.options, todo.pictures && todo.pictures.k, todo.map && todo.map.n, todo.sling && todo.sling.k, todo.poker && [todo.poker.turn, todo.poker.draw, todo.poker.stake && todo.poker.stake.k], todo.sheet && [todo.sheet.k, todo.sheet.do, todo.sheet.turn, todo.sheet.shot, todo.sheet.left], (todo.buttons || []).map(b => b.send)]); // prettier-ignore
+  play.thumbs({ v, send: m => c.say(m.ms ? { ...m, ms: Math.round(rnd(280, 700)) } : m) }, STEP);
+  const what = JSON.stringify(Object.keys(play.ANSWERS).map(k => v[k] && asked(k, v)));
   if (what !== p.what) {
     p.what = what;
     p.when = Date.now() + 1000 * (v.input ? rnd(10, 35) : v.draw ? rnd(25, 70) : v.paper ? rnd(2, 7) : rnd(2.5, 11)) * (i % 4 === 3 ? 1.4 : 1); // prettier-ignore
   }
   if (p.when && Date.now() >= p.when) {
     p.when = v.paper ? Date.now() + rnd(2000, 5000) : v.pictures ? Date.now() + rnd(1500, 5000) : 0;
-    play({ v: todo, name: c.me.name, send: c.say });
+    play.answers({ v, name: c.me.name, send: c.say });
   }
 }
 if (!quiet) tell('TV', tv.view);
@@ -149,7 +138,7 @@ for (let i = 0; r.state().screen === 'game'; i++) {
   if (phase === 'setup' && Date.now() - since > 6000) host.act({ go: 1 });
   else if (phase !== 'setup') crowd.forEach(person);
   for (let f = 0; f < 6; f++) r.frame(1 / 30);
-  r.wait(200);
+  r.wait(STEP);
   tell('TV', tv.view);
   tell('Ana', host.view);
   if (second) tell('Ben', second.view);

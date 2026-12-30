@@ -425,3 +425,14 @@ function sillyForm(m, who) {
     net.send({ t: 'silly' });
   };
 }
+
+CONTROLS.stick = { form: stickForm };
+CONTROLS.sling = { form: slingForm };
+CONTROLS.swipe = { form: swipeForm };
+CONTROLS.tap = { form: tapForm };
+CONTROLS.silly = {
+  form: function (m, on, v) {
+    sillyForm(m, v.me);
+  },
+  asks: never,
+};

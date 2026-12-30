@@ -242,12 +242,20 @@ All that a game may have, and what goes for one that leaves it out, is in `games
 
 `c` is described in `ctx()` in `room.js`. Wait for `c.here`, not `c.players`, or people who left hold everyone up, and put only them on a field. Never use anything from `action` as a key or
 number unchecked: see `valid` and `stick` in `lib.js`. `award` gives points and `note` records how two players did with each other, for their history.
-`npm test` picks the new game up by itself, and fails until it's in README's table and in the glossary's, has its icon and its texts in every language,
-and until `test/breathers.js` knows its phases and `test/bets.js` its rounds (see below). If things move in it, tell `test/sim.js` how to see that a round was played. None of these three for a game made with `rounds()`.
+`npm test` picks the new game up by itself, also when it lies in a pack, and fails until it's in README's table and in the glossary's, and has its icon and its texts in every language.
+The tests themselves need no change if it does the usual. The lists in them are for games that don't, and for those we had before:
+
+| Test | What's usual | If it isn't |
+|---|---|---|
+| `breathers` | `reveal`, `scores` and `done` are breathers, any other phase has a clock, and the game ends with a breather | `PHASES` |
+| `bets` | without `round(c)`, no bets on rounds. With it: open in those breathers when a round follows, and at most in the first phase after them. If it has `frame`, not even there | `ROUNDS` |
+| `sim` | with `frame`, things moved. With `round(c)`, the TV's kicker said "Round 1 of 3" (or "Pin 1 of 8") for every round, while it was on and in the breather after it | `SPECIAL` |
+
+`sim` doesn't mind if bots at random score nothing in a new game. If they always should, say `scores: true` in `SPECIAL`.
 
 Wrap every text in `say()` (see Languages), and add its Taglish and Chinese to `games/lang/tl.js` and `zh.js`: `test/say.js` wants both.
 
-If it has questions, add the pool to `POOLS` in `say.js` and how long they may be to `LIMITS` in `test/content.js`, and choose them with `pick(c, list, key)` from `items.js` (`key` gives the text that identifies one;
+If it has questions, add the pool to `POOLS` in `games/pools.js`, with how long they may be, and choose them with `pick(c, list, key)` from `items.js` (`key` gives the text that identifies one;
 `topics` and `fromTopic` if players choose a category each round, `fromTopics` if they tick some before the game), and export `showing(c, player)`: the pool's
 texts that player can see right now, on the TV or their phone. The room records who saw what from that, so newcomers, people who left and secret prompts work
 out by themselves. `test/items.js` plays every game that has `showing`.
@@ -261,13 +269,14 @@ Facts in Brain Freeze and Fib Factory need checking by somebody who didn't write
 
 - **A phase starts with `enter(c, phase, secs)` when somebody has something to do, or with `breathe(c, phase, secs, last)` when there's only something to
   look at,** such as a reveal or the scores. Screens hide the clock then. `last` is true when no round follows: that one takes `lastBreather` seconds at
-  most, so say it wherever the winner comes next. Add the phases to `test/breathers.js`.
+  most, so say it wherever the winner comes next. Call it `reveal`, `scores` or `done`, or add it to `PHASES` in `test/breathers.js`.
 - **Bets on rounds are opt-in:** export `round(c)`, which returns `{n, open}` (which round can be bet on, and whether it can be now) or null. `betRound` in
   `lib.js` does that for most games. A round is open from the breather before it until everybody has locked in, or until it starts if things move. The points
   have to be given when the breather begins, because that's when `bets.js` pays out.
 - **Not everybody may bet on everything:** export `mayBet(c, player, target)` too. Ask of every phase: can this player decide who wins the round, or do they know
   something others don't? If refusing would give a secret away (the odd one out isn't told they are), close that phase for everybody instead.
-- Add the answer to `ROUNDS` in `test/bets.js`, which plays every game and checks when bets are open and for whom.
+- `test/bets.js` plays every game and checks when bets are open and for whom. It takes the game's own word for who may, so if `mayBet` keeps a secret, or bets stay
+  open for longer than the first phase, add the answer to `ROUNDS` there as a second opinion.
 
 ### Controls to reuse
 
@@ -288,7 +297,14 @@ Return these from `phone(c, player)`; each is drawn by the matching form in `pub
 | `silly` | A small child's big button. `screens.js` adds it by itself |
 | `poker` | Your cards and the table's. With `turn` or `draw` also poker's buttons; with `stake`, only a slider for a bet; `open` for cards that aren't secret |
 
-A new control needs its form in `draw()` in `public/play.js`, a size that fits (see The phone's page, and add it to `test/bar-fits.js`), and a place in `todoOf` in `public/play-bets.js`, so the bet sheet gets out of its way. Any change to what a phone gets redraws its main
+**A new control** is two things. `test/content.js` fails when one of them is missing:
+
+1. **Its form with its row**, in a `public/play-*.js`: `CONTROLS.shake = { form: shakeForm };`, with `form(m, value, v)` putting it on the page. The page and the bet sheet go by that. `asks: function (v) { ... }` if it's only sometimes something to do, or `asks: never`. It's drawn below the ones in `ORDER` in `play.js`, unless you add it there. One without a row is left out, not an error.
+2. **Its answer** in `bots/random.js`: in `THUMBS` if it's used all the time, such as a joystick, or else in `ANSWERS`. Every test that plays, and bots in a game without a brain, get it from there.
+
+By hand: a size that fits (see The phone's page) with its worst case in `test/bar-fits.js`, and what may not interrupt it in `test/redraw.js`; in `test/ui.js` what a finger does with it; its line in the table above; and `FINE` in `play-lock.js` if it sends a new kind of message.
+
+Any change to what a phone gets redraws its main
 area, except the fields in `APART` in `play.js`, which are shown elsewhere. So don't send something that changes all the time (a clock, a count) next to a joystick or a drawing: `test/redraw.js` plays every
 game and fails if a control is drawn again while it's still the same.
 
@@ -364,7 +380,7 @@ seats are cleared as soon as no game is on. A person who joins a full room gets 
 | `bots/keeper.js`, `bots/crew.js` | The host's bots: the server's side, and the program that plays them |
 | `games/bots.js` | What the host sees about bots |
 | `bots/claude.js` | Asking Claude through the installed `claude` program: opt-in, no tools, with a limit, and the ordinary brain takes over if it's late |
-| `bots/client.js`, `bots/random.js` | The socket, and pressing things at random; `test/sim.js` uses both |
+| `bots/client.js`, `bots/random.js` | The socket, and pressing things at random: the only place that knows how to answer each control. `test/sim.js` uses both |
 
 The command line's wait until a person is in the room, and leave alone a game that several people started without them (`--jump-in` overrides). The server only lets a bot into a game that counts if it's from its own network or the host's. Run them on the server's
 own machine: Pin Drop's bots look targets up in its map cache, and guess near the middle without it.
