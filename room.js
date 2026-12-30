@@ -7,7 +7,7 @@ const { createMemory, itemId } = require('./seen'),
   { read: readConfig } = require('./config'),
   { isObject, readJson, writeSafely } = require('./files'),
   ledgers = require('./ledger'),
-  { idOf, isTheirs, randomHex } = require('./keys'),
+  { hearts, idOf, isTheirs, randomHex } = require('./keys'),
   { whose } = require('./net'),
   tell = require('./tell'),
   openProblems = require('./problems'),
@@ -39,7 +39,6 @@ const START_BANK = 2000,
   SILLY_MS = 1500, // a small child's button does something on the TV this often
   SILLY = 4, // kinds of it: see prank() in public/tv-effects.js
   MAX_BANK = 1e9,
-  HEARTS = 100, // a phone can bring
   KEEP_GAMES = 200, // finished games a phone can still catch up on
   PAUSE_AFTER = 4000, // with nobody connected
   // With too few people left to play, a game ends after...
@@ -556,8 +555,6 @@ module.exports = function createRoom(options) {
     prefs: p.prefs,
   });
   const isGame = id => typeof id === 'string' && Object.hasOwn(Object(parts.games), id); // ['fib'] would pass for 'fib' otherwise
-  // Also of a game that isn't here: another server has it, or a pack that comes back. Without this their phone would forget it.
-  const isHeart = id => typeof id === 'string' && /^[a-z][a-z0-9-]{0,40}$/.test(id);
   const colorFree = (color, p) => COLORS.includes(color) && !S.players.some(x => x !== p && x.color === color);
   const whole = (n, or) => (Number.isInteger(n) && n >= 0 && n <= MAX_BANK ? n : or);
   const settle = p => (p.ledger = ledgers.settle(p.ledger, code, realBank(p)));
@@ -593,7 +590,7 @@ module.exports = function createRoom(options) {
     if (COLORS.includes(me.color)) p.likes = me.color; // remembered even if it's taken in this room
     if (colorFree(p.likes, p)) p.color = p.likes;
     p.wins = whole(me.wins, p.wins);
-    if (Array.isArray(me.favs)) p.favs = [...new Set(me.favs)].filter(isHeart).slice(0, HEARTS);
+    if (Array.isArray(me.favs)) p.favs = hearts(me.favs);
     for (const { id } of parts.settings.MINE) {
       const v = parts.settings.check(parts.settings.MINE, id, (me.prefs || {})[id]);
       if (v !== undefined) p.prefs[id] = v;
