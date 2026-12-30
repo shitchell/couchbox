@@ -438,6 +438,8 @@ browserTest(
     for (const [name, list, lines] of [
       ['spills', steps, [[500, 450, 1160, 450, 1], [500, 450, 60, 450, 1], [500, 450, 500, 880, 1]]], // prettier-ignore
       ['edges', boxes, [[2, 450, 720, 450, 1], [720, 2, 720, 450, 1]]], // prettier-ignore
+      // With a splash in the middle, and one that the edge has reached: still one puddle
+      ['splash', [...boxes, [['t', -1, sides(170), sides(200)], ['t', -1, null, ['c', 720, 450, 110, 3]]], [['t', -1, sides(200), sides(230)], ['t', -1, null, ['c', 300, 450, 100, 3]]]], [[1200, 450, 720, 450, 1], [2, 450, 560, 450, 1]]], // prettier-ignore
     ]) {
       const ink = men.slice();
       await onTv(tv, ink, { e: name });
@@ -464,7 +466,7 @@ browserTest(
       // With where it goes next, and pieces in it
       await onTv(tv, ink, {
         e: name,
-        coffee: { next: name === 'spills' ? [[B(170), B(260)], [null, ['c', 1300, 860, 170, 3]]] : [[sides(170), sides(255)]], soon: true }, // prettier-ignore
+        coffee: { next: name === 'spills' ? [[B(170), B(260)], [null, ['c', 1150, 620, 110, 3]]] : name === 'splash' ? [[sides(230), sides(260)], [null, ['c', 1050, 500, 90, 4]]] : [[sides(170), sides(255)]], soon: true }, // prettier-ignore
         health: { at: 0, down: DOWN, up: 0, men: [[0, 0.72, 1, 0], [1, 0.35, 0, 0], [2, 0.3, 1, 0], [3, 0.9, 0, 0]] }, // prettier-ignore
       });
       await sleep(400);
