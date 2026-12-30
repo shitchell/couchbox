@@ -187,6 +187,25 @@ run(async cleanup => {
   assert((await srcs()).every(x => x.startsWith('data:')) && (await srcs()).length === 1);
   await show({ ...game, v: { ...rules('catch').v, splash: { ...rules('catch').v.splash, rules: [{ text: 'Catch' }], legend: null } } }); // prettier-ignore
   assert.deepEqual(await srcs(), ['/shot-catch.jpg']);
+  // Two or three of them: there's always one to see.
+  for (const n of [2, 3]) {
+    await page.evaluate(n => {
+      shots.games.tag = Array(n).fill(shots.games.tag[0]);
+      prev = '';
+    }, n);
+    await show({ ...game, v: { ...rules('tag').v, splash: { ...rules('tag').v.splash, rules: [{ text: 'Run' }] } } });
+    const empty = await page.evaluate(() => {
+      const all = [...document.querySelectorAll('.sp-shot img')],
+        out = [all.length];
+      for (let t = 0; t < 24000; t += 100) {
+        all.forEach(e => e.getAnimations().forEach(a => (a.pause(), (a.currentTime = t))));
+        const through = all.reduce((x, e) => x * (1 - getComputedStyle(e).opacity), 1); // of what's below them
+        if (through > 0.05) out.push(t);
+      }
+      return out;
+    });
+    assert.deepEqual(empty, [n], 'nothing to see at these ms');
+  }
   // One that doesn't come: the game's icon is there instead.
   await page.route('**/shot-frog.jpg', r => r.abort());
   await show({ ...game, v: { ...rules('frog').v, splash: { ...rules('frog').v.splash, rules: [{ text: 'Tap' }], legend: null } } }); // prettier-ignore
