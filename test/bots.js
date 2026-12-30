@@ -9,7 +9,8 @@ const { games } = require('./games'),
   SPEED = +process.env.SPEED || 12,
   id = process.argv[2];
 assert(Object.hasOwn(Object(games), id), 'usage: node test/bots.js ' + Object.keys(games).join('|'));
-const ASKS = ['input', 'draw', 'options', 'map', 'sling', 'stick', 'swipe', 'tap', 'paper'];
+// Poker's cards and the room's buttons are there with nothing to do too.
+const ASKS = play.CONTROLS.filter(k => k !== 'poker' && k !== 'buttons');
 run(async cleanup => {
   const server = await startServer({ SPEED });
   cleanup.push(server.stop);
@@ -49,7 +50,7 @@ run(async cleanup => {
   for (const { client } of list) {
     const { send } = client;
     client.send = m => {
-      const kind = m.t === 'j' ? (client.v.swipe ? 'swipe' : client.v.tap ? 'tap' : 'stick') : m.t;
+      const kind = (m.t === 'j' && Object.keys(play.THUMBS).find(k => client.v[k])) || m.t;
       sent[kind] = (sent[kind] || 0) + 1;
       if (m.t === 'act') for (const k of ASKS) if (client.v[k]) sent[k] = (sent[k] || 0) + 1;
       return send(m);

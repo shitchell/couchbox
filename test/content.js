@@ -108,6 +108,28 @@ for (const page of ['tv.html', 'play.html']) {
   }
 }
 
+// Everything a phone can show has somebody who can answer it, or no bot and no test would ever get past it.
+{
+  const NOBODY = {
+      art: 'only to look at',
+      cards: 'the menu: bots/brains/room.js votes',
+      more: 'opens something on the phone itself',
+      picks: 'before a game: the host chooses, or leaves it as it is',
+      locate: 'where in the world: tests say TOWN',
+      silly: 'for small children, and nothing waits for it',
+    },
+    rows = [];
+  for (const f of publicFiles.filter(f => /^play.*\.js$/.test(f)))
+    for (const { expression: e } of acorn.parse(file(f), { ecmaVersion: 5 }).body)
+      if (e && e.type === 'AssignmentExpression' && e.left.object && e.left.object.name === 'CONTROLS')
+        rows.push(e.left.property.name);
+  assert.deepEqual(
+    rows.sort(),
+    [...require('../bots/random').CONTROLS, ...Object.keys(NOBODY)].sort(),
+    'CONTROLS in public/play*.js, and ANSWERS and THUMBS in bots/random.js'
+  );
+}
+
 // No question twice, in any language, and enough in each category that a few evenings in a row don't repeat them.
 const labels = require('../games/labels'),
   LANGS = fs.readdirSync(path.join(ROOT, 'games/lang')).filter(l => /^[a-z]{2}$/.test(l));

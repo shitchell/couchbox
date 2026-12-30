@@ -156,15 +156,17 @@ function rules() {
     ICONS = Object.keys(require('../public/avatars')),
     SOUNDS = [...names('tv-sounds.js', /^ {2}(\w+): \{/gm), ...names('tv-sounds.js', /^SOUNDS\.(\w+)/gm), 'silly'],
     BACKS = names('tv-field.js', /^ {2}(\w+): \['#/gm);
-  const PHONE =
-      'title note news drawing picks map stick swipe tap sling poker input draw options buttons locate chips me score kick ctl page you settings shop colors horn bet favs cards'.split(
+  const CONTROLS = [...play.CONTROLS, 'picks'],
+    PHONE = [
+      ...CONTROLS,
+      ...'title note news drawing locate chips me score kick ctl page you settings shop colors horn bet favs cards'.split(
         ' '
       ),
+    ],
     BOARD =
       'kicker title lines note rows options drawing reveal arena count who field maze war snake farm big demo poker map photo chips bets foot party legend look snap tame mark'.split(
         ' '
-      ),
-    CONTROLS = 'map stick swipe tap sling poker input draw options buttons picks'.split(' ');
+      );
   const like = (word, list) => {
     const near = list.filter(
       x => x.toLowerCase().startsWith(word.slice(0, 3).toLowerCase()) || x.includes(word) || word.includes(x)
@@ -322,12 +324,9 @@ function rules() {
       special(i, world);
       crowd.forEach((c, k) => {
         if (idle(k) || c.out || !c.view || (i + k) % 3) return;
-        const { stick, swipe, tap, bet: _b, shop: _s, ...v } = c.view;
-        play({ v, name: 'P' + k, send: c.say });
-        const a = Math.random() * 6.28;
-        if (stick && i % 4 === 0) c.say({ t: 'j', x: Math.cos(a), y: Math.sin(a) });
-        if (swipe) c.say({ t: 'j', x: Math.random() < 0.5 ? 1 : -1, y: 0 });
-        if (tap && Math.random() < 0.4) c.say({ t: 'j', tap: 1, k: tap.key, ms: 300 });
+        const one = { v: c.view, name: 'P' + k, send: c.say };
+        play.answers(one);
+        play.thumbs(one, 600);
       });
       for (let f = 0; f < 4; f++) r.frame(0.05);
       r.wait(200);

@@ -25,6 +25,8 @@ const STEER = 66, // ms
   TRIES = 6,
   THINK = [1.5, 5],
   LATEST = 0.7; // never use more than this much of the clock
+// Is there a control on which the same move twice counts twice?
+const counts = v => Object.keys(random.THUMBS).some(k => v[k] && random.THUMBS[k].again);
 
 // options: {url, code, name (or me, see client.js), board, skill (0-1, or 'random'), speed, claude, jumpIn, on: {joined, error(text), gone(reason), problem(error)}}
 module.exports = function createPlayer({
@@ -164,7 +166,7 @@ module.exports = function createPlayer({
       }
       for (const push of [].concat(safely(() => brain.steer(b)) || [])) {
         const json = JSON.stringify(push);
-        if (json === lastPush && !push.d && !b.v.swipe && !push.tap) continue;
+        if (json === lastPush && !push.d && !counts(b.v)) continue;
         if (!push.d) lastPush = json;
         client.send({ t: 'j', ...push });
       }
@@ -173,9 +175,7 @@ module.exports = function createPlayer({
   );
   function stop() {
     clearInterval(steering);
-    clearInterval(client.roll); // random.js
-    clearInterval(client.swipes);
-    clearInterval(client.taps);
+    random.stop(client);
     clearTimeout(timer);
     client.close();
   }

@@ -633,12 +633,9 @@ async function manyGames(game) {
           }
           if (chance(0.25)) buy(c);
           if (chance(0.35)) {
-            const { bet: _b, shop: _s, stick, swipe, tap, input, ...v } = c.view;
-            if (input) c.act({ key: input.key, text: 'x' + i + c.me.id });
-            play({ v, name: c.me.name, send: c.say });
-            if (stick) c.say({ t: 'j', x: Math.random() - 0.5, y: Math.random() - 0.5, d: chance(0.3) ? 1 : 0 });
-            if (tap) c.say({ t: 'j', tap: 1, k: tap.key, ms: 300 });
-            if (swipe) c.say({ t: 'j', x: 0, y: chance(0.5) ? 1 : -1 });
+            const one = { v: c.view, name: c.me.name, send: c.say };
+            play.answers(one);
+            play.thumbs(one);
             if (ownBank) check('answers');
             else still('answers');
           }
