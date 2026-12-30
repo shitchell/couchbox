@@ -17,6 +17,7 @@ No app store, no accounts. It runs on your own wifi from a laptop or even an And
 | Lights Out | 1+ | Escape a dark maze |
 | Blast Radius | 2+ | Slingshot artillery on a hill you can blow up |
 | Snake Pit | 1+ | Swipe to steer, eat to grow, cut each other off |
+| Scribble Swap | 1+ | Draw a little something, get somebody else's, and turn it into something new |
 | Points Poker | 1+ | Hold'em, five-card draw or blackjack, played with points won in the other games. Alone, it's blackjack |
 
 In English, Taglish or Simplified Chinese (简体中文): everyone picks for their own phone, and the host for the TV.

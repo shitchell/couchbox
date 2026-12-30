@@ -481,12 +481,13 @@ function draw(v) {
   clearInterval(replay);
   clearInterval(spin);
   arena = board = null;
-  $('chips').style.display = v.menu ? 'none' : ''; // the menu has its own place for them
+  $('chips').style.display = v.menu || v.art || v.deal ? 'none' : ''; // the menu has its own place for them, and pictures need the room
   $('kicker').textContent = v.kicker || '';
   clear($('foot'));
   if (v.foot) put($('foot'), el('span', '', v.foot.url), el('b', '', v.foot.code));
   m.className =
     (v.reveal ? 'reveal ' : '') + (v.drawing || v.lobby ? 'side ' : '') + (n > 6 ? 'many' : n === 2 ? 'duo' : '');
+  if (!v.deal) noCards();
   if (v.choose) {
     chooseRoom(v.choose, m);
     return;
@@ -505,6 +506,14 @@ function draw(v) {
   }
   if (v.arena) {
     openArena(v, m);
+    return;
+  }
+  if (v.deal) {
+    showCards(v, m);
+    return;
+  }
+  if (v.art) {
+    showArt(v, m);
     return;
   }
   if (v.lobby) {
@@ -650,10 +659,12 @@ var net = connect(openTv, function (msg) {
   if (msg.t !== 'view') return;
   var v = msg.v,
     c = v.chips,
+    hearts = v.hearts,
     chipsKey = JSON.stringify(c),
     key,
     again = false;
   delete v.chips;
+  delete v.hearts;
   showBets(v.bets || 0);
   delete v.bets;
   key = JSON.stringify(v);
@@ -672,6 +683,7 @@ var net = connect(openTv, function (msg) {
       tone(784, 0.5, 2.2);
     } else tone(440, 0.12);
   }
+  if (hearts) giveHearts(hearts);
   if (again || chipsKey !== prevChips) chips(c, v.menu);
   prevChips = chipsKey;
   // Somebody new can start another row: then there's less room for the rest.

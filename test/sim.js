@@ -80,6 +80,7 @@ run(
         await until(() => tv.v.party, game + ' finishes', 90000);
         assert(
           ['maze', 'blast', 'poker', 'pin', 'snake'].includes(game) ||
+            (lazy && ps.length === 1 && game === 'scribble') ||
             (lazy && game === 'doodle') /* so few guesses that nobody scores 45% of the time */ ||
             tv.v.rows[0].score > 0,
           'nobody scored'
@@ -116,6 +117,16 @@ run(
           const b = server.state().players.map(p => p.bank);
           assert(b.every(x => x >= 0));
           console.log('     banks', b.join(' '));
+        } else if (game === 'scribble') {
+          const all = tv.views.filter(v => v.art);
+          assert(
+            tv.views.filter(v => v.deal && v.deal.step === 2).length >= 3 && all.length >= 3,
+            'cards and drawings'
+          );
+          assert(
+            all.every(v => v.art.start.drawing.length),
+            'made from nothing'
+          );
         } else if (game === 'pin') {
           const r = tv.views.filter(v => v.reveal);
           assert(

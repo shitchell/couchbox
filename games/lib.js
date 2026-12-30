@@ -51,7 +51,8 @@ const thin = (p, far) => {
     if (i === p.length - 2 || Math.hypot(p[i] - out.at(-2), p[i + 1] - out.at(-1)) >= far) out.push(p[i], p[i + 1]);
   return out;
 };
-exports.drawing = d => {
+// most: how many numbers to keep, for a small picture or one of many.
+exports.drawing = (d, most = DRAWN) => {
   if (!Array.isArray(d)) return null;
   let n = 0,
     out = [];
@@ -63,7 +64,7 @@ exports.drawing = d => {
     if (p.length) out.push({ c: Math.max(0, Math.min(5, s.c | 0)), p });
   }
   const size = () => out.reduce((all, s) => all + s.p.length, 0);
-  for (let far = 6; size() > DRAWN; far *= 1.3) out = out.map(s => ({ ...s, p: thin(s.p, far) }));
+  for (let far = 6; size() > most; far *= 1.3) out = out.map(s => ({ ...s, p: thin(s.p, far) }));
   return out.length ? out : null;
 };
 // Phones send unfinished work by themselves when the clock hits zero; this waits a moment longer for it to arrive.

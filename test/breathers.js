@@ -56,6 +56,7 @@ const PHASES = {
   oddone: { countdown: 'intro write vote', breather: 'reveal scores' },
   mindreader: { countdown: 'setup intro ask', breather: 'reveal scores' },
   comeback: { countdown: 'intro write vote', breather: 'reveal scores' },
+  scribble: { countdown: 'setup intro start make', breather: 'gallery deal show wall' }, // pick: only if chosen, see scribble.js
   telephone: { countdown: 'intro make vote', breather: 'show reveal' },
   brawl: { countdown: 'intro ready fight', breather: 'reveal' },
   maze: { countdown: 'intro ready run', breather: 'reveal' },
@@ -95,6 +96,7 @@ function phases(game, config) {
       assert.equal(last(tv).breather, v.breather);
       seen.push({ phase: g.phase, breather: g.breather, secs: (g.deadline - now) / 1000, hidden: v.breather });
     }
+    for (const c of all) if (c.view.draw) c.act({ key: c.view.draw.key, drawing: [{ c: 0, p: [1, 1, 9, 9] }] });
     if (g.phase === 'draw') for (const c of all) c.act({ drawing: [{ c: 0, p: [1, 1, 9, 9] }] });
     if (g.phase === 'write')
       for (const c of all) if (c.view.input) c.act({ key: c.view.input.key, text: 'x' + i + c.me.name });

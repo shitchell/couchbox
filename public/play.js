@@ -377,6 +377,7 @@ function draw(v) {
     put(m, c);
     strokes(c, v.drawing);
   }
+  if (v.art) artForm(m, v.art);
   (v.picks || []).forEach(function (g) {
     put(
       m,
@@ -407,6 +408,8 @@ function draw(v) {
   if (v.poker) pokerForm(m, v.poker);
   if (v.input) textForm(m, v.input);
   if (v.draw) drawForm(m, v.draw);
+  if (v.pictures) picturesForm(m, v.pictures);
+  if (v.heart) heartForm(m, v.heart);
   (v.options || []).forEach(function (o) {
     var b = btn('opt', o.label, function () {
       act({ pick: o.pick, q: o.q });
