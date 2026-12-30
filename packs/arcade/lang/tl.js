@@ -21,7 +21,6 @@ module.exports = {
   'Stay away from the walls, too': 'Umiwas din sa mga pader',
   'You’re faster right beside a body, even your own': 'Mas mabilis ka sa tabi ng katawan ng ahas, pati ng sa ’yo',
   'Faster beside a body': 'Mas mabilis sa tabi ng katawan',
-  '{n}%': '{n}%',
   'a bite': 'bawat kagat',
   gold: 'ginto',
   'they crash into you': 'bumangga sila sa ’yo',

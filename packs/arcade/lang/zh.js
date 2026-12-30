@@ -21,7 +21,6 @@ module.exports = {
   'Stay away from the walls, too': '也别撞墙',
   'You’re faster right beside a body, even your own': '贴着蛇身走更快，自己的也算',
   'Faster beside a body': '贴着蛇身时加速',
-  '{n}%': '{n}%',
   'a bite': '吃一口',
   gold: '金色的',
   'they crash into you': '别人撞到你',
