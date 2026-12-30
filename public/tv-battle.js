@@ -22,6 +22,10 @@ function prepBattle(sizes, cv) {
       tone(220, 0.18, 0.1);
     }
     if (what === 'down') tone(520, 0.06);
+    if (what === 'soak') {
+      tone(240, 0.12);
+      tone(170, 0.2, 0.12);
+    }
     if (what === 'coffee') {
       splashSound();
       if (X !== null) fx.push({ x: X, y: Y, gone: 0, wet: true });
@@ -56,7 +60,7 @@ function battleTv(A, v) {
   // Somebody's own line is finished now, or was rubbed out.
   for (k in P.live) if (v.do !== 'draw' && !P.live[k].pencil) delete P.live[k];
   P.v = v;
-  P.still = false;
+  P.still = P.rings = false;
   $('kicker').textContent = battleTitle(v);
 }
 function battleTitle(v) {
@@ -78,7 +82,7 @@ function battleLive(A, f) {
     l.at = Date.now();
     P.S.given[t[0]] = 1; // so it isn't drawn a second time when it's finished
   });
-  P.still = false;
+  P.still = P.rings = false;
 }
 function paintBattle(A) {
   var P = A.battle,
@@ -92,6 +96,9 @@ function paintBattle(A) {
     tip;
   P.at = now;
   if (!v || P.still) return;
+  // Only rings that go round: a few times a second is smooth enough, and all an old TV should have to do for it.
+  if (P.rings && now - P.drawn < 60) return;
+  P.drawn = now;
   tip = inkStep(S.B, secs);
   if (tip) pens.push(tip);
   x.setTransform(1, 0, 0, 1, 0, 0);
@@ -105,7 +112,8 @@ function paintBattle(A) {
   x.rect(P.left, 0, S.z.w * P.scale, TABLE_H);
   x.clip();
   x.setTransform(P.scale, 0, 0, P.scale, P.left, 0);
-  paintOver(x, S, { lit: v.turn, coffee: v.coffee });
+  paintCoffee(x, S, v.coffee);
+  paintOver(x, S, { lit: v.turn });
   for (k in P.live) {
     var l = P.live[k],
       who = v.who[k],
@@ -141,6 +149,8 @@ function paintBattle(A) {
   x.setTransform(1, 0, 0, 1, 0, 0);
   if (v.do === 'reveal' && !S.B.todo.length) paintNote(x, v);
   P.still = !S.B.todo.length && !P.fx.length && !pens.length && !Object.keys(P.live).length && facesReady(v);
+  P.rings = P.still && healthMoves(S);
+  if (P.rings) P.still = false;
 }
 // Icons load in a moment: keep drawing until they're there.
 function facesReady(v) {

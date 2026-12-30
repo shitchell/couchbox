@@ -200,6 +200,13 @@ function connect(hello, onmsg) {
     if (view.breather) return null;
     return Math.max(0, Math.ceil((view.deadline - Date.now() - offset) / 1000));
   };
+  // What time it is on the server. While paused it stands still.
+  api.now = function () {
+    return view && view.paused ? view.now : Date.now() + offset;
+  };
+  api.paused = function () {
+    return !!view && view.paused;
+  };
   function check() {
     if (Date.now() - last > 11000) {
       lost();

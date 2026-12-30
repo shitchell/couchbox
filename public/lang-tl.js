@@ -314,6 +314,7 @@ WORDS.tl = {
   'An open line is a wall.': 'Pader ang bukas na linya.',
   'Red is too close to an enemy.': 'Masyadong malapit sa kalaban ang pula.',
   'Your pieces are the solid ones.': 'Sa ’yo ang mga buo ang kulay.',
+  'Out of the coffee, quick!': 'Labas sa kape, bilis!',
   'Stay away from the coffee!': 'Umiwas sa kape!',
   'Draw your battlefield! Everybody at once': 'I-drawing ang battlefield! Sabay-sabay',
   'POOF!': 'POOF!',

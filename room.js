@@ -1070,6 +1070,7 @@ module.exports = function createRoom(options) {
       if (!someone()) {
         if (running() && Date.now() - emptySince > PAUSE_AFTER) {
           setPaused(true);
+          S.pausedAt = emptySince; // nothing has happened since then
           S.asleep = true;
           guard('flush', flush);
         }

@@ -87,4 +87,4 @@ run(
     );
   },
   id === 'battle' ? 200 : 100
-); // a battle lasts as long as it lasts: 60 to 100 s here
+); // turns for up to eleven people take 50 to 85 s, and more when the machine is busy

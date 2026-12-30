@@ -160,6 +160,20 @@ function room(game, file = {}, id = code()) {
   assert.equal(x.opt().spill, 9);
 }
 
+// ---- one that's only for whoever runs the server, by itself (show: false), and options.json has the last word on that
+{
+  const x = room('battle').start();
+  assert(x.keys().includes('every') && !/drain|dries/.test(x.keys()), x.keys());
+  x.set('drain', 80);
+  assert.deepEqual([x.opt().drain, x.opt().dries], [30, 5]);
+  x.start({ battle: { drain: { default: 50 } } });
+  assert(!x.keys().includes('drain'));
+  assert.equal(x.opt().drain, 50);
+  x.start({ battle: { drain: { default: 50, show: true } } });
+  assert(x.keys().includes('drain'));
+  x.set('drain', { by: -1 });
+  assert.equal(x.opt().drain, 45);
+}
 // ---- options.json: a default, which somebody can still change, and the room remembers that
 {
   const x = room('snake', { snake: { speed: { default: 'chill' } } }).start();

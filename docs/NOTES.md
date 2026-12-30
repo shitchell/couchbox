@@ -295,7 +295,11 @@ game and fails if a control is drawn again while it's still the same.
 - `games/paper.js`: what lines on a sheet enclose (small gaps are closed), how much room there is anywhere, strokes that fill something in, and following a line until something is in its way.
 
 Paper Army's `g.ink` is a list of everything that was ever drawn, and screens draw what they don't have yet. So a TV that joins or reloads needs nothing special. Keep it that way: only add to the end, or raise `g.e`
-to have screens start over. `node test/battle-bench.js` shows how often people hit at which distance, and whether going first helps.
+to have screens start over. `node test/battle-bench.js` shows how often people hit at which distance, whether going first helps, and how long battles are.
+
+**Coffee and health** (`drown`, `settle` and `g.flow` in `battle.js`; [the design](plans/2026-12-30-coffee-design.md)): a piece in coffee loses 30% of its health per second, whoever's turn it is, and gets 5% back per second when it's dry.
+`battle.drain` and `battle.dries` in `games/options.json` change that. The clock only runs during turns: a splash, an announcement, a pause or a sleeping room cost nothing. Screens get `health` in the sheet, since when and how fast, and
+count by themselves. The coffee isn't ink: all stains are drawn as one puddle, on a canvas of its own, so there's one border and nothing left of older ones.
 
 For options before a game (speed, edges, theme), use `games/setup.js`, for the screens around them too: see [Options](#options). `snake.js` is the shortest example, and
 `mindreader.js` has a list where any number can be on. Power-ups and sabotage are lists in `games/shop.js`.
@@ -438,6 +442,7 @@ Saving it is enough, no restart. A mistake in it is in the log (`!! options.json
 
 - **`default`** is what it is until somebody chooses. A room remembers what somebody chose.
 - **`show`**: `false` takes it off the phone, and then it's always the default, also in a room that remembers something else. A condition works too. With nothing left to choose, a game starts with its rules.
+  A few are only for whoever runs the server and never on a phone (`show: false` in the game itself, such as `battle.drain`): `"show": true` here puts them there.
 - **A rule** counts while its `when` holds (without one: always). If several say something about the same option, the last one that holds counts.
   - **`set`**: it is that, and nobody can change it. The phone shows it greyed out, with `why` if there is one. What somebody chose is back when the rule no longer holds.
   - **`default`**: it starts as that, and people can change it.
