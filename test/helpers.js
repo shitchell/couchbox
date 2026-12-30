@@ -87,6 +87,11 @@ async function startServer(env = {}, root = ROOT) {
       return codes().find(c => !before.includes(c));
     },
     log: () => out,
+    boot,
+    alive: () => proc.exitCode === null && proc.signalCode === null,
+    died: ms =>
+      until(() => proc.exitCode !== null || proc.signalCode !== null, 'the server to stop\n' + out.slice(-500), ms),
+    signal: name => proc.kill(name),
     async restart() {
       const gone = new Promise(r => proc.once('exit', r));
       proc.kill();

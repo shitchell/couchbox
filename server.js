@@ -11,6 +11,8 @@ const { WebSocketServer } = require('ws'),
 const config = require('./config'),
   css = require('./css'),
   tell = require('./tell'),
+  openProblems = require('./problems'),
+  watchdog = require('./watchdog'),
   geo = require('./geo'),
   net = require('./net'),
   openKeeper = require('./bots/keeper'),
@@ -75,6 +77,14 @@ function onChange(dir, fn) {
     }, 300);
   }
 }
+watchdog.leaveOut(ROOMS, (id, why) => {
+  log('last time,', id, 'stopped everything:', why);
+  try {
+    if (fs.existsSync(path.join(__dirname, 'drafts.js'))) require('./drafts').leaveOut(id, why);
+  } catch (e) {
+    log('!! leaving out', id, e.message);
+  }
+});
 loadGames();
 
 const qrs = {}; // room code -> QR picture for the current address
@@ -278,4 +288,18 @@ setInterval(() => {
   lastFrame = now;
 }, 33);
 
-server.listen(PORT, () => log('listening on', PORT));
+// Without a port there's nothing to survive for. Whatever started us tries again.
+server.on('error', e => {
+  log('!!', e.message);
+  if (!server.listening) process.exit(1);
+});
+wss.on('error', () => {}); // it passes on the same ones
+server.listen(PORT, () => {
+  log('listening on', PORT);
+  watchdog.start(ROOMS, log, process.env.WATCHDOG ? +process.env.WATCHDOG : undefined); // seconds, or 0 for none
+  // A mistake in a timer or a promise, of a game's for instance, mustn't stop everybody else's. Only from here on: a server that
+  // can't start should say so and stop.
+  const problems = openProblems(log);
+  process.on('uncaughtException', e => problems.note('in a timer or an event:', e));
+  process.on('unhandledRejection', e => problems.note('in a promise:', e));
+});

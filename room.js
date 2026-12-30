@@ -10,6 +10,8 @@ const { createMemory, itemId } = require('./seen'),
   { idOf, isTheirs, randomHex } = require('./keys'),
   { whose } = require('./net'),
   tell = require('./tell'),
+  openProblems = require('./problems'),
+  watchdog = require('./watchdog'),
   say = require('./games/say'); // only to make texts: parts.say, the reloaded one, turns them into somebody's language
 
 const COLORS = [
@@ -40,6 +42,9 @@ const START_BANK = 2000,
   // With too few people left to play, a game ends after...
   LEFT = 10000, // ...this long when they left it, as that may be a mistake
   DROPPED = 30000, // ...or this long when they'd be enough if whoever dropped out came back. On top of AWAY_MS
+  // A game that keeps failing ends after...
+  FAILING = 5000, // ...this long, from its first failure to its latest
+  FINE = 1500, // and this long without any means it's all right again
   REMOVED = 30 * 60000, // that somebody the host removed can't come back
   LONELY = 10 * 60000; // without any people, before the bots go home
 
@@ -62,7 +67,7 @@ function loadState(file, code, log) {
     screen: 'lobby', // lobby -> menu -> game -> final -> menu
     gameId: null,
     g: null, // the running game's own state
-    used: {}, // questions already asked
+    used: {}, // Pin Drop's places, and random games. What people have seen is in seen.js
     plays: {}, // game id -> times played, for the menu's order
     pausedAt: 0,
     asleep: false, // paused because everyone was gone, rather than by the host
@@ -83,7 +88,7 @@ function loadState(file, code, log) {
 }
 
 // parts: the hot-reloaded modules from games/index.js (its fields are replaced on reload)
-// release(ws): send a phone back to the join page; admitBot(net, how many are here): {refused: why the host can't add one now} or {by: whose it is, for the limits}; address(code): {url, qr}; stranger: it's new, and belongs to somebody who isn't at home here; maySave(is it a stranger's): false when the disk is needed for others; geo: the map library, which also guesses countries; defaults: starting values for settings; speed: tests shorten the timers; gap: how many ms at least between two updates of the screens, however much phones send (0: at once, which is simpler for tests); config: config.json
+// release(ws): send a phone back to the join page; admitBot(net, how many are here): {refused: why the host can't add one now} or {by: whose it is, for the limits}; address(code): {url, qr}; stranger: it's new, and belongs to somebody who isn't at home here; maySave(is it a stranger's): false when the disk is needed for others; geo: the map library, which also guesses countries; defaults: starting values for settings; speed: tests shorten the timers; wasStuck: a game never returned here, and the server had to be killed (see watchdog.js); gap: how many ms at least between two updates of the screens, however much phones send (0: at once, which is simpler for tests); config: config.json
 module.exports = function createRoom(options) {
   const config = readConfig(options.config);
   const {
@@ -98,6 +103,7 @@ module.exports = function createRoom(options) {
     release,
     admitBot = () => ({}),
     stranger = false,
+    wasStuck = false,
     maySave = () => true,
     defaults = {},
     speed = 1,
@@ -112,9 +118,13 @@ module.exports = function createRoom(options) {
     missing = {}, // ...and while it isn't there: {n, at} of those times
     finished = readJson(gamesFile, Array.isArray) || [], // [{at, game, title, players, pairs}]
     memory = createMemory(seenFile); // which questions each person has seen
+  const problems = openProblems((...a) => log(...a)),
+    good = {}; // player id -> {score, bank}, the last ones that made sense
   if (stranger) S.stranger = true; // see tidy() in rooms.js
   let emptySince = Date.now(),
     fewSince = 0, // when a game that's on got too few people
+    basics = { ids: [], waiting: [] }, // what every game has in S.g. A game that replaces that gets these back
+    failing = null, // {since, last}: a game's failures
     newGames = false; // finished ones that aren't on disk yet
 
   // The network of somebody's phone. Friends of the host's are often on the same one.
@@ -147,6 +157,8 @@ module.exports = function createRoom(options) {
 
   // What every game function receives.
   function ctx() {
+    const { g } = S,
+      still = () => S.screen === 'game' && S.g === g; // a timer of a game that's over may still call these
     const ids = S.g ? S.g.ids : S.players.map(p => p.id),
       players = S.players.filter(p => ids.includes(p.id));
     return {
@@ -172,8 +184,8 @@ module.exports = function createRoom(options) {
       games: parts.games,
       geo: map,
       ...address(code),
-      finish,
-      quit: toMenu,
+      finish: few => still() && finish(few),
+      quit: () => still() && toMenu(),
     };
   }
 
@@ -214,7 +226,7 @@ module.exports = function createRoom(options) {
   }
 
   // ---- practice: a game with a bot in it at any point doesn't count, and nobody's points change
-  const practice = () => !!game() && S.g.ids.some(id => player(id) && player(id).bot);
+  const practice = () => S.screen === 'game' && !!S.g && S.g.ids.some(id => player(id) && player(id).bot);
   // The points someone really has, whatever this game is doing to them.
   function noteBank(p) {
     if (game() && S.g.banks) S.g.banks[p.id] = p.bank;
@@ -294,19 +306,112 @@ module.exports = function createRoom(options) {
       if (!p || p.sit) continue;
       p.score = 0;
       S.g.ids.push(id);
-      if (g.join) g.join(ctx(), p);
-      parts.bets.joined(ctx(), p);
+      // Somebody it can't take is told that there's a game on, as before, and the others play.
+      if (g.join && !guard('join', () => g.join(ctx(), p))) S.g.ids.splice(S.g.ids.indexOf(id), 1);
+      else parts.bets.joined(ctx(), p);
     }
   }
-  function toMenu() {
-    const g = game(),
-      c = ctx();
-    if (g && g.abort) g.abort(c);
-    parts.bets.refund(c);
-    parts.points.bringHome(c); // they may be spent already, and the bar has shown them all along
-    undoPractice();
+  // The end of a game that nobody has won. refund: what happens to the bets. Everybody keeps their points, whatever is wrong with the
+  // game, and also when it isn't there any more.
+  function callOff(refund) {
+    const g = game() || {},
+      ok = !g.abort || guard('abort', () => g.abort(ctx())),
+      c = { ...ctx(), games: { ...parts.games, [S.gameId]: g } };
+    mend();
+    if (!(S.g.ownBank || g.ownBank) || (ok && game())) {
+      attempt('bets', () => refund(c));
+      attempt('points', () => parts.points.bringHome(c)); // they may be spent already, and the bar has shown them all along
+      return;
+    }
+    // A game with its own bank that can't say what's whose: what they came with.
+    for (const p of S.players) if (S.g.banks && S.g.banks[p.id] != null) p.bank = S.g.banks[p.id];
+    Object.assign(S, { bet: null, stakes: [], results: null });
+    S.g.side = null;
+  }
+  // problem: the game was the reason, so say that
+  function toMenu(problem = false) {
+    if (S.screen === 'game') {
+      mend();
+      callOff(parts.bets.refund);
+      undoPractice();
+    } else attempt('bets', () => parts.bets.refund(ctx())); // none, unless paying them out failed
+    tally();
     Object.assign(S, { screen: 'menu', g: null, pausedAt: 0 });
+    dropUnsaveable();
     parts.menu.open(ctx());
+    if (!problem) return;
+    S.menu.stopped = true; // the menu says so until somebody votes...
+    for (const ws of clients) attempt('say', () => send(ws, { t: 'say', m: parts.menu.STOPPED, color: COLORS[0] })); // ...but that may be soon
+  }
+
+  // ---- a game that's broken, which may be anything: some are made in a hurry. It never stops the room, or the others.
+  // Takes out what a game left behind that can't be saved, or nothing here could be saved ever again.
+  function dropUnsaveable() {
+    for (const o of [...S.players, S])
+      for (const k of Object.keys(o))
+        try {
+          JSON.stringify(o[k]);
+        } catch {
+          log(code, 'took out what can’t be saved:', k);
+          delete o[k];
+        }
+    for (const k of ['used', 'plays', 'geo']) S[k] = S[k] || {};
+    fillInAll();
+  }
+  // Puts back what a game can't be without, and points that aren't a number any more.
+  function mend() {
+    if (S.screen === 'game') {
+      if (isObject(S.g) && Array.isArray(S.g.ids) && Array.isArray(S.g.waiting)) {
+        const { uid, ids, waiting, banks, began, ownBank } = S.g;
+        basics = { uid, ids, waiting, banks, began, ownBank };
+      } else S.g = { phase: 'play', deadline: 0, ...S.g, ...basics };
+    }
+    for (const p of S.players) {
+      const was = (good[p.id] = good[p.id] || { score: 0, bank: START_BANK });
+      if (!Number.isFinite(p.score) || Math.abs(p.score) > MAX_BANK) p.score = was.score;
+      p.bank = Number.isFinite(p.bank) ? Math.min(MAX_BANK, Math.max(0, Math.round(p.bank))) : was.bank;
+      Object.assign(was, { score: p.score, bank: p.bank });
+    }
+  }
+  function failed(what, e) {
+    if (!['game', 'final'].includes(S.screen)) return problems.note(what, e);
+    problems.note(code + ' ' + S.gameId + ' ' + what, e);
+    const now = Date.now();
+    if (!failing || now - failing.last > FINE) failing = { since: now };
+    failing.last = now;
+  }
+  // Like attempt, for what runs something of a game's: too many failures, and it ends. Returns whether it worked.
+  let depth = 0;
+  function guard(what, fn) {
+    if (!depth++) watchdog.at(code, S.gameId && S.screen !== 'menu' ? S.gameId : '');
+    try {
+      fn();
+      return true;
+    } catch (e) {
+      failed(what, e);
+      return false;
+    } finally {
+      mend();
+      if (!--depth) watchdog.at();
+    }
+  }
+  // What a game's function returned. If it's async, it can still fail.
+  function mayFail(what, promise) {
+    const { g } = S;
+    if (promise && typeof promise.then === 'function') promise.then(null, e => S.g === g && failed(what, e)); // not of a game that's over
+    return promise;
+  }
+  function endIfFailing() {
+    if (!failing || Date.now() - failing.last > FINE || failing.last - failing.since < FAILING) return;
+    log(code, 'gave up on', S.gameId);
+    toMenu(true);
+    guard('flush', flushSoon);
+  }
+  // How often it failed: each kind is in the log only once.
+  function tally() {
+    const n = problems.count();
+    if (n && ['game', 'final'].includes(S.screen)) log('!!', code, S.gameId, 'failed', n, n > 1 ? 'times' : 'time');
+    failing = null;
   }
   // Are there too few people left for this game, for long enough? Returns how many it needs then, or 0. Also sets g.held: the next round
   // waits for somebody who dropped out.
@@ -334,6 +439,7 @@ module.exports = function createRoom(options) {
     const on = playing(),
       { min } = parts.games[id];
     if (on.length < min) return parts.menu.tooFew(min);
+    tally(); // of the game before
     for (const p of S.players) p.score = 0;
     Object.assign(S, { gameId: id, screen: 'game', menu: null, pausedAt: 0 });
     S.g = {
@@ -344,15 +450,17 @@ module.exports = function createRoom(options) {
       deadline: Date.now() + (parts.INTRO * 1000) / speed,
       began: Date.now(),
       banks: {},
+      ownBank: !!parts.games[id].ownBank, // for when the game is gone
     };
     for (const ws of clients) guessPlace(ws);
     S.players.forEach(noteBank); // before anybody bets
     parts.bets.open(ctx());
-    parts.games[id].start(ctx());
     S.plays[id] = (S.plays[id] || 0) + 1;
     S.played = true; // also when it doesn't count
     fewSince = 0;
     log('start', id);
+    watchdog.at(code, id);
+    if (!guard('start', () => mayFail('start', parts.games[id].start(ctx())))) toMenu(true);
   }
   function setPaused(on) {
     if (!on) S.g.deadline += Date.now() - S.pausedAt;
@@ -370,21 +478,31 @@ module.exports = function createRoom(options) {
   // few: it ends early, for lack of people, and needs this many. The same as when the host ends it: no win, no history, bets on it go
   // back, and everybody keeps their points, also whoever left. Only the results are shown, or nobody would know why.
   function finish(few = 0) {
-    if (few && game().abort) game().abort(ctx()); // poker's chips go home, for one
+    mend();
+    if (few) callOff(parts.bets.cutShort); // poker's chips go home, for one
     const c = ctx(),
       counts = !practice() && !few,
       top = Math.max(...c.players.map(p => p.score));
     for (const p of c.players) if (counts && top > 0 && p.score === top) p.wins = (p.wins || 0) + 1;
-    if (few) parts.bets.cutShort(c);
-    else parts.bets.settle(c);
-    parts.points.bringHome(c); // points carry over, to spend later
+    if (!few) {
+      attempt('bets', () => parts.bets.settle(c));
+      attempt('points', () => parts.points.bringHome(c)); // points carry over, to spend later
+    }
     undoPractice();
     if (counts && c.players.length > 1) {
-      const players = c.players.map(({ id, name, icon, color, score }) => ({ id, name, icon, color, score }));
+      const players = c.players.map(({ id, name, icon, color, score }) => ({
+        id,
+        name,
+        icon,
+        color,
+        score: Math.round(score),
+      }));
       const entry = { at: Date.now(), game: S.gameId, title: game().name, players, pairs: S.g.pairs || {} };
-      finished.push(entry);
-      finished.splice(0, finished.length - KEEP_GAMES);
-      newGames = true;
+      guard('history', () => {
+        finished.push(JSON.parse(JSON.stringify(entry)));
+        finished.splice(0, finished.length - KEEP_GAMES);
+        newGames = true;
+      });
     }
     S.g.few = few; // for the results screen
     if (few) log('ended early', S.gameId);
@@ -577,14 +695,15 @@ module.exports = function createRoom(options) {
   }
   function getUp(p) {
     p.sit = true;
-    if (game().leave) game().leave(ctx(), p);
+    const { leave } = game();
+    if (leave) guard('leave', () => mayFail('leave', leave(ctx(), p)));
   }
   const forEveryone = {
     act(p, m) {
       const a = m.a || {},
         g = running();
       if (!g) return;
-      if (inGame(p)) return g.action(ctx(), p, a);
+      if (inGame(p)) return mayFail('action', g.action(ctx(), p, a));
     },
     // Fine while paused too: the clock isn't running. Too late gets its own answer, for the sheet that's open on that phone.
     bet(p, m, ws) {
@@ -638,7 +757,7 @@ module.exports = function createRoom(options) {
     },
   };
   const forHost = {
-    menu: toMenu,
+    menu: () => toMenu(),
     start(p, m) {
       if (S.screen !== 'game' && isGame(m.game)) return startGame(m.game);
     },
@@ -736,18 +855,12 @@ module.exports = function createRoom(options) {
     if (say.isText(error)) send(ws, { t: 'err', m: error });
     flushSoon();
   }
-  const attempt = (what, fn) => {
+  function attempt(what, fn) {
     try {
       fn();
     } catch (e) {
-      logOnce(what, e);
+      problems.note(what, e);
     }
-  };
-  let lastError = '';
-  function logOnce(what, e) {
-    if (e.stack === lastError) return;
-    lastError = e.stack;
-    log('!!', what, e.stack);
   }
 
   // Send each screen its view, if it changed since last time.
@@ -761,7 +874,7 @@ module.exports = function createRoom(options) {
     if (later) return;
     const wait = gap && flushed + Math.min(250, Math.max(gap, Math.min(...work) * 4)) - performance.now();
     if (wait <= 0) flush();
-    else later = setTimeout(() => attempt('flush', flush), wait);
+    else later = setTimeout(() => guard('flush', flush), wait);
   }
   function flush() {
     const before = process.cpuUsage();
@@ -776,8 +889,9 @@ module.exports = function createRoom(options) {
     }
   }
   function update() {
+    mend(); // before anything is told or saved
     for (const ws of clients) if (player(ws.pid)) attempt('sync', () => syncPhone(ws, player(ws.pid)));
-    save(); // what phones have been told is part of it, and it's there before anybody sees the next screen
+    guard('saving', save); // what phones have been told is part of it, and it's there before anybody sees the next screen
     const c = ctx(),
       timed = S.screen === 'game' ? S.g : S.screen === 'menu' ? S.menu : null,
       shared = {
@@ -788,10 +902,11 @@ module.exports = function createRoom(options) {
         deadline: timed ? timed.deadline : 0,
         breather: !config.breatherClock && breather(), // hide the clock
       };
-    for (const ws of clients)
-      attempt('view', () => {
-        const p = player(ws.pid),
-          view = ws.tv ? parts.screens.tv(c) : p && parts.screens.phone(c, p);
+    for (const ws of clients) {
+      const p = player(ws.pid);
+      // broken: what to show when that game's own page fails, with the host's buttons
+      const show = broken => {
+        const view = ws.tv ? parts.screens.tv(c, broken) : p && parts.screens.phone(c, p, broken);
         if (!view) return;
         const lang = langOf(ws), // for what's written in the page itself
           v = parts.say.render(lang, view),
@@ -799,7 +914,9 @@ module.exports = function createRoom(options) {
         if (json === ws.sent) return;
         ws.sent = json;
         tell(ws, JSON.stringify({ ...shared, lang, v, now: c.now }));
-      });
+      };
+      if (!guard(ws.tv ? 'tv' : 'phone', () => show(false))) attempt('view', () => show(true));
+    }
   }
   // Returns whether everything is on disk. If not, the game goes on, and the next call tries again.
   let saved = '';
@@ -811,13 +928,23 @@ module.exports = function createRoom(options) {
     return json === saved && !newGames;
   }
 
-  // Call after the hot-reloaded code changes.
-  function reloaded() {
+  function fillInAll() {
     const { defaults: standard, ROOM } = parts.settings;
     S.settings = { ...standard(ROOM), ...defaults, ...S.settings };
     S.players.forEach(fillIn);
   }
+  // Call after the hot-reloaded code changes.
+  function reloaded() {
+    fillInAll();
+    // The game that's on, or that was about to start, isn't there any more: taken out, or renamed.
+    const result = S.screen === 'menu' && S.menu && S.menu.result,
+      id = result ? result.id : S.screen === 'game' || S.screen === 'final' ? S.gameId : null;
+    if (!id || parts.games[id]) return;
+    log(code, id, 'is gone');
+    toMenu(S.screen === 'game');
+  }
   reloaded();
+  if (wasStuck) toMenu(true); // whatever screen was saved: it may have got stuck before that
   attempt('old memory', shareOldMemory);
   save();
 
@@ -827,18 +954,20 @@ module.exports = function createRoom(options) {
     connect(ws) {
       clients.add(ws);
       if (counts(ws)) wakeUp();
-      flushSoon();
+      guard('flush', flushSoon);
     },
     disconnect(ws) {
       clients.delete(ws);
       if (counts(ws) && !someone()) emptySince = Date.now();
       const p = player(ws.pid);
-      if (p) attempt('close', () => stick(p, { x: 0, y: 0 })); // don't keep rolling
+      if (p) guard('close', () => stick(p, { x: 0, y: 0 })); // don't keep rolling
       if (p && ![...clients].some(x => x.pid === p.id)) p.left = Date.now();
       ws.pid = null;
       ws.tv = ws.bot = ws.peek = false;
     },
-    message: (ws, m) => attempt('message', () => message(ws, m)),
+    message: (ws, m) => void guard('message', () => message(ws, m)),
+    // The game that's on, also while it's paused, or null.
+    game: () => (['game', 'final'].includes(S.screen) ? S.gameId : null),
     tvNets: () => [...clients].filter(ws => ws.tv && counts(ws)).map(ws => ws.net),
     players: () => S.players.filter(online).length,
     hasToken: token => !!token && S.players.some(p => p.token === token),
@@ -869,15 +998,16 @@ module.exports = function createRoom(options) {
         if (running() && Date.now() - emptySince > PAUSE_AFTER) {
           setPaused(true);
           S.asleep = true;
-          flush();
+          guard('flush', flush);
         }
         return;
       }
       dropOldBots();
-      attempt('tick', () => {
+      guard('tick', () => {
         if (running()) {
           const step = () => {
-            running().tick(ctx());
+            mayFail('tick', running().tick(ctx()));
+            mend();
             if (S.screen === 'game') parts.bets.tick(ctx());
           };
           const few = tooFew();
@@ -892,20 +1022,21 @@ module.exports = function createRoom(options) {
           if (id && startGame(id)) parts.menu.open(ctx());
         }
       });
-      flushSoon();
+      guard('flush', flushSoon);
+      endIfFailing();
     },
     // About 30 times a second: movement, for the TVs only.
     frame(seconds) {
       const g = running();
       if (!g || !g.frame) return;
-      attempt('frame', () => {
+      guard('frame', () => {
         const f = g.frame(ctx(), seconds * speed);
         if (!f) return;
         const json = JSON.stringify({ t: 'f', f });
         for (const ws of clients) if (ws.tv && ws.readyState === 1 && ws.bufferedAmount < 20000) ws.send(json);
       });
     },
-    flush: () => attempt('flush', flush),
+    flush: () => guard('flush', flush),
     reloaded,
     setClientVersion(v) {
       clientVersion = v;

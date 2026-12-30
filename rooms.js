@@ -10,7 +10,9 @@ const fs = require('fs'),
   tell = require('./tell'),
   openMoves = require('./moves'),
   net = require('./net'),
-  limiter = require('./limits');
+  limiter = require('./limits'),
+  openProblems = require('./problems'),
+  watchdog = require('./watchdog');
 const HOUR = 36e5,
   IDLE = 60000, // out of memory after this long empty
   EXPIRES = 30 * 24 * HOUR, // and forgotten after this long unused
@@ -35,7 +37,8 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
     newRooms = limiter(10, HOUR),
     joins = limiter(60, 60000), // going into a room is the most work somebody can ask for. A whole party comes back at once after a restart
     newBots = limiter(40, 10 * 60000),
-    moves = openMoves(forRooms);
+    moves = openMoves(forRooms),
+    problems = openProblems(log);
   // Whether to mind the difference between strangers and people at home. At home nobody is a stranger, even over a VPN.
   const hosted = !!(forRooms.config && forRooms.config.trustProxy),
     secret = crypto.randomBytes(32); // for owners of bots, new at each start
@@ -68,6 +71,7 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
       seenFile: file(code, '.seen'),
       log,
       stranger,
+      wasStuck: !!watchdog.wasIn(dir, code),
       maySave: isStrangers => !isStrangers || folderSize() < TOO_FULL,
       admitBot: (net, here) => admitBot(code, net, here),
       release(ws) {
@@ -242,7 +246,15 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
   tidy(true);
   setInterval(tidy, HOUR).unref();
 
-  const each = fn => rooms.forEach(fn);
+  // Whatever goes wrong in one room, the others don't notice.
+  const each = (what, fn) => {
+    for (const [code, room] of rooms)
+      try {
+        fn(room, code);
+      } catch (e) {
+        problems.note(code + ' ' + what, e);
+      }
+  };
   return {
     connect(ws) {
       visitors.add(ws);
@@ -273,23 +285,24 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
       }
     },
     tick() {
-      for (const [code, room] of rooms) {
+      each('tick', (room, code) => {
         room.tick();
         // One that couldn't be saved stays a little longer, in case that gets better.
         if (room.emptyFor() > IDLE && !room.needed() && (room.saved() || room.emptyFor() > 10 * IDLE)) {
           rooms.delete(code);
           room.close();
         }
-      }
+      });
+      watchdog.playing(Object.fromEntries([...rooms].flatMap(([code, r]) => (r.game() ? [[code, r.game()]] : []))));
       if (keeper) keeper.want(wantedBots());
       visitors.forEach(flushVisitor);
     },
-    frame: seconds => each(r => r.frame(seconds)),
-    flush: () => each(r => r.flush()),
-    reloaded: () => each(r => r.reloaded()),
+    frame: seconds => each('frame', r => r.frame(seconds)),
+    flush: () => each('flush', r => r.flush()),
+    reloaded: () => each('reload', r => r.reloaded()),
     setClientVersion(v) {
       clientVersion = v;
-      each(r => r.setClientVersion(v));
+      each('version', r => r.setClientVersion(v));
     },
     // Bring in the single room from before there were many.
     adopt(stateFile, historyFile) {

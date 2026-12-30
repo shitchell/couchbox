@@ -16,7 +16,10 @@ const menu = require('./menu'),
       : say('Nobody is left to play, so it ended here'),
   held = ({ g }) => (g.held ? { note: say('Waiting for players to come back…') } : {}), // the next round, that is
   bar = c => ({ url: short(c), code: c.S.code }); // the strip along the bottom of the TV
-exports.tv = c => {
+// broken: this game's own tv() or phone() just failed. So nothing of the game's is asked here, and the host's buttons still work.
+const WRONG = say('Something went wrong');
+exports.tv = (c, broken) => {
+  if (broken) return { title: WRONG, note: say('If it stays like this, the host can end the game'), foot: bar(c) };
   const v = board(c);
   if (!['game', 'final'].includes(c.S.screen)) return v;
   const { bets: n, chips } = bets.tv(c);
@@ -93,8 +96,8 @@ const board = c => {
     };
   return { ...g.tv(c), ...held(c), foot: bar(c) };
 };
-exports.phone = (c, p) => {
-  const v = view(c, p),
+exports.phone = (c, p, broken) => {
+  const v = view(c, p, broken),
     isHost = c.host === p,
     play = c.S.screen === 'game';
   const playing = play && c.g.ids.includes(p.id) && !p.sit;
@@ -119,25 +122,31 @@ exports.phone = (c, p) => {
     people: isHost ? people.list(c) : null,
     bots: isHost ? bots.show(c) : null,
   };
-  if (play && c.g.phase !== 'intro' && !c.S.pausedAt) v.shop = shop.list(c, p);
+  if (play && !broken && c.g.phase !== 'intro' && !c.S.pausedAt) v.shop = shop.list(c, p);
   v.colors = c.colors.map(color => ({ color, taken: c.all.some(x => x !== p && x.color === color) }));
   v.horn = c.settings.horns;
-  v.bet = play ? bets.phone(c, p) : null;
-  v.news = play || c.S.screen === 'final' ? bets.news(c, p) : null;
+  v.bet = play && !broken ? bets.phone(c, p) : null;
+  v.news = broken ? null : play || c.S.screen === 'final' ? bets.news(c, p) : null;
   return v;
 };
-const endNote = c => {
+const endNote = (c, broken) => {
   const g = c.games[c.S.gameId];
-  if (g.endNote && g.endNote(c)) return g.endNote(c);
+  if (!broken && g.endNote && g.endNote(c)) return g.endNote(c);
   return c.practice
     ? say('Bets that aren’t decided yet are returned.')
     : say('Everybody keeps the points they have. Bets that aren’t decided yet are returned.');
 };
-const view = (c, p) => {
+const view = (c, p, broken) => {
   // score: the points in the bar. Always everything this player can use, also during a game: the score in it is on the TV.
-  const base = { me: who(p), score: num(points.usable(c, p)) },
+  const base = { me: who(p), score: num(broken ? p.bank : points.usable(c, p)) },
     isHost = c.host === p;
   const kick = isHost ? c.around.filter(x => x !== p).map(x => ({ label: x.name, id: x.id })) : [];
+  if (broken && c.S.screen !== 'game')
+    return {
+      ...base,
+      title: WRONG,
+      buttons: isHost ? [{ label: say('Back to menu'), send: { t: 'menu' } }] : [],
+    };
   if (c.S.screen === 'menu')
     return {
       ...base,
@@ -196,10 +205,12 @@ const view = (c, p) => {
         {
           label: say('End game'),
           send: { t: 'menu' },
-          confirm: { title: say('End this game?'), note: endNote(c), yes: say('End game') },
+          confirm: { title: say('End this game?'), note: endNote(c, broken), yes: say('End game') },
         },
       ]
     : [];
+  if (broken)
+    return { ...base, title: WRONG, note: isHost ? say('If it stays like this, end the game below.') : '', ctl };
   const jumpIn = { label: say('Jump in'), send: { t: 'sit' } };
   if (c.g.waiting.includes(p.id))
     return { ...base, title: say('Almost there!'), note: say('You’re in as soon as this part is over.'), ctl };
