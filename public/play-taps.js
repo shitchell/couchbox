@@ -5,7 +5,7 @@ var taps = (function () {
   var HOLD = 600, // ms. Longer than a tap: from then on it's somebody resting a finger, and the page goes on
     CLICK = 350, // how long after letting go a slow phone may take to click
     MOVED = 12, // px: this is scrolling, not a tap
-    pressed = null, // {button, text, x, y}: until its click, or the next press
+    pressed = null, // {button, text, x, y, up: when it was let go}: until its click
     held = false,
     next = null,
     touched = 0, // when there last was a finger
@@ -36,10 +36,15 @@ var taps = (function () {
   }
   function move(e) {
     var at = e.touches ? e.touches[0] : e;
-    if (held && Math.max(Math.abs(at.clientX - pressed.x), Math.abs(at.clientY - pressed.y)) > MOVED) go();
+    if (pressed && Math.max(Math.abs(at.clientX - pressed.x), Math.abs(at.clientY - pressed.y)) > MOVED) cancel();
+  }
+  function cancel() {
+    pressed = null;
+    go();
   }
   function up(e) {
     if (e.touches) touched = Date.now();
+    if (pressed && !pressed.up) pressed.up = Date.now();
     if (held) goIn(CLICK);
   }
   // Somebody held on for longer than HOLD, and another button is there now: that's not the one they pressed.
@@ -47,11 +52,15 @@ var taps = (function () {
     var was = pressed,
       button = e.target.closest && e.target.closest('button');
     pressed = null;
-    if (held) goIn(0); // after the button has done its work
-    if (!was || !button || button === was.button || document.contains(was.button) || button.textContent === was.text)
-      return;
+    if (held) goIn(0); // in case the button keeps the click to itself: see clicked
+    if (!was || !was.up || Date.now() - was.up > CLICK) return; // another click, such as a keyboard's
+    if (!button || document.contains(was.button) || button.textContent === was.text) return;
     e.stopPropagation();
     e.preventDefault();
+  }
+  // The button has done its work.
+  function clicked() {
+    if (held) go();
   }
   // false, and not {passive: true}: an old browser takes that for 'capture', which would come before what blocks the rest.
   document.addEventListener('touchstart', down, false);
@@ -59,8 +68,9 @@ var taps = (function () {
   document.addEventListener('touchmove', move, false);
   document.addEventListener('touchend', up, true);
   document.addEventListener('mouseup', up, true);
-  document.addEventListener('touchcancel', go, true);
+  document.addEventListener('touchcancel', cancel, true);
   document.addEventListener('click', click, true);
+  window.addEventListener('click', clicked, false);
   return {
     wait: function (draw) {
       next = draw;

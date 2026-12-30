@@ -170,6 +170,31 @@ browserTest(
     assert.deepEqual(await p.evaluate(() => window.sent), [], 'scrolling pressed something');
     await p.evaluate(() => scrollTo(0, 0));
     await sleep(400); // it glides on
+    // That button is forgotten: a mouse right after it presses what it's on.
+    await fresh(long);
+    await touch('touchStart', [x, y]);
+    for (let i = 1; i < 8; i++) await touch('touchMove', [x, y - i * 20]);
+    await touch('touchEnd');
+    await show({ ...after, options: options(['Cat'], 2) });
+    await p.click('text=Cat');
+    check(
+      await p.evaluate(() => window.sent.splice(0)),
+      [{ t: 'act', a: { pick: 0, q: 2 } }],
+      'a click after scrolling'
+    );
+    // The click itself brings the new page, not some time after it.
+    await fresh(before);
+    await sleep(1100);
+    const titleAfter = await p.evaluate(v => {
+      const red = document.querySelector('.opt'),
+        fire = type => red.dispatchEvent(new MouseEvent(type, { bubbles: true }));
+      fire('mousedown');
+      window.show(v);
+      fire('mouseup');
+      fire('click');
+      return document.querySelector('#main h1').textContent;
+    }, after);
+    assert.equal(titleAfter, 'After');
     // What acts on touching has no click to wait for.
     await fresh({ ...base, tap: { color: '#e83e9c', icon: 'cat', picture: 'turn' } });
     await touch('touchStart', await middle('.tap'));
@@ -178,25 +203,26 @@ browserTest(
     await touch('touchEnd');
 
     // ---- real games: every tap is what the button sends when nothing happens around it
-    const count = {};
+    const count = {},
+      button = '#main button.opt:enabled, #main .pair button:last-child, #main [type=range] + button',
+      cases = [];
     for (const [game, pairs] of Object.entries(found))
       for (const [v, then] of pairs) {
-        const button = '#main button.opt:enabled, #main .pair button:last-child, #main [type=range] + button',
-          still = async () => {};
         await fresh(v);
         if (!(await p.locator(button).count())) continue;
-        const want = await tap('finger', button, still);
-        if (!want.length) continue; // it only changes something on the phone
-        for (const how of ['finger', 'mouse']) {
-          await fresh(v);
-          check(await tap(how, button, () => show(then)), want, game + ', "' + v.title + '", ' + how);
-          count[game] = (count[game] || 0) + 1;
-        }
+        const want = await tap('finger', button, async () => {});
+        if (want.length) cases.push({ game, v, then, want }); // otherwise it only changes something on the phone
+      }
+    for (const how of ['finger', 'mouse'])
+      for (const { game, v, then, want } of cases) {
+        await fresh(v);
+        check(await tap(how, button, () => show(then)), want, game + ', "' + v.title + '", ' + how);
+        count[game] = (count[game] || 0) + 1;
       }
     console.log('taps while the page changed:', JSON.stringify(count));
     assert(Object.keys(count).length >= 4, 'too few games to say anything');
     assert.deepEqual(errors, []);
     assert(!wrong.length, wrong.length + ' taps went wrong:\n' + wrong.join('\n'));
   },
-  { secs: 100 }
+  { secs: 200 }
 );
