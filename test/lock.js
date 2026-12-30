@@ -68,14 +68,24 @@ browserTest(
     assert(face.width > 250 && Math.abs(face.width - face.height) < 1, 'a small button: ' + JSON.stringify(face));
     const onTv = () => tv.evaluate(() => document.querySelectorAll('#fx .silly').length);
     assert.equal(await onTv(), 0);
+    // Noted as it's drawn: it's gone in 2.6 seconds, which a busy computer can miss.
+    await tv.evaluate(() => {
+      window.pranks = 0;
+      new MutationObserver(() => (window.pranks += document.querySelectorAll('#fx .silly .face').length)).observe(
+        $('fx'),
+        {
+          childList: true,
+        }
+      );
+    });
     await p.touchscreen.tap(face.left + 60, face.top + 60);
-    await tv.waitForSelector('#fx .silly .face');
+    await tv.waitForFunction(() => window.pranks > 0);
     assert(await p.evaluate(() => /wobble/.test(document.querySelector('.silly').className)));
     for (const kind of [0, 1, 2, 3]) {
       const seen = await tv.evaluate(async kind => {
         clear($('fx'));
         $('fx').removeChild = e => e.parentNode && Node.prototype.removeChild.call($('fx'), e); // that one is gone already
-        silly({ kind, color: '#e6194b', icon: 'ghost', name: 'Kid', loud: true });
+        prank({ kind, color: '#e6194b', icon: 'ghost', name: 'Kid', loud: true });
         let most = 0;
         for (let i = 0; i < 22; i++) {
           await new Promise(r => setTimeout(r, 100));

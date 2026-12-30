@@ -86,6 +86,20 @@ for (const q of require('../games/trivia-questions'))
 for (const x of require('../games/oddone-questions')) assert(x.length === 2 && x[0] !== x[1], x);
 for (const q of require('../games/mindreader-questions'))
   assert(q.q.includes('{P}') && q.opts.length === 4 && new Set(q.opts).size === 4, q.q);
+// The scripts of a page share their names. If two have the same one, the later wins, and the other quietly does something else.
+for (const page of ['tv.html', 'play.html']) {
+  const owner = {},
+    html = fs.readFileSync(path.join(ROOT, 'public', page), 'utf8');
+  for (const [, file] of html.matchAll(/<script src="\/([^"]+)"/g)) {
+    const { body } = acorn.parse(fs.readFileSync(path.join(ROOT, 'public', file), 'utf8'), { ecmaVersion: 'latest' });
+    for (const n of body)
+      for (const { id } of n.type === 'FunctionDeclaration' ? [n] : n.declarations || []) {
+        assert(!owner[id.name], page + ': ' + id.name + ' is in both ' + owner[id.name] + ' and ' + file);
+        owner[id.name] = file;
+      }
+  }
+}
+
 // No question twice, in any language, and enough in each category that a few evenings in a row don't repeat them.
 const labels = require('../games/labels'),
   LANGS = fs.readdirSync(path.join(ROOT, 'games/lang')).filter(l => /^[a-z]{2}$/.test(l));
