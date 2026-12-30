@@ -70,13 +70,13 @@ const left = (m, y = 0) => [m.x, m.y + y, m.x - 20, m.y + y + 6, m.x - 40, m.y +
   const at = [m.x, m.y];
   assert.equal(draw([m.x - 150, m.y, m.x - 210, m.y]), undefined);
   assert.equal(text(view().miss.say), 'Start at your piece');
-  draw([m.x, m.y, m.x - 100, m.y, m.x - 220, m.y]);
+  draw([m.x, m.y, m.x - 100, m.y, m.x - 400, m.y]);
   assert.equal(text(view().miss.say), 'One short dash at a time');
   assert(!view().miss.offer);
   assert.deepEqual([g.t.left, g.ink.length, m.x, m.y], [5, n, ...at], 'it cost something');
   assert.equal(tv().missed, 2);
   assert.equal(tv().miss, undefined, 'the TV shows what only they should see');
-  draw([m.x, m.y, m.x - 100, m.y + 10, m.x - 220, m.y]);
+  draw([m.x, m.y, m.x - 100, m.y + 10, m.x - 400, m.y]);
   let { offer } = view().miss;
   assert.deepEqual(offer.slice(0, 2), at);
   assert(offer.at(-2) < m.x - 40, 'not where they were going: ' + offer);
@@ -124,10 +124,10 @@ const left = (m, y = 0) => [m.x, m.y + y, m.x - 20, m.y + y + 6, m.x - 40, m.y +
 // ---- what whoever runs the server can set
 {
   const strict = turn({ differs: 5, tries: 1 });
-  strict.draw([strict.m.x, strict.m.y, strict.m.x - DASH * 1.5, strict.m.y]);
+  strict.draw([strict.m.x - R - DASH * 0.3, strict.m.y, strict.m.x - R - DASH, strict.m.y]);
   assert(strict.view().miss.offer, 'after one');
   const lax = turn({ differs: 100 });
-  lax.draw([lax.m.x, lax.m.y, lax.m.x - DASH * 2.5, lax.m.y]);
+  lax.draw([lax.m.x - R - DASH * 0.6, lax.m.y, lax.m.x - R - DASH * 1.6, lax.m.y]);
   assert.equal(lax.g.t.left, 4);
   for (const k of ['differs', 'tries']) assert.equal(G.options.find ? undefined : G.options[k].show, false);
 }

@@ -1220,7 +1220,7 @@ exports.phone = (c, p) => {
           buttons: [setup.go()],
         };
   // map: whether the whole sheet is on the phone too while people play; base: how many pieces a tap places
-  const more = { map: isOn(g.opt.map), draw: g.opt.moving === 'draw', base: bases(g) ? g.size : 0 };
+  const more = { map: isOn(g.opt.map), draw: g.opt.moving === 'draw', most: sketch.MOST, base: bases(g) ? g.size : 0 };
   return { paper: { ...sizes(g), ...more }, sheet: sheetFor(c, p) };
 };
 // Below everything else on the page, well away from Move, Fire and Done
