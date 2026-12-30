@@ -9,7 +9,6 @@ const listed = {
   fib: require('./fib'),
   trivia: require('./trivia'),
   brawl: require('./brawl'),
-  telephone: require('./telephone'),
   oddone: require('./oddone'),
   pin: require('./pin'),
   mindreader: require('./mindreader'),

@@ -6,7 +6,6 @@ var ICONS = {
   fib: '<path d="M5 14c12-4 26-4 38 0 0 14-7 20-13 20-4 0-4-5-6-5s-2 5-6 5C12 34 5 28 5 14z"/><path d="M13 21c3-2 5-2 7 0M28 21c2-2 4-2 7 0"/>',
   trivia: '<circle cx="24" cy="24" r="19"/><path d="M18 19c0-8 12-8 12 0 0 5-6 5-6 10M24 34v1"/>',
   brawl: '<circle cx="15" cy="20" r="9"/><circle cx="34" cy="20" r="9"/><path d="M4 40h40"/>',
-  telephone: '<path d="M5 14h11v18H5zM32 14h11v18H32z"/><path d="M16 23c4 8 12-8 16 0"/>',
   oddone:
     '<circle cx="13" cy="14" r="7"/><circle cx="35" cy="14" r="7"/><circle cx="13" cy="35" r="7"/><path d="M28 28h14v14H28z"/>',
   pin: '<path d="M24 44C13 30 10 25 10 18a14 14 0 0 1 28 0c0 7-3 12-14 26z"/><circle cx="24" cy="18" r="5"/>',

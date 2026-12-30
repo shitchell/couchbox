@@ -14,7 +14,6 @@ const brains = [
   require('./mindreader'),
   require('./bluff'),
   require('./comeback'),
-  require('./telephone'),
   require('./oddone'),
   require('./scribble'),
 ];

@@ -1,10 +1,6 @@
 // Doodle Telephone: write something silly, draw it, say what a drawing shows, and vote for the best moment.
-const IDEAS = require('../../games/doodle-prompts'),
-  { once, sentence } = require('../words'),
-  { draw, rank } = require('../doodles'),
-  { ask, choice, drawingPrompt, line, readDrawing } = require('../claude'),
-  picture = require('../picture'),
-  { board, choices, sketch, write } = require('../forms');
+module.exports = ({ claude: { ask, choice, drawingPrompt, line, readDrawing }, doodles: { draw, rank }, forms: { board, choices, sketch, write }, picture, pool, words: { once, sentence } }) => {
+const IDEAS = pool('doodle');
 const mine = x => x && x.key.startsWith('tel'),
   voting = b => b.v.options && b.v.title === 'Best moment in this chain?',
   blank = b => /fell asleep/.test(b.v.title), // the artist left us nothing
@@ -24,8 +20,7 @@ function describe(b) {
     best = rank(b.v.drawing, list, 0.3 + b.skill * 0.5);
   return best[b.chance(0.6) ? 0 : 1];
 }
-module.exports = {
-  games: ['telephone'],
+return {
   delay: b => (b.v.draw ? [10, 28] : b.v.input ? [4, 14] : [2.5, 8]),
   asks(b) {
     remember(b);
@@ -80,4 +75,5 @@ module.exports = {
       read: text => write(b, line(text, max)),
     };
   },
+};
 };

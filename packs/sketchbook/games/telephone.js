@@ -1,28 +1,12 @@
-const {
-  enter,
-  breathe,
-  late,
-  allDone,
-  shuffle,
-  text,
-  chips,
-  drawing,
-  pastGrace,
-  award,
-  votersFor,
-  valid,
-  note,
-  excused,
-} = require('./lib');
-const { has, mono } = require('./shop'),
-  { pick } = require('./items'),
-  say = require('./say');
-const IDEAS = require('./doodle-prompts'),
+module.exports = ({ allDone, award, breathe, chips, drawing, enter, excused, items: { pick }, late, note, pastGrace, pool, say, shop: { has, mono }, shuffle, text, valid, votersFor }) => {
+const exports = {};
+const IDEAS = pool('doodle'), // Doodle Bluff's too
   MAX = 60,
   STEPS = 5; // odd = ends on a title
 exports.name = 'Doodle Telephone';
 exports.min = 3;
 exports.color = '#e83e9c';
+exports.icon = '<path d="M5 14h11v18H5zM32 14h11v18H32z"/><path d="M16 23c4 8 12-8 16 0"/>';
 exports.blurb = say('Write, draw, describe, disaster');
 exports.rules = [
   { text: say('Write a silly sentence'), pic: 'write' },
@@ -33,6 +17,7 @@ exports.rules = [
 exports.scoring = [{ n: '+500', what: say('a vote') }];
 exports.thumb = 'draw';
 exports.shot = true;
+exports.brain = require('../lib/telephone-bot');
 // chain i is handled at step s by ids[(i + s) % n], so nobody ever gets their own previous step (small groups do come back around to a chain). Even steps write, odd steps draw.
 exports.start = c => {
   const g = c.g;
@@ -230,3 +215,5 @@ exports.busy = c => c.g.phase === 'make';
 
 // ---- the shop
 exports.sells = [mono(c => c.g.phase === 'make' && c.g.s % 2 === 1)];
+return exports;
+};

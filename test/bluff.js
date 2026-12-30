@@ -2,7 +2,7 @@
 const { assert } = require('./helpers'),
   { fakeGame } = require('./fake'),
   say = require('../games/say'),
-  [fib, doodle, telephone, comeback] = ['fib', 'doodle', 'telephone', 'comeback'].map(id => require('../games/' + id));
+  [fib, doodle, telephone, comeback] = ['fib', 'doodle', 'telephone', 'comeback'].map(id => require('../games').games[id]);
 const FACTS = require('../games/fib-facts'),
   TITLES = require('../games/doodle-prompts'),
   PROMPTS = require('../games/comeback-prompts'),
