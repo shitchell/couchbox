@@ -30,6 +30,7 @@ body {
   flex: none;
 }
 #kicker {
+  line-height: 1.2; /* Chinese letters bring a taller line of their own */
   color: var(--accent);
   font-size: var(--frame-text-4);
 }

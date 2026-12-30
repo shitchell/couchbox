@@ -25,7 +25,7 @@ module.exports = {
   'That’s a lot of new bots! Wait a few minutes and try again.': '新机器人太多啦！过几分钟再试吧。',
 
   // ---- games/bets.js: bets on who wins the game, or gets the most points in a round
-  '{name}: {n} on {who}': '{name}：{n} 分押{who}',
+  '{name}: {n} on {who}': '{name}：{n} 押{who}',
   'You can’t bet on them now': '现在不能押TA',
   'Nobody scored, so you get your bet back': '没人得分，赌注退给你',
   'The game ended early, so you get your bet back': '游戏提前结束，赌注退给你',

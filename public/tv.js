@@ -114,9 +114,9 @@ function showBets(n) {
   }
 }
 
-// How many letters' room a text needs: a Chinese character takes two.
+// How many letters' room a text needs: a Chinese character takes nearly three in our font, which has narrow ones.
 function widthOf(text) {
-  return String(text).replace(/[\u2e80-\u9fff\uff00-\uff60]/g, '--').length;
+  return String(text).replace(/[\u2e80-\u9fff\uff00-\uff60]/g, '---').length;
 }
 // Who's here: along the bottom, or next to the join card on the menu.
 function chips(list, onMenu) {
@@ -128,11 +128,21 @@ function chips(list, onMenu) {
     put(c, pill('chip' + (p.done ? ' done' : '') + (p.off ? ' off' : '') + (p.won ? ' won' : ''), p));
   });
   if (c.id === 'players') fitPlayers(c);
+  else fitRow(c);
   centerText(c);
   if (n > prevDone) tone(660, 0.15);
   prevDone = n;
 }
 
+// Along the bottom: more than two lines of them would take the room of what it's about. So they get smaller, as long as you can
+// still read them from the couch.
+function fitRow(c) {
+  var size,
+    i,
+    two = innerWidth * 0.09;
+  for (size = 1.9; size > 1.3 && c.clientHeight > two; size -= 0.1)
+    for (i = 0; i < c.children.length; i++) c.children[i].style.fontSize = size + 'vw';
+}
 // The row's height is fixed, so many players get smaller names.
 function fitPlayers(c) {
   var size = 2;

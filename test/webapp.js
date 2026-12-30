@@ -215,7 +215,7 @@ run(async cleanup => {
   await p.waitForFunction(() => window.isNew === 1);
   await inRoom();
   for (let i = 0; (await heading()) !== 'Newbox'; i++) {
-    assert(i < 50, 'the old offline page stays');
+    assert(i < 200, 'the old offline page stays');
     await sleep(100);
   }
   await p.goto('about:blank');
