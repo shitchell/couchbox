@@ -1,6 +1,6 @@
 // The rules screen says only what's true for what was chosen, games look the way they ask to, and nothing covers anything on a real TV
 // page. And the TV's pictures of real games: few, small, gone with the room, and never sent.
-const { assert, english, findChrome, run, startServer } = require('./helpers'),
+const { assert, english, findChrome, pictureOf, run, startServer } = require('./helpers'),
   { games } = require('../games'),
   { KEYS, clean } = require('../games/look'),
   { open } = require('./pretend-room'),
@@ -45,7 +45,7 @@ assert.equal(clean('x', undefined), undefined);
 for (const [id, g] of Object.entries(games)) {
   clean(id, g.look, t => assert.fail(t));
   if (g.shot) {
-    const file = path.join(__dirname, '../public/shot-' + id + '.jpg');
+    const file = pictureOf(id);
     assert(fs.existsSync(file), id + ' has no picture: node test/shots.js ' + id);
     assert(fs.statSync(file).size < 30000, file + ' is too large');
   }
@@ -75,13 +75,15 @@ run(async cleanup => {
   });
   await page.goto(server.url + '/tv');
   await page.waitForFunction(() => window.sock && window.sock.onmessage);
-  const show = (m, more = {}) =>
-    page.evaluate(m => {
+  const show = async (m, more = {}) => {
+    await page.evaluate(m => {
       m.deadline += Date.now() - m.now;
       m.now = Date.now();
       m.ver = 1;
       window.show(m);
     }, { ...m, ...more, now: Date.now() }); // prettier-ignore
+    await page.waitForFunction(() => window.scriptsReady()); // of its pack
+  };
 
   // ---- every game, with few and many people: the rules, and the first thing it draws a field for
   const measure = () =>

@@ -29,6 +29,8 @@ exports.DEFAULTS = {
   endNote: () => null, // (c) what "End game" does to the points, if it isn't the usual
   sells: [], // what can be bought in it, for oneself or against others: see shop.js
 
+  brain: null, // brain(kit): how bots play it: see bots/brains/index.js
+
   // ---- questions
   showing: () => [], // (c, p) which ones they see now, so that they aren't asked again
 };

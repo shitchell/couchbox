@@ -10,7 +10,8 @@ const fs = require('fs'),
   path = require('path');
 const LANGUAGES = { en: 'English', tl: 'Taglish', zh: '简体中文' };
 
-const { POOLS, translations } = require('./pools');
+const { POOLS, translations } = require('./pools'),
+  packs = require('../packs');
 const words = {}; // language -> {ui: {English: translation}, pools: {pool: {question: its translation}}}
 for (const lang of Object.keys(LANGUAGES).filter(l => l !== 'en')) {
   const pools = {};
@@ -18,7 +19,7 @@ for (const lang of Object.keys(LANGUAGES).filter(l => l !== 'en')) {
     const f = path.join(__dirname, 'lang', lang, file + '.js');
     pools[name] = Object.assign(fs.existsSync(f) ? require(f) : {}, translations(name, lang)); // a language can do without some
   }
-  words[lang] = { ui: require('./lang/' + lang), pools };
+  words[lang] = { ui: { ...packs.words(lang), ...require('./lang/' + lang) }, pools };
 }
 for (const p of Object.values(POOLS)) p.items = new Map(require('./' + p.file).map(x => [p.key(x), x]));
 const own = (o, k) => (Object.hasOwn(o, k) ? o[k] : undefined);
@@ -56,7 +57,7 @@ function regionName(lang, code) {
 const plain = text => text.replace(/##.*$/, '');
 // Fields nobody reads: ids, colors, addresses, what a button sends back. The room's code could be anything.
 const UNREAD = new Set(
-  't id uid icon color colors key code url qr lang v set photo open token kind svg shape sound field do type game gameId send'.split(
+  't id uid icon color colors key code url qr lang v set photo open token kind svg shape sound field do type game gameId send shot scripts'.split(
     ' '
   )
 );

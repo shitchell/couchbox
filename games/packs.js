@@ -109,6 +109,18 @@ const only = c => Object.keys(all).filter(id => c.packs && c.packs[id] === 'only
 exports.only = only;
 // The pack a game is in, or undefined: it's in the core.
 exports.of = game => owner[game];
+// The scripts that a game's pack has for a page, 'tv' or 'play': [address], what both need first. undefined: none.
+exports.scripts = (game, page) => {
+  const { base, files } = (owner[game] && all[owner[game]].pages) || { files: [] },
+    js = files.filter(f => f.endsWith('.js')),
+    list = [...js.filter(f => !/^(tv|play)/.test(f)), ...js.filter(f => f.startsWith(page))];
+  return list.length ? list.map(f => base + f) : undefined;
+};
+// Where a picture of a game is: in its pack, or with ours in public/
+exports.address = (game, file) => {
+  const { base, files } = (owner[game] && all[owner[game]].pages) || { files: [] };
+  return (files.includes(file) ? base : '/') + file;
+};
 exports.names = () => Object.values(all).map(p => p.name);
 // Can the host start it? Also when its pack is off, as they could switch it on, unless whoever runs the server says it stays off.
 exports.canStart = (c, game) => {

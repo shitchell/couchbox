@@ -13,9 +13,8 @@ const SECS = 2, // far more than any of them needs, also on a phone
   NAME = /^[a-z][a-z0-9-]{0,30}\.js$/i, // not what an editor or a download leaves behind
   COLORS = ['#be185d', '#0f766e', '#7c3aed', '#b45309', '#1d4ed8', '#4d7c0f'];
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
-const hashOf = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 16);
 // The games in a folder, from A to Z: [path]. None if it isn't there, or not yet.
-exports.gamesIn = dir => {
+const gamesIn = dir => {
   try {
     return fs
       .readdirSync(dir)
@@ -25,6 +24,14 @@ exports.gamesIn = dir => {
   } catch {
     return [];
   }
+};
+exports.gamesIn = gamesIn;
+// A game's file, and what it may share with the others of its pack: all of lib/, next to its folder.
+const partsOf = file => [file, ...gamesIn(path.join(path.dirname(file), '../lib'))];
+const hashOf = file => {
+  const hash = crypto.createHash('sha256');
+  for (const f of partsOf(file)) hash.update(fs.readFileSync(f));
+  return hash.digest('hex').slice(0, 16);
 };
 // ---- a time limit for one call. Node can stop a script that it runs itself, and everything that calls.
 const HERE = Symbol.for('couchbox game'),
@@ -103,7 +110,7 @@ exports.open = ({ files, kept, draft = false }) => {
   }
   function read(id, file, kit) {
     const real = fs.realpathSync(file);
-    delete require.cache[real];
+    for (const f of partsOf(real)) delete require.cache[f];
     const made = within(SECS, () => {
         const m = require(real);
         return typeof m === 'function' ? m(kit) : m;
@@ -137,8 +144,12 @@ exports.open = ({ files, kept, draft = false }) => {
       known.set(id, x);
       let stamp;
       try {
-        const s = fs.statSync(file);
-        stamp = [file, s.mtimeMs, s.size, s.ino].join(' ');
+        stamp = partsOf(file)
+          .map(f => {
+            const s = fs.statSync(f);
+            return [f, s.mtimeMs, s.size, s.ino].join(' ');
+          })
+          .join('\n');
       } catch {
         continue; // it went just now
       }

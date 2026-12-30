@@ -91,12 +91,28 @@ for (const [pool, its] of Object.entries(pools.of(id))) {
     });
   log('  ' + pool + ': ' + [many(its.length, 'question'), ...lacks.filter(Boolean)].join(', '));
 }
+if (pack.pages) {
+  log('  for the TV and phones: ' + pack.pages.files.join(', '));
+  // A TV from 2017 leaves out a whole script that has one new word in it. (acorn is only there where Couchbox is worked on.)
+  let acorn = null;
+  try {
+    acorn = require('acorn');
+  } catch {
+    // then only the TV knows
+  }
+  for (const f of acorn ? pack.pages.files.filter(f => f.endsWith('.js')) : [])
+    try {
+      acorn.parse(fs.readFileSync(path.join(files, 'public', f), 'utf8'), { ecmaVersion: 5 });
+    } catch (e) {
+      todo.push(path.join(files, 'public', f) + ' is too modern for an old TV, or has a mistake: ' + e.message);
+    }
+}
 // What the log says about this one, by its folder or its games
 const its = [...pack.games, ...packs.gameFiles(id)],
   about = s => s.includes(files + path.sep) || its.some(g => s.startsWith(g + ' ')) || s.startsWith('pack.json of ' + id + ',') || s.startsWith(pack.name + ' has a game') || labels.wrong.includes(s); // prettier-ignore
 todo.push(...said.filter(s => about(s) && !todo.includes(s) && !s.includes(' waits for a game called ')));
 for (const s of said.filter(s => s.includes(files + path.sep) && s.includes(' waits for a game called ')))
   log('  ' + s);
-if (!questionsOf(id).length && !its.length) log('  Nothing in it does anything here yet.');
+if (!questionsOf(id).length && !its.length && !pack.pages) log('  Nothing in it does anything here yet.');
 log(todo.length ? '\nNOT READY:\n' + todo.map(w => '- ' + w).join('\n') : '\nREADY.');
 process.exitCode = todo.length ? 1 : 0;

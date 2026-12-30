@@ -1,6 +1,9 @@
-// A brain is asked only in the games it lists. In a game that has none, anything.js does something at random.
+// A brain is asked only in the games it lists. In a game that has none, anything.js does something at random. A game in a pack brings its own:
+// see kit.js in the folder above.
 const room = require('./room'),
-  anything = require('./anything');
+  anything = require('./anything'),
+  { games } = require('../../games'),
+  kit = require('../kit');
 const brains = [
   require('./brawl'),
   require('./maze'),
@@ -18,9 +21,15 @@ const brains = [
   require('./telephone'),
   require('./oddone'),
   require('./scribble'),
-  require('./tag'),
   require('./frog'),
 ];
+for (const [id, { brain }] of Object.entries(games))
+  if (brain)
+    try {
+      brains.push({ ...brain(kit), games: [id] });
+    } catch (e) {
+      console.log('!! bots play', id, 'at random:', e.stack);
+    }
 module.exports = brains;
 // Who plays this game (an id, or null between games)? The first of these that recognizes a screen answers it.
 module.exports.of = game => {

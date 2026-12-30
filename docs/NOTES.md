@@ -31,6 +31,7 @@ What's next: [TODO.md](TODO.md). What words mean: [GLOSSARY.md](GLOSSARY.md). Wh
 | `keys.js`, `ledger.js` | Which id belongs to a key, and which room gave a player which points |
 | `loader.js`, `drafts.js` | Loading a game from a file of its own while the server runs, and keeping a bad one from doing harm. Drafts are in `games/drafts/` and the folder in `DRAFTS` |
 | `packs/`, `packs.js`, `games/packs.js` | Games and questions that are switched on and off together: what's in each pack, loading them, and which are on in a room. See [Packs](#packs) |
+| `pack-pages.js` | Scripts and pictures of packs, at `/p/PACK/VERSION/file` |
 | `needs.js`, `check-packs.js` | Whether what a pack needs is here, in the right version, and `npm run packs` |
 | `config.js` | What `config.json` can set, and the defaults |
 | `net.js` | Picking an address, and spotting phones on the TV's network |
@@ -253,7 +254,7 @@ The tests themselves need no change if it does the usual. The lists in them are 
 
 `sim` doesn't mind if bots at random score nothing in a new game. If they always should, say `scores: true` in `SPECIAL`.
 
-Wrap every text in `say()` (see Languages), and add its Taglish and Chinese to `games/lang/tl.js` and `zh.js`: `test/say.js` wants both.
+Wrap every text in `say()` (see Languages), and add its Taglish and Chinese to `games/lang/tl.js` and `zh.js`, or to the `lang/` of its pack: `test/say.js` wants both.
 
 If it has questions, add the pool to `POOLS` in `games/pools.js`, with how long they may be, and choose them with `pick(c, list, key)` from `items.js` (`key` gives the text that identifies one;
 `topics` and `fromTopic` if players choose a category each round, `fromTopics` if they tick some before the game), and export `showing(c, player)`: the pool's
@@ -385,7 +386,7 @@ seats are cleared as soon as no game is on. A person who joins a full room gets 
 The command line's wait until a person is in the room, and leave alone a game that several people started without them (`--jump-in` overrides). The server only lets a bot into a game that counts if it's from its own network or the host's. Run them on the server's
 own machine: Pin Drop's bots look targets up in its map cache, and guess near the middle without it.
 
-A brain is asked only in the games it lists in `games`. A game without one is played by `brains/anything.js`: at random, at a person's pace. `node test/bots-bench.js snake easy,easy,hard,hard` shows
+A brain is asked only in the games it lists in `games`; a game in a pack brings its own, as `brain` ([Packs](#packs)). A game without one is played by `brains/anything.js`: at random, at a person's pace. `node test/bots-bench.js snake easy,easy,hard,hard` shows
 how often each skill wins. On a test server with `SPEED` set, give the bots the same `SPEED`.
 
 **The host's bots** are players with `run` (their skill) in the room's state. `rooms.js` tells `keeper.js` which there should be, five times a second,
@@ -492,6 +493,11 @@ A pack is a folder in `packs/` with a `pack.json`. **How to make one is in [PACK
 - **In `options.json`** packs are a scope like `room`: `"packs": { "cards": { "default": false } }` has it off at first, with `"show": false` too it's off for good, and rules can say `packs.cards`. From strong to weak: `set`, the host, a rule's `default`, played here, the file's `default`, `pack.json`.
   `npm run options -- packs` lists them.
 - **Games that lie in the pack** (`packs/playground/games/tag.js`) are written as drafts are, `module.exports = kit => ({ ... })`, and are loaded while the server runs. The id is the file's name. Those that `games` names are still in `games/`, with their scripts in `public/`.
+- **Scripts and pictures** lie in the pack's `public/` (`pack-pages.js`, [how to write them](PACKS.md#what-else-a-pack-can-bring)). A game's views have `scripts`, the addresses it needs; `bring()` in `public/common.js` loads those that aren't here yet, and tries again every second for as long as they're wanted.
+  Nothing waits for them: the TV shows the rules meanwhile, and "One moment…" in place of the field if they're later than that, and phones go on. The version in the address is a hash of all that's in the folder (and of `vars.css`), so it may be kept for a year; a new version is loaded over the old one, and no page starts again.
+  In a script of ours, don't name things that only a pack's script defines, and remember that `PAINTERS`, `DEMOS` and `CONTROLS` may still lack them.
+- **Their texts** in other languages are in the pack's `lang/` and in `public/lang-xx.js`, for its scripts. `test/say.js` wants each text once: in the pack, or in ours if we say it too.
+- **How bots play it** is the game's `brain`, and what several games of a pack share is in its `lib/`: both are loaded again with it.
 - **Questions** are text in the pack's `questions/`, a file for each pool of `games/pools.js`: `packs/usa/questions/trivia.txt`. A line is a question in the same shape as in our own file, with its label, and its translations are below it, indented (`  tl: ...`). They take effect a second after they're saved. A line that can't be used is left out, and the log says which and why.
   All of them are in the pools with ours (`filled`), so bots, translations and tests know them; `items.js` leaves out those of a pack that's off in this room. What somebody has seen stays seen when a question moves, as its id is made from its text.
 - **How often:** a pack with questions can be off, on, lots or only. In conditions, `options.json` and `c.packs` that's `false`, `true`, `"lots"` and `"only"`.

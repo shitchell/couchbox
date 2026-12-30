@@ -120,26 +120,29 @@ function springy(t) {
 // ---- rules for people who can't read: a moving picture on the rules screen. A game says demo: 'name', and its file has
 // DEMOS.name = {secs, start() -> state, paint(x, state, t)}, on 960 x 300. It starts over after so many seconds.
 var DEMOS = {};
+// It may come with a pack's script (bring() in common.js), a moment later than the rules.
 function showDemo(name) {
   var cv = el('canvas', 'demo'),
-    d = DEMOS[name],
     x = cv.getContext('2d'),
-    began = Date.now(),
-    state = d.start(),
-    last = 0;
+    d = null,
+    began,
+    state,
+    last;
   cv.width = 960;
   cv.height = 300;
   function next() {
     var t = (Date.now() - began) / 1000;
     if (cv.parentNode && !document.body.contains(cv)) return; // another screen
-    if (t > d.secs) {
+    requestAnimationFrame(next);
+    if (!d || t > d.secs) {
+      d = owns(DEMOS, name) ? DEMOS[name] : null;
+      if (!d) return;
       began = Date.now();
       t = last = 0;
       state = d.start();
     }
     d.paint(x, state, t, t - last);
     last = t;
-    requestAnimationFrame(next);
   }
   next();
   return cv;

@@ -7,7 +7,7 @@
 //   early         also paint before the first frame
 var PAINTERS = {};
 var arena = null;
-var kept = null; // the arena from before a change of language: while paused, no new positions come
+var kept = null; // the arena from before it's drawn anew (relabel, scriptsHere in tv.js): while paused, no new positions come
 
 // A map, photo, drawing or arena is as tall as the space there is, also when full screen changes that.
 function fitPicture(m) {
@@ -32,8 +32,19 @@ window.addEventListener('resize', function () {
   fitPicture($('main'));
 });
 
+// Which of them this view is for. Without any it's Bumper Brawl, which needs nothing but the players; or a pack's, and its script isn't here yet.
+function painterOf(v) {
+  return (
+    Object.keys(PAINTERS)
+      .filter(function (name) {
+        return v[name];
+      })
+      .pop() || (Object.keys(wanted).length ? null : 'brawl')
+  );
+}
 function openArena(v, m) {
   var cv = el('canvas', 'arena'),
+    name = painterOf(v),
     names = {};
   cv.width = 960;
   cv.height = 540;
@@ -45,16 +56,12 @@ function openArena(v, m) {
     x: cv.getContext('2d'),
     who: names,
     count: v.count,
-    name: 'brawl', // which needs nothing but the players
+    name: name,
     a: kept && kept.b,
     b: kept && kept.b,
     at: 0,
   };
-  Object.keys(PAINTERS).forEach(function (name) {
-    if (!v[name]) return;
-    arena.name = name;
-    arena[PAINTERS[name].as || name] = PAINTERS[name].prep(v[name], cv);
-  });
+  if (v[name]) arena[PAINTERS[name].as || name] = PAINTERS[name].prep(v[name], cv);
   paint(arena);
 }
 

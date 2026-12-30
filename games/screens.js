@@ -26,8 +26,9 @@ exports.tv = (c, broken) => {
   if (broken) return { title: WRONG, note: say('If it stays like this, the host can end the game'), foot: bar(c) };
   const v = board(c);
   if (!['game', 'final'].includes(c.S.screen)) return v;
-  const { bets: n, chips } = bets.tv(c);
-  return { ...v, bets: n, chips: v.chips || (chips.length ? chips : null) };
+  const { bets: n, chips } = bets.tv(c),
+    scripts = c.S.screen === 'game' ? packs.scripts(c.S.gameId, 'tv') : undefined; // from the rules on, so there's time to load them
+  return { ...v, bets: n, chips: v.chips || (chips.length ? chips : null), scripts };
 };
 // How far down the level is: when it goes down, the TV forgets its pictures of games (public/tv-shots.js).
 const TAME = { 'NC-17': 0, R: 1, 'PG-13': 2, PG: 3, G: 4 };
@@ -154,6 +155,7 @@ exports.phone = (c, p, broken) => {
     bots: isHost ? bots.show(c) : null,
   };
   if (play && !broken) v.page = (look.clean(c.S.gameId, c.game.look) || {}).phone;
+  if (play && !broken) v.scripts = packs.scripts(c.S.gameId, 'play');
   if (play && !broken && c.g.phase !== 'intro' && !c.S.pausedAt) v.shop = shop.list(c, p);
   v.colors = c.colors.map(color => ({ color, taken: c.all.some(x => x !== p && x.color === color) }));
   v.horn = c.settings.horns;

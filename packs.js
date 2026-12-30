@@ -12,13 +12,16 @@
 //                 small pack is noticed. 0.2 without it, 0 for no more than chance
 // Questions are in questions/, as text without code: how is in games/pools.js.
 // Games of its own are in its folder games/, one file each, written as drafts are: module.exports = kit => ({ ... }). They're loaded by
-// loader.js, also while the server runs. What a pack does in a room is in games/packs.js, and why it's all like this in
+// loader.js, also while the server runs, together with what they require from its folder lib/. What the TV and phones need for them is in
+// public/ (pack-pages.js), and their texts in other languages in lang/xx.js: module.exports = { 'English': 'Translation' }.
+// What a pack does in a room is in games/packs.js, and why it's all like this in
 // docs/plans/2026-12-30-packs-design.md.
 const fs = require('fs'),
   path = require('path');
 const { isObject } = require('./files'),
   { gamesIn, open } = require('./loader'),
   { explain, range, read: versionOf, unmet } = require('./needs'),
+  pages = require('./pack-pages'),
   { version: OURS } = require('./package.json');
 const SHARE = 0.2,
   ID = /^[a-z][a-z0-9]{0,30}$/, // it's used in conditions: packs.arcade
@@ -66,6 +69,30 @@ exports.questions = (packs = list()) =>
       return []; // it has none
     }
   });
+// {English: its translation} of all packs, for say.js. Of two packs that translate the same text the first counts.
+const wordsIn = (dir, lang) => path.join(dir, 'lang', lang + '.js');
+exports.words = (lang, packs = list()) => {
+  const out = {};
+  for (const { dir } of Object.values(packs)) {
+    const file = wordsIn(dir, lang);
+    if (!fs.existsSync(file)) continue;
+    try {
+      const real = fs.realpathSync(file);
+      delete require.cache[real];
+      for (const [text, theirs] of Object.entries(require(real))) out[text] = out[text] || theirs;
+    } catch (e) {
+      complain(file + ' can’t be used: ' + e.message);
+    }
+  }
+  return out;
+};
+const wordFiles = dir => {
+  try {
+    return fs.readdirSync(path.join(dir, 'lang')).map(f => path.join(dir, 'lang', f));
+  } catch {
+    return []; // it has none
+  }
+};
 const stampOf = file => {
   try {
     const { mtimeMs, size } = fs.statSync(file);
@@ -158,12 +185,13 @@ const look = () => {
   missed = now;
 };
 let before = '';
-// {packs: {id: {name, about, on, games: also its own, no: what it needs and isn't here}}, games: {id: game}, changed}
+// {packs: {id: {name, about, on, games: also its own, no: what it needs and isn't here, pages: {base, files} (pack-pages.js)}}, games: {id: game}, changed}
 // ours: the games in games/index.js. Without it, the same ones as last time
 exports.load = (kit, ours = listed) => {
   listed = ours;
   look();
   const { games, changed } = load(kit),
+    brought = pages.look(there, complain),
     packs = { __proto__: null };
   // Without its pack a game would be in the core.
   for (const g of Object.keys(games)) if (!there[owners[g]]) delete games[g];
@@ -177,10 +205,12 @@ exports.load = (kit, ours = listed) => {
       version,
       no: aside[id],
       needs,
+      pages: brought[id],
       games: [...new Set([...its, ...Object.keys(games).filter(g => owners[g] === id)])],
     };
   latest = packs;
-  const now = JSON.stringify([packs, exports.questions(there).map(q => stampOf(q.file))]),
+  const texts = [...exports.questions(there).map(q => q.file), ...Object.values(there).flatMap(p => wordFiles(p.dir))],
+    now = JSON.stringify([packs, texts.map(stampOf)]),
     other = now !== before;
   before = now;
   return { packs, games, changed: changed || other };
