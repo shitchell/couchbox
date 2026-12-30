@@ -673,8 +673,8 @@ html.tvtop:not(.typing) #over {
 /* On its side a phone is held at both ends, so they go all the way there. */
 @media (orientation: landscape) and (max-height: 500px) {
   html:not(.tvtop) .thumbs {
-    margin-left: calc(50% - 50vw + var(--phone-space-4) + env(safe-area-inset-left));
-    margin-right: calc(50% - 50vw + var(--phone-space-4) + env(safe-area-inset-right));
+    margin-left: calc(50% - var(--phone-half) + var(--phone-space-4) + env(safe-area-inset-left));
+    margin-right: calc(50% - var(--phone-half) + var(--phone-space-4) + env(safe-area-inset-right));
   }
 }
 html.lefty .thumbs {

@@ -27,7 +27,7 @@ function stickForm(m, s, v) {
   knob.style.background = s.color;
   put(base, knob);
   put(padEl, base, el('div', 'hint', s.hint));
-  if (s.tall) padEl.classList.add('tall');
+  if (s.tall && !row) padEl.classList.add('tall');
   put(m, row ? put(row, padEl, besideForm(s.button, v.press)) : padEl);
   fitted(function () {
     // Turned on its side: where the center was means nothing now.
