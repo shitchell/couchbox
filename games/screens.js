@@ -26,7 +26,7 @@ exports.tv = (c, broken) => {
   const v = board(c);
   if (!['game', 'final'].includes(c.S.screen)) return v;
   const { bets: n, chips } = bets.tv(c);
-  return { ...v, tame: TAME[c.settings.level], bets: n, chips: v.chips || (chips.length ? chips : null) };
+  return { ...v, bets: n, chips: v.chips || (chips.length ? chips : null) };
 };
 // How far down the level is: when it goes down, the TV forgets its pictures of games (public/tv-shots.js).
 const TAME = { 'NC-17': 0, R: 1, 'PG-13': 2, PG: 3, G: 4 };
@@ -100,12 +100,13 @@ const board = c => {
   const g = c.games[c.S.gameId];
   if (c.g.phase === 'intro') {
     const betting = bets.isOpen(c) ? say('Who’s going to win? Tap the points on your phone to bet') : null;
-    return { ...splash.tv(c, c.S.gameId, g, betting), foot: bar(c) };
+    return { ...splash.tv(c, c.S.gameId, g, betting), tame: TAME[c.settings.level], foot: bar(c) };
   }
   return {
     ...g.tv(c),
     ...held(c),
     look: look.clean(c.S.gameId, g.look),
+    tame: TAME[c.settings.level],
     snap: c.settings.snaps && !c.S.pausedAt ? c.S.gameId : c.settings.snaps ? undefined : false, // pictures of it: public/tv-shots.js
     foot: bar(c),
   };
