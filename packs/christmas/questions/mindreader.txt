@@ -1,0 +1,69 @@
+Favorites|{P}'s favorite thing about Christmas|The food|Giving gifts|Getting gifts|Everyone being together
+  tl: Ano ang pinakagusto ni {P} sa Pasko?|Pagkain|Magbigay ng regalo|Makatanggap ng regalo|Magkakasama ang lahat
+  zh: 圣诞节，{P}最喜欢什么|好吃的|送礼物|收礼物|大家聚在一起
+Holidays|{P}'s Christmas morning style|Up before anyone else|Sleeping in, then coffee|One gift at a time, very slowly|Breakfast in pajamas, no hurry
+  tl: Ano ang style ni {P} sa umaga ng Pasko?|Nauuna pang magising sa lahat|Tanghali na ang gising, tapos kape|Isa-isa ang bukas ng regalo, ang bagal|Almusal nang naka-pajama, walang madalian
+  zh: {P}的圣诞节早晨是什么样的？|比谁都起得早|睡懒觉，再喝咖啡|礼物一件一件慢慢拆|穿着睡衣吃早餐，不着急
+Holidays|{P}'s favorite holiday cookie|Gingerbread people|Sugar cookies with sprinkles|Peanut butter blossoms|Burnt on the bottom, eaten anyway [US]
+  tl: Ano ang paboritong Christmas cookie ni {P}?|Gingerbread na hugis tao|Sugar cookie na may sprinkles|Peanut butter cookie na may chocolate|Sunog ang ilalim, pero kinain pa rin
+  zh: {P}最喜欢哪种节日饼干？|姜饼人|撒满彩糖的糖霜饼干|花生酱巧克力饼干|底下烤糊了也照吃的
+Holidays|In Santa's workshop, {P} would be|Building toys|Wrapping|Feeding the reindeer|Testing the cookies
+  tl: Kung nagtatrabaho si {P} kay Santa, ano ang gagawin niya?|Gagawa ng laruan|Magbabalot ng regalo|Magpapakain sa mga reindeer|Titikim ng cookies
+  zh: 在圣诞老人的工坊里，{P}会负责什么？|做玩具|包礼物|喂驯鹿|试吃饼干
+Holidays|{P} on Christmas Eve|Too excited to sleep|Still wrapping|Listening for hooves|Asleep by eight
+  tl: Ano'ng ginagawa ni {P} sa gabi bago mag-Pasko?|Hindi makatulog sa excitement|Nagbabalot pa rin ng regalo|Nakikinig kung may reindeer sa bubong|8 p.m. pa lang, tulog na
+  zh: 平安夜里，{P}在干嘛？|兴奋得睡不着|还在包礼物|竖着耳朵听驯鹿的蹄声|8点就睡着了
+Holidays|{P} building a gingerbread house|Follows the plan|Too much frosting|Uses it all for the roof|Eats the front door
+  tl: Paano gumawa ng gingerbread house si {P}?|Sinusunod ang plano|Sobra-sobra ang frosting|Inuubos ang lahat ng candy sa bubong|Kinakain pati pinto
+  zh: {P}怎么搭姜饼屋？|严格照图纸|糖霜糊得到处都是|材料全用在屋顶上|先把大门吃了
+Holidays|What {P} would leave out for Santa|Cookies and milk|A thank-you note|Carrots for the reindeer|A list of corrections
+  tl: Ano ang iiwan ni {P} para kay Santa?|Cookies at gatas|Thank-you note|Carrots para sa mga reindeer|Listahan ng mga mali ni Santa
+  zh: {P}会给圣诞老人留什么？|饼干和牛奶|一张感谢卡|给驯鹿的胡萝卜|一份整改意见
+Holidays|Stockings are stuffed! What does {P} dig for first?|Candy|Tiny toys|The orange in the toe|Whatever is in yours [US]
+  tl: Puno na ang Christmas stockings! Ano ang unang hahanapin ni {P}?|Candy|Maliliit na laruan|'Yung orange sa pinakadulo|Kung ano'ng nasa stocking mo
+  zh: 圣诞袜塞满了！{P}先掏什么？|糖果|小玩具|袜子尖里的橘子|你袜子里的东西
+Holidays|When carols start playing, {P}|Belts out every word|Hums along|Makes up new lyrics|Asks if it's too early
+  tl: Ano'ng ginagawa ni {P} kapag may tumugtog nang Christmas carols?|Todo-birit, kabisado ang lyrics|Humihimig lang|Nag-iimbento ng bagong lyrics|Nagtatanong kung masyado pang maaga
+  zh: 圣诞歌一响起，{P}会？|从头到尾大声唱|跟着哼|现编歌词|问是不是放得太早了
+Holidays|It's September 1. {P}|Is already playing Christmas songs|Has the tree up by dinner|Says it's too early, then hums along|Starts listing who owes them a gift [PH]
+  tl: September 1 na! Ano'ng ginagawa ni {P}?|Nagpapatugtog na ng Christmas songs|May Christmas tree na bago maghapunan|"Ang aga pa!" pero napapakanta na rin|Naglilista na ng mga may utang na regalo
+  zh: 9月1日了，菲律宾人开始过圣诞季，{P}会？|早就在放圣诞歌了|晚饭前就把树立好|嘴上说太早，转头就跟着哼|开始列谁欠自己礼物
+Holidays|Nine mornings of simbang gabi. {P}|Completes all nine|Makes it to three, tops|Goes on the last one and looks proud|Is really there for the bibingka [PH]
+  tl: Siyam na araw ang simbang gabi. Kumusta si {P}?|Kumpleto ang siyam|Hanggang tatlo lang ang kaya|Sa huling araw lang, pero proud|Bibingka talaga ang habol
+  zh: 菲律宾圣诞前要连赶9天清晨弥撒，{P}会？|9天全勤|最多撑3天|只去最后一天，还一脸骄傲|其实是冲着米糕去的
+Holidays|{P}'s order at the stall after simbang gabi|Bibingka with extra salted egg|Puto bumbong with lots of coconut|Hot salabat for the cold morning|One of everything, to go [PH]
+  tl: Pagkatapos ng simbang gabi, ano'ng bibilhin ni {P}?|Bibingka, dagdagan ang itlog na maalat|Puto bumbong na maraming niyog|Mainit na salabat, malamig kasi|Tig-iisa ng lahat, take-out
+  zh: 清晨弥撒结束，{P}会在小摊上买什么？|烤米糕，多加咸蛋|紫糯米糕，多撒椰丝|暖身的热姜茶|每样来一份，打包
+Holidays|At noche buena, {P}'s plate fills up first with|Hamon and queso de bola|Sweet spaghetti with hotdogs|Lumpiang shanghai, a whole tower|Fruit salad, before any real food [PH]
+  tl: Noche buena na! Ano ang unang pupuno sa plato ni {P}?|Hamon at queso de bola|Matamis na spaghetti na may hotdog|Lumpiang shanghai, isang bundok|Fruit salad, bago pa ang ulam
+  zh: 菲律宾的平安夜大餐，{P}先往盘里装什么？|火腿和红球奶酪|加热狗的甜味意面|炸春卷，堆成一座塔|水果沙拉，正餐往后排
+Holidays|Monito-monita theme: "something soft." {P} brings|A fluffy pillow|A good morning towel|A bag of marshmallows|Fresh pandesal, still warm [PH]
+  tl: Monito-monita, "something soft" ang theme. Ano'ng dala ni {P}?|Malambot na unan|Good morning towel|Isang bag ng marshmallows|Pandesal, mainit-init pa
+  zh: 交换礼物的主题是“软软的东西”，{P}会带什么？|蓬松的枕头|一条小毛巾|一袋棉花糖|还热乎的小面包
+Holidays|{P} gets a mug at monito-monita, again|Loves it anyway|Adds it to the mug collection|Wraps it up for next year|Gave a mug too, so it's fair [PH]
+  tl: Mug na naman ang nakuha ni {P} sa monito-monita!|Gustong-gusto pa rin|Idadagdag sa koleksyon ng mug|Ibabalot ulit para sa susunod na taon|Mug din ang iniregalo, kaya patas lang
+  zh: 交换礼物，{P}又收到一个马克杯，会？|照样喜欢|加入马克杯收藏|包好，明年送出去|自己送的也是杯子，扯平了
+Holidays|In a caroling group, {P} is the one who|Shakes the bottle cap tambourine|Sings loudest and knows half the words|Holds the money can very seriously|Runs first when the dog barks [PH]
+  tl: Kapag nangangaroling, ano ang papel ni {P}?|Taga-kalansing ng mga tansan|Pinakamalakas kumanta, kulang sa lyrics|Seryosong tagahawak ng lata ng pera|Unang tumatakbo kapag may tumahol na aso
+  zh: 一群人挨家挨户唱圣诞歌，{P}是哪个？|摇瓶盖铃鼓的|嗓门最大，歌词只会一半|一脸严肃抱着钱罐的|狗一叫就先跑的
+Holidays|Christmas Day, and the inaanaks are at the gate. {P}|Has crisp new bills ready|Hands out candy and big hugs|Asks each one to sing first|Is suddenly "not home" [PH]
+  tl: Pasko na, nasa gate na ang mga inaanak. Ano'ng gagawin ni {P}?|Ilalabas ang mga bagong-bagong pera|Mamimigay ng candy at yakap|Pakakantahin muna ang bawat isa|Biglang "wala sa bahay"
+  zh: 圣诞节，干儿子干女儿们都堵在门口了，{P}会？|早就备好崭新的钞票|发糖，再来个大拥抱|让他们先挨个唱首歌|突然“不在家”
+Holidays|The parol {P} makes for the school contest|Capiz, fancy enough for a museum|Bamboo and papel de hapon, a classic|All recycled straws and bottles|Secretly made by the whole family [PH]
+  tl: Anong klaseng parol ang ipapasa ni {P} sa school contest?|Capiz na pang-museum ang ganda|Kawayan at papel de hapon, classic|Puro recycled na straw at bote|'Yung buong pamilya talaga ang gumawa
+  zh: 学校比赛做圣诞星星灯笼，{P}会交什么？|贝壳做的，能进博物馆|竹子糊彩纸，经典款|全用旧吸管和瓶子做的|其实是全家人代工的
+Holidays|Everyone must dance at the Christmas party. {P}|Is the choreographer|Is front and center, big smile|Hides in the back row|Learned the steps five minutes ago [PH]
+  tl: May sayaw ang grupo sa Christmas party. Nasaan si {P}?|Siya ang choreographer|Nasa gitna, todo-ngiti|Nagtatago sa likod|Nagpapaturo pa, limang minuto na lang
+  zh: 圣诞派对上人人都得跳舞，{P}会？|就是编舞的人|站C位，笑容灿烂|躲在最后一排|5分钟前才学会动作
+Holidays|Jose Mari Chan starts playing at the mall. {P}|Sings along, every single word|Gets goosebumps, it's Christmas!|Suddenly remembers the gift list|Checks the calendar: it's still August [PH]
+  tl: Jose Mari Chan na ang tugtog sa mall! Ano'ng reaksyon ni {P}?|Sumasabay, kabisado ang bawat salita|Kinikilabutan sa saya, Pasko na!|Biglang naaalala ang listahan ng regalo|Tinitingnan ang kalendaryo: August pa lang
+  zh: 商场放起了菲律宾“圣诞歌王”Jose Mari Chan的歌，{P}会？|跟着唱，一字不差|起鸡皮疙瘩：圣诞到了！|突然想起礼物清单|看看日历：这才8月啊
+Holidays|Waiting for noche buena at midnight, {P}|Is wide awake and playing cards|Falls asleep at ten on the sofa|Keeps "tasting" the hamon|Asks what time it is every five minutes [PH]
+  tl: Naghihintay ng noche buena sa hatinggabi. Kumusta si {P}?|Gising na gising, nagbabaraha|Alas-diyes pa lang, tulog na sa sofa|Panay ang "tikim" sa hamon|"Anong oras na?" kada limang minuto
+  zh: 等着零点吃平安夜大餐，{P}会？|精神十足，一直打牌|10点就在沙发上睡着|不停“试吃”火腿|每5分钟问一次几点了
+Holidays|Christmas Day means film festival movies. {P} picks|The silly comedy|The horror one, on Christmas!|The family drama, tissues ready|Whichever has the shortest line [PH]
+  tl: Pasko, at Metro Manila Film Festival na. Ano'ng panonoorin ni {P}?|'Yung comedy na kalog|'Yung horror, kahit Pasko|'Yung family drama, may baong tissue|'Yung may pinakamaikling pila
+  zh: 菲律宾圣诞节流行全家看电影，{P}选哪部？|无厘头喜剧|恐怖片，大过节的！|家庭催泪片，纸巾备好|哪部排队短看哪部
+If They Were a...|If {P} were a reindeer on Santa's team|In front, leading|In the middle, chatting|At the back, steady|Asking to stop for a bathroom
+  tl: Kung reindeer ni Santa si {P}, nasaan siya?|Nasa unahan, siya ang leader|Nasa gitna, nakikipagdaldalan|Nasa likod, steady lang|Nagpapahinto kasi naiihi na
+  zh: 如果{P}是圣诞老人的驯鹿，会在哪儿？|最前面，领头|中间，忙着聊天|最后面，稳稳地跑|吵着要停车上厕所

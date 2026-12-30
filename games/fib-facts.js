@@ -1,10 +1,11 @@
-const labels = require('./labels');
+const labels = require('./labels'),
+  { filled } = require('./pools');
 // q: question, a: truth, alts: other wordings refused as fakes, decoys: filler for small groups, label: see labels.js
 const f = (q, a, alts, decoys, label) => {
   labels.mark(q, label);
   return { q, a, alts: alts ? alts.split('|') : [], decoys: decoys.split('|') };
 };
-module.exports = [
+module.exports = filled('fib', [
   f('The national animal of Scotland is the ____.', 'unicorn', 'unicorns', 'badger|red squirrel|highland cow'),
   f('A group of flamingos is called a ____.', 'flamboyance', '', 'blush|parade|wobble', 'only en'),
   f('A group of porcupines is called a ____.', 'prickle', '', 'cactus|poke|ouch', 'only en'),
@@ -47,30 +48,6 @@ module.exports = [
     'art|painting|music|sculpture|literature|architecture|writing|poems',
     'whistling|pie eating|synchronized napping'
   ),
-  f(
-    'Thanks to a 1970s ad campaign, a popular Christmas dinner in Japan is ____.',
-    'KFC',
-    'fried chicken|kentucky fried chicken|chicken',
-    'pizza hut|spam|hot dogs'
-  ),
-  f(
-    'In Caracas, Venezuela, people traditionally travel to early Christmas church services on ____.',
-    'roller skates',
-    'rollerskates|skates|roller skating|rollerblades',
-    'donkeys|stilts|tandem bicycles'
-  ),
-  f(
-    'In Ukraine, Christmas trees are traditionally decorated with fake ____.',
-    'spider webs',
-    'spiderwebs|spiders|webs|cobwebs|spider web',
-    'pickles|mustaches|potatoes'
-  ),
-  f(
-    'Every Christmas, the Swedish town of Gävle builds a giant straw ____, and people keep burning it down.',
-    'goat',
-    'goats',
-    'santa|horse|meatball'
-  ),
   f('In Italian, a single strand of spaghetti is called a ____.', 'spaghetto', '', 'spaghettina|noodlino|spago'),
   f(
     'The first item ever sold by scanning a UPC barcode, in 1974, was a pack of ____.',
@@ -86,7 +63,6 @@ module.exports = [
     'harmonica|hamster|bottle of whiskey',
     'PG-13'
   ),
-  f('Cap’n Crunch’s full name is Horatio ____ Crunch.', 'Magellan', '', 'Barnacle|Percival|Nelson', 'US'),
   f(
     'In 1386, the French town of Falaise put a ____ on trial for murder.',
     'pig',
@@ -334,24 +310,6 @@ module.exports = [
     'trolls|puffins|seals'
   ),
   f(
-    "Iceland's 13 mischievous Christmas visitors include Spoon-Licker, Window-Peeper and ____-Slammer.",
-    'Door',
-    'Doors',
-    'Piano|Lid|Pancake'
-  ),
-  f(
-    "On Christmas Eve, it's an Icelandic tradition to give each other new ____ to enjoy that night.",
-    'books',
-    'book|a book',
-    'bath salts|jigsaw puzzles|slippers'
-  ),
-  f(
-    'In Catalonia, children get Christmas treats by hitting a smiling ____ with sticks.',
-    'log',
-    'wooden log|a log|tree log',
-    'pumpkin|snowman|mattress'
-  ),
-  f(
     'Every December 23, artists in Oaxaca, Mexico compete by carving scenes out of ____.',
     'radishes',
     'radish|giant radishes',
@@ -382,13 +340,6 @@ module.exports = [
     'olives|meatballs|marshmallows'
   ),
   f(
-    'Many Filipinos welcome the new year by wearing ____ for good luck.',
-    'polka dots',
-    'polka dot|dots|polka dot clothes|round shapes|circles',
-    'two hats|mismatched shoes|pajamas',
-    'US'
-  ),
-  f(
     "On New Year's Eve in Brazil, people make wishes while jumping over seven ____.",
     'waves',
     'ocean waves|wave',
@@ -405,18 +356,6 @@ module.exports = [
     'pomegranate',
     'pomegranates',
     'clay chicken|coconut|loaf of bread'
-  ),
-  f(
-    "The winning numbers in Spain's giant Christmas lottery are ____ by schoolchildren.",
-    'sung',
-    'sung aloud|sung out loud|chanted|sang',
-    'finger-painted|danced|spelled in cookies'
-  ),
-  f(
-    'Every Christmas Eve at 3 p.m., much of Sweden stops to watch ____ on TV.',
-    'Donald Duck',
-    'Disney|Donald Duck cartoons|Disney cartoons|cartoons|Kalle Anka',
-    'a goat parade|ABBA reruns|ski jumping'
   ),
   f(
     "On New Year's Eve, millions of Germans watch an old comedy about a dinner with ____ guests.",
@@ -732,31 +671,6 @@ module.exports = [
     'bathroom',
     'toilet|restroom|loo|wc|washroom',
     'fridge|chicken coop|doghouse'
-  ),
-  f(
-    'At a Christmas Eve dinner in Poland, many families set a place for ____.',
-    'an unexpected guest',
-    'unexpected guest|a stranger|stranger|guest|a guest|an extra guest|surprise guest',
-    "Santa's horse|the family goose|the mayor"
-  ),
-  f(
-    "In an old Czech tradition, the Christmas fish spends a few days in the family's ____.",
-    'bathtub',
-    'bath|tub|bath tub',
-    'piano|teapot|rain boots'
-  ),
-  f(
-    "Young Czech women traditionally toss a ____ at Christmas to see if they'll marry soon.",
-    'shoe',
-    'shoes|slipper|a shoe',
-    'dumpling|pillow|pinecone'
-  ),
-  f(
-    'In the Philippines, the Christmas season starts in ____.',
-    'September',
-    'early september|sept',
-    'July|April|the last week of May',
-    'US'
   ),
   f(
     'To greet someone respectfully in Tibet, people traditionally stick out their ____.',
@@ -1260,13 +1174,6 @@ module.exports = [
     'pie',
     'cookies|sardines|popcorn'
   ),
-  f(
-    'In 1903, a box of eight Crayola crayons cost just a ____.',
-    'nickel',
-    '5 cents|five cents',
-    'penny|dime|quarter',
-    'US'
-  ),
   f('The "cray" in Crayola comes from the French word for ____.', 'chalk', '', 'color|wax|rainbow'),
   f('A Magic 8 Ball has exactly ____ possible answers inside.', '20', 'twenty', '8|12|64'),
   f(
@@ -1276,24 +1183,10 @@ module.exports = [
     'charcoal|pencil|moon'
   ),
   f(
-    'The game Twister took off after Johnny Carson played it on TV with actress ____.',
-    'Eva Gabor',
-    'gabor|eva',
-    'Lucille Ball|Betty White|Doris Day',
-    'US'
-  ),
-  f(
     'The board game Candy Land was designed by a woman who was recovering from ____.',
     'polio',
     '',
     'a broken leg|hiccups|chicken pox'
-  ),
-  f(
-    'The inventor of Lincoln Logs was the son of a famous ____.',
-    'architect',
-    'frank lloyd wright|architecture designer',
-    'lumberjack|president|magician',
-    'US'
   ),
   f(
     'Before it was named Scrabble, the word game was called ____.',
@@ -1409,14 +1302,6 @@ module.exports = [
   ),
   f('The puffy white Michelin Man has a real name: ____.', 'Bibendum', 'bib', 'Marshmallow Mike|Tubby Tom|Pierre Puff'),
   f(
-    "The Pillsbury Doughboy's official name is ____.",
-    "Poppin' Fresh",
-    'poppin fresh|popping fresh|poppie fresh',
-    'Doughy Joe|Biscuit Bill|Sir Rise-a-Lot',
-    'US'
-  ),
-  f("Mr. Peanut's full name is Bartholomew Richard Fitzgerald-____.", 'Smythe', 'smith', 'Nutley|Shelby|Crunch', 'US'),
-  f(
     'Kleenex tissues were first marketed for wiping off ____.',
     'makeup',
     'make up|cold cream|cosmetics',
@@ -1466,19 +1351,11 @@ module.exports = [
     'melt in the heat',
     'stick|sink|crumble'
   ),
-  f("On Cracker Jack boxes, the sailor boy's dog is named ____.", 'Bingo', '', 'Popper|Skipper|Peanut', 'US'),
   f(
     'The man who founded Avon started out selling ____ door to door.',
     'books',
     'book|encyclopedias',
     'brooms|ladders|pickles'
-  ),
-  f(
-    'Gatorade was invented to help the football team at the University of ____.',
-    'Florida',
-    'florida gators',
-    'Texas|Alabama|Alaska',
-    'US'
   ),
   f(
     "In the 1800s, Colgate's toothpaste didn't come in a tube. It came in a ____.",
@@ -1647,7 +1524,6 @@ module.exports = [
     'kids|babies|child|baby',
     'pianos|false teeth|grandfathers'
   ),
-  f('The famous Pony Express lasted only about ____ months.', '18', 'eighteen', '3|60|120', 'US'),
   f(
     'As a young man, Julius Caesar was kidnapped by ____ and joked that their ransom was too low.',
     'pirates',
@@ -1695,13 +1571,6 @@ module.exports = [
     'mower|sprinkler|gnome'
   ),
   f('In 1971, astronaut Alan Shepard played a little ____ on the moon.', 'golf', '', 'baseball|hopscotch|tennis'),
-  f(
-    'Footballs are nicknamed "pigskins," but NFL balls are actually made from ____ leather.',
-    'cow',
-    'cowhide|cows|cattle',
-    'goat|buffalo|alligator',
-    'US'
-  ),
   f(
     'Before a big league game, every new baseball gets rubbed with special ____.',
     'mud',
@@ -2030,105 +1899,6 @@ module.exports = [
     'only tl'
   ),
   f(
-    'Before Chickenjoy, Jollibee started in 1975 as a shop selling ____.',
-    'ice cream',
-    'icecream|ice cream cones|sorbetes|an ice cream parlor',
-    'school shoes|umbrellas|live chicks',
-    'PH'
-  ),
-  f(
-    "Before Mars Ravelo's superheroine was called Darna, an earlier version of her was named ____.",
-    'Varga',
-    'vargas|barga',
-    'Lastika|Super Inday|Agimata',
-    'PH'
-  ),
-  f(
-    'In 2012, "Eat Bulaga!" got its own version in another country: ____.',
-    'Indonesia',
-    'indonesian|jakarta',
-    'Mexico|Japan|Italy',
-    'PH'
-  ),
-  f(
-    'Richard Kissling made the Rizal Monument in Luneta, but in the design contest he only came in ____.',
-    'second',
-    'second place|2nd|2nd place|runner up|silver',
-    'last|ninth|late',
-    'PH'
-  ),
-  f(
-    'While he was exiled in Dapitan in 1892, José Rizal won the ____.',
-    'lottery',
-    'lotto|a lottery|the lottery|manila lottery|sweepstakes|jackpot',
-    'town singing contest|cockfight|arm wrestling title',
-    'PH; PG'
-  ),
-  f(
-    'Draco rizali, an animal named after José Rizal, is a kind of flying ____.',
-    'lizard',
-    'lizards|reptile|dragon|flying dragon|flying lizard',
-    'squirrel|cockroach|fish',
-    'PH'
-  ),
-  f(
-    "In the 1990s, the PBA's Purefoods team was once called the Corned Beef ____.",
-    'Cowboys',
-    'cowboy|cow boys',
-    'Crushers|Can Openers|Carabaos',
-    'PH'
-  ),
-  f('If you count every plant in the song "Bahay Kubo," you get ____.', '18', 'eighteen|18 plants', '9|12|31', 'PH'),
-  f(
-    "The two-peso coin first made in 1983, with a coconut tree on it, wasn't round. It had ____ sides.",
-    '10',
-    'ten',
-    '6|7|13',
-    'PH'
-  ),
-  f(
-    'Oops! Some 50-sentimo coins from 1983 misspelled the scientific name of the ____.',
-    'Philippine eagle',
-    'eagle|eagles|monkey eating eagle|haribon|agila',
-    'carabao|tamaraw|milkfish',
-    'PH'
-  ),
-  f(
-    'Before "Batibot," Filipino kids in 1983 watched the Philippine version of ____.',
-    'Sesame Street',
-    'sesame|sesame st',
-    'The Muppet Show|Barney|Doraemon',
-    'PH'
-  ),
-  f(
-    'Traffic on Session Road, explained: in the early 1900s, Baguio was planned for only about ____ people.',
-    '25,000',
-    '25000|25k|25 thousand|twenty five thousand|twenty-five thousand',
-    '500|3,000|1 million',
-    'PH'
-  ),
-  f(
-    "Manila's Luneta gets its name from an old fort shaped like a ____.",
-    'half moon',
-    'moon|crescent|crescent moon|little moon|small moon|half-moon|lunette',
-    'star|turtle|slipper',
-    'PH'
-  ),
-  f(
-    'The moat that once protected Intramuros from invaders was later turned into a ____.',
-    'golf course',
-    'golf club|golf|golf range|golfcourse|golf field',
-    'fish pond|bus terminal|flea market',
-    'PH'
-  ),
-  f(
-    "Before it was called EDSA, Metro Manila's most famous road was Highway ____.",
-    '54',
-    'fifty four|fifty-four|54th',
-    '1|88|101',
-    'PH'
-  ),
-  f(
     'The Taal volcano in the Philippines became famous for a tiny island in a lake on an island in a lake on ____.',
     'an island',
     'island|a bigger island|another island|luzon|a big island',
@@ -2238,12 +2008,6 @@ module.exports = [
     'darts|jump rope|roller skating'
   ),
   f(
-    'The giant Christmas lanterns of San Fernando, Philippines, flash to music with the help of a barrel, tape and ____.',
-    'hairpins',
-    'hair pins|hairpin|hair pin|bobby pins|bobby pin|hair clips',
-    'forks|fishing rods|chopsticks'
-  ),
-  f(
     'The small Philippine island of Camiguin has more ____ than towns.',
     'volcanoes',
     'volcano|volcanos',
@@ -2279,4 +2043,11 @@ module.exports = [
     'united states|usa|america|us|the us|the usa|united states of america|american independence day',
     'France|Mexico|Christmas'
   ),
-];
+  f(
+    'Many Filipinos welcome the new year by wearing ____ for good luck.',
+    'polka dots',
+    'polka dot|dots|polka dot clothes|round shapes|circles',
+    'two hats|mismatched shoes|pajamas',
+    'US'
+  ),
+]);

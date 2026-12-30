@@ -8,7 +8,6 @@ How many hours of sleep do you need?|你一天要睡几个小时才够？|你能
 What's a chore you hate?|你最讨厌做哪样家务？|哪样家务你其实偷偷觉得还行？
 Name a famous person you'd invite to dinner.|说一个你想请来家里吃饭的名人。|说一个你想让TA当总统的名人。
 What's something you'd say to a dog?|你会对狗狗说什么话？|你会对小宝宝说什么话？
-Name something people do at Christmas.|说一件大家过圣诞节会做的事。|说一件大家过生日会做的事。
 What's a good name for a cat?|给猫起个什么名字好？|给船起个什么名字好？
 What's something you'd bring to the beach?|去海边你会带什么？|去露营你会带什么？
 What's the worst thing to step on barefoot?|光脚踩到什么最惨？|一屁股坐到什么最惨？
@@ -36,7 +35,6 @@ How many pairs of shoes should a person own?|一个人有几双鞋才合适？|�
 What's something that's better when it's cold?|什么东西凉了更好？|什么东西放到第二天更好？
 What would a ghost do in your house?|鬼要是进了你家，会干些什么？|浣熊要是进了你家，会干些什么？
 Name something you'd find in a hotel room.|说一样酒店房间里会有的东西。|说一样大家爱从酒店顺走的东西。
-What's the best thing about winter?|冬天最棒的是什么？|当小孩最棒的是什么？
 What's something you'd whisper?|什么话你会小声说？|什么话你会大声喊？
 Name something you'd find in a kitchen drawer.|说一样厨房抽屉里会有的东西。|说一样工具箱抽屉里会有的东西。
 What's the first thing you do when you get home?|你回到家第一件事做什么？|你进了酒店房间第一件事做什么？
@@ -46,7 +44,6 @@ Name something always found in a car's glovebox.|说一样车里的手套箱总�
 What's a good thing to keep in a junk drawer?|家里放杂物的抽屉，适合放点什么？|上学的书包里，适合放点什么？
 Name a noise a house makes at night.|说一种房子在夜里会发出的声音。|说一种帐篷在夜里会发出的声音。
 What's the best spot in the house for a nap?|在家里哪个位置打盹最舒服？|在车里哪个位置打盹最舒服？
-What do people store in the attic?|大家会往阁楼里堆什么？|大家会往车库里堆什么？
 Name a thing you'd find on a front porch.|说一样在别人家门廊上会看到的东西。|说一样在野餐桌上会看到的东西。
 What's a good thing to hang on a wall?|墙上挂点什么好？|冰箱门上贴点什么好？
 What would you grab if the house was flooding?|家里被水淹了，你会抓起什么就跑？|狗狗跑出去了，你会抓起什么就追？
@@ -56,7 +53,6 @@ How many beds would your dream house have?|你梦想中的房子里有几张床�
 Name a piece of furniture you'd want in a den.|说一件你想放在休闲室里的家具。|说一件你想放在树屋里的家具。
 Name something you'd keep on a bedside table.|说一样你会放在床头柜上的东西。|说一样你会放在餐桌上的东西。
 What's the best room for a sleepover?|朋友来家里过夜，待在哪个房间最好？|下雨天待在哪个房间最好？
-What's a sound a washing machine makes?|洗衣机会发出什么声音？|洗碗机会发出什么声音？
 Name something that squeaks in a house.|说一样家里会吱吱响的东西。|说一样游乐场上会吱吱响的东西。
 What's the first thing you notice at your front door?|走到你家门口，最先注意到什么？|走进酒店房间，最先注意到什么？
 Name something you'd find in a laundry room.|说一样洗衣房里会有的东西。|说一样浴室柜子里会有的东西。
@@ -66,7 +62,6 @@ How many chairs are around your dinner table?|你家餐桌边有几把椅子？|
 Name a rule your house has.|说一条你家的规矩。|说一条你们学校的规矩。
 Name a plant you can keep indoors.|说一种能养在屋里的植物。|说一种能种在花园里的植物。
 What's a good thing to keep in the car for emergencies?|车里常备什么东西，好应付突发情况？|学校的储物柜里常备什么东西好？
-What's your favorite thing to do on a deck?|在露台上你最喜欢干什么？|在船上你最喜欢干什么？
 Name a food that's fun to eat with your hands.|说一种用手抓着吃才过瘾的东西。|说一种用叉子吃才好玩的东西。
 What's a good topping for pancakes?|松饼上加什么好吃？|烤土豆上加什么好吃？
 What's the best thing to dip fries in?|薯条蘸什么最好吃？|鸡块蘸什么最好吃？
@@ -77,7 +72,6 @@ Name something you'd eat with a spoon.|说一种你会用勺子吃的东西。|�
 What's a food that tastes great cold?|什么东西凉着吃特别香？|什么东西温热着吃特别香？
 What's the best birthday cake flavor?|生日蛋糕哪种口味最棒？|水果派之类的馅饼哪种口味最棒？
 Name a cheese that goes on a sandwich.|说一种会夹在三明治里的奶酪。|说一种会撒在披萨上的奶酪。
-Name a food you'd bring to a picnic.|说一种你会带去野餐的吃的。|说一种你会带去烘焙义卖的吃的。
 What's a good lunchbox treat?|午餐盒里放什么小零食好？|午餐盒里放什么三明治好？
 Name a bread that's good for toast.|说一种适合烤成吐司的面包。|说一种适合配汤的面包。
 What's a good thing to add to pancake batter?|松饼面糊里加点什么好？|墨西哥辣肉酱里加点什么好？
@@ -117,7 +111,6 @@ What's a snack you loved after school?|小时候放学后你最爱吃什么零�
 What's something you collected as a kid?|小时候你收集过什么？|小时候你偷偷藏过什么？
 What's a book you read a hundred times?|哪本书你翻来覆去看了100遍？|哪个玩具你一玩就是好几个小时？
 What's a lullaby you remember?|你还记得哪首摇篮曲？|你在车上唱过哪首傻乎乎的歌？
-What's something you did on a rainy day as a kid?|小时候下雨天你会干什么？|小时候下雪停课你会干什么？
 What's a playground toy?|说一种操场上玩的东西。|说一种泡澡时玩的东西。
 What's a fun thing to do at a sleepover?|在朋友家过夜，干什么好玩？|在生日聚会上，干什么好玩？
 What's a candy you traded at school?|上学时你跟同学换过什么糖？|上学时你跟同学换过什么贴纸？
@@ -140,7 +133,6 @@ What's a fun way to spend a Saturday?|星期六怎么过才有意思？|星期�
 What's a good thing to say when you lose a game?|游戏输了，说句什么好？|游戏赢了，说句什么好？
 What's something you'd never eat for breakfast?|什么东西你早餐绝对不吃？|什么东西你午餐绝对不吃？
 What's a color that makes you happy?|什么颜色让你看了就开心？|什么颜色让你看了就犯困？
-What's your favorite thing about autumn?|秋天你最喜欢什么？|春天你最喜欢什么？
 What's the best gift you ever got as a kid?|小时候你收到过最棒的礼物是什么？|小时候你送出去最棒的礼物是什么？
 What would you do with a free afternoon?|突然空出一个下午，你会干什么？|突然空出一个周末，你会干什么？
 What would you do if you could fly for a day?|要是能飞一天，你会干什么？|要是能隐身一天，你会干什么？
@@ -189,7 +181,6 @@ What's the coziest thing in the world?|世界上最舒服、最治愈的东西�
 What should be taught in every school?|什么东西每所学校都该教？|什么东西你只能靠自学？
 What's the best age to be?|几岁是最好的年纪？|几岁可以有自己的手机？
 What's the best room in a house?|家里哪个房间最棒？|家里哪个房间最难保持干净？
-What's a perfect temperature outside?|外面多少度最舒服？|你给自己的厨艺打几分？满分100分。
 What's the hardest instrument to play?|什么乐器最难学？|邻居练什么乐器最烦人？
 What's the best way to eat a potato?|土豆怎么吃最好吃？|鸡蛋怎么吃最好吃？
 What's the most useless thing in your house?|你家里最没用的东西是什么？|你家里最老的东西是什么？
@@ -216,24 +207,11 @@ What's a little thing you're thankful for?|什么小东西让你心存感激？|
 On a scale of 1 to 10, how messy is your room?|从1到10打分，你的房间有多乱？|从1到10打分，你唱歌有多好听？
 How many times a day do you laugh?|你一天笑几次？|你一天开几次冰箱？
 How many minutes can you sit perfectly still?|你能一动不动坐几分钟？|你能把一个秘密憋几分钟？
-What Thanksgiving food would you fight for?|感恩节大餐里，哪道菜你会跟人抢？|感恩节大餐里，哪道菜你不吃也行？
-What's the best part of Thanksgiving?|感恩节最棒的是什么？|下雪停课的日子最棒的是什么？
-What Halloween candy do you hope for?|万圣节你最盼着要到什么糖？|万圣节要到什么糖你总是拿去跟人换？
 What's an easy last-minute Halloween costume?|万圣节临时抱佛脚，扮成什么最省事？|万圣节把狗狗打扮成什么最好笑？
 Name something you'd see on Halloween night.|说一样万圣节晚上会看到的东西。|说一样老阁楼里会看到的东西。
-What would you leave out for Santa?|平安夜你会给圣诞老人留点什么？|平安夜你会给驯鹿留点什么？
-What does Santa do on December 26?|12月26日圣诞老人在干什么？|整个夏天圣诞老人在干什么？
 What's the hardest gift to wrap?|什么礼物最难包？|什么礼物最难藏？
-What Christmas song gets stuck in your head?|哪首圣诞歌会在你脑子里循环？|哪首圣诞歌到处都在放，听都听腻了？
-What would you hang on a Christmas tree?|你会在圣诞树上挂什么？|你会在家门口挂什么？
-What do the elves do for fun?|圣诞小精灵平时玩什么？|企鹅平时玩什么？
-When should Christmas decorations go up?|什么时候该摆出圣诞装饰？|什么时候该开始买圣诞礼物？
-How many cookies does Santa eat in one night?|圣诞老人一晚上吃几块饼干？|北极有几个小精灵在上班？
-What would you find in Santa's pockets?|圣诞老人的口袋里有什么？|圣诞老人的冰箱里有什么？
-Name something you'd find in a Christmas stocking.|说一样圣诞袜里会有的东西。|说一样复活节篮子里会有的东西。
 What New Year's resolution never lasts?|哪种新年计划从来坚持不下去？|哪种好习惯最难开始？
 How do you like to spend New Year's Eve?|跨年夜你喜欢怎么过？|生日你喜欢怎么过？
-What does everybody bring to a Fourth of July cookout?|美国国庆日去烧烤聚会，人人都会带什么？|去每人带一道菜的聚餐，人人都会带什么？
 What's a sweet Valentine's Day gift?|情人节送什么最贴心？|母亲节送什么最贴心？
 What's a good place to hide an Easter egg?|复活节彩蛋藏在哪儿好？|玩捉迷藏躲在哪儿好？
 What's a harmless April Fools' prank?|愚人节可以搞什么无伤大雅的恶作剧？|没人看着的时候，小孩会干什么？
@@ -273,13 +251,11 @@ Name something that looks better from far away.|说一样远看更好看的东�
 What's a good reason to wake somebody up?|因为什么事可以把人叫醒？|因为什么事可以半夜给朋友打电话？
 What's the best superhero gadget?|超级英雄最厉害的装备是什么？|间谍最厉害的装备是什么？
 What fairy tale character would be a fun neighbor?|哪个童话人物当邻居会很有意思？|哪个童话人物当室友会很要命？
-What would you order at a diner at midnight?|半夜在小餐馆，你会点什么？|在床上吃早餐，你会点什么？
 Name a place where you have to be very quiet.|说一个必须非常安静的地方。|说一个总要等很久的地方。
 What country would you most like to visit for the food?|为了美食，你最想去哪个国家？|为了风景，你最想去哪个国家？
 What's the first thing you pack for a trip?|收拾行李，你第一样装什么？|收拾行李，你最容易忘带什么？
 Name something you'd see at an airport.|说一样在机场会看到的东西。|说一样在火车站会看到的东西。
 Name something you'd find in a classroom.|说一样教室里会有的东西。|说一样办公室里会有的东西。
-How many countries would you like to visit?|你想去几个国家玩？|你去过美国的几个州？
 What time should school start in the morning?|早上几点上学才合理？|星期六你喜欢几点起床？
 How many hours is too long for a car ride?|坐车坐几个小时就算太久了？|一天上几个小时班最完美？
 Name a city with a famous landmark.|说一个有著名地标的城市。|说一个你想去住上一个月的城市。
@@ -292,10 +268,8 @@ Name a job where you wear a uniform.|说一种要穿制服的工作。|说一种
 What's something you'd find on a teacher's desk?|老师的讲台上会有什么？|小孩的书包里会有什么？
 What's the best field trip for a class?|全班出去玩，去哪儿最好？|度假碰上下雨天，去哪儿最好？
 How many students make a good class size?|一个班有几个学生合适？|一桌饭局有几个人合适？
-What's a good temperature for a perfect vacation day?|度假的时候，多少度最完美？|家里的空调调到多少度合适？
 Name something you'd find at a hardware store.|说一样五金店里会有的东西。|说一样手工用品店里会有的东西。
 What would you ask a tour guide in Paris?|在巴黎，你会问导游什么？|在埃及，你会问导游什么？
-What's the best vacation spot in the summer?|夏天去哪儿度假最好？|冬天去哪儿度假最好？
 Name something you'd find on a cruise ship.|说一样邮轮上会有的东西。|说一样大型度假村里会有的东西。
 How many suitcases do you need for a week away?|出门一个星期要带几个行李箱？|你一次能拎几袋菜？
 Name something a pilot needs to do their job.|说一样飞行员工作离不开的东西。|说一样船长工作离不开的东西。
@@ -304,7 +278,6 @@ Name a landmark you'd like to see in person.|说一个你想亲眼看看的地�
 What's the best number?|最棒的数字是几？|你的球衣上想印几号？
 What's the oldest age you would date?|你最多能接受跟几岁的人谈恋爱？|你的爷爷奶奶几岁了？
 How old would you like to live to be?|你想活到几岁？|你想穿越回多少年前？
-How many times a week should a school serve pizza?|学校食堂一星期该供应几次披萨？|学校一星期该有几天去户外课间活动？
 What homemade thing would sell best at a roadside stand?|在路边摆摊，卖什么自制的东西最抢手？|在学校烘焙义卖上，卖什么自制的东西最抢手？
 Name a place you'd go on a first trip to New York.|说一个第一次去纽约会去的地方。|说一个第一次去伦敦会去的地方。
 What's the most exciting way to get around on vacation?|度假时用什么交通方式最刺激？|度假时用什么交通方式最悠闲？
@@ -322,8 +295,6 @@ What's the best room in a school?|学校里哪个房间最棒？|博物馆或图
 Name something washed up or lying around on a beach.|说一样沙滩上会捡到的东西。|说一样树林里会找到的东西。
 What's the longest you'd wait in line for a ride?|为了坐一个游乐项目，你最多肯排多久的队？|为了等餐馆的位子，你最多肯等多久？
 What would be the coolest thing to see from a plane?|从飞机上看到什么最酷？|从船上看到什么最酷？
-Name a state you'd like to drive through.|说一个你想开车穿过的美国的州。|说一个美食很多的美国的州。
-What's something you'd see at a theme park?|在主题乐园会看到什么？|在乡村集市会看到什么？
 What's a good job for someone who loves talking?|话痨适合做什么工作？|特别爱动物的人适合做什么工作？
 What's a fun thing to do in a hotel?|在酒店里干什么好玩？|在爷爷奶奶家干什么好玩？
 Name something you'd keep in your desk drawer.|说一样你会放在书桌抽屉里的东西。|说一样你会放在自己车里手套箱的东西。
@@ -336,7 +307,6 @@ What's the perfect number of days for a vacation?|度假度几天最完美？|�
 Name a place where you'd never want to get lost.|说一个你绝对不想迷路的地方。|说一个迷路了反而好玩的地方。
 Name something you'd use to find your way somewhere.|说一样能帮你找路的东西。|说一样能帮你看时间的东西。
 What's the best thing to do at a rest stop?|在高速服务区，最该干什么？|短短休息一会儿，最该干什么？
-How much should a really good souvenir cost, in dollars?|一件很棒的纪念品该卖几美元？|一张不错的生日贺卡该卖几美元？
 What's a great place to hold a family reunion?|家族大聚会在哪儿办好？|学校舞会在哪儿办好？
 Name something you'd see on a road trip billboard.|说一样公路旅行时在广告牌上会看到的东西。|说一样学校公告栏上会看到的东西。
 What's the best smell in a new city?|到了一座新城市，闻到什么味道最棒？|在学校食堂，闻到什么味道最棒？
@@ -345,7 +315,6 @@ What language would you like to learn?|你想学哪国的语言？|哪国菜你�
 Name something a firefighter carries.|说一样消防员会带在身上的东西。|说一样建筑工人会带在身上的东西。
 Name something you'd find in a doctor's waiting room.|说一样诊所候诊室里会有的东西。|说一样理发店里会有的东西。
 What would be your dream job title?|你梦想中的职位头衔是什么？|你的超级英雄名号是什么？
-Which season is best for a road trip?|哪个季节最适合公路旅行？|哪个季节上学最痛苦？
 How many floors should a dream hotel have?|梦想中的酒店该有几层？|梦想中的房子该有几个房间？
 Name a way to get across a river.|说一种过河的办法。|说一种上山顶的办法。
 What's something you'd buy at a gas station?|在加油站你会买什么？|在机场你会买什么？
@@ -357,11 +326,8 @@ How many keys do you carry around?|你随身带几把钥匙？|你一天用几�
 Name something that could make a school day better.|说一样能让上学的一天更美好的东西。|说一样能让长途飞行更好受的东西。
 What would you give a talk about to a class of kids?|去给一班小朋友做讲座，你会讲什么？|让你办一座博物馆，你会展出什么？
 Name a job you could do in your pajamas.|说一种穿着睡衣就能干的工作。|说一种会弄得浑身脏兮兮的工作。
-Name something you'd find at a ski lodge.|说一样滑雪度假屋里会有的东西。|说一样山上露营地里会有的东西。
 Name a school supply you loved getting new.|说一样你买了新的就特别开心的文具。|说一样总是用得特别快的文具。
 What's a good thing to do while stuck in traffic?|堵在路上的时候，干点什么好？|等公交车的时候，干点什么好？
-How many miles would you happily walk on vacation?|度假时你乐意走几英里路？|你能在泳池里游几圈？
-Name something a mail carrier sees every day.|说一样邮递员每天都会看到的东西。|说一样校车司机每天都会看到的东西。
 What's the best thing to see at an aquarium?|去水族馆，看什么最棒？|去浮潜，看到什么最棒？
 What country would you like to live in for a year?|你想去哪个国家住一年？|你对哪个国家最不了解？
 Name something a farmer does before breakfast.|说一件农民吃早饭前会做的事。|说一件面包师天亮前会做的事。
@@ -381,11 +347,9 @@ Name something you'd find in a lighthouse.|说一样灯塔里会有的东西。|
 What's a great thing to do at recess?|课间休息干什么最棒？|家庭烧烤聚会干什么最棒？
 What would you want your office window to look out on?|你希望办公室窗外能看到什么？|你希望卧室窗外能看到什么？
 Name a vehicle you'd love to drive for a day.|说一种你想开一天过过瘾的交通工具。|说一种你不敢开的交通工具。
-Name a food you'd try in Italy.|说一种你去意大利想尝的美食。|说一种你逛美国州博览会想尝的美食。
 How many times have you moved homes?|你搬过几次家？|你上过几所学校？
 What's the funniest thing a boss could ban at work?|老板在公司禁止什么最好笑？|学校强制要求什么最好笑？
 Name a place with really long lines.|说一个总排长队的地方。|说一个椅子特别难坐的地方。
-What's something you'd find in a ranger station?|护林站里会有什么？|消防站里会有什么？
 Name something you'd want in an emergency kit for a trip.|说一样旅行应急包里该有的东西。|说一样被困在岛上时你想要的东西。
 What's a good number of friends to travel with?|几个朋友一起旅行最合适？|几个人一起玩桌游最合适？
 Name something a librarian says a lot.|说一句图书管理员常说的话。|说一句教练常说的话。
@@ -398,38 +362,6 @@ What's a good thing to shout from a mountaintop?|站在山顶上，喊句什么�
 Name something you'd see in a parade in your town.|说一样你们那儿的游行里会看到的东西。|说一样学校才艺表演上会看到的东西。
 What place in outer space would you like to visit?|你想去太空的哪个地方？|你想去海底的哪个地方？
 What's a place you loved going to as a kid?|小时候你最爱去哪儿？|外地朋友来玩，你会带TA去哪儿？
-What would you put in a balikbayan box?|往菲律宾老家寄一大箱东西，你会装什么？|从海边玩回来，你会给大家带什么手信？
-What do you always haggle over at the palengke?|在菲律宾的菜市场，你买什么一定要砍价？|在菲律宾的菜市场，什么东西你只赶早去买？
-What's the best thing in halo-halo?|菲律宾刨冰halo-halo里，最好吃的是什么料？|菲律宾刨冰halo-halo里，哪种料不放也行？
-What food must be on the table at noche buena?|菲律宾人的平安夜大餐，桌上必须有什么？|菲律宾的社区节庆，桌上必须有什么？
-What do you hope to get in monito-monita?|圣诞节抽签互送礼物，你希望收到什么？|圣诞节抽签互送礼物，你最后总是收到什么？
-What's the best sawsawan for fish balls?|炸鱼蛋蘸什么酱最好吃？|青芒果蘸什么酱最好吃？
-Which Filipino singer would you invite to your birthday?|你想请哪位菲律宾歌手来你的生日会？|你想认哪位菲律宾歌手当干爹或干妈？
-Where in the Philippines would you go for a long weekend?|放小长假，你想去菲律宾哪儿玩？|老了以后，你想住在菲律宾哪儿？
-How many cups of rice can you finish at an unli-rice place?|在米饭无限续的餐馆，你能吃几碗饭？|聚会还没开始，你能偷吃几根菲式小春卷？
-How many pesos should a ninong give at Christmas?|圣诞节干爹该给几比索红包？|逛夜市该带几比索？
-At what age should you stop getting aguinaldo?|到了几岁就不该再拿圣诞红包了？|到了几岁可以自己坐吉普尼？
-What's the best merienda when it's raining hard?|下大雨的时候，下午茶点吃什么最好？|圣诞前去完黎明弥撒，吃什么最好？
-Which Filipino street food do you always buy?|哪种菲律宾街头小吃你见了就买？|哪种菲律宾街头小吃得有胆子才敢吃？
-What always happens in a teleserye?|菲律宾肥皂剧里总会发生什么？|家族聚会上总会发生什么？
-Which creature from Filipino stories would be great at basketball?|菲律宾传说里的哪种妖怪打篮球会很厉害？|菲律宾传说里的哪种妖怪最让你害怕？
-What would you use a tabo for on a desert island?|在荒岛上，你会拿一个水瓢干什么？|在荒岛上，你会拿一口饭锅干什么？
-What did you always buy at the school canteen?|上学时你在小卖部总买什么？|上学时你自己带的饭里总有什么？
-What do you always order at Jollibee?|去快乐蜂你总会点什么？|去小朋友的生日派对，你总会找什么？
-What Filipino food would you cook for a foreign guest?|招待外国客人，你会做哪道菲律宾菜？|想考验外国客人的胆量，你会让TA尝哪道菲律宾菜？
-What ulam can you cook without any help?|哪道下饭菜你能自己一个人搞定？|哪道下饭菜谁做都比不上奶奶？
-What fruit tree would you want in your yard?|你想在院子里种什么果树？|什么水果蘸盐或虾酱最好吃？
-What chichirya would you bring on a long bus ride?|坐长途大巴，你会带什么膨化零食？|什么膨化零食吃完手指最脏？
-How many hours could you last on a bus to the province?|坐大巴回乡下，你能撑几个小时？|在卡拉OK聚会上，你能撑几个小时？
-What tells you that it's Christmas season in the Philippines?|在菲律宾，看到什么就知道圣诞季到了？|在菲律宾，看到什么就知道社区要过节了？
-What larong kalye are you best at?|哪种街头游戏你玩得最好？|哪种街头游戏最累人？
-What do you see on the wall in many Filipino homes?|很多菲律宾人家的墙上会有什么？|很多吉普尼的驾驶座周围会有什么？
-What do you buy at the sari-sari store with 20 pesos?|揣着20比索去街角小卖店，你买什么？|家里没菜下饭了，去街角小卖店你买什么？
-Where would you take a balikbayan first?|海外菲律宾人回国，你第一站带TA去哪儿？|拍菲律宾肥皂剧的浪漫大戏，你会选在哪儿？
-Which famous Filipino would you want on your basketball team?|你想让哪位菲律宾名人加入你的篮球队？|你想让哪位菲律宾名人当你的保镖？
-What would you name your own jeepney?|你会给自己的吉普尼起什么名字？|你会给自己的街角小卖店起什么名字？
-What kakanin could you finish all by yourself?|哪种菲律宾米糕你能一个人全吃光？|哪种菲律宾米糕看起来最难做？
-What's a very Filipino nickname for an uncle?|菲律宾人会给叔叔起什么特别地道的外号？|菲律宾人会给狗起什么特别地道的名字？
 What song do you always sing at karaoke?|去唱卡拉OK你必点哪首歌？|哪首歌应该禁止在卡拉OK里唱？
 What do you reach for first when the power goes out?|一停电，你最先伸手去拿什么？|一睁眼，你最先伸手去拿什么？
 What do aunts and uncles always ask you at family parties?|家庭聚会上，叔叔阿姨总会问你什么？|爱打听的邻居总会问你什么？

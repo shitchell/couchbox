@@ -1,0 +1,78 @@
+What's the best thing about winter?|What's the best thing about being a kid? [US]
+  tl: Ano'ng pinakamasaya sa winter?|Ano'ng pinakamasaya sa pagiging bata?
+  zh: 冬天最棒的是什么？|当小孩最棒的是什么？
+What do people store in the attic?|What do people store in the garage? [US]
+  tl: Ano'ng karaniwang nakatambak sa attic?|Ano'ng karaniwang nakatambak sa garahe?
+  zh: 大家会往阁楼里堆什么？|大家会往车库里堆什么？
+What's a sound a washing machine makes?|What's a sound a dishwasher makes? [US]
+  tl: Ano'ng tunog ng washing machine?|Ano'ng tunog ng dishwasher?
+  zh: 洗衣机会发出什么声音？|洗碗机会发出什么声音？
+What's your favorite thing to do on a deck?|What's your favorite thing to do on a boat? [US]
+  tl: Ano'ng paborito mong gawin sa deck ng bahay?|Ano'ng paborito mong gawin sa bangka?
+  zh: 在露台上你最喜欢干什么？|在船上你最喜欢干什么？
+Name a food you'd bring to a picnic.|Name a food you'd bring to a bake sale. [US]
+  tl: Anong pagkain ang dadalhin mo sa picnic?|Anong pagkain ang dadalhin mo sa bake sale?
+  zh: 说一种你会带去野餐的吃的。|说一种你会带去烘焙义卖的吃的。
+What's something you did on a rainy day as a kid?|What's something you did on a snow day as a kid? [US]
+  tl: Ano'ng ginagawa mo kapag umuulan noong bata ka?|Ano'ng ginagawa mo kapag may snow noong bata ka?
+  zh: 小时候下雨天你会干什么？|小时候下雪停课你会干什么？
+What's your favorite thing about autumn?|What's your favorite thing about spring? [US]
+  tl: Ano'ng pinakagusto mo kapag autumn?|Ano'ng pinakagusto mo kapag spring?
+  zh: 秋天你最喜欢什么？|春天你最喜欢什么？
+What's a perfect temperature outside?|What's a perfect score on your own cooking, out of 100? [US]
+  tl: Ano ang perfect na temperature sa labas?|Ano ang ibibigay mong score sa luto mo, out of 100?
+  zh: 外面多少度最舒服？|你给自己的厨艺打几分？满分100分。
+What Thanksgiving food would you fight for?|What Thanksgiving food could you skip? [US]
+  tl: Anong pagkain sa Thanksgiving ang ipaglalaban mo?|Anong pagkain sa Thanksgiving ang okay lang kahit wala?
+  zh: 感恩节大餐里，哪道菜你会跟人抢？|感恩节大餐里，哪道菜你不吃也行？
+What's the best part of Thanksgiving?|What's the best part of a snow day? [US]
+  tl: Ano'ng pinakamasaya sa Thanksgiving?|Ano'ng pinakamasaya kapag walang pasok dahil sa snow?
+  zh: 感恩节最棒的是什么？|下雪停课的日子最棒的是什么？
+What Halloween candy do you hope for?|What Halloween candy do you always trade away? [US]
+  tl: Anong Halloween candy ang inaabangan mo?|Anong Halloween candy ang lagi mong ipinapalit sa iba?
+  zh: 万圣节你最盼着要到什么糖？|万圣节要到什么糖你总是拿去跟人换？
+What does everybody bring to a Fourth of July cookout?|What does everybody bring to a potluck? [US]
+  tl: Ano'ng laging dala ng mga tao sa Fourth of July cookout?|Ano'ng laging dala ng mga tao sa potluck?
+  zh: 美国国庆日去烧烤聚会，人人都会带什么？|去每人带一道菜的聚餐，人人都会带什么？
+What would you order at a diner at midnight?|What would you order for breakfast in bed? [US]
+  tl: Ano'ng oorderin mo sa diner nang hatinggabi?|Ano'ng oorderin mo para sa breakfast in bed?
+  zh: 半夜在小餐馆，你会点什么？|在床上吃早餐，你会点什么？
+How many countries would you like to visit?|How many states have you been to? [US]
+  tl: Ilang bansa ang gusto mong puntahan?|Ilang US states na ang napuntahan mo?
+  zh: 你想去几个国家玩？|你去过美国的几个州？
+What's a good temperature for a perfect vacation day?|What's a good temperature to set the house at? [US]
+  tl: Anong temperature ang perfect para sa araw ng bakasyon?|Anong temperature ang perfect para sa loob ng bahay?
+  zh: 度假的时候，多少度最完美？|家里的空调调到多少度合适？
+What's the best vacation spot in the summer?|What's the best vacation spot in the winter? [US]
+  tl: Saan pinakamasarap magbakasyon kapag summer?|Saan pinakamasarap magbakasyon kapag winter?
+  zh: 夏天去哪儿度假最好？|冬天去哪儿度假最好？
+How many times a week should a school serve pizza?|How many days a week should school have recess outside? [US]
+  tl: Ilang beses sa isang linggo dapat may pizza sa school?|Ilang araw sa isang linggo dapat may recess sa labas?
+  zh: 学校食堂一星期该供应几次披萨？|学校一星期该有几天去户外课间活动？
+Name a state you'd like to drive through.|Name a state with great food. [US]
+  tl: Saang state sa US mo gustong mag-road trip?|Saang state sa US masarap ang pagkain?
+  zh: 说一个你想开车穿过的美国的州。|说一个美食很多的美国的州。
+What's something you'd see at a theme park?|What's something you'd see at a county fair? [US]
+  tl: Ano'ng makikita mo sa theme park?|Ano'ng makikita mo sa perya?
+  zh: 在主题乐园会看到什么？|在乡村集市会看到什么？
+How much should a really good souvenir cost, in dollars?|How much should a good birthday card cost, in dollars? [US]
+  tl: Mga ilang dollars dapat ang magandang souvenir?|Mga ilang dollars dapat ang magandang birthday card?
+  zh: 一件很棒的纪念品该卖几美元？|一张不错的生日贺卡该卖几美元？
+Which season is best for a road trip?|Which season is the hardest for going to school? [US]
+  tl: Anong season pinakamasarap mag-road trip?|Anong season pinakamahirap pumasok sa school?
+  zh: 哪个季节最适合公路旅行？|哪个季节上学最痛苦？
+Name something you'd find at a ski lodge.|Name something you'd find at a mountain campsite. [US]
+  tl: Magbigay ng bagay na makikita sa ski lodge.|Magbigay ng bagay na makikita sa campsite sa bundok.
+  zh: 说一样滑雪度假屋里会有的东西。|说一样山上露营地里会有的东西。
+How many miles would you happily walk on vacation?|How many laps of a pool could you swim? [US]
+  tl: Ilang miles ang kaya mong lakarin kapag bakasyon?|Ilang laps sa pool ang kaya mong languyin?
+  zh: 度假时你乐意走几英里路？|你能在泳池里游几圈？
+Name something a mail carrier sees every day.|Name something a school bus driver sees every day. [US]
+  tl: Ano'ng nakikita ng kartero araw-araw?|Ano'ng nakikita ng school bus driver araw-araw?
+  zh: 说一样邮递员每天都会看到的东西。|说一样校车司机每天都会看到的东西。
+Name a food you'd try in Italy.|Name a food you'd try at a state fair. [US]
+  tl: Anong pagkain ang titikman mo sa Italy?|Anong pagkain ang titikman mo sa perya?
+  zh: 说一种你去意大利想尝的美食。|说一种你逛美国州博览会想尝的美食。
+What's something you'd find in a ranger station?|What's something you'd find in a fire station? [US]
+  tl: Magbigay ng bagay na makikita sa ranger station.|Magbigay ng bagay na makikita sa fire station.
+  zh: 护林站里会有什么？|消防站里会有什么？

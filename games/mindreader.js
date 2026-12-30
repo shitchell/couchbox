@@ -17,14 +17,15 @@ const {
 } = require('./lib');
 const say = require('./say'),
   setup = require('./setup'),
+  { categories } = require('./pools'),
   { fromTopics } = require('./items');
 const QS = require('./mindreader-questions'),
-  CATS = [...new Set(QS.map(x => x.cat))],
+  CATS = categories(QS, x => x.q),
   before = setup('mindreader', {
     cats: {
       type: 'many',
-      values: Object.fromEntries(CATS.map(cat => [cat, say.category(cat)])),
-      default: CATS,
+      values: Object.fromEntries(CATS.map(({ cat, when }) => [cat, { label: say.category(cat), when }])),
+      default: CATS.map(x => x.cat),
       least: 1,
     },
   });
@@ -82,7 +83,7 @@ function round(c) {
 }
 function ask(c) {
   const g = c.g,
-    q = fromTopics(c, QS, g.opt ? g.opt.cats : CATS, x => x.q); // a game begun by older code has no opt
+    q = fromTopics(c, QS, g.opt ? g.opt.cats : CATS.map(x => x.cat), x => x.q); // a game begun by older code has no opt
   g.cat = q.cat;
   g.item = q.q;
   g.q = q.q;

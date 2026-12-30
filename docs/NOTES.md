@@ -13,6 +13,7 @@ What's next: [TODO.md](TODO.md). What words mean: [GLOSSARY.md](GLOSSARY.md). Wh
 | `games/poker.js`, `blackjack.js`, `table.js` | Points Poker: the poker kinds, blackjack, and the chips they share |
 | `games/quick.js`, `public/clock.js` | Who pressed first, whatever their connection (see Who was quickest) |
 | `games/items.js` | Which question comes next: never twice in a game, and rarely one that people here have seen |
+| `games/pools.js` | The kinds of questions: where they are, how a line is read, and adding those of packs |
 | `games/say.js`, `games/lang/` | Putting every text in the reader's language, and the translations |
 | `games/people.js`, `labels.js` | Where players are from and what they read, and which questions that rules out |
 | `seen.js` | What each player has seen, in `rooms/CODE.seen.json` |
@@ -249,7 +250,7 @@ out by themselves. `test/items.js` plays every game that has `showing`.
 
 ### New questions
 
-Add lines to the pool (its header says how), a label if it only makes sense in some places or one language, and its Taglish in `games/lang/tl/`. Whoever or whatever writes them should see the ones that exist.
+Add lines to the pool (its header says how), or to the pack they belong to (`packs/philippines/questions/`, see [Packs](#packs)), a label if it only makes sense in some places or one language, and its Taglish in `games/lang/tl/`, or right below it in a pack. Whoever or whatever writes them should see the ones that exist.
 Facts in Brain Freeze and Fib Factory need checking by somebody who didn't write them. `test/content.js` finds duplicates, bad formats, missing translations and thin categories.
 
 ### Breathers and bets in a new game
@@ -467,6 +468,9 @@ A pack is a folder in `packs/` with a `pack.json`. Everything is installed, and 
 - **In `options.json`** packs are a scope like `room`: `"packs": { "cards": { "default": false } }` has it off at first, with `"show": false` too it's off for good, and rules can say `packs.cards`. From strong to weak: `set`, the host, a rule's `default`, played here, the file's `default`, `pack.json`.
   `npm run options -- packs` lists them.
 - **Games that lie in the pack** (`packs/playground/games/tag.js`) are written as drafts are, `module.exports = kit => ({ ... })`, and are loaded while the server runs. The id is the file's name. Those that `games` names are still in `games/`, with their scripts in `public/`.
+- **Questions** are text in the pack's `questions/`, a file for each pool of `games/pools.js`: `packs/usa/questions/trivia.txt`. A line is a question in the same shape as in our own file, with its label, and its translations are below it, indented (`  tl: ...`). They take effect a second after they're saved. A line that can't be used is left out, and the log says which and why.
+  All of them are in the pools with ours (`filled`), so bots, translations and tests know them; `items.js` leaves out those of a pack that's off in this room. What somebody has seen stays seen when a question moves, as its id is made from its text.
+- **How often:** `share` in `pack.json` is how much of what's asked comes from it at least (0.2 without it), as long as there's one that nobody here has seen, or nobody would notice a pack with ten questions. The Philippines, USA and Christmas have 0: they're as frequent as before they were packs. The host's *Lots of them* makes it about half. All packs together leave room for our own: `shared()` in `items.js`.
 - **More packs from elsewhere:** `PACKS=/some/folder:/another`, folders with packs in them. Their games are programs, so only from people you'd give the server to.
 
 ### Conditions
@@ -486,7 +490,7 @@ A pack is a folder in `packs/` with a `pack.json`. Everything is installed, and 
 | `players.languages`, `players.countries` | Lists of what they read and where they're from, also as a guess: `["en", "tl"]`, `["PH", "US"]` |
 | `tv.on`, `tv.lang` | Whether a TV is showing this room, and its language |
 | `questions.ratings` | Which ratings there are questions for: `["G", "PG", "PG-13"]` |
-| `time.hour`, `time.day` | On the server's clock: 0 to 23, and `"mon"` to `"sun"` |
+| `time.hour`, `time.day`, `time.month` | On the server's clock: 0 to 23, `"mon"` to `"sun"`, and 1 to 12 |
 
 There are no names of people in it. To add something, put it in `look` and `ABOUT` in `games/options.js`: it has to be true at that moment and cost nothing, as it's asked all the time.
 

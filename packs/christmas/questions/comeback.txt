@@ -1,0 +1,69 @@
+The worst thing to find in your Christmas stocking
+  tl: Ayaw na ayaw mong makita sa loob ng Christmas stocking mo
+  zh: 圣诞袜里最不想摸到的东西
+What Santa mutters when he gets stuck in the chimney
+  tl: Ang bulong ni Santa kapag naipit siya sa chimney
+  zh: 圣诞老人卡在烟囱里时，嘴里嘟囔着什么？
+A terrible name for a tenth reindeer
+  tl: Ang pinakapangit na pangalan para sa pansampung reindeer ni Santa
+  zh: 给第10只驯鹿起个特别烂的名字
+What the elves complain about at their union meeting
+  tl: Ang reklamo ng mga elf sa union meeting nila
+  zh: 圣诞小精灵开工会大会，都在抱怨什么？
+The real reason Rudolph's nose is red
+  tl: Ang totoong dahilan kung bakit pula ang ilong ni Rudolph
+  zh: 红鼻子驯鹿鲁道夫，鼻子发红的真正原因
+A rejected flavor of candy cane
+  tl: Flavor ng candy cane na hindi pumasa sa taste test
+  zh: 一款没能上市的拐杖糖口味
+The worst Christmas gift to wrap
+  tl: Ang pinakamahirap balutin na Christmas gift
+  zh: 最难包装的圣诞礼物
+Something a kid puts on the list for the dog's Christmas present
+  tl: Christmas gift na gustong ibigay ng bata sa aso
+  zh: 小朋友替狗写圣诞礼物清单，会写上什么？
+What the Abominable Snowman wants for Christmas
+  tl: Ang wish ng yeti ngayong Pasko
+  zh: 喜马拉雅雪人想要什么圣诞礼物？
+The nutcracker is sick of nuts. What does he want for dinner?
+  tl: Sawang-sawa na sa nuts ang nutcracker. Ano'ng gusto niyang dinner?
+  zh: 胡桃夹子吃腻了坚果，今天晚饭想吃什么？
+The Ghost of Christmas Lunch has come to warn you about this
+  tl: Dumating ang Ghost of Christmas Lunch para balaan ka. Tungkol saan?
+  zh: “圣诞午餐之灵”来警告你一件事
+A note about {P} found in the elves' secret files
+  tl: Ang nakasulat tungkol kay {P} sa secret files ng mga elf
+  zh: 圣诞小精灵的机密档案里，有一条关于{P}的记录
+Santa's sleigh was pulled over. What did he tell the officer?
+  tl: Pinara ng pulis ang sleigh ni Santa. Ano'ng palusot niya?
+  zh: 圣诞老人的雪橇被交警拦下了，他是怎么跟警察说的？
+The fine print at the bottom of Santa's naughty list
+  tl: Ang nakasulat nang maliit na maliit sa dulo ng naughty list ni Santa
+  zh: 圣诞老人的淘气名单，最底下的小字写着什么？
+A store announcement on the day before Christmas
+  tl: December 24 na, siksikan sa mall, tapos biglang may announcement
+  zh: 平安夜当天，商场里响起了什么广播？
+Headline from the North Pole Daily News
+  tl: Headline sa diyaryo ng North Pole
+  zh: 《北极日报》今天的头条
+A one-star review left by one of the reindeer
+  tl: One-star review na galing sa isang reindeer ni Santa
+  zh: 有只驯鹿留了条一星差评
+The sign posted outside {P}'s gingerbread house
+  tl: Ang karatula sa labas ng gingerbread house ni {P}
+  zh: {P}的姜饼屋外面贴着什么告示？
+The number one rule at {P}'s driving school for elves
+  tl: Ang number one rule sa driving school ni {P} para sa mga elf
+  zh: {P}开了所小精灵驾校，头号校规是什么？
+The monito-monita theme is "something soft." The worst possible gift [PH]
+  tl: "Something soft" ang theme ng monito-monita. Ang pinakapalpak na regalo
+  zh: 圣诞节抽签换礼物，今年的主题是“软软的东西”，最糟糕的礼物是什么？
+{P} slept through simbang gabi on the ninth day. The excuse [PH]
+  tl: Pang-9 na Simbang Gabi na, nakatulog pa si {P}! Ang palusot niya
+  zh: 菲律宾人圣诞节前要连续9天赶凌晨弥撒，{P}最后一天睡过头了，借口是什么？
+What to tell the carolers when "Patawad!" doesn't work anymore [PH]
+  tl: Nag-"Patawad!" ka na, ayaw pa ring umalis ng mga nangangaroling. Ano'ng sasabihin mo?
+  zh: 唱圣诞歌讨红包的人又来了，说“下次吧”已经不管用了，还能说什么？
+Filipinos start celebrating Christmas in September. What Santa says about that
+  tl: September pa lang, Pasko na sa Pilipinas. Ang reklamo ni Santa
+  zh: 菲律宾人从9月就开始过圣诞节，圣诞老人对此有什么话说？

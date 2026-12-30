@@ -1,0 +1,39 @@
+What the titas whisper as soon as {P} leaves the reunion [PH]
+  tl: Pagkaalis na pagkaalis ni {P} sa reunion, ito ang bulungan ng mga tita
+  zh: 家庭聚会上，{P}前脚刚走，七大姑八大姨就开始嘀咕什么？
+The videoke machine gives {P} a score of 12 and explains why [PH]
+  tl: 12 lang ang score ni {P} sa videoke! Paliwanag ng machine
+  zh: 卡拉OK机只给{P}打了12分，还解释了原因
+The sign hanging inside {P}'s jeepney [PH]
+  tl: Karatulang nakasabit sa loob ng jeep ni {P}
+  zh: {P}开了辆菲律宾吉普尼小巴，车里挂着什么牌子？
+Brownout! The lights come back on, and {P} is caught doing this [PH]
+  tl: Brownout! Pagbalik ng ilaw, huling-huli si {P} na ginagawa 'to
+  zh: 停电了！灯一亮，{P}被大家当场抓包，正在干什么？
+What's really inside the ice cream tub in the freezer [PH]
+  tl: Binuksan mo ang lata ng ice cream sa freezer. Hindi ice cream ang laman, kundi...
+  zh: 冰箱冷冻室里有个冰淇淋桶，里面装的到底是什么？
+What Nanay's tsinelas is thinking as it flies through the air [PH]
+  tl: Ang iniisip ng tsinelas ni Nanay habang lumilipad ito papunta sa 'yo
+  zh: 妈妈的拖鞋飞在半空中，它在想什么？
+Nine passengers, one tricycle. What the tricycle says [PH]
+  tl: Siyam ang sakay ng iisang tricycle! Kung nakakapagsalita ang tricycle, ano'ng sasabihin nito?
+  zh: 一辆三轮摩的挤了9个乘客，三轮车说了什么？
+What the barangay captain announces over the loudspeaker at 5 a.m. [PH]
+  tl: 5 a.m. pa lang, naka-loudspeaker na si Kap. Ang announcement niya
+  zh: 早上5点，村长在大喇叭里喊了什么？
+The strangest thing anyone ever found in a balikbayan box [PH]
+  tl: Pagbukas ng balikbayan box, lahat napa-"Ha?!" Ano'ng nasa loob?
+  zh: 海外亲戚寄回来一个大包裹，里面翻出过的最离谱的东西是什么？
+A new sign at the sari-sari store, for people who always ask for credit [PH]
+  tl: Bagong karatula sa sari-sari store para sa mga suki sa utang
+  zh: 总有人来小卖部赊账，老板新挂了块什么牌子？
+After years of hard work, the tabo finally speaks up [PH]
+  tl: Matapos ang ilang taong serbisyo sa banyo, nagsalita na rin ang tabo
+  zh: 厕所里的水瓢辛苦了这么多年，终于开口说话了
+The title of the teleserye starring {P} [PH]
+  tl: Bida na si {P} sa sariling teleserye! Ang title
+  zh: {P}主演了一部狗血家庭剧，剧名叫什么？
+What the lechon would say to everyone lining up at the fiesta [PH]
+  tl: Nakapila na ang lahat sa fiesta. Ano kaya ang gustong sabihin sa kanila ng lechon?
+  zh: 大家排着队等着吃烤乳猪，烤乳猪想对他们说什么？

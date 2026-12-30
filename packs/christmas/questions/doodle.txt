@@ -1,0 +1,45 @@
+santa stuck in a chimney
+  tl: si santa, na-stuck sa chimney
+  zh: 卡在烟囱里的圣诞老人
+reindeer on strike
+  tl: mga reindeer na nag-strike
+  zh: 驯鹿集体罢工
+an elf's day off
+  tl: day off ng elf ni santa
+  zh: 圣诞小精灵的休息日
+a gingerbread man escaping
+  tl: gingerbread man na tumatakas
+  zh: 正在逃跑的姜饼人
+the gingerbread house in the rain
+  tl: gingerbread house na inulan
+  zh: 淋雨的姜饼屋
+santa's sleigh pulled by chickens
+  tl: sleigh ni santa na hila ng mga manok
+  zh: 一群鸡拉着圣诞老人的雪橇
+santa at the beach in a red swimsuit
+  tl: si santa sa beach, naka-red na swimsuit
+  zh: 圣诞老人穿红泳裤去海边
+an elf stuck in the wrapping paper
+  tl: elf na nabalot sa gift wrapper
+  zh: 被包装纸缠住的圣诞小精灵
+a nutcracker with a broken tooth
+  tl: nutcracker na bungi
+  zh: 崩了牙的胡桃夹子
+a reindeer in a middle airplane seat
+  tl: reindeer na naipit sa middle seat ng eroplano
+  zh: 坐飞机被夹在中间座位的驯鹿
+santa using a moving van
+  tl: si santa, naka-truck ng lipat-bahay
+  zh: 圣诞老人开搬家货车送礼物
+an elf assembling a giant robot
+  tl: elf na bumubuo ng higanteng robot
+  zh: 圣诞小精灵组装巨型机器人
+a reindeer learning to parallel park
+  tl: reindeer na nag-aaral mag-parallel park
+  zh: 驯鹿学侧方停车
+a parking ticket on santa's sleigh
+  tl: sleigh ni santa, may parking ticket
+  zh: 圣诞老人的雪橇被贴罚单
+a parol bigger than the house [PH]
+  tl: parol na mas malaki pa sa bahay
+  zh: 比房子还大的圣诞星星灯笼
