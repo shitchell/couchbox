@@ -39,6 +39,7 @@ const START_BANK = 2000,
   SILLY_MS = 1500, // a small child's button does something on the TV this often
   SILLY = 4, // kinds of it: see prank() in public/tv-effects.js
   MAX_BANK = 1e9,
+  TYPED = 1000, // letters of what somebody typed that are looked at for rude words: more than any game keeps
   KEEP_GAMES = 200, // finished games a phone can still catch up on
   PAUSE_AFTER = 4000, // with nobody connected
   // With too few people left to play, a game ends after...
@@ -739,7 +740,7 @@ module.exports = function createRoom(options) {
         g = running();
       if (!g) return;
       const { censor, level } = settings();
-      if (censor === 'block' && typeof a.text === 'string' && parts.censor.rude(a.text, level))
+      if (censor === 'block' && typeof a.text === 'string' && parts.censor.rude(clean(a.text, TYPED), level))
         return say('Not with that word. Try it another way');
       if (inGame(p)) return mayFail('action', g.action(ctx(), p, a));
     },
@@ -892,19 +893,25 @@ module.exports = function createRoom(options) {
 
   // ---- sockets
   // Bots, and the extra screen they look at, always get English.
-  const langOf = ws => {
+  // now: the settings, if whoever asks has them already. Working them out for each screen again would be most of the work.
+  const langOf = (ws, now) => {
     const { langOf, tvLang } = parts.people;
     if (ws.bot) return 'en';
-    return ws.tv ? tvLang({ settings: settings(), host: host() }) : langOf(player(ws.pid));
+    return ws.tv ? tvLang({ settings: now || settings(), host: host() }) : langOf(player(ws.pid));
   };
   // Everything goes through here, so nothing leaves without being put in the reader's language.
   // typed: hides rude words in what people typed (games/censor.js), unless that's off. Bots may see them.
-  const typed = (ws, { censor, level }) =>
-    ws.bot || censor === 'off' ? undefined : text => parts.censor.hide(text, level, censor, langOf(ws));
+  const typed = (ws, { censor, level }, lang) =>
+    ws.bot || censor === 'off' ? undefined : text => parts.censor.hide(text, level, censor, lang);
   const KEPT = ['me', 'seen', 'played']; // what a phone keeps has to stay as it is
-  const send = (ws, o) =>
-    tell(ws, JSON.stringify(parts.say.render(langOf(ws), o, KEPT.includes(o.t) ? undefined : typed(ws, settings()))));
-  const toTvs = o => clients.forEach(ws => ws.tv && send(ws, o));
+  function send(ws, o, now = KEPT.includes(o.t) ? null : settings()) {
+    const lang = langOf(ws, now);
+    tell(ws, JSON.stringify(parts.say.render(lang, o, now ? typed(ws, now, lang) : undefined)));
+  }
+  function toTvs(o) {
+    const now = settings();
+    for (const ws of clients) if (ws.tv) send(ws, o, now);
+  }
   const toPlayer = (id, o) => clients.forEach(ws => ws.pid === id && send(ws, o));
 
   function message(ws, m) {
@@ -978,8 +985,8 @@ module.exports = function createRoom(options) {
       const show = broken => {
         const view = ws.tv ? parts.screens.tv(c, broken) : p && parts.screens.phone(c, p, broken);
         if (!view) return;
-        const lang = langOf(ws), // for what's written in the page itself
-          v = parts.say.render(lang, view, typed(ws, c.settings)),
+        const lang = langOf(ws, c.settings), // for what's written in the page itself
+          v = parts.say.render(lang, view, typed(ws, c.settings, lang)),
           json = JSON.stringify({ ...shared, lang, v });
         if (json === ws.sent) return;
         ws.sent = json;

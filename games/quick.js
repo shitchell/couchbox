@@ -25,7 +25,19 @@ module.exports = ({ locked = 1.5 } = {}) => {
         quick: { phones: !c.tv, gone: 0, out: 0, at: 0, stamps: [], first: 0, waiting: {}, locked: {} },
       }),
     // A round from before this file was here has none yet
-    of = c => c.g.quick || start(c).quick,
+    of = c => {
+      const q = c.g.quick || start(c).quick,
+        { deadline, part } = c.g,
+        paused = q.part === part ? deadline - q.deadline : 0;
+      // Within a part of a round, only a pause makes it end later. None of that is time that somebody took.
+      if (paused > 0) {
+        for (const k of ['gone', 'out', 'at', 'first']) if (q[k]) q[k] += paused;
+        q.stamps = q.stamps.map(at => at + paused);
+        for (const w of Object.values(q.waiting)) Object.assign(w, { at: w.at + paused, said: w.said + paused });
+      }
+      Object.assign(q, { deadline, part });
+      return q;
+    },
     isOut = c => !!of(c).out,
     tells = c => (of(c).phones ? isOut(c) : null),
     key = c => asking(c) + (!of(c).phones ? ' tv' : isOut(c) ? ' go' : ' wait'),
