@@ -490,12 +490,65 @@ canvas {
 .pic svg {
   display: block;
 }
-/* One picture above the controls: v.show */
+/* What came of pressing one (flashOn in play.js). The button itself keeps its size, or the page would be too wide for a moment */
+.opt.yes {
+  background: #2fbf5b; /* the green of a right answer */
+  color: #fff; /* on that green */
+  font-size: var(--phone-text-6);
+  line-height: 1;
+}
+.opt.no {
+  background: #ffc9c9; /* a pale red, so the picture stays clear */
+}
+.opt.yes.now {
+  position: relative;
+  z-index: 1;
+  animation: yes 0.55s ease-out;
+}
+.opt.yes.now .pic {
+  animation: pop 0.55s;
+}
+.opt.no.now .pic {
+  animation: no 0.35s linear;
+}
+@keyframes yes {
+  0% {
+    box-shadow: 0 0 0 0 var(--accent);
+  }
+  35% {
+    box-shadow: 0 0 0 14px var(--accent);
+  }
+  100% {
+    box-shadow: 0 0 0 40px transparent;
+  }
+}
+/* One picture above the controls, as what somebody says: v.show. Light, as many pictures have dark lines. */
 .shown {
+  position: relative;
   display: flex;
   flex-direction: column;
-  height: 19vh; /* the buttons need the rest */
-  margin-bottom: var(--phone-space-3);
+  width: 60%;
+  height: 23vh; /* the buttons need the rest */
+  margin: 0 auto var(--phone-space-5);
+  padding: var(--phone-space-3);
+  border-radius: var(--phone-radius-panel);
+  background: var(--paper);
+}
+.shown::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  margin-left: -9px; /* half of it */
+  border: 9px solid transparent;
+  border-top-width: 0;
+  border-bottom-color: var(--paper);
+}
+@media (prefers-reduced-motion: reduce) {
+  .opt.now,
+  .opt.now .pic {
+    animation: none !important;
+  }
 }
 .thumb {
   width: 60%;

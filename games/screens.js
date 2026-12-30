@@ -104,10 +104,11 @@ const board = c => {
     const betting = bets.isOpen(c) ? say('Who’s going to win? Tap the points on your phone to bet') : null;
     return { ...splash.tv(c, c.S.gameId, g, betting), tame: TAME[c.settings.level], foot: bar(c) };
   }
+  const v = g.tv(c);
   return {
-    ...g.tv(c),
+    ...v,
     ...held(c),
-    look: look.clean(c.S.gameId, g.look),
+    look: look.clean(c.S.gameId, v.look ? { ...g.look, ...v.look } : g.look), // its own, and what's different right now
     tame: TAME[c.settings.level],
     snap: c.settings.snaps && !c.S.pausedAt ? c.S.gameId : c.settings.snaps ? undefined : false, // pictures of it: public/tv-shots.js
     foot: bar(c),

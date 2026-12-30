@@ -284,6 +284,7 @@ function paintLater(cv, b) {
   var look = lookOf('big', b),
     x = cv.getContext('2d'),
     c = cv.width / 2,
+    middle = b.wide ? cv.width * 0.26 : c, // the picture's, from the top
     name = look.own || b.picture;
   if (look.own && !owns(PICTURES, look.own)) {
     setTimeout(function () {
@@ -293,7 +294,7 @@ function paintLater(cv, b) {
   }
   if (name && owns(PICTURES, name)) {
     if (b.color) disc(x, b.color, c, c, c);
-    paintPicture(x, name, c, c, cv.width * (b.color ? 0.74 : 0.93), b);
+    paintPicture(x, name, c, middle, cv.width * (b.color ? 0.74 : 0.93), b);
   } else if (!name) paintPicture(x, 'simple', c, c, cv.width * 0.93, b);
   else {
     if (b.color) disc(x, b.color, c, c, c * 0.93);
@@ -301,13 +302,19 @@ function paintLater(cv, b) {
   }
 }
 
-// One thing for the whole TV, that says it without small words. v.big: {color: of the screen, picture or svg, word, sound}
+// One thing for the whole TV, that says it without small words. v.big: {color: of the screen, picture or svg, word, sound,
+// wide: nearly twice as large, but only the middle of it, from 24 to 88 of the 100 from top to bottom}
 function showBig(m, b) {
   var cv;
   if (b.word != null) put(m, el('div', 'bigword' + (widthOf(b.word) > 8 ? ' long' : ''), b.word));
   if (!b.picture && !b.svg) return;
   cv = el('canvas', 'bigpicture');
   cv.width = cv.height = 600;
+  if (b.wide) {
+    cv.className += ' wide';
+    cv.width = 1000;
+    cv.height = 640;
+  }
   put(m, cv);
-  paintLater(cv, { picture: b.picture, svg: b.svg }); // the color is the screen's
+  paintLater(cv, { picture: b.picture, svg: b.svg, wide: b.wide }); // the color is the screen's
 }

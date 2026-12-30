@@ -70,6 +70,11 @@ function shotBox(s) {
   var box = el('div', 'sp-shot'),
     own = myShots(s.id),
     list = own.length ? own : s.shot ? [s.shot] : [];
+  // The game has a drawing that explains it: always that one
+  if (s.poster) {
+    box.innerHTML = '<svg viewBox="0 0 160 90" width="100%" height="100%">' + s.poster.svg + '</svg>';
+    return box;
+  }
   // Below them, so it's never empty: they may take a moment, or not come at all.
   put(box, icon(s.id, s.icon));
   list.forEach(function (src, i) {

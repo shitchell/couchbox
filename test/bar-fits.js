@@ -78,9 +78,14 @@ const HOST = ['Pause', 'Skip ahead', 'End game'].map(label => ({ label, send: { 
     'worst pictures': {
       ...base,
       title: 'Lick the ice cream!',
-      note: 'Oops, nobody asked for that!',
       show: { picture: 'iceCream' },
       options: ['hand', 'iceCream', 'chicken', 'egg'].map((picture, pick) => ({ label: 'Ice cream', pick, picture })),
+    },
+    'worst pictures, pressed': {
+      ...base,
+      title: 'Smell the flower!',
+      show: { picture: 'flower' },
+      options: ['hand', 'iceCream', 'chicken', 'egg'].map((picture, pick) => ({ label: 'Ice cream', pick, picture, flash: pick < 2 && { n: pick + 1, text: 'YES!', good: !pick } })), // prettier-ignore
     },
     'worst text': { ...base, title: LONG, input: { key: 'k', max: 80, placeholder: 'x' } },
   };

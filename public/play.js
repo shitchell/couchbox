@@ -218,8 +218,20 @@ function pictureOf(o) {
   if (!o.picture || !PICTURES[o.picture]) return null;
   e = el('canvas', 'pic');
   e.width = e.height = 300;
-  paintPicture(e.getContext('2d'), o.picture, 150, 150, 270);
+  paintPicture(e.getContext('2d'), o.picture, 150, 150, 245); // some stick out a little
   return e;
+}
+// What came of pressing an option, on the button itself, in place of its label: o.flash: {n: another number for each press, text, good}.
+// The page is drawn again for all kinds of reasons, so each only moves, pops and hums once.
+var flashed = '';
+function flashOn(b, f) {
+  var id = gameUid + '|' + f.n;
+  b.className += f.good ? ' yes' : ' no';
+  if (id === flashed) return;
+  flashed = id;
+  b.className += ' now';
+  if (f.good) pop();
+  hum(f.good ? [30, 40, 60] : 25);
 }
 // With a picture on any of them they're large, two beside each other, and fill what's left of the screen: also for who can't read.
 CONTROLS.options = {
@@ -232,12 +244,13 @@ CONTROLS.options = {
     )
       put(m, (pics = el('div', 'pics')));
     list.forEach(function (o) {
-      var b = btn('opt', o.label, function () {
+      var b = btn('opt', o.flash ? o.flash.text : o.label, function () {
           act({ pick: o.pick, q: o.q });
         }),
         pic = pictureOf(o);
       if (pic) b.insertBefore(pic, b.firstChild);
       b.disabled = !!o.mine;
+      if (o.flash) flashOn(b, o.flash);
       put(pics || m, b);
     });
     if (pics)

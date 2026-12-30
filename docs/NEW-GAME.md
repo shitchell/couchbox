@@ -83,7 +83,8 @@ All of it is optional, and plain values, so it can be changed in a minute.
 | `scoring` | What counts, up to 4: `[{ n: '+50', what: say('a bite'), when }]` |
 | `thumb` | What your thumb does, shown on a small phone: `stick` `both` (a joystick and a button) `swipe` `tap` `type` `draw` `pick` `flick` `aim` `map` `cards` |
 | `shot` | `true` if there's a `shot-ID.jpg` in its pack's `public/`. `node test/shots.js ID` makes it. Not for a draft: it shows its icon |
-| `look` | How it looks on the TV: see below |
+| `poster` | `{ svg }`, 160 x 90: a drawing that explains the game, in the place of its picture |
+| `look` | How it looks on the TV: see below. What `tv(c)` returns as `look` goes over it, for another place in each round |
 
 `when: (options, c) => true` leaves a rule out unless it's true. `options` is what was chosen before the game: `when: o => o.coffee` for a switch, `when: o => o.speed === 'fast'` for a choice.
 
@@ -185,7 +186,7 @@ A person `b` has `id` (for `c.byId(b.id)`), `x`, `y`, `vx`, `vy`, `look` (which 
 
 ### The TV without a field
 
-`tv(c)` returns any of: `title`, `lines: []`, `note`, `options: [{ text }]`, `drawing`, `rows: rows(c)` (the scores), `chips: chips(c, c.players, p => p.id in c.g.votes)` (who is done), and `big`: one thing for the whole screen, `{ color, picture, word, sound }`, also with an `svg`.
+`tv(c)` returns any of: `title`, `lines: []`, `note`, `options: [{ text }]`, `drawing`, `rows: rows(c)` (the scores), `chips: chips(c, c.players, p => p.id in c.g.votes)` (who is done), and `big`: one thing for the whole screen, `{ color, picture, word, sound }`, also with an `svg`. `wide: true` for one that's wider than it's high: nearly twice as large, but only from 24 to 88 of its 100 from top to bottom.
 
 ### The phone without a field
 
@@ -194,7 +195,7 @@ A person `b` has `id` (for `c.byId(b.id)`), `x`, `y`, `vx`, `vy`, `look` (which 
 | Control | What comes back |
 |---|---|
 | `options: choices(c, labels)` | `action(c, p, a)`: `picked(c, a, labels)` is which one, or -1 |
-| The same with pictures: `choices(c, labels).map((o, i) => ({ ...o, picture: NAMES[i] }))`, or `svg` | The same. Large buttons, for who can't read |
+| The same with pictures: `choices(c, labels).map((o, i) => ({ ...o, picture: NAMES[i] }))`, or `svg` | The same. Large buttons, for who can't read. `flash: { n, text: say('YES!'), good: true }` on one shows there what came of pressing it, with another `n` each time |
 | `tap: { ...who(p), picture: 'hand' }` | `input(c, p, m)`: `m.tap` |
 | `swipe: { color: p.color }` | `input(c, p, m)`: `m.x` or `m.y` is 1 or -1 |
 | `buzz: 3` | Nothing: a light buzz whenever it's another number than before, up to a fifth of a second later. Count up for each |
