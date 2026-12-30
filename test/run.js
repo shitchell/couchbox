@@ -56,6 +56,7 @@ const jobs = [
     'safely',
     'broken',
     'fetch-drafts',
+    'options',
     'geo-limits',
     'limits',
     'moves',

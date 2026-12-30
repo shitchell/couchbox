@@ -277,6 +277,10 @@ game and fails if a control is drawn again while it's still the same.
 Paper Army's `g.ink` is a list of everything that was ever drawn, and screens draw what they don't have yet. So a TV that joins or reloads needs nothing special. Keep it that way: only add to the end, or raise `g.e`
 to have screens start over. `node test/battle-bench.js` shows how often people hit at which distance, and whether going first helps.
 
+**`games/options.json` has the last word on those options,** for whoever runs the server: `{"snake": {"speed": {"default": "chill", "show": false}}}`. `default` is what it is until somebody
+chooses, and `show: false` takes it off the screen before the game: then it's always that. With nothing left to choose, a game starts with its rules. Saving the file is enough, no restart, and a mistake in it
+is in the log while the built-in defaults go on. `npm run options` lists every game's options, their values, and what's in effect. New options work with it by themselves, if they're groups for `setup.open`.
+
 For options before a game (speed, edges, theme), use `games/setup.js`, for the screens around them too: `snake.js` is the shortest example, and
 `mindreader.js` has a list where any number can be on. Power-ups and sabotage are lists in `games/shop.js`.
 Anything moving on the TV that needs a drawing of its own gets a `public/tv-*.js`, which adds itself to `PAINTERS` (described at the top of `tv-arena.js`).
