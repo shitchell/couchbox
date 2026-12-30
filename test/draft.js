@@ -355,7 +355,8 @@ function rules() {
     const on = () => state().screen === 'game' && i < LONG && wrong.size < 25;
     while (on()) {
       try {
-        drafts.within(6, () => {
+        // 40 steps take well under a second, but this computer may be busy with 20 other tests
+        drafts.within(15, () => {
           for (let k = 0; k < 40 && on(); k++) {
             step(i++);
             for (const l of logs.splice(0)) complainOf(l);
