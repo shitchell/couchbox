@@ -123,7 +123,27 @@ function problems(games) {
       found.push(where + ': ' + scope + '.' + key + ' can’t be ' + text(v) + ', only ' + range(def));
   }
 
-  const { rules = [], ...scopes } = raw;
+  const { rules = [], evenings = {}, ...scopes } = raw;
+  if (!isObject(evenings)) found.push('"evenings" should be {"office": {"name": "Office party", "default": {...}}}');
+  else
+    for (const [id, x] of Object.entries(evenings)) {
+      const where = 'evening ' + id;
+      if (x === false) continue; // it's taken away
+      if (!/^[a-z][a-z0-9]*$/.test(id)) found.push(where + ' should have only small letters and digits in its name');
+      if (!isObject(x) || !(x.default === undefined || isObject(x.default))) {
+        found.push(where + ' should be {"name": ..., "about": ..., "default": {"packs.office": true}}, or false');
+        continue;
+      }
+      for (const k of Object.keys(x).filter(k => !['name', 'about', 'when', 'default'].includes(k)))
+        found.push(where + ' has ' + text(k) + ', which means nothing: only "name", "about", "when" and "default" do');
+      for (const k of ['name', 'about'])
+        if (x[k] !== undefined && typeof x[k] !== 'string') found.push(where + ', ' + k + ': should be a text');
+      if (x.when !== undefined) condition(where + ', when', x.when, Object.keys(games));
+      for (const [at, v] of Object.entries(x.default || {})) {
+        const [scope, ...key] = at.split('.');
+        value(where, scope, key.join('.'), v);
+      }
+    }
   for (const [scope, its] of Object.entries(scopes)) {
     if (!ALWAYS.includes(scope) && !has(scope)) {
       value(text(scope), scope);

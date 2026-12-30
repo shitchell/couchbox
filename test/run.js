@@ -74,6 +74,7 @@ const jobs = [
     'packs',
     'packs-only',
     'packs-needs',
+    'evenings',
     'parts',
     'guide',
     'small-games',

@@ -6,7 +6,8 @@
 const fs = require('fs'),
   path = require('path'),
   say = require('./say'),
-  { ROOM, RULES, SECTIONS, sectionOf } = require('./settings'),
+  { GROWN_UPS, ROOM, RULES, SECTIONS, sectionOf } = require('./settings'),
+  { EVENINGS } = require('./evenings'),
   { countriesOf, langOf, tvLang } = require('./people'),
   { bare, check, draw, listOf, range, standard, text } = require('./types'),
   labels = require('./labels'),
@@ -32,12 +33,20 @@ const byOption = (rules, kind) => {
   return found;
 };
 const OURS = RULES.map(r => ({ ...r, n: 0 })); // n: its number in the file, from 1
+const EVENING = /^[a-z][a-z0-9]*$/;
 function clean(all) {
-  const { rules, ...options } = isObject(all) ? all : {},
+  const { rules, evenings: theirs, ...options } = isObject(all) ? all : {},
+    evenings = Object.fromEntries(
+      Object.entries({ ...EVENINGS, ...(isObject(theirs) && theirs) })
+        .filter(([id, x]) => EVENING.test(id) && isObject(x))
+        .map(([id, x]) => [id, { ...EVENINGS[id], ...x }])
+    ),
+    // They're rules like any other, but the weakest
+    nights = Object.entries(evenings).map(([evening, x]) => ({ when: 'room.evening == "' + evening + '"', default: x.default, evening })), // prettier-ignore
     list = (Array.isArray(rules) ? rules : [])
       .map((r, i) => isObject(r) && { ...r, why: typeof r.why === 'string' ? r.why : undefined, n: i + 1 })
       .filter(r => r && parses(r.when));
-  return { options, rules: list, set: byOption([...list, ...OURS], 'set'), default: byOption(list, 'default') };
+  return { options, evenings, rules: list, set: byOption([...list, ...OURS], 'set'), default: byOption([...nights, ...list], 'default') }; // prettier-ignore
 }
 // Read again with everything else in games/ when it's saved.
 let raw = {},
@@ -55,6 +64,21 @@ const known = Object.assign(Object.create(null), {
   room: Object.fromEntries(ROOM.map(({ id, ...def }) => [id, def])),
   packs: {}, // a switch for each: games/packs.js
 });
+// The evenings there are to choose from.
+function fillEvenings() {
+  known.room.evening.values = Object.fromEntries(
+    Object.entries(given.evenings).map(([id, { name, about, when, default: its }]) => [
+      id,
+      {
+        label: name || id,
+        sub: about,
+        ...(typeof when === 'string' && { when }),
+        ...(['R', 'NC-17'].includes(own(its, 'room.level')) && { confirm: GROWN_UPS }),
+      },
+    ])
+  );
+}
+fillEvenings();
 exports.known = known; // 'room', 'packs' or a game's id -> {key: option}
 // These are there all the time, whichever game is on.
 const ALWAYS = ['room', 'packs'];
@@ -275,8 +299,26 @@ exports.choose = (c, scope, key, v) => {
     if (no) return no;
   }
   const { S } = c;
+  // Another evening starts from the beginning: what was chosen by hand for anything that evenings decide is forgotten, or a tap on
+  // "Small children too" would leave the level for grown-ups as it was.
+  if (scope === 'room' && key === 'evening')
+    for (const at of Object.values(given.evenings).flatMap(x => Object.keys(Object(x.default)))) {
+      const [of, id] = at.split('.');
+      if (of === 'room') S.settings = Object.fromEntries(Object.entries(S.settings || {}).filter(([k]) => k !== id));
+      else if (own(S.chosen, of)) S.chosen = { ...S.chosen, [of]: Object.fromEntries(Object.entries(S.chosen[of]).filter(([k]) => k !== id)) }; // prettier-ignore
+    }
   if (scope === 'room') S.settings = { ...S.settings, [key]: to };
   else S.chosen = { ...S.chosen, [scope]: { ...chosen(S, scope), [key]: pack(def, bare(def, to)) } };
+};
+// For the host's menu, until the first game: what kind of evening is it? null: they can't choose.
+exports.tonight = c => {
+  const { value, shown, fixed } = decide(c).about['room.evening'];
+  if (!shown || fixed) return null;
+  return {
+    label: say('Tonight: {evening}', { evening: text(known.room.evening, value) }),
+    sub: say('Who’s playing? One tap sets games and questions'),
+    open: 'tonight',
+  };
 };
 // Forgets what was chosen in a section of Settings, or for one option of it, so that it's as usual again.
 exports.forget = (c, { section, id }) => {
@@ -335,5 +377,6 @@ exports._ = {
     raw = options;
     broken = null;
     given = clean(raw);
+    fillEvenings();
   },
 };

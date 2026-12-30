@@ -537,6 +537,22 @@ A pack is a folder in `packs/` with a `pack.json`. **How to make one is in [PACK
   - *Only:* nothing else, as long as it has one that suits everybody here and is new to at least half of them. After that the usual ones come too, for that kind of question, so no game stops and nobody hears the same ten all evening (`only()` in `items.js`). Several on *Only* share, and packs that are merely on wait. Settings say how many are left for each game.
 - **More packs from elsewhere:** `PACKS=/some/folder:/another`, folders with packs in them. Their games are programs, so only from people you'd give the server to.
 
+### Tonight
+
+The option `room.evening` sets several things with one tap: how grown-up it may get, and which packs are on. It's on the host's menu until the first game, and first in Settings. What there is and what each does is the table in `games/evenings.js`. `options.json` can add more, change ours, or take one away:
+
+```json
+"evenings": {
+  "office": { "name": "Office party", "about": "No poker", "default": { "packs.cards": false, "room.horns": false } },
+  "party": false
+}
+```
+
+- `default` is what options are then, unless something stronger says otherwise: a rule in the file, or what the host taps afterwards. A pack that isn't installed doesn't matter. `when` says when it's offered.
+- Choosing one forgets what was chosen by hand for anything that any evening decides, or a tap on "Small children too" would leave the level for grown-ups as it was.
+- One with the level `R` asks first whether only grown-ups are here.
+- It's over when somebody comes back after everybody has been gone for six hours, like the level for grown-ups (`backToAll` in `room.js`).
+
 ### Conditions
 
 `==  !=  <  <=  >  >=`, `&&  ||  !`, `in` with a list or a range (`players.count in 3..6`, `"tl" in players.languages`), and `=~` for a pattern. `!` goes over a whole comparison: `!players.count == 5` is "not five". All of it is in

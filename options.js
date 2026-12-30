@@ -79,7 +79,8 @@ const WHY = {
   kept: () => 'played in this room before',
   file: () => 'default in options.json',
   hand: () => (code ? 'chosen in this room' : 'as if chosen by hand'),
-  default: r => 'default of rule ' + r.n + ': ' + (r.when || 'always'),
+  default: r =>
+    r.evening ? 'as the evening is “' + r.evening + '”' : 'default of rule ' + r.n + ': ' + (r.when || 'always'),
   set: r => (r.n ? 'set by rule ' + r.n : 'set') + ': ' + (r.when || 'always'),
   no: () => 'it lacks what it needs: npm run packs',
   left: () => 'nothing else is possible',

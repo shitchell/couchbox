@@ -465,7 +465,7 @@ module.exports = function createRoom(options) {
     if (on.length < min) return parts.menu.tooFew(min);
     tally(); // of the game before
     for (const p of S.players) p.score = 0;
-    Object.assign(S, { gameId: id, screen: 'game', menu: null, pausedAt: 0 });
+    Object.assign(S, { gameId: id, screen: 'game', menu: null, pausedAt: 0, begun: true }); // begun: the evening has
     S.g = {
       uid: randomHex(4),
       waiting: [],
@@ -670,11 +670,15 @@ module.exports = function createRoom(options) {
     if (first.run) S.botNews = why;
     return true;
   }
-  // A level for grown-ups ends once everybody has been gone for a while: next time it may be children who turn on the TV.
+  // A level for grown-ups, and whatever else was only for tonight, ends once everybody has been gone for a while: next time it may be
+  // children who turn on the TV.
   function backToAll() {
     const { level } = S.settings,
       last = Math.max(...S.players.filter(p => !p.bot).map(p => p.left || Date.now()));
-    if (['R', 'NC-17'].includes(level) && Date.now() - last > GROWN_UP) delete S.settings.level;
+    if (Date.now() - last <= GROWN_UP) return;
+    if (['R', 'NC-17'].includes(level)) delete S.settings.level;
+    delete S.settings.evening; // it was "tonight"
+    delete S.begun;
   }
   // Somebody new: {id, token, name, bot, run, by}
   function seat(who) {

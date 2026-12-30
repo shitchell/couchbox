@@ -624,12 +624,12 @@ for (const why of [{ $join: 5 }, { $region: 'nowhere' }, { a: 1 }, 5, null]) {
   assert.equal(usual(), 'horns Off');
   // One from elsewhere, such as a pack: where it says, or at the end. A section without anything isn't there.
   const sections = () => x.ann.view.settings.sections.map(s => s.id).join();
-  assert.equal(sections(), 'people,packs,bets,tricks,tv,bots');
+  assert.equal(sections(), 'tonight,people,packs,bets,tricks,tv,bots');
   known.room.zoo = { type: 'switch', label: say('Horns'), section: 'packs' };
   known.room.odd = { type: 'switch', label: say('Horns'), section: 'nowhere' };
   x.ann.say({ t: 'unset' });
   x.r.wait && x.r.wait();
-  assert.equal(sections(), 'people,packs,bets,tricks,tv,bots,other');
+  assert.equal(sections(), 'tonight,people,packs,bets,tricks,tv,bots,other');
   assert.equal(item('odd').section, 'other');
   delete known.room.zoo;
   delete known.room.odd;

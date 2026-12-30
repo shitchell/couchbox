@@ -54,7 +54,7 @@ function sabotageModal(itemId) {
 function follow(b) {
   if (b.open === 'profile') openProfile();
   else if (b.open === 'from') openFrom();
-  else if (b.open === 'packs') openSection(b.open);
+  else if (b.open === 'packs' || b.open === 'tonight') openSection(b.open);
   else net.send(b.send);
 }
 // "Are you sure?", as the latest view asks it. It closes when that button is gone or no longer asks.
@@ -170,18 +170,20 @@ function controlsIn(v) {
     });
 }
 CONTROLS.more = {
-  form: function (m, o) {
-    put(
-      m,
-      btn(
-        'ghost other more',
-        o.label,
-        function () {
-          follow(o);
-        },
-        o.sub
-      )
-    );
+  form: function (m, list) {
+    list.forEach(function (o) {
+      put(
+        m,
+        btn(
+          'ghost other more',
+          o.label,
+          function () {
+            follow(o);
+          },
+          o.sub
+        )
+      );
+    });
   },
   asks: never,
 };

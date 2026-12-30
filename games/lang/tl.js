@@ -302,6 +302,15 @@ module.exports = {
   'No betting or mean tricks': 'Walang pustahan at walang pang-aasar',
   Everybody: 'Lahat',
   // Packs: what each is about, and more of them on the menu
+  Tonight: 'Ngayong gabi',
+  'Tonight: {evening}': 'Ngayong gabi: {evening}',
+  'As usual': 'Gaya ng dati',
+  'Something for everybody': 'May para sa lahat',
+  'With games for them, and no bets or mean tricks': 'May mga laro para sa kanila, walang pustahan o pang-aasar',
+  Party: 'Party',
+  'For teenagers and up': 'Para sa teenagers pataas',
+  'Lots of questions about it': 'Maraming tanong tungkol dito',
+  'Who’s playing? One tap sets games and questions': 'Sino’ng maglalaro? Isang tap lang para sa mga laro at tanong',
   'Couchbox was updated. Restart the server for the new version':
     'May bagong bersyon ng Couchbox. I-restart ang server para magamit ito',
   'More games': 'Iba pang laro',

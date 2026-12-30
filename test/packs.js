@@ -32,7 +32,10 @@ function party(more) {
       return all[0];
     },
     form: id => ann.view.settings.room.find(o => o.id === 'packs.' + id),
-    more: () => ann.view.more && english(ann.view.more.sub),
+    more: () => {
+      const it = (ann.view.more || []).find(m => m.open === 'packs');
+      return it ? english(it.sub) : null;
+    },
   };
   x.say(ann, { t: 'menu' });
   return x;
@@ -47,7 +50,6 @@ function party(more) {
   );
   for (const id of Object.keys(parts.games)) if (!['farm', 'hop'].includes(id)) assert(x.has(id), id);
   assert.equal(x.more(), 'Farm: Tractor Time, Hay Hop');
-  assert.equal(x.ann.view.more.open, 'packs');
   assert(!x.bob.view.more, 'only the host can switch them');
   assert.equal(english(x.form('farm').sub), 'For small children · Tractor Time, Hay Hop');
   assert.equal(x.form('farm').on, false);
@@ -350,7 +352,7 @@ run(async cleanup => {
     set = (id, value) => ann.send({ t: 'set', id: 'packs.' + id, value });
   assert(names().includes('Crab Run') && names().includes('Brain Freeze') && !names().includes('Not trivia'));
   assert.equal(form('beach').sub, 'Sand · Fib Factory, Crab Run'); // poker is in the Card Table already;
-  assert(!names().includes('Owl') && ann.v.more.sub.includes('Off: Owl'));
+  assert(!names().includes('Owl') && ann.v.more.some(m => m.sub.includes('Off: Owl')));
   for (const what of [
     /Bad One.*small letters/,
     /torn.*can’t be used/,
