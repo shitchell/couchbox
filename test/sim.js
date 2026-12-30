@@ -12,13 +12,14 @@ const { games } = require('../games'),
 assert(!ONLY || Object.hasOwn(Object(games), ONLY), 'no such game: ' + ONLY);
 let server;
 
+// How many frames come depends on how busy this computer is: Tag has 160 here, and had 39 on one with other tests running.
+const moved = (game, tv) => assert(tv.frames > 10, game + ': nothing moved, ' + tv.frames + ' frames');
 // ---- was it really played? Any game: things moved if it has frame(), and if it has round(), each round it says there is was seen,
 // first with something to do and then with how it went. That takes "Round 2 of 3", or "Pin 2 of 8", in the TV's kicker.
 function played(game, tv) {
   const { frame, round } = games[game],
     total = tv.rounds.length ? tv.rounds.at(-1).total : 0;
-  // How many come depends on how busy this computer is: Tag has 160 here, and had 39 on one with other tests running.
-  if (frame) assert(tv.frames > 10, game + ': nothing moved, ' + tv.frames + ' frames');
+  if (frame) moved(game, tv);
   if (round === DEFAULTS.round) return 'no rounds to count';
   assert(total, game + ' has round(), but the TV never said "Round 1 of 3" or so in its kicker');
   for (let n = 1; n <= total; n++)
@@ -34,7 +35,10 @@ function played(game, tv) {
 // scores: somebody has to have points at the end, or a function of w that says whether.
 // check(w): instead of the above, for what a round looks like in it and how many there have to be.
 const times = (w, re) => w.views.filter(v => re.test(v.title)).length,
-  moved = (w, re, n, what) => assert(w.tv.frames > 10 && times(w, re) === n, what),
+  rounds = (re, n) => w => {
+    moved(w.game, w.tv);
+    assert.equal(times(w, re), n, w.game + ': rounds that ended as they should');
+  },
   votes = w =>
     assert(
       w.views.some(v => v.reveal && v.options.some(o => o.voters.length)),
@@ -62,12 +66,12 @@ const SPECIAL = {
       votes(w);
     },
   },
-  brawl: { scores: true, check: w => moved(w, /standing|survived/, 5, 'brawl rounds/frames') },
-  maze: { check: w => moved(w, /got out first|Nobody made/, 3, 'maze rounds') },
-  blast: { check: w => moved(w, /wins the battle|standoff|survived/, 2, 'battles') },
-  snake: { check: w => moved(w, / long!|empty pit/, 2, 'snake rounds') },
-  farm: { check: w => moved(w, /silly scarecrows/, 3, 'harvests') },
-  hop: { check: w => moved(w, /somersaults!$/, 3, 'rides') },
+  brawl: { scores: true, check: rounds(/standing|survived/, 5) },
+  maze: { check: rounds(/got out first|Nobody made/, 3) },
+  blast: { check: rounds(/wins the battle|standoff|survived/, 2) },
+  snake: { check: rounds(/ long!|empty pit/, 2) },
+  farm: { check: rounds(/silly scarecrows/, 3) },
+  hop: { check: rounds(/somersaults!$/, 3) },
   tag: { check: tables(3) },
   catch: { check: tables(3) },
   frog: { check: tables(5) },
