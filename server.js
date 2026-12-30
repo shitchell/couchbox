@@ -11,6 +11,7 @@ const { WebSocketServer } = require('ws'),
 const config = require('./config'),
   drafts = require('./drafts'),
   packs = require('./packs'),
+  pages = require('./pack-pages'),
   css = require('./css'),
   tell = require('./tell'),
   openProblems = require('./problems'),
@@ -150,6 +151,7 @@ onChange(GAMES, () => {
 setInterval(() => {
   // A pack came, went or changed: all of games/ again, as its games are among those.
   const other = packs.load(parts.kit).changed && loadGames();
+  if (other) keeper.restart();
   if (!addDrafts() && !other) return;
   rooms.reloaded();
   rooms.flush();
@@ -202,6 +204,7 @@ const TYPES = {
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
   '.woff': 'application/font-woff',
+  '.mp3': 'audio/mpeg',
   '.webmanifest': 'application/manifest+json',
 };
 // A small word on the TV and in the phones' menu, for a second site that shouldn't be taken for the first. Only plain letters: it goes into the pages.
@@ -214,16 +217,22 @@ const labelled = text =>
     .replace('<html ', '<html data-site="' + LABEL + '" ')
     .replace(/(<title>|name": ")Couchbox/g, '$1Couchbox ' + LABEL);
 const IS_TV = /SMART-TV|SmartTV|Tizen.*TV|Web0S/i;
+// data: null if there's no such thing
+function answer(res, file, data, cache) {
+  res.writeHead(data === null ? 404 : 200, {
+    'Content-Type': (data !== null && TYPES[path.extname(file)]) || 'text/plain',
+    'Cache-Control': cache,
+  });
+  res.end(data === null ? 'not found' : data);
+}
 function serve(res, file, cache) {
   fs.readFile(file, (e, data) => {
-    const type = TYPES[path.extname(file)] || 'text/plain';
     if (!e && /\.(css|js|html|webmanifest)$/.test(file))
       data = css.fill(data.toString(), cssVars, name => log('!! ' + path.basename(file) + ': no variable ' + name));
     if (!e && LABEL && /\.(html|webmanifest)$/.test(file)) data = labelled(data);
     // A browser looks for a new service worker by comparing the file. So each update has to change it, or it would keep old copies.
     if (!e && path.basename(file).startsWith('sw')) data = '// ' + clientVersion + '\n' + data;
-    res.writeHead(e ? 404 : 200, { 'Content-Type': e ? 'text/plain' : type, 'Cache-Control': cache });
-    res.end(e ? 'not found' : data);
+    answer(res, file, e ? null : data, cache);
   });
 }
 const server = http.createServer((req, res) => {
@@ -231,6 +240,12 @@ const server = http.createServer((req, res) => {
     agent = req.headers['user-agent'] || '',
     name = path.basename(page); // basename: nothing outside these folders can be asked for
   if (page.startsWith('/geo/') && geo.isPublic(name)) return serve(res, path.join(geo.dir, name), 'max-age=86400');
+  // What a pack brings: pack-pages.js. Nothing is looked up on disk here. What isn't there, or not in this version, may not be kept.
+  if (page.startsWith('/p/')) {
+    const [pack, version, file, ...more] = page.slice(3).split('/'),
+      it = more.length ? null : pages.find(pack, version, file);
+    return answer(res, name, it && it.data, it && it.current ? 'public, max-age=31536000, immutable' : 'no-store');
+  }
   if (page === '/tv' || (page === '/' && IS_TV.test(agent))) {
     log('TV browser:', agent);
     return serve(res, path.join(PUBLIC, 'tv.html'), 'no-store');

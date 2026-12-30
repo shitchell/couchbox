@@ -118,3 +118,15 @@ textarea {
 .heart.full path {
   fill: #ff3b5c; /* a heart */
 }
+/* Only when it takes a while: "One moment…" where a game's picture or control will be */
+.later {
+  animation: later 0.3s 1.5s both;
+}
+@keyframes later {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

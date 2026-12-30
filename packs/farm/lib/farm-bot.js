@@ -1,6 +1,5 @@
 // Tractor Time: turns right when that's where a scarecrow is, or more crops than straight on. Lower skills look less often and miss
 // more, and nobody is very good at it: the game is for small children, who should win now and then.
-const { between, clock } = require('../moving');
 const CELL = 15; // from games/farm.js
 
 // The way a tractor faces, and what's to the right of that.
@@ -32,8 +31,7 @@ function choose(p, s) {
     aside = crops(p, s.rows, x, y, right, 330);
   return ahead < 2 && aside > 5;
 }
-module.exports = {
-  games: ['farm'],
+module.exports = ({ between, clock }) => ({
   steers: b => !!(b.v.tap && b.board.v && b.board.v.farm),
   steer(b) {
     const { f, v } = b.board,
@@ -52,4 +50,4 @@ module.exports = {
     return { tap: 1 };
   },
   _: { choose },
-};
+});

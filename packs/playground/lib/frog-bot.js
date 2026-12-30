@@ -1,7 +1,5 @@
 // Leap Frog: as quick as a person. Now and then it falls for something that isn't the frog.
-const { between, clock, gauss } = require('../moving');
-module.exports = {
-  games: ['frog'],
+module.exports = ({ between, clock, gauss }) => ({
   steers: b => !!b.v.tap,
   steer(b) {
     const { key } = b.v.tap,
@@ -20,4 +18,4 @@ module.exports = {
     m.press = false;
     return { tap: 1, k: key, ms: Math.round((m.took * 1000) / b.speed) };
   },
-};
+});
