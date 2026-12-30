@@ -98,7 +98,7 @@ It only costs its own room that game, whatever it does. `test/broken.js` has one
 Why it is the way it is, and what isn't built: [the design](plans/2026-12-29-kids-design.md).
 
 - **"Kids are playing"** (the host's settings) lies over other settings: read `c.settings`, which is `now(S.settings)` in `games/settings.js`, never `S.settings`, for anything it could switch off.
-- **`[not kids]`** in a pool keeps a question away while it's on, and never gives way. When to use it is in `labels.js`.
+- **Only questions rated G or PG come up** while it's on, and that never gives way. The ratings are labels in the pools, such as `[PG-13]`; what belongs where is in `labels.js`. Why, and what's next (a level the host picks, a censor): [the design](plans/2026-12-30-maturity-design.md).
 - **The child lock** (`public/play-lock.js`) is kept on the phone, and the server knows it as `p.little`. While it's on, `net.send` only lets the messages in `FINE` through. A new
   message that belongs to a game has to go in there. A button in `v.buttons` stays only if it sends an `act`.
 - **Nobody waits for a locked phone.** In a game, ask `allDone(c, p => ...)` from `lib.js` instead of `c.here.every(...)`: with `grace` they get a few seconds more to finish a drawing. Use `waitFor(c)`
@@ -156,7 +156,7 @@ The TV's language is the host's unless they pick one. Pages from before this, an
 
 ### Which questions fit the people here
 
-Labels at the end of a line in a pool, read by `games/labels.js`: `[US PH]` for people from those countries, `[only tl]` for wordplay in one language, `[not tl]`, `[not kids]` (see When children play).
+Labels at the end of a line in a pool, read by `games/labels.js`: `[US PH]` for people from those countries, `[only tl]` for wordplay in one language, `[not tl]`, `[PG-13]` for how grown-up it is (see When children play).
 Most questions need none. A question's id and translation go by its text without the label. `fitting()` in `games/items.js` applies them each time something is picked:
 
 - **Places:** fine if somebody playing is from one of them, or everybody is, as the host chooses. People whose country we don't know, and bots, don't count.

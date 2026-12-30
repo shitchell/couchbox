@@ -26,7 +26,7 @@ module.exports = [
     'pringles can',
     'pringles|pringles tube|pringle can',
     'thermos|cookie jar|soup can',
-    'not kids'
+    'PG-13'
   ),
   f('The dot over a lowercase "i" is called a ____.', 'tittle', '', 'speckle|jot top|dinkus', 'only en'),
   f(
@@ -77,14 +77,14 @@ module.exports = [
     'chewing gum',
     'gum|wrigleys gum|juicy fruit|wrigley s gum',
     'batteries|cigarettes|hot dogs',
-    'not kids'
+    'PG-13'
   ),
   f(
     'In 1965, astronaut John Young got in trouble for smuggling a ____ into space.',
     'corned beef sandwich',
     'sandwich',
     'harmonica|hamster|bottle of whiskey',
-    'not kids'
+    'PG-13'
   ),
   f('Cap’n Crunch’s full name is Horatio ____ Crunch.', 'Magellan', '', 'Barnacle|Percival|Nelson', 'US'),
   f(
@@ -92,7 +92,7 @@ module.exports = [
     'pig',
     'sow|hog',
     'scarecrow|goose|church bell',
-    'not kids'
+    'PG-13'
   ),
   f('The town of Rabbit Hash, Kentucky keeps electing a ____ as its mayor.', 'dog', 'dogs', 'rabbit|scarecrow|mule'),
   f(
@@ -131,7 +131,7 @@ module.exports = [
     'wheel of cheese',
     'cheese|cheese wheel|round of cheese|cheese roll',
     'greased pig|barrel of ale|giant egg',
-    'not kids'
+    'PG-13'
   ),
   f('Finland hosts the world championships of ____ carrying.', 'wife', 'wives|wife', 'moose|canoe|grandmother'),
   f(
@@ -283,7 +283,7 @@ module.exports = [
     'librarian',
     'the librarian|town librarian',
     'sheriff|school principal|dogcatcher',
-    'not kids'
+    'PG-13'
   ),
   f(
     'In La Paz, Bolivia, people dressed as ____ help pedestrians cross the street.',
@@ -585,7 +585,7 @@ module.exports = [
     'relationships',
     'relationship|hearts|romances',
     'umbrellas|promises to mom|violins',
-    'not kids'
+    'PG-13'
   ),
   f(
     'New Delhi, India has a museum about the history of the ____.',
@@ -724,7 +724,8 @@ module.exports = [
     'In a Dutch summer tradition, kids get left in ____ at night and find their own way back.',
     'the woods',
     'woods|forest|the forest|a forest',
-    'a museum|a rowboat|a cheese shop'
+    'a museum|a rowboat|a cheese shop',
+    'PG'
   ),
   f(
     'In many Dutch homes, the birthday calendar hangs in the ____.',
@@ -816,7 +817,7 @@ module.exports = [
     'very loud goose|walrus|zebra'
   ),
   f('The German word for glove literally means "hand ____".', 'shoe', 'shoes', 'blanket|pajamas|hat'),
-  f('The German word for slug literally means "naked ____".', 'snail', 'snails', 'pickle|noodle|uncle'),
+  f('The German word for slug literally means "naked ____".', 'snail', 'snails', 'pickle|noodle|uncle', 'PG'),
   f(
     'The German word for weight gained from eating when you\'re sad literally means "grief ____".',
     'bacon',
@@ -842,7 +843,8 @@ module.exports = [
     'In Spanish, turning down somebody who likes you is called giving them ____.',
     'pumpkins',
     'pumpkin|squash|squashes|a pumpkin|gourds',
-    'cold soup|wet shoes|the broom'
+    'cold soup|wet shoes|the broom',
+    'PG'
   ),
   f('To wish you luck, Italians say, "Into the mouth of the ____!"', 'wolf', 'wolves', 'volcano|shark|grandmother'),
   f(
@@ -1192,7 +1194,7 @@ module.exports = [
     'starling',
     'bird|pet bird',
     'snail|poodle|goldfish',
-    'not kids'
+    'PG-13'
   ),
   f(
     'One comic concert piece from 1956 has solo parts for a floor polisher and three ____.',
@@ -2018,7 +2020,7 @@ module.exports = [
     'bote',
     'bottle|mga bote|bottles|botelya|bote ng tubig|bote ng softdrinks',
     'ninong tuwing Pasko|kurbata|ATM',
-    'only tl'
+    'only tl; PG'
   ),
   f(
     'Bugtong: "Kung kailan mo pinatay, saka pa humaba ang buhay." Ang sagot: ____.',
@@ -2060,7 +2062,7 @@ module.exports = [
     'lottery',
     'lotto|a lottery|the lottery|manila lottery|sweepstakes|jackpot',
     'town singing contest|cockfight|arm wrestling title',
-    'PH'
+    'PH; PG'
   ),
   f(
     'Draco rizali, an animal named after José Rizal, is a kind of flying ____.',
@@ -2226,7 +2228,8 @@ module.exports = [
     'The Philippine eagle used to be known by a scarier name: the ____-eating eagle.',
     'monkey',
     'monkeys|ape',
-    'snake|child|ghost'
+    'snake|child|ghost',
+    'PG'
   ),
   f(
     'At the 1988 Olympics, a Filipina won gold in a sport that was only there as a demonstration: ____.',

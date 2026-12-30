@@ -12,10 +12,10 @@ A bad thing to say after opening a gift from your grandma
 The secret ingredient in the family recipe
 {P}'s autobiography would be called this
 The title of {P}'s first hit country song
-What {P} would be arrested for
+What {P} would be arrested for [PG]
 A superpower only {P} would have
 {P}'s secret talent
-What {P} is really doing in the bathroom for so long
+What {P} is really doing in the bathroom for so long [PG]
 The warning label that should come with {P}
 What {P} would name a pet llama
 The first law {P} would pass as president
@@ -37,7 +37,7 @@ The real reason the chicken crossed the road
 A bad name for a retirement home
 An honest slogan for airplane food
 What aliens will say after visiting Earth for one day
-The worst thing to say on a first date [not kids]
+The worst thing to say on a first date [PG-13]
 Something you don't want to hear from your barber
 The most useless invention ever
 What the Tooth Fairy does with all those teeth
@@ -46,7 +46,7 @@ The eleventh commandment
 The worst thing to find in a used car
 A pirate's least favorite chore
 A terrible thing to carve into a pumpkin
-The worst advice to give a newlywed couple [not kids]
+The worst advice to give a newlywed couple [PG-13]
 What is really inside a hot dog
 A new holiday we need, and how to celebrate it
 What Bigfoot is most embarrassed about
@@ -69,7 +69,7 @@ The text the aunt in the group chat sends at 2 AM
 The first thing {P} says after a long silence at dinner
 The note left on the fridge by whoever ate the last pie
 Dear diary, today the cat finally
-What the turkey would say if it had one last request
+What the turkey would say if it had one last request [PG]
 What {P} shouts as the sled tips over [US]
 New house rule posted on the bathroom door
 The excuse you give for skipping the holiday photo
@@ -103,7 +103,7 @@ Headline: Local dog learns how to open the fridge
 A cucumber's hot take from the salad bar
 What the toaster says when you finally leave it alone
 What {P} would pack for a picnic on the moon
-A lullaby the family cat sings to the mouse it caught
+A lullaby the family cat sings to the mouse it caught [PG]
 The weirdest thing Grandma keeps in her purse
 Grandpa's favorite thing to say after a long nap
 Something a kid puts on the list for the dog's Christmas present
@@ -235,7 +235,7 @@ The ghost's unfinished business turns out to be very silly
 A sea monster knocks at the door. What does it want to borrow?
 How {P} would make friends with a monster
 First line of the closet monster's resignation letter
-The mummy came undone in public. What was underneath?
+The mummy came undone in public. What was underneath? [PG]
 What really put Godzilla in such a bad mood
 What the skeleton keeps in his closet
 The monster's mother is so proud. What did he do?
@@ -263,7 +263,7 @@ Two garden gnomes are gossiping. About what?
 What {P}'s pillow would say in an interview
 The alarm clock apologizes, but not very well
 What the shopping cart with the wobbly wheel is trying to tell us
-The scarecrow's dating profile, in one line [not kids]
+The scarecrow's dating profile, in one line [PG-13]
 What the last pickle in the jar is thinking
 A love note from a fork to a spoon
 The TV remote reveals where it goes when it's missing
@@ -277,7 +277,7 @@ Step one on the world's worst treasure map
 The superhero flies off, then comes back because
 Why the cowboy didn't make it all the way to the sunset
 Last words of the movie "{P} Saves the World"
-The detective solves it! It was {P}, in the kitchen, with
+The detective solves it! It was {P}, in the kitchen, with [PG]
 What ruined the villain's big speech
 The magician's assistant asked for a day off. Why?
 The very last page of {P}'s secret diary
@@ -468,7 +468,7 @@ After years of hard work, the tabo finally speaks up [PH]
 What to tell the carolers when "Patawad!" doesn't work anymore [PH]
 The title of the teleserye starring {P} [PH]
 What the lechon would say to everyone lining up at the fiesta [PH]
-Ituloy ang pick-up line: "Walis tambo ka ba? Kasi..." [only tl; not kids]
+Ituloy ang pick-up line: "Walis tambo ka ba? Kasi..." [only tl; PG-13]
 Ituloy ang hugot: "Buti pa ang kanin..." [only tl]
 Late na naman si {P}! Ang palusot niya, dapat may rhyme [only tl]
 Ituloy ang bagong salawikain: "Pag may tiyaga, may nilaga. Pag walang tiyaga..." [only tl]

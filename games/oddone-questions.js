@@ -2,7 +2,7 @@ const labels = require('./labels');
 // question | sneaky twin [label]: answers should overlap enough to be believable. Either side can be the "real" one.
 module.exports = labels.lines(
   `How many slices of pizza could you eat in one sitting?|How many cookies could you eat in one sitting?
-What would you grab first if the house was on fire?|What would you take to a desert island?
+What would you grab first if the house was on fire?|What would you take to a desert island? [PG]
 What's a great gift for a grandparent?|What's a great gift for a teenager?
 What's the best pizza topping?|What's a good thing to put in a salad?
 Name an animal that would make a terrible pet.|Name an animal you'd love to have as a pet.
@@ -14,12 +14,12 @@ Name something people do at Christmas.|Name something people do on a birthday.
 What's a good name for a cat?|What's a good name for a boat?
 What's something you'd bring to the beach?|What's something you'd bring camping?
 What's the worst thing to step on barefoot?|What's the worst thing to sit on?
-How old were you when you had your first crush?|How old is too old to trick-or-treat? [not kids]
+How old were you when you had your first crush?|How old is too old to trick-or-treat? [PG-13]
 Name a food you'd eat every day.|Name a food you hated as a kid.
 What would you buy first if you won the lottery?|What would you buy with a surprise $1,000?
 Name something that is always sticky.|Name something that always smells bad.
 What's a job you'd be terrible at?|What's a job you dreamed of as a kid?
-What place would you love to visit?|Where would you hide from the police?
+What place would you love to visit?|Where would you hide from the police? [PG]
 What do you do when you can't sleep?|What do you do when you're bored?
 Name something you'd find in a purse.|Name something you'd find under a couch cushion.
 What's a movie you can watch over and over?|What's a movie that makes you cry?
@@ -51,8 +51,8 @@ What's the best spot in the house for a nap?|What's the best spot in a car for a
 What do people store in the attic?|What do people store in the garage? [US]
 Name a thing you'd find on a front porch.|Name a thing you'd find on a picnic table.
 What's a good thing to hang on a wall?|What's a good thing to stick on a fridge?
-What would you grab if the house was flooding?|What would you grab if the dog got out?
-How many people fit comfortably in a minivan?|How many people fit comfortably in a bathtub?
+What would you grab if the house was flooding?|What would you grab if the dog got out? [PG]
+How many people fit comfortably in a minivan?|How many people fit comfortably in a bathtub? [PG]
 How many windows does your home have?|How many windows does a school bus have?
 How many beds would your dream house have?|How many beds would a summer cabin have?
 Name a piece of furniture you'd want in a den.|Name a piece of furniture you'd want in a treehouse.
@@ -256,7 +256,7 @@ What's a nice thing to say about an ugly sweater?|What's a nice thing to say abo
 What do people say right before a bad idea?|What do people say right before a race?
 What would a parrot learn to say in your house?|What would you put on a sign by your front door?
 What advice would you give your younger self?|What advice would you give a new puppy owner?
-What's a cute nickname for a sweetheart?|What's a cute nickname for a hamster? [not kids]
+What's a cute nickname for a sweetheart?|What's a cute nickname for a hamster? [PG-13]
 What do people always say they'll do tomorrow?|What do people always do at the last minute?
 What should you never say to a chef?|What should you never say to a wizard?
 What question do little kids ask all the time?|What question do you ask your phone all the time?
@@ -304,7 +304,7 @@ Name something a pilot needs to do their job.|Name something a ship captain need
 What's a good thing to take on an airplane?|What's a good thing to take to a waiting room?
 Name a landmark you'd like to see in person.|Name a landmark you'd like to have in your backyard.
 What's the best number?|What number would you put on your sports jersey?
-What's the oldest age you would date?|How old are your grandparents? [not kids]
+What's the oldest age you would date?|How old are your grandparents? [PG-13]
 How old would you like to live to be?|How many years would you like to travel back in time?
 How many times a week should a school serve pizza?|How many days a week should school have recess outside? [US]
 What homemade thing would sell best at a roadside stand?|What homemade thing would sell best at a school bake sale?
@@ -427,7 +427,7 @@ What tells you that it's Christmas season in the Philippines?|What tells you tha
 What larong kalye are you best at?|What larong kalye makes you the most tired? [PH]
 What do you see on the wall in many Filipino homes?|What do you see around the driver in many jeepneys? [PH]
 What do you buy at the sari-sari store with 20 pesos?|What do you buy at the sari-sari store when there's no ulam? [PH]
-Where would you take a balikbayan first?|Where would you film the big romantic scene of a teleserye? [PH]
+Where would you take a balikbayan first?|Where would you film the big romantic scene of a teleserye? [PH; PG]
 Which famous Filipino would you want on your basketball team?|Which famous Filipino would you want as your bodyguard? [PH]
 What would you name your own jeepney?|What would you name your own sari-sari store? [PH]
 What kakanin could you finish all by yourself?|What kakanin looks the hardest to make? [PH]

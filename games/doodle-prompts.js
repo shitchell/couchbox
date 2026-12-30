@@ -29,7 +29,7 @@ a robot changing a diaper
 too many meatballs
 a duck with a secret
 a mermaid buying shoes
-a worm on a first date [not kids]
+a worm on a first date [PG-13]
 the world's worst haircut
 an egg having a bad day
 a squirrel bank robbery
@@ -65,7 +65,7 @@ a lion getting a manicure
 a donkey singing karaoke
 a kangaroo with a backpack
 a bat at a birthday party
-a skunk on a first date [not kids]
+a skunk on a first date [PG-13]
 a penguin in a business suit
 a camel at the gym
 a frog reading the newspaper
@@ -120,7 +120,7 @@ grandpa snoring through a movie
 mom finding a missing sock
 a toddler in a cardboard box fort
 a family running late for the bus
-a teen on the phone in the bath [not kids]
+a teen on the phone in the bath [PG-13]
 a brother hiding the last snack
 a car packed with every pet
 a kid sliding downstairs in a bag
@@ -257,7 +257,7 @@ an alien hugging a fire hydrant
 the big dipper full of cereal
 an astronaut tangled in spaghetti
 a lighthouse with sunglasses
-a scarecrow dating a crow [not kids]
+a scarecrow dating a crow [PG-13]
 a toaster at the swimming pool
 a piano with real teeth
 a chess knight eating the board

@@ -11,13 +11,26 @@ assert.deepEqual(
   ['a', 'a', 'a', 'a'],
   'the label stayed in the text'
 );
-assert.deepEqual(labels.of('Plain?'), { where: [], only: [], not: [] });
+assert.deepEqual(labels.of('Plain?'), { where: [], only: [], not: [], rating: 'G' });
 assert.deepEqual(labels.of('Local?').where, ['US', 'PH']);
 assert.deepEqual(labels.of('Pun?').only, ['en']);
-assert.deepEqual(labels.of('Both?'), { where: ['PH'], only: [], not: ['en'] });
-labels.lines('Hush? [not kids]\nBoth of them? [US; not tl kids]');
-assert.deepEqual(labels.of('Hush?'), { where: [], only: [], not: ['kids'] });
-assert.deepEqual(labels.of('Both of them?'), { where: ['US'], only: [], not: ['tl', 'kids'] });
-for (const bad of ['USA', 'us', 'only EN', 'only', 'US,PH', 'kids', 'only kids', 'not Kids'])
+assert.deepEqual(labels.of('Both?'), { where: ['PH'], only: [], not: ['en'], rating: 'G' });
+labels.lines('Hush? [PG-13]\nBoth of them? [US; not tl; R]');
+assert.deepEqual(labels.of('Hush?'), { where: [], only: [], not: [], rating: 'PG-13' });
+assert.deepEqual(labels.of('Both of them?'), { where: ['US'], only: [], not: ['tl'], rating: 'R' });
+for (const bad of [
+  'USA',
+  'us',
+  'only EN',
+  'only',
+  'US,PH',
+  'kids',
+  'only kids',
+  'not kids',
+  'PG13',
+  'pg',
+  'PG-13 US',
+  'only R', 'PG; R',
+])
   assert.throws(() => labels.lines('x [' + bad + ']'), /Not a label/, bad);
 console.log('PASS');

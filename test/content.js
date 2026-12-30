@@ -183,14 +183,16 @@ for (const [name, { long, button = 0, all }] of Object.entries(LIMITS)) {
   };
   const us = depth('US', 'en'),
     ph = depth('PH', 'tl');
-  // [not kids] never gives way (fitting() in games/items.js), so it may only ever take a few.
+  // The rating never gives way (fitting() in games/items.js), so it may only ever take a few from children. And nothing above PG-13
+  // belongs in this repository.
   const total = {},
     left = {};
   for (const x of items) {
     const cat = x.cat || 'all';
     total[cat] = (total[cat] || 0) + 1;
-    left[cat] = (left[cat] || 0) + !labels.of(key(x)).not.includes('kids');
+    left[cat] = (left[cat] || 0) + labels.within(labels.of(key(x)), 'PG');
   }
+  for (const x of items) assert(labels.within(labels.of(key(x)), 'PG-13'), pool + ' has one for adults: ' + key(x));
   for (const cat in total)
     assert(left[cat] >= total[cat] * 0.9, pool + ' has only ' + left[cat] + ' for kids in ' + cat);
   for (const cat in us) {

@@ -499,7 +499,7 @@ Brave or Chicken?|A glass floor at the top of a tower? {P} will|Jump on it|Step 
 Brave or Chicken?|Who checks under the bed? {P} says|I've got this|Let's go together|Send in the cat|What bed? I sleep on top
 Brave or Chicken?|The ipis can fly! {P}|Takes aim with one tsinelas|Leaves the house to the ipis|Stands on a chair and screams|Catches it calmly with a tabo [PH]
 Brave or Chicken?|Someone hands {P} a warm balut|Slurps, salts and finishes it|Eats it with both eyes shut|Only drinks the soup|Passes it on, very politely [PH]
-Brave or Chicken?|Walking past a big old balete tree at night, {P}|Whispers "Tabi-tabi po"|Runs and doesn't look back|Tells everyone who lives in it|Stops for a selfie [PH]
+Brave or Chicken?|Walking past a big old balete tree at night, {P}|Whispers "Tabi-tabi po"|Runs and doesn't look back|Tells everyone who lives in it|Stops for a selfie [PH; PG]
 Brave or Chicken?|The neighbor's rooster is staring at {P}. {P}|Stares right back|Crosses the street|Offers it some rice|Crows first
 If They Were a...|If {P} were a kind of sandwich|Peanut butter and jelly|Grilled cheese|Turkey on rye|An ice cream sandwich
 If They Were a...|If {P} were a kind of dinosaur|A T. rex|A Triceratops|A friendly brontosaurus|A stegosaurus with a big plate

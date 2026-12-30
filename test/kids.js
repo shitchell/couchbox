@@ -29,7 +29,7 @@ const POOLS = {
   'comeback-prompts': x => x,
   'doodle-prompts': x => x,
 };
-const isFor = text => !labels.of(text).not.includes('kids'),
+const isFor = text => labels.within(labels.of(text), 'PG'),
   player = { id: 'a', prefs: { lang: 'tl', from: ['PH'] } };
 const context = kids => ({ S: { used: {} }, g: {}, here: [player], settings: { kids, places: 'mix' }, host: player });
 let hidden = 0;
@@ -56,7 +56,7 @@ assert(hidden >= 15, 'only ' + hidden + ' have the label');
   const pool = ['Seen by all', 'Never seen'],
     c = context(true),
     seen = { [itemId(pool[0])]: 1 };
-  labels.mark('Never seen', 'not kids');
+  labels.mark('Never seen', 'PG-13');
   for (let i = 0; i < 50; i++) assert.equal(pick({ ...c, g: {}, memory: { of: () => seen } }, pool), 'Seen by all');
   assert.equal(pick({ ...context(false), memory: { of: () => seen } }, pool), 'Never seen');
 }

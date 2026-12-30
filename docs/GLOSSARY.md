@@ -81,7 +81,7 @@ and keep **game** for one play-through: "15 game types", "we played 9 games".
 | **Repeat** | A prompt that comes up again for someone who has seen it. Two in one game is a bug; one from an old session is just unlucky |
 | **Lookalike** | Two different prompts that are too similar |
 | **Decoy** | A wrong answer the game adds itself |
-| **Label** | Where a question makes sense: countries, or languages. Or that it's not for kids. Most have none |
+| **Label** | Where a question makes sense: countries, or languages. And its **rating** if it isn't G: PG, PG-13, R or NC-17. Most have none |
 | **Fake** or **fib** | A wrong answer a player made up to fool the others |
 
 ## Drawings
@@ -132,7 +132,7 @@ and keep **game** for one play-through: "15 game types", "we played 9 games".
 | **Sabotage** | Something you buy to bother somebody else |
 | **Shop** | Where both are sold, during a game |
 | **Heart** | Marks a game type as one of your favorites. **Vote** is for what to play next, right now |
-| **Kids are playing** | A setting of the host's: no bets, sabotage or shaking, and no questions that aren't for kids |
+| **Kids are playing** | A setting of the host's: no bets, sabotage or shaking, and only questions rated G or PG |
 | **Child lock** | On the phone a small child holds: only the game works, and nobody waits for it. In code that player is `little` |
 | **Horn** | The honk button. Everyone has their own sound |
 | **History** | Your finished games and how you've done against each person, kept on your phone |
