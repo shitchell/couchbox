@@ -432,4 +432,4 @@ module.exports = ({ rounds, arena, say, award }) => {
 
 ## When it stays
 
-A draft that people like becomes a real game: move it to the `games/` of the pack it belongs to, as it is, such as `packs/playground/games/tag.js` ([Packs](NOTES.md#packs)). Then what's in [NOTES.md](NOTES.md#adding-a-game): translations, an icon, README and glossary. The tests know what a game made with `rounds()` does; `npm test -- NAME content say` tells what's missing.
+A draft that people like becomes a real game: move it to the `games/` of the pack it belongs to, as it is, such as `packs/playground/games/tag.js` ([Packs](NOTES.md#packs)). Then what's in [NOTES.md](NOTES.md#adding-a-game): translations, an icon, README and glossary. The tests need no change for a game made with `rounds()`, nor for most others; `npm test -- NAME content say breathers bets` tells what's missing.
