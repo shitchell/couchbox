@@ -114,7 +114,6 @@ function paintWar(A) {
     Y,
     r,
     d,
-    f,
     up,
     prevShots = {};
   if (B.land !== R.land) paintLand(R, B.land);
