@@ -1,0 +1,80 @@
+/* As many next to each other as fit(ted) in picturesForm, which also makes them as large as it can */
+.pictures {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 0 calc(-1 * var(--phone-space-2));
+}
+.pictures button {
+  position: relative;
+  flex: none;
+  margin: var(--phone-space-2);
+  padding: 0;
+  background: none;
+}
+.pictures button:active {
+  opacity: 1;
+  transform: scale(0.95);
+}
+.pictures canvas {
+  margin: 0;
+}
+.pictures .face {
+  position: absolute;
+  left: var(--phone-space-2);
+  bottom: var(--phone-space-2);
+  width: 26px;
+  height: 26px;
+}
+/* Your own: no hearts for that one */
+.pictures .mine {
+  opacity: 1;
+  outline: var(--phone-line) dashed var(--accent);
+}
+.pictures .mine canvas {
+  opacity: 0.6;
+}
+.pictures small {
+  position: absolute;
+  right: var(--phone-space-2);
+  bottom: var(--phone-space-2);
+  margin: 0;
+  padding: var(--phone-space-1) var(--phone-space-3);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--page);
+  font-size: var(--phone-text-1);
+  font-weight: bold;
+}
+.given,
+.pophearts {
+  position: absolute;
+  line-height: 0;
+  pointer-events: none;
+}
+.given {
+  right: var(--phone-space-1);
+  top: var(--phone-space-1);
+  font-size: 30px; /* no letters in it */
+}
+.given path {
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+.given.super {
+  font-size: 52px; /* no letters in it */
+  animation: pop 0.45s ease-out;
+}
+.pophearts {
+  left: calc(50% - 15px);
+  top: calc(50% - 15px);
+  font-size: 30px; /* no letters in it */
+  transition:
+    transform 0.7s ease-out,
+    opacity 0.7s ease-in;
+}
+@media (prefers-reduced-motion: reduce) {
+  .given.super {
+    animation: none;
+  }
+}

@@ -9,15 +9,11 @@ const listed = {
   fib: require('./fib'),
   trivia: require('./trivia'),
   brawl: require('./brawl'),
-  telephone: require('./telephone'),
   oddone: require('./oddone'),
   pin: require('./pin'),
   mindreader: require('./mindreader'),
-  maze: require('./maze'),
   blast: require('./blast'),
   poker: require('./poker'),
-  snake: require('./snake'),
-  scribble: require('./scribble'),
   battle: require('./battle'),
 };
 exports.screens = require('./screens');

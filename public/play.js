@@ -151,19 +151,19 @@ function isDouble(b) {
   skips.tapped = now;
   return !!yes;
 }
-// The controls on a page (CONTROLS in play-forms.js), from top to bottom. One that isn't in here comes after these.
-var ORDER =
-  'art picks more cards map locate stick sling swipe tap silly paper poker input draw pictures options buttons'.split(
-    ' '
-  );
+// The controls on a page (CONTROLS in play-forms.js), from top to bottom. One that isn't in here comes after these, or before if it says first.
+var ORDER = 'picks more cards map locate stick sling swipe tap silly paper poker input draw options buttons'.split(' ');
 function controlsIn(v) {
-  return ORDER.concat(
-    Object.keys(CONTROLS).filter(function (k) {
-      return ORDER.indexOf(k) < 0;
-    })
-  ).filter(function (k) {
-    return v[k] && CONTROLS[k];
-  });
+  function others(first) {
+    return Object.keys(CONTROLS).filter(function (k) {
+      return ORDER.indexOf(k) < 0 && !!CONTROLS[k].first === first;
+    });
+  }
+  return others(true)
+    .concat(ORDER, others(false))
+    .filter(function (k) {
+      return v[k] && CONTROLS[k];
+    });
 }
 CONTROLS.more = {
   form: function (m, o) {

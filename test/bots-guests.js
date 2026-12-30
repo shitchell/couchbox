@@ -59,6 +59,7 @@ run(async cleanup => {
   const group = await invite(old.code),
     mine = named(old.code, 'Bot Ada');
   assert.equal(mine.id, id, 'their player is gone');
+  await until(() => named(old.code, 'Bot Bolt'), 'the bots under other names');
   if (named(old.code, 'Bot Bolt').bot) {
     // This server tells bots from people, so it refuses the name and the bots go on to the next.
     assert(!mine.bot);

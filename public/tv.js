@@ -509,13 +509,14 @@ function draw(v) {
   arena = board = null;
   shownView = v;
   lacks = !!v.arena && !painterOf(v);
-  $('chips').style.display = v.menu || v.deal || v.field ? 'none' : ''; // the menu has its own place for them, and pictures need the room
+  if (screenUp && screenUp !== screenOf(v) && screenUp.gone) screenUp.gone(); // also when a new version of it has come
+  screenUp = screenOf(v);
+  $('chips').style.display = v.menu || v.field || (screenUp && screenUp.wide) ? 'none' : ''; // the menu has its own place for them, and pictures need the room
   $('kicker').textContent = v.kicker || '';
   clear($('foot'));
   if (v.foot) put($('foot'), el('span', '', v.foot.url), el('b', '', v.foot.code));
   m.className =
     (v.reveal ? 'reveal ' : '') + (v.drawing || v.lobby ? 'side ' : '') + (n > 6 ? 'many' : n === 2 ? 'duo' : '');
-  if (!v.deal) noCards();
   if (v.choose) {
     chooseRoom(v.choose, m);
     return;
@@ -544,8 +545,8 @@ function draw(v) {
     openArena(v, m);
     return;
   }
-  if (v.deal) {
-    showCards(v, m);
+  if (screenUp) {
+    screenUp.show(v, m);
     return;
   }
   if (v.lobby) {
@@ -610,6 +611,11 @@ function draw(v) {
       b.style.animationDelay = Math.random() * 5 + 's';
       put(m, b);
     }
+  // Nothing at all: a pack's screen, and its script isn't here yet
+  if (!m.firstChild && !scriptsReady()) {
+    lacks = true;
+    put(m, el('div', 'note later', T('One moment…')));
+  }
 }
 
 // peek: we're on top of a phone's page (play-tv.js), so quiet and only looking. It has the phone's localStorage, where the room is the
@@ -673,7 +679,7 @@ function sayShown(mark) {
 }
 // A game's scripts have come, or a new version of them (common.js): for what needs them now. The rules don't, so they stay as they are.
 function scriptsHere() {
-  if (!lacks && !arena) return;
+  if (!lacks && !arena && screenOf(shownView) === screenUp) return;
   kept = arena;
   draw(shownView);
   kept = null;
@@ -717,8 +723,8 @@ var net = connect(openTv, function (msg) {
     return;
   }
   if (msg.t === 'f') {
-    if (msg.f.hearts) flyHearts(msg.f.hearts);
-    else frame(msg.f);
+    if (!screenUp) frame(msg.f);
+    else if (screenUp.frame) screenUp.frame(msg.f);
     return;
   }
   if (msg.t !== 'view') return;

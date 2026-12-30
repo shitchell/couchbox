@@ -2,6 +2,7 @@
 //   tv*.js      for the TV, play*.js for phones, any other .js for both (such as lang-tl.js). A page loads them when a game of the pack comes on:
 //               bring() in public/common.js. Each is in a function of its own, so its names are nobody else's, and PACK in it is the address of
 //               the pack's other files: img.src = PACK + 'apple.png'
+//   tv*.css, play*.css, any other .css   the same for styles. They come after ours, and aren't kept apart: name things after your game
 //   anything else  is asked for by those, or by us: shot-GAME.jpg
 // The version is a hash of all there is, so browsers may keep a file for a year, and a new version has a new address. Only what was in the
 // folder when we looked can be asked for: files are kept here, and found by name. No folders in it, and no links to somewhere else.
@@ -39,7 +40,7 @@ function read(pack, dir, names, complain) {
     hash = crypto.createHash('sha256');
   for (const f of names) {
     files[f] = fs.readFileSync(path.join(dir, f));
-    if (f.endsWith('.js'))
+    if (/\.(js|css)$/.test(f))
       files[f] = css.fill(files[f].toString(), vars, v => complain(path.join(dir, f) + ': no variable ' + v));
     hash.update(f + '\n').update(f.endsWith('.js') ? wrapped(files[f], '') : files[f]);
   }

@@ -57,14 +57,14 @@ browserTest(
     // Every snake is drawn in one piece, whatever moment it's caught at.
     for (let k = 0; k < 12; k++) {
       const gaps = await tv.evaluate(() => {
-        paintSnakes(arena); // or this might read a picture from before the latest move
+        PAINTERS.snake.paint(arena); // or this might read a picture from before the latest move
         const { snake: R, x, b, who } = arena,
           center = c => [R.ox + ((c % R.w) + 0.5) * R.s, R.oy + (Math.floor(c / R.w) + 0.5) * R.s],
           rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)),
           missing = [];
         b.s.forEach(([id, body, safe]) => {
           if (safe) return; // see-through
-          const cells = snakeCells(body).map(center),
+          const cells = body.match(/../g).map(i => center(parseInt(i, 36))),
             want = rgb(who[id].color);
           for (let i = 3; i < cells.length; i++) {
             // the head covers the first two

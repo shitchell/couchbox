@@ -257,13 +257,10 @@ WORDS.zh = {
   'Your points and history are safe. This page tries again by itself.': '你的积分和战绩都在。这个页面会自动重试。',
   'Try again': '重试',
 
-  // ---- play-draw.js, and the pad's button in play-forms.js
-  'Drawing {n}': '第 {n} 幅画',
-  Yours: '你的',
+  // ---- the pad's button in play-forms.js
   Turn: '转一转',
 
   // ---- tv-arena.js, tv-blast.js
-  EXIT: '出口',
   RIP: '安息',
   'Turn {n}': '第 {n} 回合',
   'no wind': '无风',

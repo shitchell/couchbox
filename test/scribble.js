@@ -2,7 +2,7 @@
 const assert = require('assert'),
   { open } = require('./pretend-room'),
   { drawing } = require('../games/lib'),
-  { POINTS } = require('../games/scribble')._;
+  { POINTS } = require('../games').games.scribble._;
 let made = 0;
 const LINE = n => [{ c: 1, p: [n, 1, n, 900] }];
 // A room with the game past its rules. set: options, such as { deal: 'pick' }

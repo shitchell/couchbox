@@ -203,6 +203,16 @@ Without any of these it's just a title and a note. If `action` returns a text (`
 
 There's also `map` (Pin Drop), `sling` (Blast Radius) and `poker`: made for their own game, so leave them. For a game where nothing moves, `options` is the first choice, then `draw`, and `input` only when everybody can type. A control that doesn't exist yet can't be made in a draft: it's a form in `public/` and an answer in `bots/random.js` ([Controls to reuse](NOTES.md#controls-to-reuse)).
 
+### More, for a game that has grown
+
+| From the kit | |
+|---|---|
+| `setup(id, options)` | What the host can choose before the game, such as how fast it is: [Options](NOTES.md#options). `setup.choosing(c)` and `setup.go()` are the text on the TV meanwhile, and the button that ends it |
+| `pool(kind)`, `items.pick(c, list)` | Questions that are there already, with their translations and those of packs, such as `pool('doodle')`: things to draw. `pick` takes one that suits everybody here, and that they haven't seen for longest. The kinds are in `games/pools.js`. Tell the room what's on the screens: `showing: (c, p) => [the question]`. In other languages: `say.from('doodle', text)` |
+| `shop` | For the game's own `sells`, power-ups and sabotage: `flip` and `mono` are two that exist, `fx` keeps who has one, `has`, `until` and `soon` ask and say for how long. See `games/shop.js` |
+
+Examples: `packs/arcade/games/snake.js` for the first and the last, `packs/sketchbook/games/telephone.js` for questions.
+
 ## Recipes
 
 ### Tap: who is quickest, or just as often as you can
