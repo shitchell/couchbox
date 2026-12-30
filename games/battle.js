@@ -782,6 +782,7 @@ const HINTS = {
   wall: say('Something’s in the way. Go around it'),
   long: say('One short dash at a time'),
   short: say('Draw it a bit longer'),
+  back: say('Draw it away from your piece'),
 };
 function draw(c, m, given) {
   const g = c.g,

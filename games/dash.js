@@ -3,7 +3,7 @@
 //
 //   fit(drawn, from, open, long)   {line, off, why}: line starts within from's circle, or is null if there's nothing to make of it. off: how far it
 //                                  is from what was drawn, 0 to about 1: see difference(). why: what made most of that, 'place', 'wall',
-//                                  'long' or 'short'
+//                                  'long' or 'short'; 'back' if it comes back to where it began
 //   offer(drawn, from, open, long) a line towards where theirs ended, by whatever way there is, or null
 //
 // Lines are [x, y, x, y...]. from: {x, y, r}: anywhere within r of it is right for the start. Whoever goes along the line comes from its middle. open(x, y): is this a place to be? Every
@@ -184,9 +184,9 @@ function fit(given, from, open, long) {
     why = Object.keys(much).reduce((a, b) => (much[b] > much[a] ? b : a));
   // Nearly back to where it began, or hardly any of it is left: that isn't worth a dash
   const least = free
-    ? 0.2 * long
+    ? Math.max(0.2 * long, 0.35 * Math.min(l, long))
     : Math.max(0.19 * long, Math.min(0.35 * long, dist(from.x, from.y, ...drawn.slice(-2)) / 2));
-  if (gone < least) return { line: null, off: Math.max(1, off), why: free ? 'short' : 'wall' };
+  if (gone < least) return { line: null, off: Math.max(1, off), why: free ? 'back' : 'wall' };
   return { line, off, why };
 }
 

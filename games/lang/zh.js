@@ -767,6 +767,7 @@ module.exports = {
   'Something’s in the way. Go around it': '有东西挡着，绕过去',
   'One short dash at a time': '一次只画一小段',
   'Draw it a bit longer': '再画长一点',
+  'Draw it away from your piece': '要从小兵往外画',
   'No way through there. Try somewhere else': '那边过不去，换个地方试试',
   'Draw to move': '画线移动',
   '1 shape each': '每人 1 个图形',

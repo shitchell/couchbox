@@ -784,6 +784,7 @@ module.exports = {
   'Something’s in the way. Go around it': 'May nakaharang. Umikot ka',
   'One short dash at a time': 'Isang maikling linya lang muna',
   'Draw it a bit longer': 'Habaan mo nang konti',
+  'Draw it away from your piece': 'Palayo sa piece mo ang guhit',
   'No way through there. Try somewhere else': 'Walang daan diyan. Sa iba naman',
   'Draw to move': 'Guhit para gumalaw',
   '1 shape each': '1 shape bawat isa',
