@@ -247,11 +247,11 @@ browserTest(
     await soon('its raft', async () => (await raft(tv3)) === '#ff0000 raft 2' && !(await tv3.$('.later')));
     await tv3.close();
     // The same when it's only what that script needs, on a phone too: it waits, and nothing breaks
-    failing = true;
     for (const [size, url, what, there] of [
       [TV, '/tv?c=' + code, '.raft', '#ff0000 raft 2'],
       [PHONE, '/?c=' + code, '.splash', 'Jump in! two'],
     ]) {
+      failing = true; // for the other pages too, so not for longer than this
       const page = await open(size, '/offline.html'),
         came = [],
         wrong = [];
@@ -274,7 +274,6 @@ browserTest(
       );
       assert.equal(await page.$('.later'), null);
       assert.deepEqual(wrong, []);
-      failing = true;
       await page.close();
     }
     await send({ t: 'act', a: { raft: 0 } });
