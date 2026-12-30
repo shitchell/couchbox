@@ -1,7 +1,7 @@
 // Snake Pit: every move, looks how much room and which food there is each way. Lower skills look away now and then,
 // and don't see that they're boxing themselves in.
 const POINTS = { food: 50, gold: 200 }; // from games/snake.js
-const SLIP = 1.5; // how much the best like a slipstream. Food within 15 moves or so is worth more
+const SLIP = 1; // how much the best like a slipstream. Food nearby is worth more
 const DIRS = [
   [1, 0],
   [0, 1],
@@ -30,9 +30,8 @@ function choose(p, s, room = 150, slip = 0) {
   const free = (i, moves) => i !== null && (busy.get(i) || 0) <= moves,
     near = new Set(s.others.filter(o => !o.ghost).flatMap(o => DIRS.map(d => step(p, o.cells[0], d)))),
     treats = new Map([...s.food.map(i => [i, POINTS.food]), ...s.gold.map(i => [i, POINTS.gold])]);
-  const bodies = new Set(
-    slip ? [s.me.slice(2), ...s.others.filter(o => !o.ghost).map(o => o.cells.slice(1))].flat() : []
-  );
+  // Only somebody else's: along its own body it would box itself in.
+  const bodies = new Set(slip ? s.others.filter(o => !o.ghost).flatMap(o => o.cells.slice(1)) : []);
   let best = null,
     danger = false;
   for (const dir of DIRS) {
@@ -59,8 +58,8 @@ function choose(p, s, room = 150, slip = 0) {
       const enough = Math.min(room, s.me.length * 2 + 10);
       if (queue.length < enough) score -= 100 * (1 - queue.length / enough);
       if (near.has(first)) score -= 40; // another head can get there too
-      if (slip && [step(p, first, [dir[1], dir[0]]), step(p, first, [-dir[1], -dir[0]])].some(i => bodies.has(i)))
-        score += slip;
+      const sides = [step(p, first, [dir[1], dir[0]]), step(p, first, [-dir[1], -dir[0]])];
+      if (queue.length >= enough && sides.some(i => bodies.has(i))) score += slip;
     }
     if (dir === now) danger = score < -20;
     if (!best || score > best.score) best = { score, dir };

@@ -83,11 +83,21 @@ function snakes() {
   assert.notEqual(go(head, { others: [{ cells: cells(wall) }] }), '1,0', 'ran into somebody');
   assert.equal(go(head, { others: [{ cells: cells(wall), ghost: true }] }), '1,0', 'feared a ghost');
   assert.equal(go(head, { food: cells([[10, 7]]) }), '0,-1', 'missed the food');
+  // Beside somebody's body it's faster: worth a turn, but not as much as food nearby. Not beside its own, or it would box itself in.
+  const along = Array.from({ length: 10 }, (_, i) => [i + 1, 12]),
+    others = [{ cells: cells(along) }],
+    down = [[10, 11], [10, 10], [10, 9]], // prettier-ignore
+    slip = (me, more, much) =>
+      choose(p, { me: cells(me), others: [], food: [], gold: [], ...more }, 150, much).dir.join();
+  assert.equal(slip(down, { others }, 0), '1,0');
+  assert.equal(slip(down, { others }, 1), '-1,0', 'left the slipstream alone');
+  assert.equal(slip(down, { others, food: cells([[14, 11]]) }, 1), '1,0', 'left food for it');
+  assert.equal(slip(down, { others: [{ ...others[0], ghost: true }] }, 1), '0,1', 'a ghost has none');
   // Below is a pocket with food in it, inside a long snake.
   const pocket = [[6, 11], [7, 11], [8, 11], [9, 11], [9, 12], [9, 13], [9, 14], [10, 14], [11, 14], [11, 13], [11, 12], [11, 11]], // prettier-ignore
     rest = Array.from({ length: 24 }, (_, i) => [12 + i, 11]);
-  const others = [{ cells: cells([...pocket, ...rest]) }];
-  assert.notEqual(go(head, { others, food: cells([[10, 12]]) }), '0,1', 'went for food in a dead end');
+  const inside = [{ cells: cells([...pocket, ...rest]) }];
+  assert.notEqual(go(head, { others: inside, food: cells([[10, 12]]) }), '0,1', 'went for food in a dead end');
 }
 
 function shoves() {
