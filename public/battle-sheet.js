@@ -163,7 +163,7 @@ function battleItem(S, t) {
   if (kind === 'b')
     inkWait(B, 0, null, function () {
       var m = man(),
-        r = R + 10;
+        r = R * 1.36;
       if (!m) return;
       S.on('box', m.x, m.y);
       first([
@@ -357,10 +357,10 @@ function healthMoves(S) {
 // Nothing around one that's well and dry.
 function paintHealth(x, S, m, i) {
   var now = healthOf(S, i),
-    r = S.z.r + 8,
+    r = 36, // around a piece of 28, and as much larger or smaller as that is on this paper
     top = -Math.PI / 2,
-    X = m.x + r * 0.78,
-    Y = m.y - r * 0.78,
+    X = r * 0.78,
+    Y = -r * 0.78,
     danger = now.wet && now.h < 0.5;
   // Growing coffee has just got to it
   if (now.wet && !now.early && !S.reached[i]) {
@@ -370,6 +370,8 @@ function paintHealth(x, S, m, i) {
   if (!now.wet) S.reached[i] = false;
   if (now.h > 0.995 && (!now.wet || now.early)) return; // the coffee isn't there yet
   x.save();
+  x.translate(m.x, m.y);
+  x.scale(S.z.r / 28, S.z.r / 28);
   x.lineCap = 'butt';
   ring(OLD_INK, 13, 1);
   ring('#fffaf0', 9, 1);
@@ -400,7 +402,7 @@ function paintHealth(x, S, m, i) {
     x.strokeStyle = color;
     x.lineWidth = wide;
     x.beginPath();
-    x.arc(m.x, m.y, r, top, top + part * 2 * Math.PI);
+    x.arc(0, 0, r, top, top + part * 2 * Math.PI);
     x.stroke();
   }
 }

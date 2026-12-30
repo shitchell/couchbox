@@ -828,6 +828,10 @@ module.exports = {
   'It never stops growing': '会一直漫开',
   'Coffee! Every spill keeps growing and drains your pieces. Get out!':
     '咖啡来了！每一滩都会越漫越大，泡着的小兵会掉血，快出来！',
+  Paper: '纸张',
+  Small: '小',
+  Medium: '中',
+  Large: '大',
   'First coffee': '第一次漫咖啡',
   'More coffee': '之后多久漫一次',
   'How much each time': '每次漫多少',

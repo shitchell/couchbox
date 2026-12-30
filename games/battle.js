@@ -16,10 +16,16 @@ const { has } = require('./shop'),
   setup = require('./setup');
 const { W, H, cellAt, dist } = paper;
 // Feel: tweak these live. test/battle-bench.js shows what they do to people's aim, and to who wins.
-const R = 28, // a piece
+// On a medium sheet. The sheet has the same units on every size, so on a large one everything else is smaller: see dims().
+const MEDIUM = {
+    R: 28, // a piece
+    DASH: 64, // how long each of its steps is
+    SHOT: [150, 820], // the shortest and the longest
+    LOOSE: 135, // from one piece of a base to the next
+    NEAR: 250, // nobody places a piece closer to an enemy than this, if there's room for that
+  },
+  SIZES = { small: 1.3, medium: 1, large: 0.75 }, // how large those are on it
   DASHES = 5,
-  DASH = 64, // how long each is
-  SHOT = [150, 820], // the shortest and the longest
   FLICK = [0.3, 2.6], // how fast the finger has to go for those, in px per ms
   UNSTEADY = 0.045, // how far off the pen goes by itself (radians), for a shot of middling speed
   BEND = 0.07, // and how much the line curves
@@ -31,6 +37,7 @@ const R = 28, // a piece
   TURN = [25, 10, 6], // the same
   CROWD = 7, // with this many people a round takes long, so the coffee comes sooner, after 3
   CALM = 5, // rounds before the first coffee if the host hasn't set that, or two more than the pieces in an army if that's more, or as many as between spills
+  FARTHER = 2, // and so many more on large paper, where it takes longer to meet
   LULL = 6, // without coffee: after this many rounds in a row in which nobody lost a piece, the most pieces win
   WARNED = 2, // and it's said this many rounds before
   // Health, which only coffee takes, in percent per second. In options.json as battle.drain and battle.dries.
@@ -41,7 +48,25 @@ const R = 28, // a piece
   DOODLES = 5,
   DRIP = 180, // how many px a stain that never stops grows in a usual round, with as much coffee as there can be
   POINTS = { hit: 250, box: 100, outlast: 200, win: 750 };
+const scaled = Object.fromEntries(
+  Object.entries(SIZES).map(([size, by]) => [
+    size,
+    Object.fromEntries(
+      Object.entries(MEDIUM).map(([k, v]) => [
+        k,
+        Array.isArray(v) ? v.map(x => Math.round(x * by)) : Math.round(v * by),
+      ])
+    ),
+  ])
+);
+// How large things are in this battle, in the sheet's units: { R, DASH, SHOT, LOOSE, NEAR }
+const dims = g => scaled[g.opt.size] || scaled.medium;
 const SHAPES = { 1: say('1 shape each'), 2: say('2 shapes each'), 3: say('3 shapes each') },
+  PAPERS = {
+    small: say('Small'),
+    medium: say('Medium'),
+    large: say('Large'),
+  },
   PLACING = { base: say('One tap for a base'), each: say('Place each piece') },
   // Each is called what it does: a ristretto is a "restricted" one, and a macchiato is "stained".
   FLAVORS = {
@@ -56,6 +81,7 @@ const SHAPES = { 1: say('1 shape each'), 2: say('2 shapes each'), 3: say('3 shap
 const before = setup('battle', {
   pieces: { type: 'number', min: 2, max: 5, unit: n => say('{n} pieces each', { n }), default: 3 },
   shapes: { type: 'choice', values: SHAPES, default: '2' },
+  size: { type: 'choice', label: say('Paper'), values: PAPERS, default: 'medium' },
   placing: { type: 'choice', values: PLACING, default: 'base' },
   opening: { type: 'choice', label: say('The first player’s very first turn'), values: OPENINGS, default: 'half' },
   map: {
@@ -168,12 +194,15 @@ exports.look = {
 exports.shot = true;
 const royale = g => isOn(g.opt.coffee),
   every = g => +g.opt.every || 1,
-  calm = g => +g.opt.first || Math.max(g.who.length < CROWD ? Math.max(CALM, g.size + 2) : 3, every(g)),
+  calm = g =>
+    +g.opt.first ||
+    Math.max(g.who.length < CROWD ? Math.max(CALM, g.size + 2) : 3, every(g)) + (g.opt.size === 'large' ? FARTHER : 0),
   // Does coffee come at the start of this round? Not when there's nothing left to spill it on.
   spillsAt = (g, round) => royale(g) && !g.coffee.all && round > calm(g) && (round - calm(g) - 1) % every(g) === 0,
   comesWithin = (g, rounds) => Array.from({ length: rounds }, (_, i) => g.round + 1 + i).some(r => spillsAt(g, r)),
-  // A rarer spill is a bigger one, or battles would take forever.
-  muchOf = g => (coffee.AMOUNTS[g.opt.amount] || coffee.AMOUNTS.normal) * (1 + (every(g) - 1) * 0.35);
+  // A rarer spill is a bigger one, or battles would take forever. And a cup goes less far on larger paper, where it takes longer to meet.
+  muchOf = g =>
+    (coffee.AMOUNTS[g.opt.amount] || coffee.AMOUNTS.normal) * (1 + (every(g) - 1) * 0.35) * (SIZES[g.opt.size] || 1);
 // Drip: how fast it grows, in px per second. The same in each round of a battle, but slower with more armies, whose rounds take longer.
 const USUAL = 9, // seconds of a turn
   drip = g => (g.opt.flavor === 'drip' ? (DRIP * muchOf(g)) / (USUAL * Math.max(2, g.who.length)) : 0);
@@ -194,7 +223,7 @@ function sheetOf(g) {
     n = g.e + ' ' + g.ink.filter(x => x[0] === 'l').length;
   if (old && old.n === n) return old;
   const sheet = paper.build(linesOf(g)),
-    now = { n, ...sheet, free: paper.largest(sheet, R + 4) };
+    now = { n, ...sheet, free: paper.largest(sheet, dims(g).R + 4) };
   known.set(g, now);
   return now;
 }
@@ -262,7 +291,7 @@ function drawLine(c, p, given) {
   const before = sheetOf(g),
     lines = linesOf(g),
     after = paper.build([...lines, line]),
-    free = paper.largest(after, R + 4);
+    free = paper.largest(after, dims(g).R + 4);
   // The sheet has to stay one battlefield, with room for everybody. A line that spoils that is rubbed out again.
   if (before.free.share - free.share > 0.2 || free.share < 0.4)
     return say('That’s too big. Leave room for the armies!');
@@ -304,7 +333,7 @@ function placing(c, ids) {
   // There and back, so whoever starts isn't always first.
   for (let i = 0; i < (bases(g) ? 1 : g.size); i++) g.turns.push(...(i % 2 ? armed.slice().reverse() : armed));
   // Not so close to an enemy that the first shot can't miss, if there's room for that.
-  g.near = Math.round(Math.min(250, 0.6 * Math.sqrt((free.share * W * H) / Math.max(1, total))));
+  g.near = Math.round(Math.min(dims(g).NEAR, 0.6 * Math.sqrt((free.share * W * H) / Math.max(1, total))));
   nextPlace(c);
 }
 function nextPlace(c) {
@@ -316,6 +345,7 @@ function nextPlace(c) {
 // Why nothing can be placed there, or null.
 function badSpot(g, w, x, y, near = g.near) {
   const { free } = sheetOf(g),
+    { R } = dims(g),
     i = cellAt(x, y);
   if (i < 0 || !free.in[i] || isWet(g, x, y)) return say('Not enough room there');
   for (const m of g.men) {
@@ -346,10 +376,10 @@ function placeAt(g, w, x, y) {
 // A whole army around (x, y), in a loose bunch: always all of it, on free paper, wherever that is. When it doesn't fit there (an edge,
 // a corner, a shape, somebody else's army), it goes to the nearest place where it does. Pieces are far enough from each other that a
 // shot has to come from just the right side to take two, and no three are in a line. Where it's too narrow for that they stand closer.
-const LOOSE = 135, // from one piece to the next
-  NARROW = [1, 0.8, 0.65, 0.5]; // of that, down to pieces that nearly touch
+const NARROW = [1, 0.8, 0.65, 0.5]; // of LOOSE, down to pieces that nearly touch
 function placeBase(g, w, x, y) {
   const { free } = sheetOf(g),
+    { R, LOOSE } = dims(g),
     n = g.size;
   for (const near of [g.near, g.near / 2, 0]) {
     // Every cell where one of them could stand, if it was alone
@@ -375,7 +405,7 @@ function placeBase(g, w, x, y) {
       [t, 3000],
       [t, cells.length],
     ])) {
-      const found = bunch(cells.slice(0, most), n, Math.max(2 * R + 10, LOOSE * tight), tight > 0.6);
+      const found = bunch(cells.slice(0, most), n, Math.max(2 * R + 10, LOOSE * tight), tight > 0.6 && 1.7 * R);
       if (found) return found.forEach(([X, Y]) => place(g, w, Math.round(X), Math.round(Y)));
     }
   }
@@ -384,13 +414,14 @@ function placeBase(g, w, x, y) {
 }
 // n of these places, the first ones being best, at least apart from each other. Tried from a few of the first, as the very nearest can
 // be a bad beginning in a corner. strict: no three in a line.
+// strict: how far one of them has to be from the line of two others, or false
 function bunch(cells, n, apart, strict) {
   let best = null;
   for (let from = 0; from < Math.min(cells.length, 400); from += 40) {
     const list = [cells[from]];
     for (let i = 0; i < cells.length && list.length < n; i++) {
       const [x, y] = cells[i];
-      if (list.some(([X, Y]) => dist(x, y, X, Y) < apart) || (strict && inLine(list, x, y))) continue;
+      if (list.some(([X, Y]) => dist(x, y, X, Y) < apart) || (strict && inLine(list, x, y, strict))) continue;
       list.push(cells[i]);
     }
     if (list.length < n) continue;
@@ -401,15 +432,16 @@ function bunch(cells, n, apart, strict) {
   return best && best.list;
 }
 // Could one shot take this place and two of these?
-const inLine = (list, x, y) =>
+const inLine = (list, x, y, off) =>
   list.some(([ax, ay], i) =>
     list.slice(i + 1).some(([bx, by]) => {
       const long = Math.max(dist(ax, ay, bx, by), dist(ax, ay, x, y), dist(bx, by, x, y)),
         area = Math.abs((bx - ax) * (y - ay) - (x - ax) * (by - ay));
-      return area / long < 1.7 * R;
+      return area / long < off;
     })
   );
 function placeAnywhere(g, w) {
+  const { R } = dims(g);
   for (let i = 0; i < 900; i++) {
     const x = Math.round(R + Math.random() * (W - 2 * R)),
       y = Math.round(R + Math.random() * (H - 2 * R));
@@ -487,7 +519,7 @@ const stainsAt = g => coffee.at(g.coffee.stains, g.brew || 0, drip(g));
 // Is this in the coffee, or too close to it for a piece?
 const isWet = (g, x, y) =>
   coffee.wet(stainsAt(g), x, y) ||
-  (g.coffee.stains.length > 0 && [0, 1, 2, 3, 4, 5].some(k => coffee.wet(stainsAt(g), x + R * Math.cos(k * 1.047), y + R * Math.sin(k * 1.047)))); // prettier-ignore
+  (g.coffee.stains.length > 0 && [0, 1, 2, 3, 4, 5].some(k => coffee.wet(stainsAt(g), x + dims(g).R * Math.cos(k * 1.047), y + dims(g).R * Math.sin(k * 1.047)))); // prettier-ignore
 function ahead(g) {
   const { free } = sheetOf(g),
     { times } = g.coffee,
@@ -509,6 +541,7 @@ const SPARE = 1, // dashes they should have left
   SPARED = 4; // times
 function hard(g, steps) {
   const { ink } = sheetOf(g),
+    { DASH } = dims(g),
     stains = stainsAt(g),
     then = coffee.after(stains, steps),
     // The fewest dashes in a straight line to where it's dry, or one more than they have
@@ -693,13 +726,13 @@ function goOn(c, secs) {
 }
 
 // How long and in which direction a flick goes: a is its angle, v the finger's speed in px per ms.
-const reachOf = v => {
+const reachOf = (v, { SHOT } = MEDIUM) => {
   const f = Math.max(0, Math.min(1, (v - FLICK[0]) / (FLICK[1] - FLICK[0])));
   return SHOT[0] + (SHOT[1] - SHOT[0]) * f;
 };
 // The line a pen makes from (x, y): not quite in that direction, and not quite straight. More so when it goes fast.
-function stroke(x, y, a, v, shaky = 1) {
-  const long = reachOf(v),
+function stroke(x, y, a, v, shaky = 1, how = MEDIUM) {
+  const long = reachOf(v, how),
     fast = 0.7 + 0.6 * Math.min(1, v / FLICK[1]),
     off = gauss() * UNSTEADY * fast * shaky,
     bend = gauss() * BEND * fast * shaky,
@@ -715,9 +748,10 @@ function shoot(c, m, a, v) {
   const g = c.g,
     id = g.who[m.w],
     sheet = sheetOf(g),
+    { R } = dims(g),
     shaky = has(c, 'shaky', id) ? 3 : has(c, 'steady', id) ? 0 : 1;
   for (const k of ['shaky', 'steady']) if (has(c, k, id)) delete g.fx[k][id];
-  const { p, cut } = paper.follow(stroke(m.x, m.y, a, v, shaky), (x, y) => blocked(sheet, x, y)),
+  const { p, cut } = paper.follow(stroke(m.x, m.y, a, v, shaky, dims(g)), (x, y) => blocked(sheet, x, y)),
     line = p.map(Math.round),
     hit = g.men
       .filter(q => q.w !== m.w && q.s < 2)
@@ -755,6 +789,7 @@ function shoot(c, m, a, v) {
 function dash(c, m, a) {
   const g = c.g,
     sheet = sheetOf(g),
+    { R, DASH } = dims(g),
     long = DASH * (1 + Math.max(-0.12, Math.min(0.12, gauss() * 0.06))),
     b = a + gauss() * 0.05,
     line = [m.x, m.y, m.x + Math.cos(b) * long, m.y + Math.sin(b) * long],
@@ -936,7 +971,7 @@ exports.leave = (c, p) => {
 };
 
 // ---- what the screens get
-const sizes = { w: W, h: H, r: R, dash: DASH, shot: SHOT, flick: FLICK, line: LINE, doodle: 700 };
+const sizes = g => ({ w: W, h: H, r: dims(g).R, dash: dims(g).DASH, shot: dims(g).SHOT, flick: FLICK, line: LINE, doodle: 700 }); // prettier-ignore
 // Of the pieces that aren't well and dry: [which, health, 1 if in coffee or 2 if that's growing towards it, ms before that starts to count]. at: since when, on the server's
 // clock, or 0 while it stands still. down and up: how much per ms.
 function healthFor(c) {
@@ -999,7 +1034,7 @@ exports.tv = c => {
   return {
     kicker: exports.name,
     arena: true,
-    paper: sizes,
+    paper: sizes(g),
     who: c.players.map(p => ({ id: p.id, ...who(p) })),
     sheet: sheetFor(c),
     chips: chips(c, c.players, p => (g.phase === 'draw' ? g.left[p.id] === 0 : busy ? busy === p.id : false)).map(
@@ -1023,6 +1058,6 @@ exports.phone = (c, p) => {
         };
   // map: whether the whole sheet is on the phone too while people play; base: how many pieces a tap places
   const more = { map: isOn(g.opt.map), base: bases(g) ? g.size : 0 };
-  return { paper: { ...sizes, ...more }, sheet: sheetFor(c, p) };
+  return { paper: { ...sizes(g), ...more }, sheet: sheetFor(c, p) };
 };
-exports._ = { stainsAt, drip, ahead, hard, DRAIN, DRIES, SPLASH, R, DASH, DASHES, SHOT, FLICK, calm, every, spillsAt, isWet, LULL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere, placeBase }; // prettier-ignore
+exports._ = { stainsAt, drip, ahead, hard, DRAIN, DRIES, SPLASH, ...MEDIUM, dims, DASHES, FLICK, calm, every, spillsAt, isWet, LULL, DEAD, TOUCH, stroke, shoot, reachOf, sheetOf, men, armies, badSpot, placeAnywhere, placeBase }; // prettier-ignore
