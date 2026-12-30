@@ -12,6 +12,7 @@
 //   back       what's under it: grass, water, night, sand, snow, ice, floor, road, sky, lava, or a color
 //   body       a picture to be, such as 'basket', instead of a ball
 //   hint       the words on the joystick
+//   feel       of the joystick, if it should be another: { travel: 44, follow: true }. See stickForm in public/play-controls.js
 //   kinds      what else there is: { apple: { r: 30, picture: 'apple', good: true } }
 //                r (30), and how it looks: picture (a name from public/pictures*.js, or a player's icon such as 'pizza'), svg (your own:
 //                what goes in a 100 x 100 svg), word (a letter, a number), or shape: 'ball', 'box', 'star', 'ring', 'cloud'; color
@@ -34,6 +35,7 @@ const W = 1600,
   STEP = 1 / 60,
   MOST = 70, // things at once: what an old TV can draw. The oldest makes room
   LONGEST = 3, // seconds that anybody has to sit out
+  SAFE = 2, // and this long after that nothing bad touches them
   OUT = 160; // this far outside something is out of sight
 const NEAR = (a, b) => Math.hypot(a.x - b.x, a.y - b.y),
   clamp = (v, min, max) => Math.max(min, Math.min(max, v)),
@@ -49,6 +51,7 @@ module.exports = ({
   back = 'grass',
   body,
   hint,
+  feel = {},
   kinds = {},
   place,
   step = () => {},
@@ -154,7 +157,7 @@ module.exports = ({
       stick: {
         color: p.color,
         travel: 44,
-        follow: true,
+        ...feel,
         tall: true, // for small hands
         hint: hint || (ways === 'x' ? say('Slide left and right') : say('Push to run')),
       },
@@ -192,7 +195,7 @@ module.exports = ({
             round(b.x),
             round(b.y),
             b.ring || 0,
-            b.faint || b.stuck > g.t ? 1 : 0,
+            b.faint || b.stuck > g.t || b.safe > g.t ? 1 : 0,
             round((b.size || 1) * 100),
             names.indexOf(b.holds),
             b.tag == null ? '' : b.tag,
@@ -266,10 +269,10 @@ module.exports = ({
     nearest: (list, a) => list.filter(x => x !== a).sort((x, y) => NEAR(x, a) - NEAR(y, a))[0],
     // Do these two touch? extra: from how much further away already
     touch: (a, b, extra = 0) => a !== b && NEAR(a, b) < radius(a) + radius(b) + extra,
-    // Everybody who touches this person or thing, closest first. Not who's stuck.
+    // Everybody who touches this person or thing, closest first. Not who's stuck, nor who just was, if it's something bad.
     touching: (c, a, extra = 0) =>
       people(c)
-        .filter(b => !(b.stuck > c.g.t) && field.touch(a, b, extra))
+        .filter(b => !(b.stuck > c.g.t) && !(a.kind && kindOf(a).bad && b.safe > c.g.t) && field.touch(a, b, extra))
         .sort((x, y) => NEAR(x, a) - NEAR(y, a)),
     // Everybody whose middle is on it: for a place to stand on
     on: (c, o) => people(c).filter(b => NEAR(b, o) < radius(o)),
@@ -310,9 +313,11 @@ module.exports = ({
       const far = NEAR(b, from) || 1;
       b.kick = [((b.x - from.x) / far) * hard, ((b.y - from.y) / far) * hard];
     },
-    // Can't move or be touched for a moment. Never long, or it's no fun.
+    // Can't move or be touched for a moment. Never long, or it's no fun. After that nothing bad can touch them for SAFE seconds: whatever
+    // did it may still be on top of them, and would do it again and again.
     freeze(c, b, secs = 1.5) {
       b.stuck = c.g.t + Math.min(secs, LONGEST);
+      b.safe = b.stuck + SAFE;
     },
     frozen: (c, b) => b.stuck > c.g.t,
     // Points, shown where they are: score(c, b, 50). A round never takes away more than it gave.
