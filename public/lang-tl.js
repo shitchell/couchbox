@@ -304,6 +304,8 @@ WORDS.tl = {
   'Tap where your piece goes': 'I-tap kung saan ilalagay',
   '{name} places a piece': 'Si {name} ang naglalagay',
   'Flick to fire!': 'Pumitik para tumira!',
+  'No moves left. Tap Fire or Done': 'Ubos na ang galaw. Pindutin ang Tira o Tapos na',
+  'Already fired. Tap Move or Done': 'Nakatira ka na. Pindutin ang Galaw o Tapos na',
   'Flick to move, dash by dash': 'Pumitik para gumalaw, isa-isang guhit',
   'You’re out! Doodle something in pencil': 'Out ka na! Mag-doodle ka gamit ang lapis',
   '{name}’s turn': 'Turn ni {name}',

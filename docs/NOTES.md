@@ -320,9 +320,13 @@ game and fails if a control is drawn again while it's still the same.
 Paper Army's `g.ink` is a list of everything that was ever drawn, and screens draw what they don't have yet. So a TV that joins or reloads needs nothing special. Keep it that way: only add to the end, or raise `g.e`
 to have screens start over. `node test/battle-bench.js` shows how often people hit at which distance, whether going first helps, and how long battles are.
 
-**Coffee and health** (`drown`, `settle` and `g.flow` in `battle.js`; [the design](plans/2026-12-30-coffee-design.md)): a piece in coffee loses 30% of its health per second, whoever's turn it is, and gets 5% back per second when it's dry.
-`battle.drain` and `battle.dries` in `games/options.json` change that. The clock only runs during turns: a splash, an announcement, a pause or a sleeping room cost nothing. Screens get `health` in the sheet, since when and how fast, and
+**Coffee and health** (`drown`, `settle` and `g.flow` in `battle.js`; [the design](plans/2026-12-30-coffee-design.md)): a piece in coffee loses 19% of its health per second, whoever's turn it is, so it lasts a bit more than 5 seconds, and gets 3% back per second when it's dry.
+`battle.drain` and `battle.dries` in `games/options.json` change that. The clock runs during turns, and from the moment people see a new spill get to a piece (`arrives` in `coffee.js`): a shot that flies, a pause or a sleeping room cost nothing. Screens get `health` in the sheet, since when and how fast, and
 count by themselves. The coffee isn't ink: all stains are drawn as one puddle, on a canvas of its own, so there's one border and nothing left of older ones.
+The host chooses when it starts (`first`, 0 is automatic), how often it comes (`every`) and how much (`amount`: `AMOUNTS` in `coffee.js`). A plan for where it goes next is thrown away when an army couldn't get out in one turn (`hard` in `battle.js`) or
+when it would cut the dry part in pieces (`islands` in `coffee.js`), as people on two islands can't fight each other. A dozen tries, then the best of them.
+
+On the phone nothing but a tap changes between Move and Fire: whoever thinks there's one more move left mustn't fire with it. `usedUp()` in `play-battle.js` says why a flick does nothing.
 
 For options before a game (speed, edges, theme), use `games/setup.js`, for the screens around them too: see [Options](#options). `snake.js` is the shortest example, and
 `mindreader.js` has a list where any number can be on. Power-ups and sabotage: a game's own list, `exports.sells`, with what most need from `games/shop.js` (`flip` turns the controls around, `mono` leaves one color, `fx` keeps who has what).
