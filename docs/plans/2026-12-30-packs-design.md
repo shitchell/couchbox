@@ -38,7 +38,10 @@ What's different from the text below, or wasn't in it. All of it is Claude's:
 | `PACKS` is there already | One line, and the tests need it. The word for private packs isn't |
 | Drafts have no switch | Who puts one there wants it now |
 | No `rating` in `pack.json` yet | Every question has its own, and that's what counts. A pack of nothing but R would need it, to be grey on the phone |
-| Question packs are switches too, and *Lots of them* is a second one below | Off, On and Lots as one choice would make `packs.usa` a word instead of yes or no in conditions |
+| Question packs have one choice: Off, On, Lots, Only | His words. In conditions it's `false`, `true`, `"lots"` or `"only"`, so `packs.usa` still means "not off" |
+| *Only* gives way when a pack has nothing new left | With ten questions it's empty after a game or two. The usual ones come then, rather than the same ten again. "New" is: to at least half of those here, so that one who knows a pack doesn't take it from the others |
+| Two packs on *Only* share, and packs that are merely on wait | Whoever taps *Only* twice wants both. The other way, that the second tap takes it from the first, would change something nobody touched |
+| *Only* gives in to labels and the level | A question about a mall in Manila is no fun for a family from Ohio. The host reads why nothing comes |
 | "At least every fifth" is `share` in `pack.json`, and 0 for the three we made | They were in the game before, about as often as people liked. At a fifth each, more than half of all questions would be about them |
 | Three question packs, made from what was there: Philippines (207), USA (127), Christmas (137) | Everything that's only for people from there, and what's about Christmas in every game, wherever it's from. Office, Kids and the others need new questions, and the owner looks at those first |
 | Christmas is on from September to January | In the Philippines it begins in September. Not in the core: a stocking in May is odd |

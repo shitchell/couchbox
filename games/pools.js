@@ -116,9 +116,15 @@ exports.lines = (name, text) => {
 // {question: its translation}, of what packs bring
 exports.translations = (name, lang) =>
   Object.fromEntries(brought[name].filter(x => x.in[lang]).map(x => [POOLS[name].key(x.item), x.in[lang]]));
-// How many questions a pack has. Ask when the pools are loaded.
-exports.count = pack =>
-  Object.values(brought).reduce((n, all) => n + all.filter(x => x.used && x.pack === pack).length, 0);
+// The questions a pack has, as their texts: {pool: [text]}. Ask when the pools are loaded.
+exports.of = pack => {
+  const out = {};
+  for (const [name, all] of Object.entries(brought)) {
+    const its = all.filter(x => x.used && x.pack === pack).map(x => POOLS[name].key(x.item));
+    if (its.length) out[name] = its;
+  }
+  return out;
+};
 // The categories of a pool, for an option with a value for each: one that only has questions of packs is there while one of those is on.
 exports.categories = (items, key) => {
   const from = new Map();

@@ -8,7 +8,7 @@ const fs = require('fs'),
   say = require('./say'),
   { ROOM, RULES, SECTIONS, sectionOf } = require('./settings'),
   { countriesOf, langOf, tvLang } = require('./people'),
-  { check, draw, listOf, range, standard, text } = require('./types'),
+  { bare, check, draw, listOf, range, standard, text } = require('./types'),
   labels = require('./labels'),
   { matches, parse } = require('./when/expr'),
   { explain } = require('./when/rules');
@@ -157,7 +157,7 @@ const isAll = def => def.type === 'many' && standard(def).length === Object.keys
 // ---- deciding
 // The game whose options can still change: only while they're being chosen.
 const live = ({ S, g }) => (S && g && g.phase === 'setup' && known[S.gameId] ? S.gameId : null);
-// {room: {id: value}, packs: {id: on}, options: {key: value}, about: {'room.id' or 'game.key': how come}}
+// {room: {id: value}, packs: {id: false, true, or "lots" or "only" of a pack with questions}, options: {key: value}, about: {'room.id' or 'game.key': how come}}
 // about: {value, there: its "when" holds, shown: people can see it, fixed: a rule says so, by: 'set', 'hand', 'default', 'kept', 'file', 'start', 'ours',
 //   'when' or 'left' (nothing else was possible), rule: which one, can(v): is that value offered, usual: what it would be if nobody had
 //   chosen, if somebody has}
@@ -169,7 +169,10 @@ function decide(c, game = live(c)) {
     Object.defineProperties(
       {},
       Object.fromEntries(
-        Object.keys(known[scope]).map(key => [key, { enumerable: true, get: () => as(valueOf(scope, key)) }])
+        Object.keys(known[scope]).map(key => [
+          key,
+          { enumerable: true, get: () => as(bare(known[scope][key], valueOf(scope, key))) },
+        ])
       )
     );
   // Conditions see what the others really are, so asking for one may decide others first.
@@ -193,10 +196,10 @@ function decide(c, game = live(c)) {
     return [
       { by: 'hand', value: shown ? unpack(def, own(chosen(S, scope), key)) : undefined },
       { by: 'default', ...softly },
-      { by: 'kept', value: shown && def.keep && def.keep(S) ? true : undefined },
+      { by: 'kept', value: shown && def.keep && def.keep(S) ? check(def, true) : undefined },
       { by: 'file', value: check(def, own(it, 'default')) },
       { by: 'start', value: scope === 'room' ? own(c.started, key) : undefined }, // see defaults in room.js
-      { by: 'ours', value: first ?? standard(def) },
+      { by: 'ours', value: first === undefined ? standard(def) : check(def, first) },
     ];
   };
   // The last rule about it that holds.
@@ -242,7 +245,8 @@ function decide(c, game = live(c)) {
       busy.delete(at);
     }
   };
-  const all = scope => Object.fromEntries(Object.keys(known[scope]).map(key => [key, valueOf(scope, key)]));
+  const all = scope =>
+    Object.fromEntries(Object.entries(known[scope]).map(([key, def]) => [key, bare(def, valueOf(scope, key))]));
   const room = all('room');
   return { room, packs: all('packs'), options: game ? all(game) : (c.g || {}).opt, about };
 }
@@ -291,7 +295,8 @@ exports.forms = (c, scope, { about } = decide(c, gameOf(scope))) => {
     if (!there || !shown) return [];
     const under = /^(room|options|packs)\.\w+$/.test(def.when),
       why = fixed && (rule.why || say('Set by this server'));
-    return { key, ...(under && { under }), ...draw(def, value, { can, fixed, why, of: at }) };
+    const sub = typeof def.sub === 'function' ? def.sub(c, value) : def.sub;
+    return { key, ...(under && { under }), ...draw({ ...def, sub }, value, { can, fixed, why, of: at }) };
   });
 };
 // What the host tapped in Settings. Packs are in there too, as packs.farm.

@@ -1,51 +1,75 @@
 // Which packs are on in a room, and so which games are on its menu. A pack's switch is an option like any other (options.js), in the scope
 // "packs": options.json can say where it starts or lock it, the host's phone has it in Settings, and conditions can ask for packs.farm.
 // The packs themselves: packs.js, next to server.js.
+//
+// A pack with questions has more than two positions: off, on (some of its questions, see share), lots (about every second one) and only.
+// In conditions that's false, true, "lots" and "only", so packs.usa holds in all but the first.
 const say = require('./say'),
   options = require('./options'),
-  { count } = require('./pools');
-const LOTS = '_lots'; // the switch below a pack with questions: packs.usa_lots
-let all = {}; // id -> {name, about, on, games}
+  labels = require('./labels'),
+  pools = require('./pools');
+const HOW = { off: say('Off'), on: say('On'), lots: say('Lots'), only: say('Only') },
+  BARE = { off: false, on: true };
+let all = {}; // id -> {name, about, on, games, texts: its questions, by pool}
 let owner = { __proto__: null }; // a game's id -> its pack. The others are the core
 // packs: from packs.js. games: all there are. odd(text) hears what makes no sense
 exports.use = (packs, games, odd = () => {}) => {
-  all = packs;
+  all = Object.fromEntries(Object.entries(packs).map(([id, p]) => [id, { ...p, texts: pools.of(id) }]));
   owner = { __proto__: null };
-  for (const [id, { name, games: its }] of Object.entries(packs))
+  for (const [id, { name, games: its }] of Object.entries(all))
     for (const g of its) {
       if (!(g in games)) odd(name + ' has a game that isn’t there: ' + g);
       else if (owner[g]) odd(g + ' is in two packs, so it counts for ' + owner[g] + ' and not for ' + id);
       else owner[g] = id;
     }
   const defs = {};
-  for (const [id, { name, about, on }] of Object.entries(packs)) {
+  for (const [id, { name, about, on, texts }] of Object.entries(all)) {
     const its = gamesOf(id),
-      n = count(id);
-    defs[id] = {
-      type: 'switch',
-      label: name,
-      sub: say.join(
-        ' \u00b7 ',
+      n = Object.values(texts).flat().length,
+      sub = [
         about ? say.about(about) : '',
         its.map(g => games[g].name).join(', '),
-        n ? say('{n} questions', { n }) : ''
-      ),
-      default: on === true,
+        n ? say('{n} questions', { n }) : '',
+      ];
+    defs[id] = {
+      ...(n ? { type: 'choice', values: HOW, bare: BARE, default: on === true ? 'on' : 'off' } : { type: 'switch', default: on === true }), // prettier-ignore
+      label: name,
+      sub: n
+        ? (c, how) => say.join('\n', say.join(' \u00b7 ', ...sub), now(c, id, how, games))
+        : say.join(' \u00b7 ', ...sub),
       ...(typeof on === 'string' && { defaultWhen: on }),
       // What this room has ever played stays on its menu, whatever we or the server's file think is usual.
       keep: S => its.some(g => Object.hasOwn(Object(S.plays), g)),
     };
-    if (n)
-      defs[id + LOTS] = {
-        type: 'switch',
-        label: say('Lots of them'),
-        sub: say('About every second question'),
-        default: false,
-        when: 'packs.' + id,
-      };
   }
   options.add('packs', defs);
 };
+// What its questions do in this room right now, for the host.
+function now(c, id, how, games) {
+  const { texts } = all[id],
+    level = c.settings.level;
+  if (
+    !Object.values(texts)
+      .flat()
+      .some(t => labels.within(labels.of(t), level))
+  )
+    return say('Not at tonight’s level: see “Suitable for”');
+  if (how === 'off') return '';
+  if (how !== 'only') {
+    const [first] = only(c);
+    if (first) return say('Not now, as {pack} is on “Only”', { pack: all[first].name });
+    return how === 'lots' ? say('About every second question') : '';
+  }
+  const { S = {}, near = [] } = c,
+    // Between games it's about everybody who'd play the next one
+    who = S.screen === 'game' ? c : Object.create(c, { here: { value: near.filter(p => !p.sit) } }),
+    left = Object.entries(texts)
+      .map(([pool, its]) => [games[pool].name, require('./items').left(who, its)])
+      .filter(([, n]) => n);
+  return left.length
+    ? say('Still new here: {list}. After that the usual ones', { list: left.map(x => x.join(' ')).join(', ') })
+    : say('Nothing new here for you, so the usual ones come');
+}
 const gamesOf = id => Object.keys(owner).filter(g => owner[g] === id);
 // Is this game on the menu? c.packs: {pack: on}, from options.js
 const isOn = (c, game) => !owner[game] || !c.packs || c.packs[owner[game]] !== false;
@@ -58,12 +82,15 @@ exports.shares = c => {
   let lots = false;
   for (const id of Object.keys(all)) {
     if (!c.packs || !c.packs[id]) continue;
-    const more = c.packs[id + LOTS];
+    const more = c.packs[id] !== true;
     lots = lots || more;
     if (more || all[id].share) out[id] = more ? 0.5 : all[id].share;
   }
   return { wanted: out, most: lots ? 0.8 : 0.5 };
 };
+// The packs that are on "Only", if there are any. Two of them share.
+const only = c => Object.keys(all).filter(id => c.packs && c.packs[id] === 'only');
+exports.only = only;
 // The pack a game is in, or undefined: it's in the core.
 exports.of = game => owner[game];
 exports.names = () => Object.values(all).map(p => p.name);
@@ -78,7 +105,7 @@ exports.more = c => {
   const { about } = options.decide(c),
     off = Object.keys(all).filter(id => {
       const { value, shown, fixed } = about['packs.' + id];
-      return !value && shown && !fixed && gamesOf(id).length;
+      return [false, 'off'].includes(value) && shown && !fixed && gamesOf(id).length;
     });
   if (!off.length) return null;
   return {

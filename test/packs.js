@@ -97,8 +97,13 @@ function party(more) {
 {
   const x = party();
   x.say(x.ann, { t: 'start', game: 'snake' });
+  const told = who => who.got.filter(m => m.t === 'say').map(m => english(m.m)); // prettier-ignore
+  x.set('packs.playground', false);
+  assert.deepEqual(told(x.ann), [], 'another pack');
   x.set('packs.arcade', false);
   assert.deepEqual([x.r.state().screen, x.r.state().gameId], ['game', 'snake']);
+  assert.deepEqual(told(x.ann), ['Snake Pit is played to the end, and then it’s off the menu']);
+  assert.deepEqual(told(x.bob), [], 'only the host');
   x.r.skipTo(x.ann, s => s.screen === 'final');
   assert.deepEqual(
     x.ann.view.buttons.map(b => english(b.label)),
@@ -188,11 +193,8 @@ const { POOLS } = require('../games/pools'),
   const x = party(),
     names = ['philippines', 'usa', 'christmas'];
   assert.match(english(x.form('usa').sub), /^If you grew up there · \d+ questions$/);
-  assert.equal(x.form('usa_lots').under, true);
-  x.set('packs.usa_lots', true);
-  assert.equal(x.form('usa_lots').on, true);
-  x.set('packs.usa', false);
-  assert(!x.form('usa_lots'), 'there’s nothing to have lots of');
+  assert.deepEqual(x.form('usa').options.map(o => english(o.label)), ['Off', 'On', 'Lots', 'Only']); // prettier-ignore
+  x.set('packs.usa', 'off');
   assert(x.has('trivia') && !/USA/.test(x.more()), 'it has no games');
 
   const pinoy = { id: 'a', prefs: { lang: 'en', from: ['PH'] } },
@@ -212,7 +214,7 @@ const { POOLS } = require('../games/pools'),
     none = Object.fromEntries(names.map(id => [id, false]));
   for (const name of Object.keys(POOLS)) {
     assert.deepEqual(Object.keys(ask(name, none, 60)), ['undefined'], name);
-    const lots = ask(name, { ...all, philippines_lots: true }).philippines;
+    const lots = ask(name, { ...all, philippines: 'lots' }).philippines;
     assert(lots > 0.36 && lots < 0.64, name + ': lots is ' + lots);
     const { file, key } = POOLS[name],
       ours = require('../games/' + file).filter(q => !labels.packOf(key(q)));
