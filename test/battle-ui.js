@@ -513,11 +513,105 @@ browserTest(
       await sleep(400);
       await shot(tv, 'battle-coffee-' + name);
     }
+    // Drip: it grows by itself on every screen, the same on one that has just come, and stands still with everybody's health
+    {
+      const DROP = ['c', 700, 450, 100, 1, 3],
+        ink = [...men, ['t', -1, null, DROP], ['t', -1, null, ['c', 1100, 600, 80, 4, 5]]],
+        brew = { at: Date.now(), t: 10, speed: 12, per: 1 / 1000 },
+        health = { at: brew.at, down: DOWN, up: 0, men: [[0, 1, 2, 1500]] },
+        large = page => page.evaluate(() => stainsNow(arena.battle.S, arena.battle.S.stains).map(s => s[3])),
+        dark = async page => (await along(page, 700, 450, 1430, 450)).filter(a => a > 0).length,
+        fresh = await open(TV, '/tv');
+      await onTv(tv, ink, { e: 'drip', brew, health });
+      await tv.waitForFunction(() => arena.battle.S.wet && arena.battle.S.wet.key && arena.battle.rings);
+      const [r0, d0] = [await large(tv), await dark(tv)];
+      assert(r0[0] >= 184 && r0[1] >= 140, r0.join());
+      assert(!(await tv.evaluate(() => healthOf(arena.battle.S, 0).wet)));
+      await sleep(2500);
+      const [r1, d1] = [await large(tv), await dark(tv)];
+      assert(r1[0] - r0[0] >= 28 && r1[0] - r0[0] < 90 && d1 > d0, [r0, r1, d0, d1].join());
+      assert(await tv.evaluate(() => healthOf(arena.battle.S, 0).wet), 'it got to a piece');
+      await onTv(fresh, ink, { e: 'drip', brew: { ...brew, at: 0, t: 14 }, health: { ...health, at: 0 } });
+      await onTv(tv, ink, { e: 'drip', brew: { ...brew, at: 0, t: 14 }, health: { ...health, at: 0 } });
+      for (const page of [tv, fresh]) await ready(page);
+      const picture = page => page.evaluate(() => arena.battle.S.wet.cv.toDataURL());
+      assert.equal(await picture(tv), await picture(fresh), 'it looks different after a reload');
+      const still = await large(tv);
+      await sleep(500);
+      assert.deepEqual([still, await large(tv)], [[232, 188], [232, 188]]); // prettier-ignore
+      await onTv(tv, ink, { e: 'drip', brew: { ...brew, at: 0, t: 14 }, coffee: { next: [[null, ['c', 420, 640, 90, 3]]], soon: true }, health: { at: 0, down: DOWN, up: 0, men: [[0, 0.72, 1, 0]] } }); // prettier-ignore
+      await sleep(400);
+      await shot(tv, 'battle-coffee-drip');
+      await fresh.close();
+    }
+    // Small and large paper: on the phone a piece is as large from close by, on the TV it isn't
+    const near = {};
+    for (const size of ['small', 'medium', 'large']) {
+      const { R, DASH, SHOT } = G._.dims({ opt: { size } }),
+        paper = { ...PAPER, r: R, dash: DASH, shot: SHOT },
+        q = await open(PHONE);
+      await q.evaluate(v => window.show(v), { me: ME, score: '5', paper, sheet: { ...SHEET, health: { at: 0, down: DOWN, up: 0, men: [[0, 0.6, 1, 0]] } } }); // prettier-ignore
+      await q.waitForFunction(() => sheetForm.close());
+      near[size] = (await q.evaluate(() => sheetForm.close().k)) * R;
+      await sleep(400);
+      await shot(q, 'battle-paper-' + size + '-phone');
+      await q.close();
+      const t = await open(TV, '/tv');
+      await t.evaluate(v => window.show(v), {
+        kicker: 'Paper Army', arena: true, paper, who: [ME, ZOE], look: G.look, chips: [],
+        sheet: { ...SHEET, me: -1, turn: 1, ink: [...men, ['b', 1, 1], ['s', 0, 640, 300, 640 + SHOT[1], 500]], health: { at: 0, down: DOWN, up: 0, men: [[0, 0.6, 1, 0]] } },
+      }); // prettier-ignore
+      await sleep(600);
+      await shot(t, 'battle-paper-' + size);
+      await t.close();
+    }
+    assert(Math.abs(near.small - near.medium) < 0.5 && Math.abs(near.large - near.medium) < 0.5, JSON.stringify(near));
+
+    // When the coffee comes that's announced: after whose turn. Two of the longest names fit next to the clock, in every language.
+    {
+      const LONG = ['Wwwwwwwwwwww', 'Mmmmmmmmmmmm'].map((name, i) => ({ ...[ME, ZOE][i], name })),
+        next = [[null, ['c', 500, 400, 120, 3]]],
+        say = (who, more) => onTv(tv, men, { e: 'when', who, health: null, ...more }),
+        title = () => tv.textContent('#kicker');
+      await say([ME, ZOE], { turn: 1, coffee: { next, after: 0, soon: false } });
+      assert.equal(await title(), 'Zoe’s turn. Coffee after Mom’s!');
+      await say([ME, ZOE], { turn: 0, coffee: { next, after: 0, soon: true } });
+      assert.equal(await title(), 'Mom’s turn, then coffee!');
+      await say([ME, ZOE], { turn: 1, coffee: null });
+      assert.equal(await title(), 'Zoe’s turn');
+      await say(LONG, { turn: 1, coffee: { next, after: 0, soon: false } });
+      const room = () =>
+        tv.evaluate(() => {
+          const a = $('kicker').getBoundingClientRect(),
+            b = $('timer').getBoundingClientRect();
+          return { top: a.top, right: a.right, clock: b.left, high: a.height };
+        });
+      const r = await room();
+      await shot(tv, 'battle-coffee-when');
+      assert(r.top >= 0 && r.right < r.clock && r.high < 60, JSON.stringify(r));
+
+      // On the phone: who watches reads the same. Whose turn it is hears that their pieces are where it goes.
+      const WARN = 'Coffee is coming to your pieces: move them!';
+      await show({ k: 900, e: 90, turn: 1, coffee: { next, after: 0, soon: false } });
+      assert.equal(await line(), 'Zoe’s turn. Coffee after Mom’s!');
+      await show({ k: 901, e: 90, coffee: { next, after: 0, soon: true } });
+      assert.equal(await line(), WARN);
+      await p.tap('.guns >> text=Fire');
+      assert.equal(await line(), 'Flick to fire!');
+      await show({ k: 902, e: 90, coffee: { next: [[null, ['c', 1000, 800, 60, 3]]], after: 0, soon: true } });
+      assert.equal(await line(), 'Flick to move, dash by dash');
+      await show({ k: 903, e: 90, coffee: { next: [[null, ['b', 450, 100, 1300, 800]]], after: 1, soon: false } });
+      assert.equal(await line(), WARN, 'coming in from the edges');
+      await show({ k: 904, e: 90, coffee: { next, after: 1, soon: false }, left: 0 });
+      assert.notEqual(await line(), WARN, 'there are no moves left');
+      await show({ k: 905, e: 91 });
+    }
+
     // Rings that run don't keep an old TV busy: a few pictures a second, and none once they're done
     await onTv(tv, men, { e: 'x', health: health(Date.now(), [[0, 1, 1, 0]]) });
     await tv.waitForFunction(() => arena.battle.rings);
     await tv.waitForFunction(() => arena.battle.still, null, { timeout: 6000 });
     assert.deepEqual(errors, []);
   },
-  { secs: 60 }
+  { secs: 120 }
 );

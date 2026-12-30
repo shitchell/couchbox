@@ -2,6 +2,7 @@
 // everybody can be told. What's wet is a list of stains, plain data that screens get too (public/battle-sheet.js draws them):
 //   ['b', x0, y0, x1, y1]   everything outside this box
 //   ['c', x, y, r, seed]    a rough round stain. How rough follows from its seed: see rim()
+//   ['c', x, y, r, seed, from]   one that goes on growing from that moment on: r is how large it was then. at() says how large it is now
 // A step is a list of [before, after]: a stain that grows, or a new one if before is null. What coffee does to pieces is in
 // battle.js: drown() and what's above it.
 const { W, H, CELL, SIZE, cellAt, middle, dist } = require('./paper');
@@ -10,7 +11,7 @@ const AMOUNTS = { little: 0.2, normal: 0.4, lots: 0.9 }, // how much of all that
   STAIN = [175, 140], // how large a new spill is then, and how much one grows
   SPLASH = 0.35, // how often there's one in the middle too while it comes in from the edges
   FASTER = 0.1, // more each time, as a part of that
-  MOST = 11, // after this many times there's a spill that takes all that's left
+  MOST = 8, // after this many times there's a spill that takes all that's left
   LITTLE = 0.1; // and also when no more of the sheet than this is dry
 // The rim of a round stain: how far it is at angle a, as a part of r. The same formula as stainRim in public/battle-sheet.js.
 const rim = (seed, a) =>
@@ -26,7 +27,7 @@ function everywhere(stains) {
 }
 const pick = list => list[Math.floor(Math.random() * list.length)];
 
-// flavor: 'edges', 'wander' or 'spills'. stains: what's wet now. n: how often it came before. much: 1, or a part of that: how much
+// flavor: 'edges', 'wander', 'spills' or 'drip'. stains: what's wet now. n: how often it came before. much: 1, or a part of that: how much
 // comes, see AMOUNTS, and more if it comes rarely. free(cell): is that a place to be, if it's dry? hard(steps): how much that asks of
 // whoever it lands on, 0 if everybody can get out in time.
 function next(flavor, stains, n, much, free, hard = () => 0) {
@@ -35,6 +36,11 @@ function next(flavor, stains, n, much, free, hard = () => 0) {
   if (flavor === 'spills')
     return easiest(
       () => spills(stains, n, size, free),
+      steps => hard(steps) + islands(stains, steps, free)
+    );
+  if (flavor === 'drip')
+    return easiest(
+      () => drips(stains, n, size, free),
       steps => hard(steps) + islands(stains, steps, free)
     );
   const box = stains.find(s => s[0] === 'b') || null,
@@ -76,6 +82,24 @@ function islands(stains, steps, free) {
   }
   return all ? 1 - most / all : 0;
 }
+// Stains that grow by themselves, forever: so each is new and smaller, and there's nothing to say about the old ones. The caller gives the
+// new ones the moment from which they grow.
+function drips(stains, n, size, free) {
+  const at = n < MOST && spot(stains, free);
+  return at ? [[null, round(at, size * 0.8)]] : [rest(stains)];
+}
+// How large the growing ones are at that moment. speed: px per second
+const at = (stains, time, speed) =>
+  stains.map(s => (s.length > 5 ? [...s.slice(0, 3), s[3] + speed * Math.max(0, time - s[5]), s[4]] : s));
+// How many seconds until one of them has grown to (x, y): 0 if it's wet already, Infinity if it never will be
+function until(stains, time, speed, x, y) {
+  let best = Infinity;
+  for (const s of stains) {
+    if (inStain(at([s], time, speed)[0], x, y)) return 0;
+    if (s.length > 5) best = Math.min(best, Math.max(0, s[5] - time) + (dist(s[1], s[2], x, y) / rim(s[4], Math.atan2(y - s[2], x - s[1])) - at([s], time, speed)[0][3]) / speed); // prettier-ignore
+  }
+  return best;
+}
 // The stains there are after these steps
 const after = (stains, steps) => [
   ...stains.filter(s => !steps.some(([before]) => before && String(before) === String(s))),
@@ -116,6 +140,12 @@ function smaller(before, wander, much, free) {
   }
   return [before, best.box];
 }
+// The rest of the cup: the largest stain takes everything.
+function rest(stains) {
+  const s = stains.reduce((a, b) => (b[3] > a[3] ? b : a)),
+    far = Math.max(...[[0, 0], [W, 0], [0, H], [W, H]].map(([x, y]) => dist(s[1], s[2], x, y))); // prettier-ignore
+  return [s, ['c', s[1], s[2], Math.ceil(far / NARROWEST), s[4]]];
+}
 function spills(stains, n, size, free) {
   const now = stains.map(s => s.slice()),
     steps = [],
@@ -123,10 +153,7 @@ function spills(stains, n, size, free) {
   let dry = 0;
   for (let i = 0; i < SIZE; i += 7) if (!wet(now, ...middle(i))) dry++;
   if (now.length && (n >= MOST || dry * 7 < SIZE * LITTLE)) {
-    // The rest of the cup: one of them takes everything.
-    const s = now.reduce((a, b) => (b[3] > a[3] ? b : a)),
-      far = Math.max(...[[0, 0], [W, 0], [0, H], [W, H]].map(([x, y]) => dist(s[1], s[2], x, y))); // prettier-ignore
-    return [[s, ['c', s[1], s[2], Math.ceil(far / NARROWEST), s[4]]]];
+    return [rest(now)];
   }
   // One thing at a time at first, later two or three. First only new ones, all over the sheet, later some of them grow too.
   for (let k = 0; k <= Math.floor(n / 3); k++) {
@@ -164,7 +191,7 @@ function between(before, after, part) {
   return after.map((v, i) => {
     // A box that's gone in the end shrinks to its own middle.
     if (after[0] === 'b' && i && !after[3]) v = i % 2 ? (before[1] + before[3]) / 2 : (before[2] + before[4]) / 2;
-    return !i || (after[0] === 'c' && i === 4) ? v : before[i] + (v - before[i]) * part;
+    return !i || (after[0] === 'c' && i > 3) ? v : before[i] + (v - before[i]) * part;
   });
 }
 // After how many seconds of these steps people see it get to (x, y), which is wet in the end
@@ -174,4 +201,4 @@ function arrives(steps, x, y) {
     if (steps.some(([before, now]) => inStain(between(before, now, soakedAt(k / n)), x, y))) return (k / n) * SOAKS;
   return SOAKS;
 }
-module.exports = { AMOUNTS, next, wet, everywhere, after, arrives, between, soakedAt, SOAKS, inStain, rim };
+module.exports = { AMOUNTS, at, until, next, wet, everywhere, after, arrives, between, soakedAt, SOAKS, inStain, rim };

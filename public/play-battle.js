@@ -138,6 +138,21 @@ function paperForm(m, z, first) {
         return healthOf(S, a).h - healthOf(S, b).h;
       });
   }
+  // Is one of ours where the next coffee goes, and can it leave? Everybody has one turn before it comes, so this is the last one.
+  function threatened() {
+    return (
+      v.coffee &&
+      mine().some(function (i) {
+        var man = S.men[i];
+        return (
+          canMove(i) &&
+          v.coffee.next.some(function (step) {
+            return stainHas(step[1], man.x, man.y);
+          })
+        );
+      })
+    );
+  }
   function canMove(i) {
     var man = S.men[i];
     return v.left > 0 && !!man && !is('x', i) && !is('b', i);
@@ -243,6 +258,8 @@ function paperForm(m, z, first) {
           : T('{name} places a piece', { name: name });
     else if (flicking && v.half && !said) text = noFire() || T('Very first turn: move or fire, not both');
     else if (flicking && !said && mode === 'dash' && !v.shot && soaking().length) text = T('Out of the coffee, quick!');
+    else if (flicking && !said && mode === 'dash' && threatened())
+      text = T('Coffee is coming to your pieces: move them!');
     else if (flicking)
       text =
         said ||
@@ -251,7 +268,7 @@ function paperForm(m, z, first) {
         noMove() ||
         (mode === 'fire' ? T('Flick to fire!') : T('Flick to move, dash by dash'));
     else if (v.doodles) text = T('You’re out! Doodle something in pencil');
-    else text = v.said || (name ? T('{name}’s turn', { name: name }) : T('Get ready'));
+    else text = v.said || turnTitle(v) || T('Get ready');
     line.textContent = text;
     line.className = 'paperline' + (said && warned ? (shaken ? ' warn shaken' : ' warn') : sheetAsks(v) ? ' on' : '');
     fitLine();
@@ -287,7 +304,7 @@ function paperForm(m, z, first) {
     near = null;
     if (!z.map && (v.do === 'turn' || v.do === 'look') && mine().length) {
       board = null;
-      near = { x: 0, y: 0, w: W, h: H, k: Math.max(0.4, Math.min(0.55, W / 700)) };
+      near = { x: 0, y: 0, w: W, h: H, k: (Math.max(0.4, Math.min(0.55, W / 700)) * 28) / z.r };
       return;
     }
     if (!close) return;
@@ -295,7 +312,7 @@ function paperForm(m, z, first) {
       ? { x: board.w + 8, y: 0, w: W - board.w - 8, h: H }
       : { x: 0, y: board.h + 8, w: W, h: H - board.h - 8 };
     if (near.h < 60 || near.w < 100) near = null;
-    else near.k = Math.max(0.36, Math.min(0.5, near.w / 760));
+    else near.k = (Math.max(0.36, Math.min(0.5, near.w / 760)) * 28) / z.r; // a piece is as large on every size of paper
   }
   // The arrows' places, or nothing when there's only one piece. In the corners, where they hide the least of what's aimed at.
   // Something that starts on one is still a flick: only a tap goes to the next piece.
@@ -527,7 +544,7 @@ function paperForm(m, z, first) {
     if (S.B.todo.length || !loaded() || lesson || glide) paint();
     else {
       was = 0;
-      if (healthMoves(S) && !ticking) ticking = setTimeout(again, 50);
+      if ((healthMoves(S) || coffeeGrows(S)) && !ticking) ticking = setTimeout(again, healthMoves(S) ? 50 : 100);
     }
   }
   // Only a ring that goes round
@@ -700,7 +717,7 @@ function paperForm(m, z, first) {
   function spot(p) {
     var i,
       a,
-      far = v.base ? (z.base === 2 ? 68 : 88) : 0;
+      far = v.base ? ((z.base === 2 ? 68 : 88) * z.r) / 28 : 0;
     x.save();
     x.globalAlpha = 0.6;
     for (i = 0; i < (v.base ? z.base : 1); i++) {

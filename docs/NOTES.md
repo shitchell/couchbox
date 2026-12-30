@@ -311,6 +311,15 @@ count by themselves. The coffee isn't ink: all stains are drawn as one puddle, o
 The host chooses when it starts (`first`, 0 is automatic), how often it comes (`every`) and how much (`amount`: `AMOUNTS` in `coffee.js`). A plan for where it goes next is thrown away when an army couldn't get out in one turn (`hard` in `battle.js`) or
 when it would cut the dry part in pieces (`islands` in `coffee.js`), as people on two islands can't fight each other. A dozen tries, then the best of them.
 
+Paper sizes: the sheet has the same units on every size, and what's on it is larger or smaller. `dims(g)` in `battle.js` says how large (`R`, `DASH`, `SHOT`...), screens and bots get that as `paper.r`, `paper.dash` and `paper.shot`. A cup of coffee goes less far on
+large paper, and starts later there.
+
+When it comes: the outline appears after a random player's turn, and fills in when everybody who is still there has had one turn since (`plan` and `hadTurn` in `battle.js`). Never after the same player twice in a row, as whoever is next can save their pieces
+first. `coffee.after` in the sheet says after whose turn, and the TV's title and the phones' line say it.
+
+In Drip each stain has a sixth number: the moment from which it grows by itself, on the clock `g.brew`, which runs whenever health does. `at()` in `coffee.js` and `stainsNow()` in `battle-sheet.js` say how large it is now, so nothing is sent
+while it grows; when it will get to a piece is worked out ahead (`flow`). Screens draw it as often as they can afford.
+
 On the phone nothing but a tap changes between Move and Fire: whoever thinks there's one more move left mustn't fire with it. `usedUp()` in `play-battle.js` says why a flick does nothing.
 
 For options before a game (speed, edges, theme), use `games/setup.js`, for the screens around them too: see [Options](#options). `snake.js` is the shortest example, and
