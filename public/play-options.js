@@ -73,11 +73,13 @@ function optionForm(o, send, name) {
     form =
       o.type === 'number'
         ? stepper({ label: called.label, value: o.value, less: o.less, more: o.more, fixed: o.fixed }, send)
-        : o.type === 'many'
-          ? toggles(called, o.options, send)
-          : choices(called, o.options, function (x) {
-              send(x.v);
-            });
+        : o.of
+          ? dropdown(o, send, name)
+          : o.type === 'many'
+            ? toggles(called, o.options, send)
+            : choices(called, o.options, function (x) {
+                send(x.v);
+              });
   if (!o.label && !o.sub) return form;
   return put(el('div', 'choice'), o.label ? el('b', '', o.label) : null, o.sub ? el('small', '', o.sub) : null, form);
 }

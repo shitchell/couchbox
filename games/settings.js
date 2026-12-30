@@ -4,7 +4,7 @@
 // MINE ones belong to one player, on every device they play on: read them as player.prefs.<id>.
 const say = require('./say'),
   { check, draw, only, standard } = require('./types'),
-  { COUNTRIES } = require('./people');
+  { FROM } = require('./people');
 exports.ROOM = [
   {
     id: 'kids',
@@ -64,11 +64,10 @@ exports.ROOM = [
 exports.MINE = [
   { id: 'lang', type: 'choice', label: say('Language'), values: say.LANGUAGES },
   {
+    ...FROM,
     id: 'from',
-    type: 'many',
     label: say('Where I’m from'),
     sub: say('For better questions. Pick all that fit'),
-    values: COUNTRIES,
   },
   {
     id: 'units',
@@ -95,5 +94,9 @@ exports.check = (list, id, value) => {
   const item = list.find(x => x.id === id);
   return item && check(item, value);
 };
-// A player's own ones, for the Settings screen. The room's: roomForms in options.js.
-exports.show = (list, values) => list.map(item => ({ id: item.id, ...draw(item, values[item.id]) }));
+// A player's own ones, for the Settings screen. The room's: forms in options.js.
+exports.mine = (c, p) =>
+  exports.MINE.map(item => ({
+    id: item.id,
+    ...draw(item, p.prefs[item.id], { of: 'mine.' + item.id, none: item.none && item.none(c, p) }),
+  }));

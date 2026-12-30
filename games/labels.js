@@ -35,3 +35,9 @@ exports.lines = (text, read = x => x, key = x => x) =>
     exports.mark(key(item), label);
     return item;
   });
+// The countries that have questions of their own, the most first.
+exports.countries = () => {
+  const n = {};
+  for (const { where } of known.values()) for (const x of where) n[x] = (n[x] || 0) + 1;
+  return Object.keys(n).sort((a, b) => n[b] - n[a]);
+};

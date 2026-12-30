@@ -238,7 +238,10 @@ exports.forms = (c, scope) => {
   return Object.entries(known[scope]).flatMap(([key, def]) => {
     const { value, there, shown, fixed, can, rule } = about[scope + '.' + key];
     if (!there || !shown) return [];
-    return { key, ...draw(def, value, { can, fixed, why: fixed && (rule.why || say('Set by this server')) }) };
+    return {
+      key,
+      ...draw(def, value, { can, fixed, why: fixed && (rule.why || say('Set by this server')), of: scope + '.' + key }),
+    };
   });
 };
 exports.range = range;

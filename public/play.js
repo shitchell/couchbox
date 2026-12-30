@@ -33,48 +33,46 @@ function mySetting(v, id) {
     return o.id === id;
   })[0];
 }
-function fromModal(v) {
-  var o = mySetting(v, 'from'),
-    form =
-      o &&
-      toggles(o, o.options, function (value) {
-        net.send({ t: 'prefer', id: o.id, value: value });
-      });
-  return o ? { title: o.label, note: o.sub, buttons: [form] } : null;
+// Where I'm from. The lobby and the menu show what's chosen already, so this opens at once.
+function openFrom() {
+  var o = mySetting(modalView, 'from');
+  if (o)
+    openList(o, { title: o.label, note: o.sub }, function (value) {
+      net.send({ t: 'prefer', id: o.id, value: value });
+    });
 }
-
-// For the host: where one player is from.
-function placeModal(id) {
-  return function (v) {
-    var p = ((v.settings || {}).people || []).filter(function (x) {
-      return x.id === id;
-    })[0];
-    if (!p) return null;
-    return {
-      title: T('Where is {name} from?', { name: p.name }),
-      note: p.where,
-      buttons: [
-        toggles({ label: p.name }, p.options, function (from) {
-          net.send({ t: 'place', id: id, from: from });
-        }),
-        p.fixed &&
-          btn('ghost', T('Back to automatic'), function () {
-            net.send({ t: 'place', id: id });
-          }),
-      ],
-    };
-  };
-}
+// For the host: one player, and where they're from.
 function personRow(p) {
+  var b = btn('', '', function () {
+    openList(
+      p.from,
+      {
+        title: T('Where is {name} from?', { name: p.name }),
+        back: settingsModal,
+        extra: function (v) {
+          var now = ((v.settings || {}).people || []).filter(function (x) {
+            return x.id === p.id;
+          })[0];
+          return (
+            now &&
+            now.fixed && {
+              label: T('Back to automatic'),
+              fn: function () {
+                net.send({ t: 'place', id: p.id });
+              },
+            }
+          );
+        },
+      },
+      function (from) {
+        net.send({ t: 'place', id: p.id, from: from });
+      }
+    );
+  });
+  b.setAttribute('aria-haspopup', 'dialog');
   return put(
     el('div', 'rival'),
-    put(
-      btn('', '', function () {
-        openModal(placeModal(p.id), settingsModal);
-      }),
-      face(p),
-      put(el('span', 'who'), el('b', '', p.name), el('small', '', p.where))
-    )
+    put(b, face(p), put(el('span', 'who'), el('b', '', p.name), el('small', '', p.from.text)))
   );
 }
 
@@ -191,7 +189,7 @@ function sabotageModal(itemId) {
 // What a button from the server or in the menu does: open something here, or send its message.
 function follow(b) {
   if (b.open === 'profile') openProfile();
-  else if (b.open === 'from') openModal(fromModal);
+  else if (b.open === 'from') openFrom();
   else net.send(b.send);
 }
 // "Are you sure?", as the latest view asks it. It closes when that button is gone or no longer asks.
@@ -474,6 +472,7 @@ var net = connect(rejoin, function (msg) {
   if (msg.t === 'err') toast(msg.m, 'bad');
   if (msg.t === 'say') toast(msg.m);
   if (msg.t === 'late') betWasLate();
+  if (msg.t === 'values') gotValues(msg);
   if (msg.t === 'played') keep.addGames(msg.games, msg.room);
   if (msg.t === 'seen') keep.addSeen(msg.items);
   if (msg.t === 'me') {

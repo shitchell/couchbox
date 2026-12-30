@@ -10,9 +10,7 @@ function itemsOf(v) {
     {
       label: T('Where I\u2019m from'),
       sub: v.you.from,
-      open: function () {
-        openModal(fromModal);
-      },
+      open: openFrom,
     },
     v.you.sit, // Sit out, Leave game or Jump in
     {

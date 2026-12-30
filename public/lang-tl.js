@@ -127,6 +127,15 @@ WORDS.tl = {
   'Your points and history stay with you.': 'Hindi mawawala ang points at history mo.',
   Leave: 'Umalis',
 
+  // ---- play-list.js: choosing from a long list
+  Search: 'Maghanap',
+  Clear: 'Burahin',
+  Done: 'Tapos na',
+  Likely: 'Malamang',
+  'A to Z': 'A hanggang Z',
+  '{n} found': '{n} ang nahanap',
+  'Nothing like “{text}”': 'Walang katulad ng “{text}”',
+
   // ---- play-map.js: Pin Drop
   'Tap the map to drop your pin': 'I-tap ang mapa para ilagay ang pin mo',
   '© OpenStreetMap contributors': '© OpenStreetMap contributors',
@@ -280,7 +289,6 @@ WORDS.tl = {
   'Rub it out': 'Burahin',
   Move: 'Galaw',
   Fire: 'Tira',
-  Done: 'Tapos na',
   'Draw {n} shapes with your finger': 'Mag-drawing ng {n} shape',
   'Draw a shape with your finger': 'Mag-drawing ng isang shape',
   'Nice! Waiting for the others…': 'Ayos! Hinihintay pa ang iba…',

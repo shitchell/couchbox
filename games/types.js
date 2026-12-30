@@ -3,6 +3,8 @@
 //   { type: 'switch', label, sub }                                on or off. On, unless default is false
 //   { type: 'choice', values: { v: { label } } }                  one of these. The first, unless default says otherwise
 //   { type: 'many', values: { v: { label } }, least: 1 }          any number of them, but at least so many (0). default: a list ([])
+//     With more than LONG values the phone gets a dropdown with a search instead of a button for each. That works by itself. What helps it:
+//     also: v => ['other words to find it by'], likely: (c, p) => [{ v, note }] to have on top, none: (c, p) => what it says with none chosen
 //   { type: 'number', min, max, step, unit: n => say('{n} rounds', { n }) }     steps of 1, and it starts at min
 //
 // label and sub (small print below it) are optional. A value can be just its label, if there's nothing else to say about it. More that
@@ -10,6 +12,7 @@
 //   when          an expression: it's only there, and only counts, while that's true. Otherwise it's null. See docs/NOTES.md, Options
 //   refuse(c, v)  the reason why it can't be that right now, or null. It's still shown, and a tap on it says why
 // And a value: { label, when }: only offered while that's true.
+const say = require('./say');
 const isText = v => typeof v === 'string' || typeof v === 'number';
 // The key of a value. A number will do for a text that is one: whoever writes options.json can't know. A list won't, though ['en'] would
 // pass for 'en' otherwise: phones can send anything.
@@ -38,10 +41,18 @@ const TYPES = {
       const list = Array.isArray(v) ? only(v, def.values) : null;
       return list && list.length >= (def.least || 0) ? list : undefined;
     },
-    draw: (def, v, can) => ({
-      least: def.least || 0,
-      options: offered(def, can).map(x => ({ ...x, on: !!v && v.includes(x.v) })),
-    }),
+    // The values of a long one don't travel with every view: the phone asks for them when it's opened (lists.js). of: what to ask for
+    draw(def, v, can, { of, none }) {
+      const all = offered(def, can),
+        on = all.filter(x => !!v && v.includes(x.v));
+      if (!isLong(def)) return { least: def.least || 0, options: all.map(x => ({ ...x, on: on.includes(x) })) };
+      const text = !on.length
+        ? none || say('None')
+        : on.length === all.length
+          ? say('All of them')
+          : names(on.map(x => x.label));
+      return { least: def.least || 0, of, on: on.map(x => x.v), text };
+    },
     range: def =>
       'a list of ' + (def.least ? 'at least ' + def.least + ' of ' : '') + Object.keys(def.values).join(', '),
   },
@@ -60,20 +71,30 @@ const TYPES = {
       'a number from ' + min + ' to ' + max + (step === 1 ? '' : ', in steps of ' + step),
   },
 };
+const LONG = 12;
+const isLong = def => def.type === 'many' && Object.keys(def.values).length > LONG;
+exports.isLong = isLong;
+// The first few by name.
+const names = (list, most = 4) =>
+  list.length <= most + 1
+    ? say.join(', ', ...list)
+    : say('{some} and {n} more', { some: say.join(', ', ...list.slice(0, most)), n: list.length - most });
+exports.names = names;
 const offered = (def, can) =>
   Object.entries(def.values)
     .filter(([v]) => !can || can(v))
     .map(([v, x]) => ({ v, label: Object.hasOwn(x, 'label') ? x.label : x }));
+exports.offered = offered;
 exports.TYPES = TYPES;
 exports.standard = def => TYPES[def.type].standard(def);
 // The value, if it's one this option can have, or undefined.
 exports.check = (def, v, now) => TYPES[def.type].check(def, v, now);
 exports.range = def => TYPES[def.type].range(def);
-// What the forms in public/play-options.js draw. can(v): is that one offered now? fixed: nobody can change it.
-exports.draw = (def, v, { can, fixed, why } = {}) => ({
+// What the forms in public/play-options.js draw. can(v): is that one offered now? fixed: nobody can change it. of, none: for a long list
+exports.draw = (def, v, { can, fixed, why, of, none } = {}) => ({
   type: def.type,
   label: def.label,
   sub: fixed && why ? why : def.sub,
   ...(fixed && { fixed: true }),
-  ...TYPES[def.type].draw(def, v, can),
+  ...TYPES[def.type].draw(def, v, can, { of, none }),
 });

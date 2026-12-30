@@ -264,20 +264,14 @@ module.exports = {
   'You were asked: {question} Compare that with the TV!': '你的题目是：{question} 跟电视上的比比看！',
 
   // ---- games/people.js: where players are from
-  'United States': '美国',
-  Philippines: '菲律宾',
-  Canada: '加拿大',
-  Mexico: '墨西哥',
-  'United Kingdom': '英国',
-  Ireland: '爱尔兰',
-  Australia: '澳大利亚',
-  'New Zealand': '新西兰',
-  Japan: '日本',
-  Singapore: '新加坡',
-  India: '印度',
-  Germany: '德国',
   '{place} (a guess)': '{place}（猜的）',
   'Not set': '未设置',
+  'Our guess': '我们猜的',
+
+  // ---- games/types.js: long lists
+  None: '一个都没选',
+  'All of them': '全部',
+  '{some} and {n} more': '{some}等，还有 {n} 个',
 
   // ---- games/pin.js: Pin Drop
   'How well do you know this town?': '你对这一带有多熟？',

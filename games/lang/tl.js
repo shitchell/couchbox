@@ -283,20 +283,14 @@ module.exports = {
   'You were asked: {question} Compare that with the TV!': 'Ang tanong sa ’yo: {question} Ikumpara mo sa nasa TV!',
 
   // ---- games/people.js: where players are from
-  'United States': 'America',
-  Philippines: 'Pilipinas',
-  Canada: 'Canada',
-  Mexico: 'Mexico',
-  'United Kingdom': 'UK',
-  Ireland: 'Ireland',
-  Australia: 'Australia',
-  'New Zealand': 'New Zealand',
-  Japan: 'Japan',
-  Singapore: 'Singapore',
-  India: 'India',
-  Germany: 'Germany',
   '{place} (a guess)': '{place} (hula lang)',
   'Not set': 'Wala pa',
+  'Our guess': 'Hula namin',
+
+  // ---- games/types.js: long lists
+  None: 'Wala',
+  'All of them': 'Lahat',
+  '{some} and {n} more': '{some} at {n} pa',
 
   // ---- games/pin.js: Pin Drop
   'How well do you know this town?': 'Gaano n’yo kakabisado ang lugar na ’to?',

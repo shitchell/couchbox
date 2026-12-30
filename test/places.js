@@ -229,7 +229,7 @@ async function main() {
       place = (from, by = host) => by.say({ t: 'place', id, from }),
       // what the host reads, and what Ann reads under "Where I'm from"
       shown = () => [
-        host.view.settings.people.find(p => p.id === id).where,
+        host.view.settings.people.find(p => p.id === id).from.text,
         ann.view.buttons.find(b => b.open === 'from').sub,
       ],
       both = text => [text, text];
@@ -259,7 +259,7 @@ async function main() {
     assert.deepEqual(countries(r, 'Ann'), ['CA'], 'the host’s choice beats theirs');
     assert.deepEqual(shown(), both('Canada'));
     const listed = host.view.settings.people.find(p => p.id === id);
-    assert(listed.fixed && listed.options.filter(o => o.on).every(o => o.v === 'CA'));
+    assert(listed.fixed && listed.from.on.join() === 'CA');
 
     // Only the host, and only real countries
     place(['JP'], ann);
