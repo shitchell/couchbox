@@ -5,7 +5,7 @@ browserTest(
     await join(phone, 'Mom');
     const kid = await open({ ...PHONE, viewport: { width: 320, height: 568 } }, '/?c=' + code),
       player = name => state().players.find(p => p.name === name),
-      from = name => player(name).prefs.from.join(),
+      from = name => player(name).prefs.from.slice().sort().join(),
       rows = p => p.locator('.rows .tick span').allTextContents(),
       find = async (p, text) => {
         await p.fill('.find', text);
@@ -68,7 +68,7 @@ browserTest(
     assert.equal((await rows(phone)).length, all.length);
     await find(phone, 'norw');
     await tick(phone, 'Norway');
-    await until(() => from('Mom') === 'PH,US,NO', 'a third one');
+    await until(() => from('Mom') === 'NO,PH,US', 'a third one');
     await phone.tap('.sheet button:text-is("Done"):visible');
     await phone.waitForSelector('.sheet', { state: 'detached' });
     await phone.tap('#me');
@@ -140,7 +140,7 @@ browserTest(
     await phone.keyboard.type('swed');
     await phone.keyboard.press('Enter');
     await phone.keyboard.press('Space');
-    await until(() => from('Mom') === 'PH,US,NO,SE', 'Sweden');
+    await until(() => from('Mom') === 'NO,PH,SE,US', 'Sweden');
     await phone.keyboard.press('ArrowUp');
     assert.equal(await phone.evaluate(() => document.activeElement.className), 'find');
     await phone.keyboard.press('Escape');
@@ -158,7 +158,16 @@ browserTest(
         of
       );
     assert(+(await asks('mine.from')) > 200);
-    for (const of of ['place.' + player('Mom').id, 'room.places', 'mine.lang', 'mine.__proto__', '__proto__.x', 'x', 7, null])
+    for (const of of [
+      'place.' + player('Mom').id,
+      'room.places',
+      'mine.lang',
+      'mine.__proto__',
+      '__proto__.x',
+      'x',
+      7,
+      null,
+    ])
       assert.equal(await asks(of), 'nothing', String(of));
   },
   { secs: 90 }

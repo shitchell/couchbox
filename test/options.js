@@ -52,6 +52,27 @@ parts.games.brew = {
   phone: (c, p) =>
     c.lead === p && c.g.phase === 'setup' ? { title: 'Brew', picks: before.picks(c) } : { title: 'Brew' },
 };
+// More values than fit on a phone. Two of them have a name that's translated.
+const CITIES = Object.fromEntries('Oslo Bern Rome Lima Riga Cork Kyiv Bonn Nice Baku Doha'.split(' ').map(x => [x, x])),
+  packing = setup('pack', {
+    where: {
+      type: 'many',
+      values: { ...CITIES, mild: say('Easy'), strong: { label: say('Hard'), when: 'room.horns' } },
+      default: ['Rome', 'mild'],
+      least: 1,
+      likely: () => [{ v: 'Oslo', note: say('Our guess') }, { v: 'nowhere' }],
+      also: v => (v === 'Rome' ? ['Roma'] : []),
+    },
+  });
+parts.games.pack = {
+  ...parts.games.brew,
+  options: packing.options,
+  start: c => packing.open(c),
+  action: (c, p, a) => c.g.phase === 'setup' && packing.action(c, p, a),
+  tick: c => c.g.phase === 'setup' && packing.tick(c),
+  phone: (c, p) =>
+    c.lead === p && c.g.phase === 'setup' ? { title: 'Pack', picks: packing.picks(c) } : { title: 'Pack' },
+};
 let n = 0;
 const code = () => 'PT' + 'BCDFGHJKLMNPQRSTVWXZ'[(n / 20) | 0] + 'BCDFGHJKLMNPQRSTVWXZ'[n++ % 20];
 // A room with Ann as the host, and Bob. start() begins the game with this options.json.
@@ -160,7 +181,7 @@ function room(game, file = {}, id = code()) {
 // all of them hidden, or fixed: straight to the rules, in every game that has options, and it plays on from there
 for (const id of Object.keys(parts.games)) {
   const defs = parts.games[id].options;
-  if (!defs || id === 'brew') continue;
+  if (!defs || ['brew', 'pack'].includes(id)) continue;
   const x = room(id, { [id]: Object.fromEntries(Object.keys(defs).map(key => [key, { show: false }])) }).start();
   assert.notEqual(x.r.g().phase, 'setup', id);
   if (id === 'pin') continue; // it needs a place first
@@ -429,5 +450,39 @@ assert(!logs.some(l => l.includes('!!')), logs.join('\n'));
   } finally {
     copy.remove();
   }
+}
+// ---- a list that's too long for a row of buttons: the phone gets what's chosen, and asks for the rest when it's opened
+{
+  const x = room('pack').start(),
+    form = () => x.pick('where'),
+    ask = who => {
+      const before = who.got.length;
+      who.say({ t: 'values', of: 'pack.where' });
+      return who.got.slice(before).find(m => m.t === 'values');
+    };
+  assert.deepEqual(
+    [form().of, form().on, form().text, form().options],
+    ['pack.where', ['Rome', 'mild'], 'Rome, Easy', undefined]
+  );
+  const { list } = ask(x.ann);
+  assert.equal(list.length, 13);
+  assert.deepEqual(list.slice(0, 5).map(o => [o.v, !!o.top, o.note]), [
+    ['Rome', true, undefined],
+    ['mild', true, undefined],
+    ['Oslo', true, 'Our guess'],
+    ['Baku', false, undefined],
+    ['Bern', false, undefined],
+  ]); // prettier-ignore
+  assert.deepEqual(list[0].also, ['Roma']);
+  assert(list[1].also.includes(say.render('zh', say('Easy'))), 'not to be found in Chinese');
+  assert.equal(ask(x.bob), undefined, 'somebody who can’t choose');
+  x.set('where', []);
+  assert.deepEqual(form().on, ['Rome', 'mild'], 'at least one');
+  x.set('where', Object.keys(CITIES));
+  assert.equal(form().text, 'Oslo, Bern, Rome, Lima and 7 more');
+  x.set('where', [...Object.keys(CITIES), 'mild', 'strong']);
+  assert.equal(form().text, 'All of them');
+  x.ann.say({ t: 'set', id: 'horns', value: false });
+  assert.equal(ask(x.ann).list.length, 12, 'one that isn’t possible now');
 }
 console.log('PASS');

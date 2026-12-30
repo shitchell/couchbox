@@ -299,7 +299,7 @@ browserTest(
     await speak(ate, 'en');
     await ate.waitForFunction(() => document.documentElement.lang === 'en');
     await menu(ate, 'Where I’m from');
-    await ate.tap('[role=dialog] >> text=Philippines');
+    await ate.tap('[role=dialog] .tick:has-text("Philippines")');
     await until(() => player('Ate').prefs.from.join() === 'PH', 'her country');
     await ate.tap('.sheet > button:last-child');
     await ate.evaluate(() => {
@@ -389,25 +389,26 @@ browserTest(
 
     // ---- the host says where somebody is from
     await menu(kuya, 'Settings');
-    await kuya.tap('[role=dialog] >> text=Canada');
-    await kuya.tap('[role=dialog] >> text=Japan');
+    await kuya.tap('.dropdown');
+    await kuya.tap('[role=dialog] .tick:has-text("Canada")');
+    await kuya.tap('[role=dialog] .tick:has-text("Japan")');
     await until(() => player('Kuya').prefs.from.length === 2, 'both of his countries');
     assert.deepEqual([player('Ate').prefs.from, player('Kuya').prefs.from], [['PH'], ['CA', 'JP']]); // on one network
     await fits(kuya, 'countries on a small phone');
     await phone.tap('.rival:has-text("Kuya") button');
-    await phone.waitForSelector('[role=dialog] p:has-text("Canada"):has-text("Japan")');
+    await phone.waitForSelector('[role=dialog] .chosen:has-text("Canada"):has-text("Japan")');
     assert.equal(await phone.locator('text=Back to automatic').count(), 0);
-    await phone.tap('[role=dialog] button:has-text("Japan")');
-    await phone.tap('[role=dialog] button:has-text("Mexico")'); // before the server has answered
+    await phone.tap('[role=dialog] .tick:has-text("Japan")');
+    await phone.tap('[role=dialog] .tick:has-text("Mexico")'); // before the server has answered
     await until(() => (player('Kuya').place || []).join() === 'CA,MX', 'the host’s choice');
-    await phone.waitForSelector('[role=dialog] p:has-text("Mexico")');
+    await phone.waitForSelector('[role=dialog] .chosen:has-text("Mexico")');
     await allTaglish(phone, 'somebody’s countries');
     await fits(phone, 'somebody’s countries');
     await phone.tap('text=Back to automatic');
     await until(() => !player('Kuya').place, 'the undo');
-    await phone.waitForSelector('[role=dialog] p:has-text("Japan")');
+    await phone.waitForSelector('[role=dialog] .chosen:has-text("Japan")');
     assert.deepEqual(player('Kuya').prefs.from, ['CA', 'JP'], 'the host changed his own setting');
-    await phone.tap('[role=dialog] button:text-is("⟦Back⟧")');
+    await phone.tap('.sheet > button:last-child');
     await phone.waitForSelector('[role=dialog] h1:text-is("⟦Settings⟧")');
     await phone.tap('.sheet > button:last-child');
 

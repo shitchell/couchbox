@@ -166,7 +166,7 @@ Most questions need none. A question's id and translation go by its text without
 - On top of that, a question that isn't translated for somebody here is 100 times less likely, but still beats one that's been seen.
 
 A player's countries come from the first of these that's known: what the host picked for them in this room, their own "Where I'm from" (it travels with their phone),
-a guess from their internet address, their browser's region (`en-US`). A guess is never saved to the phone. The countries offered are a list in `games/people.js`.
+a guess from their internet address, their browser's region (`en-US`). A guess is never saved to the phone. All countries can be picked. A guess is on top of the list and says so, but isn't ticked. Their names come with Node (`say.region('PH')`), in every language.
 
 **The guess** (`geo/country.js`) asks get.geojs.io, or ipwho.is when that fails, which country a network is in. They get the player's address with the end cut off
 (`203.0.113.0`, or the first 48 bits of an IPv6 one), and nothing else. For phones on the server's own network they get one question, from the server itself. The answers are kept in
@@ -449,6 +449,8 @@ Then `before.action(c, p, a)` and `before.tick(c)` while the phase is `setup`, a
 
 - The types are `switch`, `choice`, `many` and `number`. What each can have is at the top of `games/types.js`, and how a phone draws them in `public/play-options.js`. A setting in `games/settings.js` is the same, with an `id`.
 - **`when`**: it's only on the phone, and only counts, while that holds. **Otherwise it's `null`**, so look at what it depends on first. A value can have a `when` too.
+- **A `many` with more than 12 values** is a dropdown on the phone: a button that says what's chosen, which opens a sheet with a search and checkboxes (`public/play-list.js`). It works by itself. The search looks at the label in all our languages; `also`, `likely` and `none` (`games/types.js`)
+  add other words to find a value by, what belongs on top, and what it says with nothing chosen. The values aren't in the views, as a view goes out with every tap: the phone asks for them when it opens the list (`games/lists.js`).
 - `label` can be left out when the values speak for themselves.
 - Drafts can't have options yet.
 

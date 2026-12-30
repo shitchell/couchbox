@@ -67,7 +67,7 @@ function search(list, text) {
 // Closed. name: what it's called, if it has no label
 function dropdown(o, send, name) {
   var b = btn('dropdown', o.text, function () {
-    openList(o, { title: o.label || name, note: o.label && o.sub }, send);
+    openList(o, { title: o.label || name, note: o.label && o.sub, back: modal }, send);
   });
   b.id = 'list-' + o.of; // so that the focus finds it again after the page was redrawn
   b.disabled = !!o.fixed;
