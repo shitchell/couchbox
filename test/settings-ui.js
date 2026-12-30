@@ -58,9 +58,9 @@ browserTest(async ({ phone, open, state, code }) => {
   const usa = phone.locator('.sheet .choice:has(> b:text("USA"))'),
     size = phone.viewportSize();
   await phone.setViewportSize({ width: 320, height: 568 });
-  for (const lang of ['tl', 'zh', 'en']) {
+  for (const [lang, only] of Object.entries({ tl: 'Ito lang', zh: '只要这个', en: 'Only' })) {
     await phone.evaluate(value => net.send({ t: 'prefer', id: 'lang', value }), lang);
-    await until(() => phone.evaluate(l => document.documentElement.lang === l, lang), lang);
+    await usa.locator('button:text-is("' + only + '")').waitFor();
     const rows = await usa
       .locator('button')
       .evaluateAll(all => all.map(b => [b.offsetTop, b.scrollWidth <= b.clientWidth, b.offsetHeight >= 44]));

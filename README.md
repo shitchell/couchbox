@@ -85,6 +85,7 @@ These leave on Ctrl-C. All bots leave after 10 minutes alone. `--claude` needs t
 - Made for home networks. Read [the notes](docs/NOTES.md#before-putting-it-on-a-public-server) before putting it on the internet.
 - Pin Drop uses OpenStreetMap, Wikimedia Commons and a free IP location lookup, which also guesses players' countries for better questions. Everything else works offline.
 - Works in TV browsers as old as Chrome 47.
+- Your own questions or games: [docs/PACKS.md](docs/PACKS.md).
 - How it's put together, tests, and adding a game: [docs/NOTES.md](docs/NOTES.md).
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Photos are credited in the game when shown.

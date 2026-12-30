@@ -30,7 +30,8 @@ What's next: [TODO.md](TODO.md). What words mean: [GLOSSARY.md](GLOSSARY.md). Wh
 | `moves.js` | "Move my player": holds a player under a code until another phone types it |
 | `keys.js`, `ledger.js` | Which id belongs to a key, and which room gave a player which points |
 | `loader.js`, `drafts.js` | Loading a game from a file of its own while the server runs, and keeping a bad one from doing harm. Drafts are in `games/drafts/` and the folder in `DRAFTS` |
-| `packs/`, `packs.js`, `games/packs.js` | Games that are switched on and off together: what's in each pack, loading them, and which are on in a room. See [Packs](#packs) |
+| `packs/`, `packs.js`, `games/packs.js` | Games and questions that are switched on and off together: what's in each pack, loading them, and which are on in a room. See [Packs](#packs) |
+| `needs.js`, `check-packs.js` | Whether what a pack needs is here, in the right version, and `npm run packs` |
 | `config.js` | What `config.json` can set, and the defaults |
 | `net.js` | Picking an address, and spotting phones on the TV's network |
 | `public/tv*.js`, `public/play*.js` | Draw whatever `screens.js` describes. `common.*`, `icons.js` and `avatars.js` are used by both |
@@ -458,13 +459,17 @@ and `npm run options -- ABCD` how it is in that room.
 
 ### Packs
 
-A pack is a folder in `packs/` with a `pack.json`. Everything is installed, and a pack's switch says whether its games are on the menu. Games in no pack are the core and always there. The design, and what isn't built: [here](plans/2026-12-30-packs-design.md).
+A pack is a folder in `packs/` with a `pack.json`. **How to make one is in [PACKS.md](PACKS.md)**; this is how they work. Everything is installed, and a pack's switch says whether its games are on the menu. Games in no pack are the core and always there. The design is [here](plans/2026-12-30-packs-design.md).
 
 ```json
-{ "name": "Farm", "about": "For small children", "kit": 1, "on": "room.level == 'G'", "games": ["farm", "hop"] }
+{ "name": "Farm", "about": "For small children", "version": "1.0", "on": "room.level == 'G'", "games": ["farm", "hop"] }
 ```
 
-- **Another name, or a game in another pack:** change `name` or `games` in these files. That's the only place. A new `about` needs its translations in `games/lang/`. Don't rename the folder: that's the id, and what hosts chose goes by it.
+- **Another name, or a game in another pack:** change `name` or `games` in these files. That's the only place. `games` is for those that still lie in our `games/`. A new `about` needs its translations in `games/lang/`. Don't rename the folder: that's the id, and what hosts chose goes by it.
+- **`npm run packs`** lists them and says what's wrong. `npm run packs -- NAME` or `-- FOLDER` looks at one.
+- **`needs`** (`needs.js`): packs, or `couchbox`, and versions. If one isn't met the pack is *set aside*: off, not to be switched on, with the reason in Settings and in the log. Its games aren't loaded, but one that's loaded already stays until the server restarts, only off the menu, as somebody may be playing it.
+  To be needed is to be installed, not switched on, so packs may need each other. Questions for a game that isn't here are no error: they wait (`waiting` in `games/pools.js`).
+- **Our own version**, in `package.json`, is what packs go by. Raise it when `games/kit.js` gets something new, or something changes that they'd notice: the second number, while the first is 0. `test/packs-needs.js` reminds you.
 - **`on`** is what it is at first: `true`, `false` or a condition. New rooms get what suits everybody; the Farm comes by itself when the host says that small children are playing.
 - **The host** has a switch for each in Settings, Packs, and a button for those that are off on top of the menu. It counts for that room. A game that's on when its pack goes off is played to the end, and the host reads that it's off the menu after that (`tellIfHidden` in `room.js`).
 - **What a room has played stays on its menu** (`keep`), whatever is usual, until its host switches it off. So a game can move into a pack that's off, and nobody loses it.

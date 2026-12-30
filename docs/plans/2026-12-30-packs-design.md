@@ -63,6 +63,8 @@ What's different from the text below, or wasn't in it. All of it is Claude's:
 | 7. Off while its game is on | Played to the end. "I might send a toast to the host that the current game was toggled off and will be hidden after this game is over" |
 | 8. First after the loader | Questions |
 
+Built that evening: the core, the four positions, the note to the host, and [packs that need others](#packs-that-need-others).
+
 And about packs that need others, which the text below says no to:
 
 > "I would go ahead and build the packs-need-other-packs bit — dependency declarations, possibly even with versions? I do want to expand this with quite a few more games and packs, and it would be nice to see reasonable errors if I try to add an extension pack for a game that isn't installed? granted, that shouldn't cause an error... idk if there are dependency cases which would cause errors"
@@ -235,7 +237,7 @@ Limits for all packs, as drafts have them: 2 seconds a call, left out when it ha
 - If one can't be loaded, the page tries again every second. The rules show normally; while playing, the TV says so and the phones go on.
 - **The offline page** changes nothing: it keeps no copy of the game's pages, and mustn't start with packs.
 
-**Versions.** One number, `"kit": 1`. It goes up when we change something that packs use, in a way that breaks them. A pack with a number we don't know isn't loaded, and says why. *Alternative: `">=0.4 <0.6"` as in VS Code. We have no version numbers that anybody keeps, and one person writes most of the packs.*
+**Versions.** (Not like this any more: `"needs": { "couchbox": "^0.2" }` says it, in the same way as for other packs.) One number, `"kit": 1`. It goes up when we change something that packs use, in a way that breaks them. A pack with a number we don't know isn't loaded, and says why. *Alternative: `">=0.4 <0.6"` as in VS Code. We have no version numbers that anybody keeps, and one person writes most of the packs.*
 
 ## 5. The way there
 
@@ -271,7 +273,7 @@ First: `feature/when`, `feature/looks`, `feature/settings-ui` and the ratings ar
 | Looks for existing games (Christmas) | A few lines | | Likely, in 12 months | When there's one |
 | A pack adds a mode to somebody else's game | Medium: every game needs places for it | | One case so far (coffee in Paper Army) | Not yet. When a second one comes: `kit.add('battle.coffee', { ... })` |
 | Languages as packs | Medium | | One a year | No |
-| Packs that need other packs | Medium | | Unlikely with this core | No |
+| Packs that need other packs | Small, as it turned out | Riddles in the log | He wants it | [Built](#packs-that-need-others) |
 | A shop, a list to browse, ratings by users | Large | | No | No |
 | A real sandbox for games | Very large | Trusting strangers' code | Unlikely | No: data for strangers, code from friends |
 | Settings per pack on their own page | Small | | A game's options do that | No |
@@ -324,3 +326,34 @@ A throwaway copy of `feature/when` with a loader of 52 lines. Snake Pit moved to
 Not tried: phone scripts from a pack, a real TV, a phone as the server, updates by `git` while playing.
 
 **Order matters in one place:** question packs have to be loaded before the games, as some games list their categories when they load.
+
+## Packs that need others
+
+> "idk if there are dependency cases which would cause errors"
+
+There are, but only two kinds. Everything else merely has no effect:
+
+| Case | Without a check | Does it break? | What happens now |
+|---|---|---|---|
+| Questions for a game that isn't here | Nobody asks them | No | They wait. A line in the log, and one in Settings |
+| A look for a game that isn't here | Nobody looks at it | No | The same, once packs can bring looks |
+| A game uses code of another pack, and that isn't here | It doesn't load, or stops in the middle | **Yes, that game** | Set aside: "Needs Arcade" |
+| A game uses something that only a newer Couchbox has | "undefined is not a function", maybe only in round 3 | **Yes, that game** | Set aside: "Needs a newer Couchbox" |
+| The other pack is there, but too old or too new | As one of the two above | **Yes, that game** | Set aside, with both versions in the log |
+| The other pack is there, but the host has switched it off | Its code is still loaded | No | Nothing. The switch is for the menu |
+| A needs B, and B needs A | Nothing, as "needs" is no order of loading | No | Both work |
+| A needs B, and B is set aside | As if B weren't there | **Yes, that game** | A is set aside too |
+| Two packs with the same id | One would replace the other, by chance | It could | The first counts: `packs/`, then the folders in `PACKS` in their order. If that's another version than somebody needs, see above |
+| What a pack needs is taken away while its game is on | The code is loaded, so it goes on | No | Played to the end, then off the menu |
+| A pack is taken away while its game is on | The room has no game any more | The room goes to the menu | As before. Points, hearts and history stay |
+
+Even then it was one game that broke, never the server: the loader sees to that. So all of this is about saying it clearly, and before the game begins.
+
+| Decision (Claude's) | Why |
+|---|---|
+| To need is to have installed, not to have switched on | The host's switches are for taste. If one took others along, the reason would be hard to see on a phone |
+| `couchbox` is one of the needs, and `"kit": 1` is gone | One way to say it, not two |
+| A small part of npm's ranges, 30 lines of our own | A library for this is bigger than all of it. What isn't in there (`~`, `\|\|`, `x`) is refused with a sentence, not misread |
+| No loading in order, no fetching of what's missing | Nothing needs an order yet, and a pack with a game is a program: it shouldn't come by itself |
+| `package.json` says 0.2.0 now | It has said 0.1.0 since the first day, and packs need a number that means something. A test fails when what packs get changes without a new one |
+| Code of another pack is used with `require` | A way of our own would need an order of loading. With `needs` it's safe. A change in such a file takes a restart |

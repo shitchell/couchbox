@@ -1,10 +1,13 @@
 // Packs: games that belong together and can be switched on and off as one. A pack is a folder in packs/, or in one of the folders that PACKS
 // names (separated by ":"), with a pack.json:
-//   { "name": "Arcade", "about": "Quick thumbs", "kit": 1, "on": true, "games": ["snake"] }
+//   { "name": "Arcade", "about": "Quick thumbs", "version": "1.2", "needs": { "farm": ">=1.1" }, "on": true, "games": ["snake"] }
 //   name, about   on the host's phone. Their translations are in games/lang/
 //   on            what it is at first: true (or nothing), false, or a condition, such as "room.level == 'G'". See docs/expr.md
 //   games         games in games/ that belong to it. What's in no pack is the core, and always on
-//   kit           1, for as long as what packs get to use (games/kit.js) stays the same
+//   version       its own, for packs that need it
+//   needs         other packs it can't do without, and couchbox itself, with the versions that will do: see needs.js. If one isn't here, the
+//                 pack is set aside: it's off, and Settings say why. What merely adds to another pack, such as questions for a game of its,
+//                 needs nothing: without that game they wait
 //   share         of its questions: at least that part of all that are asked, as long as there are some that nobody here has seen, so that a
 //                 small pack is noticed. 0.2 without it, 0 for no more than chance
 // Questions are in questions/, as text without code: how is in games/pools.js.
@@ -14,32 +17,41 @@
 const fs = require('fs'),
   path = require('path');
 const { isObject } = require('./files'),
-  { gamesIn, open } = require('./loader');
-const KIT = 1,
-  SHARE = 0.2,
+  { gamesIn, open } = require('./loader'),
+  { explain, range, read: versionOf, unmet } = require('./needs'),
+  { version: OURS } = require('./package.json');
+const SHARE = 0.2,
   ID = /^[a-z][a-z0-9]{0,30}$/, // it's used in conditions: packs.arcade
-  TAKEN = ['room', 'packs', 'rules']; // these mean something else in options.json
+  TAKEN = ['room', 'packs', 'rules'], // these mean something else in options.json, so no game
+  OUR_ID = 'couchbox'; // in "needs", so no pack
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 const folders = () =>
   [path.join(__dirname, 'packs'), ...(process.env.PACKS || '').split(path.delimiter)].filter(Boolean);
 
 const told = new Set();
-const complain = what => {
-  if (!told.has(what)) log('!! packs:', what);
+// Once each. note: nothing is wrong, but whoever added it may wonder.
+const note = (what, mark = 'packs:') => {
+  if (!told.has(what)) log(mark, what);
   told.add(what);
 };
+const complain = what => note(what, '!! packs:');
 const isText = v => typeof v === 'string' && !!v.trim();
 // What pack.json says, or an error that says what's wrong with it.
 function read(file) {
   const p = JSON.parse(fs.readFileSync(file, 'utf8')),
-    { name, about = '', on = true, games = [], share = SHARE, kit } = isObject(p) ? p : {};
+    { name, about = '', on = true, games = [], share = SHARE, version, needs = {} } = isObject(p) ? p : {};
   if (!isText(name)) throw Error('it needs a "name"');
-  if (kit !== KIT) throw Error('it’s made for kit ' + kit + ', and this is ' + KIT);
   if (typeof about !== 'string') throw Error('"about" should be a text');
   if (typeof on !== 'boolean' && !isText(on)) throw Error('"on" should be true, false or a condition');
   if (!Array.isArray(games) || !games.every(isText)) throw Error('"games" should be a list of games in games/');
   if (!(share >= 0 && share <= 0.5)) throw Error('"share" should be a number from 0 to 0.5');
-  return { name, about, on, games, share };
+  if (version !== undefined) versionOf(version);
+  if (!isObject(needs)) throw Error('"needs" should be like { "arcade": ">=1.2" }');
+  for (const [id, wanted] of Object.entries(needs)) {
+    if (!ID.test(id)) throw Error('it needs “' + id + '”, which can’t be the name of a folder with a pack');
+    range(wanted);
+  }
+  return { name, about, on, games, share, version, needs };
 }
 // The questions a pack brings, as text: [{pack, pool, file}]. What's in them: games/pools.js
 exports.questions = (packs = list()) =>
@@ -96,6 +108,7 @@ function list() {
       if (x.stamp !== stamp) {
         x.stamp = stamp;
         try {
+          if (id === OUR_ID) throw Error('that’s what we’re called in "needs", so it needs another name');
           if (!ID.test(id)) throw Error('a pack’s folder has only small letters and digits in its name');
           x.pack = read(file);
         } catch (e) {
@@ -113,12 +126,16 @@ function list() {
 // The games that packs bring: {id: file}
 const owners = {}; // id -> pack. Also of a file that has just gone, as it may be back in a moment (loader.js)
 let listed = [], // the games in games/index.js: those count first
-  there = {}; // list(), looked at once each time
+  there = {}, // list(), looked at once each time
+  aside = {}, // which of those can't be used, and why: unmet() in needs.js
+  loaded = {}; // the games there were the last time
 function files() {
   const out = {};
   for (const [pack, { dir }] of Object.entries(there))
     for (const file of gamesIn(path.join(dir, 'games'))) {
       const id = path.basename(file, '.js').toLowerCase();
+      // Without what it needs it may not even load. One that's here already stays, off the menu, as somebody may be playing it.
+      if (aside[pack] && !(loaded[id] && owners[id] === pack)) continue;
       if (TAKEN.includes(id) || id.startsWith('draft-')) complain(file + ' needs another name');
       else if (listed.includes(id)) complain(file + ' is left out: there’s a game called ' + id + ' already');
       else if (out[id]) complain(file + ' is left out: ' + owners[id] + ' has a game called that');
@@ -127,31 +144,55 @@ function files() {
   return out;
 }
 const { load, leaveOut } = open({ files, kept: 'packs-left-out.json' });
+let missed = {}; // id -> what the log said about it
+const look = () => {
+  there = list();
+  aside = unmet(there, OURS);
+  const now = {};
+  for (const id of Object.keys(aside)) {
+    now[id] = explain(there[id].name, aside[id]);
+    if (now[id] !== missed[id]) log('!! packs:', now[id]);
+  }
+  for (const id of Object.keys(missed))
+    if (!now[id] && there[id]) log('packs:', there[id].name, 'has all it needs now');
+  missed = now;
+};
 let before = '';
-// {packs: {id: {name, about, on, games: also its own}}, games: {id: game}, changed}
+// {packs: {id: {name, about, on, games: also its own, no: what it needs and isn't here}}, games: {id: game}, changed}
 // ours: the games in games/index.js. Without it, the same ones as last time
 exports.load = (kit, ours = listed) => {
   listed = ours;
-  there = list();
+  look();
   const { games, changed } = load(kit),
     packs = { __proto__: null };
   // Without its pack a game would be in the core.
   for (const g of Object.keys(games)) if (!there[owners[g]]) delete games[g];
-  for (const [id, { name, about, on, share, games: its }] of Object.entries(there))
+  loaded = games;
+  for (const [id, { name, about, on, share, version, needs, games: its }] of Object.entries(there))
     packs[id] = {
       name,
       about,
       on,
       share,
+      version,
+      no: aside[id],
+      needs,
       games: [...new Set([...its, ...Object.keys(games).filter(g => owners[g] === id)])],
     };
+  latest = packs;
   const now = JSON.stringify([packs, exports.questions(there).map(q => stampOf(q.file))]),
     other = now !== before;
   before = now;
   return { packs, games, changed: changed || other };
 };
 exports.leaveOut = (id, why) => {
-  there = list(); // it's asked before anything is loaded
+  look(); // it's asked before anything is loaded
   return leaveOut(id, why);
 };
 exports.complain = complain;
+exports.note = note;
+// For check-packs.js: what load() gave the last time, where a pack is, and the games it wants to bring, also if they don't load.
+let latest = {};
+exports.now = () => latest;
+exports.dirOf = id => there[id].dir;
+exports.gameFiles = id => gamesIn(path.join(there[id].dir, 'games')).map(f => path.basename(f, '.js').toLowerCase());

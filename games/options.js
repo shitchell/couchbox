@@ -159,7 +159,7 @@ const isAll = def => def.type === 'many' && standard(def).length === Object.keys
 const live = ({ S, g }) => (S && g && g.phase === 'setup' && known[S.gameId] ? S.gameId : null);
 // {room: {id: value}, packs: {id: false, true, or "lots" or "only" of a pack with questions}, options: {key: value}, about: {'room.id' or 'game.key': how come}}
 // about: {value, there: its "when" holds, shown: people can see it, fixed: a rule says so, by: 'set', 'hand', 'default', 'kept', 'file', 'start', 'ours',
-//   'when' or 'left' (nothing else was possible), rule: which one, can(v): is that value offered, usual: what it would be if nobody had
+//   'when', 'no' or 'left' (nothing else was possible), rule: which one, can(v): is that value offered, usual: what it would be if nobody had
 //   chosen, if somebody has}
 function decide(c, game = live(c)) {
   const S = c.S || {},
@@ -214,6 +214,10 @@ function decide(c, game = live(c)) {
   const one = (scope, key) => {
     const at = scope + '.' + key,
       def = known[scope][key];
+    if (def.no) {
+      const off = check(def, false);
+      return { value: off, there: true, shown: showOf(scope, key) !== false, fixed: true, by: 'no', can: v => v === off }; // prettier-ignore
+    }
     busy.add(at);
     try {
       if (!holds(def.when)) return { value: null, there: false, shown: false, by: 'when' };
@@ -294,7 +298,7 @@ exports.forms = (c, scope, { about } = decide(c, gameOf(scope))) => {
       { value, there, shown, fixed, can, rule } = about[at];
     if (!there || !shown) return [];
     const under = /^(room|options|packs)\.\w+$/.test(def.when),
-      why = fixed && (rule.why || say('Set by this server'));
+      why = fixed && (def.no || rule.why || say('Set by this server'));
     const sub = typeof def.sub === 'function' ? def.sub(c, value) : def.sub;
     return { key, ...(under && { under }), ...draw({ ...def, sub }, value, { can, fixed, why, of: at }) };
   });

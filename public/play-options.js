@@ -7,7 +7,7 @@ function choices(o, list, pick) {
   var four =
       list.length === 4 &&
       list.every(function (x) {
-        return !x.sub && x.label.length < 7;
+        return !x.sub && x.label.length < 9;
       }),
     row = el('div', 'picks' + (o.many ? ' many' : four ? ' four' : ''));
   row.setAttribute('role', 'group');

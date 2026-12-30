@@ -270,7 +270,7 @@ run(async cleanup => {
     cleanup.push(() => fs.rmSync(all, { recursive: true, force: true }));
     process.env.PACKS = all;
     fs.mkdirSync(path.join(dir, 'games'), { recursive: true });
-    fs.writeFileSync(file, JSON.stringify({ name: 'Pond', kit: 1 }));
+    fs.writeFileSync(file, JSON.stringify({ name: 'Pond' }));
     fs.writeFileSync(path.join(dir, 'games/toad.js'), GAME('Toad'));
     there();
     assert.deepEqual(there(), [true, true]);
@@ -294,17 +294,16 @@ run(async cleanup => {
       fs.renameSync(to + '.new', to);
     };
   cleanup.push(() => fs.rmSync(dir, { recursive: true, force: true }));
-  write('beach/pack.json', { name: 'Beach', about: 'Sand', kit: 1, games: ['fib', 'poker', 'gone'] });
+  write('beach/pack.json', { name: 'Beach', about: 'Sand', games: ['fib', 'poker', 'gone'] });
   write('beach/games/crab.js', GAME('Crab Run'));
   write('beach/games/trivia.js', GAME('Not trivia'));
   write('beach/games/loop.js', 'for (;;);');
-  write('later/pack.json', { name: 'Later', kit: 2 });
-  write('Bad One/pack.json', { name: 'Bad', kit: 1 });
+  write('Bad One/pack.json', { name: 'Bad' });
   write('torn/pack.json', '{ "name": ');
-  write('off/pack.json', { name: 'Off', kit: 1, on: false });
+  write('off/pack.json', { name: 'Off', on: false });
   write('off/games/owl.js', GAME('Owl'));
   // Questions, and a small pack is noticed until everybody has seen all of it
-  write('office/pack.json', { name: 'Office', kit: 1 });
+  write('office/pack.json', { name: 'Office' });
   write(
     'office/questions/comeback.txt',
     '# For work\nWhat the printer thinks of you [PG]\n  tl: Ang tingin sa iyo ng printer\nThe worst thing to say in a meeting\nA rejected flavor of candy cane\nA terrible slogan for a dentist\n  xx: a | b\n'
@@ -314,6 +313,7 @@ run(async cleanup => {
     'At Work|{P} at nine|Awake|Asleep|On the bus|In a meeting\nAt Work|{P} at ten|Awake\n'
   );
   write('office/questions/nope.txt', 'x');
+  write('office/questions/snake.txt', 'x');
   const script = `const p = require('./games'), l = require('./games/labels'), q = require('./games/comeback-prompts'), id = require('./seen').itemId;
     const ann = { id: 'a', prefs: { lang: 'tl', from: [] } }, seen = {}, n = () => { let n = 0; for (let i = 0; i < 600; i++)
       n += l.packOf(p.items.pick({ S: {}, g: {}, here: [ann], host: ann, settings: {}, packs: { office: true }, memory: { of: () => seen } }, q)) === 'office'; return n / 600; };
@@ -329,7 +329,8 @@ run(async cleanup => {
   for (const what of [
     /line 7 is left out: it has 2 parts, and should have 1/,
     /mindreader.txt, line 2 is left out: it has 3 parts, and should have 6/,
-    /nope.txt is for no pool/,
+    /nope.txt waits for a game called nope, which isn’t here/,
+    /snake.txt has no effect: Snake Pit takes no questions/,
     /as we have it: A terrible slogan/,
   ])
     // prettier-ignore
@@ -350,7 +351,6 @@ run(async cleanup => {
   assert(!names().includes('Owl') && ann.v.more.sub.includes('Off: Owl'));
   for (const what of [
     /Bad One.*small letters/,
-    /later.*kit 2/,
     /torn.*can’t be used/,
     /called trivia already/,
     /isn’t there: gone/,
@@ -369,7 +369,7 @@ run(async cleanup => {
   write('beach/games/crab.js', 'module.exports = {');
   await until(() => /crab doesn’t load, so the one from before stays/.test(server.log()), 'the log');
   assert(names().includes('Crab Race'));
-  write('off/pack.json', { name: 'Night', kit: 1 });
+  write('off/pack.json', { name: 'Night' });
   await until(() => names().includes('Owl') && form('off').label === 'Night', 'the pack that changed');
   write('off/pack.json', '{');
   await until(() => /off.pack.json can’t be used/.test(server.log()), 'the log');

@@ -10,10 +10,19 @@ const say = require('./say'),
   pools = require('./pools');
 const HOW = { off: say('Off'), on: say('On'), lots: say('Lots'), only: say('Only') },
   BARE = { off: false, on: true };
+// What the host reads about a pack without what it needs: unmet() in needs.js, next to server.js
+const missing = ({ name }) => say('Needs {pack}', { pack: name }),
+  NEEDS = {
+    missing,
+    aside: missing,
+    old: ({ name }) => say('Needs a newer {pack}', { pack: name }),
+    new: ({ name }) => say('Needs an older {pack}', { pack: name }),
+  };
+const titled = id => id[0].toUpperCase() + id.slice(1);
 let all = {}; // id -> {name, about, on, games, texts: its questions, by pool}
 let owner = { __proto__: null }; // a game's id -> its pack. The others are the core
-// packs: from packs.js. games: all there are. odd(text) hears what makes no sense
-exports.use = (packs, games, odd = () => {}) => {
+// packs: from packs.js. games: all there are. odd(text) hears what makes no sense, and note(text) what merely has no effect
+exports.use = (packs, games, odd = () => {}, note = () => {}) => {
   all = Object.fromEntries(Object.entries(packs).map(([id, p]) => [id, { ...p, texts: pools.of(id) }]));
   owner = { __proto__: null };
   for (const [id, { name, games: its }] of Object.entries(all))
@@ -22,14 +31,20 @@ exports.use = (packs, games, odd = () => {}) => {
       else if (owner[g]) odd(g + ' is in two packs, so it counts for ' + owner[g] + ' and not for ' + id);
       else owner[g] = id;
     }
+  const takers = Object.keys(pools.POOLS).join(', ');
+  for (const { pool, file } of pools.waiting)
+    if (pool in games) odd(file + ' has no effect: ' + games[pool].name + ' takes no questions. These do: ' + takers);
+    else note(file + ' waits for a game called ' + pool + ', which isn’t here. These take questions: ' + takers);
   const defs = {};
-  for (const [id, { name, about, on, texts }] of Object.entries(all)) {
+  for (const [id, { name, about, on, texts, no }] of Object.entries(all)) {
     const its = gamesOf(id),
-      n = Object.values(texts).flat().length,
+      n = no ? 0 : Object.values(texts).flat().length, // without what it needs it's just a switch that's off
+      waits = pools.waiting.filter(x => x.pack === id && !(x.pool in games)).map(x => titled(x.pool)),
       sub = [
         about ? say.about(about) : '',
         its.map(g => games[g].name).join(', '),
         n ? say('{n} questions', { n }) : '',
+        waits.length ? say('Some of it is for {game}, which isn’t here', { game: waits.join(', ') }) : '',
       ];
     defs[id] = {
       ...(n ? { type: 'choice', values: HOW, bare: BARE, default: on === true ? 'on' : 'off' } : { type: 'switch', default: on === true }), // prettier-ignore
@@ -38,6 +53,7 @@ exports.use = (packs, games, odd = () => {}) => {
         ? (c, how) => say.join('\n', say.join(' \u00b7 ', ...sub), now(c, id, how, games))
         : say.join(' \u00b7 ', ...sub),
       ...(typeof on === 'string' && { defaultWhen: on }),
+      ...(no && { no: NEEDS[no.why](no) }),
       // What this room has ever played stays on its menu, whatever we or the server's file think is usual.
       keep: S => its.some(g => Object.hasOwn(Object(S.plays), g)),
     };

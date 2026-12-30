@@ -79,8 +79,12 @@ function add(pack, name, file) {
       all.push(last);
     });
 }
+// Files with questions for a game we don't have, or that takes none: {pack, pool, file}. That's no mistake: the game may be in a pack that
+// isn't here. packs.js in this folder says so to whoever may wonder.
+const waiting = [];
+exports.waiting = waiting;
 for (const { pack, pool, file } of packs.questions())
-  if (!Object.hasOwn(POOLS, pool)) packs.complain(file + ' is for no pool: they are ' + Object.keys(POOLS).join(', '));
+  if (!Object.hasOwn(POOLS, pool)) waiting.push({ pack, pool, file });
   else
     try {
       add(pack, pool, file);

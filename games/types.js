@@ -15,6 +15,7 @@
 //   was           what its default was until 2026-12-30, if that has changed since: see fromOld in options.js
 //   show: false   not on a phone, only for games/options.json, which can also change that. It's always the default then
 //   bare          of a choice: what conditions see instead of some of its values, { off: false, on: true }. Those will do for it everywhere
+//   no            a text: why it's off and can't be switched on. Then nothing else counts
 //   refuse(c, v)  the reason why it can't be that right now, or null. It's still shown, and a tap on it says why
 // And a value: { label, sub, when }: only offered while that's true. confirm: {title, note, yes}: the phone asks before it sends that.
 const say = require('./say');
