@@ -167,8 +167,10 @@ function decide(c, game = live(c)) {
     if (busy.has(at)) return simply(scope, key).find(x => x.value !== undefined).value;
     return (about[at] = about[at] || one(scope, key)).value;
   };
+  // What's in the file goes before what the game says itself.
+  const showOf = (scope, key) => own(own(given.options, scope), key)?.show ?? known[scope][key].show;
   // Without looking at any condition. softly: what a rule's default says
-  const simply = (scope, key, shown = own(own(given.options, scope), key)?.show !== false, softly = {}) => {
+  const simply = (scope, key, shown = showOf(scope, key) !== false, softly = {}) => {
     const def = known[scope][key],
       it = own(own(given.options, scope), key);
     return [
@@ -194,7 +196,7 @@ function decide(c, game = live(c)) {
     busy.add(at);
     try {
       if (!holds(def.when)) return { value: null, there: false, shown: false, by: 'when' };
-      const show = own(own(given.options, scope), key)?.show,
+      const show = showOf(scope, key),
         shown = typeof show === 'string' && parses(show) ? holds(show) : show !== false,
         can = v => holds(own(def.values[v], 'when')),
         possible = v => def.type !== 'choice' || (can(v) && !(def.refuse && def.refuse(c, v))),

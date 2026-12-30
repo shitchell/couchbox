@@ -12,6 +12,7 @@
 //   section, short   where it is in Settings, and its name in the line that sums that up: see SECTIONS in settings.js
 //   when          an expression: it's only there, and only counts, while that's true. Otherwise it's null. See docs/NOTES.md, Options
 //   was           what its default was until 2026-12-30, if that has changed since: see fromOld in options.js
+//   show: false   not on a phone, only for games/options.json, which can also change that. It's always the default then
 //   refuse(c, v)  the reason why it can't be that right now, or null. It's still shown, and a tap on it says why
 // And a value: { label, sub, when }: only offered while that's true. confirm: {title, note, yes}: the phone asks before it sends that.
 const say = require('./say');

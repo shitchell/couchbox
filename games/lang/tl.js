@@ -792,6 +792,10 @@ module.exports = {
   'Not enough room there': 'Walang sapat na space diyan',
   'That’s too close to somebody else': 'Masyadong malapit sa iba',
   'The coffee got some!': 'May inabutan ang kape!',
+  'The coffee got one of {who}’s!': 'Nakuha ng kape ang isa kay {who}!',
+  'In coffee, pieces lose': 'Sa kape, nawawala sa piyesa',
+  'Dry again, they get back': 'Pag tuyo na ulit, bumabalik',
+  '{n}% per second': '{n}% kada segundo',
   'The coffee is spreading!': 'Kumakalat ang kape!',
   '{name} got {n} at once!': 'Naka-{n} si {name} sa isang tira!',
   '{name} got one of {who}’s!': 'Natamaan ni {name} ang isa kay {who}!',
@@ -836,10 +840,12 @@ module.exports = {
   'Place your army. Then, each turn: move, fire, or both':
     'Ilagay ang army mo. Tapos kada turn: gumalaw, tumira, o pareho',
   'Hit a piece: poof! Only its edge: boxed in': 'Tinamaan ang piyesa: poof! Gilid lang: nakakahon na',
-  'Coffee! After a few rounds it comes in from the edges': 'Kape! After ilang round, papasok ito mula sa gilid',
-  'Coffee! After a few rounds only one part stays dry, and it moves':
-    'Kape! After ilang round, isang parte na lang ang tuyo, at gumagalaw pa',
-  'Coffee! After a few rounds it spills here and there': 'Kape! After ilang round, matatapon ito kung saan-saan',
+  'Coffee! It comes in from the edges and drains your pieces. Get out!':
+    'Kape! Mula sa gilid ang pasok, at nauubos ang piyesang nakababad. Labas!',
+  'Coffee! Only one part stays dry, and it moves. The rest drains your pieces':
+    'Kape! Isang parte lang ang tuyo, at lumilipat pa. Nauubos ang piyesang nakababad',
+  'Coffee! It spills here and there and drains your pieces. Get out!':
+    'Kape! Kung saan-saan natatapon, at nauubos ang piyesang nakababad. Labas!',
   'The last army standing wins': 'Panalo ang huling army na nakatayo',
   'a hit': 'bawat tama',
   'boxing one in': 'pagkahon sa isa',

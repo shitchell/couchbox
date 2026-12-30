@@ -11,22 +11,25 @@ let last = {}; // working that out takes a while, and all bots of a room look at
 function read(v) {
   const men = [],
     lines = [],
+    wetNow = [],
     coffee = ((v.coffee && v.coffee.next) || []).map(([, after]) => after);
   for (const [kind, w, i, ...at] of v.ink) {
-    if (kind === 't') coffee.push(at[0]);
+    if (kind === 't') wetNow.push(at[0]);
     if (kind === 'l') lines.push([i, ...at]);
-    if (kind === 'c') men[i] = { i, w, x: at[0], y: at[1], s: 0 };
+    if (kind === 'c') men[i] = { i, w, x: at[0], y: at[1], s: 0, h: 1 };
     if (kind === 'd') [men[i].x, men[i].y] = at.slice(2);
     if (kind === 'b') men[i].s = 1;
     if (kind === 'x') men[i].s = 2;
   }
+  for (const [m, h] of (v.health && v.health.men) || []) if (men[m]) men[m].h = h;
   const key = JSON.stringify(lines);
   if (last.key !== key) last = { key, ...paper.build(lines) };
   const all = men.filter(m => m && m.s < 2);
   return {
     ink: last.ink,
     room: last.room,
-    coffee, // what's wet, and what will be
+    wetNow, // the coffee that's there
+    coffee: [...coffee, ...wetNow], // and with what will be
     mine: all.filter(m => m.w === v.me),
     others: all.filter(m => m.w !== v.me),
   };
@@ -48,14 +51,14 @@ function target(s, x, y) {
   }
   return best;
 }
-// How bad a place is to be in when it isn't our turn
-function danger(s, x, y) {
-  const inCoffee = wet(s.coffee, x, y) ? 1.2 : 0;
+// How bad a place is to be in when it isn't our turn, for a piece with that much health
+function danger(s, x, y, h = 1) {
+  const inCoffee = wet(s.coffee, x, y) ? 1.2 - 0.5 * h : 0;
   return inCoffee + 1 - s.others.reduce((all, m) => all * (1 - chance(s, x, y, m.x, m.y) * 0.8), 1);
 }
 // The best place that's at most n dashes away in a straight line: {score, a: the direction}
 function step(s, m, n, worth) {
-  let best = { score: worth(m.x, m.y), a: null };
+  let best = { score: worth(m.x, m.y, m.h), a: null };
   for (let k = 0; k < 16; k++) {
     const a = (k / 16) * 2 * Math.PI;
     let x = m.x,
@@ -67,7 +70,7 @@ function step(s, m, n, worth) {
       if (at < 0 || s.room[at] < R + 5) break;
       if ([...s.mine, ...s.others].some(q => q !== m && dist(q.x, q.y, x, y) < 2 * R + 6)) break;
       if (i % 4) continue;
-      const score = worth(x, y) - i * 0.004;
+      const score = worth(x, y, m.h) - i * 0.004;
       if (score > best.score + 0.03) best = { score, a };
     }
   }
@@ -79,11 +82,16 @@ function think(v) {
     nearest = (x, y) => Math.min(...s.others.map(m => dist(m.x, m.y, x, y)));
   if (!s.others.length) return { done: 1 };
   const worth = v.shot
-    ? (x, y) => -danger(s, x, y)
-    : (x, y) => target(s, x, y).p - 0.4 * danger(s, x, y) - nearest(x, y) / 9000;
+    ? (x, y, h) => -danger(s, x, y, h)
+    : (x, y, h) => target(s, x, y).p - 0.4 * danger(s, x, y, h) - nearest(x, y) / 9000;
+  // Who's in the coffee has seconds: out of it first, if there's a way.
+  for (const m of movers.filter(m => wet(s.wetNow, m.x, m.y)).sort((a, b) => a.h - b.h)) {
+    const to = step(s, m, v.left, (x, y, h) => -danger(s, x, y, h) - (wet(s.wetNow, x, y) ? 1 : 0));
+    if (to.a !== null) return { dash: { m, a: to.a } };
+  }
   let move = null;
   for (const m of movers) {
-    const now = worth(m.x, m.y),
+    const now = worth(m.x, m.y, m.h),
       to = step(s, m, v.left, worth),
       gain = to.score - now;
     if (to.a !== null && gain > (v.shot ? 0.12 : 0.05) && (!move || gain > move.gain)) move = { m, a: to.a, gain };
@@ -128,6 +136,7 @@ const setup = v =>
     (v.picks || []).some(x => x.key === 'pieces') && (v.buttons || []).find(x => x.send.a && x.send.a.go),
   sheet = b => (b.v.paper && b.v.sheet) || null,
   mine = v => v.me >= 0 && v.turn === v.me,
+  isMine = (v, i) => v.ink.some(x => x[0] === 'c' && x[1] === v.me && x[2] === i),
   spread = b => Math.max(0.03, between(b, 0.16, 0.055));
 
 module.exports = {
@@ -137,7 +146,8 @@ module.exports = {
     if (!v) return [3, 8];
     if (v.do === 'draw') return [2, 9];
     if (v.do === 'place') return [1, 2.5];
-    return v.left < 5 && !v.shot ? [0.5, 1] : [1.2, 3];
+    const quick = v.health && v.health.men.some(([i, , inCoffee]) => inCoffee && isMine(v, i));
+    return quick || (v.left < 5 && !v.shot) ? [0.5, 1] : [1.2, 3];
   },
   asks(b) {
     if (setup(b.v)) return 'battle setup'; // only when there's no person to choose
