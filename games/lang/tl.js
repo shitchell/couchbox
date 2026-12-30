@@ -532,7 +532,6 @@ module.exports = {
   'For small children': 'Para sa maliliit na bata',
   'Running and catching': 'Takbuhan at hulihan',
   'Quick thumbs': 'Pabilisan ng daliri',
-  'Armies in a notebook': 'Mga sundalo sa notebook',
   'On the map': 'Sa mapa',
   'Playing for points': 'Laro para sa points',
   'More games': 'Iba pang laro',

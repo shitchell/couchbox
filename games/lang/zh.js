@@ -519,7 +519,6 @@ module.exports = {
   'For small children': '适合小小孩',
   'Running and catching': '跑跑抓抓',
   'Quick thumbs': '拼手速',
-  'Armies in a notebook': '笔记本上的军队',
   'On the map': '地图上玩',
   'Playing for points': '赢积分',
   'More games': '更多游戏',

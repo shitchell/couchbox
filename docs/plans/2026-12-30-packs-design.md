@@ -1,6 +1,6 @@
 # Packs: design
 
-The owner decided what's quoted. The rest is Claude's, with Claude's reasons, and open to change. The riskiest parts were tried in a throwaway copy: see [What was tried](#what-was-tried). **Built so far: steps 1 to 3**, see [What's built](#whats-built).
+The owner decided what's quoted. The rest is Claude's, with Claude's reasons, and open to change. The riskiest parts were tried in a throwaway copy: see [What was tried](#what-was-tried). **Built so far: steps 1 to 3**, see [What's built](#whats-built). The owner has answered all eight questions at the end: see [His answers](#his-answers).
 
 **What he asked for (2026-12-30).**
 
@@ -16,7 +16,7 @@ The owner decided what's quoted. The rest is Claude's, with Claude's reasons, an
 - **Questions are text files, without code.** So a question pack is harmless, and anybody can write one. A pack with games is a program, and only comes from people you'd let onto the server.
 - **A pack's switch is an ordinary option.** `games/options.js` (types, `when`, rules, `options.json`) does it all already: the server's say, the host's say, "off when children play", and the reason why on the phone.
 - **The host can switch every installed pack,** both ways, live, from their phone. The server's settings are where the switches start, unless one is locked there on purpose.
-- **Seven games stay in the core,** those that question packs can fill, and one for thumbs. Thirteen move into seven packs.
+- **Nine games stay in the core:** those that question packs can fill, and three that suit everybody. Eleven move into six packs. (It was seven and thirteen until he answered.)
 - **Seven steps,** each of which works and can go live by itself. About 21k tokens of new code and tests; the games themselves are moved, not rewritten.
 
 ## What's built
@@ -42,6 +42,27 @@ What's different from the text below, or wasn't in it. All of it is Claude's:
 | "At least every fifth" is `share` in `pack.json`, and 0 for the three we made | They were in the game before, about as often as people liked. At a fifth each, more than half of all questions would be about them |
 | Three question packs, made from what was there: Philippines (207), USA (127), Christmas (137) | Everything that's only for people from there, and what's about Christmas in every game, wherever it's from. Office, Kids and the others need new questions, and the owner looks at those first |
 | Christmas is on from September to January | In the Philippines it begins in September. Not in the core: a stocking in May is odd |
+
+## His answers
+
+2026-12-30, in the evening. They count more than the text below.
+
+> "honestly, I love it."
+
+| Question | His answer |
+|---|---|
+| 1. The core | Blast Radius and Paper Army too, so **nine**: Brain Freeze, Mind Reader, Fib Factory, Comeback, Odd One Out, Doodle Bluff, Bumper Brawl, Blast Radius, Paper Army. The Arcade keeps Snake Pit and Lights Out, and War on Paper is gone |
+| 2. A switch counts for | The room |
+| 3. Off in the server's file | The host can switch it on, unless it's locked there |
+| 4. How question packs mix in | "ooh, I like off, on, lots, and only" |
+| 5. After Dark | "I'd go ahead and have after dark on the public server and freely listed like any other pack, just toggled off by default" |
+| 6. Tonight | Yes, as the last step |
+| 7. Off while its game is on | Played to the end. "I might send a toast to the host that the current game was toggled off and will be hidden after this game is over" |
+| 8. First after the loader | Questions |
+
+And about packs that need others, which the text below says no to:
+
+> "I would go ahead and build the packs-need-other-packs bit — dependency declarations, possibly even with versions? I do want to expand this with quite a few more games and packs, and it would be nice to see reasonable errors if I try to add an extension pack for a game that isn't installed? granted, that shouldn't cause an error... idk if there are dependency cases which would cause errors"
 
 ## 1. What a pack is
 
@@ -300,14 +321,3 @@ A throwaway copy of `feature/when` with a loader of 52 lines. Snake Pit moved to
 Not tried: phone scripts from a pack, a real TV, a phone as the server, updates by `git` while playing.
 
 **Order matters in one place:** question packs have to be loaded before the games, as some games list their categories when they load.
-
-## For him to decide
-
-1. The seven in the core, and the packs with their names.
-2. Does the host's switch count for the room, or for the whole server? (Suggested: the room.)
-3. Can a host switch on what the server has off? (Suggested: yes, unless it's locked.)
-4. Off, On and Lots for question packs? (Suggested: yes.)
-5. Where After Dark is installed, and whether with a word. (Suggested: a private repository; on the public server only with a word.)
-6. *Tonight*: evenings as one choice. (Suggested: yes, last.)
-7. A game that's on when its pack is switched off: to the end, or stop? (Suggested: to the end.)
-8. What comes first after the loader: questions or games? (Suggested: questions.)

@@ -105,7 +105,7 @@ function party(more) {
     ['Back to menu']
   );
   x.say(x.ann, { t: 'menu' });
-  assert(!['snake', 'maze', 'blast'].some(x.has));
+  assert(!['snake', 'maze'].some(x.has));
   assert.match(x.more(), /^Arcade: Snake Pit, .*Farm/);
 }
 
@@ -134,7 +134,7 @@ function party(more) {
   const x = party();
   for (const id of Object.keys(options.known.packs)) x.set('packs.' + id, false);
   const left = x.menu();
-  assert.deepEqual(left.slice().sort(), ['brawl', 'comeback', 'doodle', 'fib', 'mindreader', 'oddone', 'random', 'trivia']); // prettier-ignore
+  assert.deepEqual(left.slice().sort(), ['battle', 'blast', 'brawl', 'comeback', 'doodle', 'fib', 'mindreader', 'oddone', 'random', 'trivia']); // prettier-ignore
   for (let i = 0; i < 25; i++) {
     for (const who of [x.ann, x.bob]) x.say(who, { t: 'vote', game: 'random' });
     assert(left.includes(x.r.state().menu.result.id), x.r.state().menu.result.id);
