@@ -21,6 +21,27 @@ var SIGNS = (function () {
       (inside || '') + '</g>'
     ); // prettier-ignore
   }
+  // A player as on the TV: a ball with a face. mood: glad, cross or scared. look: where the eyes go, -1 to 1
+  function ball(x, y, r, color, mood, look) {
+    var k = r / 24,
+      open = mood === 'scared' ? 8 : 6;
+    function eye(at) {
+      return '<ellipse cx="' + at + '" cy="-4" rx="' + open + '" ry="' + (open + 1.5) + '" fill="#fff"/><circle cx="' + (at + 3 * (look || 0)) + '" cy="-3" r="' + (mood === 'scared' ? 2.6 : 3.4) + '" fill="#1b1b2f"/>'; // prettier-ignore
+    }
+    return (
+      '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')"><circle r="24" fill="' + color + '"' + S + '/>' + eye(-8) + eye(8) +
+      { glad: '<path d="M-9 8c3 9 15 9 18 0z" fill="#fff"/>',
+        cross: '<path d="M-17-15l12 5M17-15l-12 5M-7 12q7-6 14 0" ' + N + ' style="stroke-width:4"/>',
+        scared: '<ellipse cy="12" rx="5" ry="6" fill="#1b1b2f"/>' }[mood] + '</g>'
+    ); // prettier-ignore
+  }
+  // turn: of its barrel, 0 is to the right
+  function tank(x, y, k, color, turn) {
+    return (
+      '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')"><path d="M0-4h30" transform="rotate(' + turn + ')" stroke="#1b1b2f" stroke-width="15" stroke-linecap="round"/><path d="M4-4h26" transform="rotate(' + turn + ')" stroke="#cbd0dc" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M-20 6a20 20 0 0 1 40 0z" fill="' + color + '"' + S + '/><rect x="-27" y="5" width="54" height="16" rx="8" fill="#4a4a57"' + S + '/><circle cx="-7" cy="-3" r="5" fill="#fff"/><circle cx="7" cy="-3" r="5" fill="#fff"/><circle cx="-6" cy="-3" r="2.5"/><circle cx="8" cy="-3" r="2.5"/></g>'
+    ); // prettier-ignore
+  }
   // One of Paper Army's pieces in coffee: a third of the ring around it is left
   function soaked(x, y) {
     return (
@@ -28,7 +49,8 @@ var SIGNS = (function () {
       '<path d="M' + x + ' ' + (y - 14) + 'a14 14 0 0 1 12.1 21" stroke="#d62f2f" stroke-width="7" fill="none"/>'
     ); // prettier-ignore
   }
-  var sheet = '<path d="M20 10h60v80H20z" fill="#fff"' + S + '/>',
+  var sea = '<rect x="2" y="2" width="96" height="96" rx="14" fill="#2f9cc4"/>',
+    sheet = '<path d="M20 10h60v80H20z" fill="#fff"' + S + '/>',
     pencil = '<g transform="rotate(45 60 40)"><path d="M50-4h20v62l-10 18-10-18z" fill="#ffd23f"' + S + '/><path d="M50 8h20" ' + N + '/></g>', // prettier-ignore
     heart =
       '<path d="M0 26C-24 8-30-2-26-14c4-11 20-12 26 0 6-12 22-11 26 0 4 12-2 22-26 40z" fill="#ff3b5c"' + S + '/>',
@@ -88,25 +110,6 @@ var SIGNS = (function () {
       S +
       '/>',
     fast: '<path d="M58 4L20 56h24L36 96l42-56H52z" fill="#ffd23f"' + S + '/>',
-    shove:
-      '<path d="M4 84h54" ' +
-      N +
-      '/><circle cx="32" cy="56" r="24" fill="#2f9eff"' +
-      S +
-      '/><circle cx="76" cy="42" r="18" fill="#ff7a59"' +
-      S +
-      '/><path d="M80 72l8 12M66 70l2 14M94 60l5 8" ' +
-      N +
-      '/>',
-    dash: '<circle cx="66" cy="50" r="26" fill="#ff7a59"' + S + '/><path d="M6 32h30M2 50h30M6 68h30" ' + N + '/>',
-    shrink:
-      '<ellipse cx="50" cy="54" rx="45" ry="32" fill="#cdeffd"' +
-      S +
-      ' stroke-dasharray="9 10"/><ellipse cx="50" cy="54" rx="22" ry="15" fill="#7fd8ff"' +
-      S +
-      '/><path d="M12 22l14 13M20 36l7 0 0-8M88 22L74 35M80 36h-7v-8" ' +
-      N +
-      '/>',
     talk:
       bubble(6, 10, 62, 44, '#fff') +
       '<path d="M18 26h36M18 38h22" ' +
@@ -193,28 +196,6 @@ var SIGNS = (function () {
       '<path d="M22 6h50v88H22z" fill="#19c36b"' +
       S +
       '/><circle cx="60" cy="52" r="4" fill="#1b1b2f"/><path d="M80 50h16M88 42l9 8-9 8" ' +
-      N +
-      '/>',
-    sling:
-      '<path d="M10 18L46 54" stroke="#1b1b2f" stroke-width="5" stroke-dasharray="1 12" stroke-linecap="round"/><circle cx="66" cy="70" r="22" fill="#1b1b2f"/><path d="M80 54l10-10" ' +
-      N +
-      '/><circle cx="92" cy="40" r="6" fill="#ff8c2b"/><path d="M2 10l14 2-10 11z" fill="#ff8c2b"' +
-      S +
-      '/>',
-    volley:
-      '<path d="M8 90C12 40 40 14 72 18M92 90C90 60 76 40 48 34" ' +
-      N +
-      ' stroke-dasharray="9 10"/><circle cx="78" cy="20" r="11" fill="#1b1b2f"/><circle cx="42" cy="32" r="11" fill="#1b1b2f"/>',
-    wind:
-      '<path d="M6 36h52c18 0 16-24 2-22-7 1-9 7-7 12M6 54h74c18 0 16 26 2 24-7-1-9-6-7-11M6 72h42" ' +
-      N +
-      ' style="stroke:#2f7fff;stroke-width:8"/>',
-    water:
-      '<path d="M28 60a22 22 0 0 1 44 0z" fill="#a97845"' +
-      S +
-      '/><path d="M2 58q12-12 24 0t24 0 24 0 24 0v38H2z" fill="#2f9eff"' +
-      S +
-      '/><path d="M50 40V8M38 20L50 7l12 13" ' +
       N +
       '/>',
     cards: card(36, 50, -14, back) + card(64, 50, 12, '<g transform="scale(.42)">' + heart + '</g>'),
@@ -336,6 +317,59 @@ var SIGNS = (function () {
       '/><path d="M28 18H10c0 20 8 26 20 26M72 18h18c0 20-8 26-20 26M50 58v18M32 90h36l-6-14H38z" fill="none"' +
       S +
       '/>',
+    // Bumper Brawl: off the ice, a dash, less and less ice
+    offIce:
+      sea +
+      '<path d="M2 58h50q6 0 6 6v8q0 6-6 6H2z" fill="#a9e2f8"/><path d="M2 54h50q7 0 6 10H2z" fill="#fff"/>' +
+      ball(29, 33, 21, '#2f9eff', 'cross', 1) +
+      '<path d="M62 6l6 8M54 3v8" ' + N + '/>' +
+      '<g transform="rotate(24 78 50)">' + ball(78, 50, 17, '#ff7a59', 'scared', -1) + '</g>' +
+      '<path d="M54 86q6-14 10 0 6-20 13-2 8-18 11 2 5-12 9 0v3H54z" fill="#fff"/>', // prettier-ignore
+    zoom:
+      '<path d="M3 34h30M0 50h28M3 66h30" stroke="#2f9cc4" stroke-width="8" stroke-linecap="round"/><circle cx="62" cy="50" r="35" fill="none" stroke="#ffd23f" stroke-width="8"/>' +
+      ball(62, 50, 27, '#ff7a59', 'cross', 1),
+    melt:
+      sea +
+      '<circle cx="50" cy="50" r="42" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="7 9"/><circle cx="50" cy="55" r="23" fill="#1d6c94"/><circle cx="50" cy="51" r="23" fill="#fff"/>' +
+      ball(50, 49, 14, '#ff7a59', 'scared', 0) +
+      '<path d="M8 8l15 15M24 11v13H11M92 8L77 23M76 11v13h13M8 92l15-15M24 89V76H11M92 92L77 77M76 89V76h13" fill="none" stroke="#ffd23f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>',
+    // Catch It: under the apple, and no bombs
+    catching:
+      '<path d="M50 3v10M32 7v7M68 7v7" ' + N + '/><path d="M24 58q0-34 26-34t26 34" ' + N + ' style="stroke:#8a5426;stroke-width:6"/>' +
+      '<circle cx="50" cy="40" r="15" fill="#e8313f"' + S + '/><path d="M50 25q2-8 10-7" ' + N + ' style="stroke:#4c9a2a"/>' +
+      '<path d="M22 56h56l-7 34H29z" fill="#c98a45"' + S + '/><path d="M39 66l2 17M61 66l-2 17" stroke="#8a5426" stroke-width="4"/><path d="M16 50h68v12H16z" fill="#2f9eff"' + S + '/>' +
+      '<path d="M16 72H4M10 65l-7 7 7 7M84 72h12M90 65l7 7-7 7" ' + N + ' style="stroke:#e6007a;stroke-width:6"/>', // prettier-ignore
+    noBombs:
+      '<circle cx="48" cy="56" r="27" fill="#3d3850"' + S + '/><path d="M36 46q4-9 12-9" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M62 30q6-14 16-10" ' + N + '/><path d="M80 6l3 9 9-2-5 8 6 7-9 0-4 8-4-8-9 0 6-7-4-8 9 2z" fill="#ff8c2b"/>' +
+      '<circle cx="50" cy="50" r="43" fill="none" stroke="#e8313f" stroke-width="9"/><path d="M20 20l60 60" stroke="#e8313f" stroke-width="9"/>', // prettier-ignore
+    // Tag: run from the one with the ring, and hand it on
+    runAway:
+      '<circle cx="33" cy="35" r="25" fill="none" stroke="#1b1b2f" stroke-width="12"/><circle cx="33" cy="35" r="25" fill="none" stroke="#ffc414" stroke-width="8"/>' +
+      ball(33, 35, 18, '#9b30d9', 'cross', 1) +
+      ball(79, 56, 17, '#2fb35a', 'scared', -1) +
+      '<path d="M50 66h8M46 76h10" ' + N + '/><path d="M54 86h32M79 79l8 7-8 7" ' + N + ' style="stroke:#2f7fff;stroke-width:8"/>', // prettier-ignore
+    gotYou:
+      '<circle cx="34" cy="62" r="26" fill="none" stroke="#1b1b2f" stroke-width="12"/><circle cx="34" cy="62" r="26" fill="none" stroke="#ffc414" stroke-width="8"/>' +
+      ball(34, 62, 19, '#9b30d9', 'glad', 1) +
+      ball(80, 64, 17, '#2fb35a', 'scared', -1) +
+      '<path d="M31 22q22-18 42 6M75 12l-1 17-16-3" ' + N + ' style="stroke:#1b1b2f;stroke-width:12"/><path d="M31 22q22-18 42 6M75 12l-1 17-16-3" ' + N + ' style="stroke:#ffc414;stroke-width:7"/>', // prettier-ignore
+    // Blast Radius: pull back and it flies the other way, all at once, the wind, the water
+    tankAim:
+      '<path d="M50 44Q66 4 92 14" ' + N + ' stroke-dasharray="2 11" style="stroke:#d8343f;stroke-width:7"/>' +
+      tank(38, 58, 1.05, '#2f9eff', -50) +
+      '<path d="M30 66L12 86" stroke="#ff8c2b" stroke-width="7" stroke-linecap="round"/><path d="M6 76L6 94 24 94" ' + N + ' style="stroke:#ff8c2b;stroke-width:7"/>', // prettier-ignore
+    crossfire:
+      '<path d="M26 58Q44 8 76 26M74 58Q58 4 24 26" ' + N + ' stroke-dasharray="1 10"/>' +
+      '<circle cx="76" cy="28" r="9" fill="#1b1b2f"/><circle cx="24" cy="28" r="9" fill="#1b1b2f"/><path d="M50 2l4 10 10-3-4 9 9 5-10 3 2 10-9-6-7 7-1-10-10-1 7-7-5-8 10 1z" fill="#ff8c2b"' + S + '/>' +
+      tank(24, 72, 0.85, '#2f9eff', -60) + tank(76, 72, 0.85, '#ff5a7a', -120), // prettier-ignore
+    windy:
+      '<g fill="#fff"' + S + '><path d="M10 40a13 13 0 0 1 14-18 16 16 0 0 1 28 4 11 11 0 0 1-2 22H18a9 9 0 0 1-8-8z"/></g><path d="M22 33v1M34 33v1" ' + N + ' style="stroke-width:6"/><ellipse cx="42" cy="40" rx="4" ry="4.5" fill="#1b1b2f"/>' +
+      '<path d="M58 34h28M58 46h36M54 58h24" stroke="#2f7fff" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M8 92Q26 56 60 76" ' + N + ' stroke-dasharray="1 10"/><circle cx="74" cy="82" r="10" fill="#1b1b2f"/><path d="M88 74l8 8-8 8" ' + N + '/>', // prettier-ignore
+    flood:
+      '<path d="M14 98Q26 54 50 54T86 98z" fill="#8a5a2b"' + S + '/><path d="M26 66Q36 53 50 53T74 66" fill="none" stroke="#4caf50" stroke-width="8" stroke-linecap="round"/>' +
+      tank(50, 40, 0.85, '#ff7a59', -90) +
+      '<path d="M2 78q8-9 16 0t16 0 16 0 16 0 16 0 16 0v20H2z" fill="#2f9eff" opacity=".92"/><path d="M13 70V44M5 53l8-10 8 10M87 70V44M79 53l8-10 8 10" ' + N + ' style="stroke:#2f7fff;stroke-width:7"/>', // prettier-ignore
     // Coffee Royale: from the edges, a dry part that moves, spills
     coffeeEdges:
       '<path d="M6 6h88v88H6z" fill="#7a4a20"' +

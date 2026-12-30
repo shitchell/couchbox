@@ -26,10 +26,10 @@ exports.min = 2;
 exports.color = '#7a4b2a';
 exports.blurb = say('Aim, fire, and blow up the hill');
 exports.rules = [
-  { text: say('Pick a weapon, and pull back to aim'), pic: 'sling' },
-  { text: say('Then all shots fly at once!'), pic: 'volley' },
-  { text: say('Watch the wind'), pic: 'wind' },
-  { text: say('After a few turns the water rises'), pic: 'water' },
+  { text: say('Pick a weapon, and pull back to aim'), pic: 'tankAim' },
+  { text: say('Then all shots fly at once!'), pic: 'crossfire' },
+  { text: say('Watch the wind'), pic: 'windy' },
+  { text: say('After a few turns the water rises'), pic: 'flood' },
 ];
 exports.scoring = [
   { n: '+10', what: say('each bit of damage') },
@@ -38,6 +38,17 @@ exports.scoring = [
   { n: '+500', what: say('the last one standing') },
 ];
 exports.thumb = 'aim';
+// The mountains at sunset: see look.js. Shots and tanks can be in any corner, so nothing lies on the field.
+exports.look = {
+  page: ['#45317d', '#ff9a5c'],
+  pattern: 'dusk',
+  font: 'poster',
+  round: 'chip',
+  clock: 'round',
+  field: 'wide',
+  players: 'sides',
+  phone: '#33235c',
+};
 exports.shot = true;
 exports.start = c => {
   c.g.n = 0;
