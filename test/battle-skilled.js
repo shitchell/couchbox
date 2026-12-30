@@ -5,15 +5,20 @@ const paper = require('../games/paper'),
   { wet } = require('../games/coffee'),
   usual = require('../bots/brains/battle'),
   { between, gauss } = require('../bots/moving'),
-  { R, DASH, DASHES, SHOT, FLICK } = require('../games/battle')._;
+  { DASHES, FLICK } = require('../games/battle')._;
 const { W, H, CELL, SIZE, cellAt, middle, dist } = paper,
   WIDE = W / CELL,
   RAYS = 36,
   STEP = 18; // along each of them
 
-// How likely a flick hits something that far away, with this bot's thumb: 0.46 at 300, 0.25 at 585, 0.19 at the longest
-const hits = d => (d > SHOT[1] * 0.95 ? 0 : Math.tanh(149 / Math.max(1, d)));
-const HITS = Array.from({ length: Math.ceil((SHOT[1] * 0.95) / STEP) }, (_, q) => hits(q * STEP));
+// How large things are on this paper, as the phone is told: {r, dash, shot}
+let R, DASH, SHOT, HITS;
+function on(z) {
+  [R, DASH, SHOT] = [z.r, z.dash, z.shot];
+  HITS = Array.from({ length: Math.ceil((SHOT[1] * 0.95) / STEP) }, (_, q) => hits(q * STEP));
+}
+// How likely a flick hits something that far away, with this bot's thumb. On medium paper 0.46 at 300, 0.25 at 585, 0.19 at the longest
+const hits = d => (d > SHOT[1] * 0.95 ? 0 : Math.tanh((5.32 * R) / Math.max(1, d)));
 const clear = (s, x, y, X, Y) => {
   const n = Math.ceil(dist(x, y, X, Y) / 5);
   for (let k = 1; k < n; k++) if (s.ink[cellAt(x + ((X - x) * k) / n, y + ((Y - y) * k) / n)]) return false;
@@ -112,8 +117,9 @@ function bestShot(s, x, y) {
 let thought = {};
 const FEAR = 0.8; // what losing a piece counts, against 1 for getting one
 
-function think(v) {
-  const s = usual._.read(v);
+function think(v, z) {
+  on(z);
+  const s = usual._.read(v, z);
   if (!s.others.length) return { done: 1 };
   const free = s.others.filter(m => !m.s),
     stuck = s.others.filter(m => m.s),
@@ -162,7 +168,8 @@ function think(v) {
 // Where the base goes: where those who are there already need long to see it, or only see it from far. Whoever is first knows only the
 // lines: then it's a place that can be seen from little of the sheet.
 function place(b, v) {
-  const s = usual._.read(v),
+  on(b.v.paper);
+  const s = usual._.read(v, b.v.paper),
     far = s.others.length ? onFoot(s, s.others) : null;
   let best = null;
   for (let i = 0; i < 90; i++) {
@@ -211,7 +218,7 @@ module.exports = {
     if (!v || !['place', 'turn'].includes(v.do)) return usual.answer(b);
     const act = a => ({ t: 'act', a: { k: v.k, ...a } });
     if (v.do === 'place') return act({ at: place(b, v) });
-    const { fire, dash } = b.tries > 3 ? {} : think(v);
+    const { fire, dash } = b.tries > 3 ? {} : think(v, b.v.paper);
     // The hand of the usual bots
     if (fire) {
       const { from, to } = fire,
@@ -223,5 +230,5 @@ module.exports = {
     if (dash) return act({ dash: { m: dash.m.i, a: dash.a + gauss() * 0.05, v: 1.5 } });
     return act({ done: 1 });
   },
-  _: { onFoot, seenFrom, reach, bestShot, think, hits, open, middle },
+  _: { on, onFoot, seenFrom, reach, bestShot, think, hits, open, middle },
 };

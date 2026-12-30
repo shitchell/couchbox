@@ -1,10 +1,12 @@
 // The skilled bot of the tests (battle-skilled.js) plays as people who are good at Paper Army do: it stays behind cover, pops out, fires,
 // and is back before its turn is over. And the bench (battle-fair.js) measures a sheet as it should.
 const { assert } = require('./helpers'),
-  { onFoot, seenFrom, reach, think } = require('./battle-skilled')._,
+  { on, onFoot, seenFrom, reach, think } = require('./battle-skilled')._,
   { bases, order, MAPS } = require('./battle-fair'),
   paper = require('../games/paper'),
-  { DASH, DASHES } = require('../games/battle')._;
+  { R, DASH, SHOT, DASHES } = require('../games/battle')._,
+  PAPER = { r: R, dash: DASH, shot: SHOT };
+on(PAPER);
 // A wall down the middle with us close behind it, and an enemy on the other side that has a long way around
 const WALL = [700, 200, 700, 700],
   ink = [['l', 0, ...WALL], ['c', 0, 0, 640, 250], ['c', 1, 1, 1150, 300]]; // prettier-ignore
@@ -53,7 +55,7 @@ const { ink: cells, room } = paper.build([WALL]),
     fired = null,
     dashes = 0;
   for (let i = 0; i < 9; i++) {
-    const { fire, dash } = think(v);
+    const { fire, dash } = think(v, PAPER);
     if (fire) {
       assert(!fired, 'twice');
       fired = { x, y, dashes };
@@ -74,7 +76,7 @@ const { ink: cells, room } = paper.build([WALL]),
 }
 // In the very first turn, when it's one or the other, it doesn't walk out to where it can't fire any more
 {
-  const { dash } = think(view({ half: true }));
+  const { dash } = think(view({ half: true }), PAPER);
   if (dash) {
     const x = 640 + Math.cos(dash.a) * DASH,
       y = 250 + Math.sin(dash.a) * DASH;
@@ -85,8 +87,8 @@ const { ink: cells, room } = paper.build([WALL]),
 {
   const men = [[640, 450, 0], [1390, 450, 1]].map(([x, y, w]) => ({ x, y, w, s: 0 })), // prettier-ignore
     open = [[1000, 450, 0], [1200, 450, 1]].map(([x, y, w]) => ({ x, y, w, s: 0 })); // prettier-ignore
-  const [a] = bases({ ink: [['l', 0, ...WALL]], men }),
-    [b] = bases({ ink: [['l', 0, ...WALL]], men: open });
+  const [a] = bases({ ink: [['l', 0, ...WALL]], men, opt: {} }),
+    [b] = bases({ ink: [['l', 0, ...WALL]], men: open, opt: {} });
   assert(a.seen > 3 && !b.seen && b.risk > 0.5 && !b.hidden, JSON.stringify([a, b]));
   // And battles with it end
   const r = order(2, 'good', {}, require('./battle-skilled'), 2);
