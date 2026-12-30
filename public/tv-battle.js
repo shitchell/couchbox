@@ -66,6 +66,7 @@ function battleTv(A, v) {
   P.v = v;
   P.still = P.rings = false;
   $('kicker').textContent = battleTitle(v);
+  $('kicker').classList.toggle('long', $('kicker').offsetWidth > innerWidth * 0.28);
 }
 function battleTitle(v) {
   var name = v.turn >= 0 ? v.who[v.turn].name : '';
@@ -73,7 +74,7 @@ function battleTitle(v) {
   if (v.do === 'place')
     return v.base ? T('{name} sets up an army', { name: name }) : T('{name} places a piece', { name: name });
   if (v.said) return v.said;
-  if (v.do === 'turn') return T('{name}’s turn', { name: name });
+  if (v.do === 'turn') return turnTitle(v);
   return T('Get ready');
 }
 // Points of lines as they're being drawn: [whose, which line, pencil, x, y, ...]
