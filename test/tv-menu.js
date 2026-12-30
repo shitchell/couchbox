@@ -13,6 +13,11 @@ const SIZES = [
     [1920, 1080],
     [960, 540],
   ],
+  SMALL = [
+    [412, 400],
+    [412, 300],
+    [850, 380],
+  ],
   LONG = [
     ['Doodle Telephone', 'How well do you know each other?'],
     ['Extraordinarily Wide Name', 'Strange true facts, and answers that people made up'],
@@ -155,6 +160,32 @@ function look() {
       chip: px('.chip').toFixed(1),
     },
   };
+}
+
+// In the page: what's wrong with who voted. Nobody is cut off, no icon covers its ring, and icons without names are equal circles.
+function voters() {
+  const problems = [],
+    inside = (a, b, by) =>
+      a.left >= b.left + by && a.right <= b.right - by && a.top >= b.top + by && a.bottom <= b.bottom - by;
+  document.querySelectorAll('.votes').forEach(votes => {
+    const all = [...votes.children],
+      box = votes.getBoundingClientRect(),
+      first = all[0].getBoundingClientRect(),
+      circles = votes.classList.contains('crowd');
+    all.forEach((e, i) => {
+      const r = e.getBoundingClientRect(),
+        icon = e.querySelector('.face').getBoundingClientRect(),
+        ring = parseFloat(getComputedStyle(e).borderTopWidth),
+        n = i + 1 + ' of ' + all.length;
+      if (!inside(r, box, -0.2)) problems.push('voter ' + n + ' is cut off');
+      if (!inside(icon, r, ring)) problems.push('the icon of voter ' + n + ' touches its ring');
+      if (circles && (Math.abs(r.width - r.height) > 0.1 || Math.abs(r.width - first.width) > 0.1))
+        problems.push('voter ' + n + ' is ' + r.width.toFixed(1) + 'x' + r.height.toFixed(1));
+      if (circles && Math.abs(icon.left + icon.right - r.left - r.right) > 0.4)
+        problems.push('the icon of voter ' + n + ' isn’t in the middle');
+    });
+  });
+  return problems;
 }
 
 // Space around what's drawn inside each pill, in pixels of a picture: [left, right, icon top, icon bottom, text top, text bottom].
@@ -306,6 +337,7 @@ browserTest(
         const r = await tv.evaluate(look),
           hidden = v.menu.length - r.shown.length;
         add(where, r.problems);
+        add(where, await tv.evaluate(voters));
         for (const g of v.menu)
           if ((g.votes.length || g.id === 'random' || (v.result && v.result.id === g.id)) && !r.shown.includes(g.name))
             add(where, [g.name + ' has to be visible']);
@@ -383,7 +415,20 @@ browserTest(
       await check('.honk');
       await tv.context().close();
     };
-    await Promise.all([...SIZES.map(measured), ...SIZES.slice(0, 2).map(even)]);
+    // Who voted, with any number of them, also in a small window (a phone with a split screen), and after its size changes.
+    const crowded = async () => {
+      const tv = await page(SMALL[0], 2.625);
+      for (let n = 1; n <= 20; n++) {
+        await tv.feed(view({ players: 20, votes: { 1: n, 6: 20 - n } }));
+        for (const [width, height] of [...SMALL, SIZES[1]]) {
+          await tv.setViewportSize({ width, height });
+          await tv.evaluate(() => fit()); // the page's own turn may come after ours
+          add(width + 'x' + height + ' ' + n + ' votes', await tv.evaluate(voters));
+        }
+      }
+      await tv.context().close();
+    };
+    await Promise.all([...SIZES.map(measured), ...SIZES.slice(0, 2).map(even), crowded()]);
     for (const [name, c] of [
       ['tv-menu', { players: 12, hearts: { 0: 5, 1: 12, 4: 1 }, votes: { 0: 2, 3: 5, 8: 1 } }],
       ['tv-menu-30', { count: 30, players: 5, hearts: { 0: 3, 2: 1 }, votes: { 1: 1, 25: 2 } }],
