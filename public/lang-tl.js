@@ -291,6 +291,12 @@ WORDS.tl = {
   'No moves left. Flick to fire!': 'Wala nang galaw. Pumitik para tumira!',
   'It’s boxed in! It can fire, but not move': 'Nakakahon! Tira lang, bawal gumalaw',
   'Tap where your base goes': 'I-tap kung saan ang base mo',
+  'Place your army in secret! Everybody at once': 'Palihim na ilagay ang army! Sabay-sabay',
+  'Too close to somebody! Pick another spot': 'Masyadong malapit sa iba! Pumili ng ibang puwesto',
+  'Tap Done, or somewhere else to change it': 'I-tap ang Tapos na, o sa iba para ilipat',
+  'Too close to somebody, so yours moved a bit': 'Masyadong malapit sa iba, kaya nausog nang konti',
+  'Only you can see this. Then all armies appear at once.':
+    'Ikaw lang ang nakakakita nito. Tapos sabay-sabay lalabas lahat.',
   '{name} sets up an army': 'Nilalatag ni {name} ang army',
   '{name} sets up an army. Next: {who}': 'Nilalatag ni {name} ang army. Next: {who}',
   '{name} sets up an army. You’re next!': 'Nilalatag ni {name} ang army. Ikaw na ang next!',

@@ -160,7 +160,11 @@ function shape(b) {
 const setup = v =>
     (v.picks || []).some(x => x.key === 'pieces') && (v.buttons || []).find(x => x.send.a && x.send.a.go),
   sheet = b => (b.v.paper && b.v.sheet) || null,
-  mine = v => v.me >= 0 && v.turn === v.me,
+  // Everybody places at once: ours is still open
+  hides = v => v.do === 'place' && !!v.hide && v.hide.on,
+  mine = v => (v.me >= 0 && v.turn === v.me) || hides(v),
+  // Right where it was too close to somebody the last time? near: how close that is
+  taken = (v, x, y) => !!v.hide && (v.hide.no || []).some(p => dist(...p, x, y) < v.near),
   isMine = (v, i) => v.ink.some(x => x[0] === 'c' && x[1] === v.me && x[2] === i),
   spread = b => Math.max(0.03, between(b, 0.16, 0.055));
 
@@ -180,6 +184,7 @@ module.exports = {
     if (!v) return undefined;
     if (v.do === 'draw') return v.draws ? 'battle draw ' + v.draws : undefined;
     if (!mine(v)) return undefined;
+    if (hides(v)) return ['battle hide', v.k, v.hide.todo, !!v.hide.no].join(' ');
     return ['battle', v.do, v.k, v.left, v.shot].join(' ');
   },
   answer(b) {
@@ -187,6 +192,7 @@ module.exports = {
     if (!v) return setup(b.v) && setup(b.v).send;
     const act = a => ({ t: 'act', a: { k: v.k, ...a } });
     if (v.do === 'draw') return act({ line: shape(b) });
+    if (hides(v) && !v.hide.todo) return act({ done: 1 });
     if (v.do === 'place') {
       // Somewhere with a view, but behind something if it can be
       const s = read(v, b.v.paper);
@@ -194,7 +200,7 @@ module.exports = {
       for (let i = 0; i < 40; i++) {
         const x = Math.round(60 + Math.random() * (W - 120)),
           y = Math.round(60 + Math.random() * (H - 120)),
-          worth = s.room[cellAt(x, y)] < R + 8 || s.others.some(m => dist(m.x, m.y, x, y) < v.near) ? -9 : -danger(s, x, y) * b.skill + Math.random() * 0.4; // prettier-ignore
+          worth = s.room[cellAt(x, y)] < R + 8 || s.others.some(m => dist(m.x, m.y, x, y) < v.near) || taken(v, x, y) ? -9 : -danger(s, x, y) * b.skill + Math.random() * 0.4; // prettier-ignore
         if (!best || worth > best.worth) best = { worth, at: [x, y] };
       }
       return act({ at: best.at });
@@ -209,5 +215,5 @@ module.exports = {
     if (dash) return act({ dash: { m: dash.m.i, a: dash.a + gauss() * 0.05, v: 1.5 } });
     return act({ done: 1 });
   },
-  _: { read, chance, think, shape, target },
+  _: { read, chance, think, shape, target, hides, taken },
 };

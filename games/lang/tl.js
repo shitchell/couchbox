@@ -563,6 +563,10 @@ module.exports = {
   '3 shapes each': '3 shape bawat isa',
   'One tap for a base': 'Isang tap para sa base',
   'Place each piece': 'Isa-isang ilagay',
+  Placing: 'Paglalagay',
+  'All at once': 'Sabay-sabay',
+  'One after the other': 'Salitan',
+  'Ready or not, here they are!': 'Handa man o hindi, heto na sila!',
   'Whole map on phones': 'Buong mapa sa phone',
   'Otherwise it’s only on the TV': 'Kung hindi, nasa TV lang',
   Ristretto: 'Ristretto',
@@ -574,6 +578,8 @@ module.exports = {
 
   // ---- the rules on the TV: games/splash.js
   'Draw the battlefield together. Lines are walls': 'Sabay-sabay i-drawing ang battlefield. Pader ang mga linya',
+  'Place your army in secret. Then, each turn: move, fire, or both':
+    'Palihim na ilagay ang army mo. Tapos kada turn: gumalaw, tumira, o pareho',
   'Place your army. Then, each turn: move, fire, or both':
     'Ilagay ang army mo. Tapos kada turn: gumalaw, tumira, o pareho',
   'Hit a piece: poof! Only its edge: boxed in': 'Tinamaan ang piyesa: poof! Gilid lang: nakakahon na',

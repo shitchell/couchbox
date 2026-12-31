@@ -31,6 +31,7 @@ function battleSheet(sizes, scale, on) {
 function battleNews(S, v) {
   var first = S.e === null,
     again = !first && (S.e !== v.e || v.ink.length < S.n),
+    n,
     i;
   S.who = v.who;
   if (again) {
@@ -46,7 +47,12 @@ function battleNews(S, v) {
   }
   S.e = v.e;
   S.brew = v.brew;
-  for (i = S.n; i < v.ink.length; i++) battleItem(S, v.ink[i]);
+  for (i = S.n; i < v.ink.length; i++) {
+    n = togetherFrom(v.ink, i);
+    if (n) allAtOnce(S, v.ink.slice(i, i + n));
+    if (n) i += n - 1;
+    else battleItem(S, v.ink[i]);
+  }
   S.n = v.ink.length;
   // Somebody has just got into the coffee
   if (
@@ -65,6 +71,47 @@ function battleNews(S, v) {
     S.on = on;
     S.shot = null;
   }
+}
+// How many pieces of several people come from item i on, one right after another: those are shown at the same moment. Else 0
+function togetherFrom(ink, i) {
+  var n = 0,
+    several = false;
+  while (ink[i + n] && ink[i + n][0] === 'c') {
+    several = several || ink[i + n][1] !== ink[i][1];
+    n++;
+  }
+  return several ? n : 0;
+}
+// Everybody's army was a secret until now: a moment of nothing but a drum, then all of them drop on the paper.
+var DROP = { drum: 1.1, fall: 0.35 }; // seconds
+function allAtOnce(S, items) {
+  var men = [],
+    beats = 0;
+  items.forEach(function (t) {
+    men.push((S.men[t[2]] = { w: t[1], x: t[3], y: t[4], s: 0, grown: 0 }));
+  });
+  inkWait(S.B, DROP.drum, function (part) {
+    if (part < 1 && part * 8 >= beats) {
+      beats++;
+      S.on('drum', null, beats / 8);
+    }
+  });
+  inkWait(
+    S.B,
+    DROP.fall,
+    function (part) {
+      men.forEach(function (m) {
+        m.grown = 1;
+        m.high = 1 - part * part; // faster and faster
+      });
+    },
+    function () {
+      men.forEach(function (m) {
+        delete m.high;
+      });
+      S.on('land', men);
+    }
+  );
 }
 function battleItem(S, t) {
   var B = S.B,
@@ -352,6 +399,13 @@ function paintMan(x, S, m, o) {
   if (!who || !done) return true;
   o = o || {};
   x.save();
+  if (m.high) {
+    // On its way down: larger, and not all there yet
+    x.translate(m.x, m.y);
+    x.scale(1 + 2.2 * m.high, 1 + 2.2 * m.high);
+    x.translate(-m.x, -m.y);
+    x.globalAlpha = 1 - 0.7 * m.high;
+  }
   if (o.lit) {
     x.fillStyle = 'rgba(255,214,40,.55)'; // a highlighter
     x.beginPath();
@@ -361,11 +415,11 @@ function paintMan(x, S, m, o) {
   if (m.s === 2) x.globalAlpha = 0.4;
   else {
     x.fillStyle = o.mine ? who.color : 'rgba(255,252,240,.72)';
-    x.globalAlpha = done;
+    x.globalAlpha = m.high ? 1 - 0.7 * m.high : done;
     x.beginPath();
     x.arc(m.x, m.y, R, 0, 7);
     x.fill();
-    x.globalAlpha = 1;
+    if (!m.high) x.globalAlpha = 1;
   }
   // Twice around, not quite on the same line, as people do
   x.strokeStyle = o.mine ? OLD_INK : who.color;
@@ -665,6 +719,7 @@ function turnTitle(v) {
 // Who places something, and who comes next. Whoever places first plays last, and the other way round: that's said of those two.
 // v.next isn't there in a battle that comes from an older server.
 function placeTitle(v) {
+  if (v.hide) return T('Place your army in secret! Everybody at once');
   var next = v.who[v.next],
     o = { name: v.who[v.turn].name, who: next && next.name };
   if (v.end === 2) return T('{name} places last, plays first', o);

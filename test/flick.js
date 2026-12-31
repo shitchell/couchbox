@@ -51,28 +51,52 @@ browserTest(
     await phone.tap('text=Rub it out');
     await until(() => !state().g.ink.length, 'rubbing it out');
     await phone.tap('#ctl >> text=Skip ahead');
-    // Everybody places theirs: we by tapping, Zoe anywhere.
-    const spots = [[300, 200], [300, 450], [300, 700]]; // prettier-ignore
-    let mine = 0;
-    while (state().g.phase !== 'turn') {
-      const { g } = state();
-      if (g.phase === 'place' && g.turns[0] === id && g.men.filter(m => g.who[m.w] === id).length === mine) {
-        await sleep(150);
-        await touch('touchStart', on(...spots[mine++]));
-        await touch('touchEnd');
-      } else if (g.phase === 'place' && g.turns[0] !== id)
-        zoe.say({ t: 'act', a: { k: g.n, at: [1100, 150 + 270 * (g.men.length - mine)] } });
-      await sleep(120);
+    // Everybody places theirs at once: we with a finger, Zoe right on top of us. She's done later, so she's the one who picks again.
+    await until(() => state().g.spots, 'placing');
+    const spots = [[300, 200], [300, 450], [400, 700]], // prettier-ignore
+      mine = () => state().g.spots[id].men,
+      hers = () => Object.entries(state().g.spots).find(([x]) => x !== id)[1],
+      zoes = a => zoe.say({ t: 'act', a: { k: state().g.n, ...a } }),
+      line = () => phone.textContent('.paperline');
+    assert.equal(await tv.textContent('#kicker'), 'Place your army in secret! Everybody at once');
+    for (const [i, at] of spots.entries()) {
+      assert(await phone.locator('.pens button', { hasText: 'Done' }).isDisabled());
+      await touch('touchStart', on(...at));
+      await touch('touchEnd');
+      await until(() => mine().length === i + 1, 'piece ' + (i + 1));
+      await sleep(150);
     }
+    assert.equal(await line(), 'Tap Done, or somewhere else to change it');
+    // The last one is dragged to where it should be.
+    await touch('touchStart', on(...spots[2]));
+    await touch('touchMove', on(350, 700));
+    await shot(phone, 'battle-secret');
+    await touch('touchMove', on(300, 700));
+    await touch('touchEnd');
+    await until(() => Math.abs(mine()[2][0] - 300) < 6, 'the piece that was dragged');
+    await sleep(600); // sooner it would be a double tap
+    await phone.tap('.pens >> text=Done');
+    await until(() => state().g.spots[id].done, 'done');
+    await phone.waitForFunction(() => /Waiting for the others/.test(document.querySelector('.paperline').textContent));
+    zoes({ at: [310, 450] });
+    zoes({ at: [1100, 420] });
+    zoes({ at: [1100, 690] });
+    zoes({ done: 1 });
+    await until(() => hers().no, 'too close');
+    await sleep(200);
+    assert.equal(await tv.evaluate(() => arena.battle.S.men.length), 0, 'the TV knows something');
+    zoes({ at: [1100, 150] });
+    zoes({ done: 1 });
+    await tv.waitForFunction(() => arena.battle.S.men.some(m => m.high), null, { timeout: 5000 }); // they drop
+    await shot(tv, 'battle-drop');
+    await until(() => state().g.phase === 'turn', 'the first turn');
     const g = () => state().g,
       men = () => g().men.filter(m => g().who[m.w] === id);
     assert.deepEqual(men().map(m => Math.round(m.y / 10) * 10), [200, 450, 700]); // prettier-ignore
     await until(() => {
       const done = { t: 'act', a: { k: g().n, done: 1 } };
       if (g().phase === 'turn' && g().t.id !== id) zoe.say(done);
-      // The very first turn is only half a one: not that.
-      else if (g().phase === 'turn' && g().t.half) phone.evaluate(m => net.send(m), done).catch(() => {});
-      return g().phase === 'turn' && g().t.id === id && !g().t.half;
+      return g().phase === 'turn' && g().t.id === id;
     }, 'our turn'); // prettier-ignore
     await phone.waitForSelector('text=Flick to move, dash by dash');
     await phone.tap('.guns >> text=Fire');

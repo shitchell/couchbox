@@ -193,6 +193,7 @@ function place(b, v, eager) {
     const x = Math.round(60 + Math.random() * (W - 120)),
       y = Math.round(60 + Math.random() * (H - 120));
     if (s.room[cellAt(x, y)] < R + 8 || s.others.some(m => dist(m.x, m.y, x, y) < v.near)) continue;
+    if (usual._.taken(v, x, y)) continue;
     let worth = -0.3 * open(s, x, y);
     // The pieces stand around it.
     if (far)
@@ -238,6 +239,7 @@ const skilled = {
     const v = b.v.sheet;
     if (!v || !['place', 'turn'].includes(v.do)) return usual.answer(b);
     const act = a => ({ t: 'act', a: { k: v.k, ...a } });
+    if (usual._.hides(v) && !v.hide.todo) return act({ done: 1 });
     if (v.do === 'place') return act({ at: place(b, v, this.eager) });
     const { fire, dash } = b.tries > 3 ? {} : think(v, b.v.paper);
     // The hand of the usual bots

@@ -1,7 +1,8 @@
 // Usage: node test/battle-order.js MINUTES PROCESSES cells.json. Paper Army: who wins, by place in the order, between equally skilled
 // bots, in many processes at once. Not part of npm test.
 // cells.json: [{n, map, opt, eager: whether whoever goes first places to shoot, had: battles there are already}], and the emptiest one is
-// always next. Prints a line of JSON for each: sums that can be added to those of another run.
+// always next. Prints a line of JSON for each: sums that can be added to those of another run. again, moved: with {"together":"all"},
+// how many had to pick another spot, and how many armies were moved in the end.
 const { fork } = require('child_process'),
   fs = require('fs'),
   { order } = require('./battle-fair'),
@@ -31,9 +32,9 @@ if (process.send) {
       child.send(cell);
     };
     child.on('message', r => {
-      const s = (cell.sums = cell.sums || { ...Object.fromEntries(FIELDS.map(f => [f, Array(cell.n).fill(0)])), rounds: 0, secs: 0, ties: 0 }); // prettier-ignore
+      const s = (cell.sums = cell.sums || { ...Object.fromEntries(FIELDS.map(f => [f, Array(cell.n).fill(0)])), rounds: 0, secs: 0, ties: 0, again: 0, moved: 0 }); // prettier-ignore
       for (const f of FIELDS) r[f].forEach((x, k) => (s[f][k] += x * GAMES));
-      for (const f of ['rounds', 'secs', 'ties']) s[f] += r[f] * GAMES;
+      for (const f of ['rounds', 'secs', 'ties', 'again', 'moved']) s[f] += r[f] * GAMES;
       cell.games += GAMES;
       cell.out -= GAMES;
       next();

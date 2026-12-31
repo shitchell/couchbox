@@ -546,6 +546,10 @@ module.exports = {
   '3 shapes each': '每人 3 个图形',
   'One tap for a base': '点一下放整队',
   'Place each piece': '一个一个放',
+  Placing: '布阵方式',
+  'All at once': '同时进行',
+  'One after the other': '轮流进行',
+  'Ready or not, here they are!': '准备好了没？全员登场！',
   'Whole map on phones': '手机上显示全图',
   'Otherwise it’s only on the TV': '否则只在电视上',
   Ristretto: 'Ristretto',
@@ -557,6 +561,7 @@ module.exports = {
 
   // ---- the rules on the TV: games/splash.js
   'Draw the battlefield together. Lines are walls': '一起画战场，线条就是墙',
+  'Place your army in secret. Then, each turn: move, fire, or both': '偷偷摆好小兵。之后每回合：移动、开火，或者都来',
   'Place your army. Then, each turn: move, fire, or both': '摆好小兵。之后每回合：移动、开火，或者都来',
   'Hit a piece: poof! Only its edge: boxed in': '打中小兵：噗！只碰到边：被框住',
   'Coffee! It comes in from the edges and drains your pieces. Get out!':

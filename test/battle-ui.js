@@ -22,7 +22,14 @@ const ME = { name: 'Mom', color: '#e83e9c', icon: 'cat' },
     ['c', 0, 3, 620, 460],
   ],
   SHEET = { e: 0, k: 1, ink: INK, who: [ME, ZOE], do: 'turn', turn: 0, me: 0, left: 5, shot: false, coffee: null },
-  BOX = ['b', 0, 2];
+  BOX = ['b', 0, 2],
+  // What only we get about our army while everybody places at once
+  HIDE = { men: [], no: null, kept: 0, when: 1, on: true, todo: 3 },
+  MEN = [
+    [300, 300],
+    [400, 330],
+    [330, 430],
+  ];
 browserTest(
   async ({ server, browser }) => {
     const errors = [],
@@ -320,6 +327,8 @@ browserTest(
           let first = null;
           for (const [now, off] of [
             [{ do: 'place', turn: 1, near: 200 }, 'Move,Fire,Done'],
+            [{ do: 'place', turn: -1, near: 200, base: true, hide: HIDE }, 'Move,Fire,Done'],
+            [{ do: 'place', turn: -1, near: 200, base: true, hide: { ...HIDE, men: MEN, todo: 0 } }, 'Move,Fire'],
             [{}, ''],
             [{ shot: true }, 'Fire'],
             [{ do: 'look', turn: -1, said: 'Missed!' }, 'Move,Fire,Done'], // a shot flies, or the splash
@@ -390,6 +399,80 @@ browserTest(
     await shot(p, 'battle-base');
     await touch('touchEnd');
     assert((await acts()).at(-1).at);
+
+    // ---- everybody places at once
+    {
+      const hide = (more = {}, sheet = {}, lang = 'en') =>
+          p.evaluate(([v, lang]) => window.show(v, { lang }), [
+            {
+              me: ME, score: '5', paper: { ...PAPER, map: false, base: 3 },
+              sheet: { ...SHEET, k: 9, e: 'hide', do: 'place', turn: -1, near: 200, base: true, ink: [], moved: false, hide: { ...HIDE, ...more }, ...sheet },
+            },
+            lang,
+          ]), // prettier-ignore
+        done = () => p.locator('.pens button').nth(2),
+        // Is there anything of our color around that place?
+        there = ([x, y]) =>
+          p.evaluate(
+            ([x, y]) => {
+              const cv = document.querySelector('.paper'),
+                k = Math.min(cv.width / 1440, cv.height / 900),
+                d = cv.getContext('2d').getImageData((cv.width - 1440 * k) / 2 + x * k - 2, (y + 23) * k - 2, 4, 4).data; // prettier-ignore
+              return Math.abs(d[0] - 0xe8) + Math.abs(d[1] - 0x3e) + Math.abs(d[2] - 0x9c) < 90;
+            },
+            [x, y]
+          );
+      await hide();
+      assert.equal(await line(), 'Tap where your base goes');
+      assert(await done().isDisabled());
+      assert(!(await there(MEN[0])));
+      await hide({ men: MEN, todo: 0, when: 2 });
+      await sleep(100);
+      assert.equal(await line(), 'Tap Done, or somewhere else to change it');
+      for (const m of MEN) assert(await there(m), 'our own piece isn’t there');
+      assert.equal(await p.textContent('.pens .on'), 'Done');
+      await shot(p, 'battle-hide');
+      await sleep(400);
+      await done().tap();
+      assert.deepEqual((await acts()).at(-1), { done: 1, k: 9 });
+      // Too close: it says so, in red, and keeps saying it until there's another one
+      const buzzed = await p.evaluate(() => window.buzz.length);
+      await hide({ no: MEN, when: 2 });
+      await sleep(100);
+      assert.equal(await line(), 'Too close to somebody! Pick another spot');
+      assert(await p.evaluate(() => /warn/.test(document.querySelector('.paperline').className)));
+      assert(await done().isDisabled());
+      assert.equal(await p.evaluate(() => window.buzz.length), buzzed + 1);
+      assert(!(await there(MEN[0])));
+      await shot(p, 'battle-again');
+      await hide({ no: MEN, when: 2 });
+      assert.equal(await p.evaluate(() => window.buzz.length), buzzed + 1, 'said twice');
+      await hide({ no: MEN, men: MEN, todo: 0, when: 3 });
+      assert.equal(await line(), 'Tap Done, or somewhere else to change it');
+      // After Done a tap does nothing.
+      await hide({ men: MEN, todo: 0, when: 3, on: false });
+      assert.equal(await line(), 'Nice! Waiting for the others…');
+      const n = (await acts()).length;
+      await tap(now.x + 100, now.y + 90);
+      assert.equal((await acts()).length, n);
+      await hide({ men: undefined, on: undefined, todo: undefined }); // who has no army
+      assert.equal(await line(), 'Place your army in secret! Everybody at once');
+      await hide({}, { do: 'look', hide: undefined, moved: true, said: 'Ready or not, here they are!' });
+      assert.equal(await line(), 'Too close to somebody, so yours moved a bit');
+      // The words fit in one line in every language.
+      for (const lang of ['tl', 'zh', 'en'])
+        for (const [what, sheet] of [
+          [{ men: MEN, todo: 0 }],
+          [{ no: MEN }],
+          [{ men: undefined, on: undefined }],
+          [{}, { do: 'look', hide: undefined, moved: true }],
+        ]) {
+          await hide(what, sheet, lang);
+          const r = await p.$eval('.paperline', e => [e.scrollWidth - e.clientWidth, parseFloat(getComputedStyle(e).fontSize), e.textContent, e.className]); // prettier-ignore
+          assert(r[0] <= 0 && r[1] >= 14 && !/names/.test(r[3]), lang + ' ' + r);
+        }
+      await hide();
+    }
 
     // ---- a piece in coffee: its ring runs out by itself, and stands still while the game does
     const DOWN = 0.3 / 1000,
@@ -694,6 +777,38 @@ browserTest(
         await shot(tv, 'battle-place-' + lang);
         assert(r.top >= 0 && r.right < r.clock && r.high < 60, lang + JSON.stringify(r));
       }
+      // Everybody at once: all of them land in the same moment, after a drum, and none is drawn before
+      for (const lang of ['tl', 'zh', 'en']) {
+        await tv.evaluate(([v, lang]) => window.show(v, { lang }), [
+          {
+            kicker: 'Paper Army', arena: true, paper: PAPER, who: LONG, look: G.look, chips: [],
+            sheet: { e: 'drop', k: 1, who: LONG, me: -1, ...put, back: undefined, turn: -1, hide: {} },
+          },
+          lang,
+        ]); // prettier-ignore
+        const r = await tv.evaluate(() => [$('kicker').getBoundingClientRect().right, $('timer').getBoundingClientRect().left, $('kicker').getBoundingClientRect().height]); // prettier-ignore
+        assert(r[0] < r[1] && r[2] < 60, lang + r);
+        await shot(tv, 'battle-secret-tv-' + lang);
+      }
+      await onTv(tv, [], { ...put, back: undefined, e: 'drop', turn: -1, hide: {} });
+      const dropped = [...INK, ['c', 1, 4, 1100, 520], ['c', 1, 5, 1120, 300]];
+      await tv.evaluate(() => {
+        window.seen = [];
+        const old = paintMan;
+        paintMan = (x, S, m, o) => {
+          if (m.grown) window.seen.push([m.x, m.high || 0]);
+          return old(x, S, m, o);
+        };
+      });
+      await onTv(tv, dropped, { e: 'drop', do: 'look', turn: -1, said: 'Ready or not, here they are!' });
+      await sleep(500);
+      assert.equal(await tv.evaluate(() => window.seen.length), 0, 'they’re there before the drum is over');
+      await tv.waitForFunction(() => window.seen.some(s => s[1] > 0 && s[1] < 0.8), null, { timeout: 4000 });
+      await shot(tv, 'battle-drop');
+      await tv.waitForFunction(() => arena.battle.still, null, { timeout: 5000 });
+      const at = await tv.evaluate(() => window.seen.slice(0, 6).map(s => s[0]));
+      assert.equal(new Set(at).size, 6, 'not all of them in the first picture: ' + at);
+      assert.equal(await tv.evaluate(() => arena.battle.S.men.filter(m => m && m.grown === 1 && !m.high).length), 6);
       await show({ k: 910, e: 92, who: [ME, ZOE, TIM], ...put, turn: 1, next: 0 });
       assert.equal(await line(), 'Zoe sets up an army. You’re next!');
       await shot(p, 'battle-next');

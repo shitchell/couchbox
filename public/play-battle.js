@@ -11,7 +11,14 @@ function myTurn(v) {
 }
 // Is there something to do? For the bet sheet: see todoOf in play-bets.js.
 function sheetAsks(v) {
-  return !!v && (v.draws > 0 || myTurn(v));
+  return !!v && (v.draws > 0 || myTurn(v) || hiding(v));
+}
+// Everybody places their army at once and in secret. v.hide: what only we know about ours, see secret() in games/battle.js
+function hiding(v) {
+  return v.do === 'place' && !!v.hide && !!v.hide.on;
+}
+function placesNow(v) {
+  return v.do === 'place' && (myTurn(v) || hiding(v));
 }
 
 function paperForm(m, z, first) {
@@ -106,7 +113,7 @@ function paperForm(m, z, first) {
     row.style.marginTop = size - more + 'px';
   }
   function heard(what) {
-    if (what === 'poof' && navigator.vibrate) navigator.vibrate(60);
+    if ((what === 'poof' || what === 'land') && navigator.vibrate) navigator.vibrate(60);
   }
   // Has this happened to a piece ('x': gone, 'b': boxed in)? By the list, as drawing it takes a moment longer.
   function is(kind, i) {
@@ -186,6 +193,7 @@ function paperForm(m, z, first) {
   }
   function news(now) {
     var before = v && v.ink.length,
+      hid = v && v.hide,
       fresh = turn !== now.k; // a new turn
     v = now;
     if (v.ink.length > before && ghost && ghost.kind === 'dash') {
@@ -202,6 +210,8 @@ function paperForm(m, z, first) {
       store('flicked', '1');
     }
     if (v.ink.length !== before || (ghost && ghost.k !== v.k)) ghost = null;
+    if (hid && v.hide && (hid.when !== v.hide.when || hid.on !== v.hide.on || (v.hide.no && !hid.no))) ghost = null;
+    if (hid && v.hide && v.hide.no && !hid.no) warn(''); // its words stay until there's another one: see words()
     missed(fresh);
     if (myTurn(v) && v.do === 'turn') {
       if (fresh) {
@@ -219,7 +229,7 @@ function paperForm(m, z, first) {
       // One in the coffee comes first: it has seconds.
       if (fresh && soaking().length) pick(soaking()[0]);
     } else if (finger && (finger.kind === 'flick' || finger.kind === 'dash')) finger = null;
-    if (finger && finger.kind === 'place' && !(v.do === 'place' && myTurn(v))) finger = null;
+    if (finger && finger.kind === 'place' && !placesNow(v)) finger = null;
     if (finger && finger.kind === 'line' && !v.draws && !v.doodles) finger = null;
     if (mine().indexOf(chosen) < 0) pick(mine()[0]); // also when it isn't our turn, for without the map
     words();
@@ -292,6 +302,7 @@ function paperForm(m, z, first) {
   function words() {
     var mineNow = myTurn(v),
       flicking = mineNow && v.do === 'turn',
+      again = hiding(v) && !!v.hide.no && v.hide.todo > 0, // it was too close to somebody
       text;
     if (v.do === 'draw')
       text =
@@ -303,14 +314,17 @@ function paperForm(m, z, first) {
     else if (v.do === 'reveal') text = v.said || '';
     else if (v.me < 0) text = T('You’re watching this one');
     else if (v.waits) text = T('Your army comes with the next round');
-    else if (v.do === 'place')
-      text = mineNow
-        ? v.base
-          ? T('Tap where your base goes')
-          : v.todo > 1
-            ? T('Tap where a piece goes ({n} left)', { n: v.todo })
-            : T('Tap where your piece goes')
-        : placeTitle(v);
+    else if (again) text = T('Too close to somebody! Pick another spot');
+    else if (hiding(v) && !v.hide.todo) text = T('Tap Done, or somewhere else to change it');
+    else if (placesNow(v)) {
+      var todo = v.hide ? v.hide.todo : v.todo;
+      text = v.base
+        ? T('Tap where your base goes')
+        : todo > 1
+          ? T('Tap where a piece goes ({n} left)', { n: todo })
+          : T('Tap where your piece goes');
+    } else if (v.do === 'place') text = v.hide && v.hide.men ? T('Nice! Waiting for the others…') : placeTitle(v);
+    else if (v.moved && v.do === 'look') text = T('Too close to somebody, so yours moved a bit');
     else if (flicking && !said && offer()) text = T('Trying to go here?');
     else if (flicking && v.half && !said) text = noFire() || T('Very first turn: move or fire, not both');
     else if (flicking && !said && mode === 'dash' && !v.shot && soaking().length) text = T('Out of the coffee, quick!');
@@ -330,7 +344,8 @@ function paperForm(m, z, first) {
     else if (v.doodles) text = T('You’re out! Doodle something in pencil');
     else text = v.said || turnTitle(v) || T('Get ready');
     line.textContent = text;
-    line.className = 'paperline' + (said && warned ? (shaken ? ' warn shaken' : ' warn') : sheetAsks(v) ? ' on' : '');
+    line.className =
+      'paperline' + ((said && warned) || again ? (shaken ? ' warn shaken' : ' warn') : sheetAsks(v) ? ' on' : '');
     fitLine();
     // They're always there, grey when there's nothing to do with them: so nothing jumps, and there's never a gap.
     var buttons = v.do === 'draw' ? [rub] : offer() ? [no, yes] : [move, fire, done];
@@ -345,7 +360,8 @@ function paperForm(m, z, first) {
     fire.className = 'ghost' + (flicking && mode === 'fire' ? ' on' : '');
     move.disabled = !flicking || !mine().some(canMove);
     fire.disabled = !flicking || v.shot;
-    done.disabled = !flicking;
+    done.disabled = !flicking && !(hiding(v) && !v.hide.todo);
+    done.className = 'ghost' + (hiding(v) && !v.hide.todo ? ' on' : '');
   }
 
   // ---- where everything is
@@ -474,6 +490,11 @@ function paperForm(m, z, first) {
         paint();
         return;
       }
+      if (hiding(v)) {
+        finger = { kind: 'place', p: p, i: hiddenAt(p, best) };
+        paint();
+        return;
+      }
       if (!myTurn(v)) {
         if (!near) return false;
         finger = { kind: 'look', x: X, y: Y, far: 0 }; // at our other pieces, while somebody else has their turn
@@ -525,8 +546,8 @@ function paperForm(m, z, first) {
       finger = null;
       if (!f) return;
       if (f.kind === 'place') {
-        act({ at: f.p, k: v.k });
-        wait({ kind: 'place', p: f.p });
+        act(f.i == null ? { at: f.p, k: v.k } : { at: f.p, i: f.i, k: v.k });
+        wait({ kind: 'place', p: f.p, i: f.i });
       }
       if (f.kind === 'line') {
         finger = f;
@@ -547,6 +568,18 @@ function paperForm(m, z, first) {
       paint();
     },
   });
+  // Which of our pieces that nobody has seen yet is under this finger, to drag it. None with a base: that goes where they tap.
+  function hiddenAt(p, best) {
+    var found = null;
+    if (!v.base)
+      v.hide.men.forEach(function (m, i) {
+        var d = wayLong([m[0], m[1], p[0], p[1]]);
+        if (i < v.hide.kept || d >= Math.max(best, z.r)) return;
+        best = d;
+        found = i;
+      });
+    return found;
+  }
   function inside(b, X, Y) {
     return X >= b.x && X <= b.x + b.w && Y >= b.y && Y <= b.y + b.h;
   }
@@ -795,7 +828,8 @@ function paperForm(m, z, first) {
     else if (v.do === 'place')
       text = [
         v.back ? T('Whoever places first plays last.') : '',
-        myTurn(v) ? T('Red is too close to an enemy.') : '',
+        v.hide ? T('Only you see this until everybody is ready.') : '',
+        myTurn(v) || (hiding(v) && (v.hide.no || foes().length)) ? T('Red is too close to an enemy.') : '',
       ].filter(Boolean);
     else if (v.me >= 0 && mine().length)
       text = [T('Your pieces are the solid ones.'), v.coffee ? T('Stay away from the coffee!') : ''];
@@ -856,16 +890,36 @@ function paperForm(m, z, first) {
     if (ghost && ghost.kind === 'line') drawn(ghost.p);
     if (finger && finger.kind === 'place') spot(finger.p);
     if (ghost && ghost.kind === 'place') spot(ghost.p);
-    if (v.do === 'place' && myTurn(v)) paintNearEnemies();
+    if (v.do === 'place' && v.hide && v.hide.men) paintHidden();
+    if (placesNow(v)) paintNearEnemies();
     x.restore();
   }
+  function foes() {
+    return S.men.filter(function (q) {
+      return q && q.s < 2 && q.w !== v.me;
+    });
+  }
+  // And where ours was, when that was too close to somebody we can't see
   function paintNearEnemies() {
+    var no = ((v.hide && v.hide.no) || []).map(function (p) {
+      return { x: p[0], y: p[1], far: z.r * 1.8 };
+    });
     x.fillStyle = 'rgba(190,60,60,.1)';
-    S.men.forEach(function (q) {
-      if (!q || q.s === 2 || q.w === v.me) return;
-      x.beginPath();
-      x.arc(q.x, q.y, v.near, 0, 7);
-      x.fill();
+    foes()
+      .concat(no)
+      .forEach(function (q) {
+        if (q.far) x.fillStyle = 'rgba(190,60,60,.28)';
+        x.beginPath();
+        x.arc(q.x, q.y, q.far || v.near, 0, 7);
+        x.fill();
+      });
+  }
+  // Our own army before the others see it. What's under the finger, or on its way to the server, is drawn there instead.
+  function paintHidden() {
+    var now = finger && finger.kind === 'place' ? finger : ghost && ghost.kind === 'place' ? ghost : null;
+    if (now && v.base) return;
+    v.hide.men.forEach(function (m, i) {
+      if (!now || now.i !== i) paintMan(x, S, { w: v.me, x: m[0], y: m[1], s: 0, grown: 1 }, { mine: true });
     });
   }
   function drawn(p) {

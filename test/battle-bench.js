@@ -87,8 +87,8 @@ function wetPart(g) {
 }
 // A whole battle between bots of one skill. Returns who won, as a place in the order, and how it went.
 // Or between different ones: as(i, g) is {brain, skill} for the i-th player, lines what's drawn, placed(g) is called when all are
-// there, round(g) when a new round has begun.
-function battle(n, opt, skill = 0.6, { as = () => ({}), lines, placed, round } = {}) {
+// there, round(g) when a new round has begun. toPlace: only until then.
+function battle(n, opt, skill = 0.6, { as = () => ({}), lines, placed, round, toPlace } = {}) {
   const w = world(n, opt),
     { g, c } = w,
     b = {
@@ -116,15 +116,19 @@ function battle(n, opt, skill = 0.6, { as = () => ({}), lines, placed, round } =
       }
       if (g.coffee && g.coffee.times > parts.length) parts.push(wetPart(g));
     };
+  // Placing at once: who had to pick again, and whose army was moved in the end
+  const again = new Set();
+  let moved = [];
   let first = null,
     told = !placed,
     refused = 0,
     turns = 0,
     seq = 0,
     rounds = 0;
-  while (!w.over) {
+  while (!w.over && !(toPlace && g.phase === 'turn')) {
     w.wait(200);
     if (g.ink) count(false);
+    if (g.moved) moved = g.moved;
     if (w.over || !g.who) continue;
     if (g.phase === 'turn' && first === null) first = g.t.id;
     if (g.phase === 'turn' && !told) {
@@ -156,10 +160,11 @@ function battle(n, opt, skill = 0.6, { as = () => ({}), lines, placed, round } =
         if (lines.length && G.action(c, p, { line: lines.shift() })) refused++;
       } else if (G.action(c, p, mind.answer(b).a)) refused++;
       count(true);
+      if (g.spots && g.spots[p.id] && g.spots[p.id].no) again.add(p.id);
     }
   }
   const won = g.winners || [];
-  return { won, first: won.includes(first) ? 1 / won.length : 0, last: won.includes(g.order.at(-1)) ? 1 / won.length : 0, secs: w.secs(), rounds: g.round, tie: won.length !== 1, refused, turns, wet, soaked, places: won.map(id => g.order.indexOf(id)), gone: g.men.filter(m => m.s === 2).length, parts, g, ps: w.ps }; // prettier-ignore
+  return { won, first: won.includes(first) ? 1 / won.length : 0, last: won.includes(g.order.at(-1)) ? 1 / won.length : 0, secs: w.secs(), rounds: g.round, tie: won.length !== 1, refused, turns, wet, soaked, places: won.map(id => g.order.indexOf(id)), gone: g.men.filter(m => m.s === 2).length, parts, again: again.size, moved: moved.length, g, ps: w.ps }; // prettier-ignore
 }
 module.exports = { HANDS, thumb, world, aim, battle };
 

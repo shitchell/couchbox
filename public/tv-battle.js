@@ -22,6 +22,14 @@ function prepBattle(sizes, cv) {
       tone(220, 0.18, 0.1);
     }
     if (what === 'down') tone(520, 0.06);
+    if (what === 'drum') tone(90 + 70 * Y, 0.07); // higher and higher
+    if (what === 'land') {
+      tone(70, 0.3);
+      tone(140, 0.16);
+      X.forEach(function (m) {
+        fx.push({ x: m.x, y: m.y, gone: 0, dust: true });
+      });
+    }
     if (what === 'soak') {
       tone(240, 0.12);
       tone(170, 0.2, 0.12);
@@ -146,6 +154,7 @@ function paintBattle(A) {
     P.fx[k].gone += secs;
     if (P.fx[k].gone > 0.9) P.fx.splice(k, 1);
     else if (P.fx[k].wet) paintSplash(x, P.fx[k]);
+    else if (P.fx[k].dust) paintDust(x, P.fx[k], S.z.r);
     else paintPoof(x, P.fx[k]);
   }
   if (v.do === 'place' && v.turn >= 0 && !tip) paintNear(x, S, v);
@@ -219,6 +228,22 @@ function paintPoof(x, f) {
     r = 60 + 90 * Math.sqrt(d) * (0.6 + inkChance(i + f.x));
     x.beginPath();
     x.arc(Math.cos(a) * r, Math.sin(a) * r + 60 * d * d, 6 * (1 - d) + 1, 0, 7);
+    x.fill();
+  }
+  x.restore();
+}
+// A piece has dropped on the paper: a ring of dust around it
+function paintDust(x, f, R) {
+  var d = f.gone / 0.9,
+    i,
+    a,
+    r = R * (1 + 1.5 * Math.sqrt(d));
+  x.save();
+  x.fillStyle = 'rgba(120,96,60,' + (1 - d) * 0.4 + ')';
+  for (i = 0; i < 10; i++) {
+    a = i * 0.6283 + inkChance(f.x + i);
+    x.beginPath();
+    x.arc(f.x + r * Math.cos(a), f.y + r * Math.sin(a), R * 0.3 * (1 - d * 0.5), 0, 7);
     x.fill();
   }
   x.restore();

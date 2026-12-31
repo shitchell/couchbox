@@ -258,7 +258,7 @@ function stage(places, lines = []) {
   assert(!men(g, 'p1').length);
 }
 // Only the first player's first turn, and only while the host wants it so
-for (const opening of [undefined, 'half', 'full']) {
+for (const opening of ['half', 'full']) {
   const w = world(2, { opening }),
     { g } = w,
     seen = [];
@@ -1210,6 +1210,205 @@ function inCoffee(g, m) {
   const [x] = all(w);
   assert.deepEqual([x.id, x.back, x.end, x.next], ['p9', false, 0, undefined]);
 }
+// ---- everybody places at once, and nobody finds out where the others are before all of them are there
+{
+  const until = (w, phase) => { for (let i = 0; w.g.phase !== phase; i++, w.wait()) assert(i < 900, 'never ' + phase); }, // prettier-ignore
+    begun = (n, opt = {}) => {
+      const w = world(n, { placing: 'base', together: 'all', ...opt });
+      until(w, 'place');
+      return w;
+    },
+    send = (w, i, a) => { const no = G.action(w.c, w.ps[i], { k: w.g.n, ...a }); return no && english(no); }, // prettier-ignore
+    hide = (w, i) => G.phone(w.c, w.ps[i]).sheet.hide,
+    put = (w, i, ...spots) => {
+      spots.forEach(at => assert(!send(w, i, { at })));
+      assert(!send(w, i, { done: 1 }));
+    },
+    // Everything on the other screens
+    others = (w, i) => JSON.stringify([G.tv(w.c), ...w.ps.filter((p, k) => k !== i).map(p => G.phone(w.c, p))]),
+    army = (w, i) => men(w.g, w.ps[i].id).map(m => [m.x, m.y]),
+    far = w => {
+      const live = w.g.men.filter(m => m.s < 2);
+      for (const a of live) for (const b of live) assert(a.w === b.w || dist(a.x, a.y, b.x, b.y) >= w.g.near, 'too close: ' + JSON.stringify([a, b, w.g.near])); // prettier-ignore
+    };
+  {
+    const w = begun(3),
+      { g } = w,
+      { deadline } = g,
+      before = others(w, 0);
+    assert(!send(w, 0, { done: 1 }) && !g.spots.p0.done, 'done with nothing');
+    // It can be changed until they're done, and no other screen gets a hint of it. Those only hear that they're done.
+    assert(!send(w, 0, { at: [300, 300] }));
+    const { men: first } = hide(w, 0);
+    assert(first.length === 3 && first.every(p => dist(...p, 300, 300) < 260));
+    assert(!send(w, 0, { at: [300, 700] }));
+    assert.notDeepEqual(hide(w, 0).men, first);
+    assert.equal(others(w, 0), before);
+    assert.equal(g.ink.length, 0);
+    // The first to be done is where they wanted to be
+    put(w, 0);
+    const mine = hide(w, 0).men;
+    assert.equal(send(w, 0, { at: [1200, 200] }), undefined);
+    assert.deepEqual(hide(w, 0).men, mine, 'changed after they were done');
+    assert.deepEqual(G.tv(w.c).chips.map(x => x.done), [true, false, false]); // prettier-ignore
+    assert.equal(others(w, 0).replaceAll('"done":true', '"done":false'), before);
+    // The next one right there: nothing says so while they try, however often, only when they say they're done
+    for (const at of [[300, 690], [320, 700], [300, 700]]) assert.equal(send(w, 1, { at }), undefined); // prettier-ignore
+    const tried = hide(w, 1).men,
+      alone = begun(1).g;
+    assert.deepEqual(tried, mine, 'where it goes tells where somebody is');
+    assert(alone.turns.length === 1 && !alone.spots, 'nobody to hide it from');
+    const rest = others(w, 1);
+    assert.equal(send(w, 1, { done: 1 }), undefined);
+    assert.deepEqual([hide(w, 1).todo, hide(w, 1).no, hide(w, 1).on], [3, tried, true]);
+    assert.equal(others(w, 1), rest, 'others hear about it');
+    assert(g.deadline === deadline);
+    // Once. If they insist they're done like everybody else, and hear nothing more.
+    put(w, 1, [300, 700]);
+    assert.deepEqual([hide(w, 1).on, hide(w, 1).men], [false, tried]);
+    assert.equal(g.phase, 'place');
+    put(w, 2, [1200, 300]);
+    w.wait();
+    // Then all of it at once, the later one as near as there's room
+    assert.equal(g.phase, 'look');
+    assert(!g.spots && g.men.length === 9);
+    assert.deepEqual(army(w, 0), mine);
+    assert.notDeepEqual(army(w, 1), tried);
+    assert(
+      army(w, 1).every(p => dist(...p, 300, 700) < 260 + 2.5 * g.near),
+      JSON.stringify(army(w, 1))
+    );
+    far(w);
+    assert.deepEqual(w.ps.map(p => G.phone(w.c, p).sheet.moved), [false, true, false]); // prettier-ignore
+    until(w, 'turn');
+    assert(!G.phone(w.c, w.ps[1]).sheet.moved);
+  }
+  {
+    // Time runs out: who was done stays, who had only tapped moves away from them, and who did nothing is somewhere
+    const w = begun(4),
+      { g } = w;
+    assert(!send(w, 0, { at: [700, 450] }));
+    w.wait();
+    assert(!send(w, 1, { at: [700, 450] }));
+    w.wait();
+    put(w, 2, [720, 450]);
+    const [, , c] = [0, 1, 2].map(i => hide(w, i).men);
+    until(w, 'look');
+    assert.deepEqual(army(w, 2), c);
+    assert(w.ps.every((p, i) => army(w, i).length === 3));
+    assert.deepEqual([...g.moved].sort(), ['p0', 'p1']);
+    assert.deepEqual(g.idle, { p3: 1 });
+    far(w);
+  }
+  {
+    // Whoever has to pick again just before the end has time for that
+    const w = begun(2),
+      { g } = w;
+    put(w, 0, [700, 450]);
+    assert(!send(w, 1, { at: [700, 450] }));
+    while (g.deadline - w.now > 1000) w.wait();
+    send(w, 1, { done: 1 });
+    assert(g.deadline - w.now > 9000);
+  }
+  {
+    // Each piece: a tap for each, then a tap moves the nearest one, and one can be dragged
+    const w = begun(2, { placing: 'each' }),
+      { g } = w;
+    for (const at of [[300, 200], [300, 450], [300, 700]]) assert(!send(w, 0, { at })); // prettier-ignore
+    assert(!send(w, 0, { at: [400, 700] }));
+    assert(!send(w, 0, { at: [500, 200], i: 1 }));
+    assert.deepEqual(hide(w, 0).men, [[300, 200], [500, 200], [400, 700]]); // prettier-ignore
+    assert.equal(send(w, 0, { at: [500, 200], i: 0 }), 'Not enough room there');
+    assert(!send(w, 0, { at: [310, 200], i: 0 }), 'onto where it was itself');
+    put(w, 0);
+    // Only those that are too close are taken back, and the others can't be moved any more: or each round would tell about all of them
+    for (const at of [[1200, 200], [410, 700], [1200, 700]]) assert(!send(w, 1, { at })); // prettier-ignore
+    send(w, 1, { done: 1 });
+    assert.deepEqual(hide(w, 1).men, [[1200, 200], [1200, 700]]); // prettier-ignore
+    assert.deepEqual([hide(w, 1).no, hide(w, 1).todo, hide(w, 1).kept], [[[410, 700]], 1, 2]);
+    assert(!send(w, 1, { at: [1000, 450], i: 0 })); // a new one
+    assert(!send(w, 1, { at: [1100, 300] })); // and that one is moved, as it's the only one that can be
+    assert.deepEqual(hide(w, 1).men.slice(0, 2), [[1200, 200], [1200, 700]]); // prettier-ignore
+    assert(!send(w, 1, { at: [420, 690] }));
+    put(w, 1);
+    w.wait();
+    assert.deepEqual(army(w, 1).slice(0, 2), [[1200, 200], [1200, 700]]); // prettier-ignore
+    assert(g.moved.join() === 'p1' && dist(...army(w, 1)[2], 420, 690) < g.near + 40, 'the smallest shift');
+    far(w);
+  }
+  {
+    // People come and go. A phone that's off isn't waited for, but what it tapped counts.
+    const w = begun(4),
+      { g } = w,
+      cy = { id: 'p9', name: 'Cy', color: '#445566', icon: 'cat', score: 0 };
+    put(w, 0, [700, 450]);
+    assert(!send(w, 1, { at: [1200, 200] }));
+    const tapped = hide(w, 1).men;
+    w.ps[1].off = true;
+    while (g.deadline - w.now > 1000) w.wait();
+    w.ps.push(cy);
+    g.ids.push('p9');
+    G.join(w.c, cy);
+    assert(g.deadline - w.now > 9000 && g.order.at(-1) === 'p9');
+    const gone = w.ps[0];
+    G.leave(w.c, gone);
+    put(w, 2, [700, 450]); // free again
+    assert(!hide(w, 2).on);
+    G.leave(w.c, w.ps[3]);
+    gone.off = w.ps[3].off = true;
+    // Put to sleep and woken up
+    w.g = w.S.g = JSON.parse(JSON.stringify(g));
+    put(w, 4, [300, 200]);
+    w.wait();
+    assert.equal(w.g.phase, 'look');
+    assert.deepEqual(army(w, 1), tapped);
+    assert.deepEqual(
+      [0, 1, 2, 3, 4].map(i => army(w, i).length),
+      [0, 3, 3, 0, 3]
+    );
+    until(w, 'turn');
+  }
+  {
+    // Two who bring an army later: they see who's there, and can't go too close to them, but not each other
+    const w = begun(2),
+      { g } = w,
+      late = ['p8', 'p9'].map(id => ({ id, name: id, color: '#445566', icon: 'cat', score: 0 }));
+    put(w, 0, [300, 450]);
+    put(w, 1, [1200, 450]);
+    until(w, 'turn');
+    late.forEach(p => {
+      w.ps.push(p);
+      g.ids.push(p.id);
+      G.join(w.c, p);
+    });
+    until(w, 'place');
+    assert.deepEqual(Object.keys(g.spots), ['p8', 'p9']);
+    assert(!G.tv(w.c).chips.some(x => x.off));
+    assert(!send(w, 2, { at: [300, 450] }));
+    assert(hide(w, 2).men.every(p => army(w, 0).every(q => dist(...p, ...q) >= g.near)));
+    put(w, 2);
+    w.wait(30000);
+    assert.deepEqual(
+      [2, 3].map(i => army(w, i).length),
+      [g.size, g.size]
+    );
+    far(w);
+    until(w, 'turn');
+  }
+  {
+    // A battle that was put to sleep before there was this goes on one after the other
+    const w = world(3, { placing: 'base' });
+    until(w, 'place');
+    assert(w.g.turns.length === 3 && !w.g.spots && G.phone(w.c, w.ps[0]).sheet.hide === undefined);
+  }
+  // What a room has chosen stays; only the others get the new defaults
+  const { decide } = require('../games/options'),
+    { games } = require('../games'),
+    of = chosen => decide({ games, S: { chosen: { battle: chosen } }, settings: {}, players: [], g: {} }, 'battle').options; // prettier-ignore
+  assert.deepEqual([of({}).opening, of({}).together], ['full', 'all']);
+  assert.deepEqual([of({ opening: 'half' }).opening, of({ together: 'turns' }).together], ['half', 'turns']);
+  assert.equal(G.rules.filter(r => r.pic === 'army' && r.when(of({}))).length, 1);
+}
 // ---- paper sizes: the sheet is the same to the game, and what's on it is larger or smaller. A crowd finds a place on the smallest too.
 {
   const at = [[[300, 450]], [[1100, 450]]], // prettier-ignore
@@ -1244,13 +1443,16 @@ function inCoffee(g, m) {
     w.straight(0, FLICK[1]);
     assert.equal(+(w.g.men[1].s > 0), hit, size);
   }
-  for (const [size, n, placing] of [
-    ['small', 20, 'base'],
-    ['small', 9, 'each'],
-    ['large', 5, 'base'],
+  for (const [size, n, placing, together] of [
+    ['small', 20, 'base', 'turns'],
+    ['small', 20, 'base', 'all'],
+    ['small', 8, 'base', 'all'],
+    ['small', 9, 'each', 'turns'],
+    ['small', 9, 'each', 'all'],
+    ['large', 5, 'base', 'all'],
   ]) {
     // prettier-ignore
-    const { g } = battle(n, { size, placing, shapes: '2', pieces: '5' }),
+    const { g } = battle(n, { size, placing, together, shapes: '2', pieces: '5' }),
       placed = g.ink.filter(x => x[0] === 'c'),
       { R } = G._.dims(g);
     assert.equal(placed.length, n * g.size, 'not everybody has a place on ' + size);
@@ -1263,9 +1465,9 @@ function inCoffee(g, m) {
 for (const [n, opt] of [
   [2, {}],
   [3, { shapes: '2' }],
-  [4, { pieces: '5' }],
-  [8, {}],
-  [12, {}],
+  [4, { pieces: '5', together: 'all' }],
+  [8, { placing: 'base', together: 'all' }],
+  [12, { together: 'all' }],
 ]) {
   // prettier-ignore
   const { won, g, ps } = battle(n, opt),

@@ -1,4 +1,4 @@
-// Usage: node test/battle-fair.js [battles for each line, default 100] [what: maps,skill,order] [players, such as 2,4]
+// Usage: node test/battle-fair.js [battles for each line, default 100] [what: maps,skill,order,clash] [players, such as 2,4]
 //   [sheets: good,usual,bare] [bots: skilled, usual or both] [options as JSON]
 // Is Paper Army fair, among people who know what they're doing? Bots that use cover (test/battle-skilled.js) and the usual ones, on
 // sheets with good cover, as the usual bots draw them, and with hardly any. Not part of npm test, but battle-skill.js uses it.
@@ -48,7 +48,9 @@ function order(n, map, opt, brain, games) {
   const wins = Array(n).fill(0);
   let secs = 0,
     rounds = 0,
-    ties = 0;
+    ties = 0,
+    again = 0,
+    moved = 0;
   // By place in the order as well: bases that are safe in the first turn, how far the nearest enemy is then, and pieces lost by the
   // time everybody has had two turns
   const safe = Array(n).fill(0),
@@ -75,8 +77,16 @@ function order(n, map, opt, brain, games) {
     secs += r.secs / games;
     rounds += r.rounds / games;
     ties += r.tie / games;
+    again += r.again / games;
+    moved += r.moved / games;
   }
-  return { wins: wins.map(x => x / games), safe, near, lost, secs, rounds, ties, off: Math.sqrt((1 / n) * (1 - 1 / n) / games) }; // prettier-ignore
+  return { wins: wins.map(x => x / games), safe, near, lost, secs, rounds, ties, again, moved, off: Math.sqrt((1 / n) * (1 - 1 / n) / games) }; // prettier-ignore
+}
+// Everybody places at once: how many armies of a battle have to pick another spot, and how many are moved in the end
+function clash(n, map, opt, brain, games) {
+  const all = Array.from({ length: games }, () => battle(n, { shapes: '2', placing: 'base', together: 'all', ...opt }, 0.6, { as: () => ({ brain }), lines: MAPS[map](n), toPlace: true })), // prettier-ignore
+    mean = k => all.reduce((s, r) => s + r[k], 0) / games;
+  return { again: mean('again'), moved: mean('moved') };
 }
 // One of n plays differently than the rest: how often that one wins
 function skill(n, map, opt, one, rest, games) {
@@ -134,7 +144,7 @@ function maps(n, map, brain, games, opt) {
   }
   return { spots: spots.filter(Boolean).length / spots.length, hidden: share(m => m.hidden), far: share(m => m.seen > DASHES), ideal: share(m => m.hidden && m.pop <= 2 && m.back <= 2), pop: share(m => m.pop <= 2 && m.back <= 2) }; // prettier-ignore
 }
-module.exports = { MAPS, order, skill, maps, bases };
+module.exports = { MAPS, order, skill, clash, maps, bases };
 
 if (require.main === module) {
   const games = +process.argv[2] || 100,
@@ -158,6 +168,12 @@ if (require.main === module) {
           b = skill(n, map, more, { skill: 0.95 }, { skill: 0.35 }, games);
         console.log(`skill ${n} players, ${map.padEnd(5)} sheet, fair ${pct(1 / n)}: the one who uses cover wins ${pct(a)}, the one with the steady hand ${pct(b)}`); // prettier-ignore
       }
+    if (what.includes('clash'))
+      for (const map of sheets)
+        for (const [name, brain] of Object.entries(brains)) {
+          const r = clash(n, map, more, brain, games);
+          console.log(`clash ${n} players, ${map.padEnd(5)} sheet, ${name.padEnd(7)}: of ${n} armies ${r.again.toFixed(2)} pick again, ${r.moved.toFixed(2)} are moved`); // prettier-ignore
+        }
     if (what.includes('order'))
       for (const map of sheets)
         for (const [name, brain] of Object.entries(brains))

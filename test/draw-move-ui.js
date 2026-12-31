@@ -11,6 +11,7 @@ browserTest(
     await sleep(400);
     await choose(phone, 'Paper Army');
     await phone.tap('text=Place each piece');
+    await phone.tap('button:text-is("One after the other")'); // flick.js does it the usual way
     await phone.tap('text=1 shape each');
     await phone.tap('.switch:has-text("Coffee Royale")');
     await phone.tap('button:text-is("Draw")');
