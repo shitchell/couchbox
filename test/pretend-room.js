@@ -110,13 +110,17 @@ const AREA = {
 const WORDY = ' says something long enough to need two lines';
 function playAll(names, watch = () => {}) {
   process.env.GEO_DIR = process.env.GEO_DIR || MAP_DIR;
-  const maps = require('../geo'); // only now: it looks at GEO_DIR as it starts
+  const maps = require('../geo'), // only now: it looks at GEO_DIR as it starts
+    key = maps.latest(),
+    // The real map, for its real names. All these games take hours of pretend time, in which it mustn't get too old: Pin Drop would
+    // wait for a new one, and show nothing.
+    town = key ? { open: () => Object.assign(maps.open({ key }), { fresh: () => true }) } : TOWN;
   let n = 0;
   for (const [i, game] of Object.keys(parts.games).entries()) {
     const last = 'FGHJKLMNPQRSTVWXYZABCDE'; // two of them, so there are plenty: rooms with the same code would be one room
     assert(i < last.length ** 2, 'no code left for ' + game);
     const r = open('BC' + last[Math.floor(i / last.length)] + last[i % last.length], {
-      geo: { open: () => maps.open({ key: maps.latest() }) },
+      geo: town,
       speed: 1,
     });
     r.tv();
