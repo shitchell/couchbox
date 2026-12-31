@@ -5,6 +5,9 @@ const HEAD = {
 };
 // Something the person choosing a location should read. Any other error is only for the log.
 const problem = text => Object.assign(Error(text.$say), { text });
+// Node gives each of a server's addresses 250 ms to connect, then calls the whole request failed. From a slow line, or the other side
+// of the world, that's too little. Not much more than this: fetch gives up after 10 s, and up to three addresses may be dead (IPv6).
+require('net').setDefaultAutoSelectFamilyAttemptTimeout(2500);
 const nap = ms => new Promise(r => setTimeout(r, ms));
 const get = async (url, opt = {}, secs = 60) => {
   const r = await fetch(url, { headers: HEAD, signal: AbortSignal.timeout(secs * 1000), ...opt });

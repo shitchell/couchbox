@@ -26,6 +26,11 @@ const DAY = 864e5,
 for (let i = 0; i < BIG; i++) fs.writeFileSync(path.join(dir, 'area-big' + i + '.json'), JSON.stringify(area(i)));
 fs.writeFileSync(path.join(dir, 'area-bad.json'), '{"version":4,');
 
+// A connection to the other side of the world, or from a slow line, takes longer than the 250 ms Node gives each address.
+require('../geo/web');
+const patience = require('net').getDefaultAutoSelectFamilyAttemptTimeout();
+assert(patience >= 2000 && patience <= 3000, 'each address gets ' + patience + ' ms to connect'); // see geo/web.js
+
 const asked = [];
 let answer = () => ({});
 global.fetch = async (url, { headers, body }) => {
