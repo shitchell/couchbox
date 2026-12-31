@@ -193,7 +193,7 @@ const { POOLS } = require('../games/pools'),
   { pick, topics } = parts.items;
 {
   const x = party(),
-    names = ['philippines', 'usa', 'christmas'];
+    names = ['philippines', 'usa', 'christmas', 'people'];
   assert.match(english(x.form('usa').sub), /^If you grew up there · \d+ questions$/);
   assert.deepEqual(x.form('usa').options.map(o => english(o.label)), ['Off', 'On', 'Lots', 'Only']); // prettier-ignore
   x.set('packs.usa', 'off');
@@ -312,7 +312,7 @@ run(async cleanup => {
   );
   write(
     'office/questions/mindreader.txt',
-    'At Work|{P} at nine|Awake|Asleep|On the bus|In a meeting\nAt Work|{P} at ten|Awake\nAt Work|{P} at noon|Eating|Asleep|Asleep.|Out\nAt Work|{P} at two|A|B|C|An answer that is far too long for a button on a phone\nAt Work|{P} and the office plant|Waters it|Talks to it\n  tl: Si {P} at ang halaman|Dinidiligan|Kinakausap\n  zh: {P}和绿植|浇水|聊天|无视\n'
+    'At Work|{P} at nine|Awake|Asleep|On the bus|In a meeting\nAt Work|{P} at ten|Awake\nAt Work|{P} at noon|Eating|Asleep|Asleep.|Out\nAt Work|{P} at two|A|B|C|An answer that is far too long for a button on a phone\nAt Work|{P} and the office plant|Waters it|Talks to it\n  tl: Si {P} at ang halaman|Dinidiligan|Kinakausap\n  zh: {P}和绿植|浇水|聊天|无视\n# At Work|{P} and the desk|Tidy|A mess\n  tl: Si {P} at ang mesa|Malinis|Makalat\n'
   );
   write('office/questions/nope.txt', 'x');
   write('office/questions/snake.txt', 'x');
@@ -336,6 +336,7 @@ run(async cleanup => {
     /snake.txt has no effect: Snake Pit takes no questions/,
     /line 3 is left out: it has the same answer twice/,
     /line 7 is left out: it has 4 parts, and should have 3/, // a translation has as many as the English
+    /line 9 is left out: the question above it has a “tl” already/, // of one that was taken out
     /line 4 is left out: an answer is empty or longer than 44 letters: An answer that/,
     /as we have it: A terrible slogan/,
   ])

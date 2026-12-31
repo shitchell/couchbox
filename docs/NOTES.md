@@ -542,6 +542,7 @@ A pack is a folder in `packs/` with a `pack.json`. **How to make one is in [PACK
   All of them are in the pools with ours (`filled`), so bots, translations and tests know them; `items.js` leaves out those of a pack that's off in this room. What somebody has seen stays seen when a question moves, as its id is made from its text.
 - **How often:** a pack with questions can be off, on, lots or only. In conditions, `options.json` and `c.packs` that's `false`, `true`, `"lots"` and `"only"`.
   - *On:* `share` in `pack.json` is how much of what's asked comes from it at least (0.2 without it), as long as there's one that nobody here has seen, or nobody would notice a pack with ten questions. The Philippines, USA and Christmas have 0: they're as frequent as before they were packs.
+    All About Us (`packs/people`: Mind Reader with the people here as the answers) keeps the 0.2, as nobody would notice 22 among 550.
   - *Lots:* about half. All packs together leave room for our own: `shared()` in `items.js`.
   - *Only:* nothing else, as long as it has one that suits everybody here and is new to at least half of them. After that the usual ones come too, for that kind of question, so no game stops and nobody hears the same ten all evening (`only()` in `items.js`). Several on *Only* share, and packs that are merely on wait. Settings say how many are left for each game.
 - **More packs from elsewhere:** `PACKS=/some/folder:/another`, folders with packs in them. Their games are programs, so only from people you'd give the server to.

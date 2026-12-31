@@ -7,7 +7,8 @@
 const say = require('./say'),
   options = require('./options'),
   labels = require('./labels'),
-  pools = require('./pools');
+  pools = require('./pools'),
+  cast = require('./cast');
 const HOW = { off: say('Off'), on: say('On'), lots: say('Lots'), only: say('Only') },
   BARE = { off: false, on: true };
 // What the host reads about a pack without what it needs: unmet() in needs.js, next to server.js
@@ -80,11 +81,24 @@ function now(c, id, how, games) {
     // Between games it's about everybody who'd play the next one
     who = S.screen === 'game' ? c : Object.create(c, { here: { value: near.filter(p => !p.sit) } }),
     left = Object.entries(texts)
-      .map(([pool, its]) => [games[pool].name, require('./items').left(who, its)])
+      .map(([pool, its]) => [
+        games[pool].name,
+        require('./items').left(
+          who,
+          its.filter(t => peopled(who, pool, t))
+        ),
+      ])
       .filter(([, n]) => n);
   return left.length
     ? say('Still new here: {list}. After that the usual ones', { list: left.map(x => x.join(' ')).join(', ') })
     : say('Nothing new here for you, so the usual ones come');
+}
+// Are there enough people here for those that a question draws (cast.js)? A host who's still alone needn't hear that there aren't.
+function peopled(c, pool, text) {
+  const { near = [] } = c;
+  if (near.length < 2 || !pools.POOLS[pool].people) return true;
+  const item = pools.POOLS[pool].items.get(text);
+  return cast.works(c, text, pools.choices(pool, item), near.find(p => !p.sit) || near[0]);
 }
 const gamesOf = id => Object.keys(owner).filter(g => owner[g] === id);
 // Is this game on the menu? c.packs: {pack: on}, from options.js
