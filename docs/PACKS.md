@@ -44,7 +44,7 @@ One person picks what's true for them, and the others guess. The best moment is 
 - **Two or three answers are fine** when there are no more sensible ones. Or add a ridiculous one, for those who like to be silly: the toilet paper is *on the floor*. With fewer answers a right guess gives fewer points.
 - **One or two bright words** paint a picture: *the last, slightly burnt cookie*. Not in every question, or it becomes a habit.
 - **Don't claim more than a pick from four can carry.** Somebody's real favorite may not be on the list, so *{P} would rather spend a sunny day...* and not *{P}'s favorite way to spend a sunny day*. The same with *always*. The test: would they have to explain, "well, it's not really my favorite, just the closest one here"?
-- **People as answers** get a laugh every time: *Stuck in a tiny elevator, {P} would like to be with* `|{O}|{O}|{O}|{O}`. Let it flatter whoever comes up, or tease them about something they laugh at themselves. Nothing about looks, money, love, or who is liked less. See [People in a question](#people-in-a-question).
+- **People as answers** get a laugh every time: *Stuck in a tiny elevator, {P} would like to be with* `|{O}|{O}|{O}|{O}`. Let it flatter whoever comes up, or tease them about something they laugh at themselves. Nothing about looks, money, love, or who is liked less. `packs/people` is a pack of only these. See [People in a question](#people-in-a-question).
 - About a person and not a thing, with a story behind each answer. All believable, and none that hurts.
 
 ### People in a question

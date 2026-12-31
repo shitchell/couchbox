@@ -126,6 +126,8 @@ function add(pack, name, file) {
           same = last && (least < parts ? texts(last.item).length : parts - !!cats); // as many as what it translates
         if (bad) return;
         if (!last) wrong('it translates nothing');
+        // As when somebody takes out a question and forgets what's below it
+        else if (last.in[lang]) wrong('the question above it has a “' + lang + '” already');
         else if (its.length !== same) wrong('it has ' + its.length + ' parts, and should have ' + same);
         else {
           const theirs = translated(its),

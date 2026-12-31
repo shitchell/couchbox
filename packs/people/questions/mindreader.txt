@@ -1,0 +1,93 @@
+# The people in the room are the answers: {O} is somebody else, {A} is anybody. How that works, and what makes a good one: docs/PACKS.md
+# Be kind: whoever comes up should grin. Nothing about looks, money, love, or who is liked less. It should also work for people who met tonight.
+# NOT REVIEWED YET: all of these still wait for the owner's yes. The number above each is what his notes call it.
+# To take one out, take out its number, its line and the two translations below it.
+
+# P001
+Habits & Quirks|If {P} has to use the bathroom/CR, they do NOT want to get stuck after|{O}|{O}|{O}|{O} [PG]
+  tl: Magsi-CR si {P}. Sino ang AYAW niyang mauna sa kanya?|{O}|{O}|{O}|{O}
+  zh: {P}要上厕所，最不想排在谁后面|{O}|{O}|{O}|{O}
+# P002
+What If?|A zombie night. {P} is hiding in the mall, and is glad to have along|{O}|{O}|{O}|{O} [PG]
+  tl: May mga zombie, at nagtatago si {P} sa mall. Sino ang buti na lang at kasama niya?|{O}|{O}|{O}|{O}
+  zh: 僵尸来袭的夜晚，{P}躲在商场里，最庆幸身边的人是谁|{O}|{O}|{O}|{O}
+# P003
+What If?|{P} gets one phone call from jail at 3 a.m. They call|{O}|{O}|{O}|{O} [PG]
+  tl: Alas-tres ng umaga, nasa kulungan si {P}. Isang tawag lang. Sino'ng tatawagan niya?|{O}|{O}|{O}|{O}
+  zh: 凌晨三点，{P}被关进了警察局，只能打一个电话，会打给谁|{O}|{O}|{O}|{O}
+# P004
+What If?|Somebody in this room is secretly a spy. {P} suspects|{O}|{O}|{O}|{O}
+  tl: May isang lihim na spy sa kuwartong 'to. Sino ang pinaghihinalaan ni {P}?|{O}|{O}|{O}|{O}
+  zh: 这屋里有个人其实是间谍，{P}怀疑是谁|{O}|{O}|{O}|{O}
+# P005
+Fun & Free Time|Hide and seek. Who would {P} still be looking for at midnight?|{O}|{O}|{O}|{O}
+  tl: Taguan. Hatinggabi na, sino pa rin ang hinahanap ni {P}?|{O}|{O}|{O}|{O}
+  zh: 玩捉迷藏，到了半夜{P}还没找到的会是谁|{O}|{O}|{O}|{O}
+# P006
+Food|Slightly burnt, very salty, made with love. Whose cooking would {P} finish anyway?|{O}|{O}|{O}|{O}
+  tl: Medyo sunog, maalat, pero may pagmamahal. Kaninong luto ang uubusin pa rin ni {P}?|{O}|{O}|{O}|{O}
+  zh: 有点糊，特别咸，但满满都是爱。谁做的菜{P}还是会吃光|{O}|{O}|{O}|{O}
+# P007
+Travel|A strange city, a dead phone, no map. {P} follows|{O}|{O}|{O}|{O}
+  tl: Nasa ibang city, lowbat, walang mapa. Sino'ng susundan ni {P}?|{O}|{O}|{O}|{O}
+  zh: 陌生的城市，手机没电，也没地图，{P}会跟着谁走|{O}|{O}|{O}|{O}
+# P008
+Habits & Quirks|{P} has huge, secret good news. The first to hear it|{O}|{O}|{O}|{O}
+  tl: May malaking good news si {P}, at sikreto pa. Sino'ng unang makakaalam?|{O}|{O}|{O}|{O}
+  zh: {P}有个天大的好消息，还没告诉任何人。第一个知道的会是谁|{O}|{O}|{O}|{O}
+# P009
+Fun & Free Time|The videoke starts a duet, and {P} pulls up|{O}|{O}|{O}|{O}
+  tl: Duet ang sunod na kanta sa videoke. Sino'ng hihilahin ni {P}?|{O}|{O}|{O}|{O}
+  zh: K歌时下一首是对唱，{P}会拉谁一起唱|{O}|{O}|{O}|{O}
+# P010
+Brave or Chicken?|The haunted house door creaks open. {P} gently pushes in first|{O}|{O}|{O}|{O}
+  tl: Bumukas ang pinto ng haunted house. Sino'ng unang itutulak ni {P}, dahan-dahan lang?|{O}|{O}|{O}|{O}
+  zh: 鬼屋的门吱呀一声开了，{P}会把谁先轻轻推进去|{O}|{O}|{O}|{O}
+# P011
+Brave or Chicken?|{P} would get on the scariest roller coaster, but only next to|{O}|{O}|{O}|{O}
+  tl: Nakakatakot na roller coaster! Sino'ng dapat katabi ni {P} para sumakay siya?|{O}|{O}|{O}|{O}
+  zh: 最吓人的过山车，旁边坐着谁{P}才敢上|{O}|{O}|{O}|{O}
+# P012
+What If?|One question away from a million, {P} phones|{O}|{O}|{O}|{O}
+  tl: Isang tanong na lang, isang milyon na! Sino'ng tatawagan ni {P}?|{O}|{O}|{O}|{O}
+  zh: 再答对一题就赢一百万，{P}会打电话向谁求助|{O}|{O}|{O}|{O}
+# P013
+What If?|{P} is elected president, and the first one hired is|{O}|{O}|{O}|{O}
+  tl: Nanalong presidente si {P}. Sino'ng una niyang kukunin sa team?|{O}|{O}|{O}|{O}
+  zh: {P}当选总统，第一个请来帮忙的是谁|{O}|{O}|{O}|{O}
+# P014
+What If?|The cookie factory was robbed. {P} knows who planned it|{O}|{O}|{O}|{O}
+  tl: Ninakawan ang pabrika ng cookies. Sino'ng mastermind, ayon kay {P}?|{O}|{O}|{O}|{O}
+  zh: 饼干厂被偷了，{P}说主谋是谁|{O}|{O}|{O}|{O}
+# P015
+Holidays|3 a.m. on New Year's, and someone's still dancing. {P} bets it's|{O}|{O}|{O}|{O}
+  tl: Bagong Taon, alas-tres ng umaga, may sumasayaw pa rin. Sino 'yon, hula ni {P}?|{O}|{O}|{O}|{O}
+  zh: 新年凌晨三点，还有人在跳舞，{P}猜是谁|{O}|{O}|{O}|{O}
+# P016
+Habits & Quirks|A gentle earthquake at night. Who sleeps right through it, says {P}?|{O}|{O}|{O}|{O}
+  tl: Lumindol nang mahina sa gabi. Sino'ng tulog na tulog pa rin, ayon kay {P}?|{O}|{O}|{O}|{O}
+  zh: 半夜轻轻地震了一下，{P}觉得谁会照睡不误|{O}|{O}|{O}|{O}
+# P017
+Family & Friends|{P}'s very spoiled dog needs a home for a week. It goes to|{O}|{O}|{O}|{O}
+  tl: Isang linggong kailangan ng bantay ang spoiled na aso ni {P}. Kanino niya iiwan?|{O}|{O}|{O}|{O}
+  zh: {P}家那只被宠坏的狗要寄养一星期，会送到谁家|{O}|{O}|{O}|{O}
+# P018
+What If?|{P} gets a new boss for one day. {P} hopes it's|{O}|{O}|{O}|{O}
+  tl: May bagong boss si {P}, isang araw lang. Sino sana?|{O}|{O}|{O}|{O}
+  zh: 只有一天，{P}要换个新老板，最希望是谁|{O}|{O}|{O}|{O}
+# P019
+Travel|A ten-hour bus ride. Who does {P} want in the next seat?|{O}|{O}|{O}|{O}
+  tl: Sampung oras sa bus. Sino'ng gusto ni {P} na katabi?|{O}|{O}|{O}|{O}
+  zh: 坐十个小时的大巴，{P}想让谁坐旁边|{O}|{O}|{O}|{O}
+# P020
+Food|One last slice of cake. {P} would share it with|{O}|{O}|{O}|Nobody. It's cake
+  tl: Isang hiwa na lang ng cake. Sino'ng hahatian ni {P}?|{O}|{O}|{O}|Wala. Cake 'yan, e
+  zh: 最后一块蛋糕，{P}愿意分给谁|{O}|{O}|{O}|谁也不给，这可是蛋糕
+# P021
+Holidays|One box of pasalubong left. {P} gives it to|{O}|{O}|{O}|Nobody. It was eaten on the plane [PH]
+  tl: Isang box na lang ng pasalubong. Kanino ito ibibigay ni {P}?|{O}|{O}|{O}|Wala. Naubos na sa eroplano
+  zh: 旅行带回来的特产只剩一盒，{P}会给谁|{O}|{O}|{O}|谁也不给，在飞机上就吃光了
+# P022
+What If?|Who here was surely a pirate in another life?|{A}|{A}|{A}|{A}
+  tl: Sino rito ang siguradong pirata noong past life niya?|{A}|{A}|{A}|{A}
+  zh: 在座的谁上辈子肯定是海盗|{A}|{A}|{A}|{A}
