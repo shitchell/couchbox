@@ -171,7 +171,7 @@ exports.MINE = [
 ];
 // These are off while small children are playing (G). At PG, which is where a room starts, only questions and words are milder. The host's own choices stay saved below that, and are back afterwards. It's
 // a rule like the ones in options.json, but it comes after those, so that none of them can switch betting on again by accident.
-const NOT_FOR_KIDS = ['sabotage', 'bets', 'roundBets', 'shake'];
+const NOT_FOR_KIDS = ['sabotage', 'bets', 'roundBets']; // the shaking stays: children love it
 exports.RULES = [
   {
     when: 'room.level == "G"',

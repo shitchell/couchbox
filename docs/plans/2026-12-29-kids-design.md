@@ -9,7 +9,7 @@ and notes on sharing phones and shorter games.
 ## "Kids are playing": a switch for the host
 
 - **It overrides other settings and doesn't change them.** `now()` in `games/settings.js` puts "off" over side bets, round bets, sabotage and
-  screen shake for as long as it's on, and `c.settings` is that. The saved settings stay what they were, so there's nothing to put back
+  screen shake for as long as it's on, and `c.settings` is that. (Since 2026-12-31 the shake stays on.) The saved settings stay what they were, so there's nothing to put back
   and nothing to forget. In the list those four are off, can't be tapped, and say why.
 - **Questions with `[not kids]` don't come up.** (Since 2026-12-30 that label is `[PG-13]`: [the design](2026-12-30-maturity-design.md).) This never gives way, unlike places and languages: an old question again is better than the wrong
   one. `test/content.js` makes sure every category keeps plenty, so it doesn't have to.

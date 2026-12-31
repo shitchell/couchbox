@@ -41,7 +41,7 @@ A `choice` among the room's settings, `level`, at the top:
 | R | Grown-ups only | only listed if a pack that's switched on has something for it |
 | NC-17 | Grown-ups, no limits | the same |
 
-- **It replaces the switch.** A saved `kids: true` becomes `PG`. What the switch turned off (sabotage, bets, round bets, screen shake) becomes a rule: `{ "when": "room.level == 'G' || room.level == 'PG'", "set": { "room.bets": false, ... }, "why": "Children are playing" }`. Whoever runs the server can change that in `options.json`, for a children's party with bets, or an office party without sabotage.
+- **It replaces the switch.** A saved `kids: true` becomes `PG`. What the switch turned off (sabotage, bets, round bets, screen shake; the shake stays on since 2026-12-31) becomes a rule: `{ "when": "room.level == 'G' || room.level == 'PG'", "set": { "room.bets": false, ... }, "why": "Children are playing" }`. Whoever runs the server can change that in `options.json`, for a children's party with bets, or an office party without sabotage.
 - **Going up to R asks once more** on the host's phone: "Only grown-ups here?" The TV shows nothing about it.
 - **R and up end by themselves** once the room has been empty for 6 hours. Tomorrow it may be children who turn the TV on. PG-13 and below stay.
 - **Going down works at once.** If the question on screen is above the new level, the round is skipped, as with *Skip ahead*.

@@ -16,8 +16,9 @@ const parts = require('../games'),
 const saved = { level: 'G', roundBets: false },
   before = JSON.stringify(saved),
   now = decide({ S: { settings: saved } }).room;
-for (const id of ['bets', 'roundBets', 'sabotage', 'shake']) assert.equal(now[id], false, id + ' is still on');
-for (const id of ['horns', 'powerups', 'wagers', 'secretBets']) assert.equal(now[id], true, id + ' went off too');
+for (const id of ['bets', 'roundBets', 'sabotage']) assert.equal(now[id], false, id + ' is still on');
+for (const id of ['horns', 'shake', 'powerups', 'wagers', 'secretBets'])
+  assert.equal(now[id], true, id + ' went off too');
 assert.equal(JSON.stringify(saved), before, 'the host’s own choices were changed');
 // Only for small children: PG is what every room starts at, and that has everything.
 const fresh = decide({ S: {} }).room;
@@ -139,7 +140,7 @@ const honks = () => {
   }
   return Math.max(...tv.got.filter(m => m.t === 'horn').map(m => m.n));
 };
-assert.equal(honks(), 4, 'the TV shakes');
+assert.equal(honks(), 8, 'eight horns in a row don’t shake the TV: children love that');
 set('level', 'PG');
 assert.deepEqual(
   [shown('bets').on, shown('sabotage').on, shown('shake').on, shown('roundBets').on],
