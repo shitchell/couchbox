@@ -226,6 +226,8 @@ module.exports = {
   'Just practice: bots played, so points weren’t kept': '只是练习：有机器人参加，所以不计积分',
   'A brand-new game, just for fun: nobody’s points changed': '刚做出来的新游戏，玩玩而已：大家的积分都没变',
   'New!': '新！',
+  'New games': '新游戏',
+  '{n} more: {packs}. {name}, tap “More games”': '还有 {n} 个：{packs}。{name}，点“更多游戏”',
   'How to play': '玩法',
   // ---- arena.js: the words on the joystick
   'Slide left and right': '左右滑动',

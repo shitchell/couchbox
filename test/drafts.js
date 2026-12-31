@@ -36,10 +36,17 @@ run(async cleanup => {
     names = () => ann.v.cards.map(x => x.name),
     logged = re => until(() => re.test(server.log()), re);
 
-  // ---- there from the start: first, marked, and no real game is touched
-  assert.deepEqual(cards().slice(0, 2).sort(), ['draft-ducks', 'draft-trivia']);
+  // ---- there from the start: marked, and no real game is touched. On phones they have their own part, after the others; the TV starts with them
+  assert.deepEqual(cards().slice(-3).sort(), ['draft-ducks', 'draft-trivia', 'random']);
+  assert.deepEqual(
+    ann.v.cards.filter(x => x.section).map(x => x.id),
+    [cards().at(-3)],
+    'one heading, where they begin'
+  );
+  const onTv = tv.v.menu.map(x => x.id);
+  assert.deepEqual(onTv.slice(0, 2).sort(), ['draft-ducks', 'draft-trivia']);
   assert(
-    ann.v.cards.every(x => !!x.fresh === x.id.startsWith('draft-')) && ann.v.cards[0].icon,
+    ann.v.cards.every(x => !!x.fresh === x.id.startsWith('draft-')) && ann.v.cards.at(-2).icon,
     'marked, with an icon'
   );
   assert(names().includes('Brain Freeze') && cards().includes('trivia'), 'the real one is still there');

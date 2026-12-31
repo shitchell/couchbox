@@ -5,7 +5,7 @@ For turning an idea ("ducks steal your sandwich") into a game that people can pl
 1. Copy the example that's closest from below to `games/drafts/NAME.js`, and change it.
 2. `node test/run.js draft NAME` (10 to 40 seconds). It says everything that's wrong at once. Fix all of it, and run it again until it says READY.
 3. Look at it: `node test/crowd.js NAME 12` saves pictures of the TV and a phone in every phase, with 12 made-up players (it says where: each `...-tv.png` has a `...-phone.png` beside it). No bots needed. To feel how it plays, start a server of your own and add 1 or 2 bots under Settings.
-4. Put the file in the `games/drafts/` of the running server, or in the folder that its `DRAFTS` names. About two seconds later it's first on the menu, marked New.
+4. Put the file in the `games/drafts/` of the running server, or in the folder that its `DRAFTS` names. About two seconds later it's first on the TV's menu, marked New, and on phones that have the menu open. Later it's under *New games* there, after the others.
 
 **Write it to another name first and rename it** (`cp x.js .x.tmp && mv .x.tmp NAME.js`), so that it's there whole. **To undo it,** take the file away: a room that's in it goes back to the menu. A new version that doesn't load leaves the old one in place, with `!!` in the log.
 

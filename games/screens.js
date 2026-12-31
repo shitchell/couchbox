@@ -96,6 +96,7 @@ const board = c => {
           : []),
         ...(Array.isArray(c.S.results) ? c.S.results : []),
       ],
+      qr: c.qr,
       foot: bar(c),
     };
   }
@@ -107,6 +108,7 @@ const board = c => {
   const v = g.tv(c);
   return {
     ...v,
+    ...(c.g.phase === 'setup' ? { qr: c.qr } : {}), // the game hasn't begun, so whoever comes now is in time
     ...held(c),
     look: look.clean(c.S.gameId, v.look ? { ...g.look, ...v.look } : g.look), // its own, and what's different right now
     tame: TAME[c.settings.level],

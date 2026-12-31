@@ -59,8 +59,13 @@ browserTest(async ({ state, tv, phone, bot }) => {
   other.say({ t: 'fav', game: 'poker', on: true });
   await until(() => state().players[1].favs.length === 2, 'the second heart');
   await sleep(300);
-  assert.deepEqual((await tv.locator('.card .name').allTextContents()).slice(0, 2), ['Points Poker', 'Lights Out']);
-  const first = tv.locator('.card').first();
+  // There are more games than fit on the TV. From its next page on it's there, and stays.
+  for (let i = 0; i < 3; i++) {
+    await tv.evaluate(() => turnPage());
+    const there = await tv.locator('.card .name').allTextContents();
+    assert(there.includes('Points Poker') && there.includes('Lights Out'), 'hearted games left the TV: ' + there);
+  }
+  const first = tv.locator('.card:has-text("Points Poker")');
   assert.equal(await first.locator('.fans b').count(), 0, 'numbers are off in config.json');
   assert.equal(await first.locator('.fans .face').count(), 2);
   const [a, b] = await first.locator('.fans .face').evaluateAll(l => l.map(e => e.getBoundingClientRect().toJSON()));

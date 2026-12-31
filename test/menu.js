@@ -81,6 +81,30 @@ assert.deepEqual(menu.phone(w.c, w.all[0]).favs, ['poker']);
 menu.open(w.c);
 assert.equal(first(onPhone())[0], 'poker');
 assert.equal(onTv().at(-1).id, 'random');
+// One row of drafts is first on the TV, those that nobody has played here before the others; the rest is after the finished games.
+{
+  const m = world(3),
+    ids = ['a', 'b', 'c', 'd', 'e', 'f'].map(x => 'draft-' + x);
+  m.c.games = { ...m.c.games };
+  for (const id of ids) m.c.games[id] = { ...games.fib, draft: true, name: id };
+  m.S.plays = { 'draft-a': 3 };
+  m.all[0].favs = ['draft-a'];
+  menu.open(m.c);
+  const tv = menu.tv(m.c).menu.map(x => x.id),
+    phone = menu.phone(m.c, m.all[0]).cards;
+  assert.deepEqual(tv.slice(0, 4), ids.slice(1, 5));
+  assert(!tv[4].startsWith('draft-'), 'more than a row of drafts');
+  assert.deepEqual(tv.slice(-3), ['draft-f', 'draft-a', 'random']);
+  assert.deepEqual(
+    phone.slice(-7).map(x => x.id),
+    [...ids.slice(1), 'draft-a', 'random']
+  );
+  assert.equal(english(phone.find(x => x.section).section), 'New games');
+  assert.equal(phone.find(x => x.section).id, 'draft-b');
+  m.c.games['draft-new'] = { ...games.fib, draft: true, name: 'New' };
+  assert.equal(menu.tv(m.c).menu[0].id, 'draft-new', 'somebody is waiting for it');
+  assert.equal(menu.phone(m.c, m.all[0]).cards[0].id, 'draft-new');
+}
 // There's something to skip only while the countdown runs.
 {
   const m = world(3);

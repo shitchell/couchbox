@@ -25,6 +25,7 @@
     "acorn": "^8.19.2",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
+    "jsqr": "^1.4.0",
     "playwright-core": "^1.66.1",
     "prettier": "^3.10.3"
   },

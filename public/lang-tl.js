@@ -234,7 +234,6 @@ WORDS.tl = {
   'Get ready': 'Maghanda na',
 
   // ---- tv.js
-  '+{n} more on your phone': '+{n} pa sa phone n’yo',
   'Scan, or go to': 'Mag-scan, o pumunta sa',
   'and enter': 'at i-enter ang',
   'Which game is this?': 'Aling game ito?',

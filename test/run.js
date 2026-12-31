@@ -107,6 +107,7 @@ const jobs = [
         ...games.map(g => job('screens ' + g, ['ui', g], {}, true)),
         ...[
           'tv-menu',
+          'qr-corner',
           'horn',
           'stick',
           'maze-stick',

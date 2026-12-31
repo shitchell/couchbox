@@ -151,26 +151,23 @@ exports.canStart = (c, game) => {
   const { shown, fixed } = options.decide(c).about['packs.' + owner[game]];
   return shown && !fixed;
 };
-// For the host's menu: what could be switched on as well, or null.
-exports.more = c => {
-  const { about } = options.decide(c),
-    off = Object.keys(all).filter(id => {
+// Packs with games that are off and that the host could switch on: [{name, games: their names}]
+exports.off = c => {
+  const { about } = options.decide(c);
+  return Object.keys(all)
+    .filter(id => {
       const { value, shown, fixed } = about['packs.' + id];
       return [false, 'off'].includes(value) && shown && !fixed && gamesOf(id).length;
-    });
+    })
+    .map(id => ({ name: all[id].name, games: gamesOf(id).map(g => c.games[g].name) }));
+};
+// The same for the host's menu, or null.
+exports.more = c => {
+  const off = exports.off(c);
   if (!off.length) return null;
   return {
     label: say('More games'),
-    sub: off
-      .map(
-        id =>
-          all[id].name +
-          ': ' +
-          gamesOf(id)
-            .map(g => c.games[g].name)
-            .join(', ')
-      )
-      .join(' \u00b7 '),
+    sub: off.map(p => p.name + ': ' + p.games.join(', ')).join(' \u00b7 '),
     open: 'packs',
   };
 };

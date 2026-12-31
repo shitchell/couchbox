@@ -215,6 +215,11 @@ in a rule, and has no fallback. It can use the ones above it. A name that doesn'
   of it, which never shrinks, with the same numbers; `--phone-` (px). Take the nearest step rather than a new number.
 - **The TV's menu:** games are `--menu-gap` apart, the row with players and the QR code sits halfway between them and the bottom bar, and everything ends
   `--frame-edge` from the sides.
+- **More games than fit** (`turnPage` in `tv.js`): the menu turns its page every 9 seconds, with a dot for each. Only the cards that change are swapped. Votes and hearts
+  keep a card where it is on every page (hearts at most half of the places), a vote for a game that isn't there brings it, and after a vote nothing turns for 20 seconds.
+  One row of drafts comes first, those nobody has played in this room before the others; the rest is after the finished games. Phones have them under *New games*.
+- **The QR code** is large at the start and on the menu. While a game's options are chosen and with its results a small one stands in the corner (`.scan-small`), because the
+  bar is too low for squares of 4 pixels on a TV with 720 lines. A view with `qr` and `foot` gets it. `test/qr-corner.js` reads it from pictures of every such screen.
 - **A number with a reason of its own** (measured, or drawn by eye) stays a number, with the reason in a comment on the same line. The test lets that through, and
   also em, % and vh. Without a comment it refuses a color, or a margin, padding, corner or letter size in px, rem or vw.
 - If two numbers have to match, or something is used in several places for the same reason, make a variable.

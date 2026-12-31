@@ -233,6 +233,8 @@ module.exports = {
   'A brand-new game, just for fun: nobody’s points changed':
     'Bagong-bagong game, pang-fun lang: walang nagbago sa points n’yo',
   'New!': 'Bago!',
+  'New games': 'Mga bagong laro',
+  '{n} more: {packs}. {name}, tap “More games”': 'May {n} pa: {packs}. {name}, i-tap ang “Iba pang laro”',
   'How to play': 'Paano laruin',
   // ---- arena.js: the words on the joystick
   'Slide left and right': 'I-slide pakaliwa at pakanan',

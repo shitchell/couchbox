@@ -229,7 +229,6 @@ WORDS.zh = {
   'Get ready': '准备',
 
   // ---- tv.js
-  '+{n} more on your phone': '手机上还有 {n} 个',
   'Scan, or go to': '扫码，或打开',
   'and enter': '然后输入',
   'Which game is this?': '这是哪个房间？',

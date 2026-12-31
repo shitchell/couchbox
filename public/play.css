@@ -945,6 +945,10 @@ button.second:active {
   flex-wrap: wrap;
   margin: 0 calc(-1 * var(--phone-space-2));
 }
+.gsection {
+  margin: var(--phone-space-4) 0 var(--phone-space-2);
+  font-size: var(--phone-text-4);
+}
 .gcell {
   position: relative;
   display: flex;

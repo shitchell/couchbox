@@ -81,16 +81,16 @@ function look() {
       ),
     screen = { l: 0, t: 0, r: innerWidth, b: innerHeight },
     all = [...document.querySelectorAll('.card')],
-    cards = all.filter(e => !e.closest('.peek')),
+    cards = all,
     qr = document.querySelector('.scan'),
     foot = document.getElementById('foot'),
-    more = document.querySelector('.more');
+    pager = document.querySelector('.pager');
   const parts = [
     ...cards.map(e => [e.querySelector('.name').textContent, rect(e)]),
     ['the QR code', rect(qr)],
     ['the address bar', rect(foot)],
   ];
-  if (more) parts.push(['the fade', rect(more)]);
+  if (seen(pager)) parts.push(['the line below the games', rect(pager)]);
   document.querySelectorAll('.chip').forEach(e => parts.push([e.textContent, rect(e)]));
   parts.push(['the heading', rect(document.getElementById('top'))]);
   apart('screen', parts);
@@ -147,10 +147,9 @@ function look() {
   return {
     problems,
     shown: cards.map(e => e.querySelector('.name').textContent),
-    lit: all.filter(e => e.classList.contains('lit') && e.closest('.peek')).length,
     voters: cards.reduce((n, e) => n + e.querySelectorAll('.votes .v').length, 0),
     where: cards.map(e => [e.offsetLeft, e.offsetTop, e.offsetWidth, e.offsetHeight].join()).join(' '),
-    more: more ? more.textContent : '',
+    dots: document.querySelectorAll('.dots i').length,
     numbers: {
       scale: +parseFloat(document.documentElement.style.fontSize).toFixed(2),
       qr: Math.round(rect(qr).r - rect(qr).l),
@@ -342,8 +341,7 @@ browserTest(
           if ((g.votes.length || g.id === 'random' || (v.result && v.result.id === g.id)) && !r.shown.includes(g.name))
             add(where, [g.name + ' has to be visible']);
         if (!c.count && !c.wordy && hidden) add(where, [hidden + ' of today’s games are left out']);
-        if ((hidden ? '+' + hidden + ' more on your phone' : '') !== r.more)
-          add(where, ['it says "' + r.more + '" with ' + hidden + ' left out']);
+        if (hidden > 0 !== r.dots > 1) add(where, [r.dots + ' dots with ' + hidden + ' left out']);
         if (r.voters !== v.menu.reduce((n, g) => n + (g.off ? 0 : g.votes.length), 0))
           add(where, ['votes are missing']);
         if (size === SIZES[0] || c.wordy || name === '20 games')
@@ -370,12 +368,80 @@ browserTest(
         await tv.waitForTimeout(100);
         const r = await tv.evaluate(look);
         add(size.join('x') + ' spin', r.problems);
-        if (r.lit) add(size.join('x') + ' spin', ['lit up a game nobody can see']);
         lit += await tv.evaluate(() => document.querySelectorAll('.card.lit').length);
       }
       if (lit < 15) add(size.join('x') + ' spin', ['nothing lit up']);
       const winner = await tv.evaluate(() => document.querySelector('.card.lit .name').textContent);
       if (winner !== LONG[1][0]) add(size.join('x') + ' spin', ['ended on ' + winner]);
+      await tv.context().close();
+    };
+
+    // Too many games: the pages turn by themselves, and everything has its turn. What has votes or hearts stays, and nothing that stays moves.
+    const turning = async size => {
+      const tv = await page(size),
+        where = size.join('x') + ' pages',
+        places = () => tv.evaluate(() => [...document.querySelectorAll('.tiles .name')].map(e => e.textContent)),
+        turn = () => tv.evaluate(() => turnPage()),
+        c = { count: 31, players: 6, hearts: { 0: 2, 2: 6, 7: 1 } },
+        v = view(c);
+      v.hidden = '2 more: Farm. Mom, tap “More games”';
+      v.menu.forEach((g, i) => (g.name = i === 31 ? g.name : 'Game ' + i));
+      await tv.feed(v);
+      let now = await places();
+      const seen = new Set(now),
+        first = now,
+        { dots } = await tv.evaluate(look);
+      for (let i = 1; i < dots; i++) {
+        await turn();
+        const next = await places(),
+          r = await tv.evaluate(look);
+        add(where, r.problems);
+        if (next.length !== now.length) add(where, ['a page with ' + next.length + ' cards after ' + now.length]);
+        next.forEach((g, k) => now.includes(g) && now[k] !== g && add(where, [g + ' moved']));
+        for (const g of ['Game 0', 'Game 2', 'Game 7', 'Surprise me'])
+          if (!next.includes(g)) add(where, [g + ' has to stay']);
+        if (r.dots !== dots) add(where, [r.dots + ' dots after ' + dots]);
+        next.forEach(g => seen.add(g));
+        now = next;
+      }
+      if (seen.size !== 32) add(where, ['only ' + seen.size + ' of 32 were there']);
+      await turn();
+      if ((await places()).slice().sort().join() !== first.slice().sort().join())
+        add(where, ['it doesn’t start again']);
+
+      // A vote for one that isn't there brings it, in one place, and then nothing turns for a while.
+      now = await places();
+      const gone = v.menu.findIndex((g, i) => i < 31 && !now.includes(g.name));
+      v.menu[gone].votes = v.chips.slice(0, 1);
+      await tv.feed(v);
+      const voted = await places();
+      if (voted.filter((g, k) => g !== now[k]).join() !== 'Game ' + gone) add(where, ['a vote changed ' + voted]);
+      const wait = await tv.evaluate(() => pages.due - Date.now());
+      if (wait < 15000) add(where, ['it turns ' + wait + ' ms after a vote']);
+
+      // By itself, and only the cards that change are new.
+      v.menu[gone].votes = [];
+      await tv.feed(v);
+      await tv.evaluate(() => {
+        [...document.querySelectorAll('.tiles .card')].forEach(e => (e.old = true));
+        pages.due = Date.now() + 300;
+        waitToTurn();
+      });
+      now = await places();
+      await tv.waitForTimeout(700);
+      const later = await places(),
+        fresh = await tv.evaluate(() => [...document.querySelectorAll('.tiles .card')].map(e => !e.old));
+      if (later.join() === now.join()) add(where, ['it doesn’t turn by itself']);
+      later.forEach((g, k) => fresh[k] !== (g !== now[k]) && add(where, [g + ' was drawn again, or wasn’t']));
+      // Not while the winner is shown, nor when something else is on
+      await tv.feed({ ...v, result: { id: v.menu[3].id, random: false } });
+      await tv.evaluate(() => (pages.due = 0));
+      const last = await places();
+      await tv.waitForTimeout(300);
+      if ((await places()).join() !== last.join()) add(where, ['it turned with a winner']);
+      await tv.feed(v);
+      await tv.feed({ title: 'Scores' });
+      if (await tv.evaluate(() => pages !== null)) add(where, ['it goes on after the menu']);
       await tv.context().close();
     };
 
@@ -428,7 +494,7 @@ browserTest(
       }
       await tv.context().close();
     };
-    await Promise.all([...SIZES.map(measured), ...SIZES.slice(0, 2).map(even), crowded()]);
+    await Promise.all([...SIZES.map(measured), ...SIZES.map(turning), ...SIZES.slice(0, 2).map(even), crowded()]);
     for (const [name, c] of [
       ['tv-menu', { players: 12, hearts: { 0: 5, 1: 12, 4: 1 }, votes: { 0: 2, 3: 5, 8: 1 } }],
       ['tv-menu-30', { count: 30, players: 5, hearts: { 0: 3, 2: 1 }, votes: { 1: 1, 25: 2 } }],

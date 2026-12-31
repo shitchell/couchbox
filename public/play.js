@@ -201,6 +201,10 @@ CONTROLS.cards = {
         el('div', 'gcell'),
         put(b, icon(g.id, g.icon), put(el('b', '', g.name), freshTag(g)), el('small', '', g.sub))
       );
+      if (g.section) {
+        put(m, c, el('h2', 'gsection', g.section));
+        c = el('div', 'cards');
+      }
       put(c, g.id === 'random' ? b : put(b, heartButton(g)));
     });
     put(m, c);

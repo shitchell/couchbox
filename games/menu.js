@@ -21,22 +21,36 @@ const on = c => c.all.filter(c.isOn),
   okay = (c, id) => id === 'random' || (isGame(c, id) && listed(c, id) && on(c).length >= c.games[id].min);
 const fansOf = (c, id) => c.around.filter(p => p.favs.includes(id));
 const fresh = (c, id) => !!c.games[id].draft;
-// Draft games first: somebody is waiting for them. Then most hearts, most played, and the order in index.js.
-const ranked = c =>
-  Object.keys(c.games)
-    .filter(id => listed(c, id))
-    .sort(
-      (a, b) =>
-        fresh(c, b) - fresh(c, a) ||
-        fansOf(c, b).length - fansOf(c, a).length ||
-        (c.S.plays[b] || 0) - (c.S.plays[a] || 0)
-    );
+// Most hearts, then most played, and then the order in index.js. Drafts are apart: those that nobody has played here come first.
+const ranked = c => {
+  const list = Object.keys(c.games)
+      .filter(id => listed(c, id))
+      .sort((a, b) => fansOf(c, b).length - fansOf(c, a).length || (c.S.plays[b] || 0) - (c.S.plays[a] || 0)),
+    drafts = list.filter(id => fresh(c, id)),
+    played = id => !!c.S.plays[id];
+  return {
+    done: list.filter(id => !fresh(c, id)),
+    drafts: [...drafts.filter(id => !played(id)), ...drafts.filter(played)],
+  };
+};
+const isNews = (c, id) => !!(c.S.menu && c.S.menu.order) && !c.S.menu.order.includes(id); // it came while the menu is up
+// On the TV one row of drafts is first. All of them there would push the finished games out.
+const ROW = 4; // COLUMNS in public/tv.js
+const forTv = c => {
+  const { done, drafts } = ranked(c),
+    list = [...drafts.filter(id => isNews(c, id)), ...drafts.filter(id => !isNews(c, id))]; // somebody is waiting for that one
+  return [...list.slice(0, ROW), ...done, ...list.slice(ROW)];
+};
+const forPhones = c => {
+  const { done, drafts } = ranked(c);
+  return [...done, ...drafts];
+};
 // S.menu.stopped: we're here because of that.
 exports.STOPPED = say('That game had a problem, so it stopped');
 exports.UPDATED = say('Couchbox was updated. Restart the server for the new version');
 exports.open = c => {
   // Phones keep this order while the menu is up, so cards don't jump under your thumb; the TV re-sorts as hearts come in.
-  c.S.menu = { votes: {}, deadline: 0, result: null, order: ranked(c) };
+  c.S.menu = { votes: {}, deadline: 0, result: null, order: forPhones(c) };
 };
 exports.tooFew = n => (n > 1 ? say('That one needs {n} players', { n }) : say('That one needs 1 player'));
 exports.vote = (c, p, id) => {
@@ -100,11 +114,22 @@ const cards = (c, order) => [
   }),
   { id: 'random', name: say('Surprise me'), sub: say('Play a random game'), color: '#b8860b', off: false },
 ];
+// Games that the host could switch on: nobody misses what they've never seen.
+const hidden = c => {
+  const off = packs.off(c);
+  if (!off.length || !c.host) return undefined;
+  return say('{n} more: {packs}. {name}, tap “More games”', {
+    n: off.reduce((n, p) => n + p.games.length, 0),
+    packs: say.join(', ', ...off.map(p => p.name)),
+    name: c.host.name,
+  });
+};
 exports.tv = c => {
   const m = c.S.menu || { votes: {} };
   return {
     ...(m.stopped && !m.deadline ? { kicker: exports.STOPPED } : {}),
-    menu: cards(c, ranked(c)).map(x => ({
+    hidden: hidden(c),
+    menu: cards(c, forTv(c)).map(x => ({
       ...x,
       votes: votersFor(c, m.votes, x.id),
       fans: fansOf(c, x.id).map(who),
@@ -115,9 +140,10 @@ exports.tv = c => {
 };
 exports.phone = (c, p) => {
   const m = c.S.menu || { votes: {} },
-    all = ranked(c),
+    all = forPhones(c),
     known = (m.order || []).filter(id => all.includes(id)),
     order = [...all.filter(id => !known.includes(id)), ...known], // what came while the menu is up goes first: somebody has just made it, or switched it on
+    section = known.some(id => !fresh(c, id)) ? known.find(id => fresh(c, id)) : undefined, // where the drafts begin
     mine = m.votes[p.id];
   if (m.result) return { title: c.games[m.result.id].name + '!', note: say('Here we go…') };
   return {
@@ -134,6 +160,7 @@ exports.phone = (c, p) => {
     more: p === c.host ? [!c.S.begun && options.tonight(c), packs.more(c)].filter(Boolean) : null,
     cards: cards(c, order).map(x => ({
       id: x.id,
+      section: x.id === section ? say('New games') : undefined,
       name: x.name,
       icon: x.icon,
       fresh: x.fresh,

@@ -329,12 +329,37 @@ html[data-site]::after {
   letter-spacing: 0.4vw;
   color: var(--accent);
 }
+/* The QR code between games. The bar is too low for it, so it stands on the screen's edge, in the corner that nothing else uses.
+   It has 29 to 33 squares a side and 2 of white from the server: at this size one is 4 pixels on a TV with 720 lines, and 6 with 1080. */
+.scan-small {
+  position: fixed;
+  left: var(--frame-space-4);
+  bottom: var(--frame-space-4);
+  width: 11.6vw; /* measured: see above */
+  height: 11.6vw; /* the same */
+  padding: var(--frame-space-2);
+  background: var(--paper);
+  border-radius: var(--frame-space-3);
+}
+/* Nothing gets under it, and what's in the middle stays there. */
+.corner #main,
+.corner #chips {
+  padding-left: 10vw; /* with the page's own edge a bit more than the code */
+  padding-right: 10vw; /* the same */
+}
 /* The TV page on a phone held upright */
 @media (orientation: portrait) {
   #foot {
     height: 9vw;
     line-height: 9vw;
     font-size: 4.5vw; /* half its height */
+  }
+  .scan-small {
+    display: none; /* on a phone it's too small to scan */
+  }
+  .corner #main,
+  .corner #chips {
+    padding: 0;
   }
   #full {
     height: 9vw;
@@ -711,31 +736,46 @@ html[data-site]::after {
   border-color: var(--text);
   transform: scale(1.06);
 }
-/* When not every game fits: the tops of the next ones, fading out */
-.peek {
-  position: relative;
-  width: 100%;
-  height: 5rem;
-  overflow: hidden;
+/* Below the games: dots for the pages, when they don't all fit, and which ones are switched off */
+.pager {
+  flex: none;
   display: flex;
-  align-items: flex-start;
-}
-.more {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(rgba(36, 26, 77, 0.3), var(--page) 70%); /* from --page, see-through */
-}
-.more span {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: var(--tv-space-1);
-  text-align: center;
-  font-size: var(--tv-text-3);
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 2.6rem;
+  font-size: var(--tv-text-2);
   line-height: 1.2;
+  color: var(--muted);
+}
+.dots i {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  margin: 0 var(--tv-space-2);
+  border-radius: 50%;
+  background: var(--outline);
+}
+.dots i.now {
+  background: var(--accent);
+}
+.hidden {
+  min-width: 0;
+  margin-left: var(--tv-space-5);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dots:empty + .hidden {
+  margin-left: 0;
+}
+.turned {
+  animation: turned 0.8s;
+}
+@keyframes turned {
+  from {
+    opacity: 0;
+  }
 }
 .say {
   position: absolute;
