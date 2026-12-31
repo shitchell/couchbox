@@ -479,7 +479,6 @@ module.exports = {
   'Family & Friends': 'Pamilya at Barkada',
   Holidays: 'Holidays',
   'Brave or Chicken?': 'Matapang o Duwag?',
-  'If They Were a...': 'Kung Isa Siyang...',
 
   // ---- games/battle.js: Paper Army
   'Draw a battlefield, then flick your pen': 'Mag-drawing ng battlefield, tapos pitikin ang pen',

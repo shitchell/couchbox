@@ -1,30 +1,30 @@
-Fun & Free Time|{P} gets the videoke songbook. Then|Punches in a number from memory|Turns pages for half an hour|Reserves ten songs in a row|Picks a song for someone shy [PH]
-  tl: Hawak na ni {P} ang songbook ng videoke. Ano'ng gagawin niya?|Pipindot agad, kabisado ang number|Kalahating oras maglilipat ng page|Magre-reserve ng sampung kanta|Ipipili ng kanta ang nahihiya
-  zh: K歌时点歌本到了{P}手里，接下来|歌号都背下来了，直接输|翻了半小时还没选好|一口气点十首|替害羞的朋友点一首
+Fun & Free Time|The thick, sticky videoke songbook reaches {P}. {P}|Punches in a number from memory|Reserves ten songs in a row|Passes it on, happy to clap [PH]
+  tl: Umabot kay {P} ang makapal at malagkit na songbook. Si {P}?|Pipindot ng number na kabisado|Magre-reserve ng sampung kanta|Ipapasa, masaya nang pumalakpak
+  zh: 黏糊糊的厚点歌本传到{P}手里，{P}|凭记忆直接输歌号|一口气点十首|传给下一位，乐得鼓掌
 Fun & Free Time|The street game {P} would win|Patintero, nobody gets past|Tumbang preso, perfect aim|Luksong baka, no fear|Chinese garter, up to the head [PH]
   tl: Saang larong kalye mananalo si {P}?|Patintero, walang makakalusot|Tumbang preso, asintado|Luksong baka, walang takot|Chinese garter, hanggang ulo
   zh: 玩菲律宾的街头游戏，{P}最可能赢哪个|画线拦人，谁也别想过去|扔拖鞋打罐子，百发百中|跳人背，毫不畏惧|跳皮筋，举到头顶都能过
 Fun & Free Time|In a teleserye, {P} would be|The long-lost twin|The rich lola with the big secret|The best friend with all the jokes|The one who wakes up with amnesia [PH]
   tl: Kung nasa teleserye si {P}, ano siya?|Ang nawawalang kakambal|Ang mayamang lola na may sikreto|Ang best friend na puro patawa|Ang nagising na may amnesia
   zh: {P}要是演狗血家庭剧，会是|失散多年的双胞胎|藏着大秘密的豪门奶奶|专门负责搞笑的闺蜜或兄弟|一醒来就失忆的那个
-Travel|{P}'s favorite seat in a jeepney|Up front beside the driver|Right behind the driver, passing fares|By the door, for the breeze|Anywhere with room for a nap [PH]
-  tl: Saan ang paboritong upuan ni {P} sa jeep?|Sa harap, katabi ng driver|Sa likod ng driver, taga-abot ng bayad|Sa may pinto, mahangin|Kahit saan, basta makakaidlip
-  zh: 坐菲律宾的吉普尼小巴，{P}最爱坐哪儿|最前面，司机旁边|司机正后方，帮大家传车费|门口，吹风凉快|哪儿能打盹就坐哪儿
+Travel|The jeepney pulls up empty. {P} slides into|Up front beside the driver|Right behind the driver, passing fares|A spot by the door, for the breeze|Any corner with room for a nap [PH]
+  tl: Dumating ang jeep na walang laman. Saan uupo si {P}?|Sa harap, katabi ng driver|Sa likod ng driver, taga-abot ng bayad|Sa may pinto, mahangin|Kahit saang sulok na puwedeng umidlip
+  zh: 吉普尼小巴空着开过来，{P}钻到|最前面，司机旁边|司机正后方，帮忙传车费|门口位置，吹风|能打盹的角落
 Travel|Everyone is waiting for {P}'s pasalubong. It's|A box of sweets for each house|Keychains, one for every cousin|Dried mangoes, already half eaten|"Me! I'm the pasalubong!" [PH]
   tl: Hinihintay ng lahat ang pasalubong ni {P}. Ano ang dala niya?|Isang box ng matatamis kada bahay|Keychain para sa bawat pinsan|Dried mangoes, nangalahati na|"Ako! Ako ang pasalubong!"
   zh: 大家都在等{P}旅行带回来的礼物，结果是|每家一盒点心|钥匙扣，亲戚孩子人手一个|芒果干，已经吃掉一半了|“我啊！我就是礼物！”
 Travel|{P} packs a balikbayan box. It's mostly|Chocolate, layer after layer|Soap, shampoo and lotion|Canned meat, enough for a year|Shoes stuffed with more gifts [PH]
   tl: Nag-iimpake si {P} ng balikbayan box. Ano'ng pinakamarami?|Chocolate, patong-patong|Sabon, shampoo at lotion|De-lata na pang-isang taon|Sapatos na may regalo pa sa loob
   zh: {P}给老家寄一大箱东西，里面大多是|巧克力，一层又一层|香皂、洗发水和润肤乳|肉罐头，够吃一年|鞋子，里面还塞满礼物
-Travel|{P} needs to get off the jeepney|A loud, clear "Para po!"|A whisper nobody hears|Knocks on the roof like a pro|Rides along to the next corner, too shy [PH]
-  tl: Bababa na si {P} sa jeep. Paano siya pumapara?|"Para po!" na dinig hanggang kanto|Pabulong, kaya walang nakarinig|Kumakatok sa bubong, parang pro|Nahihiya, kaya lumalampas na lang
-  zh: 坐小巴要下车了，{P}会|中气十足地喊“师傅，停一下！”|小声说一句，谁也没听见|熟练地敲敲车顶|不好意思喊，坐到下个路口
+Travel|The jeepney is roaring past {P}'s stop. {P}|Bellows "PARA PO!"|Knocks on the roof like a pro|Rides to the next corner, too shy [PH]
+  tl: Lalampas na ang jeep sa babaan ni {P}. Si {P}?|Sisigaw ng "PARA PO!"|Kakatok sa bubong, parang pro|Sa next kanto na lang, nahihiya eh
+  zh: 小巴呼啸着要过{P}的站了，{P}|大吼“PARA PO！”|熟练地敲车顶|不好意思喊，坐到下个路口
 What If?|If {P} were a fantaserye hero, the power would come from|Swallowing a magic stone|A glowing pair of tsinelas|Lola's secret adobo|Shouting their own name very loudly [PH]
   tl: Kung bida si {P} sa fantaserye, saan galing ang powers niya?|Sa nilunok na mahiwagang bato|Sa tsinelas na umiilaw|Sa secret adobo ni lola|Sa pagsigaw ng sariling pangalan
   zh: {P}要是奇幻剧主角，超能力从哪儿来|吞了一颗魔法石|一双会发光的拖鞋|奶奶的秘制红烧肉|大声喊自己的名字
-What If?|If {P} ran a sari-sari store|The sign says "Credit tomorrow"|{P} would eat half the snacks|Every kid would get a free candy|It'd be the news center of the street [PH]
-  tl: Kung may sari-sari store si {P}, ano'ng mangyayari?|May karatulang "Bukas na ang utang"|Si {P} ang uubos ng kalahati ng paninda|May libreng candy ang bawat bata|Magiging balitaan ng buong kalye
-  zh: {P}要是开了家小卖部|门口贴着“今日不赊账”|零食有一半进了{P}的肚子|每个小孩都送一颗糖|会变成整条街的八卦中心
+What If?|{P}'s sari-sari store shuts in a month. The sign on the shutter says|"Closed: too much utang, too little heart"|"Sold out. I was hungry"|"Sorry, got carried away with chismis" [PH]
+  tl: Nagsara ang sari-sari store ni {P} after a month. Karatula?|"Sarado: daming utang, lambot ng puso"|"Sold out. Nagutom ako"|"Sorry, nadala sa tsismis"
+  zh: {P}的小卖部一个月就倒了，门上贴着|“倒闭：赊账太多，心肠太软”|“售罄，都是我饿了吃的”|“抱歉，光顾着聊八卦了”
 Habits & Quirks|{P} texts "On the way na!" That means|Really on the way|Just getting in the shower|Still picking an outfit|Still in bed, but thinking about it [PH]
   tl: Nag-text si {P}: "On the way na!" Ano'ng ibig sabihin?|On the way na talaga|Papasok pa lang sa banyo|Namimili pa ng isusuot|Nakahiga pa, pero iniisip na
   zh: {P}发消息说“在路上了！”，意思是|真的在路上了|刚进浴室洗澡|还在挑衣服|还躺在床上，但有在考虑起床
@@ -37,9 +37,9 @@ Habits & Quirks|Asked where something is, {P}|Points with the lips|Says "There, 
 Habits & Quirks|A mountain of tsinelas at the door after a party. {P}|Finds the right pair right away|Goes home in two different ones|Lines them all up neatly|Leaves with a nicer pair, "by mistake" [PH]
   tl: Isang bundok ng tsinelas sa pinto pagkatapos ng party. Si {P}|Mahahanap agad ang kanya|Uuwing magkaiba ang suot|Ihihilera muna lahat nang maayos|Mas maganda ang maiuuwi, "nagkamali" lang
   zh: 聚会散场，门口堆了一座拖鞋山。{P}会|一眼找到自己的那双|穿着两只不一样的回家|帮大家一双双摆好|“不小心”穿走更好看的那双
-Food|How {P} eats halo-halo|Mixes it all until it's purple soup|Eats the ube and leche flan first|Digs carefully, layer by layer|Hands the beans to someone else [PH]
-  tl: Paano kumain ng halo-halo si {P}?|Hinahalo hanggang maging violet na sabaw|Inuuna ang ube at leche flan|Dahan-dahang hinuhukay, kada layer|Ipinamimigay ang beans
-  zh: {P}怎么吃菲律宾刨冰halo-halo|全搅匀，变成紫色的汤|先吃紫薯和焦糖布丁|一层一层小心地挖|把豆子分给别人
+Food|The first thing {P} does to a halo-halo|Mixes it into purple soup|Rescues the ube and leche flan|Digs down, layer by layer|Evicts the beans [PH]
+  tl: Unang gagawin ni {P} sa halo-halo|Haluin hanggang maging violet na sabaw|Iligtas ang ube at leche flan|Maghukay, kada layer|Palayasin ang beans
+  zh: {P}对halo-halo刨冰做的第一件事|全搅成紫色的汤|先抢救紫薯和焦糖布丁|一层一层往下挖|把豆子驱逐出境
 Food|{P}'s sawsawan of choice|Toyo and calamansi|Vinegar with lots of garlic and chili|Bagoong, on almost anything|Banana ketchup, always [PH]
   tl: Ano ang paboritong sawsawan ni {P}?|Toyo at calamansi|Suka na maraming bawang at sili|Bagoong, sa halos lahat|Banana ketchup, palagi
   zh: {P}吃饭最爱蘸什么|酱油加青柠汁|醋，加很多蒜和辣椒|虾酱，几乎什么都能蘸|永远是香蕉番茄酱
@@ -49,30 +49,30 @@ Food|{P}'s perfect silog breakfast|Tapsilog|Longsilog|Tocilog|Extra sinangag, ne
 Food|At the street food cart, {P} goes for|Fishball, sweet and spicy sauce|Kwek-kwek, bright and orange|Isaw, straight off the grill|Banana cue, dessert first [PH]
   tl: Ano ang binibili ni {P} kapag may street food?|Fishball, sawsaw sa matamis-maanghang|Kwek-kwek na orange na orange|Isaw, bagong ihaw|Banana cue, dessert muna
   zh: 路过街边小吃摊，{P}会选|鱼丸，蘸甜辣酱|橙色脆皮炸鹌鹑蛋|烤猪肠，刚出炉的|焦糖炸香蕉，先吃甜的
-Food|"Tahooo!" The taho vendor is outside. {P}|Runs out in pajamas with a cup|Asks for extra sago|Asks for extra syrup|Shouts "Tahooo!" right back [PH]
-  tl: "Tahooo!" Nasa labas ang magtataho. Ano'ng gagawin ni {P}?|Tatakbo nang naka-pajama, may dalang baso|Hihingi ng dagdag na sago|Hihingi ng dagdag na arnibal|Sisigaw din ng "Tahooo!"
-  zh: “豆花——！”卖豆花的来了，{P}会|穿着睡衣拿着碗就冲出去|要求多加西米|要求多加糖浆|也扯着嗓子喊一声“豆花——！”
+Food|"Tahooo!" The vendor is outside. {P}|Sprints out in pajamas with a big mug|Strolls out, counting coins|Sleeps straight through it [PH]
+  tl: "Tahooo!" Nasa labas na ang magtataho. Si {P}?|Takbo nang naka-pajama, may dalang tabo|Relax na lalabas, nagbibilang ng barya|Tulog lang, walang narinig
+  zh: “豆花——！”卖豆花的来了，{P}|穿着睡衣端个大杯冲出去|数着零钱慢悠悠晃出去|一觉睡过去
 Favorites|The creature from Lola's stories {P} would like to meet|The kapre, up in his tree|The tikbalang, for a ride|A diwata, for a wish|A duwende, small but bossy [PH]
   tl: Sino sa mga kuwento ni lola ang gustong makilala ni {P}?|Kapre, doon sa puno niya|Tikbalang, para makasakay|Diwata, para makahiling|Duwende, maliit pero bossy
   zh: 菲律宾外婆故事里的精怪，{P}最想见哪个？|住在树上的巨人kapre|马头怪tikbalang，想骑一圈|仙女diwata，想许个愿|小矮人duwende，个小脾气大
 Favorites|The ulam that makes {P} run to the table|Sinigang, extra sour|Adobo, even better the next day|Kare-kare with bagoong|Crispy fried chicken [PH]
   tl: Anong ulam ang nagpapatakbo kay {P} papunta sa mesa?|Sinigang na sobrang asim|Adobo, mas masarap kinabukasan|Kare-kare na may bagoong|Malutong na fried chicken
   zh: 哪道菲律宾菜能让{P}飞奔到餐桌？|酸汤sinigang，要特别酸|卤肉adobo，隔夜更香|花生炖牛尾配虾酱|脆皮炸鸡
-Favorites|The kind of OPM {P} turns up loud|Love songs that hurt a little|Pinoy rock from the '90s|P-pop, with all the steps|Novelty songs from Lolo's radio [PH]
-  tl: Anong klaseng OPM ang nilalakasan ni {P}?|Hugot love songs|Pinoy rock noong '90s|P-pop, kabisado pati steps|Mga novelty song sa radyo ni lolo
-  zh: {P}会把哪种菲律宾歌曲开到最大声？|听着有点心痛的情歌|90年代菲律宾摇滚|P-pop，还得跟着跳|外公收音机里的搞笑歌
-Favorites|{P}'s favorite part of a Filipino school day|Flag ceremony, hand on heart|Recess, and the baon|Being the teacher's helper|The bell when it's time to go home [PH]
-  tl: Ano ang paboritong parte ng school day ni {P}?|Flag ceremony, kamay sa dibdib|Recess, at ang baon|Pagtulong kay teacher|'Yung bell kapag uwian na
-  zh: 在菲律宾上学，一天里{P}最喜欢什么？|升旗仪式，手放胸口|课间，吃自带的零食|给老师当小帮手|放学铃响的那一刻
-Family & Friends|The titas are asking nosy questions again. {P}|Answers all of them cheerfully|Changes the subject to food|Runs to help in the kitchen|Is the one asking the questions [PH]
-  tl: Ang dami na namang tanong ng mga tita! Ano'ng gagawin ni {P}?|Sasagutin lahat nang nakangiti|Ililipat ang usapan sa pagkain|Tatakbo sa kusina para tumulong|Si {P} mismo ang nagtatanong
-  zh: 七大姑八大姨又开始打听了，{P}会？|乐呵呵地有问必答|把话题转到吃的|躲进厨房帮忙|打听的人就是{P}
-Family & Friends|The party is over and it's time to pack leftovers. {P}|Brought their own containers|Says "No, thanks" three times, then yes|Packs a bag for every guest|Checks first if there's lechon left [PH]
-  tl: Tapos na ang handaan, balutan na ng pagkain. Ano'ng gagawin ni {P}?|Ilalabas ang baong Tupperware|"'Wag na," tatlong beses, tapos oo rin|Ipagbabalot ang bawat bisita|Titingnan kung may lechon pa
-  zh: 聚会散场，该打包剩菜了，{P}会？|自带了饭盒|推辞三次，然后收下|给每位客人都装一袋|先看烤乳猪还有没有剩
-Family & Friends|{P} in the family group chat at 6 a.m.|Sends a "Good morning" with roses|Sends breakfast photos|Asks who's up for lunch today|Is asleep, 87 messages unread [PH]
-  tl: 6 a.m. sa family group chat. Nasaan si {P}?|Nagse-send ng "Good morning" na may roses|Nagse-send ng picture ng almusal|Nagyayaya na ng lunch|Tulog pa, 87 na ang unread
-  zh: 早上6点的家族群里，{P}在干嘛？|发带玫瑰花的“早上好”|发早餐照片|问今天中午谁一起吃饭|还在睡，87条未读
+Favorites|One OPM playlist for the whole drive. {P} puts on|Love songs that hurt a little|Pinoy rock from the '90s|P-pop, with all the steps|Novelty songs from Lolo's radio [PH]
+  tl: Isang OPM playlist sa buong biyahe. Isasalang ni {P}?|Hugot love songs|Pinoy rock noong '90s|P-pop, kabisado pati steps|Novelty songs sa radyo ni Lolo
+  zh: 一路开车只放一个菲律宾歌单，{P}放|听着有点心痛的情歌|90 年代菲律宾摇滚|P-pop，还得跟着跳|外公收音机里的搞笑歌
+Favorites|One school-day moment to relive. {P} goes back to|Flag ceremony, hand on heart|Recess, and the baon|Being the teacher's helper|The bell when it's time to go home [PH]
+  tl: Isang school moment ang babalikan ni {P}. Alin?|Flag ceremony, kamay sa dibdib|Recess, at ang baon|Pagiging helper ni teacher|'Yung bell kapag uwian na
+  zh: 重温校园一刻，{P}想回到|升旗仪式，手放胸口|课间吃自带零食|给老师当小帮手|放学铃响的那一刻
+Family & Friends|The titas lean in: "So, when...?" {P}|Tells them everything, cheerfully|Says "Tita, have you tried the lumpia?"|Fires a nosier question back [PH]
+  tl: Tanong ng mga tita: "So, kailan...?" Si {P}?|Ikinukuwento lahat, masaya pa|"Tita, natikman mo na 'yung lumpia?"|Bumabawi ng mas tsismosang tanong
+  zh: 七大姑八大姨凑过来：“那什么时候……？”{P}|乐呵呵地全招了|说“阿姨，春卷吃了没？”|反问一个更八卦的
+Family & Friends|The party's over and the leftovers are out. {P} goes home with|Three tubs, brought along just in case|One plate, after saying no three times|A bag for the whole street|Only a very full belly [PH]
+  tl: Tapos na ang party, labas ang tira. Uuwi si {P} na may...|Tatlong tub, nagbaon just in case|Isang plato, after tumanggi nang 3x|Balot para sa buong kalye|Busog na tiyan lang
+  zh: 散场分剩菜了，{P}带回家|三个自带饭盒，有备无患|一盘，推辞了三次才收|够整条街吃的一大袋|只有撑圆的肚子
+Family & Friends|At 6 a.m., the family group chat gets from {P}|Glittery roses: "Good morning!"|"Why are you all awake?"|Nothing. {P} wakes to 87 unread [PH]
+  tl: 6 a.m., sa family GC. Ano'ng galing kay {P}?|Kumikinang na roses: "Good morning!"|"Bakit gising na kayong lahat?"|Wala. 87 unread paggising ni {P}
+  zh: 早上 6 点，家族群从{P}那儿收到|闪闪玫瑰花：“早上好！”|“你们怎么都醒着？”|什么都没有，{P}醒来 87 条未读
 Family & Friends|{P} gets a new Filipino nickname. It's|A doubled one, like Ting-Ting|A mix of Lolo's and Lola's names|A food, like Siopao or Tocino|Just "Bunso," at any age [PH]
   tl: Bibigyan si {P} ng bagong palayaw. Ano'ng bagay?|'Yung inuulit, parang Ting-Ting|Pinagsamang pangalan nina lolo at lola|Pagkain, parang Siopao o Tocino|"Bunso," kahit ilang taon na
   zh: {P}有了个菲律宾式小名，是哪种？|叠字的，比如Ting-Ting|外公外婆名字的合体|吃的，比如“烧包”|就叫“老幺”，多大都这么叫
@@ -85,48 +85,36 @@ Holidays|There must be 12 round fruits for New Year. {P}|Finds all 12 at the pal
 Holidays|{P}'s lucky outfit for media noche|Polka dots from head to toe|Pajamas, but round buttons count|Red, with pockets full of coins|Whatever is clean on December 31 [PH]
   tl: Ano ang pampasuwerteng suot ni {P} sa media noche?|Polka dots mula ulo hanggang paa|Pajama, bilog naman ang butones|Pula, puno ng barya ang bulsa|Kung ano'ng malinis sa December 31
   zh: 菲律宾人跨年要穿圆点招财，{P}会穿什么？|从头到脚都是圆点|睡衣，圆扣子也算|一身红，口袋塞满硬币|12月31日哪件干净穿哪件
-Holidays|On the day of the town fiesta, {P}|Eats at five different houses|Cooks for a hundred visitors|Follows the marching band around|Naps between lunch and more lunch [PH]
-  tl: Kapag fiesta sa bayan, ano'ng ginagawa ni {P}?|Nakikikain sa limang bahay|Nagluluto para sa isandaang bisita|Sumusunod sa banda ng musiko|Umiidlip bago ang susunod na kainan
-  zh: 镇上过节，家家摆宴席，{P}会？|连吃5家|给100位客人做饭|跟着军乐队满街跑|午饭和下一顿午饭之间睡一觉
+Holidays|Town fiesta day! By nightfall, what has {P} mostly done?|Eaten at five different houses|Cooked for a hundred visitors|Chased the marching band all over|Napped between lunch and more lunch [PH]
+  tl: Fiesta! Pagsapit ng gabi, ano'ng ginawa ni {P}?|Nakikain sa limang bahay|Nagluto para sa isandaang bisita|Humabol sa banda kahit saan|Umidlip sa pagitan ng mga kainan
+  zh: 镇上过节！到天黑{P}主要干了啥？|连吃了 5 家|给 100 位客人做了饭|追着军乐队满街跑|午饭和下顿午饭之间睡觉
 Holidays|In the Santacruzan parade, {P} would be|Reyna Elena, waving like a star|The escort sweating in a barong|Holding up the flower arch|Taking 400 photos from the side [PH]
   tl: Ano si {P} sa Santacruzan?|Reyna Elena na kumakaway na parang artista|Escort na pawis na sa barong|Tagahawak ng arkong may bulaklak|Taga-picture sa gilid, 400 shots
   zh: 菲律宾五月花节游行，{P}会是？|挥手像巨星的花节女王|穿着礼服狂冒汗的男伴|举花拱门的人|在路边拍了400张照片的人
-Holidays|When the family spends Undas at the cemetery, {P}|Brings enough food for three families|Makes a ball out of candle wax|Tells the ghost stories|Gets lost looking for the right row [PH]
-  tl: Kapag Undas at nasa sementeryo ang pamilya, ano'ng ginagawa ni {P}?|May baong pagkain para sa tatlong pamilya|Gumagawa ng bola mula sa tunaw na kandila|Nagkukuwento ng nakakatakot|Naliligaw kakahanap ng puntod
-  zh: 全家去墓园过诸圣节，{P}会？|带够三家人吃的饭菜|拿蜡烛油搓个球|讲鬼故事|找错排，迷路了
+Holidays|At the cemetery on Undas, {P} is mostly|Unpacking food for three families|Making a ball out of candle wax|Telling the ghost stories|Still looking for the right row [PH]
+  tl: Undas sa sementeryo. Si {P} ay madalas...|Naglalabas ng pagkaing pang-3 pamilya|Gumagawa ng bola mula sa kandila|Nagkukuwento ng nakakatakot|Hinahanap pa rin ang tamang hanay
+  zh: 诸圣节在墓园，{P}主要在|摆出够三家人吃的饭菜|拿蜡烛油搓球|讲鬼故事|还在找是哪一排
 Holidays|The fiesta game {P} would win|Palosebo, right to the top|Sack race, by a mile|Hitting the palayok blindfolded|Pabitin, thanks to long arms [PH]
   tl: Saang palaro sa fiesta mananalo si {P}?|Palosebo, hanggang tuktok|Sack race, ang layo ng lamang|Hampas-palayok, kahit nakapiring|Pabitin, ang haba kasi ng kamay
   zh: 菲律宾节庆游戏里，{P}能赢哪个？|爬油竹竿，直冲到顶|套袋跳，遥遥领先|蒙眼砸陶罐|跳起来抢吊着的奖品，手长就是好
-Holidays|At Sinulog or Ati-Atihan, you'd find {P}|Dancing in the street all day|Covered in face paint|Hunting for lechon|Watching from a window with a fan [PH]
-  tl: Kapag Sinulog o Ati-Atihan, nasaan si {P}?|Sumasayaw sa kalye buong araw|Nagpapapinta ng mukha|Naghahanap ng lechon|Nasa bintana, nanonood at nagpapaypay
-  zh: 菲律宾圣婴节狂欢，你会在哪儿找到{P}？|在街上跳一整天|满脸都是彩绘|到处找烤乳猪|窗边扇着扇子看热闹
+Holidays|At Sinulog or Ati-Atihan, where is {P}?|Dancing in the street all day|Taking photos from the curb|In line for lechon|At a window with an electric fan [PH]
+  tl: Sinulog o Ati-Atihan. Nasaan si {P}?|Sumasayaw sa kalye buong araw|Nagpi-picture sa gilid ng daan|Nakapila sa lechon|Nasa bintana, may electric fan
+  zh: 菲律宾圣婴节狂欢，{P}在哪儿？|在街上跳一整天|站路边拍照|排队买烤乳猪|在窗边吹电风扇
 Holidays|It's the Holy Week long weekend. {P} is|At the beach with everybody else|Home in the quiet, empty city|In the province with the lolas|Still stuck in the traffic going out [PH]
   tl: Long weekend ng Holy Week. Nasaan si {P}?|Sa beach, kasama ang buong Pilipinas|Sa bahay, ang tahimik ng city|Sa probinsya, kasama ang mga lola|Nasa traffic pa rin palabas ng city
   zh: 菲律宾圣周长假，{P}在哪儿？|在海边，跟所有人挤一起|在家，享受空荡荡的城市|在乡下陪外婆|还堵在出城的路上
-Holidays|It's January and there's still queso de bola. {P}|Puts it in the pandesal|Bakes it into ensaymada|Rolls it across the floor|Eats it plain, slice by slice [PH]
-  tl: January na, may queso de bola pa. Ano'ng gagawin ni {P}?|Ipapalaman sa pandesal|Ilalagay sa ensaymada|Pagugulungin sa sahig|Papapakin, hiwa nang hiwa
-  zh: 都1月了，过节的红球奶酪还没吃完，{P}会？|夹进小面包里|烤成奶酪甜面包|在地上滚着玩|一片一片干吃
+Holidays|It's January and there's still queso de bola. {P}|Has it on hot pandesal every morning|Bakes it into ensaymada|Waits for someone braver to finish it [PH]
+  tl: January na, may queso de bola pa. Si {P}...|Ipinapalaman sa mainit na pandesal araw-araw|Ginagawang ensaymada|Hinihintay na may mas matapang umubos
+  zh: 都 1 月了，过节的红球奶酪还有剩，{P}|天天夹热面包里吃|烤成奶酪甜面包|等哪位勇士来解决它
 Holidays|{P}'s part in the Buwan ng Wika program|Reciting a very dramatic poem|Dancing tinikling without a scratch|Modeling the barong or baro't saya|Bringing the kakanin [PH]
   tl: Ano ang papel ni {P} sa Buwan ng Wika?|Tumutula, todo ang drama|Nagti-tinikling, hindi naiipit|Rumarampa sa barong o baro't saya|May dala ng kakanin
   zh: 菲律宾学校办国语月演出，{P}的节目是？|声情并茂地朗诵诗歌|跳竹竿舞，一下都没夹到|穿传统服装走秀|负责带米糕点心
 Brave or Chicken?|The ipis can fly! {P}|Takes aim with one tsinelas|Leaves the house to the ipis|Stands on a chair and screams|Catches it calmly with a tabo [PH]
   tl: Lumilipad ang ipis! Ano'ng gagawin ni {P}?|Aasintahin ng tsinelas|Iiwan na ang bahay sa ipis|Tutuntong sa upuan at titili|Kalmadong huhulihin gamit ang tabo
   zh: 蟑螂居然会飞！{P}会？|举起拖鞋瞄准|把房子让给蟑螂|站在椅子上尖叫|淡定地拿水瓢扣住
-Brave or Chicken?|Someone hands {P} a warm balut|Slurps, salts and finishes it|Eats it with both eyes shut|Only drinks the soup|Passes it on, very politely [PH]
-  tl: May nag-abot kay {P} ng mainit na balut. Ano'ng gagawin niya?|Hihigupin, aasinan at uubusin|Kakainin nang nakapikit|Sabaw lang ang iinumin|Magalang na ipapasa sa iba
-  zh: 有人递给{P}一颗热乎乎的毛鸭蛋，{P}会？|吸汤撒盐，全部吃光|紧闭双眼吃下去|只喝里面的汤|很有礼貌地传给下一个人
-Brave or Chicken?|Walking past a big old balete tree at night, {P}|Whispers "Tabi-tabi po"|Runs and doesn't look back|Tells everyone who lives in it|Stops for a selfie [PH; PG]
-  tl: Gabi na, dadaan si {P} sa puno ng balete. Ano'ng gagawin niya?|Bubulong ng "Tabi-tabi po"|Tatakbo nang hindi lumilingon|Ikukuwento kung sino ang nakatira doon|Hihinto para mag-selfie
-  zh: 晚上路过一棵阴森的老榕树，{P}会？|小声说“借过借过”|撒腿就跑，绝不回头|告诉大家树里住着谁|停下来自拍
-If They Were a...|If {P} were a jeepney decoration|The shiny horse on the hood|The sign with all the family names|The colorful lights inside|The horn that plays a whole song [PH]
-  tl: Kung dekorasyon ng jeep si {P}, ano siya?|Makintab na kabayo sa hood|Karatula ng pangalan ng buong pamilya|Makukulay na ilaw sa loob|Businang tumutugtog ng buong kanta
-  zh: 如果{P}是菲律宾吉普尼花车上的装饰，会是？|车头闪亮的小马|写满全家名字的牌子|车里的彩灯|能放一整首歌的喇叭
-If They Were a...|If {P} were a merienda|Turon, crunchy outside, sweet inside|Pancit, long and good for sharing|Champorado with tuyo, a surprise|Ginataan, warm and full of everything [PH]
-  tl: Kung merienda si {P}, ano siya?|Turon, malutong sa labas, matamis sa loob|Pancit, mahaba at pang-share|Champorado na may tuyo, may surprise|Ginataan, mainit at halo-halo ang laman
-  zh: 如果{P}是一种菲律宾下午点心，会是？|炸香蕉卷，外脆里甜|炒米粉，长长的，适合分享|巧克力粥配咸鱼干，出人意料|椰奶甜汤，热乎乎，啥都有
-If They Were a...|If {P} were something sold at a sari-sari store|A sachet of 3-in-1 coffee|Candy, given as your change|Ice, ready for any party|A mosquito coil, quiet but useful [PH]
-  tl: Kung tinda sa sari-sari store si {P}, ano siya?|Sachet ng 3-in-1 coffee|Candy na pansukli|Yelo, handa sa kahit anong party|Katol, tahimik pero maaasahan
-  zh: 如果{P}是小卖部里卖的东西，会是？|一包三合一咖啡|当零钱找给你的糖|冰块，随时能开派对|蚊香，低调但有用
-If They Were a...|If {P} were a Filipino fruit|Mango, everybody's favorite|Durian, unforgettable|Calamansi, small but powerful|Rambutan, wild hair and very sweet [PH]
-  tl: Kung prutas si {P}, ano siya?|Mangga, paborito ng lahat|Durian, hindi mo malilimutan|Calamansi, maliit pero malakas ang dating|Rambutan, magulo ang buhok pero matamis
-  zh: 如果{P}是一种热带水果，会是？|芒果，人见人爱|榴莲，让人难忘|小青柠，个小劲儿大|红毛丹，发型狂野心里甜
+Brave or Chicken?|Someone hands {P} a warm balut. {P}|Slurps, salts and finishes it|Sips the soup and passes it on|"No po, thank you!" [PH]
+  tl: May nag-abot kay {P} ng mainit na balut. Si {P}?|Higop, asin, ubos|Higop ng sabaw, sabay pasa|"'Wag na po, thank you!"
+  zh: 有人递给{P}一颗热毛鸭蛋，{P}|吸汤撒盐，吃个精光|喝口汤，然后传下去|“不用了，谢谢您！”
+Brave or Chicken?|Passing a gnarled old balete tree at night, {P}|Whispers "Tabi-tabi po"|Runs and doesn't look back|Stops for a selfie with whoever's there [PH; PG]
+  tl: Gabi, dadaan sa matandang balete. Si {P}...|Bubulong ng "Tabi-tabi po"|Tatakbo, walang lingon-lingon|Magse-selfie kasama kung sino'ng nandoon
+  zh: 夜里路过一棵盘根错节的老榕树，{P}|小声说“借过借过”|撒腿就跑，绝不回头|停下来跟树里那位自拍
