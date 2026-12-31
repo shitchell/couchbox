@@ -52,6 +52,8 @@ const SEAT = 172,
     ],
     ...[0, 2, 4, 1, 3, 5].map(i => ({ x: inside(i).x, y: 640 })),
   ];
+// Where the one with the rooster sits: the first of these that's free, far from the large words in the middle
+const RIDES = [7, 3, 11, 5, 1, 9, 10, 0, 6, 2, 4, 8, 12, 13, 14, 15, 16, 17].map(i => SEATS[i]);
 const ROAD = { wide: 396, tiles: 6, y: 775 },
   SHAKE = { fast: 11, far: 4 }, // how it rattles
   HOP = { secs: 0.7, high: 70 },
@@ -107,6 +109,7 @@ module.exports = {
   FEET,
   SEAT,
   SEATS,
+  RIDES,
   ROAD,
   SHAKE,
   HOP,

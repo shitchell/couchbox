@@ -20,6 +20,7 @@ const balloon = color =>
     `<path d="M14 98c2-26 18-30 36-30s34 4 36 30z" fill="#5a8fd0" ${LINE}/><circle cx="50" cy="42" r="27" fill="#e9b98a" ${LINE}/>${hair}${face}${more}`,
   glasses =
     '<path d="M30 42h12M58 42h12M46 42h8" stroke="#2b1b3d" stroke-width="3"/><circle cx="39" cy="42" r="8" fill="#fff" fill-opacity=".5" stroke="#2b1b3d" stroke-width="3"/><circle cx="61" cy="42" r="8" fill="#fff" fill-opacity=".5" stroke="#2b1b3d" stroke-width="3"/>';
+const ROOSTER = `<path d="M44 78v16h8M58 78v16h8" fill="none" stroke="#f0932b" stroke-width="5"/><path d="M30 66C4 62 4 30 16 16c2 14 8 18 14 22M30 60C14 48 20 24 32 18c-2 14 4 20 8 28" fill="#2a6f5b" ${LINE}/><path d="M24 58c6 0 26-4 32-26l24-4c4 26-6 52-30 52-16 0-24-10-26-22z" fill="#c8481f" ${LINE}/><path d="M56 22c-4-14 6-14 8-8 2-10 12-8 10 0 8-4 12 4 6 12z" fill="#e6194b" ${LINE}/><path d="M80 28l16 6-14 6z" fill="#ffc52e" ${LINE}/><ellipse cx="80" cy="50" rx="5" ry="8" fill="#e6194b"/>${eye(71, 32)}`;
 const ART = {
   redBalloon: balloon('#e6194b'),
   blueBalloon: balloon('#2f7fff'),
@@ -49,7 +50,13 @@ const ART = {
   baby: `<circle cx="50" cy="52" r="36" fill="#ffd9b0" ${LINE}/><path d="M44 16c0-12 14-12 12-2-2 6-8 4-8 0" fill="none" ${LINE}/><path d="M28 46l10-4M72 46l-10-4" ${LINE}/><path d="M34 62c0-12 32-12 32 0 0 16-32 16-32 0z" fill="#8b1e2d" ${LINE}/><path d="M28 54c-4 6-6 10-2 12 4 0 4-6 2-12zM74 54c4 6 6 10 2 12-4 0-4-6-2-12z" fill="#2f9bff"/>`,
   durian: `<path d="M50 6l8 10 12-6 2 13 13-1-2 13 12 5-7 11 8 10-12 6 1 13-13 1-4 12-12-5-6 10-6-10-12 5-4-12-13-1 1-13-12-6 8-10-7-11 12-5-2-13 13 1 2-13 12 6z" fill="#a3b84a" ${LINE}/><path d="M34 34l5 7 5-7M56 34l5 7 5-7M30 54l5 7 5-7M46 52l5 7 5-7M62 54l5 7 5-7M40 70l5 7 5-7" fill="none" stroke="#5f7022" stroke-width="4" stroke-linejoin="round"/>`,
   whistle: `<path d="M8 34h50v14c14 0 26 10 26 24S72 94 58 94 32 84 32 72V56H8z" fill="#ffd23f" ${LINE}/><circle cx="58" cy="72" r="9" fill="#2b1b3d"/><path d="M66 26l6-14M80 34l12-10M86 48h12" ${LINE}/>`,
-  rooster: `<path d="M44 78v16h8M58 78v16h8" fill="none" stroke="#f0932b" stroke-width="5"/><path d="M30 66C4 62 4 30 16 16c2 14 8 18 14 22M30 60C14 48 20 24 32 18c-2 14 4 20 8 28" fill="#2a6f5b" ${LINE}/><path d="M24 58c6 0 26-4 32-26l24-4c4 26-6 52-30 52-16 0-24-10-26-22z" fill="#c8481f" ${LINE}/><path d="M56 22c-4-14 6-14 8-8 2-10 12-8 10 0 8-4 12 4 6 12z" fill="#e6194b" ${LINE}/><path d="M80 28l16 6-14 6z" fill="#ffc52e" ${LINE}/><ellipse cx="80" cy="50" rx="5" ry="8" fill="#e6194b"/>${eye(71, 32)}`,
+  rooster: ROOSTER,
+  // On somebody's lap, and it isn't sorry
+  passenger:
+    person(
+      `<path d="M14 34C20 6 80 6 86 34z" fill="#e8c46a" ${LINE}/><path d="M4 36c30-8 62-8 92 0" fill="none" stroke="#b98343" stroke-width="7" stroke-linecap="round"/>`,
+      `${eye(40, 44)}${eye(60, 44)}<path d="M40 56c6 5 14 5 20 0" fill="none" ${LINE}/>`
+    ) + `<g transform="translate(34 44) scale(.62)">${ROOSTER}</g>`,
   plant: `<path d="M50 62V34" stroke="#2f9e4f" stroke-width="6"/><path d="M50 44C28 46 16 32 16 16c20 0 34 10 34 28zM50 38C52 20 66 8 86 10c0 18-14 30-36 28z" fill="#5cc46f" ${LINE}/><path d="M24 60h52l-8 34H32z" fill="#c8601f" ${LINE}/><path d="M20 58h60v10H20z" fill="#e07a34" ${LINE}/>`,
   mosquito: `<path d="M44 40C28 14 8 14 6 26s20 18 38 18zM56 40c16-26 36-26 38-14s-20 18-38 18z" fill="#d9f3ff" ${LINE}/><path d="M40 56L20 76v14M60 56l20 20v14M44 62L36 92M56 62l8 30" fill="none" ${LINE}/><ellipse cx="50" cy="54" rx="11" ry="18" fill="#6d7480" ${LINE}/><circle cx="50" cy="32" r="11" fill="#6d7480" ${LINE}/><path d="M50 40v26" stroke="#e6194b" stroke-width="4" stroke-linecap="round"/><circle cx="46" cy="30" r="3" fill="#fff"/><circle cx="54" cy="30" r="3" fill="#fff"/>`,
   driver: `${HEN}<path d="M53 25c-1-20 33-21 33-2z" fill="#2450b8" ${LINE}/><path d="M80 20h16c2 4 0 6-4 6H80z" fill="#15275e"/><circle cx="70" cy="15" r="4" fill="#ffd23f"/><path d="M62 60l22 8" stroke="#e6e0d4" stroke-width="7" stroke-linecap="round"/><ellipse cx="90" cy="68" rx="7" ry="17" fill="none" stroke="#2b1b3d" stroke-width="5"/>`,

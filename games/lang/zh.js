@@ -464,7 +464,6 @@ module.exports = {
   'Family & Friends': '家人和朋友',
   Holidays: '节日',
   'Brave or Chicken?': '勇敢还是胆小？',
-  'If They Were a...': '如果TA是……',
 
   // ---- games/battle.js: Paper Army
   'Draw a battlefield, then flick your pen': '画一个战场，然后弹笔开火',
