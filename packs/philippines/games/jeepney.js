@@ -6,6 +6,7 @@
 // In here are its numbers, its rules and what the screens get. The rest is in ../lib:
 //   jeepney-words    the places, all that can be yelled (add a line, and it's in the game), and the awards
 //   jeepney-events   what happens to everybody at once
+//   jeepney-rooster  somebody who gets on with a rooster
 //   jeepney-tv       what moves on the TV, with where everything is in jeepney-look, and the drawings in jeepney-art
 //   jeepney-bot      how bots play it
 // and in ../public the large words on the TV, as those have to be in its language.
@@ -26,6 +27,7 @@ const { ART } = require('../lib/jeepney-art'),
     portrait,
   } = require('../lib/jeepney-look'),
   eventsOf = require('../lib/jeepney-events'),
+  roosterOf = require('../lib/jeepney-rooster'),
   brain = require('../lib/jeepney-bot'),
   tvField = require('../lib/jeepney-tv'),
   wordsOf = require('../lib/jeepney-words');
@@ -79,6 +81,12 @@ const TWEAK = {
   lechon: { secs: 2.5, each: 1.2, slip: 3, people: 6, great: 0.25 },
   bump: { secs: 2.8, miss: 0.2, hang: 4 }, // miss: how many of all may let go. hang: seconds behind the jeepney for who did
 
+  // Somebody with a rooster gets on. often: in how many of the rounds, but at least once a trip. It crows while everybody has to be quiet:
+  // before: it gets on so many seconds before that, quiet: and waits so long in it. Where there's no such moment it gets on at some second of
+  // at, and crows when an order has less than this part of its time left (hurry), or after so many seconds (patience). again: seconds
+  // between two crows. tries: after so many orders that came too late it stops by itself. stays: seconds until it's off, once it's calm
+  rooster: { often: 0.6, before: 5, quiet: 2.5, at: [13, 19], hurry: 0.45, patience: 14, again: 4, tries: 2, stays: 3 },
+
   press: 30, // points for pressing what somebody asked for
   yell: 20, // points for getting your order done
   helped: 10, // points for having helped in one of those events
@@ -103,8 +111,9 @@ module.exports = kit => {
   const EVERY = THINGS.map((_, i) => i), // in the state a thing is its number
     PAIRS = [...new Set(THINGS.map(x => x.pair).filter(Boolean))].map(k => EVERY.filter(n => THINGS[n].pair === k)),
     INSTEAD = THINGS.map(x => x.instead).filter(Boolean),
-    ALONE = EVERY.filter(n => !THINGS[n].pair),
-    AT_LAST = EVERY.filter(n => !INSTEAD.includes(THINGS[n].id)),
+    ROOSTER = THINGS.findIndex(x => x.rides),
+    ALONE = EVERY.filter(n => !THINGS[n].pair && n !== ROOSTER),
+    AT_LAST = EVERY.filter(n => !INSTEAD.includes(THINGS[n].id) && n !== ROOSTER),
     PASS = THINGS.length, // the one button of who has the lechon
     LABELS = [...THINGS.map(x => x.label), say('Pass it on!')];
 
@@ -163,7 +172,7 @@ module.exports = kit => {
     const there = connected(c).map(p => p.id),
       gone = Object.keys(has).find(id => !there.includes(id) && has[id].length);
     if (!gone) return [];
-    const list = has[gone];
+    const list = has[gone].filter(n => n !== ROOSTER);
     has[gone] = [];
     return shuffle(list);
   }
@@ -206,7 +215,7 @@ module.exports = kit => {
   function swap(c, people) {
     for (const p of people) {
       const mine = c.g.has[p.id],
-        old = any(mine.filter(n => !wanted(c).includes(n) && !THINGS[n].pair)),
+        old = any(mine.filter(n => !wanted(c).includes(n) && !THINGS[n].pair && n !== ROOSTER)),
         fresh = free(c).find(n => goes(n, mine, p));
       if (old === undefined || fresh === undefined) continue;
       give(c, mine, fresh, mine.indexOf(old));
@@ -221,16 +230,18 @@ module.exports = kit => {
   function order(c, people) {
     const { g } = c,
       now = time(c),
-      taken = wanted(c),
+      taken = [...wanted(c), ROOSTER],
       pressing = p => Object.values(g.asks).filter(a => a.by === p.id).length,
       since = p => Math.round(g.busyAt[p.id] || 0),
       asleep = p => (sleeps(c, p) && now - since(p) < TWEAK.nudge ? 1 : 0),
-      [p] = best(
-        people.filter(x => !g.asks[x.id] && now >= (g.next[x.id] || 0)),
-        asleep,
-        pressing,
-        since
-      );
+      loud = rooster.order(c, people, pressing, since);
+    if (loud) return ask(c, people, loud.p, loud.by, ROOSTER);
+    const [p] = best(
+      people.filter(x => !g.asks[x.id] && now >= (g.next[x.id] || 0)),
+      asleep,
+      pressing,
+      since
+    );
     if (!p) return false;
     const others = people.filter(q => q !== p),
       awake = others.filter(q => !asleep(q)),
@@ -245,6 +256,16 @@ module.exports = kit => {
         since
       );
     if (!by) return false;
+    const [n] = best(
+      g.has[by.id].filter(x => !taken.includes(x)),
+      x => g.used[x] || 0
+    );
+    return ask(c, people, p, by, n);
+  }
+  // p has to yell for this, and by has the button
+  function ask(c, people, p, by, n) {
+    const { g } = c,
+      now = time(c);
     const { first, last } = TWEAK.order,
       { from, extra, most } = TWEAK.crowd,
       far = Math.min(1, (g.n - 1 + played(c) / TWEAK.secs) / g.total), // through the game, from 0 to 1
@@ -258,16 +279,13 @@ module.exports = kit => {
     g.orders++;
     g.calls[by.id] = (g.calls[by.id] || 0) + (by.little ? TWEAK.little.turns : 1);
     g.asks[p.id] = {
-      n: best(
-        g.has[by.id].filter(n => !taken.includes(n)),
-        n => g.used[n] || 0
-      )[0],
+      n,
       by: by.id,
       from: now,
       due: now + all,
       secs: all,
     };
-    g.used[g.asks[p.id].n] = (g.used[g.asks[p.id].n] || 0) + 1;
+    g.used[n] = (g.used[n] || 0) + 1;
     buzz(c, p.id);
     return true;
   }
@@ -286,7 +304,7 @@ module.exports = kit => {
       { n, by } = g.asks[id],
       b = g.b[id];
     const absent = [id, by].some(x => sleeps(c, { id: x }));
-    over(c, id, 'late');
+    over(c, id, n === ROOSTER && rooster.late(c) ? 'crows' : 'late');
     for (const x of new Set([id, by])) g.missed[x] = (g.missed[x] || 0) + 1;
     if (b) {
       fly(c, b, n, { faint: true });
@@ -370,6 +388,9 @@ module.exports = kit => {
   }
 
   const field = tvField(kit, { THINGS, here, time, wishOf }),
+    rooster = roosterOf(kit, {
+      ...{ TWEAK, ROOSTER, THINGS, field, here, time, wanted, sleeps, best, give, free, goes, buzz },
+    }),
     EVENTS = eventsOf(kit, {
       ...{ TWEAK, LABELS, PASS, field, buzz, connected, count, flash, most, noise, sleeps },
     });
@@ -436,12 +457,14 @@ module.exports = kit => {
       for (const kind in JEEP) if (!off.includes(kind)) field.add(c, kind, { x: JEEP[kind].x, y: JEEP[kind].y });
       if (isLast(c)) dealPairs(c);
       deal(c, shuffle(c.here));
+      rooster.begin(c, isLast(c));
     },
     during(c) {
       const { g } = c,
         people = connected(c),
         there = id => people.some(p => p.id === id);
       deal(c, people);
+      rooster.during(c, people);
       if (g.event) {
         const e = g.event,
           { during, ended } = EVENTS[e.kind],
@@ -553,7 +576,9 @@ module.exports = kit => {
           ? { ...view, title: say('You had it all along!'), show: { picture: 'star' } }
           : g.news[p.id] === 'done'
             ? { ...view, title: say('Yes! Well yelled!'), show: { picture: 'star' } }
-            : { ...view, title: say('Too late!'), show: { picture: 'rock' } };
+            : g.news[p.id] === 'crows'
+              ? { ...view, title: say('It’s crowing again!'), show: THINGS[ROOSTER].look }
+              : { ...view, title: say('Too late!'), show: { picture: 'rock' } };
       return { ...view, title: say('Listen!'), show: { svg: ART.ear } };
     },
   });
@@ -612,6 +637,14 @@ module.exports = kit => {
         id = Object.keys(g.asks).find(x => g.asks[x].n === n && g.asks[x].by === p.id),
         slept = sleeps(c, p);
       touch(c, p);
+      if (id === undefined && n === ROOSTER && rooster.loud(c)) {
+        // Heard it before anybody could yell
+        rooster.calmed(c);
+        flash(c, p.id, n, true, TWEAK.cheer);
+        if (b && !p.little) field.score(c, b, TWEAK.press);
+        if (b) fly(c, b, n);
+        return field.sound(c, THINGS[n].sound);
+      }
       if (id === undefined) {
         if (g.calm[n] > now || slept) return;
         flash(c, p.id, n, false, p.little ? 0.6 : TWEAK.out);
@@ -629,6 +662,7 @@ module.exports = kit => {
       const own = id === p.id,
         secs = now - g.asks[id].from;
       over(c, id, own ? 'own' : 'done');
+      if (n === ROOSTER) rooster.calmed(c);
       // It was heard, so whoever yelled is awake too, even if they never press anything
       touch(c, { id });
       g.done++;

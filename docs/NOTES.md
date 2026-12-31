@@ -358,6 +358,7 @@ same moment. `ranInto()` decides whose fault a crash is so that it comes to the 
 **Jeepney Crew** (`packs/philippines/games/jeepney.js`): all its numbers are in `TWEAK` at the top, and its `lib/` has the words, the drawings, the group things and the bot. Good to know:
 
 - To add something to yell, add a line to `THINGS` in `lib/jeepney-words.js`, and its translations. An order needs the noun of its button in every language, and one line of a phone. `test/jeepney.js` checks the length.
+- The rooster (`lib/jeepney-rooster.js`) gets on in some rounds and crows at the worst moment. Its button is dealt when it does and gone when it's off, so nothing else may deal or ask for it (`ROOSTER`).
 - Two clocks: `played(c)` is the round's, and `time(c)` stands still during a group thing. Orders go by the second.
 - Drawings come with the view as svg. Only the large words on the TV are drawn by a script (`public/tv-jeepney.js`), as those need the TV's language.
 - Whose phone seems to have been put down (`sleeps`) is hardly asked, and costs nothing. Pressing anything, or an order of theirs that somebody pressed, says they're there.

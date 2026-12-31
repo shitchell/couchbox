@@ -66,7 +66,7 @@ module.exports = say => {
     ['durian', ART.durian, say('Durian'), say('Hold the durian!'), 'raspberry'],
     ['whistle', ART.whistle, say('Whistle'), say('Blow the whistle!'), 'whistle'],
     ['slipper', ART.slipper, say('Slipper'), say('Catch the slipper!'), 'thud'],
-    ['rooster', ART.rooster, say('Rooster'), say('Salute the rooster!'), 'cluck'],
+    ['rooster', ART.rooster, say('Rooster'), say('Calm the rooster!'), 'cluck'], // only while there's one on board: see jeepney-rooster
     ['plant', ART.plant, say('Plant'), say('Water the plant!'), 'splash'],
     ['mosquito', ART.mosquito, say('Mosquito'), say('Swat the mosquito!'), 'zap'],
     ['mouse', 'mouse', say('Mouse'), say('Catch the mouse!'), 'slideUp'],
@@ -90,6 +90,7 @@ module.exports = say => {
     ['pinkSlipper', ART.pinkSlipper, say('Pink slipper'), say('Catch the PINK slipper!'), 'thud', 4],
   ].map(([id, art, label, order, sound, pair, instead]) => ({
     id,
+    rides: id === 'rooster', // its button comes and goes with it
     pair,
     instead,
     label,

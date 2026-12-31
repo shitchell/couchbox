@@ -360,6 +360,104 @@ for (const [what, rates, works] of [
   assert.equal(slow.g.lost, 4, 'too slow');
 }
 
+// ---- the rooster: it gets on, crows at the worst moment, and goes on until somebody has calmed it
+{
+  const { often } = TWEAK.rooster,
+    ROOSTER = THINGS.findIndex(x => x.id === 'rooster'),
+    has = w => w.all.filter(p => w.g.has[p.id].includes(ROOSTER)).map(p => p.id),
+    aboard = w => w.g.o.filter(o => o.kind === 'passenger' && !o.loose).length,
+    seen = w => w.g.o.some(o => o.kind === 'crow');
+  TWEAK.rooster.often = 0;
+  // Without it: no button, except on the last stretch, as it comes at least once
+  const none = trip(4);
+  none.until(
+    () => none.g.phase !== 'play',
+    () => (assert(!has(none).length && !aboard(none)), none.good())
+  );
+  none.until(() => none.g.n === TRIP.length && none.g.phase === 'play');
+  assert(none.g.rooster);
+
+  TWEAK.rooster.often = 1;
+  for (const n of [2, 3, 5, 12, 18]) {
+    const w = trip(n);
+    w.until(() => aboard(w));
+    assert(!w.g.event && has(w).length === 1, 'one button for it');
+    w.until(() => w.g.rooster.crows);
+    assert.equal(w.g.event.kind, 'hush', 'while everybody has to be quiet');
+    w.step();
+    assert(seen(w));
+    w.until(() => !w.g.event, nothing);
+    // Somebody yells for it, and somebody else has the button
+    w.until(() => w.asks().some(([, a]) => a.n === ROOSTER));
+    const [id, a] = w.asks().find(([, x]) => x.n === ROOSTER);
+    assert(id !== a.by && has(w)[0] === a.by);
+    assert.equal(w.phone(id).title, 'Calm the rooster!');
+    const crows = w.g.rooster.crows;
+    w.step(TWEAK.rooster.again + 0.2, nothing);
+    assert(w.g.rooster.crows > crows, 'it goes on');
+    w.press(a.by, ROOSTER);
+    const calm = w.g.rooster.crows;
+    w.until(() => !w.g.rooster);
+    assert(!has(w).length && !aboard(w), 'it got off, and took its button along');
+    assert(calm <= crows + 2);
+    assert(
+      w.all.every(p => w.g.has[p.id].length),
+      'something else is on that button'
+    );
+  }
+  // Too slow: it crows again, for somebody to yell again, and then it has had enough
+  {
+    const w = trip(4),
+      titles = new Set();
+    w.until(() => w.g.rooster && w.g.rooster.crows);
+    w.until(
+      () => !w.g.rooster || w.g.phase !== 'play',
+      () => {
+        w.all.forEach(p => titles.add(w.phone(p.id).title));
+        w.all.forEach(p => (w.g.touched[p.id] = w.clock()));
+        for (const [, a] of w.asks()) if (a.n !== ROOSTER && w.clock() - a.from > 1) w.press(a.by, a.n);
+      }
+    );
+    assert(titles.has('It’s crowing again!') && w.g.late === TWEAK.rooster.tries, w.g.late + ' late');
+  }
+  // Whoever hears it before anybody yells may press at once. Before it crows, that's wrong as ever
+  {
+    const w = trip(4);
+    w.until(() => aboard(w));
+    w.until(() => w.g.rooster.crows);
+    w.until(() => !w.g.event, nothing);
+    const [by] = has(w),
+      before = w.who(by).score;
+    for (const [x, a] of w.asks()) if (a.n === ROOSTER) delete w.g.asks[x];
+    w.press(by, ROOSTER);
+    assert(w.g.rooster.calm !== undefined && !w.g.out[by]);
+    assert.equal(w.who(by).score, before + TWEAK.press);
+    const early = trip(4);
+    early.until(() => aboard(early));
+    early.step(TWEAK.calm + 0.2, early.good);
+    assert(!early.g.rooster.crows);
+    early.press(has(early)[0], ROOSTER);
+    assert(early.g.out[has(early)[0]], 'nobody asked for that');
+  }
+  // The phone with the button dies: somebody else gets it
+  {
+    const w = trip(3);
+    w.until(() => aboard(w));
+    const [by] = has(w);
+    w.away.add(by);
+    w.step(0.6);
+    assert(has(w).length === 1 && has(w)[0] !== by);
+  }
+  // Where there's no need to be quiet, it waits for an order that's nearly too late
+  {
+    const w = trip(4, { skip: 2 });
+    w.until(() => aboard(w));
+    w.until(() => w.g.rooster.crows, () => {}); // prettier-ignore
+    assert(!w.g.event && w.asks().some(([, a]) => a.due - w.clock() < a.secs * 0.6));
+  }
+  TWEAK.rooster.often = often;
+}
+
 // ---- the last bit: things that look alike, never both on one phone, and not the plain one
 for (const n of [2, 2, 2, 3, 3, 5, 12]) {
   const w = trip(n, { skip: TRIP.length }),

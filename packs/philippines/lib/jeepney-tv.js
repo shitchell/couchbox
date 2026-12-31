@@ -5,6 +5,7 @@ const { ART } = require('./jeepney-art'),
     ALL,
     FEET,
     SEATS,
+    RIDES,
     ROAD,
     SHAKE,
     HOP,
@@ -26,6 +27,7 @@ module.exports = ({ arena, any, say }, { THINGS, here, time, wishOf }) => {
   // ---- what moves on the TV
   // What everybody has to do now, in large letters: drawn by ../public/tv-jeepney.js, in the TV's language
   const SHOUT = { picture: 'jeepneyShout', r: 170 },
+    RIDE_IN = 0.8, // seconds to get on
     NAMES = 165; // how wide a name may be: they sit 172 apart
   const field = arena({
     back: 'page',
@@ -50,6 +52,8 @@ module.exports = ({ arena, any, say }, { THINGS, here, time, wishOf }) => {
       saypush: { ...SHOUT, word: say('PUSH!'), color: '#b4501e' },
       saylechon: { ...SHOUT, word: say('PASS IT!'), color: '#c2263f' },
       saybump: { ...SHOUT, word: say('HOLD ON!'), color: '#14808a' },
+      passenger: { svg: ART.passenger, r: 64 },
+      crow: { ...SHOUT, r: 105, word: say('COCKADOODLE!'), color: '#c8481f', secs: 1.3 },
       todo: { shape: 'box', color: '#4b4660', r: 22 },
       ready: { shape: 'box', color: GREEN, r: 22 },
       bubble: { shape: 'ball', color: '#ffffff', r: 46 },
@@ -93,7 +97,10 @@ module.exports = ({ arena, any, say }, { THINGS, here, time, wishOf }) => {
           26
         );
       const things = field.things(c),
-        feet = things.filter(o => o.kind === 'feet');
+        feet = things.filter(o => o.kind === 'feet'),
+        full = field.people(c).map(b => SEATS[b.seat]),
+        ride = RIDES.find(at => !full.includes(at)) || RIDES[0],
+        hop = o => Math.max(0, Math.sin(Math.max(0, ((g.hops[o] || 0) - g.t) / HOP.secs) * Math.PI)) * HOP.high;
       if (onFoot && !feet.length) FEET.forEach((x, nr) => field.add(c, 'feet', { x, y: 730, nr }));
       if (!onFoot) feet.forEach(o => (o.gone = true));
       for (const o of things) {
@@ -114,6 +121,13 @@ module.exports = ({ arena, any, say }, { THINGS, here, time, wishOf }) => {
         else if (o.loose) {
           o.vy += FALL.pull * dt;
           o.x -= FALL.back * dt; // by hand: what has a vx to the left is drawn mirrored, and a sign has letters
+        } else if (o.kind === 'passenger') {
+          const far = Math.min(1, (g.t - o.born) / RIDE_IN); // gets on from behind
+          o.x = -60 + (ride.x + 60) * far;
+          o.y = ride.y - 14 + rattle(1) - hop('passenger');
+        } else if (o.kind === 'crow') {
+          o.x = Math.max(150, ride.x);
+          o.y = ride.y - 172;
         } else if (home) {
           const up = (g.hops[o.kind] || 0) - g.t, // seconds left of its jump
             above = Math.max(0, (o.lands || 0) - g.t) / BACK.secs;
