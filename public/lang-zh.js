@@ -290,7 +290,7 @@ WORDS.zh = {
   'Too close to somebody! Pick another spot': '离别人太近了！换个地方吧',
   'Tap Done, or somewhere else to change it': '点“好了”，或点别处来更改',
   'Too close to somebody, so yours moved a bit': '离别人太近，你的小兵挪了一点',
-  'Only you can see this. Then all armies appear at once.': '只有你能看到。之后所有小兵同时出现。',
+  'Only you see this until everybody is ready.': '大家都准备好之前，只有你能看到。',
   '{name} sets up an army': '{name}正在布阵',
   '{name} sets up an army. Next: {who}': '{name}正在布阵，下一个：{who}',
   '{name} sets up an army. You’re next!': '{name}正在布阵，下一个是你！',

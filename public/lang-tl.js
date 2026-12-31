@@ -295,8 +295,7 @@ WORDS.tl = {
   'Too close to somebody! Pick another spot': 'Masyadong malapit sa iba! Pumili ng ibang puwesto',
   'Tap Done, or somewhere else to change it': 'I-tap ang Tapos na, o sa iba para ilipat',
   'Too close to somebody, so yours moved a bit': 'Masyadong malapit sa iba, kaya nausog nang konti',
-  'Only you can see this. Then all armies appear at once.':
-    'Ikaw lang ang nakakakita nito. Tapos sabay-sabay lalabas lahat.',
+  'Only you see this until everybody is ready.': 'Ikaw lang ang nakakakita nito hangga’t ’di pa ready lahat.',
   '{name} sets up an army': 'Nilalatag ni {name} ang army',
   '{name} sets up an army. Next: {who}': 'Nilalatag ni {name} ang army. Next: {who}',
   '{name} sets up an army. You’re next!': 'Nilalatag ni {name} ang army. Ikaw na ang next!',
