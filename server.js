@@ -272,7 +272,8 @@ const server = http.createServer((req, res) => {
     agent = req.headers['user-agent'] || '',
     name = path.basename(page); // basename: nothing outside these folders can be asked for
   // A screen that has lost its socket asks whether we can be reached: connect() in public/common.js
-  if (page === '/alive') return res.writeHead(204, { 'Cache-Control': 'no-store' }).end();
+  // Each time with a new connection, as an old one could be just as dead.
+  if (page === '/alive') return res.writeHead(204, { 'Cache-Control': 'no-store', Connection: 'close' }).end();
   if (page.startsWith('/geo/') && geo.isPublic(name)) return serve(res, path.join(geo.dir, name), 'max-age=86400');
   // What a pack brings: pack-pages.js. Nothing is looked up on disk here. What isn't there, or not in this version, may not be kept.
   if (page.startsWith('/p/')) {

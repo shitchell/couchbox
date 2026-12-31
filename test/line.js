@@ -81,6 +81,20 @@ run(
     const took = await back();
     console.log('a connection hung; back after', took.map(x => x.toFixed(1)).join(', '));
     assert(Math.max(...took) < 3, 'it waited for a connection that hung');
+    // Connections that are dead while the line is fine
+    await sleep(3000);
+    await Promise.all(pages.map(p => p.evaluate(() => (window.saw.heard.length = 0))));
+    await sleep(5000);
+    const were = await counts('opened');
+    line.lose();
+    do await sleep(50);
+    while ((await counts('opened')).some((n, i) => n === were[i]));
+    await sleep(500);
+    const silent = await Promise.all(
+      pages.map(p => p.evaluate(() => Math.max(...window.saw.heard.map((t, i, all) => (i ? t - all[i - 1] : 0)))))
+    );
+    console.log('dead connections; silent for', silent.map(ms => (ms / 1000).toFixed(1)).join(', '));
+    assert(Math.max(...silent) < 10000, 'it waited for a dead connection');
     // A server that starts again
     {
       const n = await counts('opened'),
