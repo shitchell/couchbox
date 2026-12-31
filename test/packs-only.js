@@ -82,7 +82,8 @@ for (const name of Object.keys(POOLS)) {
   assert(got.slice(0, count).every(p => p === 'usa'), name + ': ' + got.slice(0, count)); // prettier-ignore
   assert(!got.slice(count).includes('usa'), name + ' goes round and round');
   // Two of them share
-  const two = packsOf(at({ usa: 'only', christmas: 'only' }), name, count);
+  // (six drawings come from only one of them every 35th time, so all five times once in 50 million)
+  const two = [1, 2, 3, 4, 5].flatMap(() => packsOf(at({ usa: 'only', christmas: 'only' }), name, count));
   assert(two.every(p => p === 'usa' || p === 'christmas') && new Set(two).size === 2, name + ': ' + two);
   // Also in the next game: they've seen those
   const seen = { p0: {} };
