@@ -70,6 +70,7 @@ run(async cleanup => {
     d.gone(tv, 1006);
     d.gone(tablet, 4001);
     m.come(d, m.screen({ is: 'tv' }), 'aa', '&n=1&why=silent&away=15500');
+    m.come(d, m.screen(null), 'cc', '&n=1&why=silent&away=15100'); // one she never got to hear from
     const ana2 = m.screen({ is: 'phone', name: 'Ana' });
     m.come(d, ana2, 'cc', '&n=1&why=silent&away=15800');
     d.gone(ana, 1006);

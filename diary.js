@@ -44,7 +44,7 @@ function fromPage(url) {
     away = +q.get('away');
   return {
     page: /^[a-z0-9]{1,8}$/.test(q.get('p') || '') ? q.get('p') : null,
-    again: +q.get('n') > 0,
+    n: Math.floor(+q.get('n')) || 0, // how often it was connected before
     why: ['silent', 'closed'].includes(q.get('why')) ? q.get('why') : 'closed',
     away: away >= 0 && away < 864e5 ? Math.round(away) : 0,
   };
@@ -65,7 +65,8 @@ exports.open = ({
 }) => {
   const { lines, ended } = read(dir),
     here = new Map(), // socket -> {page, on, since, heard, told}
-    lost = new Map(); // page -> its entry in a line, until it's back
+    lost = new Map(), // page -> {one: its entry in a line, n: which time that was, or 0 until it's back}
+    began = now();
   let dirty = true,
     touched = 0;
   const add = line => {
@@ -108,11 +109,11 @@ exports.open = ({
     return (name && net.kind(name)) || 'the home network';
   }
   // since: when we last heard from it
-  function drop(x, one, since) {
+  function drop(x, one, since, n = 0) {
     let line = lines.findLast(e => e.kind === 'drop' && !e.settled && Math.abs(e.at - since) < TOGETHER);
     if (!line) line = add({ kind: 'drop', at: since, noticed: now(), screens: [] });
     if (line.screens.length < MOST_SCREENS) line.screens.push(one);
-    if (x.page) lost.set(x.page, one);
+    if (x.page) lost.set(x.page, { one, n });
     if (lost.size > 500) lost.delete(lost.keys().next().value);
     dirty = true;
     return one;
@@ -124,18 +125,19 @@ exports.open = ({
   function came(ws, req) {
     const x = { ...fromPage(req.url), on: on(req, ws.net), since: now(), heard: now() };
     here.set(ws, x);
-    if (!x.page || !x.again) return;
-    const missing = lost.get(x.page),
+    if (!x.page || !(x.n > 0)) return;
+    const known = lost.get(x.page),
       old = [...here].find(([other, y]) => other !== ws && y.page === x.page && !y.told);
-    if (missing) {
-      missing.back = x.away;
-      lost.delete(x.page);
+    if (known && (!known.n || known.n === x.n)) {
+      // The same number once more: the one before did reach us, but the page never knew
+      known.n = x.n;
+      known.one.back = x.away;
       dirty = true;
     } else if (old) {
       // It noticed before we did
       const one = about(...old, x.why === 'silent' ? 'deaf' : 'broke');
       old[1].told = true;
-      if (one) drop({}, { ...one, back: x.away }, now() - x.away);
+      if (one) drop(x, { ...one, back: x.away }, now() - x.away, x.n);
     } else x.owes = now() - x.away; // from before we started. Who it is we hear in a moment
   }
   function heard(ws) {
@@ -153,13 +155,13 @@ exports.open = ({
     if (!one) return;
     if (how !== 'left') return void drop(x, one, how === 'broke' ? now() : x.heard);
     add({ kind: 'left', at: now(), ...one });
-    if (x.page) lost.set(x.page, lines.at(-1));
+    if (x.page) lost.set(x.page, { one: lines.at(-1), n: 0 });
   }
   // One that was connected before we started
   function payUp(ws, x) {
     if (!x.owes) return;
-    const one = about(ws, x, 'restart');
-    if (one) drop({}, { ...one, back: x.away }, x.owes);
+    const one = about(ws, x, x.owes < began ? 'restart' : 'broke');
+    if (one) drop(x, { ...one, back: x.away }, x.owes, x.n);
     x.owes = 0;
   }
 
