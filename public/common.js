@@ -190,10 +190,31 @@ function paintArt(cv, a) {
   return cv;
 }
 // relabel(), which each page has, puts what's already on it in the new language.
-// Keeps one live connection; silence for 11s means it's dead. A new client version reloads the page.
+// Keeps one live connection. The server says something every 4 seconds, so silence for SILENT ms means it's dead. A new client version
+// reloads the page.
+// After a gap in the wifi, a connection doesn't notice at once that it's over: each packet that got lost is tried again after twice as long
+// as before, so a new one can hang for another 8 seconds. So while we wait, small requests go out beside it (probe). When one of those is
+// answered quickly and ours still isn't, the line is fine and ours is stuck: then we begin afresh. On a slow line the requests are just as
+// slow, so nothing is cut there.
+var SILENT = 11000, // ms
+  OPENING = 15000, // a new one may take this long. On a slow line it's there and back twice
+  DOUBT = 5500; // one word from the server is missing
 function connect(hello, onmsg) {
   var ws,
-    last = 0,
+    up = false, // ws is open
+    began = 0, // when ws was made
+    last = 0, // when we heard from it, or made it
+    doubt = 0, // since when we've been waiting for an answer from an open one that's silent
+    probes = [], // requests on their way
+    nextProbe = 0,
+    fails = 0, // connections in a row that came to nothing
+    cuts = 0, // those we gave up because a request was quicker, since the last word from the server
+    retry = null,
+    // For the server's diary (diary.js): which page this is, how often it was connected, and since when and why it isn't. No secrets.
+    page = Math.random().toString(36).slice(2, 10),
+    times = 0,
+    lostAt = 0,
+    why = '',
     ver = null,
     api = {},
     offset = 0,
@@ -202,16 +223,30 @@ function connect(hello, onmsg) {
       if (ws && ws.readyState === 1) ws.send(JSON.stringify(o));
     });
   function open() {
-    last = Date.now();
-    ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host);
+    clearTimeout(retry);
+    began = last = Date.now();
+    up = false;
+    doubt = 0;
+    ws = new WebSocket(
+      (location.protocol === 'https:' ? 'wss://' : 'ws://') +
+        location.host +
+        '/?p=' +
+        page +
+        (times ? '&n=' + times + '&why=' + why + '&away=' + Math.max(0, began - lostAt) : '')
+    );
     var mine = ws;
     ws.onopen = function () {
+      if (mine !== ws) return;
+      up = true;
+      began = last = Date.now();
+      times++;
       hello(api.send);
       clock.start();
     };
     ws.onmessage = function (e) {
       if (mine !== ws) return;
       last = Date.now();
+      doubt = cuts = 0;
       $('over').style.display = 'none';
       var m = JSON.parse(e.data);
       if (m.t === 'hb') {
@@ -235,14 +270,70 @@ function connect(hello, onmsg) {
       onmsg(m);
     };
     ws.onclose = function () {
-      if (mine === ws) {
-        lost();
-        ws = null;
-        setTimeout(function () {
-          if (!ws) open();
-        }, 800);
-      }
+      if (mine !== ws) return;
+      if (up) noteLoss('closed', Date.now());
+      fails = up && Date.now() - began > 5000 ? 0 : fails + 1; // one that's let go at once isn't a success
+      up = false;
+      ws = null;
+      lost();
+      retry = setTimeout(open, pause());
     };
+  }
+  function noteLoss(how, at) {
+    why = how;
+    lostAt = at;
+  }
+  // Never all screens at the same instant. After a few in vain it's up to the requests: browsers hold back a page whose sockets keep failing,
+  // for up to 5 seconds each time.
+  function pause() {
+    if (!fails) return 100 + Math.random() * 500;
+    if (fails < 5) return 700 + Math.random() * 500;
+    return document.hidden ? 2000 + Math.random() * 1000 : 8000 + Math.random() * 4000;
+  }
+  // Gives up this connection, and begins another at once.
+  function afresh(how) {
+    var old = ws;
+    if (up) noteLoss(how, how === 'silent' ? last : Date.now());
+    ws = null;
+    lost();
+    try {
+      if (old) old.close(4001); // tells the diary that it was us, if that still gets there
+    } catch (e) {}
+    open();
+  }
+  function probe() {
+    var x = new XMLHttpRequest(),
+      at = Date.now();
+    probes.push(x);
+    if (probes.length > 4) probes.shift().abort(); // a browser has only 6 at once for a server
+    x.onload = function () {
+      if (x.status === 204) answered(at, Date.now() - at);
+    };
+    x.onloadend = function () {
+      var i = probes.indexOf(x);
+      if (i >= 0) probes.splice(i, 1);
+    };
+    x.open('GET', '/alive?' + at);
+    x.timeout = OPENING;
+    x.send();
+  }
+  // A request that began at this time took this long, so the line works. A new socket needs up to 4 times as long as a request.
+  function answered(at, took) {
+    var now = Date.now();
+    if (!ws) return open();
+    if (!up) {
+      // Twice as patient each time, in case it's something else that holds ours up
+      if (began < at && now - began > took * 4 + 500 * Math.pow(2, Math.min(cuts, 5))) {
+        cuts++;
+        afresh('stuck');
+      }
+      return;
+    }
+    if (now - last < DOUBT) return;
+    if (!doubt) {
+      doubt = now;
+      clock.ask(); // it may be all right: then it answers
+    } else if (now - doubt > took * 2 + 700) afresh('silent');
   }
   function lost() {
     $('over').textContent = T('Reconnecting…');
@@ -272,26 +363,27 @@ function connect(hello, onmsg) {
     return !!view && view.paused;
   };
   function check() {
-    if (Date.now() - last > 11000) {
-      lost();
-      var o = ws;
-      ws = null;
-      try {
-        if (o) o.close();
-      } catch (e) {}
-      open();
+    var now = Date.now(),
+      silent = now - last;
+    if (ws && silent > (up ? SILENT : OPENING)) afresh('silent');
+    else if (!document.hidden && now >= nextProbe && (!ws || silent > (up ? DOUBT : 1000))) {
+      nextProbe = now + 900 + Math.random() * 400;
+      probe();
     }
   }
-  setInterval(check, 2000);
+  // Something has changed for the better: don't wait for a timer.
+  function hurry() {
+    nextProbe = 0;
+    if (!ws || ws.readyState > 1) afresh('closed');
+    else check();
+  }
+  setInterval(check, 500);
+  window.addEventListener('online', hurry);
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) {
-      clock.forget(); // it may have stood still
-      clock.start();
-    }
-    if (!document.hidden && (!ws || ws.readyState > 1)) {
-      last = 0;
-      check();
-    }
+    if (document.hidden) return;
+    clock.forget(); // it may have stood still
+    clock.start();
+    hurry();
   });
   open();
   return api;

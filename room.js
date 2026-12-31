@@ -1080,6 +1080,7 @@ module.exports = function createRoom(options) {
     message: (ws, m) => void guard('message', () => message(ws, m)),
     // The game that's on, also while it's paused, or null.
     game: () => (['game', 'final'].includes(S.screen) ? S.gameId : null),
+    nameOf: ws => (player(ws.pid) || {}).name,
     tvNets: () => [...clients].filter(ws => ws.tv && counts(ws)).map(ws => ws.net),
     players: () => S.players.filter(online).length,
     hasToken: token => !!token && S.players.some(p => p.token === token),

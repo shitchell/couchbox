@@ -26,6 +26,7 @@ What's next: [TODO.md](TODO.md). What words mean: [GLOSSARY.md](GLOSSARY.md). Wh
 | `games/menu.js`, `bets.js`, `shop.js`, `settings.js` | Voting and hearts, bets, power-ups and sabotage, host switches |
 | `games/options.js`, `types.js`, `setup.js`, `options.json` | What every option of a game and every setting is right now, and why: see [Options](#options) |
 | `geo/` | Pin Drop's maps and photos, cached for 24h in `geo-cache/` and shared by rooms playing the same area. `country.js` guesses countries |
+| `diary.js` | Which screens lost the connection, and what this device did just then (see Running it) |
 | `problems.js`, `watchdog.js` | Logging each problem once, and stopping the server when nothing moves (see When a game is broken) |
 | `files.js`, `tell.js`, `limits.js` | Writing state files safely, sending to a socket, and "at most n of these per window" |
 | `moves.js` | "Move my player": holds a player under a code until another phone types it |
@@ -628,6 +629,10 @@ Then `before.action(c, p, a)` and `before.tick(c)` while the phase is `setup`, a
   no more than 20 waiting. Maps in memory: a few lines each, and the long lists of the ones used lately, up to 15 MB; the rest is read from `geo-cache/` when needed.
 - On a phone: `bash termux.sh`, on wifi or as a hotspot. `bash termux.sh dev` switches to the newest `dev` branch and stays there, `bash termux.sh main` goes back. Both use the same rooms (a copy from just before
   the switch is in `rooms-before-switch/`). Without internet it uses what the phone has.
+- **When screens drop out** (`diary.js`): `bash termux.sh diary`, or `node diary.js ROOMS` anywhere. `rooms/diary.json` has the latest 250 lines: who lost the connection (all that went silent within
+  6 seconds are one line), how, and after how long they were back, as the page itself measured it (`p`, `n`, `why` and `away` in the address of its socket). Beside that: this device
+  slept (the clock went on, `performance.now()` didn't), didn't let us run (neither slept nor computed), was busy, changed networks, or Couchbox started again, and why. It never stops a game: at its first mistake it ends itself.
+- **Coming back** (`connect()` in `common.js`): a connection that hangs is given up when a small request to `/alive`, begun later, is answered much quicker. So a slow line isn't cut. `test/bad-line.js` is such a line: `TRIES=10 node test/line.js` measures it.
 - A second site beside the real one, for trying things: set `SITE_LABEL=dev` in its environment. That word (up to 12 plain letters) is then at the top of the TV, in the phone's menu, and in the name of the page and the installed app.
 
 ## Before putting it on a public server

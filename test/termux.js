@@ -82,4 +82,16 @@ console.log('RUNS ${name}', process.env.SITE_LABEL || 'no label'); setInterval((
   fs.appendFileSync(path.join(phone, 'server.js'), '\n// mine');
   assert.match(await start('main'), /Couldn't switch to main/);
   assert.match(fs.readFileSync(path.join(phone, 'server.js'), 'utf8'), /mine/);
+
+  // Keeping the phone awake, and saying so when that doesn't work
+  const lock = path.join(dir, 'termux-wake-lock'),
+    says = text => fs.writeFileSync(lock, '#!/bin/sh\n' + text + '\n', { mode: 0o755 });
+  assert.match(await start(), /Couldn't keep this phone awake/, 'there is no such command');
+  env.PATH += ':' + dir;
+  says('true');
+  assert.match(await start(), /This phone stays awake/);
+  says('echo Error: app is in background; exit 1');
+  assert.match(await start(), /Couldn't keep this phone awake \(termux-wake-lock: Error: app/);
+  fs.rmSync(lock);
+  assert(fs.existsSync(path.join(phone, 'rooms/stopped')), 'somebody stopped it: for the diary');
 }, 50);

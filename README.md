@@ -59,6 +59,9 @@ The script installs Node.js if you don't have it. `bash termux.sh dev` runs what
 
 Set Termux's battery use to **Unrestricted** in Android settings, or Android may stop it.
 
+If screens lose the connection, `bash termux.sh diary` says which, when, and whether the phone slept, was busy or changed networks just then. It has names in it, but no
+addresses, room codes or keys. Open a second session for it (swipe from the left edge), and Couchbox goes on.
+
 ## Play against bots
 
 The host adds them on their phone, under **Settings**: easy, normal or hard, up to a full room. They play every game, go along with your vote,

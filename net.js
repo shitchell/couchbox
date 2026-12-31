@@ -2,6 +2,15 @@
 const PRIVATE = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.|169\.254\.)/,
   CELL = /^(rmnet|ccmni|pdp|wwan|v4-rmnet|clat|dummy)/,
   VIRTUAL = /^(lo|docker|br-|veth|virbr|tailscale|tun|wg|zt|utun)/;
+// What one of our own networks is, by its name, or null for none that screens are on. A phone calls its hotspot swlan0, ap0 or wlan1.
+exports.kind = name =>
+  /^(ap|swlan|softap|wlan[1-9])/.test(name)
+    ? 'hotspot'
+    : /^wl/.test(name)
+      ? 'wifi'
+      : /^(eth|en)/.test(name)
+        ? 'cable'
+        : null;
 const plain = ip =>
   String(ip || '')
     .trim()

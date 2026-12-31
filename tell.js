@@ -3,6 +3,8 @@
 const MOST_WAITING = 1e6; // bytes
 module.exports = (ws, text) => {
   if (ws.readyState !== 1) return;
-  if (ws.bufferedAmount > MOST_WAITING) ws.terminate();
-  else ws.send(text);
+  if (ws.bufferedAmount > MOST_WAITING) {
+    ws.why = 'slow'; // for diary.js
+    ws.terminate();
+  } else ws.send(text);
 };

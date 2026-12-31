@@ -14,6 +14,7 @@ const config = require('./config'),
   pages = require('./pack-pages'),
   css = require('./css'),
   tell = require('./tell'),
+  diaries = require('./diary'),
   openProblems = require('./problems'),
   updated = require('./updated'),
   watchdog = require('./watchdog'),
@@ -123,7 +124,9 @@ function onChange(dir, fn) {
     }, 300);
   }
 }
+let gotStuck = false; // last time
 watchdog.leaveOut(ROOMS, (id, why) => {
+  gotStuck = true;
   log('last time,', id, 'stopped everything:', why);
   for (const from of [drafts, packs]) from.leaveOut(id, why); // which does nothing if it isn't one of theirs
 });
@@ -268,6 +271,8 @@ const server = http.createServer((req, res) => {
   const page = req.url.split('?')[0],
     agent = req.headers['user-agent'] || '',
     name = path.basename(page); // basename: nothing outside these folders can be asked for
+  // A screen that has lost its socket asks whether we can be reached: connect() in public/common.js
+  if (page === '/alive') return res.writeHead(204, { 'Cache-Control': 'no-store' }).end();
   if (page.startsWith('/geo/') && geo.isPublic(name)) return serve(res, path.join(geo.dir, name), 'max-age=86400');
   // What a pack brings: pack-pages.js. Nothing is looked up on disk here. What isn't there, or not in this version, may not be kept.
   if (page.startsWith('/p/')) {
@@ -302,6 +307,21 @@ const SECS = 5,
     maxPayload: 400000,
     verifyClient: ({ origin, req }, answer) => answer(net.isOurs(origin, req.headers.host, CONFIG.url), 403),
   });
+let diary = null; // from when we're up
+// Whatever goes wrong with the diary, the games go on without it.
+function note(what, ...about) {
+  try {
+    if (diary) diary[what](...about);
+  } catch (e) {
+    diary = null;
+    log('!! the diary stopped:', e.stack);
+  }
+}
+// why: for the diary
+function letGo(ws, why) {
+  ws.why = why;
+  ws.terminate();
+}
 // The answer also says how long it takes there and back (ws.delay).
 function ping(ws) {
   const word = randomBytes(6).toString('hex');
@@ -314,10 +334,12 @@ wss.on('connection', (ws, req) => {
   ws.net = net.network(net.clientIp(req, CONFIG.trustProxy));
   const who = net.whose(ws.net);
   sockets[who] = (sockets[who] || 0) + 1;
-  ws.on('close', () => {
+  note('came', ws, req);
+  ws.on('close', code => {
+    note('gone', ws, code);
     if (!--sockets[who]) delete sockets[who];
   });
-  if (ws.net !== 'lan' && sockets[who] > MAX_SOCKETS) return ws.terminate();
+  if (ws.net !== 'lan' && sockets[who] > MAX_SOCKETS) return letGo(ws, 'limit');
   let since = 0,
     messages = 0, // since then
     others = 0;
@@ -325,26 +347,28 @@ wss.on('connection', (ws, req) => {
   ws.pings = []; // the latest ones, which only somebody who still reads can answer
   rooms.connect(ws);
   ws.on('pong', word => {
+    note('heard', ws);
     if (ws.pings.includes(word.toString())) ws.missed = 0;
     if (ws.pings.at(-1) === word.toString()) ws.delay = performance.now() - ws.pinged;
   });
   ping(ws);
   ws.on('close', () => rooms.disconnect(ws));
   ws.on('message', data => {
+    note('heard', ws);
     if (ws.readyState !== 1) return; // what was still coming in when we let them go
     if (performance.now() - since > SECS * 1000) {
       since = performance.now();
       messages = others = 0;
     }
     if (ws.net !== 'lan') bytes[who] = (bytes[who] || 0) + data.length;
-    if (++messages > MAX_MESSAGES || bytes[who] > MAX_BYTES) return ws.terminate();
+    if (++messages > MAX_MESSAGES || bytes[who] > MAX_BYTES) return letGo(ws, 'limit');
     let m = null;
     try {
       m = JSON.parse(data);
     } catch {
       // not from our pages
     }
-    if (!(m && m.t === 'j') && ++others > MAX_OTHERS) return ws.terminate();
+    if (!(m && m.t === 'j') && ++others > MAX_OTHERS) return letGo(ws, 'limit');
     if (!m || typeof m.t !== 'string') return;
     // A screen wants to know our time (public/clock.js). At once, or it's no use.
     if (m.t === 'clock')
@@ -360,7 +384,7 @@ wss.on('connection', (ws, req) => {
 setInterval(() => {
   for (const ws of wss.clients) {
     if (ws.missed > 2) {
-      ws.terminate();
+      letGo(ws, 'silent');
       continue;
     }
     ws.missed++;
@@ -388,6 +412,10 @@ server.on('error', e => {
 wss.on('error', () => {}); // it passes on the same ones
 server.listen(PORT, () => {
   log('listening on', PORT);
+  // Only now: a second one that finds the port taken would write into the diary of the first.
+  diary = diaries.open({ dir: ROOMS, who: rooms.who, stuck: gotStuck });
+  setInterval(note, diaries.EVERY, 'look');
+  process.on('exit', code => note('end', code));
   watchdog.start(ROOMS, log, process.env.WATCHDOG ? +process.env.WATCHDOG : undefined); // seconds, or 0 for none
   // A mistake in a timer or a promise, of a game's for instance, mustn't stop everybody else's. Only from here on: a server that
   // can't start should say so and stop.

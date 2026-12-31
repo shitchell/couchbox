@@ -267,6 +267,8 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
       visitors.delete(ws);
       leave(ws);
     },
+    // Whose screen it is, for diary.js: {is, name}. null for bots, a TV on top of a phone's page, and whoever isn't in a room.
+    who: ws => (ws.room && !ws.bot && !ws.peek ? { is: ws.tv ? 'tv' : 'phone', name: ws.room.nameOf(ws) } : null),
     message(ws, m) {
       if (m.t === 'give' || m.t === 'take') return moves.message(ws, m); // in a room or not
       if (ws.room && m.t !== 'join' && m.t !== 'tv') {
@@ -275,7 +277,10 @@ module.exports = function openRooms({ dir, log, keeper, ...forRooms }) {
       }
       if (m.t !== 'join' && m.t !== 'tv') return;
       if (ws.net !== LAN) {
-        if (joins.full(whose(ws))) return ws.terminate(); // without a word: the page tries again by itself
+        if (joins.full(whose(ws))) {
+          ws.why = 'limit'; // for diary.js
+          return ws.terminate(); // without a word: the page tries again by itself
+        }
         joins.hit(whose(ws));
       }
       leave(ws);
