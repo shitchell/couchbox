@@ -29,14 +29,15 @@ for (const n of [2, 3, 4, 5, 6, 9])
       const before = ps.map(p => p.score),
         quiet = done % 4 === 0;
       ps.forEach((p, i) => {
-        if (!(quiet && p.id === g.about)) G.action(c, p, { q: g.n, pick: p.id === g.about ? 2 : i % 2 ? 2 : 1 });
+        if (!(quiet && p.id === g.about)) G.action(c, p, { q: g.n, pick: p.id === g.about ? 0 : i % 2 ? 0 : 1 });
       });
-      const right = ps.filter((p, i) => p.id !== g.about && i % 2).length;
+      const right = ps.filter((p, i) => p.id !== g.about && i % 2).length,
+        worth = 250 * g.opts.length; // questions with people as answers have fewer when there are fewer people
       w.now += 100000;
       G.tick(c);
       assert.equal(g.phase, 'reveal');
       ps.forEach((p, i) =>
-        assert.equal(p.score - before[i], quiet ? 0 : p.id === g.about ? 500 * right : i % 2 ? 1000 : 0)
+        assert.equal(p.score - before[i], quiet ? 0 : p.id === g.about ? (worth / 2) * right : i % 2 ? worth : 0)
       );
     }
     assert.equal(new Set(Object.values(turns)).size, 1, 'uneven turns');
