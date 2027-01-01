@@ -3,9 +3,11 @@
 //   STALLS=1     our servers stand still now and then, for 0.2 to 0.8 s, as on a computer with too much to do
 //   SLOW=6       pages get that much less of the processor
 // STALLS and SLOW are what "npm test -- repeat" uses.
-const { SEED, STALLS, SLOW } = process.env,
-  cp = require('child_process'),
-  path = require('path');
+const cp = require('child_process'),
+  path = require('path'),
+  { isMainThread } = require('worker_threads');
+// Not in a thread, such as the watchdog's, which has little memory
+const { SEED, STALLS, SLOW } = isMainThread ? process.env : {};
 const chance = Math.random;
 if (SEED) {
   let x = +SEED | 0;
@@ -43,7 +45,7 @@ if (STALLS) {
     return p;
   };
 }
-if (SLOW && path.basename(process.argv[1] || '') !== 'server.js') {
+if (SLOW && path.dirname(process.argv[1] || '') === __dirname) {
   const { chromium } = require('playwright-core'),
     slow = context =>
       context.on('page', async page => {
