@@ -24,7 +24,9 @@ async function proxy(port) {
     web = net.createServer(a => {
       a.on('error', () => {});
       if (p.mode === 'down') return a.destroy();
-      if (p.mode === 'silent') return;
+      // It ends with this mode, though. Or a check for a newer sw.js that begins now hangs forever, and until it's over Chrome does nothing
+      // more about the worker: that was "the old offline page stays", 15 times in 100 on a busy computer.
+      if (p.mode === 'silent') return void (p.open.add(a), a.on('close', () => p.open.delete(a)));
       if (p.mode === '502')
         return a.once('data', () =>
           a.end('HTTP/1.1 502 Bad Gateway\r\nContent-Length: 3\r\nConnection: close\r\n\r\n502')
@@ -216,8 +218,6 @@ run(async cleanup => {
   await inRoom();
   for (let i = 0; (await heading()) !== 'Newbox'; i++) {
     assert(i < 200, 'the old offline page stays');
-    // Chrome asks for a newer worker when a page is opened, and on a busy computer it once missed one. The next time is soon enough.
-    if (i === 80) await p.reload();
     await sleep(100);
   }
   await p.goto('about:blank');
