@@ -1,9 +1,10 @@
 // Loads games that aren't listed in games/index.js, one file each, while the server runs: drafts (drafts.js) and those of packs (packs.js).
 //
 // A bad one can't hurt the others: each is loaded by itself, and when a new version doesn't load, the one from before stays. If one of its
-// functions doesn't return within SECS, it's stopped and left out until its file changes. That works for all of them except input(), which
-// is called too often: for those there's watchdog.js. This file isn't in games/, so that it stays as it is, with what it remembers, when
-// those are loaded again.
+// functions doesn't return within SECS, it's stopped and left out until its file changes. But only if it was busy itself for that time: a phone
+// that starts slowly, or sleeps halfway, isn't the game's fault, and it would be missing for good, also after a restart. That works for all of
+// them except input(), which is called too often: for those there's watchdog.js. This file isn't in games/, so that it stays as it is, with
+// what it remembers, when those are loaded again.
 const crypto = require('crypto'),
   fs = require('fs'),
   path = require('path'),
@@ -12,6 +13,8 @@ const { isObject, readJson, writeSafely } = require('./files');
 const SECS = 2, // far more than any of them needs, also on a phone
   NAME = /^[a-z][a-z0-9-]{0,30}\.js$/i, // not what an editor or a download leaves behind
   COLORS = ['#be185d', '#0f766e', '#7c3aed', '#b45309', '#1d4ed8', '#4d7c0f'];
+const AGAIN = [1, 10, 60], // seconds until the next try to load one, when the computer was too busy
+  SOON = 60000; // twice within this many ms, and it's left out until the next start even if it could have been the computer
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 const hashOf = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 16);
 // The games in a folder, from A to Z: [path]. None if it isn't there, or not yet.
@@ -79,7 +82,8 @@ exports.open = ({ files, kept, draft = false, also = () => '' }) => {
   function remember() {
     if (remembered) return;
     remembered = true;
-    for (const [id, x] of Object.entries(readJson(memory(), isObject) || {})) leftOut.set(id, x);
+    // sure: that it was the game. Until 1 Jan 2027 that wasn't asked when one was loaded, so those from before get another chance.
+    for (const [id, x] of Object.entries(readJson(memory(), isObject) || {})) if (x && x.sure) leftOut.set(id, x);
   }
 
   // The game as the rest of the program sees it: complete, marked, and with a time limit on its functions.
@@ -92,7 +96,7 @@ exports.open = ({ files, kept, draft = false, also = () => '' }) => {
         .replace(/-/g, ' ')
         .replace(/^./, x => x.toUpperCase());
     g.color = /^#[\da-f]{6}$/i.test(g.color) ? g.color : COLORS[id.length % COLORS.length];
-    let slow = 0; // times, when it could have been the computer
+    let slow = -Infinity; // when it was last, and could have been the computer
     for (const [k, fn] of Object.entries(g))
       if (typeof fn === 'function' && k !== 'input')
         g[k] = (...args) => {
@@ -101,7 +105,10 @@ exports.open = ({ files, kept, draft = false, also = () => '' }) => {
             busy = k + '()';
             return within(SECS, () => fn.apply(g, args));
           } catch (e) {
-            if (e && e.slow && (e.endless || ++slow > 1)) leaveOut(id, k + '(): ' + e.message);
+            if (e && e.slow) {
+              if (e.endless || performance.now() - slow < SOON) leaveOut(id, k + '(): ' + e.message, e.endless);
+              slow = performance.now();
+            }
             throw e;
           }
         };
@@ -149,7 +156,8 @@ exports.open = ({ files, kept, draft = false, also = () => '' }) => {
         continue; // it went just now
       }
       const same = x.stamp === stamp;
-      if (same && kit === lastKit) {
+      if (!same) x.tries = 0;
+      if (same && kit === lastKit && !(x.again <= performance.now())) {
         x.waiting = null;
         continue;
       }
@@ -159,7 +167,7 @@ exports.open = ({ files, kept, draft = false, also = () => '' }) => {
       }
       try {
         const hash = whole(id, file);
-        Object.assign(x, { file, stamp, waiting: null, hash });
+        Object.assign(x, { file, stamp, waiting: null, hash, again: Infinity });
         const out = leftOut.get(id);
         if (out && out.hash === hash) {
           if (!same) log('!!', id, 'is left out until its file changes:', out.why);
@@ -175,7 +183,16 @@ exports.open = ({ files, kept, draft = false, also = () => '' }) => {
           id,
           (x.game ? 'doesn’t load, so the one from before stays: ' : 'doesn’t load: ') + ((e && e.stack) || e)
         );
-        if (e && e.slow) leaveOut(id, 'loading it: ' + e.message);
+        if (e && e.slow && e.endless) leaveOut(id, 'loading it: ' + e.message);
+        else if (e && e.slow) {
+          const secs = AGAIN[x.tries++];
+          if (secs) x.again = performance.now() + secs * 1000;
+          log(
+            id,
+            'wasn’t busy itself, so this computer was.',
+            secs ? 'Again in ' + secs + ' s' : 'No more tries until the next start'
+          );
+        }
       }
     }
     for (const [id, x] of known)
@@ -196,14 +213,15 @@ exports.open = ({ files, kept, draft = false, also = () => '' }) => {
     } catch {
       // then it's only until the next start
     }
-    writeSafely(memory(), JSON.stringify(Object.fromEntries(leftOut)));
+    writeSafely(memory(), JSON.stringify(Object.fromEntries([...leftOut].filter(([, x]) => x.sure))));
   }
-  // This one got the server stuck: don't load it again, also after a restart, until its file changes. Returns whether it's one of these.
-  function leaveOut(id, why) {
+  // This one got the server stuck: don't load it again, also after a restart, until its file changes. If we aren't sure that it was the game, only
+  // until the next start. Returns whether it's one of these.
+  function leaveOut(id, why, sure = true) {
     const file = typeof id === 'string' && files()[id];
     if (!file) return false;
     remember();
-    leftOut.set(id, { hash: whole(id, file), why: String(why) });
+    leftOut.set(id, { hash: whole(id, file), why: String(why), sure });
     save();
     log('!!', id, 'is left out until its file changes:', why);
     return true;

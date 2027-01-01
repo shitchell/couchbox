@@ -117,6 +117,18 @@ run(async cleanup => {
   write('stuck', game('Not stuck'));
   await until(() => bob.v.cards.some(x => x.name === 'Not stuck'), 'the better one');
 
+  // ---- one that takes too long to load, once, without doing anything: as when this computer is busy with something else, or sleeps. That isn't
+  // the game's fault, and it would be missing for good: Hay Hop was, until its file changed, after one busy moment.
+  const once = path.join(dir, 'once.txt');
+  write(
+    'sleepy',
+    `const fs = require('fs'), once = ${JSON.stringify(once)};
+    if (!fs.existsSync(once)) { fs.writeFileSync(once, ''); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 4000); }
+    ` + game('Sleepy')
+  );
+  await logged(/draft-sleepy wasn’t busy itself/);
+  await until(() => bob.v.cards.some(x => x.name === 'Sleepy'), 'another try');
+
   // ---- the folder goes and comes back
   fs.renameSync(dir, dir + '-away');
   await until(() => !bob.v.cards.some(x => x.fresh), 'no drafts');
