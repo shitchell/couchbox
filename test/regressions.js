@@ -85,13 +85,15 @@ run(async cleanup => {
   await play('brawl', 'fight');
   others[0].say({ t: 'j', x: 1, y: 0 });
   await until(() => g().b[id(others[0])].ix === 1, 'the stick');
+  const paused = () => !!s.state().pausedAt;
   host.say({ t: 'pause' });
-  await sleep(100);
+  await until(paused, 'the pause'); // they come from two phones, so the order is only sure if we wait
   others[0].say({ t: 'j', x: 0, y: 0 });
   await sleep(100);
   host.say({ t: 'pause' });
-  await sleep(300);
-  assert.equal(g().b[id(others[0])].ix, 0, 'still rolling');
+  await until(() => !paused(), 'the end of the pause');
+  // What's on the disk is what the room had at its latest tick, and a busy computer may take a while for the next one.
+  await until(() => g().b[id(others[0])].ix === 0, 'it to stop rolling', 5000);
   // Infinity turned into NaN positions that spread to everyone.
   others[0].ws.send('{"t":"j","x":1e999,"y":0}');
   await sleep(500);

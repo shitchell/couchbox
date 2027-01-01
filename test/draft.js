@@ -4,10 +4,10 @@
 //             restart in every phase, and what is on every screen
 //   bots      a real server with bots (bots.js)
 //   screens   a real TV and phones in a browser (ui.js). How it looks with 12 people: crowd.js
+const { tempDir } = require('./temp');
 const { spawn } = require('child_process'),
   assert = require('assert'),
   fs = require('fs'),
-  os = require('os'),
   path = require('path');
 const drafts = require('../drafts'),
   ROOT = path.join(__dirname, '..'),
@@ -25,7 +25,7 @@ function main() {
     process.exit(1);
   }
   const began = Date.now(),
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-draft-')),
+    dir = tempDir('draft'),
     copy = path.join(dir, path.basename(file)),
     id = drafts.idOf(file);
   fs.copyFileSync(file, copy);
@@ -288,11 +288,13 @@ function rules() {
   }
   const seenPictureOnButton = p => exists('picture (for a button, players’ icons don’t work)', p, PICTURES);
 
-  // ---- playing it. how: {n: players, idle: that never do anything, busy(i, r, crowd): something special at step i}
+  // ---- playing it. how: {n: players, idle: that never do anything, special: makes a function for something more at step i}
   let rooms = 0;
-  function game1(what, { n, idle = () => false, special = () => {} }) {
+  function game1(what, how, again = 0) {
+    const { n, idle = () => false, special = () => () => {} } = how,
+      extra = special();
     when = 'with ' + (n === 1 ? '1 player' : n + ' players') + (what ? ', ' + what : '');
-    const code = 'DRF' + 'BCDFGHJKLMNPQRST'[rooms++],
+    const code = 'DR' + 'BCDF'[rooms >> 4] + 'BCDFGHJKLMNPQRST'[rooms++ & 15],
       begin = () => {
         const r = open(code),
           tv = r.tv();
@@ -321,7 +323,7 @@ function rules() {
         },
       };
     const step = i => {
-      special(i, world);
+      extra(i, world);
       crowd.forEach((c, k) => {
         if (idle(k) || c.out || !c.view || (i + k) % 3) return;
         const one = { v: c.view, name: 'P' + k, send: c.say };
@@ -354,7 +356,7 @@ function rules() {
     const on = () => state().screen === 'game' && i < LONG && wrong.size < 25;
     while (on()) {
       try {
-        // 40 steps take well under a second, but this computer may be busy with 20 other tests
+        // 40 steps take well under a second of a processor's time
         drafts.within(15, () => {
           for (let k = 0; k < 40 && on(); k++) {
             step(i++);
@@ -368,7 +370,14 @@ function rules() {
           if (wrong.size === before) complain('The room stops: ' + explain(e));
           break;
         }
-        complain(drafts.busy() + ' never returns: look for a while or for loop that has no end');
+        // A loop without an end keeps the processor to itself. If it was used for little of that time, the others on this computer had it,
+        // and the game did nothing wrong: once more from the start, as it was stopped halfway.
+        if (!e.endless && again < 3) return game1(what, how, again + 1);
+        complain(
+          e.endless
+            ? drafts.busy() + ' never returns: look for a while or for loop that has no end'
+            : 'This computer is too busy to play it. Try again later'
+        );
         finish(1);
       }
     }
@@ -427,13 +436,12 @@ function rules() {
   game1('while nobody does anything', { n: Math.max(min, 2), idle: () => true });
   if (min < 4) game1('', { n: min });
   game1('', { n: 12 });
-  game1('while people leave and jump in', { n: Math.max(min, 2), special: jumping() });
+  game1('while people leave and jump in', { n: Math.max(min, 2), special: jumping });
   {
-    const phases = new Set();
-    let until = 0;
-    game1('with a pause and a restart in every phase', {
-      n: Math.max(min, 3),
-      special(i, w) {
+    const pausing = () => {
+      const phases = new Set();
+      let until = 0;
+      return (i, w) => {
         const { g } = w.state(),
           [host] = w.crowd;
         if (until && i >= until) {
@@ -445,8 +453,9 @@ function rules() {
           host.say({ t: 'pause' });
           until = i + 20;
         }
-      },
-    });
+      };
+    };
+    game1('with a pause and a restart in every phase', { n: Math.max(min, 3), special: pausing });
   }
   when = '';
   if (!scored)

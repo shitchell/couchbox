@@ -33,14 +33,20 @@ browserTest(
       };
     });
     await phone.evaluate(async () => {
+      window.turns = 0;
       for (const from = Date.now(); Date.now() - from < 500; await new Promise(r => setTimeout(r, 1))) {
+        window.turns++;
         stick.x = Math.random();
         sendStick();
       }
     });
     await sleep(100);
-    const sent = await phone.evaluate(() => [sent.length, sent.at(-1)[1] === stick.x]);
-    assert(sent[0] > 15 && sent[0] < 36 && sent[1], 'joystick messages in half a second: ' + sent);
+    const sent = await phone.evaluate(() => [sent.length, sent.at(-1)[1] === stick.x, window.turns]);
+    // At least: a page on a busy computer moves less often itself
+    assert(
+      sent[0] > Math.min(15, sent[2] / 4) && sent[0] < 36 && sent[1],
+      'joystick messages in half a second: ' + sent
+    );
     await phone.evaluate(() => {
       stick.x = 0;
       sendStick(true);
@@ -62,6 +68,7 @@ browserTest(
     await touch('touchStart', o);
     await touch('touchMove', to);
     await sleep(450);
+    await until(() => g().b[id].ix !== 0, 'the joystick to arrive');
     const m1 = me(),
       i1 = g().b[id];
     console.log(
@@ -71,15 +78,14 @@ browserTest(
       'toward thumb direction; input length',
       Math.hypot(i1.ix, i1.iy).toFixed(2)
     );
+    // The TV is told of a dash for 0.3 s. So it's looked for in every frame since: a look at one moment fails when the computer is busy.
+    const before = frames.length,
+      dashed = () => frames.slice(before).some(f => (f.b.find(b => b[0] === id) || [])[4]);
     await touch('touchStart', to, [d.x + 60, d.y + 30]);
-    await sleep(120);
-    const m2 = me();
-    console.log('dash with 2nd thumb while steering:', m2[4] ? 'FIRED' : 'NOT FIRED');
+    await until(dashed, 'the dash with the second thumb while steering', 5000);
     await shot(tv, 'arena');
     await touch('touchEnd');
-    await sleep(300);
-    const i2 = g().b[id];
-    console.log('released: input', i2.ix, i2.iy);
+    await until(() => g().b[id].ix === 0 && g().b[id].iy === 0, 'the joystick to let go', 5000);
     const gaps = frames
       .slice(1)
       .map((f, i) => f.at - frames[i].at)
@@ -94,7 +100,6 @@ browserTest(
       'bytes',
       frames[9].bytes
     );
-    assert(i1.ix !== 0 && m2[4] && i2.ix === 0);
   },
   { env: { BETS: '0' } }
 );
