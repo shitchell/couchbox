@@ -161,13 +161,16 @@ browserTest(
     await choose(phone, games[id].name);
     const began = Date.now(),
       LONG = id === 'battle' ? 300000 : 150000;
-    // Watched all the time, as one look can take a busy computer a while, and the winner may be gone by then.
-    let won = false;
-    tv.waitForSelector('.bit', { state: 'attached', timeout: LONG }).then(
-      () => (won = true),
-      () => {}
-    );
-    while (!won) {
+    // The TV remembers that the winner was there. A tap of ours on a big button (Leap Frog) can come when the game has just ended, and then it's
+    // on "Back to menu", in the same place: the winner goes at once, and looking now and then never saw one (1 Jan 2027). At normal speed
+    // there are seconds without a button in between.
+    await tv.evaluate(() => {
+      window.won = false;
+      new MutationObserver(all =>
+        all.forEach(m => m.addedNodes.forEach(e => (window.won = window.won || e.className === 'bit')))
+      ).observe(document.getElementById('main'), { childList: true });
+    });
+    while (!(await tv.evaluate(() => window.won))) {
       if (Date.now() - began > LONG)
         throw Error(
           'never saw a winner. The TV: ' + (await tv.evaluate(() => document.body.innerText.replace(/\s+/g, ' ')))
