@@ -203,10 +203,7 @@ run(async cleanup => {
     return c;
   };
   const asTv = await tries('192.0.2.20', code => ({ t: 'tv', code }));
-  assert(
-    asTv.errors.some(e => /Too many/.test(e)),
-    'a TV can try as many codes as it likes'
-  );
+  await until(() => asTv.errors.some(e => /Too many/.test(e)), 'an end to trying codes as a TV', 5000);
   assert(asTv.code !== tvB.code && asTv.view.code !== tvB.code, 'a TV got in by guessing'); // it may have a room of its own
   const watcher = await tries('192.0.2.21', code => ({ t: 'tv', code, bot: true }));
   assert(watcher.code !== tvB.code, 'got in by calling itself a bot');

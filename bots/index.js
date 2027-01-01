@@ -113,7 +113,7 @@ async function main() {
         console.log(claude.summary());
         claude.close();
       }
-      setTimeout(() => process.exit(0), 300); // goodbyes are on their way
+      connect.whenClosed(() => process.exit(0)); // or everybody waits for bots that are gone
     },
   });
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => bots.stop());

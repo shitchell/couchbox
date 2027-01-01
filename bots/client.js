@@ -8,6 +8,8 @@ const SILENT = 15000, // the server says something at least every 4 seconds
   RETRY = 100, // and twice as long after each failure
   RETRY_MAX = 5000;
 
+const sockets = new Set(); // that aren't closed yet
+
 module.exports = function connect({ url, code, name, me = null, tv, visit, bot, ready = () => true, on = {} }) {
   const c = { name, code, v: null, m: null, f: null, me, up: false, closed: false };
   let ws,
@@ -28,6 +30,9 @@ module.exports = function connect({ url, code, name, me = null, tv, visit, bot, 
   function open() {
     if (c.closed) return;
     ws = new WebSocket(url.replace(/^http/, 'ws'));
+    const mine = ws;
+    sockets.add(mine);
+    mine.on('close', () => sockets.delete(mine));
     const heard = () => {
       clearTimeout(quiet);
       quiet = setTimeout(() => ws.terminate(), SILENT);
@@ -83,4 +88,14 @@ module.exports = function connect({ url, code, name, me = null, tv, visit, bot, 
   };
   open();
   return c;
+};
+// Calls back once the server has closed them all, so it has read everything we sent, or after so many ms. Whoever ends before that takes what
+// was still under way along, such as a goodbye.
+module.exports.whenClosed = (fn, most = 5000) => {
+  const from = Date.now(),
+    t = setInterval(() => {
+      if (sockets.size && Date.now() - from < most) return;
+      clearInterval(t);
+      fn();
+    }, 20);
 };
