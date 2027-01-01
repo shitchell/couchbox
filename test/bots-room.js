@@ -86,13 +86,9 @@ run(async cleanup => {
   first.p.kill('SIGINT');
   await until(() => first.status !== null, 'the bots to stop', 3000);
   assert.equal(first.status, 0);
-  assert(
-    server
-      .state()
-      .players.filter(p => /Chip|Dot/.test(p.name))
-      .every(p => p.sit),
-    'left without getting up'
-  );
+  // They say so as they go, and the server writes it down a moment later.
+  const leaving = () => server.state().players.filter(p => /Chip|Dot/.test(p.name));
+  await until(() => leaving().every(p => p.sit), 'them to have got up', 3000);
 
   // The next ones take over their old seats, and go home when the last person does, even with the TV still on.
   ann.send({ t: 'menu' });

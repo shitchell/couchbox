@@ -52,8 +52,7 @@ run(async cleanup => {
   assert.equal(zed.errors.length, 0);
   await until(() => tvA.view.chips.length === 2 && tvB.view.chips.length === 1, 'both TVs to show their own');
   ann.say({ t: 'start', game: 'trivia' });
-  await sleep(300);
-  assert.equal(s.state(tvA.code).screen, 'game');
+  await until(() => s.state(tvA.code).screen === 'game', 'the game');
   assert.equal(s.state(tvB.code).screen, 'lobby', 'one room started the other');
   zed.say({ t: 'kick', id: ann.me.id });
   zed.say({ t: 'menu' });
@@ -68,8 +67,7 @@ run(async cleanup => {
   const second = await tv(A); // another screen in the same house
   assert.deepEqual(second.view.choose, [{ code: tvA.code, players: 2 }]);
   second.say({ t: 'tv', code: tvA.code });
-  await sleep(200);
-  assert.equal(second.view.title, again.view.title, 'two screens, one game');
+  await until(() => second.view.title === again.view.title, 'two screens with one game', 5000);
   const elsewhere = await tv('198.51.100.9');
   assert(elsewhere.code && ![tvA.code, tvB.code].includes(elsewhere.code));
 
@@ -80,9 +78,13 @@ run(async cleanup => {
   const before = left();
   await s.restart();
   await sleep(1500);
-  const back = await tv(A, { code: tvA.code });
+  const from = Date.now(),
+    back = await tv(A, { code: tvA.code });
   await until(() => !s.state(tvA.code).asleep, 'the room to wake up');
-  assert(Math.abs(left() - before) < 700, 'lost time: ' + before + ' -> ' + left());
+  // The clock goes on from the moment the TV is back, which was some time since then: on a busy computer more than a moment.
+  const lost = before - left(),
+    since = Date.now() - from;
+  assert(lost > -300 && lost < since + 300, 'lost ' + lost + ' ms in ' + since);
   await back.close();
 
   // Bots look at the board as a TV, but nobody is watching that one, so a new TV isn't asked about their room.

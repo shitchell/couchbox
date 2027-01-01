@@ -103,10 +103,14 @@ run(async cleanup => {
     ws.on('open', () => ws.send(JSON.stringify({ t: 'join', name: 'Eve', code: room })));
     await until(() => c.v && c.v.settings, 'a stranger');
     c.add = async n => {
+      const size = () => c.v.settings.bots.list.length,
+        want = size() + n;
       c.error = null;
       for (let i = 0; i < n; i++) ws.send('{"t":"addBot"}');
+      // Each is added or refused, and on a busy computer that takes a while.
+      if (n) await until(() => size() >= want || c.error, 'an answer about the bots');
       await sleep(300);
-      return c.v.settings.bots.list.length;
+      return size();
     };
     c.say = m => ws.send(JSON.stringify(m));
     c.leave = () => ws.close();

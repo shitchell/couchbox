@@ -25,7 +25,7 @@ const job = (name, args, env = {}, browser = false) => ({ name, args, env, brows
 const cores = os.cpus().length,
   AT_ONCE = +process.env.AT_ONCE || Math.max(2, Math.min(20, Math.round(cores * 1.7))), // or fewer, on a computer that's busy with more
   BROWSERS = +process.env.BROWSERS || Math.max(1, Math.min(7, Math.floor(cores * 0.6)));
-const jobs = [
+const every = [
   ...[
     'content',
     'fake',
@@ -166,9 +166,12 @@ const jobs = [
           'settings-ui',
         ].map(t => job('touch ' + t, [t], {}, true)),
       ]),
-]
-  .filter(j => quick || !words.length || words.some(w => j.name.includes(w)))
-  .flatMap(j => (times ? Array.from({ length: times }, () => ({ ...j })) : [j]));
+];
+// To repeat one, its whole name is only that one: "battle" and not "play battle" too.
+const named = times && every.filter(j => words.includes(j.name)),
+  jobs = (
+    named && named.length ? named : every.filter(j => quick || !words.length || words.some(w => j.name.includes(w)))
+  ).flatMap(j => (times ? Array.from({ length: times }, () => ({ ...j })) : [j]));
 // What a test draws by chance can be drawn again: each has a SEED, and says it when it fails.
 const rough = times ? { STALLS: process.env.STALLS ?? '1', SLOW: process.env.SLOW ?? '4' } : {},
   seedOf = () => process.env.SEED || String(1 + Math.floor(Math.random() * 1e9)),
@@ -231,6 +234,7 @@ function start(j) {
       ...rough,
       SEED: seed,
       TMPDIR: dir,
+      ROOMS: path.join(dir, 'rooms'), // or a test that brings none would use the real ones
       SHARED_TMP: process.env.SHARED_TMP || TMP,
       NODE_OPTIONS: [process.env.NODE_OPTIONS, '--require ' + JSON.stringify(path.join(__dirname, 'rough.js'))]
         .filter(Boolean)
@@ -269,7 +273,11 @@ function finish() {
       console.log(name + ': ' + x.failed + ' of ' + (x.ok + x.failed));
       const whats = {};
       for (const f of failed.filter(f => f.name === name)) {
-        const what = (/^(?:FAIL |\w*Error)[^]{0,160}/m.exec(f.out) || [f.out.slice(-160)])[0].replace(/\s+/g, ' ');
+        // What the server complained about, or else the first thing that's wrong
+        const text =
+            (/^[\d:]{8} (!! .*)/m.exec(f.out) || [])[1] ||
+            (/^(?:FAIL |\w*Error)[^]{0,200}/m.exec(f.out) || [f.out.slice(-200)])[0],
+          what = text.replace(/\s+/g, ' ').replace(/\d+/g, '#'); // the same but for a number is the same
         (whats[what] = whats[what] || []).push(f.seed);
       }
       for (const what in whats) console.log('  ' + whats[what].length + ' x ' + what + '  SEED=' + whats[what][0]);

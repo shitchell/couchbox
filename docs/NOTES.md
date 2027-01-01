@@ -193,6 +193,11 @@ We only ask when a player hasn't said and the host hasn't either. `IP_LOOKUP` se
 
 - `npm test` runs everything (about 3 minutes, up to 20 at once and 7 of them in a browser); `npm test -- quick` skips the real browsers; `npm test -- sling poker` runs matches.
   Browser tests need a Chromium: Playwright's is found by itself, or set `CHROME`.
+- **A test that fails now and then:** `npm test -- repeat 20 tv-menu "touch stick"` runs each 20 times and says how often it failed, and with what. It makes the going rough on purpose (`test/rough.js`): our servers stand still for
+  0.2 to 0.8 s now and then, and pages get a quarter of the processor. `STALLS= SLOW=` in front of it leaves that out, for a test that only draws by chance. A failure there is a question, not yet an answer: some tests measure time, and can't pass like that.
+  Find out which it is: the game, the test or the computer. A longer limit or another try isn't a cause. Every test that fails prints its `SEED`: `SEED=123 npm test -- battle` draws the same numbers again, though what comes over the network can still arrive in another order.
+- **Writing one that doesn't:** wait for the thing itself (`until(() => ..., 'what')`) and not for some milliseconds, and then look once: a phase, a dash or a winner may be over by then, so remember what was there. A test that draws by chance says in a comment how likely it is to fail, and has
+  enough tries for that to be never. Pages without a server get `pretendServer(page)`, folders come from `tempDir()` (`test/temp.js`), which takes them away again.
 - `npm run lint` and `npm run format`.
 - A test of one game's rules without a room: `fakeGame({ n: 3, game: 'maze' })` in `test/fake.js` gives a `c` with everything a real one has, and a clock and people to play with. `npm test -- fake` compares the two, so add to it whatever you add to `ctx()`. With a room, but without a server: `test/pretend-room.js`.
 - Saving a file in `games/`, or a folder in it, swaps the rules in place, and `public/` reloads every screen without losing drafts or scores. Other files need a
