@@ -247,6 +247,29 @@ async function choose(phone, game) {
   await phone.waitForSelector('.gcard', { state: 'detached' });
   await phone.waitForSelector('text=Here we go…', { state: 'detached' });
 }
+// For pages that get their views from the test instead of a server: call it before goto(). In the page: sock.onmessage({ data }) is what
+// "came from the server", and sent is what the page said to it, without its hello and the questions about the time. It opens and says something
+// now and then, as a real one does. To a page whose socket never opens, or is silent, the connection hangs: as soon as /alive answers it
+// tries another one, with "Reconnecting…" over whatever is being measured, until the next view. That's how tv-menu failed on a busy computer.
+const pretendServer = page =>
+  page.addInitScript(() => {
+    window.sent = [];
+    window.WebSocket = function () {
+      window.sock = this;
+      this.readyState = 1;
+      this.close = () => {};
+      this.send = x => {
+        const m = JSON.parse(x);
+        if (m.t !== 'clock') window.sent.push(m);
+      };
+      setTimeout(() => {
+        const before = window.sent.length;
+        this.onopen();
+        window.sent.length = before;
+      });
+    };
+    setInterval(() => window.sock && window.sock.onmessage({ data: '{"t":"hb"}' }), 1000);
+  });
 // The positions streamed to TVs, for games that move.
 function watchFrames(port, code) {
   const frames = [],
@@ -389,6 +412,7 @@ module.exports = {
   MAP_DIR,
   PHONE,
   pictureOf,
+  pretendServer,
   ROOT,
   run,
   shot,

@@ -1,6 +1,6 @@
 // The bar at the bottom covers nothing: every screen of every game, on small and large phones, upright and sideways, with and without
 // the TV on top. Everything is measured, not looked at.
-const { assert, bringTo, browserTest, spills } = require('./helpers'),
+const { assert, bringTo, browserTest, pretendServer, spills } = require('./helpers'),
   { playAll } = require('./pretend-room');
 const SIZES = [
     [360, 640],
@@ -120,13 +120,9 @@ browserTest(
         })
       ).newPage();
       p.on('pageerror', e => problems.push(e.message));
+      await pretendServer(p);
       await p.addInitScript(tvOn => {
         if (tvOn) localStorage.tvtop = '1';
-        window.WebSocket = function () {
-          window.sock = this;
-          this.readyState = 1;
-          this.close = this.send = () => {};
-        };
         window.show = v => {
           const m = { t: 'view', ver: 1, uid: 'g', lang: 'en', deadline: Date.now() + 9e4, now: Date.now(), v };
           window.sock.onmessage({ data: JSON.stringify(m) });

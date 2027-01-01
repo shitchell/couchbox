@@ -1,5 +1,5 @@
 // Paper Army's page on the phone, with made-up sheets: the buttons, switching pieces from close by, and what can't be done.
-const { assert, browserTest, PHONE, shot, sleep, toucher, TV } = require('./helpers'),
+const { assert, browserTest, PHONE, pretendServer, shot, sleep, toucher, TV } = require('./helpers'),
   G = require('../games/battle');
 const ME = { name: 'Mom', color: '#e83e9c', icon: 'cat' },
   ZOE = { name: 'Zoe', color: '#2f7fff', icon: 'bear' },
@@ -36,6 +36,7 @@ browserTest(
       open = async (kind, path = '') => {
         const page = await (await browser.newContext(kind)).newPage();
         page.on('pageerror', e => errors.push(e.message));
+        await pretendServer(page);
         await page.addInitScript(pretend);
         await page.goto(server.url + path);
         return page;
@@ -43,15 +44,8 @@ browserTest(
     // No server: the test says what comes from it.
     const pretend = () => {
       localStorage.flicked = '1';
-      window.sent = [];
       window.buzz = [];
       navigator.vibrate = x => window.buzz.push(x);
-      window.WebSocket = function () {
-        window.sock = this;
-        this.readyState = 1;
-        this.close = () => {};
-        this.send = x => window.sent.push(JSON.parse(x));
-      };
       window.show = (v, more) => {
         const m = { t: 'view', ver: 1, uid: 'g', lang: 'en', deadline: Date.now() + 9e4, now: Date.now(), v, ...more };
         window.sock.onmessage({ data: JSON.stringify(m) });

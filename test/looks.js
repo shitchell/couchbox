@@ -1,6 +1,6 @@
 // The rules screen says only what's true for what was chosen, games look the way they ask to, and nothing covers anything on a real TV
 // page. And the TV's pictures of real games: few, small, gone with the room, and never sent.
-const { assert, english, findChrome, pictureOf, run, startServer } = require('./helpers'),
+const { assert, english, findChrome, pictureOf, pretendServer, run, startServer } = require('./helpers'),
   { games } = require('../games'),
   { KEYS, clean } = require('../games/look'),
   { open } = require('./pretend-room'),
@@ -64,14 +64,8 @@ run(async cleanup => {
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage(),
     problems = [];
   page.on('pageerror', e => problems.push('page error: ' + e.message));
+  await pretendServer(page);
   await page.addInitScript(() => {
-    window.sent = [];
-    window.WebSocket = function () {
-      window.sock = this;
-      this.readyState = 1;
-      this.close = () => {};
-      this.send = m => window.sent.push(m);
-    };
     window.show = m => window.sock.onmessage({ data: JSON.stringify(m) });
   });
   await page.goto(server.url + '/tv');

@@ -1,6 +1,6 @@
 // A new page that arrives while a finger or a mouse is on a button: the tap still counts, once, for the button that was pressed, whatever
 // that place shows by then. With buttons of several games. And holding on, scrolling and joysticks don't hold up the page.
-const { assert, browserTest, PHONE, sleep, toucher } = require('./helpers'),
+const { assert, browserTest, PHONE, pretendServer, sleep, toucher } = require('./helpers'),
   { playAll } = require('./pretend-room');
 const ME = { name: 'Mom', color: '#e83e9c', icon: 'ghost' };
 
@@ -28,14 +28,8 @@ browserTest(
       errors = [],
       wrong = []; // every tap that didn't do what it should
     p.on('pageerror', e => errors.push(e.message));
+    await pretendServer(p);
     await p.addInitScript(() => {
-      window.sent = [];
-      window.WebSocket = function () {
-        window.sock = this;
-        this.readyState = 1;
-        this.close = () => {};
-        this.send = x => window.sent.push(JSON.parse(x));
-      };
       window.show = v =>
         window.sock.onmessage({
           data: JSON.stringify({

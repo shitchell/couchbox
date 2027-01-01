@@ -1,6 +1,6 @@
 // Taglish is longer than English. Every kind of screen of every game, the very same moment drawn in each language on a real
 // TV and phone page: nothing may stick out of the screen or its button, and the TV's letters may shrink only a little more.
-const { assert, english, findChrome, PHONE, run, spills, startServer, TV } = require('./helpers'),
+const { assert, english, findChrome, PHONE, pretendServer, run, spills, startServer, TV } = require('./helpers'),
   { parts, playAll } = require('./pretend-room');
 const LEAST = 0.8, // of the size in English
   say = parts.say;
@@ -33,13 +33,7 @@ run(async cleanup => {
   const page = async (options, where) => {
     const p = await (await browser.newContext(options)).newPage();
     // Instead of the server, we decide what arrives.
-    await p.addInitScript(() => {
-      window.WebSocket = function () {
-        window.sock = this;
-        this.readyState = 1;
-        this.send = this.close = () => {};
-      };
-    });
+    await pretendServer(p);
     p.on('pageerror', e => problems.push('page error: ' + e.message));
     await p.goto(server.url + where);
     return p;

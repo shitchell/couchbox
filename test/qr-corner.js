@@ -1,6 +1,6 @@
 // Whoever comes later can join from any screen that isn't a game: the QR code in the corner while a game's options are chosen and with its
 // results, read from a picture of the screen as a camera would, at the sizes TVs have. Not in a game, and never two of them.
-const { assert, findChrome, run, shot, startServer } = require('./helpers'),
+const { assert, findChrome, pretendServer, run, shot, startServer } = require('./helpers'),
   { parts, playAll } = require('./pretend-room'),
   jsqr = require('jsqr'),
   { PNG } = require('pngjs'),
@@ -58,13 +58,7 @@ run(async cleanup => {
   for (const [width, height] of SIZES) {
     const page = await (await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' })).newPage();
     page.on('pageerror', e => problems.push(e.message));
-    await page.addInitScript(() => {
-      window.WebSocket = function () {
-        window.sock = this;
-        this.readyState = 1;
-        this.send = this.close = () => {};
-      };
-    });
+    await pretendServer(page);
     await page.goto(server.url + '/tv');
     const show = async (v, url) => {
       if (v.qr) v.qr = await draw(url);

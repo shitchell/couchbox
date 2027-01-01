@@ -1,19 +1,12 @@
 // The drawing pad with a start on it, and turning the page, with real touches. Then the TV's cards for two and for twelve people, from
 // made-up data: they stay on the TV, and all leave it at the bottom. And finished drawings: hearts for them, and how they draw themselves.
-const { assert, browserTest, PHONE, shot, sleep } = require('./helpers'),
+const { assert, browserTest, PHONE, pretendServer, shot, sleep } = require('./helpers'),
   STARTS = require('../packs/sketchbook/lib/scribble-starts'),
   { packs } = require('../games');
 const COLORS = ['#e6194b', '#2f7fff', '#14a44d', '#f58231', '#9b30d9', '#00a5a5'],
   who = i => ({ name: 'Person ' + i, color: COLORS[i % 6], icon: ['cat', 'ghost', 'owl', 'robot'][i % 4] }),
   START = [{ c: 0, p: [100, 100, 100, 600] }];
 const fake = () => {
-  window.sent = [];
-  window.WebSocket = function () {
-    window.sock = this;
-    this.readyState = 1;
-    this.send = m => window.sent.push(JSON.parse(m));
-    this.close = () => {};
-  };
   window.show = v => {
     const m = {
       t: 'view',
@@ -30,6 +23,7 @@ const fake = () => {
 browserTest(
   async ({ server, tv, phone: p }) => {
     for (const page of [tv, p]) {
+      await pretendServer(page);
       await page.addInitScript(fake);
       await page.addInitScript(s => (window.brought = s), packs.scripts('scribble', page === tv ? 'tv' : 'play'));
       await page.goto(server.url + (page === tv ? '/tv' : '/'));

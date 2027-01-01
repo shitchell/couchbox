@@ -1,7 +1,7 @@
 // A joystick with a button beside it, with two real fingers: sliding from one box over the other, lifting in either order, a page that's
 // drawn again under a thumb, a touch that's cancelled, a phone that's turned. Whatever happens, nothing stays pushed. And with a mouse.
 // touch('touchEnd', [x, y, id]) lifts that finger, and without any it lifts them all.
-const { assert, browserTest, shot, sleep, toucher } = require('./helpers');
+const { assert, browserTest, pretendServer, shot, sleep, toucher } = require('./helpers');
 const STICK = { color: '#e83e9c', travel: 60, hint: 'Drag anywhere here to roll', button: { label: 'DASH!' } },
   ME = { name: 'Mom', color: '#e83e9c', icon: 'ghost' },
   BASE = { me: ME, score: '1,250', horn: true, stick: STICK, press: { n: 0, secs: 2, off: false } },
@@ -17,16 +17,10 @@ browserTest(
         }),
         p = await context.newPage();
       p.on('pageerror', e => problems.push(e.message));
+      await pretendServer(p);
       await p.addInitScript(() => {
-        window.sent = [];
         window.felt = [];
         navigator.vibrate = ms => window.felt.push(ms);
-        window.WebSocket = function () {
-          window.sock = this;
-          this.readyState = 1;
-          this.close = () => {};
-          this.send = x => window.sent.push(JSON.parse(x));
-        };
         window.show = v => {
           const m = { t: 'view', ver: 1, uid: 'g', lang: 'en', deadline: Date.now() + 9e4, now: Date.now(), v };
           window.sock.onmessage({ data: JSON.stringify(m) });

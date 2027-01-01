@@ -10,7 +10,7 @@ const [, , game, n = 12, folder] = process.argv,
   isReal = Object.hasOwn(Object(require('../games').games), game);
 if (!isReal && file) process.env.DRAFT = file;
 const { chromium } = require('playwright-core'),
-  { findChrome, PHONE, run, SHOTS, startServer } = require('./helpers'),
+  { findChrome, PHONE, pretendServer, run, SHOTS, startServer } = require('./helpers'),
   { games } = require('./games'),
   { logs, open } = require('./pretend-room'),
   play = require('../bots/random');
@@ -74,12 +74,8 @@ run(async cleanup => {
   async function page(options, where) {
     const p = await (await browser.newContext(options)).newPage();
     p.on('pageerror', e => console.log('error in the page:', e.message));
+    await pretendServer(p);
     await p.addInitScript(() => {
-      window.WebSocket = function () {
-        window.sock = this;
-        this.readyState = 1;
-        this.close = this.send = () => {};
-      };
       window.show = m => window.sock.onmessage({ data: JSON.stringify(m) });
     });
     await p.goto(server.url + where);

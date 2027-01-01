@@ -1,6 +1,6 @@
 // What makes the phone draw its page again, and what doesn't: a joystick being held, a line being drawn, text being typed and an
 // open bet sheet survive whatever else arrives. We decide what that is, instead of the server; then every game's own screens.
-const { assert, bringTo, browserTest, PHONE, sleep, toucher } = require('./helpers'),
+const { assert, bringTo, browserTest, PHONE, pretendServer, sleep, toucher } = require('./helpers'),
   { playAll } = require('./pretend-room');
 const ME = { name: 'Mom', color: '#e83e9c', icon: 'ghost' },
   toggle = { id: 'x', label: 'Something', on: true },
@@ -56,14 +56,8 @@ browserTest(
     const problems = [];
     const page = async () => {
       const p = await (await browser.newContext(PHONE)).newPage();
+      await pretendServer(p);
       await p.addInitScript(() => {
-        window.sent = [];
-        window.WebSocket = function () {
-          window.sock = this;
-          this.readyState = 1;
-          this.close = () => {};
-          this.send = x => window.sent.push(JSON.parse(x));
-        };
         window.show = v => {
           const m = { t: 'view', ver: 1, uid: 'g', lang: 'en', deadline: Date.now() + 9e4, now: Date.now(), v };
           window.sock.onmessage({ data: JSON.stringify(m) });

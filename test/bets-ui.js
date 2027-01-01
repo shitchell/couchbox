@@ -7,6 +7,7 @@ const {
     join,
     menu,
     PHONE,
+    pretendServer,
     shot,
     sleep,
     spills,
@@ -36,15 +37,7 @@ browserTest(
     const problems = [];
     const fake = async (options, where = '/') => {
       const p = await (await browser.newContext(options)).newPage();
-      await p.addInitScript(() => {
-        window.sent = [];
-        window.WebSocket = function () {
-          window.sock = this;
-          this.readyState = 1;
-          this.close = () => {};
-          this.send = x => window.sent.push(JSON.parse(x));
-        };
-      });
+      await pretendServer(p);
       p.on('pageerror', e => problems.push(e.message));
       await p.goto(server.url + where);
       p.show = (v, { secs = 88, lang = 'en', ...more } = {}) =>

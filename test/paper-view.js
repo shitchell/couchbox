@@ -2,7 +2,7 @@
 // on every size of paper, in both ways to move, on screens of any sharpness, after a reload and after turning the phone? And how much paper
 // is there around a piece in our turn? It looks at the canvas' own pixels: what the page thinks where things are is what was wrong.
 // No server: the test says what comes from it, and puts the line that was sent on the sheet, as the server does.
-const { assert, browserTest, PHONE, shot, sleep, toucher } = require('./helpers'),
+const { assert, browserTest, PHONE, pretendServer, shot, sleep, toucher } = require('./helpers'),
   G = require('../games/battle');
 const ME = { name: 'Mom', color: '#e83e9c', icon: 'cat' },
   ZOE = { name: 'Zoe', color: '#2f7fff', icon: 'bear' },
@@ -17,13 +17,6 @@ browserTest(
       wrong = [],
       pretend = () => {
         localStorage.flicked = localStorage.drew = '1';
-        window.sent = [];
-        window.WebSocket = function () {
-          window.sock = this;
-          this.readyState = 1;
-          this.close = () => {};
-          this.send = x => window.sent.push(JSON.parse(x));
-        };
         window.show = v =>
           window.sock.onmessage({ data: JSON.stringify({ t: 'view', ver: 1, uid: 'g', lang: 'en', deadline: Date.now() + 9e4, now: Date.now(), v }) }); // prettier-ignore
         // How many of these places on the page have ink of our color within a few px
@@ -46,6 +39,7 @@ browserTest(
         page = await (await browser.newContext({ ...PHONE, viewport, deviceScaleFactor: dpr })).newPage(),
         z = { ...G.sizesOf({ size }), map, draw, base: 0 };
       page.on('pageerror', e => errors.push(name + ': ' + e.message));
+      await pretendServer(page);
       await page.addInitScript(pretend);
       await page.goto(server.url);
       const touch = await toucher(page),

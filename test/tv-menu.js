@@ -1,6 +1,6 @@
 // The TV's game menu with made-up players, games, hearts and votes, at several screen sizes: nothing overlaps or leaves the
 // screen, every vote can be seen, and the space around names is even, measured in pixels as they appear.
-const { assert, browserTest, shot } = require('./helpers'),
+const { assert, browserTest, pretendServer, shot } = require('./helpers'),
   QR = require('qrcode'),
   fs = require('fs'),
   path = require('path');
@@ -268,11 +268,8 @@ browserTest(
     const page = async ([width, height], deviceScaleFactor = 1) => {
       const tv = await (await browser.newContext({ viewport: { width, height }, deviceScaleFactor })).newPage();
       tv.on('pageerror', e => problems.add(e.message));
+      await pretendServer(tv);
       await tv.addInitScript(() => {
-        window.WebSocket = function () {
-          window.socket = this;
-          this.send = this.close = () => {};
-        };
         window.beeps = 0;
       });
       await tv.goto(server.url + '/tv');
@@ -289,7 +286,7 @@ browserTest(
           'base64'
         );
       tv.feed = v =>
-        tv.evaluate(v => window.socket.onmessage({ data: JSON.stringify({ t: 'view', ver: 1, now: Date.now(), v }) }), {
+        tv.evaluate(v => window.sock.onmessage({ data: JSON.stringify({ t: 'view', ver: 1, now: Date.now(), v }) }), {
           ...v,
           qr,
         });

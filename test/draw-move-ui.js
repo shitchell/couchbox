@@ -1,7 +1,7 @@
 // Paper Army with "Moving: Draw", with a real finger: a dash is there while it's drawn, on the TV too, and becomes one that fits; misses say why
 // and cost nothing; Yes and No to a suggested one; drawing goes on while the line is slow; the page never scrolls; and there's room
 // around the piece to draw on, on every phone.
-const { assert, browserTest, choose, join, PHONE, shot, sleep, toucher, until } = require('./helpers');
+const { assert, browserTest, choose, join, PHONE, pretendServer, shot, sleep, toucher, until } = require('./helpers');
 browserTest(
   async ({ state, tv, phone, bot, server, browser }) => {
     const errors = [];
@@ -239,13 +239,7 @@ browserTest(
     // ---- room to draw, on small phones and lying ones, with the map and without. No server for this: the test says what comes from it.
     const page = await (await browser.newContext(PHONE)).newPage();
     page.on('pageerror', e => errors.push(e.message));
-    await page.addInitScript(() => {
-      window.WebSocket = function () {
-        window.sock = this;
-        this.readyState = 1;
-        this.close = this.send = () => {};
-      };
-    });
+    await pretendServer(page);
     await page.goto(server.url);
     const ME = { name: 'Mom', color: '#e83e9c', icon: 'cat' },
       ink = [['l', 0, 640, 300, 640, 560], ['c', 0, 0, 560, 420], ['c', 1, 1, 1000, 420], ['c', 0, 2, 380, 460]]; // prettier-ignore

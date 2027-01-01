@@ -6,7 +6,7 @@ const path = require('path'),
   fs = require('fs');
 process.env.GEO_DIR = process.env.GEO_DIR || require('./helpers').MAP_DIR; // before geo/ is loaded
 const { chromium } = require('playwright-core'),
-  { findChrome, pictureOf, run, startServer, MAP_DIR } = require('./helpers'),
+  { findChrome, MAP_DIR, pictureOf, pretendServer, run, startServer } = require('./helpers'),
   { games } = require('../games'),
   brains = require('../bots/brains'),
   { draw, strokes } = require('../bots/doodles'),
@@ -340,12 +340,8 @@ run(async cleanup => {
     const context = await browser.newContext({ viewport: { width: 1280, height: 720 } }),
       page = await context.newPage();
     page.on('pageerror', e => console.log(id + ': error in the page:', e.message));
+    await pretendServer(page);
     await page.addInitScript(() => {
-      window.WebSocket = function () {
-        window.sock = this;
-        this.readyState = 1;
-        this.close = this.send = () => {};
-      };
       window.show = m => window.sock.onmessage({ data: JSON.stringify(m) });
     });
     await page.goto(server.url + '/tv');
