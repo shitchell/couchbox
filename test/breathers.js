@@ -302,6 +302,33 @@ assert(
     assert.deepEqual([!!c.g.breather, (c.g.deadline - c.now) / 1000], [breather, secs], len + ' with ' + bank);
   }
 }
+// However long the computer is busy just as a result begins, every screen gets it. In a game at 20 times the speed the last one takes a
+// quarter of a second, and when that had passed before the room looked again, it went on to the winner without showing it. That's how
+// "play maze, someone leaves" failed by chance.
+{
+  const r = open('STAL', { speed: 20 }),
+    tv = r.tv(),
+    [ann] = ['Ann', 'Bob'].map(name => r.join(name)),
+    { maze } = parts.games,
+    { tick } = maze,
+    clock = Date.now,
+    shown = [];
+  let busy = 0;
+  Date.now = () => clock() + busy;
+  maze.tick = c => {
+    const before = c.g.phase;
+    tick(c);
+    if (c.g.phase === 'reveal' && before !== 'reveal') busy += 1000;
+  };
+  ann.say({ t: 'start', game: 'maze' });
+  for (let i = 0; i < 400 && r.state().screen === 'game'; i++) {
+    r.wait();
+    for (const m of tv.got.splice(0)) if (m.t === 'view' && m.breather) shown.push(m.v.kicker);
+  }
+  Object.assign(maze, { tick });
+  Date.now = clock;
+  assert.deepEqual(shown, ['Maze 1 of 3', 'Maze 2 of 3', 'Maze 3 of 3']);
+}
 assert.deepEqual(
   logs.filter(l => l.startsWith('!!')),
   []

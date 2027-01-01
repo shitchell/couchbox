@@ -1119,8 +1119,11 @@ module.exports = function createRoom(options) {
       dropOldBots();
       guard('tick', () => {
         if (running()) {
+          let at; // the time this step went by
           const step = () => {
-            mayFail('tick', running().tick(ctx()));
+            const c = ctx();
+            at = c.now;
+            mayFail('tick', running().tick(c));
             mend();
             if (S.screen === 'game') parts.bets.tick(ctx());
           };
@@ -1128,8 +1131,9 @@ module.exports = function createRoom(options) {
           const few = tooFew();
           if (few) finish(few);
           else if (!S.g.held) step();
-          // A breather of 0 seconds is over before anybody sees it.
-          if (S.screen === 'game' && S.g.breather && !S.g.held && S.g.deadline <= Date.now()) step();
+          // A breather of 0 seconds is over before anybody sees it. By the time it began, not by now: if the computer was busy for longer
+          // than a short one lasts, everybody still gets to see it.
+          if (S.screen === 'game' && S.g.breather && !S.g.held && S.g.deadline <= at) step();
           if (S.screen === 'game') letIn();
           if (S.screen === 'game') parts.items.remember(ctx());
         } else if (S.screen === 'menu') {

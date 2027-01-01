@@ -35,9 +35,11 @@ function played(game, tv) {
 // scores: somebody has to have points at the end, or a function of w that says whether.
 // check(w): instead of the above, for what a round looks like in it and how many there have to be.
 const times = (w, re) => w.views.filter(v => re.test(v.title)).length,
+  seen = w => 'The TV showed:\n' + w.views.map(v => v.kicker + ' | ' + (v.title || '')).join('\n'),
   rounds = (re, n) => w => {
     moved(w.game, w.tv);
-    assert.equal(times(w, re), n, w.game + ': rounds that ended as they should');
+    const ends = times(w, re);
+    assert.equal(ends, n, w.game + ': ' + ends + ' rounds that ended as they should. ' + seen(w));
   },
   votes = w =>
     assert(
