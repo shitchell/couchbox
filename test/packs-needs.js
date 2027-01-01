@@ -112,10 +112,12 @@ run(async cleanup => {
   const server = await startServer({ PACKS: dir });
   cleanup.push(server.stop);
   const code = await server.openRoom(),
-    ann = connect({ url: server.url, code, name: 'Ann' }),
-    bob = connect({ url: server.url, code, name: 'Bob' });
-  cleanup.push(ann.close, bob.close);
-  await until(() => ann.v && bob.v, 'both');
+    ann = connect({ url: server.url, code, name: 'Ann' });
+  cleanup.push(ann.close);
+  await until(() => ann.v, 'Ann'); // the first one is the host, so Bob comes later. When both came at once, it was sometimes him
+  const bob = connect({ url: server.url, code, name: 'Bob' });
+  cleanup.push(bob.close);
+  await until(() => bob.v, 'Bob');
   ann.send({ t: 'menu' });
   await until(() => ann.v.cards, 'the menu');
   const names = () => ann.v.cards.map(x => x.name),

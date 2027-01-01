@@ -23,10 +23,12 @@ run(async cleanup => {
       const server = await startServer({ RESTARTS: '0', ...env }, dir),
         code = await server.openRoom(),
         got = [],
-        ann = connect({ url: server.url, code, name: 'Ann', on: { say: m => got.push(english(m)) } }),
-        bob = connect({ url: server.url, code, name: 'Bob' });
-      cleanup.push(server.stop, ann.close, bob.close);
-      await until(() => ann.v && bob.v, 'both');
+        ann = connect({ url: server.url, code, name: 'Ann', on: { say: m => got.push(english(m)) } });
+      cleanup.push(server.stop, ann.close);
+      await until(() => ann.v, 'Ann'); // the first one is the host, so Bob comes later. When both came at once, it was sometimes him
+      const bob = connect({ url: server.url, code, name: 'Bob' });
+      cleanup.push(bob.close);
+      await until(() => bob.v, 'Bob');
       ann.send({ t: 'menu' });
       await until(() => ann.v.cards, 'the menu');
       return { server, ann, bob, got, page: async f => (await fetch(server.url + '/' + f)).text(), names: () => ann.v.cards.map(c => c.name) }; // prettier-ignore
