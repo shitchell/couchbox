@@ -23,7 +23,8 @@ if (args[0] === 'repeat' && !(times > 0 && words.length)) {
 const job = (name, args, env = {}, browser = false) => ({ name, args, env, browser });
 // Tests mostly wait for the games' clocks, so many fit on a machine. Browsers are what's heavy: more of them, and they miss deadlines.
 const cores = os.cpus().length,
-  AT_ONCE = +process.env.AT_ONCE || Math.max(2, Math.min(20, Math.round(cores * 1.7))), // or fewer, on a computer that's busy with more
+  // or fewer, on a computer that's busy with more. repeat: it's rough enough by itself, and with many at once it's the computer that is tested
+  AT_ONCE = +process.env.AT_ONCE || Math.max(2, times ? Math.round(cores / 3) : Math.min(20, Math.round(cores * 1.7))),
   BROWSERS = +process.env.BROWSERS || Math.max(1, Math.min(7, Math.floor(cores * 0.6)));
 const every = [
   ...[
@@ -191,7 +192,15 @@ const TMP = os.tmpdir(),
   OURS = 'cbt-'; // short: the path of a browser's socket in there has to stay below 108 letters
 for (const d of fs.readdirSync(TMP)) {
   const pid = d.startsWith(OURS) && +d.slice(OURS.length);
-  if (pid && !alive(pid)) fs.rmSync(path.join(TMP, d), { recursive: true, force: true });
+  if (pid && !alive(pid)) remove(path.join(TMP, d));
+}
+// A browser may still be writing in there as it ends. Then it goes at the end, or with the next run.
+function remove(dir) {
+  try {
+    fs.rmSync(dir, { recursive: true, force: true });
+  } catch {
+    // later
+  }
 }
 function alive(pid) {
   try {
@@ -202,7 +211,7 @@ function alive(pid) {
   }
 }
 const mine = path.join(TMP, OURS + process.pid);
-process.on('exit', () => fs.rmSync(mine, { recursive: true, force: true }));
+process.on('exit', () => remove(mine));
 let n = 0;
 // Pin Drop's tests share one real map, so they don't each download it.
 if (jobs.some(j => /pin|themes/.test(j.name)))
@@ -253,7 +262,7 @@ function start(j) {
     if (!ok) failed.push({ name: j.name, out, seed });
     const sum = (tried[j.name] = tried[j.name] || { ok: 0, failed: 0 });
     sum[ok ? 'ok' : 'failed']++;
-    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
+    remove(dir);
     fill();
   });
 }
