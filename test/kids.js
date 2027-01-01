@@ -1,9 +1,9 @@
 // The host says that children are playing: some questions never come up, bets, sabotage and shaking are off, and turning it off puts everything back.
+const { tempDir } = require('./temp');
 const { assert, english } = require('./helpers'),
   { fakeGame } = require('./fake'),
   createRoom = require('../room'),
   fs = require('fs'),
-  os = require('os'),
   path = require('path');
 const parts = require('../games'),
   labels = require('../games/labels'),
@@ -70,7 +70,7 @@ assert(hidden >= 15, 'only ' + hidden + ' have the label');
 }
 
 // ---- in a room: a bet that's open is dropped, and all of it is back afterwards
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-kids-')),
+const dir = tempDir('kids'),
   file = kind => path.join(dir, 'ABCD' + kind + '.json'),
   logged = [],
   room = createRoom({

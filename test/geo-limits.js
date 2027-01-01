@@ -1,10 +1,10 @@
 // How we treat the free services behind Pin Drop, with a stand-in for all of them: never too fast, never too much for one network,
 // no whole addresses, and only so much kept in memory.
+const { tempDir } = require('./temp');
 const { assert, english, run } = require('./helpers'),
   fs = require('fs'),
-  os = require('os'),
   path = require('path');
-const dir = (process.env.GEO_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-geo-limits-')));
+const dir = (process.env.GEO_DIR = tempDir('geo-limits'));
 delete process.env.IP_LOOKUP; // the addresses of the real services, but nothing gets there
 const DAY = 864e5,
   BIG = 8,

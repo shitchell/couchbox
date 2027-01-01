@@ -1,13 +1,13 @@
 // For tests: real rooms without a server, sockets or real time. Time stands still until wait().
+const { tempDir } = require('./temp');
 const { english, MAP_DIR } = require('./helpers'),
   createRoom = require('../room'),
   parts = require('../games'),
   play = require('../bots/random'),
   assert = require('assert'),
   fs = require('fs'),
-  os = require('os'),
   path = require('path');
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-pretend-')),
+const dir = tempDir('pretend'),
   logs = [];
 process.on('exit', () => fs.rmSync(dir, { recursive: true, force: true }));
 const told = {}; // room code + player id -> what that room told their phone, as in public/keep.js

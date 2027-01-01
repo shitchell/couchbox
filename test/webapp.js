@@ -1,5 +1,6 @@
 // Installed as an app: Chromium finds nothing wrong with it, it comes back into its room, says so when the server is away and is back by
 // itself, gets every update at once, and leaves no trace when it's switched off. At home on plain http there's none of it.
+const { tempDir } = require('./temp');
 const {
     assert,
     copyOfUs,
@@ -16,7 +17,6 @@ const {
   { chromium } = require('playwright-core'),
   fs = require('fs'),
   net = require('net'),
-  os = require('os'),
   path = require('path');
 // In front of the server, as nginx is on a hosted one. mode: 'up', 'down' (nobody there), '502' (nginx is, we aren't) or 'silent'
 async function proxy(port) {
@@ -59,7 +59,7 @@ run(async cleanup => {
   const web = await proxy(s.port);
   cleanup.push(web.stop);
   const code = await s.openRoom(),
-    profile = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-profile-')); // installing doesn't work in a private window
+    profile = tempDir('profile'); // installing doesn't work in a private window
   const browser = await chromium.launchPersistentContext(profile, {
     executablePath: findChrome(),
     args: ['--no-sandbox', '--host-resolver-rules=MAP couchbox.test 127.0.0.1'],

@@ -1,7 +1,7 @@
 // Host sets the location on their phone, then a live map + photo download. Uses a neutral test town (Athens, GA).
+const { tempDir } = require('./temp');
 const { assert, browserTest, choose, ipService, join, sleep } = require('./helpers'),
   fs = require('fs'),
-  os = require('os'),
   path = require('path');
 ipService({ city: 'Testville', region: 'Nowhere', country_code: 'US', latitude: 1, longitude: 2 }).then(guesser =>
   browserTest(
@@ -44,7 +44,7 @@ ipService({ city: 'Testville', region: 'Nowhere', country_code: 'US', latitude: 
       assert(c > 6);
     },
     {
-      env: { BETS: '0', IP_LOOKUP: guesser.url, GEO_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-nomap-')) },
+      env: { BETS: '0', IP_LOOKUP: guesser.url, GEO_DIR: tempDir('nomap') },
       secs: 85,
     }
   )

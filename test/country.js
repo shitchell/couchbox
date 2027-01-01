@@ -1,17 +1,17 @@
 // Guessing a country from a phone's network: what gets asked, how often, and what's kept. Never asks a real service.
+const { tempDir } = require('./temp');
 const { assert, ipService, run, startServer, until } = require('./helpers'),
   { network } = require('../net'),
   createCountries = require('../geo/country'),
   WebSocket = require('ws'),
   fs = require('fs'),
-  os = require('os'),
   path = require('path');
 const MINUTE = 60000,
   DAY = 24 * 60 * MINUTE,
   realNow = Date.now;
 let ahead = 0;
 Date.now = () => realNow() + ahead;
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-country-'));
+const dir = tempDir('country');
 let files = 0;
 const newFile = () => path.join(dir, ++files + '.json');
 

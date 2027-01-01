@@ -1,4 +1,5 @@
 // What strangers can't do: hold up the server, fill its disk, come in from another website, or spoil somebody else's game.
+const { tempDir } = require('./temp');
 const { assert, english, run, sleep, startServer, until } = require('./helpers'),
   { logs, open } = require('./pretend-room'),
   parts = require('../games'),
@@ -9,11 +10,10 @@ const { assert, english, run, sleep, startServer, until } = require('./helpers')
   crypto = require('crypto'),
   fs = require('fs'),
   net = require('net'),
-  os = require('os'),
   path = require('path'),
   WebSocket = require('ws');
 const HOUR = 36e5,
-  temp = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-limits-')),
+  temp = tempDir('limits'),
   AWAY = '203.0.113.9',
   HOST = '198.51.100.1';
 

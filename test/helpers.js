@@ -1,4 +1,5 @@
 // Shared by the tests: start a real server on a free port, open real pages, and report PASS or FAIL.
+const { noRoom, shared, tempDir } = require('./temp');
 const { spawn } = require('child_process'),
   assert = require('assert'),
   fs = require('fs'),
@@ -8,9 +9,9 @@ const { spawn } = require('child_process'),
   path = require('path'),
   WebSocket = require('ws');
 const ROOT = path.join(__dirname, '..'),
-  MAP_DIR = path.join(os.tmpdir(), 'couchbox-test-map'), // a real map of a neutral town, fetched once a day by geo-fetch.js
+  MAP_DIR = shared('couchbox-test-map'), // a real map of a neutral town, fetched once a day by geo-fetch.js
   TOWN = { t: 'geo', lat: 33.96, lon: -83.38, r: 4 }, // chooses that map without looking anything up
-  SHOTS = path.join(os.tmpdir(), 'couchbox-shots');
+  SHOTS = shared('couchbox-shots');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const freePort = () =>
   new Promise((resolve, reject) => {
@@ -53,7 +54,7 @@ const pictureOf = id => path.join(homeOf(id), 'public', 'shot-' + id + '.jpg');
 
 // A copy of the whole program, for tests that change files under a running server: every other test's server would notice too.
 function copyOfUs() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-copy-'));
+  const dir = tempDir('copy');
   for (const f of [
     'bots',
     'games',
@@ -70,7 +71,7 @@ function copyOfUs() {
 // env: BETS=0 leaves out side bets, SPEED shortens the timers. Rooms survive restart(). state() is the only (or a given) room.
 // root: where the program is, if it's a copy.
 async function startServer(env = {}, root = ROOT) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-run-')),
+  const dir = tempDir('run'),
     port = await freePort(),
     codes = () => fs.readdirSync(dir).flatMap(f => (/^[A-Z]{4}\.json$/.test(f) ? [f.slice(0, 4)] : []));
   let proc,
@@ -150,7 +151,8 @@ async function run(fn, secs = 55) {
   const cleanup = [];
   const end = async (code, why) => {
     clearTimeout(timer);
-    if (why) console.error('FAIL', why);
+    // A full disk looks like something else: a room that never comes, a server that doesn't start.
+    if (why) console.error('FAIL', [noRoom(), why].filter(Boolean).join('\n'));
     for (const f of cleanup.reverse()) await Promise.resolve(f()).catch(() => {});
     if (!why) console.log('PASS');
     process.exit(code);

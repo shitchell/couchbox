@@ -1,4 +1,5 @@
 // Packs that need others, or a version of Couchbox: which are set aside, what the owner and the host read, and that nothing else notices.
+const { tempDir } = require('./temp');
 const { assert, english, ROOT, run, startServer, until } = require('./helpers'),
   connect = require('../bots/client'),
   needs = require('../needs'),
@@ -6,7 +7,6 @@ const { assert, english, ROOT, run, startServer, until } = require('./helpers'),
   { version } = require('../package.json'),
   { spawnSync } = require('child_process'),
   fs = require('fs'),
-  os = require('os'),
   path = require('path');
 
 // ---- versions
@@ -78,7 +78,7 @@ assert.throws(() => parts.kit.pool('jokes'), /no questions called jokes, only tr
 const GAME = title => `module.exports = ({ rounds, say }) => ({
   ...rounds({ total: 1, secs: 2, tv: () => ({ title: '${title}' }), phone: () => ({ title: '${title}' }) }), name: '${title}', rules: [say('Wait')] });`; // prettier-ignore
 run(async cleanup => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-needs-')),
+  const dir = tempDir('needs'),
     write = (name, text) => {
       const to = path.join(dir, name);
       fs.mkdirSync(path.dirname(to), { recursive: true });

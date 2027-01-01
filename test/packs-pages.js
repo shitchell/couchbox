@@ -1,13 +1,13 @@
 // What a pack brings besides games: scripts and pictures for the pages, texts in other languages, what its games share, and how bots play
 // them. With a made-up pack in a folder of its own, and real pages: the first time, in the middle of a game, when a script doesn't come,
 // and when there's a new version.
+const { tempDir } = require('./temp');
 const { assert, browserTest, join, ROOT, until, PHONE, sleep, TV } = require('./helpers'),
   { spawnSync } = require('child_process'),
   fs = require('fs'),
   http = require('http'),
-  os = require('os'),
   path = require('path');
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-pages-'));
+const dir = tempDir('pages');
 process.on('exit', () => fs.rmSync(dir, { recursive: true, force: true }));
 const write = (name, text) => {
   const to = path.join(dir, name);

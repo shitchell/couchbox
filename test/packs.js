@@ -1,10 +1,10 @@
 // Packs: which games are on the menu, the host's switches, what the server's file says, and packs that come and go while it runs.
+const { tempDir } = require('./temp');
 const { assert, english, ROOT, run, startServer, until } = require('./helpers'),
   { open } = require('./pretend-room'),
   connect = require('../bots/client'),
   parts = require('../games'),
   fs = require('fs'),
-  os = require('os'),
   path = require('path');
 const { options } = parts;
 
@@ -263,7 +263,7 @@ run(async cleanup => {
   // A pack that's replaced is away for a moment, and its game may be on: nothing is gone until it stays away. Looked at as often as we like.
   {
     const packs = require('../packs'),
-      all = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-away-')),
+      all = tempDir('away'),
       [dir, file] = [path.join(all, 'pond'), path.join(all, 'pond/pack.json')],
       there = () => {
         const { packs: list, games } = packs.load(parts.kit);
@@ -288,7 +288,7 @@ run(async cleanup => {
     assert.deepEqual(there(), [false, false], 'still there');
     delete process.env.PACKS;
   }
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-packs-')),
+  const dir = tempDir('packs'),
     write = (name, text) => {
       const to = path.join(dir, name);
       fs.mkdirSync(path.dirname(to), { recursive: true });

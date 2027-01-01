@@ -1,17 +1,17 @@
 // The bots a host adds, for real: the server starts them, they play, and they survive restarts, crashes and getting stuck. Also the
 // limits for strangers, that no phone can start claude, and that they know Pin Drop's map.
+const { tempDir } = require('./temp');
 const { assert, run, sleep, startServer, TOWN, until } = require('./helpers'),
   connect = require('../bots/client'),
   play = require('../bots/random'),
   startBots = require('../bots/bots'),
   { spawnSync } = require('child_process'),
   fs = require('fs'),
-  os = require('os'),
   path = require('path'),
   WebSocket = require('ws');
 const SPEED = 6;
 run(async cleanup => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-keeper-')),
+  const dir = tempDir('keeper'),
     asked = path.join(dir, 'asked'),
     CONFIG = path.join(dir, 'config.json');
   cleanup.push(() => fs.rmSync(dir, { recursive: true, force: true }));

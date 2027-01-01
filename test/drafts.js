@@ -1,8 +1,8 @@
 // Draft games (drafts.js) on a real server: they come, change and go while it runs, a bad one hurts nobody, and points don't change.
+const { tempDir } = require('./temp');
 const { assert, run, sleep, startServer, until } = require('./helpers'),
   connect = require('../bots/client'),
   fs = require('fs'),
-  os = require('os'),
   path = require('path');
 const GAME = (title, more = '') => `module.exports = ({ rounds, say, award }) => ({
   ...rounds({ total: 1, secs: 4, ready: 0, end: c => c.here.forEach(p => award(c, c.g.gain, p.id, ${'{score}'})),
@@ -10,7 +10,7 @@ const GAME = (title, more = '') => `module.exports = ({ rounds, say, award }) =>
   name: '${title}', rules: [say('Wait')], ${more} });`;
 const game = (title, more, score = '70') => GAME(title, more).replace('{score}', score);
 run(async cleanup => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-drafts-')),
+  const dir = tempDir('drafts'),
     file = name => path.join(dir, name + '.js'),
     // As they should be put there: whole, or not at all.
     write = (name, text) => {

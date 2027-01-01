@@ -1,12 +1,12 @@
 // Many TVs, many rooms: kept apart, found again, limited for strangers, and people carry their own points between them.
+const { tempDir } = require('./temp');
 const { assert, run, sleep, startServer, until } = require('./helpers'),
   fs = require('fs'),
-  os = require('os'),
   path = require('path'),
   WebSocket = require('ws');
 const ID = { id: 'aaaaaaaa', token: 'b'.repeat(24) };
 run(async cleanup => {
-  const CONFIG = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-config-')), 'config.json');
+  const CONFIG = path.join(tempDir('config'), 'config.json');
   fs.writeFileSync(CONFIG, '{"url":null,"trustProxy":true}');
   const s = await startServer({ CONFIG, BETS: '0' });
   cleanup.push(s.stop);
@@ -238,7 +238,7 @@ run(async cleanup => {
   }
   assert.equal(opened(), openBefore, 'opened rooms for a stranger without a code');
   assert(/Too many/.test(nosy.errors[0]), 'unlimited tries without a code');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-adopt-')),
+  const dir = tempDir('adopt'),
     legacy = {
       code: 'BCDF',
       screen: 'menu',

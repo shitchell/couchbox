@@ -1,11 +1,11 @@
 // termux.sh with a repo of our own: going to dev and back, with the same rooms, with and without a connection.
+const { tempDir } = require('./temp');
 const { assert, ROOT, run, until } = require('./helpers'),
   { execFileSync, spawn } = require('child_process'),
   fs = require('fs'),
-  os = require('os'),
   path = require('path');
 run(async cleanup => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-termux-')),
+  const dir = tempDir('termux'),
     repo = path.join(dir, 'repo'),
     phone = path.join(dir, 'phone'),
     env = {

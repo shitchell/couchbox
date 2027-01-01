@@ -1,15 +1,15 @@
 // The diary of connections: with clocks of our own first, then a real server that is stopped for a while, killed and updated.
+const { tempDir } = require('./temp');
 const { assert, run, sleep, startServer, until } = require('./helpers'),
   { execFileSync } = require('child_process'),
   { open, tell } = require('../diary'),
   WebSocket = require('ws'),
   fs = require('fs'),
-  os = require('os'),
   path = require('path');
 const read = dir => JSON.parse(fs.readFileSync(path.join(dir, 'diary.json'), 'utf8')).lines;
 
 function made(cleanup, env = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-diary-'));
+  const dir = tempDir('diary');
   cleanup.push(() => fs.rmSync(dir, { recursive: true, force: true }));
   const t = { now: 1.8e12, awake: 0, up: 5e6, worked: 0 },
     nets = { wlan0: [{ family: 'IPv4', address: '192.168.1.7' }], swlan0: [{ family: 'IPv4', address: '10.9.8.1' }] };

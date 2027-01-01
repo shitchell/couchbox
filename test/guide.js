@@ -1,11 +1,11 @@
 // The examples in docs/NEW-GAME.md work: each is played as a draft (the rules part of draft.js).
+const { tempDir } = require('./temp');
 const { assert, ROOT, run } = require('./helpers'),
   { execFile } = require('child_process'),
   fs = require('fs'),
-  os = require('os'),
   path = require('path');
 run(async cleanup => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-guide-')),
+  const dir = tempDir('guide'),
     text = fs.readFileSync(path.join(ROOT, 'docs/NEW-GAME.md'), 'utf8'),
     games = [...text.matchAll(/```js\n([^]*?)```/g)].map(m => m[1]);
   cleanup.push(() => fs.rmSync(dir, { recursive: true, force: true }));

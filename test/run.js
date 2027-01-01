@@ -1,15 +1,25 @@
 // npm test: everything, several at a time. "npm test -- quick" leaves out the real-browser tests.
 // "npm test -- sling poker" runs only the ones whose name contains a word.
+// "npm test -- repeat 20 tv-menu maze" runs each of those 20 times on purpose where the going is rough: servers that stand still now and then, and
+// slow pages (rough.js). It says how often each failed, with what, and the SEED to see that one again. STALLS= SLOW= (empty) for a good computer.
 // "node test/run.js draft NAME" checks a draft game: see draft.js.
 if (process.argv[2] === 'draft') return require('./draft');
 const { spawn, spawnSync } = require('child_process'),
+  fs = require('fs'),
   os = require('os'),
   path = require('path');
 const { ROOT } = require('./helpers'),
+  { noRoom } = require('./temp'),
   all = require('../games').games,
   games = Object.keys(all),
-  words = process.argv.slice(2),
+  args = process.argv.slice(2),
+  times = args[0] === 'repeat' ? +args[1] : 0,
+  words = times ? args.slice(2) : args,
   quick = words[0] === 'quick';
+if (args[0] === 'repeat' && !(times > 0 && words.length)) {
+  console.log('usage: npm test -- repeat 20 NAME');
+  process.exit(1);
+}
 const job = (name, args, env = {}, browser = false) => ({ name, args, env, browser });
 // Tests mostly wait for the games' clocks, so many fit on a machine. Browsers are what's heavy: more of them, and they miss deadlines.
 const cores = os.cpus().length,
@@ -156,12 +166,41 @@ const jobs = [
           'settings-ui',
         ].map(t => job('touch ' + t, [t], {}, true)),
       ]),
-].filter(j => quick || !words.length || words.some(w => j.name.includes(w)));
+]
+  .filter(j => quick || !words.length || words.some(w => j.name.includes(w)))
+  .flatMap(j => (times ? Array.from({ length: times }, () => ({ ...j })) : [j]));
+// What a test draws by chance can be drawn again: each has a SEED, and says it when it fails.
+const rough = times ? { STALLS: process.env.STALLS ?? '1', SLOW: process.env.SLOW ?? '4' } : {},
+  seedOf = () => process.env.SEED || String(1 + Math.floor(Math.random() * 1e9)),
+  tried = {}; // name: {ok, failed}, for repeat
 
 const began = Date.now(),
   failed = [];
 console.log(jobs.length + ' tests');
 if (!jobs.length) process.exit(1); // a typo, rather than a pass
+if (noRoom()) {
+  console.log(noRoom());
+  process.exit(1);
+}
+// Each test has a folder of its own for its files, as do its browsers, and it goes with the test, however that ended. What a run that was killed
+// has left goes with the next one.
+const TMP = os.tmpdir(),
+  OURS = 'cbt-'; // short: the path of a browser's socket in there has to stay below 108 letters
+for (const d of fs.readdirSync(TMP)) {
+  const pid = d.startsWith(OURS) && +d.slice(OURS.length);
+  if (pid && !alive(pid)) fs.rmSync(path.join(TMP, d), { recursive: true, force: true });
+}
+function alive(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return e.code === 'EPERM';
+  }
+}
+const mine = path.join(TMP, OURS + process.pid);
+process.on('exit', () => fs.rmSync(mine, { recursive: true, force: true }));
+let n = 0;
 // Pin Drop's tests share one real map, so they don't each download it.
 if (jobs.some(j => /pin|themes/.test(j.name)))
   if (spawnSync('node', [path.join(__dirname, 'geo-fetch.js')], { cwd: ROOT, stdio: 'ignore' }).status !== 0)
@@ -181,10 +220,23 @@ function fill() {
 }
 function start(j) {
   const t = Date.now(),
-    p = spawn('node', [path.join(__dirname, j.args[0] + '.js'), ...j.args.slice(1)], {
-      cwd: ROOT,
-      env: { ...process.env, ...j.env },
-    });
+    seed = seedOf(),
+    dir = path.join(mine, String(++n));
+  fs.mkdirSync(dir, { recursive: true });
+  const p = spawn('node', [path.join(__dirname, j.args[0] + '.js'), ...j.args.slice(1)], {
+    cwd: ROOT,
+    env: {
+      ...process.env,
+      ...j.env,
+      ...rough,
+      SEED: seed,
+      TMPDIR: dir,
+      SHARED_TMP: process.env.SHARED_TMP || TMP,
+      NODE_OPTIONS: [process.env.NODE_OPTIONS, '--require ' + JSON.stringify(path.join(__dirname, 'rough.js'))]
+        .filter(Boolean)
+        .join(' '),
+    },
+  });
   running.add(j);
   j.stop = () => p.kill(); // it stops its own server and browser
   let out = '';
@@ -194,7 +246,10 @@ function start(j) {
     running.delete(j);
     const ok = code === 0 && /PASS\s*$/.test(out);
     console.log((ok ? 'ok    ' : 'FAIL  ') + j.name + '  ' + ((Date.now() - t) / 1000).toFixed(0) + 's');
-    if (!ok) failed.push({ name: j.name, out });
+    if (!ok) failed.push({ name: j.name, out, seed });
+    const sum = (tried[j.name] = tried[j.name] || { ok: 0, failed: 0 });
+    sum[ok ? 'ok' : 'failed']++;
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
     fill();
   });
 }
@@ -206,7 +261,21 @@ for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'])
   });
 fill();
 function finish() {
-  for (const f of failed) console.log('\n===== ' + f.name + '\n' + f.out.trim().split('\n').slice(-25).join('\n'));
+  for (const f of failed)
+    console.log('\n===== ' + f.name + '\n' + f.out.trim().split('\n').slice(-25).join('\n') + '\nwith SEED=' + f.seed);
+  if (times) {
+    console.log('\nHow often each failed, and with what:');
+    for (const [name, x] of Object.entries(tried)) {
+      console.log(name + ': ' + x.failed + ' of ' + (x.ok + x.failed));
+      const whats = {};
+      for (const f of failed.filter(f => f.name === name)) {
+        const what = (/^(?:FAIL |\w*Error)[^]{0,160}/m.exec(f.out) || [f.out.slice(-160)])[0].replace(/\s+/g, ' ');
+        (whats[what] = whats[what] || []).push(f.seed);
+      }
+      for (const what in whats) console.log('  ' + whats[what].length + ' x ' + what + '  SEED=' + whats[what][0]);
+    }
+  }
+  if (failed.length && noRoom()) console.log('\n' + noRoom());
   console.log(
     '\n' +
       (failed.length ? failed.length + ' FAILED' : 'ALL PASS') +

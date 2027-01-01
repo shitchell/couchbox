@@ -1,11 +1,11 @@
 // The server's side of the TV on top of a phone's page: it isn't a TV being on, and can't keep a room awake, wake one, make one or
 // be used to guess codes.
+const { tempDir } = require('./temp');
 const { assert } = require('./helpers'),
   { open } = require('./pretend-room'),
   openRooms = require('../rooms'),
   parts = require('../games'),
   fs = require('fs'),
-  os = require('os'),
   path = require('path');
 // ---- a room
 {
@@ -57,7 +57,7 @@ const { assert } = require('./helpers'),
   assert(ws.ended);
 }
 // ---- all the rooms
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-peek-'));
+const dir = tempDir('peek');
 process.on('exit', () => fs.rmSync(dir, { recursive: true, force: true }));
 const all = openRooms({
   dir,

@@ -1,9 +1,9 @@
 // Address rules, then real sockets through a pretend proxy: same network gets the code, others don't.
+const { tempDir } = require('./temp');
 const { assert, run, sleep, startServer, until } = require('./helpers'),
   { area, network: N, pickAddress: P } = require('../net'),
   WebSocket = require('ws'),
   fs = require('fs'),
-  os = require('os'),
   path = require('path');
 assert.equal(N('::ffff:192.168.1.5'), 'lan');
 assert.equal(N('10.0.0.3'), N('172.18.0.4'));
@@ -53,7 +53,7 @@ const visit = (server, ip, hello) => {
 const HOME = '203.0.113.7',
   AWAY = '198.51.100.3';
 run(async cleanup => {
-  const CONFIG = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-config-')), 'config.json');
+  const CONFIG = path.join(tempDir('config'), 'config.json');
   fs.writeFileSync(CONFIG, '{"url":"https://games.example.com","trustProxy":true}');
   const hosted = await startServer({ CONFIG });
   cleanup.push(hosted.stop);

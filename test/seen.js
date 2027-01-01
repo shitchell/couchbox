@@ -1,8 +1,8 @@
 // What each person has seen: written down per room, carried between rooms by their phone, and never trusted blindly.
+const { tempDir } = require('./temp');
 const { assert, ROOT, run, skipTo, sleep, startServer, until } = require('./helpers'),
   { itemId, createMemory, MAX } = require('../seen'),
   fs = require('fs'),
-  os = require('os'),
   path = require('path'),
   vm = require('vm'),
   WebSocket = require('ws');
@@ -32,7 +32,7 @@ run(async cleanup => {
   assert(MAX >= 1.5 * pools, MAX + ' is too few for ' + pools + ' questions');
 
   // ---- one room's memory
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-seen-')),
+  const dir = tempDir('seen'),
     file = path.join(dir, 'BBBB.seen.json');
   cleanup.push(() => fs.rmSync(dir, { recursive: true, force: true }));
   let mem = createMemory(file);

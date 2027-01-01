@@ -1,11 +1,11 @@
 // fetch-drafts.sh with a repo of our own: games come, change and go in the folder, and nothing else does.
+const { tempDir } = require('./temp');
 const { assert, ROOT, run, sleep, until } = require('./helpers'),
   { execFileSync, spawn } = require('child_process'),
   fs = require('fs'),
-  os = require('os'),
   path = require('path');
 run(async cleanup => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-fetch-')),
+  const dir = tempDir('fetch'),
     repo = path.join(dir, 'repo'),
     into = path.join(dir, 'live'),
     // Not somebody's own settings or wrapper: only what git needs.

@@ -1,10 +1,10 @@
 // Rude words in what people type: which are found, what's shown instead, and where in a room.
+const { tempDir } = require('./temp');
 const { assert } = require('./helpers'),
   { fakeGame } = require('./fake'),
   fs = require('fs'),
-  os = require('os'),
   path = require('path');
-const own = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-censor-')), 'censor.txt');
+const own = path.join(tempDir('censor'), 'censor.txt');
 process.env.CENSOR = own;
 const { hide, rude } = require('../games/censor'),
   censor = require('../games/censor'),

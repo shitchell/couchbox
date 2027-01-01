@@ -1,7 +1,7 @@
 // The word game bots: what they do with good, bad and missing replies from Claude (a fake one), and their own drawings.
+const { tempDir } = require('./temp');
 const { assert, run, startServer, until } = require('./helpers'),
   fs = require('fs'),
-  os = require('os'),
   path = require('path');
 const Claude = require('../bots/claude'),
   startBots = require('../bots/bots'),
@@ -20,7 +20,7 @@ const alive = pid => {
   }
 };
 run(async cleanup => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'couchbox-fake-'));
+  const dir = tempDir('fake');
   cleanup.push(() => fs.rmSync(dir, { recursive: true }));
   process.env.FAKE_LOG = path.join(dir, 'log');
   process.env.ANTHROPIC_API_KEY = 'stale';
